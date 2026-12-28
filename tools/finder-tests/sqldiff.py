@@ -4,7 +4,7 @@
 usage: python sqldiff.py <old directory> <new directory>
 
 For the move of a DAO from one query API to another, where the SQL text changes but nothing else may. Prints a table of the kinds with an example each, and
-everything it does not know a kind for. Fails if there is such a rest, or if anything but SQL text (results, counts, parameters, number of executions) differs.
+everything it does not know a kind for. The order of the joins is no kind on purpose: with join_collapse_limit = 1, as PostgreSQL is set up, it is the plan. Fails if there is such a rest, or if anything but SQL text (results, counts, parameters, number of executions) differs.
 """
 import collections
 import os
@@ -38,18 +38,6 @@ def select_list(sql):
         number = re.match(r'\{(\d+)', column)
         count[table] = count.get(table, 0) + (int(number.group(1)) if number else 1)
     return 'select ' + ', '.join('%s.{%d columns}' % item for item in sorted(count.items())) + sql[match.end():]
-
-
-def join_order(sql):
-    lines = sql.split('\n')
-    result, joins = [], []
-    for line in lines + ['']:
-        if re.match(r'(inner|left outer) join ', line):
-            joins.append(line)
-        else:
-            result += sorted(joins) + [line]
-            joins = []
-    return '\n'.join(result[:-1])
 
 
 def split(condition, operator):
@@ -146,7 +134,6 @@ KINDS = [
     ('names of table aliases', table_aliases),
     ('names of column aliases', column_aliases),
     ('order of the selected columns', select_list),
-    ('order of the joins', join_order),
     ('brackets around the id in count(distinct ...)', lambda sql: re.sub(r'count\(distinct \(([\w.]+)\)\)', r'count(distinct \1)', sql)),
     ('blanks around operators', lambda sql: re.sub(r'\s*(<>|<=|>=|=|<|>)\s*(?=[?\w(])', r'\1', sql)),
     ('condition in SQL or with like compared with true', lambda sql: re.sub(r'\)\s*=\s*true\b', ')', sql)),

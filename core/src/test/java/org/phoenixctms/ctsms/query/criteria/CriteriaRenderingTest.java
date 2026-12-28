@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -253,6 +254,31 @@ public class CriteriaRenderingTest {
 		assertSame(criteria.getJoin("trial"), trial);
 		assertNull(criteria.getJoin("department"));
 		assertNull(trial.getJoin("department").getAlias());
+	}
+
+	/**
+	 * It is the one of the mapping, whatever the order of the calls.
+	 */
+	@Test
+	public void joinOrder() {
+		String[] associations = { "trialParticipations", "personParticulars", "department", "inquiryValues" };
+		List<String> names = Arrays.asList(sessionFactory.getMetamodel().entityPersister(DOMAIN + "ProbandImpl").getPropertyNames());
+		List<String> sorted = new ArrayList<String>(Arrays.asList(associations));
+		sorted.sort(Comparator.comparingInt(names::indexOf));
+		Criteria criteria = new Criteria(session, Proband.class);
+		for (String association : associations) {
+			criteria.createCriteria(association, association);
+		}
+		// not a child of the criteria it is created on, but of the one with the alias:
+		criteria.createCriteria("trialParticipations.trial", "trial");
+		StringBuilder from = new StringBuilder(" from ").append(DOMAIN).append("ProbandImpl this_");
+		for (String association : sorted) {
+			from.append(" inner join this_.").append(association).append(" ").append(association).append("_");
+			if ("trialParticipations".equals(association)) {
+				from.append(" inner join trialParticipations_.trial trial_");
+			}
+		}
+		check(criteria, "select this_, trialParticipations_, personParticulars_, department_, inquiryValues_, trial_" + from);
 	}
 
 	@Test

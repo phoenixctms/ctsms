@@ -69,8 +69,15 @@ class EntityMetadata {
 		if (propertyName.equals(getIdName())) {
 			return persister.getIdentifierType();
 		}
-		int index = Arrays.asList(persister.getPropertyNames()).indexOf(propertyName);
+		int index = getPropertyIndex(propertyName);
 		return index >= 0 ? persister.getPropertyTypes()[index] : null;
+	}
+
+	/**
+	 * @return the position in the mapping, -1 if there is no such property (or it is the id)
+	 */
+	int getPropertyIndex(String propertyName) {
+		return Arrays.asList(persister.getPropertyNames()).indexOf(propertyName);
 	}
 
 	boolean hasProperty(String propertyName) {

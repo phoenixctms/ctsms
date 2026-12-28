@@ -4,6 +4,7 @@
 package org.phoenixctms.ctsms.query.criteria;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
@@ -125,16 +126,38 @@ public class HqlRenderer {
 		Set<String> associations = new HashSet<String>();
 		for (AbstractCriteria<?> join : query.joins) {
 			getEntity(join); // fails if it is no association
-			String association = getHqlAlias(getJoinOwner(join)) + "." + getJoinProperty(join);
+			String association = getAssociation(join);
 			if (!associations.add(association)) {
 				throw new QueryException("duplicate association path: " + association);
 			}
+		}
+		for (AbstractCriteria<?> join : getJoins(query.root)) {
+			String association = getAssociation(join);
 			from.append(join.joinType == CriteriaSpecification.LEFT_JOIN ? " left join " : " inner join ").append(association).append(" ").append(getHqlAlias(join));
 			if (join.withClause != null) {
 				from.append(" with ").append(join.withClause.toHql(join, this));
 			}
 		}
 		return from.toString();
+	}
+
+	/**
+	 * The joins below a criteria, in the order the legacy API gave them: by the position of the association in the mapping, each followed by those below it.
+	 * The order matters: PostgreSQL is set up to join in the order of the statement (join_collapse_limit = 1).
+	 */
+	private List<AbstractCriteria<?>> getJoins(AbstractCriteria<?> owner) {
+		EntityMetadata entity = getEntity(owner);
+		List<AbstractCriteria<?>> result = new ArrayList<AbstractCriteria<?>>();
+		query.joins.stream().filter(join -> getJoinOwner(join) == owner).sorted(Comparator.comparingInt(join -> entity.getPropertyIndex(getJoinProperty(join))))
+				.forEach(join -> {
+					result.add(join);
+					result.addAll(getJoins(join));
+				});
+		return result;
+	}
+
+	private String getAssociation(AbstractCriteria<?> join) {
+		return getHqlAlias(getJoinOwner(join)) + "." + getJoinProperty(join);
 	}
 
 	/**
