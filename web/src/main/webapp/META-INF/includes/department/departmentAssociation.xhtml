@@ -19,7 +19,7 @@
 			<p:remoteCommand
 				process="@this"
 				name="changeDepartmentActivity"
-				actionListener="#{departmentAssociationBean.handleActivityDiagramsChange}"
+				actionListener="#{departmentAssociationBean.activityDiagramsBean.change(departmentBean.in.id)}"
 				oncomplete="handleUpdateDepartmentTabTitles(xhr, status, args)"
 				update=":tabView:departmentassociation_form:association_lists:activity_diagrams" />
 			<h:panelGrid columns="1" cellpadding="0"

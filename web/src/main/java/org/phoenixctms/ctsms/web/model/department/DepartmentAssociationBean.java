@@ -54,10 +54,6 @@ public class DepartmentAssociationBean extends ManagedBeanBase {
 		return DepartmentLabels.getStringLocalized(new StringBuilder("department_associations_").append(association.toLowerCase()).append("_tab_title").toString());
 	}
 
-	public void handleActivityDiagramsChange() {
-		activityDiagramsBean.changeRootEntity(departmentId);
-	}
-
 	@PostConstruct
 	private void init() {
 		changeAction(WebUtil.getLongParamValue(GetParamNames.DEPARTMENT_ID));

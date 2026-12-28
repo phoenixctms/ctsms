@@ -187,10 +187,6 @@ public class UserActivityBean extends ManagedBeanBase {
 		return userActivityModel;
 	}
 
-	public void handleActivityDiagramsChange() {
-		activityDiagramsBean.changeRootEntity(userId);
-	}
-
 	@PostConstruct
 	private void init() {
 		initIn();

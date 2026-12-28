@@ -18,7 +18,7 @@
 			<p:remoteCommand
 				process="@this"
 				name="changeUserActivityDiagrams"
-				actionListener="#{userActivityBean.handleActivityDiagramsChange}"
+				actionListener="#{userActivityBean.activityDiagramsBean.change(userBean.in.id)}"
 				oncomplete="handleUpdateUserTabTitles(xhr, status, args)"
 				update=":tabView:userassociation_form:association_lists:activity_diagrams" />
 			<h:panelGrid columns="1" cellpadding="0"
