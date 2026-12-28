@@ -1,0 +1,26 @@
+Helo #if($notification.maintenanceScheduleItem.responsiblePerson)$maintenancescheduleitem_responsibleperson_firstname#{else}$maintenancescheduleitem_responsiblepersonproxy_firstname#end,
+
+dyma hysbysiad am y digwyddiad canlynol:
+
+   $type
+
+   • Eitem eiddo:            $maintenancescheduleitem_inventory_name
+   • Safle'r eitem eiddo:    $maintenancescheduleitem_inventory_department
+   • Categori'r eitem eiddo: $maintenancescheduleitem_inventory_category
+
+   • Teitl:                  “$notification.maintenanceScheduleItem.title”
+   • Math:                   $maintenancescheduleitem_type
+   • Dyddiad:                $maintenancescheduleitem_nextrecurrence
+
+   • Cyswllt y cwmni:        $maintenancescheduleitem_companycontact_name
+
+Paratowch a/neu cymerwch gamau priodol.
+
+Diolch!
+
+E-bost a gynhyrchwyd gan y system yw hwn (crëwyd: $generated_on); gall fod wedi dyddio erbyn hyn. Peidiwch ag ateb.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+System: $instance_name
