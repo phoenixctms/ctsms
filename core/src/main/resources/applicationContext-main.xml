@@ -3,7 +3,7 @@
 	xmlns="http://www.springframework.org/schema/beans"
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xmlns:lang="http://www.springframework.org/schema/lang"
-	xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-2.0.xsd http://www.springframework.org/schema/lang http://www.springframework.org/schema/lang/spring-lang-2.0.xsd">
+	xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd http://www.springframework.org/schema/lang http://www.springframework.org/schema/lang/spring-lang.xsd">
 	<!-- http://mytechhell.com/blog/?p=322 -->
 	<bean
 		id="applicationContextBundle"
@@ -19,7 +19,7 @@
 	<bean
 		class="org.springframework.beans.factory.config.PropertyPlaceholderConfigurer">
 		<property name="properties">
-			<ref local="applicationContextProperties" />
+			<ref bean="applicationContextProperties" />
 		</property>
 	</bean>
 	<import resource="applicationContext-localDataSource.xml" />
@@ -89,7 +89,7 @@
 		id="notificationMailSenderJavaMailPropertiesFactory"
 		class="org.springframework.beans.factory.config.PropertiesFactoryBean">
 		<property name="properties">
-			<ref local="notificationMailSenderJavaMailProperties" />
+			<ref bean="notificationMailSenderJavaMailProperties" />
 		</property>
 	</bean>
 	<bean
@@ -144,7 +144,7 @@
 		id="massMailMailSenderJavaMailPropertiesFactory"
 		class="org.springframework.beans.factory.config.PropertiesFactoryBean">
 		<property name="properties">
-			<ref local="massMailMailSenderJavaMailProperties" />
+			<ref bean="massMailMailSenderJavaMailProperties" />
 		</property>
 	</bean>
 	<bean
