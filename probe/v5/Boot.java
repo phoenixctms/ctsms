@@ -24,7 +24,7 @@ public class Boot {
       .applySetting("hibernate.connection.password", "ctsms_daotest").applySetting("hibernate.dialect", "org.phoenixctms.ctsms.PostgreSQLDialect")
       .applySetting("hibernate.cache.use_second_level_cache", "false").build();
     MetadataSources s = new MetadataSources(r); for (File f : mappings) s.addFile(f);
-    MetadataBuilder b = s.getMetadataBuilder(); b.applySqlFunction("sql", new Fragment()); b.applySqlFunction("sql_restriction", new org.phoenixctms.ctsms.query.criteria.SqlRestrictionFunction());
+    MetadataBuilder b = s.getMetadataBuilder(); b.applySqlFunction("sql", new org.phoenixctms.ctsms.query.criteria.SqlExpressionFunction()); b.applySqlFunction("sql_restriction", new org.phoenixctms.ctsms.query.criteria.SqlRestrictionFunction());
     return b.build().getSessionFactoryBuilder().applyStatementInspector(Probe::inspect).build();
   }
 }

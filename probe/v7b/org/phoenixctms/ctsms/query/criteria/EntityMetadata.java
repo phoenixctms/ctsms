@@ -9,8 +9,10 @@ import org.hibernate.MappingException;
 import org.hibernate.QueryException;
 import org.hibernate.SessionFactory;
 import org.hibernate.engine.spi.SessionFactoryImplementor;
+import org.hibernate.persister.collection.AbstractCollectionPersister;
 import org.hibernate.persister.entity.AbstractEntityPersister;
 import org.hibernate.type.AssociationType;
+import org.hibernate.type.CollectionType;
 import org.hibernate.type.Type;
 
 /**
@@ -75,15 +77,27 @@ class EntityMetadata {
 		if (propertyName.equals(getIdName())) {
 			return persister.getIdentifierType();
 		}
-		int index = getPropertyIndex(propertyName);
+		int index = Arrays.asList(persister.getPropertyNames()).indexOf(propertyName);
 		return index >= 0 ? persister.getPropertyTypes()[index] : null;
 	}
 
 	/**
 	 * @return the position in the mapping, -1 if there is no such property (or it is the id)
 	 */
+	private static final java.util.Map<Class<?>, java.util.List<String>> MAPPED_NAMES = new java.util.concurrent.ConcurrentHashMap<>();
+	/** Hibernate 7 sorts the properties by name, this is the order in the mapping file */
+	private java.util.List<String> getMappedNames() {
+		return MAPPED_NAMES.computeIfAbsent(persister.getMappedClass(), c -> {
+			java.util.List<String> names = new java.util.ArrayList<>();
+			try (java.io.InputStream in = c.getResourceAsStream("/" + c.getName().replace('.', '/').replaceAll("Impl$", "") + ".hbm.xml")) {
+				java.util.regex.Matcher m = java.util.regex.Pattern.compile("<(?:property|many-to-one|one-to-one|set|bag|list|map)\\s+(?:[a-z-]+=\"[^\"]*\"\\s+)*?name=\"([^\"]+)\"").matcher(new String(in.readAllBytes(), "UTF-8"));
+				while (m.find()) names.add(m.group(1));
+			} catch (java.io.IOException e) { throw new RuntimeException(e); }
+			return names;
+		});
+	}
 	int getPropertyIndex(String propertyName) {
-		return Arrays.asList(persister.getPropertyNames()).indexOf(propertyName);
+		return getMappedNames().indexOf(propertyName) >= 0 && Arrays.asList(persister.getPropertyNames()).contains(propertyName) ? getMappedNames().indexOf(propertyName) : -1;
 	}
 
 	boolean hasProperty(String propertyName) {
@@ -111,6 +125,29 @@ class EntityMetadata {
 			// a collection of values
 			return null;
 		}
+	}
+
+	private AbstractCollectionPersister getCollection(String propertyName) {
+		return (AbstractCollectionPersister) factory.sessionFactory.getMappingMetamodel().getCollectionDescriptor(((CollectionType) getType(propertyName)).getRole());
+	}
+
+	boolean isManyToMany(String collectionName) {
+		return getCollection(collectionName).isManyToMany();
+	}
+
+	boolean isOneToMany(String collectionName) {
+		return getCollection(collectionName).isOneToMany();
+	}
+
+	String getCollectionTable(String collectionName) {
+		return getCollection(collectionName).getTableName();
+	}
+
+	/**
+	 * The column of the collection table with the id of this entity.
+	 */
+	String getCollectionKeyColumn(String collectionName) {
+		return getCollection(collectionName).getKeyColumnNames()[0];
 	}
 
 	String getColumn(String propertyName) {

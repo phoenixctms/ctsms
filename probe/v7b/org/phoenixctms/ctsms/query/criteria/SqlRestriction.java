@@ -31,6 +31,10 @@ class SqlRestriction implements Criterion {
 
 	@Override
 	public String toHql(AbstractCriteria<?> criteria, HqlRenderer renderer) {
+		return toCall(SqlRestrictionFunction.NAME, criteria, renderer) + " = true";
+	}
+
+	String toCall(String function, AbstractCriteria<?> criteria, HqlRenderer renderer) {
 		StringBuilder pattern = new StringBuilder();
 		List<String> arguments = new ArrayList<String>();
 		int valueCount = 0;
@@ -40,7 +44,7 @@ class SqlRestriction implements Criterion {
 			if (token.startsWith("'")) {
 				if (token.indexOf('?') >= 0) {
 					// Hibernate would take it for an argument
-					throw new IllegalArgumentException("question mark in a text of a SQL condition: " + sql);
+					throw new IllegalArgumentException("question mark in a text of SQL: " + sql);
 				}
 				matcher.appendReplacement(pattern, Matcher.quoteReplacement(token));
 			} else if (token.equals("?")) {
@@ -62,6 +66,6 @@ class SqlRestriction implements Criterion {
 		if (valueCount != values.length) {
 			throw new IllegalArgumentException(values.length + " values, but " + valueCount + " parameters: " + sql);
 		}
-		return renderer.getSqlCondition(pattern.toString(), arguments.toArray(new String[0]));
+		return HqlRenderer.getSqlCall(function, pattern.toString(), arguments.toArray(new String[0]));
 	}
 }
