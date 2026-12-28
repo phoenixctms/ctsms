@@ -223,12 +223,12 @@ public class CriteriaRenderingTest {
 		Criteria criteria = new Criteria(session, ECRFField.class, "field").addOrder(Order.asc("value.index"));
 		criteria.createCriteria("fieldValues", "value", CriteriaSpecification.LEFT_JOIN, Restrictions.isNull("value.visit.id"));
 		String sql = check(criteria, "select field_, value_ from " + DOMAIN + "ECRFFieldImpl field_ left join " + DOMAIN
-				+ "ECRFFieldValueImpl value_ with value_.ecrfField.id = field_.id and value_.visit.id is null order by value_.index asc");
-		assertTrue(sql.matches("select .* from ecrf_field (\\w+) left outer join ecrf_field_value (\\w+) on \\(\\2\\.ECRF_FIELD_FK=\\1\\.ID and \\(\\2\\.VISIT_FK is null\\)\\) order by \\2\\.INDEX asc"),
+				+ "ECRFFieldValueImpl value_ with field_.id = value_.ecrfField.id and value_.visit.id is null order by value_.index asc");
+		assertTrue(sql.matches("select .* from ecrf_field (\\w+) left outer join ecrf_field_value (\\w+) on \\(\\1\\.ID=\\2\\.ECRF_FIELD_FK and \\(\\2\\.VISIT_FK is null\\)\\) order by \\2\\.INDEX asc"),
 				sql);
 		criteria = new Criteria(session, ECRFField.class, "field");
 		criteria.createCriteria("fieldValues", "value");
-		check(criteria, "select field_, value_ from " + DOMAIN + "ECRFFieldImpl field_ inner join " + DOMAIN + "ECRFFieldValueImpl value_ with value_.ecrfField.id = field_.id");
+		check(criteria, "select field_, value_ from " + DOMAIN + "ECRFFieldImpl field_ inner join " + DOMAIN + "ECRFFieldValueImpl value_ with field_.id = value_.ecrfField.id");
 	}
 
 	@Test

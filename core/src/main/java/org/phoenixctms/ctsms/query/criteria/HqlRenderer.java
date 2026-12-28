@@ -138,7 +138,7 @@ public class HqlRenderer {
 			if (isEntityJoin(join)) {
 				from.append(getEntity(join).getEntityName());
 				AbstractCriteria<?> owner = getJoinOwner(join);
-				conditions.add(getColumnPath(join, getEntity(owner).getCollectionKeyColumn(getJoinProperty(join))) + " = " + getIdPath(owner));
+				conditions.add(getIdPath(owner) + " = " + getColumnPath(join, getEntity(owner).getCollectionKeyColumn(getJoinProperty(join))));
 			} else {
 				from.append(getAssociation(join));
 			}

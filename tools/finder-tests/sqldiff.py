@@ -156,11 +156,6 @@ def brackets(sql):
     return sql
 
 
-def join_sides(sql):
-    """on a.ID=b.X_FK is on b.X_FK=a.ID"""
-    return re.sub(r'(\son \(*)([\w.]+)=([\w.]+)', lambda m: m.group(1) + '='.join(sorted([m.group(2), m.group(3)])), sql)
-
-
 def exists(sql):
     """What a subquery of "exists" selects does not matter. The one for a collection has no alias in the legacy API, and its columns none in front."""
     sql = re.sub(r'\bexists \(select [\w.]+(?=\s+from )', 'exists (select 1', sql)
@@ -196,7 +191,6 @@ KINDS = [
     ('negation resolved', negations),
     ('blanks before commas', lambda sql: re.sub(r'\s+,', ',', sql)),
     ('aggregate in SQL cast to the type it has', lambda sql: re.sub(r'cast\((max\([\w.]+\)) as int8\)', r'\1', sql)),
-    ('sides of the condition of a join', join_sides),
     ('upper and lower case of columns', lambda sql: re.sub(r'\.\w+', lambda m: m.group().lower(), sql)),
     ('what exists (...) selects, and its alias', lambda sql: re.sub(r'(exists \(select 1\s+from \w+\s+where [\w.]+=)(\w+)\)', lambda m: m.group(1) + m.group(2).lower() + ')', exists(sql))),
     ('brackets that change nothing', brackets),
