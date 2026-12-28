@@ -1,0 +1,27 @@
+Léiwe Member vum Zentrum $course_department,
+
+dëst ass eng Benoriichtegung fir dat follgend Evenement:
+
+   $type
+
+   • Cours:                   $course_name
+   • CV-Titel vum Cours:      $course_cvtitle
+   • Zentrum vum Cours:       $course_department
+   • Kategorie vum Cours:     $course_category
+
+   • Ufank vum Cours:         $course_start
+   • Enn vum Cours:           $course_stop
+   • Frist fir d'Aschreiwung: $course_participationdeadline
+
+Schreift Iech fir dëse Cours an:
+
+   $http_base_url/staff/upcomingCourseOverview.jsf
+
+Merci!
+
+Dëst ass eng E-Mail, déi den $generated_on automatesch vum System erstallt gouf; den Inhalt kéint zwëschenzäitlech net méi aktuell sinn. Äntwert w.e.g. net op dës E-Mail.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instanz: $instance_name
