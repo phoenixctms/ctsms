@@ -15,6 +15,7 @@ import org.hibernate.JDBCException;
 import org.hibernate.SessionFactory;
 import org.hibernate.exception.GenericJDBCException;
 import org.springframework.dao.DataAccessException;
+import org.springframework.jdbc.UncategorizedSQLException;
 import org.springframework.jdbc.support.SQLErrorCodeSQLExceptionTranslator;
 import org.springframework.jdbc.support.SQLExceptionTranslator;
 import org.springframework.jdbc.support.SQLStateSQLExceptionTranslator;
@@ -60,7 +61,10 @@ class HibernateExceptionConverter {
 		if (GenericJDBCException.class == ex.getClass() || ex instanceof JDBCException && LOCK_SQL_STATES.contains(((JDBCException) ex).getSQLState())) {
 			// Hibernate does not know what the error is, but Spring may know the code of the database. And Spring tells a lock that is not free from a deadlock by it:
 			JDBCException jdbcException = (JDBCException) ex;
-			return getJdbcExceptionTranslator().translate("Hibernate operation: " + jdbcException.getMessage(), jdbcException.getSQL(), jdbcException.getSQLException());
+			String task = "Hibernate operation: " + jdbcException.getMessage();
+			DataAccessException translated = getJdbcExceptionTranslator().translate(task, jdbcException.getSQL(), jdbcException.getSQLException());
+			// null if Spring does not know the code either
+			return translated != null ? translated : new UncategorizedSQLException(task, jdbcException.getSQL(), jdbcException.getSQLException());
 		}
 		return SessionFactoryUtils.convertHibernateAccessException(ex);
 	}

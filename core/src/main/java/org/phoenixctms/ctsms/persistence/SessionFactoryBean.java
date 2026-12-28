@@ -3,11 +3,7 @@
 //
 package org.phoenixctms.ctsms.persistence;
 
-import java.io.IOException;
-
 import org.hibernate.boot.Metadata;
-import org.hibernate.boot.MetadataSources;
-import org.hibernate.boot.registry.BootstrapServiceRegistryBuilder;
 import org.hibernate.engine.spi.SessionFactoryImplementor;
 import org.hibernate.integrator.spi.Integrator;
 import org.hibernate.service.spi.SessionFactoryServiceRegistry;
@@ -33,14 +29,8 @@ public class SessionFactoryBean extends LocalSessionFactoryBean {
 
 	private Metadata metadata;
 
-	@Override
-	public void afterPropertiesSet() throws IOException {
-		// as LocalSessionFactoryBean makes them, plus the integrator:
-		setMetadataSources(new MetadataSources(new BootstrapServiceRegistryBuilder()
-				.applyClassLoader(getResourceLoader().getClassLoader())
-				.applyIntegrator(new MetadataKeeper())
-				.build()));
-		super.afterPropertiesSet();
+	public SessionFactoryBean() {
+		setHibernateIntegrators(new MetadataKeeper());
 	}
 
 	public Metadata getMetadata() {
