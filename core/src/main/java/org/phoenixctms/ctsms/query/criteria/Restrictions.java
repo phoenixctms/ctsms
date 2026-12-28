@@ -3,13 +3,20 @@
 //
 package org.phoenixctms.ctsms.query.criteria;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.List;
 import java.util.Locale;
+import java.util.stream.Collectors;
 
 import org.hibernate.type.Type;
 
 public final class Restrictions {
+
+	private final static int MAX_IN_LIST_SIZE = 1024;
+	/** shorter lists keep their length */
+	private final static int MIN_PADDED_IN_LIST_SIZE = 64;
 
 	private static Criterion compare(String propertyName, String operator, Object value) {
 		return (criteria, renderer) -> renderer.getPath(criteria, propertyName) + " " + operator + " " + renderer.addParameter(value);
@@ -72,9 +79,32 @@ public final class Restrictions {
 		return match(propertyName, "ilike", matchMode.toMatchString(value).toLowerCase(Locale.ROOT));
 	}
 
+	/**
+	 * Long lists are split, as HQL cannot be parsed with one of many thousand values. And they are filled up with their last value to a few lengths, as Hibernate
+	 * keeps a translated query for each length.
+	 */
 	public static Criterion in(String propertyName, Collection<?> values) {
-		Object[] copy = values.toArray();
-		return (criteria, renderer) -> renderer.getPath(criteria, propertyName) + " in (" + renderer.addParameter(Arrays.asList(copy)) + ")";
+		List<List<Object>> parts = new ArrayList<List<Object>>();
+		List<Object> copy = new ArrayList<Object>(values);
+		for (int i = 0; i == 0 || i < copy.size(); i += MAX_IN_LIST_SIZE) {
+			parts.add(pad(copy.subList(i, Math.min(i + MAX_IN_LIST_SIZE, copy.size()))));
+		}
+		return (criteria, renderer) -> {
+			String path = renderer.getPath(criteria, propertyName);
+			String hql = parts.stream().map(part -> path + " in (" + renderer.addParameter(part) + ")").collect(Collectors.joining(" or "));
+			return parts.size() > 1 ? "(" + hql + ")" : hql;
+		};
+	}
+
+	private static List<Object> pad(List<Object> values) {
+		List<Object> result = new ArrayList<Object>(values);
+		if (values.size() > MIN_PADDED_IN_LIST_SIZE) {
+			int size = Integer.highestOneBit(values.size() - 1) << 1;
+			while (result.size() < size) {
+				result.add(values.get(values.size() - 1));
+			}
+		}
+		return result;
 	}
 
 	public static Criterion in(String propertyName, Object... values) {

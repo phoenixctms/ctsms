@@ -3,6 +3,8 @@
 //
 package org.phoenixctms.ctsms.query.criteria;
 
+import java.util.Arrays;
+
 import org.hibernate.MappingException;
 import org.hibernate.QueryException;
 import org.hibernate.SessionFactory;
@@ -67,8 +69,8 @@ class EntityMetadata {
 		if (propertyName.equals(getIdName())) {
 			return persister.getIdentifierType();
 		}
-		Integer index = persister.getEntityMetamodel().getPropertyIndexOrNull(propertyName);
-		return index != null ? persister.getPropertyTypes()[index] : null;
+		int index = Arrays.asList(persister.getPropertyNames()).indexOf(propertyName);
+		return index >= 0 ? persister.getPropertyTypes()[index] : null;
 	}
 
 	boolean hasProperty(String propertyName) {

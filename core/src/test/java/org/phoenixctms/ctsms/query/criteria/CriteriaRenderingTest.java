@@ -10,9 +10,12 @@ import static org.testng.Assert.assertTrue;
 import static org.testng.Assert.expectThrows;
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 
@@ -135,6 +138,38 @@ public class CriteriaRenderingTest {
 		checkCondition(Restrictions.isNotNull("trial"), "this_.trial is not null");
 		checkCondition(Restrictions.idEq(1L), "this_.id = :p1");
 		checkCondition(Restrictions.eqProperty("title", "this.token"), "this_.title = this_.token");
+	}
+
+	/**
+	 * @param sizes of the lists the values are split into
+	 */
+	private void checkInList(int count, String condition, int... sizes) {
+		List<Object> values = new ArrayList<Object>();
+		for (long i = 0; i < count; i++) {
+			values.add(i);
+		}
+		HqlRenderer renderer = new HqlRenderer(groups().add(Restrictions.in("id", values)).query, new EntityMetadata.Factory(sessionFactory));
+		assertEquals(renderer.render(), "select this_" + GROUP + " where " + condition);
+		List<Object> bound = new ArrayList<Object>();
+		for (int i = 0; i < sizes.length; i++) {
+			Collection<?> list = (Collection<?>) renderer.getParameters().get(i).value;
+			assertEquals(list.size(), sizes[i]);
+			bound.addAll(list);
+		}
+		assertEquals(renderer.getParameters().size(), sizes.length);
+		assertEquals(new ArrayList<Object>(new LinkedHashSet<Object>(bound)), values);
+	}
+
+	@Test
+	public void inLists() {
+		checkInList(0, "this_.id in (:p1)", 0);
+		checkInList(1, "this_.id in (:p1)", 1);
+		checkInList(64, "this_.id in (:p1)", 64);
+		checkInList(65, "this_.id in (:p1)", 128);
+		checkInList(128, "this_.id in (:p1)", 128);
+		checkInList(1024, "this_.id in (:p1)", 1024);
+		checkInList(1025, "(this_.id in (:p1) or this_.id in (:p2))", 1024, 1);
+		checkInList(2500, "(this_.id in (:p1) or this_.id in (:p2) or this_.id in (:p3))", 1024, 1024, 512);
 	}
 
 	@Test
