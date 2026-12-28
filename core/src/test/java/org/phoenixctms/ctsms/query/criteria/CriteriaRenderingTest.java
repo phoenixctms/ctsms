@@ -162,7 +162,8 @@ public class CriteriaRenderingTest {
 
 	@Test
 	public void inLists() {
-		checkInList(0, "this_.id in (:p1)", 0);
+		checkInList(0, "1 = 0");
+		checkCondition(Restrictions.not(Restrictions.in("id")), "not (1 = 0)");
 		checkInList(1, "this_.id in (:p1)", 1);
 		checkInList(64, "this_.id in (:p1)", 64);
 		checkInList(65, "this_.id in (:p1)", 128);

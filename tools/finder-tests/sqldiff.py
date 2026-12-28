@@ -31,15 +31,24 @@ def column_aliases(sql):
 
 
 def select_list(sql):
-    """The columns of each table, whatever their order: "a.ID, b.ID, a.{17 columns}" is "a.{18 columns}, b.ID"."""
+    """The columns of each table, whatever their order: "a.ID, b.ID, a.{17 columns}" is "a.{18 columns}, b.ID". Without a number of columns, the names stay."""
     match = re.match(r'select ((?:[\w]+\.(?:\w+|\{\d+ columns\})(?:, )?)+)(?=\n|$| from)', sql)
     if not match or '{' not in match.group(1):
         return sql
-    count = collections.OrderedDict()
+    count, names = collections.Counter(), collections.defaultdict(list)
     for table, column in re.findall(r'(\w+)\.(\w+|\{\d+ columns\})', match.group(1)):
         number = re.match(r'\{(\d+)', column)
-        count[table] = count.get(table, 0) + (int(number.group(1)) if number else 1)
-    return 'select ' + ', '.join('%s.{%d columns}' % item for item in sorted(count.items())) + sql[match.end():]
+        if number:
+            count[table] += int(number.group(1))
+        else:
+            names[table].append(column)
+    columns = []
+    for table in sorted(set(count) | set(names)):
+        if table in count:
+            columns.append('%s.{%d columns}' % (table, count[table] + len(names[table])))
+        else:
+            columns += ['%s.%s' % (table, column) for column in sorted(names[table])]
+    return 'select ' + ', '.join(columns) + sql[match.end():]
 
 
 def split(condition, operator):
@@ -146,10 +155,17 @@ KINDS = [
 
 
 def normalize(sql, without=None):
+    """The rules do not apply to texts in quotes."""
+    texts = []
+
+    def keep(match):
+        texts.append(match.group())
+        return "'%d'" % (len(texts) - 1)
+    sql = re.sub(r"'(?:[^']|'')*'", keep, sql)
     for name, function in KINDS:
         if name != without:
             sql = function(re.sub(r'  +', ' ', sql))
-    return sql
+    return re.sub(r"'(\d+)'", lambda match: texts[int(match.group(1))], sql)
 
 
 def parse(path):
@@ -169,7 +185,7 @@ def parse(path):
 
 
 def main(old_directory, new_directory):
-    counts, examples, rest, serious, reordered, moved, total = collections.Counter(), {}, [], [], 0, 0, 0
+    counts, examples, rest, serious, moved, total = collections.Counter(), {}, [], [], 0, 0
     for name in sorted(set(os.listdir(old_directory)) | set(os.listdir(new_directory))):
         old_path, new_path = os.path.join(old_directory, name), os.path.join(new_directory, name)
         if not (os.path.exists(old_path) and os.path.exists(new_path)):
@@ -197,10 +213,7 @@ def main(old_directory, new_directory):
                 if old_head != new_head:
                     serious.append('%s: "%s", now "%s"' % (where, old_head, new_head))
                 if old_values != new_values:
-                    if [sorted(re.split(r', ', line[5:])) for line in old_values] == [sorted(re.split(r', ', line[5:])) for line in new_values]:
-                        reordered += 1
-                    else:
-                        serious.append('%s: values %s, now %s' % (where, old_values, new_values))
+                    serious.append('%s: values %s, now %s' % (where, old_values, new_values))
                 if old_sql == new_sql:
                     continue
                 total += 1
@@ -217,8 +230,6 @@ def main(old_directory, new_directory):
         if counts[kind]:
             where, old_sql, new_sql = examples[kind]
             print('%4d  %s\n      %s\n      - %s\n      + %s' % (counts[kind], kind, where, old_sql.replace('\n', ' '), new_sql.replace('\n', ' ')))
-    if reordered:
-        print('%4d  order of the parameters' % reordered)
     if moved:
         print('%4d  order of the statements of a call' % moved)
     print('\n%d of no known kind' % len(rest))
