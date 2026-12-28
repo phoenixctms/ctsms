@@ -124,6 +124,7 @@ public class HqlRenderer {
 		StringBuilder from = new StringBuilder(" from ").append(getEntity(query.root).getEntityName()).append(" ").append(getHqlAlias(query.root));
 		Set<String> associations = new HashSet<String>();
 		for (AbstractCriteria<?> join : query.joins) {
+			getEntity(join); // fails if it is no association
 			String association = getHqlAlias(getJoinOwner(join)) + "." + getJoinProperty(join);
 			if (!associations.add(association)) {
 				throw new QueryException("duplicate association path: " + association);
