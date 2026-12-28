@@ -1,15 +1,10 @@
 package org.phoenixctms.ctsms.web.model.department;
 
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
-
 import org.phoenixctms.ctsms.web.model.shared.ActivityDiagramsBeanBase;
 
 /**
- * The activity tab of a site. The diagrams are loaded when the tab is opened.
+ * The activity diagrams in the summaries of a site (DepartmentAssociationBean). They are loaded when their tab is opened.
  */
-@ManagedBean
-@ViewScoped
 public class DepartmentActivityBean extends ActivityDiagramsBeanBase {
 
 	public DepartmentActivityBean() {
