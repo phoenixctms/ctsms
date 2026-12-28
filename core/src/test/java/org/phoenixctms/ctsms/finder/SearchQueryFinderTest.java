@@ -249,8 +249,11 @@ public class SearchQueryFinderTest extends SearchTestBase {
 		filter("date with time", DBModule.PROBAND_DB, "autoDeleteDeadline", "2026-06-10 00:00");
 		filter("timestamp, day", DBModule.PROBAND_DB, "modifiedTimestamp", "2026-01-03");
 		filter("timestamp, minute", DBModule.PROBAND_DB, "modifiedTimestamp", "2026-01-03 08:00");
-		// a time is a date for the entities:
-		filterFails("time", DBModule.INPUT_FIELD_DB, "minTime", "10:30");
+		// by the hour:
+		filter("time", DBModule.INPUT_FIELD_DB, "minTime", "10:30");
+		filter("time, another hour", DBModule.INPUT_FIELD_DB, "minTime", "11:15");
+		filter("time of a joined record", DBModule.PROBAND_DB, "inquiryValues.value.timeValue", "14:00");
+		filterFails("no time", DBModule.INPUT_FIELD_DB, "minTime", "x");
 		for (String value : List.of("2026-01-03", "2026-01-03 08:00")) {
 			PSFVO psf = psf(null, null, "id", true, "modifiedTimestamp", value);
 			psf.setFilterTimeZone("Europe/Vienna");

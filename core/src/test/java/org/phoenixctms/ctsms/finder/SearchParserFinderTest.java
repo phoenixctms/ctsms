@@ -249,6 +249,10 @@ public class SearchParserFinderTest extends SearchTestBase {
 		read(DBModule.PROBAND_DB, "proband.inquiryValues.value.floatValue = x");
 		read(DBModule.PROBAND_DB, "proband.autoDeleteDeadline = x");
 		read(DBModule.PROBAND_DB, "proband.person = x");
+		read(DBModule.PROBAND_DB, "proband.person = yes");
+		read(DBModule.PROBAND_DB, "proband.person = 1");
+		read(DBModule.PROBAND_DB, "proband.person = TRUE");
+		read(DBModule.PROBAND_DB, "proband.person = False");
 		read(DBModule.TRIAL_DB, "trial.name = a\n\u2227 \u2228 trial.name = b");
 		read(DBModule.TRIAL_DB, "<trial.name = a");
 		read(DBModule.TRIAL_DB, "<unknown = a>");
@@ -279,6 +283,11 @@ public class SearchParserFinderTest extends SearchTestBase {
 				+ "{\"property\": \"proband.inquiryValues.value.floatValue\", \"restriction\": \"EQ\", \"value\": \"1.5\"}, "
 				+ "{\"property\": \"proband.autoDeleteDeadline\", \"restriction\": \"EQ\", \"value\": \"2026-06-10\"}, "
 				+ "{\"property\": \"proband.autoDeleteDeadline\", \"restriction\": \"EQ\", \"value\": null}]");
+		read(DBModule.PROBAND_DB, "[{\"property\": \"proband.person\", \"restriction\": \"EQ\", \"booleanValue\": \"FALSE\"}, "
+				+ "{\"property\": \"proband.person\", \"restriction\": \"EQ\", \"value\": true}]");
+		read(DBModule.PROBAND_DB, "[{\"property\": \"proband.person\", \"restriction\": \"EQ\", \"booleanValue\": \"yes\"}]");
+		read(DBModule.PROBAND_DB, "[{\"property\": \"proband.person\", \"restriction\": \"EQ\", \"booleanValue\": [\"yes\"]}]");
+		read(DBModule.PROBAND_DB, "[{\"property\": \"proband.person\", \"restriction\": \"EQ\", \"value\": {\"booleanValue\": true}}]");
 		read(DBModule.TRIAL_DB, "{\"propertyId\": 1, \"restrictionId\": 722}");
 		read(DBModule.TRIAL_DB, "{\"other\": 1}");
 		read(DBModule.TRIAL_DB, "[1]");

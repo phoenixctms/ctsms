@@ -42,7 +42,7 @@
         overflowToDisk="true" />
 
   <cache
-    name="org.hibernate.cache.StandardQueryCache"
+    name="default-query-results-region"
     maxElementsInMemory="10000"
     eternal="false"
     timeToIdleSeconds="3600"
@@ -51,7 +51,7 @@
   </cache>
 
   <cache
-    name="org.hibernate.cache.UpdateTimestampsCache"
+    name="default-update-timestamps-region"
     maxElementsInMemory="10000"
     eternal="true">
   </cache> -->
@@ -64,7 +64,7 @@
         overflowToDisk="false" />
 
   <cache
-    name="org.hibernate.cache.StandardQueryCache"
+    name="default-query-results-region"
     maxElementsInMemory="30000"
     eternal="false"
     timeToIdleSeconds="10800"
@@ -74,7 +74,7 @@
 
   <!-- http://stackoverflow.com/questions/12524601/hibernate-ehcache-how-does-maxelementsinmemory-work -->
   <cache
-    name="org.hibernate.cache.UpdateTimestampsCache"
+    name="default-update-timestamps-region"
     maxElementsInMemory="30000"
     eternal="true">
   </cache> <!-- number of tables in your underlying domain model. -->

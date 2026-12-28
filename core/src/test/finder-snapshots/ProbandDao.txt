@@ -271,7 +271,7 @@ count: 1
 Proband in this order: 1001
 row count: 2
 sql, executed 1x:
-  select count(distinct this_.ID) as y0_
+  select count(distinct (this_.ID)) as y0_
   from PROBAND this_
   inner join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.PROBAND_FK
   inner join INQUIRY inquiryimp2_ on inquiryval1_.INQUIRY_FK=inquiryimp2_.ID
@@ -497,7 +497,7 @@ count: 1
 Proband in this order: 1004
 row count: 1
 sql, executed 1x:
-  select count(distinct this_.ID) as y0_
+  select count(distinct (this_.ID)) as y0_
   from PROBAND this_
   inner join MONEY_TRANSFER moneytrans1_ on this_.ID=moneytrans1_.PROBAND_FK
   where moneytrans1_.TRIAL_FK=? and not exists (select probandListEntry_.ID as y0_

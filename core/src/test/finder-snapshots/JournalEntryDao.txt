@@ -1134,15 +1134,7 @@ sql, executed 1x:
 
 == findRecentMax: trial, maximum 0
 count: 0
-in this order: 
-sql, executed 1x:
-  select this_.{27 columns}, journalcat1_.{8 columns}
-  from JOURNAL_ENTRY this_
-  left outer join JOURNAL_CATEGORY journalcat1_ on this_.CATEGORY_FK=journalcat1_.ID
-  where (this_.SYSTEM_MESSAGE=? or (this_.SYSTEM_MESSAGE=? and this_.SYSTEM_MESSAGE_MODULE=?)) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and this_.TRIAL_FK is not null
-  order by this_.ID desc
-  limit ?
-  -- false, true, 'TRIAL_JOURNAL', 'TRIAL_JOURNAL', 0
+in any order: 
 
 == findRecentMax: module without records
 count: 0

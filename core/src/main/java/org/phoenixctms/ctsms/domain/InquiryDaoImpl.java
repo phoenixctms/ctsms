@@ -14,7 +14,6 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Set;
 
-import org.hibernate.Hibernate;
 import org.hibernate.criterion.CriteriaSpecification;
 import org.hibernate.criterion.Criterion;
 import org.hibernate.criterion.Junction;
@@ -22,6 +21,7 @@ import org.hibernate.criterion.MatchMode;
 import org.hibernate.criterion.Order;
 import org.hibernate.criterion.Projections;
 import org.hibernate.criterion.Restrictions;
+import org.hibernate.type.StandardBasicTypes;
 import org.phoenixctms.ctsms.compare.VOIDComparator;
 import org.phoenixctms.ctsms.enumeration.TextBundle;
 import org.phoenixctms.ctsms.query.CategoryCriterion;
@@ -117,7 +117,7 @@ public class InquiryDaoImpl
 		return Restrictions.sqlRestriction(
 				"lower(" + buildUniqueInquiryNameSql() + ") like ?",
 				nameInfixPattern,
-				Hibernate.STRING);
+				StandardBasicTypes.STRING);
 	}
 
 	private static void addUniqueInquiryNameMatchRestriction(Junction junction, String nameInfix) {

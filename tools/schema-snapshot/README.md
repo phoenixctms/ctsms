@@ -55,5 +55,5 @@ In `core/src/test/schema-snapshots`, a block per table or entity, everything sor
 
 ## With another Hibernate version
 
-`SchemaSnapshot.java` is the only part that uses classes of Hibernate, and is not part of the build (`java` compiles it when it runs). It has to follow the version: from Hibernate 5 on the
-mappings come from `MetadataSources`. The extension of the mapping files and the class of the dialect are set in `run.sh`. `snapshot.py` stops with an error at DDL it does not know.
+`SchemaSnapshot.java` is the only part that uses classes of Hibernate, and is not part of the build (`java` compiles it when it runs). It has to follow the version, and is
+written for Hibernate 5.6 now. The extension of the mapping files and the class of the dialect are set in `run.sh`. `snapshot.py` stops with an error at DDL it does not know.

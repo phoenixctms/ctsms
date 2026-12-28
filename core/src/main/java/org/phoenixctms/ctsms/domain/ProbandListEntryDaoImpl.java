@@ -15,7 +15,6 @@ import java.util.List;
 import java.util.Set;
 
 import org.hibernate.Criteria;
-import org.hibernate.Hibernate;
 import org.hibernate.criterion.CriteriaSpecification;
 import org.hibernate.criterion.Criterion;
 import org.hibernate.criterion.DetachedCriteria;
@@ -24,6 +23,7 @@ import org.hibernate.criterion.ProjectionList;
 import org.hibernate.criterion.Projections;
 import org.hibernate.criterion.Restrictions;
 import org.hibernate.criterion.Subqueries;
+import org.hibernate.type.StandardBasicTypes;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
 import org.phoenixctms.ctsms.vo.PSFVO;
@@ -53,7 +53,7 @@ public class ProbandListEntryDaoImpl
 				"count(*) as selectionValuesCount",
 				"{alias}.id having count(*) = " + selectionSetValueIds.size(),
 				new String[] { "selectionValuesCount" },
-				new org.hibernate.type.Type[] { Hibernate.LONG }));
+				new org.hibernate.type.Type[] { StandardBasicTypes.LONG }));
 		listEntryCriteria.setProjection(proj);
 		return listEntryCriteria;
 	}

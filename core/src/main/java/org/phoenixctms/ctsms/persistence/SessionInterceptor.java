@@ -8,16 +8,24 @@ import org.aopalliance.intercept.MethodInvocation;
 import org.hibernate.HibernateException;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
+import org.hibernate.Transaction;
 import org.springframework.dao.DataAccessResourceFailureException;
-import org.springframework.orm.hibernate3.SessionFactoryUtils;
-import org.springframework.orm.hibernate3.SessionHolder;
+import org.springframework.orm.hibernate5.SessionFactoryUtils;
+import org.springframework.orm.hibernate5.SessionHolder;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
  * Stands in front of each DAO and service (applicationContext.xml.vsl). A call with a session on the thread, usually that of a transaction, uses it. Any other call gets a session
- * for its duration, whose changes are flushed after it: writes of a DAO without a transaction, as dbtool does many, are stored by this flush only.
+ * and a transaction for its duration, as Hibernate writes nothing without one: dbtool calls many DAOs without a transaction. The methods named ...Txn begin and end a transaction
+ * themselves. They get a session of their own even within a transaction, whose changes they must neither commit nor depend on (ErrorDao.createTxn).
  */
 public class SessionInterceptor implements MethodInterceptor {
+
+	private static final String OWN_TRANSACTION_SUFFIX = "Txn";
+
+	private static boolean hasOwnTransaction(MethodInvocation invocation) {
+		return invocation.getMethod().getName().endsWith(OWN_TRANSACTION_SUFFIX);
+	}
 
 	private SessionFactory sessionFactory;
 	private HibernateExceptionConverter exceptionConverter;
@@ -29,24 +37,56 @@ public class SessionInterceptor implements MethodInterceptor {
 
 	@Override
 	public Object invoke(MethodInvocation invocation) throws Throwable {
-		if (TransactionSynchronizationManager.hasResource(sessionFactory)) {
-			try {
-				return invocation.proceed();
-			} catch (HibernateException ex) {
-				throw exceptionConverter.convert(ex);
-			}
-		}
-		Session session = openSession();
-		TransactionSynchronizationManager.bindResource(sessionFactory, new SessionHolder(session));
+		boolean ownTransaction = hasOwnTransaction(invocation);
 		try {
-			Object result = invocation.proceed();
-			session.flush();
-			return result;
-		} catch (HibernateException ex) {
+			if (!ownTransaction && TransactionSynchronizationManager.hasResource(sessionFactory)) {
+				return invocation.proceed();
+			}
+			return invokeWithNewSession(invocation, !ownTransaction);
+		} catch (RuntimeException ex) {
 			throw exceptionConverter.convert(ex);
+		}
+	}
+
+	private Object invokeWithNewSession(MethodInvocation invocation, boolean beginTransaction) throws Throwable {
+		Session session = openSession();
+		SessionHolder sessionHolder = new SessionHolder(session);
+		// it is closed here, not at the end of a transaction around the call:
+		sessionHolder.setSynchronizedWithTransaction(true);
+		Object suspended = TransactionSynchronizationManager.unbindResourceIfPossible(sessionFactory);
+		TransactionSynchronizationManager.bindResource(sessionFactory, sessionHolder);
+		try {
+			if (!beginTransaction) {
+				return invocation.proceed();
+			}
+			Transaction transaction = session.beginTransaction();
+			sessionHolder.setTransaction(transaction);
+			boolean completed = false;
+			try {
+				Object result = invocation.proceed();
+				// the holder has another one after commitAndResumeTransaction()
+				sessionHolder.getTransaction().commit();
+				completed = true;
+				return result;
+			} finally {
+				if (!completed) {
+					rollback(sessionHolder.getTransaction());
+				}
+			}
 		} finally {
 			TransactionSynchronizationManager.unbindResource(sessionFactory);
+			if (suspended != null) {
+				TransactionSynchronizationManager.bindResource(sessionFactory, suspended);
+			}
 			SessionFactoryUtils.closeSession(session);
+		}
+	}
+
+	private static void rollback(Transaction transaction) {
+		try {
+			transaction.rollback();
+		} catch (RuntimeException ex) {
+			// the exception that led to it is the one to report
 		}
 	}
 

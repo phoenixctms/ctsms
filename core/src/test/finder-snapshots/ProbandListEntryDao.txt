@@ -109,7 +109,7 @@ count: 1
 ProbandListEntry in this order: 1305
 row count: 3
 sql, executed 1x:
-  select count(distinct this_.ID) as y0_
+  select count(distinct (this_.ID)) as y0_
   from PROBAND_LIST_ENTRY this_
   inner join PROBAND probandimp1_ on this_.PROBAND_FK=probandimp1_.ID
   inner join PROBAND_CONTACT_PARTICULARS sortjoin2_ on probandimp1_.PERSON_PARTICULARS_FK=sortjoin2_.ID
@@ -136,7 +136,7 @@ count: 2
 ProbandListEntry in this order: 1301 1302
 row count: 7
 sql, executed 1x:
-  select count(distinct this_.ID) as y0_
+  select count(distinct (this_.ID)) as y0_
   from PROBAND_LIST_ENTRY this_
   inner join PROBAND_LIST_STATUS_ENTRY probandlis1_ on this_.LAST_STATUS_FK=probandlis1_.ID
   inner join PROBAND_LIST_STATUS_TYPE probandlis2_ on probandlis1_.STATUS_FK=probandlis2_.ID
@@ -774,7 +774,7 @@ sql, executed 1x:
 == getTrialRandomizeSelectStratificationTagValuesCount: no value
 value: 7
 sql, executed 1x:
-  select count(distinct this_.ID) as y0_
+  select count(distinct (this_.ID)) as y0_
   from PROBAND_LIST_ENTRY this_
   inner join PROBAND randomizat1_ on this_.PROBAND_FK=randomizat1_.ID
   inner join TRIAL randomizat2_ on this_.TRIAL_FK=randomizat2_.ID
@@ -790,7 +790,7 @@ sql, executed 1x:
 == getTrialRandomizeSelectStratificationTagValuesCount: trial, no value
 value: 4
 sql, executed 1x:
-  select count(distinct this_.ID) as y0_
+  select count(distinct (this_.ID)) as y0_
   from PROBAND_LIST_ENTRY this_
   inner join PROBAND randomizat1_ on this_.PROBAND_FK=randomizat1_.ID
   inner join TRIAL randomizat2_ on this_.TRIAL_FK=randomizat2_.ID
@@ -806,7 +806,7 @@ sql, executed 1x:
 == getTrialRandomizeSelectStratificationTagValuesCount: value, not of the entry to delete
 value: 1
 sql, executed 1x:
-  select count(distinct this_.ID) as y0_
+  select count(distinct (this_.ID)) as y0_
   from PROBAND_LIST_ENTRY this_
   inner join PROBAND randomizat1_ on this_.PROBAND_FK=randomizat1_.ID
   inner join PROBAND_LIST_ENTRY_TAG_VALUE probandlis3_ on this_.ID=probandlis3_.LIST_ENTRY_FK
@@ -821,7 +821,7 @@ sql, executed 1x:
 == getTrialRandomizeSelectStratificationTagValuesCount: unused value
 value: 0
 sql, executed 1x:
-  select count(distinct this_.ID) as y0_
+  select count(distinct (this_.ID)) as y0_
   from PROBAND_LIST_ENTRY this_
   inner join PROBAND randomizat1_ on this_.PROBAND_FK=randomizat1_.ID
   inner join PROBAND_LIST_ENTRY_TAG_VALUE probandlis3_ on this_.ID=probandlis3_.LIST_ENTRY_FK
@@ -836,7 +836,7 @@ sql, executed 1x:
 == getTrialRandomizeSelectStratificationTagValuesCount: trial, value, exclude
 value: 0
 sql, executed 1x:
-  select count(distinct this_.ID) as y0_
+  select count(distinct (this_.ID)) as y0_
   from PROBAND_LIST_ENTRY this_
   inner join PROBAND randomizat1_ on this_.PROBAND_FK=randomizat1_.ID
   inner join PROBAND_LIST_ENTRY_TAG_VALUE probandlis3_ on this_.ID=probandlis3_.LIST_ENTRY_FK
@@ -933,7 +933,7 @@ sql, executed 4x:
 == getTrialRandomizeTextStratificationTagValuesCount: all
 value: 8
 sql, executed 1x:
-  select count(distinct this_.ID) as y0_
+  select count(distinct (this_.ID)) as y0_
   from PROBAND_LIST_ENTRY this_
   inner join PROBAND randomizat1_ on this_.PROBAND_FK=randomizat1_.ID
   inner join TRIAL randomizat2_ on this_.TRIAL_FK=randomizat2_.ID
@@ -943,7 +943,7 @@ sql, executed 1x:
 == getTrialRandomizeTextStratificationTagValuesCount: trial, with text
 value: 2
 sql, executed 1x:
-  select count(distinct this_.ID) as y0_
+  select count(distinct (this_.ID)) as y0_
   from PROBAND_LIST_ENTRY this_
   inner join PROBAND randomizat1_ on this_.PROBAND_FK=randomizat1_.ID
   inner join PROBAND_LIST_ENTRY_TAG_VALUE probandlis3_ on this_.ID=probandlis3_.LIST_ENTRY_FK
@@ -956,7 +956,7 @@ sql, executed 1x:
 == getTrialRandomizeTextStratificationTagValuesCount: trial, without text
 value: 1
 sql, executed 1x:
-  select count(distinct this_.ID) as y0_
+  select count(distinct (this_.ID)) as y0_
   from PROBAND_LIST_ENTRY this_
   inner join PROBAND randomizat1_ on this_.PROBAND_FK=randomizat1_.ID
   inner join TRIAL randomizat2_ on this_.TRIAL_FK=randomizat2_.ID
@@ -970,7 +970,7 @@ sql, executed 1x:
 == getTrialRandomizeTextStratificationTagValuesCount: with text, exclude
 value: 1
 sql, executed 1x:
-  select count(distinct this_.ID) as y0_
+  select count(distinct (this_.ID)) as y0_
   from PROBAND_LIST_ENTRY this_
   inner join PROBAND randomizat1_ on this_.PROBAND_FK=randomizat1_.ID
   inner join PROBAND_LIST_ENTRY_TAG_VALUE probandlis3_ on this_.ID=probandlis3_.LIST_ENTRY_FK

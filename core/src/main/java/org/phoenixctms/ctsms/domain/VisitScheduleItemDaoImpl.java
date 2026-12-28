@@ -22,7 +22,6 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 import org.hibernate.Criteria;
-import org.hibernate.Hibernate;
 import org.hibernate.criterion.CriteriaSpecification;
 import org.hibernate.criterion.Junction;
 import org.hibernate.criterion.MatchMode;
@@ -32,6 +31,7 @@ import org.hibernate.criterion.ProjectionList;
 import org.hibernate.criterion.Projections;
 import org.hibernate.criterion.Restrictions;
 import org.hibernate.loader.criteria.CriteriaQueryTranslator;
+import org.hibernate.type.StandardBasicTypes;
 import org.phoenixctms.ctsms.compare.VisitScheduleItemComparator;
 import org.phoenixctms.ctsms.enumeration.VariablePeriod;
 import org.phoenixctms.ctsms.enumeration.VisitScheduleDateMode;
@@ -255,22 +255,22 @@ public class VisitScheduleItemDaoImpl
 		sqlColumns.put("tagStart", new SQLProjection(
 				tagStartOffsetSql + " as tagStart",
 				new String[] { "tagStart" },
-				new org.hibernate.type.Type[] { Hibernate.TIMESTAMP },
+				new org.hibernate.type.Type[] { StandardBasicTypes.TIMESTAMP },
 				tagStartOffsetSql));
 		sqlColumns.put("tagStop", new SQLProjection(
 				tagStopOffsetSql + " as tagStop",
 				new String[] { "tagStop" },
-				new org.hibernate.type.Type[] { Hibernate.TIMESTAMP },
+				new org.hibernate.type.Type[] { StandardBasicTypes.TIMESTAMP },
 				tagStopOffsetSql));
 		sqlColumns.put("durationStop", new SQLProjection(
 				durationStopOffsetSql + " as durationStop",
 				new String[] { "durationStop" },
-				new org.hibernate.type.Type[] { Hibernate.TIMESTAMP },
+				new org.hibernate.type.Type[] { StandardBasicTypes.TIMESTAMP },
 				durationStopOffsetSql));
 		sqlColumns.put("probandId", new SQLProjection(
 				probandIdSql + " as probandId",
 				new String[] { "probandId" },
-				new org.hibernate.type.Type[] { Hibernate.LONG },
+				new org.hibernate.type.Type[] { StandardBasicTypes.LONG },
 				probandIdSql));
 		return sqlColumns;
 	}
@@ -536,7 +536,7 @@ public class VisitScheduleItemDaoImpl
 				"greatest(max({alias}.stop), max(" + ((SQLProjection) sqlColumns.get("tagStop")).getSql() + "), max(" + ((SQLProjection) sqlColumns.get("durationStop")).getSql()
 						+ ")) as maxStop",
 				new String[] { "maxStop" },
-				new org.hibernate.type.Type[] { Hibernate.TIMESTAMP }));
+				new org.hibernate.type.Type[] { StandardBasicTypes.TIMESTAMP }));
 		visitScheduleItemCriteria.setProjection(proj);
 		return (Timestamp) visitScheduleItemCriteria.uniqueResult();
 	}
@@ -552,7 +552,7 @@ public class VisitScheduleItemDaoImpl
 		proj.add(Projections.sqlProjection(
 				"least(min({alias}.start), min(" + ((SQLProjection) sqlColumns.get("tagStart")).getSql() + ")) as minStart",
 				new String[] { "minStart" },
-				new org.hibernate.type.Type[] { Hibernate.TIMESTAMP }));
+				new org.hibernate.type.Type[] { StandardBasicTypes.TIMESTAMP }));
 		visitScheduleItemCriteria.setProjection(proj);
 		return (Timestamp) visitScheduleItemCriteria.uniqueResult();
 	}

@@ -86,17 +86,8 @@
 #if ($enableCaching)
                 <prop key="hibernate.cache.use_query_cache">$hibernateEnableCache</prop>
 #end
-#if ($stringUtils.isNotBlank($hibernateCacheProvider))
-                <prop key="hibernate.cache.provider_class">$hibernateCacheProvider</prop>
-#end
-#if ($stringUtils.isNotBlank($hibernateQueryCacheFactory))
-                <prop key="hibernate.cache.query_cache_factory">$hibernateQueryCacheFactory</prop>
-#end
 #if ($stringUtils.isNotBlank($hibernateConnectionReleaseMode))
                 <prop key="hibernate.connection.release_mode">$hibernateConnectionReleaseMode</prop>
-#end
-#if ($stringUtils.isNotBlank($hibernateTransactionFactoryClass))
-        <property name="transaction.factory_class">$hibernateTransactionFactoryClass</property>
 #end
                 <!-- applicationContext hibernateProperties merge-point -->
             </props>
@@ -145,7 +136,7 @@
 		<constructor-arg index="0" type="java.net.URL" value="classpath:ehcache.xml"/>
 	</bean> -->
 
-    <!-- Opens, flushes and closes the Hibernate session of a call outside of a transaction -->
+    <!-- Gives a call outside of a transaction a Hibernate session and a transaction of its own -->
     <bean id="${beanNamePrefix}hibernateInterceptor" class="org.phoenixctms.ctsms.persistence.SessionInterceptor">
         <property name="sessionFactory" ref="${beanNamePrefix}sessionFactory"/>
         <!-- applicationContext hibernateInterceptor merge-point -->

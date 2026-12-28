@@ -139,7 +139,7 @@ count: 1
 Staff in this order: 142
 row count: 3
 sql, executed 1x:
-  select count(distinct this_.ID) as y0_
+  select count(distinct (this_.ID)) as y0_
   from STAFF this_
   inner join STAFF_STATUS_ENTRY staffstatu1_ on this_.ID=staffstatu1_.STAFF_FK
   where (((staffstatu1_.START>=? and staffstatu1_.START<?) or (staffstatu1_.STOP>? and staffstatu1_.STOP<=?)) or ((staffstatu1_.START<=? and staffstatu1_.STOP>=?) or (staffstatu1_.START<=? and staffstatu1_.STOP is null)))
@@ -241,7 +241,7 @@ count: 1
 Staff in this order: 142
 row count: 1
 sql, executed 1x:
-  select count(distinct this_.ID) as y0_
+  select count(distinct (this_.ID)) as y0_
   from STAFF this_
   inner join STAFF_STATUS_ENTRY staffstatu1_ on this_.ID=staffstatu1_.STAFF_FK
   inner join STAFF_STATUS_TYPE staffstatu2_ on staffstatu1_.TYPE_FK=staffstatu2_.ID
@@ -272,7 +272,7 @@ count: 2
 Staff in this order: 141 6011
 row count: 2
 sql, executed 1x:
-  select count(distinct this_.ID) as y0_
+  select count(distinct (this_.ID)) as y0_
   from STAFF this_
   inner join STAFF_STATUS_ENTRY staffstatu1_ on this_.ID=staffstatu1_.STAFF_FK
   inner join STAFF_STATUS_TYPE staffstatu2_ on staffstatu1_.TYPE_FK=staffstatu2_.ID
@@ -509,7 +509,7 @@ sql, executed 1x:
 == getCountByDepartmentStatusInterval: all
 value: 3
 sql, executed 1x:
-  select count(distinct this_.ID) as y0_
+  select count(distinct (this_.ID)) as y0_
   from STAFF this_
   inner join STAFF_STATUS_ENTRY staffstatu1_ on this_.ID=staffstatu1_.STAFF_FK
   where (((staffstatu1_.START>=? and staffstatu1_.START<?) or (staffstatu1_.STOP>? and staffstatu1_.STOP<=?)) or ((staffstatu1_.START<=? and staffstatu1_.STOP>=?) or (staffstatu1_.START<=? and staffstatu1_.STOP is null)))
@@ -518,7 +518,7 @@ sql, executed 1x:
 == getCountByDepartmentStatusInterval: department, active
 value: 1
 sql, executed 1x:
-  select count(distinct this_.ID) as y0_
+  select count(distinct (this_.ID)) as y0_
   from STAFF this_
   inner join STAFF_STATUS_ENTRY staffstatu1_ on this_.ID=staffstatu1_.STAFF_FK
   inner join STAFF_STATUS_TYPE staffstatu2_ on staffstatu1_.TYPE_FK=staffstatu2_.ID
@@ -528,7 +528,7 @@ sql, executed 1x:
 == getCountByDepartmentStatusInterval: allocatable
 value: 1
 sql, executed 1x:
-  select count(distinct this_.ID) as y0_
+  select count(distinct (this_.ID)) as y0_
   from STAFF this_
   inner join STAFF_STATUS_ENTRY staffstatu1_ on this_.ID=staffstatu1_.STAFF_FK
   where this_.ALLOCATABLE=? and (((staffstatu1_.START>=? and staffstatu1_.START<?) or (staffstatu1_.STOP>? and staffstatu1_.STOP<=?)) or ((staffstatu1_.START<=? and staffstatu1_.STOP>=?) or (staffstatu1_.START<=? and staffstatu1_.STOP is null)))
@@ -537,7 +537,7 @@ sql, executed 1x:
 == getCountByDepartmentStatusInterval: hidden availability
 value: 1
 sql, executed 1x:
-  select count(distinct this_.ID) as y0_
+  select count(distinct (this_.ID)) as y0_
   from STAFF this_
   inner join STAFF_STATUS_ENTRY staffstatu1_ on this_.ID=staffstatu1_.STAFF_FK
   inner join STAFF_STATUS_TYPE staffstatu2_ on staffstatu1_.TYPE_FK=staffstatu2_.ID
@@ -547,7 +547,7 @@ sql, executed 1x:
 == getCountByDepartmentStatusInterval: not active, hidden availability
 value: 1
 sql, executed 1x:
-  select count(distinct this_.ID) as y0_
+  select count(distinct (this_.ID)) as y0_
   from STAFF this_
   inner join STAFF_STATUS_ENTRY staffstatu1_ on this_.ID=staffstatu1_.STAFF_FK
   inner join STAFF_STATUS_TYPE staffstatu2_ on staffstatu1_.TYPE_FK=staffstatu2_.ID

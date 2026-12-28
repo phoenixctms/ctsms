@@ -67,7 +67,7 @@ count: 1
 ProbandGroup in this order: 402
 row count: 3
 sql, executed 1x:
-  select count(distinct this_.ID) as y0_
+  select count(distinct (this_.ID)) as y0_
   from PROBAND_GROUP this_
   where this_.TRIAL_FK=?
   -- 321
@@ -90,7 +90,7 @@ count: 0
 in this order: 
 row count: 0
 sql, executed 1x:
-  select count(distinct this_.ID) as y0_
+  select count(distinct (this_.ID)) as y0_
   from PROBAND_GROUP this_
   inner join PROBAND_LIST_ENTRY probandlis1_ on this_.ID=probandlis1_.GROUP_FK
   inner join PROBAND probandimp2_ on probandlis1_.PROBAND_FK=probandimp2_.ID

@@ -12,7 +12,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
-import org.hibernate.Hibernate;
 import org.hibernate.criterion.CriteriaSpecification;
 import org.hibernate.criterion.DetachedCriteria;
 import org.hibernate.criterion.Order;
@@ -20,6 +19,7 @@ import org.hibernate.criterion.ProjectionList;
 import org.hibernate.criterion.Projections;
 import org.hibernate.criterion.Restrictions;
 import org.hibernate.criterion.Subqueries;
+import org.hibernate.type.StandardBasicTypes;
 import org.phoenixctms.ctsms.enumeration.ECRFFieldStatusQueue;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
@@ -138,7 +138,7 @@ public class ECRFFieldStatusEntryDaoImpl
 					"max({alias}.id) as maxId",
 					"{alias}.queue",
 					new String[] { "maxId" },
-					new org.hibernate.type.Type[] { Hibernate.LONG }));
+					new org.hibernate.type.Type[] { StandardBasicTypes.LONG }));
 			subQuery.setProjection(proj);
 		}
 		return subQuery;

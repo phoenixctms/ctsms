@@ -3,6 +3,7 @@
 //
 package org.phoenixctms.ctsms.finder;
 
+import java.sql.BatchUpdateException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -11,6 +12,10 @@ import java.sql.Timestamp;
 import java.util.Arrays;
 import java.util.Collections;
 
+import org.hibernate.LockMode;
+import org.phoenixctms.ctsms.domain.Asp;
+import org.phoenixctms.ctsms.domain.AspAtcCode;
+import org.phoenixctms.ctsms.domain.AspAtcCodeDao;
 import org.phoenixctms.ctsms.domain.AspDao;
 import org.phoenixctms.ctsms.domain.Country;
 import org.phoenixctms.ctsms.domain.CountryDao;
@@ -20,6 +25,8 @@ import org.phoenixctms.ctsms.domain.OpsSystDao;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.InvalidDataAccessApiUsageException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.orm.ObjectRetrievalFailureException;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -208,6 +215,88 @@ public class DaoSessionTest {
 		Assert.assertFalse(e instanceof DataAccessException, e.toString());
 		assertNothingBound();
 		Assert.assertEquals(count("error", "username = '" + CODE + "'"), 1);
+	}
+
+	/**
+	 * What ErrorLogger relies on: a service calls another one, which fails. The error is stored, and what the outer service did is neither stored nor lost with it.
+	 */
+	@Test
+	public void testCreateErrorTxnWithinTransaction() throws Exception {
+		CountryDao dao = getCountryDao();
+		ErrorDao errorDao = FinderTestBase.getDao(ErrorDao.class);
+		for (boolean rollback : new boolean[] { true, false }) {
+			newTransaction().execute(status -> {
+				Country country = dao.create(newCountry("outer " + rollback));
+				org.phoenixctms.ctsms.domain.Error error = org.phoenixctms.ctsms.domain.Error.Factory.newInstance(new Timestamp(System.currentTimeMillis()));
+				error.setUsername(CODE);
+				errorDao.createTxn(error);
+				try {
+					Assert.assertEquals(countCountries("outer " + rollback), 0);
+				} catch (Exception e) {
+					throw new IllegalStateException(e);
+				}
+				// still the session of the transaction:
+				Assert.assertSame(dao.load(country.getId()), country);
+				if (rollback) {
+					status.setRollbackOnly();
+				}
+				return null;
+			});
+			assertNothingBound();
+		}
+		Assert.assertEquals(count("error", "username = '" + CODE + "'"), 2);
+		Assert.assertEquals(countCountries("outer true"), 0);
+		Assert.assertEquals(countCountries("outer false"), 1);
+	}
+
+	@Test
+	public void testExceptions() throws Exception {
+		CountryDao dao = getCountryDao();
+		// flushed by the DAO, as BundleTextRevisions does, with and without a transaction:
+		assertThrowsInAndWithoutTransaction(DataIntegrityViolationException.class, () -> dao.create(newCountry("x".repeat(1025)), LockMode.NONE));
+		assertThrowsInAndWithoutTransaction(ObjectOptimisticLockingFailureException.class, () -> dao.update(newMissingCountry()));
+		assertThrowsInAndWithoutTransaction(ObjectOptimisticLockingFailureException.class, () -> dao.lock(newMissingCountry(), LockMode.PESSIMISTIC_WRITE));
+		assertThrowsInAndWithoutTransaction(ObjectRetrievalFailureException.class, () -> dao.refresh(newMissingCountry()));
+		// a new record that refers to another new one:
+		assertThrowsInAndWithoutTransaction(InvalidDataAccessApiUsageException.class, () -> {
+			AspAtcCode code = AspAtcCode.Factory.newInstance();
+			code.setCode(CODE);
+			code.setAsp(Asp.Factory.newInstance());
+			FinderTestBase.getDao(AspAtcCodeDao.class).create(code, LockMode.NONE);
+		});
+		Assert.assertEquals(count("country", "country_code = '" + CODE + "'"), 0);
+	}
+
+	@Test
+	public void testBatches() throws Exception {
+		DataIntegrityViolationException exception = Assert.expectThrows(DataIntegrityViolationException.class,
+				() -> getCountryDao().create(Arrays.asList(newCountry("a"), newCountry("x".repeat(1025)))));
+		// only a JDBC batch throws it (hibernate.jdbc.batch_size):
+		Assert.assertTrue(exception.contains(BatchUpdateException.class));
+		Assert.assertEquals(count("country", "country_code = '" + CODE + "'"), 0);
+	}
+
+	private static Country newMissingCountry() {
+		Country country = newCountry("missing");
+		country.setId(ID);
+		return country;
+	}
+
+	private static void assertThrowsInAndWithoutTransaction(Class<? extends DataAccessException> exceptionClass, Assert.ThrowingRunnable call) throws Exception {
+		Assert.assertThrows(exceptionClass, call);
+		assertNothingBound();
+		TransactionTemplate transaction = newTransaction();
+		Assert.assertThrows(exceptionClass, () -> transaction.execute(status -> {
+			try {
+				call.run();
+			} catch (RuntimeException e) {
+				throw e;
+			} catch (Throwable e) {
+				throw new IllegalStateException(e);
+			}
+			return null;
+		}));
+		assertNothingBound();
 	}
 
 	@Test
