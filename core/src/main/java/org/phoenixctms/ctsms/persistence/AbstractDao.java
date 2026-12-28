@@ -14,6 +14,7 @@ import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 import org.phoenixctms.ctsms.PrincipalStore;
 import org.phoenixctms.ctsms.VOCacheContext;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
 import org.springframework.dao.InvalidDataAccessApiUsageException;
 import org.springframework.orm.hibernate5.SessionHolder;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -41,6 +42,19 @@ public abstract class AbstractDao {
 	 */
 	protected final Session getSession() {
 		return sessionFactory.getCurrentSession();
+	}
+
+	/**
+	 * A query of the criteria builder.
+	 *
+	 * @param entityClass an entity or its interface
+	 */
+	protected final Criteria createCriteria(Class<?> entityClass) {
+		return new Criteria(getSession(), entityClass);
+	}
+
+	protected final Criteria createCriteria(Class<?> entityClass, String alias) {
+		return new Criteria(getSession(), entityClass, alias);
 	}
 
 	protected final RuntimeException convertHibernateAccessException(RuntimeException ex) {
