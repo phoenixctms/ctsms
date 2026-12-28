@@ -9,17 +9,17 @@ package org.phoenixctms.ctsms.domain;
 import java.text.MessageFormat;
 import java.util.Collection;
 
-import org.hibernate.Criteria;
-import org.hibernate.criterion.CriteriaSpecification;
-import org.hibernate.criterion.Junction;
-import org.hibernate.criterion.MatchMode;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
 import org.hibernate.type.StandardBasicTypes;
-import org.phoenixctms.ctsms.query.CategoryCriterion;
-import org.phoenixctms.ctsms.query.CriteriaUtil;
-import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.CategoryCriterion;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaSpecification;
+import org.phoenixctms.ctsms.query.criteria.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.Junction;
+import org.phoenixctms.ctsms.query.criteria.MatchMode;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.SubCriteriaMap;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.DefaultSettings;
 import org.phoenixctms.ctsms.util.SettingCodes;
@@ -46,8 +46,8 @@ public class ProbandGroupDaoImpl
 		return null;
 	}
 
-	private org.hibernate.Criteria createProbandGroupCriteria() {
-		org.hibernate.Criteria probandGroupCriteria = this.getSession().createCriteria(ProbandGroup.class);
+	private Criteria createProbandGroupCriteria() {
+		Criteria probandGroupCriteria = this.createCriteria(ProbandGroup.class);
 		return probandGroupCriteria;
 	}
 
@@ -99,7 +99,7 @@ public class ProbandGroupDaoImpl
 	@Override
 	protected Collection<ProbandGroup> handleFindByProbandSorted(Long probandId)
 			throws Exception {
-		org.hibernate.Criteria probandGroupCriteria = createProbandGroupCriteria();
+		Criteria probandGroupCriteria = createProbandGroupCriteria();
 		if (probandId != null) {
 			probandGroupCriteria.createCriteria("probandListEntries", CriteriaSpecification.INNER_JOIN).add(Restrictions.eq("proband.id", probandId.longValue()));
 		}
@@ -111,7 +111,7 @@ public class ProbandGroupDaoImpl
 	@Override
 	protected Collection<ProbandGroup> handleFindByTrial(Long trialId, PSFVO psf)
 			throws Exception {
-		org.hibernate.Criteria probandGroupCriteria = createProbandGroupCriteria();
+		Criteria probandGroupCriteria = createProbandGroupCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(ProbandGroup.class, probandGroupCriteria);
 		if (trialId != null) {
 			probandGroupCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
@@ -122,7 +122,7 @@ public class ProbandGroupDaoImpl
 	@Override
 	protected Collection<ProbandGroup> handleFindByTrialRandomize(Long trialId,
 			Boolean randomize) throws Exception {
-		org.hibernate.Criteria probandGroupCriteria = createProbandGroupCriteria();
+		Criteria probandGroupCriteria = createProbandGroupCriteria();
 		if (trialId != null) {
 			probandGroupCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
@@ -135,7 +135,7 @@ public class ProbandGroupDaoImpl
 	@Override
 	protected Collection<ProbandGroup> handleFindByTrialTitleToken(Long trialId,
 			String title, String token) throws Exception {
-		org.hibernate.Criteria probandGroupCriteria = createProbandGroupCriteria();
+		Criteria probandGroupCriteria = createProbandGroupCriteria();
 		if (trialId != null) {
 			probandGroupCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
@@ -151,7 +151,7 @@ public class ProbandGroupDaoImpl
 	@Override
 	protected long handleGetCount(Long trialId)
 			throws Exception {
-		org.hibernate.Criteria probandGroupCriteria = createProbandGroupCriteria();
+		Criteria probandGroupCriteria = createProbandGroupCriteria();
 		if (trialId != null) {
 			probandGroupCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}

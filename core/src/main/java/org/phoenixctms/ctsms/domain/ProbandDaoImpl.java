@@ -19,26 +19,27 @@ import java.util.List;
 
 import javax.crypto.SecretKey;
 
-import org.hibernate.Criteria;
 import org.hibernate.Query;
-import org.hibernate.criterion.CriteriaSpecification;
-import org.hibernate.criterion.DetachedCriteria;
-import org.hibernate.criterion.Disjunction;
-import org.hibernate.criterion.MatchMode;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
-import org.hibernate.criterion.Subqueries;
 import org.phoenixctms.ctsms.adapt.ProbandAutoDeleteDeadlineExpirationAdapter;
 import org.phoenixctms.ctsms.enumeration.DBModule;
 import org.phoenixctms.ctsms.enumeration.FileModule;
 import org.phoenixctms.ctsms.enumeration.PaymentMethod;
 import org.phoenixctms.ctsms.enumeration.VariablePeriod;
-import org.phoenixctms.ctsms.query.CategoryCriterion;
-import org.phoenixctms.ctsms.query.CategoryCriterion.EmptyPrefixModes;
-import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.QueryUtil;
-import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.CategoryCriterion;
+import org.phoenixctms.ctsms.query.criteria.CategoryCriterion.EmptyPrefixModes;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaSpecification;
+import org.phoenixctms.ctsms.query.criteria.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.Criterion;
+import org.phoenixctms.ctsms.query.criteria.DetachedCriteria;
+import org.phoenixctms.ctsms.query.criteria.Disjunction;
+import org.phoenixctms.ctsms.query.criteria.MatchMode;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Subqueries;
 import org.phoenixctms.ctsms.security.CipherText;
 import org.phoenixctms.ctsms.security.CryptoUtil;
 import org.phoenixctms.ctsms.security.SearchHashColumn;
@@ -507,11 +508,11 @@ public class ProbandDaoImpl
 
 	@Override
 	protected long handleGetCountByAlias(Long trialId, boolean person, String aliasPattern) throws Exception {
-		org.hibernate.Criteria probandCriteria = createProbandCriteria(null);
+		Criteria probandCriteria = createProbandCriteria(null);
 		if (trialId != null) {
 			probandCriteria.createCriteria("trialParticipations").add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
-		org.hibernate.Criteria particularsCriteria;
+		Criteria particularsCriteria;
 		if (person) {
 			particularsCriteria = probandCriteria.createCriteria("personParticulars");
 		} else {
@@ -523,11 +524,11 @@ public class ProbandDaoImpl
 
 	@Override
 	protected long handleGetCountByAliasRegex(Long trialId, boolean person, String aliasRegex) throws Exception {
-		org.hibernate.Criteria probandCriteria = createProbandCriteria(null);
+		Criteria probandCriteria = createProbandCriteria(null);
 		if (trialId != null) {
 			probandCriteria.createCriteria("trialParticipations").add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
-		org.hibernate.Criteria particularsCriteria;
+		Criteria particularsCriteria;
 		if (person) {
 			particularsCriteria = probandCriteria.createCriteria("personParticulars");
 		} else {
@@ -541,11 +542,11 @@ public class ProbandDaoImpl
 
 	@Override
 	protected Proband handleFindByMaxAlias(Long trialId, boolean person, String aliasPattern) throws Exception {
-		org.hibernate.Criteria probandCriteria = createProbandCriteria(null);
+		Criteria probandCriteria = createProbandCriteria(null);
 		if (trialId != null) {
 			probandCriteria.createCriteria("trialParticipations").add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
-		org.hibernate.Criteria particularsCriteria;
+		Criteria particularsCriteria;
 		if (person) {
 			particularsCriteria = probandCriteria.createCriteria("personParticulars", "particulars");
 		} else {
@@ -559,11 +560,11 @@ public class ProbandDaoImpl
 
 	@Override
 	protected Proband handleFindByMaxAliasRegex(Long trialId, boolean person, String aliasRegex) throws Exception {
-		org.hibernate.Criteria probandCriteria = createProbandCriteria(null);
+		Criteria probandCriteria = createProbandCriteria(null);
 		if (trialId != null) {
 			probandCriteria.createCriteria("trialParticipations").add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
-		org.hibernate.Criteria particularsCriteria;
+		Criteria particularsCriteria;
 		if (person) {
 			particularsCriteria = probandCriteria.createCriteria("personParticulars", "particulars");
 		} else {
@@ -577,12 +578,12 @@ public class ProbandDaoImpl
 
 
 
-	private org.hibernate.Criteria createProbandCriteria(String alias) {
-		org.hibernate.Criteria probandCriteria;
+	private Criteria createProbandCriteria(String alias) {
+		Criteria probandCriteria;
 		if (alias != null && alias.length() > 0) {
-			probandCriteria = this.getSession().createCriteria(Proband.class, alias);
+			probandCriteria = this.createCriteria(Proband.class, alias);
 		} else {
-			probandCriteria = this.getSession().createCriteria(Proband.class);
+			probandCriteria = this.createCriteria(Proband.class);
 		}
 		return probandCriteria;
 	}
@@ -604,7 +605,7 @@ public class ProbandDaoImpl
 	@Override
 	protected Collection<Proband> handleFindProbandDuplicates(String firstName, String lastName, Date dateOfBirth, Long excludeId, Integer limit) throws Exception {
 		if (Settings.getBoolean(SettingCodes.HASH_FOR_SEARCH, Bundle.SETTINGS, DefaultSettings.HASH_FOR_SEARCH)) {
-			org.hibernate.Criteria probandCriteria = createProbandCriteria(null);
+			Criteria probandCriteria = createProbandCriteria(null);
 			probandCriteria.add(Restrictions.eq("department.id", CoreUtil.getUser().getDepartment().getId()));
 			probandCriteria.add(Restrictions.eq("person", true));
 			probandCriteria.add(Restrictions.eq("blinded", false));
@@ -614,9 +615,9 @@ public class ProbandDaoImpl
 				Disjunction disjunction = Restrictions.disjunction();
 				while (personNameVariantsIt.hasNext()) {
 					String[] personNameVariant = personNameVariantsIt.next();
-					org.hibernate.criterion.Criterion firstNameCriterion = CriteriaUtil.getHashForSearchTextLikeCriterion(personParticularsCriteria, "firstNameNormalizedHash",
+					Criterion firstNameCriterion = CriteriaUtil.getHashForSearchTextLikeCriterion(personParticularsCriteria, "firstNameNormalizedHash",
 							personNameVariant[0]);
-					org.hibernate.criterion.Criterion lastNameCriterion = CriteriaUtil.getHashForSearchTextLikeCriterion(personParticularsCriteria, "lastNameNormalizedHash",
+					Criterion lastNameCriterion = CriteriaUtil.getHashForSearchTextLikeCriterion(personParticularsCriteria, "lastNameNormalizedHash",
 							personNameVariant[1]);
 					if (firstNameCriterion != null && lastNameCriterion != null) {
 						disjunction.add(Restrictions.and(firstNameCriterion, lastNameCriterion));
@@ -625,7 +626,7 @@ public class ProbandDaoImpl
 				personParticularsCriteria.add(disjunction);
 			}
 			if (dateOfBirth != null) {
-				org.hibernate.criterion.Criterion dateOfBirthCriterion = CriteriaUtil.getHashForSearchValueLikeCriterion(personParticularsCriteria, "dateOfBirthHash", dateOfBirth);
+				Criterion dateOfBirthCriterion = CriteriaUtil.getHashForSearchValueLikeCriterion(personParticularsCriteria, "dateOfBirthHash", dateOfBirth);
 				if (dateOfBirthCriterion != null) {
 					personParticularsCriteria.add(dateOfBirthCriterion);
 				}
@@ -647,7 +648,7 @@ public class ProbandDaoImpl
 
 	@Override
 	protected Collection<Proband> handleFindProbandDuplicates(String alias, Long excludeId, Integer limit) throws Exception {
-		org.hibernate.Criteria probandCriteria = createProbandCriteria(null);
+		Criteria probandCriteria = createProbandCriteria(null);
 		probandCriteria.add(Restrictions.eq("person", true));
 		probandCriteria.add(Restrictions.eq("blinded", true));
 		Criteria personParticularsCriteria = probandCriteria.createCriteria("personParticulars", CriteriaSpecification.INNER_JOIN);
@@ -674,12 +675,12 @@ public class ProbandDaoImpl
 
 	@Override
 	protected Collection<Proband> handleFindByInquiryValuesTrial(Long departmentId, Long trialId, Boolean active, Boolean activeSignup, PSFVO psf) throws Exception {
-		org.hibernate.Criteria probandCriteria = createProbandCriteria(null);
+		Criteria probandCriteria = createProbandCriteria(null);
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(Proband.class, probandCriteria);
 		if (departmentId != null) {
 			criteriaMap.createCriteria("department").add(Restrictions.idEq(departmentId.longValue()));
 		}
-		org.hibernate.Criteria inquiryCriteria = criteriaMap.createCriteria("inquiryValues.inquiry");
+		Criteria inquiryCriteria = criteriaMap.createCriteria("inquiryValues.inquiry");
 		inquiryCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		if (active != null) {
 			inquiryCriteria.add(Restrictions.eq("active", active.booleanValue()));
@@ -693,7 +694,7 @@ public class ProbandDaoImpl
 	@Override
 	protected Collection<Proband> handleFindByIdDepartment(Long probandId,
 			Long departmentId, PSFVO psf) throws Exception {
-		org.hibernate.Criteria probandCriteria = createProbandCriteria(null);
+		Criteria probandCriteria = createProbandCriteria(null);
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(Proband.class, probandCriteria);
 		CriteriaUtil.applyIdDepartmentCriterion(probandCriteria, probandId, departmentId);
 		CriteriaUtil.applyPSFVO(criteriaMap, psf);
@@ -705,7 +706,7 @@ public class ProbandDaoImpl
 			PaymentMethod method, String costType, Boolean paid, boolean total,
 			Boolean person, PSFVO psf)
 			throws Exception {
-		org.hibernate.Criteria probandCriteria = createProbandCriteria("proband0");
+		Criteria probandCriteria = createProbandCriteria("proband0");
 		if (person != null) {
 			probandCriteria.add(Restrictions.eq("person", person.booleanValue()));
 		}
@@ -736,7 +737,7 @@ public class ProbandDaoImpl
 
 	@Override
 	protected Collection<Proband> handleFindByPhysician(Long staffId, PSFVO psf) throws Exception {
-		org.hibernate.Criteria probandCriteria = createProbandCriteria(null);
+		Criteria probandCriteria = createProbandCriteria(null);
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(Proband.class, probandCriteria);
 		if (staffId != null) {
 			probandCriteria.add(Restrictions.eq("physician.id", staffId.longValue()));
@@ -750,12 +751,12 @@ public class ProbandDaoImpl
 			boolean includeAlreadyPassed,
 			PSFVO psf)
 			throws Exception {
-		org.hibernate.Criteria probandCriteria = createProbandCriteria(null);
+		Criteria probandCriteria = createProbandCriteria(null);
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(Proband.class, probandCriteria);
 		if (departmentId != null) {
 			probandCriteria.add(Restrictions.eq("department.id", departmentId.longValue()));
 		}
-		org.hibernate.Criteria categoryCriteria = criteriaMap.createCriteria("category");
+		Criteria categoryCriteria = criteriaMap.createCriteria("category");
 		if (categoryId != null) {
 			categoryCriteria.add(Restrictions.eq("id", categoryId.longValue()));
 		}
@@ -799,9 +800,9 @@ public class ProbandDaoImpl
 
 	@Override
 	protected long handleGetChildrenCount(Long probandId) throws Exception {
-		org.hibernate.Criteria probandCriteria = createProbandCriteria(null);
+		Criteria probandCriteria = createProbandCriteria(null);
 		probandCriteria.add(Restrictions.idEq(probandId.longValue()));
-		org.hibernate.Criteria childrenCriteria = probandCriteria.createCriteria("children", CriteriaSpecification.INNER_JOIN);
+		Criteria childrenCriteria = probandCriteria.createCriteria("children", CriteriaSpecification.INNER_JOIN);
 		return (Long) childrenCriteria.setProjection(Projections.rowCount()).uniqueResult();
 	}
 
@@ -819,9 +820,9 @@ public class ProbandDaoImpl
 
 	@Override
 	protected long handleGetParentsCount(Long probandId) throws Exception {
-		org.hibernate.Criteria probandCriteria = createProbandCriteria(null);
+		Criteria probandCriteria = createProbandCriteria(null);
 		probandCriteria.add(Restrictions.idEq(probandId.longValue()));
-		org.hibernate.Criteria parentsCriteria = probandCriteria.createCriteria("parents", CriteriaSpecification.INNER_JOIN);
+		Criteria parentsCriteria = probandCriteria.createCriteria("parents", CriteriaSpecification.INNER_JOIN);
 		return (Long) parentsCriteria.setProjection(Projections.rowCount()).uniqueResult();
 	}
 
@@ -1588,7 +1589,7 @@ public class ProbandDaoImpl
 
 	@Override
 	protected long handleGetCount(Long departmentId) throws Exception {
-		org.hibernate.Criteria probandCriteria = this.getSession().createCriteria(Proband.class);
+		Criteria probandCriteria = this.createCriteria(Proband.class);
 		probandCriteria.add(Restrictions.eq("department.id", departmentId.longValue()));
 		return (Long) probandCriteria.setProjection(Projections.rowCount()).uniqueResult();
 	}
