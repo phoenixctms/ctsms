@@ -1,0 +1,41 @@
+Kaixo, $user_identity_firstname:
+
+Zure ${application.abbreviation} kontua #if($new_user)sortu#{else}aldatu#end da.
+
+   • Erabiltzaile-izena: $user_name
+#if($local_auth_method)
+#if($new_user)
+   • Administratzaile batek jakinaraziko dizu benetako pasahitza.
+#else
+   • Pasahitzak ez du aldaketarik.
+#end
+#elseif($ldap_auth_method || $oidc_auth_method)
+#if($ldap_auth_method)
+   • Erabili beharreko pasahitza zure MUG pasahitza da.
+#else
+   • Hasi saioa "$auth_provider_name" bidez saioa hasteko orrian.
+#end
+
+#if($new_user)
+Lehen aldiz saioa hastean, sartu administratzaileak emandako pasahitza derrigorrezko «pasahitz lokal» gisa.
+#else
+Hurrengo aldiz saioa hastean, sartu zure uneko pasahitza derrigorrezko «pasahitz lokal» gisa.
+#end
+#end
+
+#if($new_user)
+Sistema beheko helbidean duzu eskuragarri:
+
+   $http_base_url
+
+#end
+GARRANTZITSUA: Kontu honekin, "$user_department" zentroko erabiltzaileek erregistratutako subjektuen identifikazio pertsonaleko informazioa irakur dezakezu. Datuen pribatutasuna bermatzeko, kontuaren kredentzialak isilpean gorde behar dira. Inoiz ez zaizu eskatuko kredentzialak posta elektronikoz ematea, ezta "$http_domain_name#if($oidc_auth_method) / $auth_provider_name#end" ez den beste zerbitzari batean ematea ere.
+
+Eskerrik asko!
+
+Sistemak automatikoki sortu du mezu hau ($generated_on); baliteke dagoeneko eguneratuta ez egotea. Ez erantzun mezu honi.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instantzia: $instance_name

@@ -1,0 +1,185 @@
+# English term | Basque term(s) | note on usage (definite -a / plural -ak / genitive -aren / inessive -an)
+# Standard Basque (euskara batua, Euskaltzaindia norms), terminology of Euskalterm / Elhuyar and of Basque software (Librezale, Microsoft/Google eu). Clinical terms as Osakidetza / Basque health administration: entsegu klinikoa, entseguko subjektua, baimen informatua, sustatzailea, ikertzaile nagusia.
+# Genuine Basque, never Spanish calques or Spanish words: fitxategia (file), pasahitza (password), erabiltzailea (user), ezarpenak (settings), kontua (account), ezabatu (delete), gorde (save), hautatu (select), bilatu (search).
+# Address: "zu" (polite standard). Tooltips, prompts and messages use the zu imperative / zu forms: "Egin klik", "Idatzi", "Hautatu", "Ziur zaude ... nahi duzula?". Never "hi" forms, never "zuek".
+# Buttons and menu entries: short verb (radical/participle form) as in Basque software: "Gorde", "Ezabatu", "Gehitu", "Ireki", "Itxi", "Utzi" (cancel), "Bilatu", "Esportatu", "Inportatu".
+# Labels and column headers: noun phrase in the definite singular ("Izena:", "Egoera", "Entsegua*:"), plural only where EN is plural ("Entseguak", "Bisitak"). Modifiers follow Basque order: genitive/-ko before the head ("entseguaren izena", "bisitaren laburdura"), adjectives after the head ("eremu derrigorrezkoa"). Compounds with a hyphen per Euskaltzaindia ("bisita-egutegia", "baimen-profila").
+# Lowercase EN messages stay lowercase (they are composed into sentences). Exception pattern: "invalid trial ID {0}" = "entseguaren ID baliogabea: {0}"; "trial required" = "entsegua derrigorrezkoa da"; "trial not found" = "ez da entsegua aurkitu". System message titles: "trial created - {0}" = "entsegua sortu da - {0}", "... deleted - {0}" = "... ezabatu da - {0}", "... updated - {0}" = "... eguneratu da - {0}".
+# PLACEHOLDERS: NEVER attach a case suffix, the article or a hyphen-ending to {0}, {name} or $variable ("{0}-ren", "{0}ko", "{0}-k", "{0}an", "{0}a", "$trial.name-en" are wrong): the inserted value cannot carry it.
+#   Put the inflected noun AFTER the placeholder: "{0} entseguan", "{0} subjektuaren bisitak", "{0} erabiltzaileari"; or let the value stand alone: "Subjektua: {0}", "Entsegua: {0}", "{0} (entsegua)". Never make a placeholder the target of agreement (no verb/adjective agreeing with {0}).
+#   Counts: Basque uses the bare (indefinite) noun after a number, which never touches the placeholder: "{0} bisita", "{1,choice,0#urratsik ez|1#urrats 1|1<{1,number,integer} urrats}". "#" count prefix stays as is ("#bisitak").
+# Numbers and abbreviations: numbers written in the text take endings with a hyphen ("2024-ko", "3-an", "%50"); abbreviations decline by pronunciation without hyphen ("eCRFa", "eCRFak", "eCRFaren", "eCRFan", "PDFa", "IDa"); prefer a noun after them where smoother ("PDF fitxategia", "CSV fitxategia", "eCRF eremua").
+# Months and weekdays lowercase: urtarrila, otsaila, martxoa, apirila, maiatza, ekaina, uztaila, abuztua, iraila, urria, azaroa, abendua; astelehena ... igandea. Dates: "2024ko urtarrilaren 5a" in running text only; date formats untouched.
+# Quotation marks: « » in running text. MF items: EN ''{0}'' may be written «{0}» (no doubling needed) or kept as ''{0}''; every other apostrophe in MF items is doubled (rare in Basque). Non-MF items: a single plain apostrophe. Trailing colons are the ASCII ":" with no space before ("Izena:", "Entsegua*:").
+# Keep unchanged: Latin abbreviations and product/technical names (eCRF, ePRO, ID, PDF, CSV, XLS, JSON, REST, JWT, OTP, LDAP, SMTP, ICD-10, OPS, ATC, Phoenix CTMS, Signup).
+# "Signup" / "Sign-Up" / "sign-up" as product/site name: keep exactly as the EN text spells it, never translate; inflect via a noun after it ("Signup ataria", "Signup atarian", "Sign-Up deskribapena").
+# Status names quoted in other texts are written exactly like the translated status itself (same case, same words), e.g. "«entsegua martxan» egoera".
+# Query agent prompts (*_prompt_template): checkbox/boolean values stay the literals true / false ("true edo false"); the parser reads only those; never "egia/gezurra", "bai/ez" there.
+Phoenix CTMS | Phoenix CTMS | product name, never translate; inflect via a noun: "Phoenix CTMS sisteman"
+clinical trial / trial | entsegu klinikoa / entsegua | def. entsegua, pl. entseguak, gen. entseguaren, iness. entseguan, -ko entseguko; "entsegua" in labels ("Entseguaren izena", "Entseguaren egoera"); "entsegu klinikoa" only where EN says clinical trial; never "proba", "saiakuntza", "epaiketa"
+proband | subjektua / entseguko subjektua | Osakidetza/GCP term; def. subjektua, pl. subjektuak, gen. subjektuaren, dat. subjektuari; short "subjektua" in labels ("Subjektuaren IDa", "Subjektu-zerrenda" see below); "parte-hartzailea" only in self-registration texts addressed to the public (Signup) and for course participants; patient = "paziente" only where EN says patient; never "probanda", "proposatzailea", "hautagaia"
+site | zentroa / ikerketa-zentroa | def. zentroa, pl. zentroak, gen. zentroaren, iness. zentroan, zentroko; short "zentroa"; never "saila", "departamentua", "gunea", "webgunea", "egoitza" (internal code says department, the UI says site)
+staff | langileria; pertsona/erakundea; langileriako kidea | module/list "Langileria"; one staff record = "pertsona/erakundea"; staff member = "langileriako kidea"; never "pertsonala"
+person / organisation | pertsona / erakundea | pl. pertsonak / erakundeak
+user | erabiltzailea | pl. erabiltzaileak, gen. erabiltzailearen, dat. erabiltzaileari; account = "kontua" (erabiltzaile-kontua only where EN says user account); user name / login name = "erabiltzaile-izena"
+team member | ekipoko kidea | pl. ekipoko kideak; trial team = "entseguko ekipoa"; role = "rola"; never "taldekidea" ("taldea" is the proband group)
+investigator / principal investigator / study nurse / sponsor | ikertzailea / ikertzaile nagusia / ikerketako erizaina / sustatzailea | sponsor = "sustatzailea" (regulatory), never "babeslea" or "sponsorra" (sponsoring see below)
+employee | langilea | where EN says employee (staff flag); never "langileriako kidea" there
+physician | medikua | staff category "medikua"; "To physician" = "Medikuari"; never "doktorea", "fakultatiboa"
+eCRF | eCRF | keep; def. eCRFa, pl. eCRFak, gen. eCRFaren, iness. eCRFan, eCRFko; "this eCRF" = "eCRF hau"
+eCRF field | eCRF eremua | pl. eCRF eremuak; field = "eremua"
+eCRF section | eCRF atala | section = "atala", pl. atalak
+eCRF status | eCRFaren egoera | status is always "egoera" (pl. egoerak); status type = "egoera mota"
+casebook / eCRF casebook | eCRF bilduma | all eCRFs of a subjektua: "subjektuaren eCRF bilduma", pl. eCRF bildumak; "Casebook PDF" = "eCRF bilduma PDFan"; "export eCRF casebooks" = "esportatu eCRF bildumak"; never "casebook", "kasu-liburua"
+series (repeatable section group of an eCRF) | seriea | series flag = "serie-marka"; "series section" = "serie-atala"; distinct from "geruza" (stratum)
+eCRF issue | argibide-eskaera / eCRF argibide-eskaera | data clarification request; pl. argibide-eskaerak, gen. argibide-eskaeraren; never "kontsulta", "galdera", "arazoa", "query", "gaia"
+Queries (issue type / column / queue, DE Rückfragen) | Zehaztapen-eskaerak; zehaztapen-eskaera | the query issue type, its states and columns; distinct from the umbrella term argibide-eskaera; never "Kontsultak"/"Galderak"; Input Validation = "Sarreraren baliozkotzea"; Annotation = "Oharpena"
+input field | sarrera-eremua | pl. sarrera-eremuak; reusable form field definition
+selection set value | hautaketa-balioa | pl. hautaketa-balioak; "aukera" acceptable in tooltips
+inquiry | galdetegia | trial-specific form per subjektua outside visits; pl. galdetegiak; inquiry value = "galdetegiko erantzuna"; never "kontsulta", "inkesta", "ikerketa"; NOT for search queries nor the customer survey
+survey status (customer survey, DE Kundenbefragung) | bezero-inkestaren egoera | "Survey status" = "Bezero-inkestaren egoera"; survey = "inkesta"; distinct from galdetegia (inquiry)
+proband list | subjektuen zerrenda | gen. subjektuen zerrendaren, iness. subjektuen zerrendan
+proband list entry | subjektuen zerrendako sarrera | short "sarrera" (pl. sarrerak)
+proband list attribute | subjektuen zerrendako atributua | pl. atributuak; not "datu gehigarria" (that is tag)
+proband list status / enrollment status | barneratze-egoera | enrol = "entseguan barneratu", enrolled = "barneratua", enrollment = "barneratzea"; inclusion/exclusion criteria = "barneratze- eta bazterketa-irizpideak"; enrollment log = "barneratze-erregistroa"
+visit | bisita | pl. bisitak, gen. bisitaren, iness. bisitan; screening visit = "baheketa-bisita"
+visit schedule | bisita-egutegia | iness. bisita-egutegian
+visit schedule item | bisita-egutegiko elementua | short "elementua" (pl. elementuak)
+group (proband group) | taldea | pl. taldeak; trial arm = "besoa" only where EN says arm; "no group" = "talderik ez"; "Group \ Visit" = "Taldea \ Bisita"
+token (visit / group / visit schedule item token, DE Kürzel) | laburdura | short code; pl. laburdurak; label "Laburdura"; never "tokena", "kodea", "IDa" here; mass mail recipient token = "hartzaile-tokena"; LLM tokens = "tokenak"; OTP/JWT unchanged
+randomization | ausazkotzea | gen. ausazkotzearen; randomize = "ausazkotu", randomized = "ausazkotua"; randomization list = "ausazkotze-zerrenda"; randomization code = "ausazkotze-kodea"; never "aleatorizazioa", "randomizazioa"
+stratification / stratum | geruzapena / geruza | stratified randomization list = "geruzatutako ausazkotze-zerrenda"; strata = "geruzak"; stratification tag = "geruzapeneko datu gehigarria"
+unblinding / unblinded / code break | itsutasuna kentzea / itsutasuna kenduta / kodea irekitzea | "Unblinding reason" = "Itsutasuna kentzeko arrazoia"; "Unblind (code break)" = "Kendu itsutasuna (kodea ireki)"; "unblinding enabled" = "itsutasuna kentzeko baimena"; never "desitsutu", "deszifratu"
+blinded (proband) | pseudonimizatua | subjektua record without names (alias/ID only), same as EN "pseudonymous"; "<blinded>" = "<pseudonimizatua>"; never "itsutua" here; blinding of randomization data stays "itsutasuna"
+screening | baheketa | gen. baheketaren; screened = "baheketatua"; screening failure = "baheketa-hutsegitea"; pre-screening = "aurre-baheketa"
+timeline / timeline event | denbora-lerroa / denbora-lerroko gertaera | pl. gertaerak
+duty roster / duty roster turn | txanda-egutegia / txanda | duty and shift are both "txanda" (pl. txandak); shift summary = "txanden laburpena"; duty assigned = "txanda esleituta", unassigned = "txandaren esleipena kenduta", self-allocation = "norberak hartzea" ("dutySelfAllocationLocked" literal stays); never "betebeharra", "zerbitzua"
+journal / journal entry | egunkaria / egunkariko sarrera | change log and notes per record; pl. egunkariko sarrerak; never "aldizkaria", "protokoloa", "erregistroa" (that is record)
+audit trail | ikuskaritza-arrastoa | eCRF data change history; never "audit trail"
+mass mail | posta-bidalketa masiboa | short "bidalketa masiboa" (pl. bidalketa masiboak); e-mail = "posta elektronikoa" / "mezua"; e-mail address = "helbide elektronikoa"; recipient = "hartzailea"; sender = "igorlea"; subject = "gaia"; sending = "bidalketa"
+course / course participation | ikastaroa / ikastaroko parte-hartzea | participant = "parte-hartzailea"; participation status = "parte-hartzearen egoera"
+lecturer | hizlaria | pl. hizlariak
+CV (curriculum vitae) | CV / curriculuma | "CV" in labels (CVa, CVan); "Show in CV" = "Erakutsi CVan"
+training record | prestakuntza-egiaztagiria | training = "prestakuntza"; course certificate = "ziurtagiria" (kept apart)
+inventory / booking | inbentarioa / erreserba | inventory item = "inbentario-elementua"; book = "erreserbatu"; multiple occupancy = "erreserba anitza"
+maintenance | mantentze-lana | maintenance schedule = "mantentze-egutegia"; maintenance item = "mantentze-elementua"; maintenance reminder = "mantentze-gogorarazpena"
+reimbursement / money transfer | konpentsazioa / transferentzia | payments to subjektuak; pl. konpentsazioak / transferentziak; bank transfer = "banku-transferentzia"; payment = "ordainketa" where EN says payment; never "itzulketa", "berreskurapena"
+booked / open (reimbursement payments) | kontabilizatua / kontabilizatu gabea | "Booked:" = "Kontabilizatua:"; "Total booked+open" = "Guztira kontabilizatua+kontabilizatu gabea"; never "ordaindua/irekia/erreserbatua" for these states
+asset / cost type (reimbursement, DE Posten) | kostu mota | pl. kostu motak; "Asset: {0}" = "Kostu mota: {0}"; "<no asset>" = "<kostu motarik ez>"; never "aktiboa", "ondasuna"
+pay-off | likidazioa | pl. likidazioak; "Open pay-off" = "Ireki likidazioa"; "Pay-off exported - {0}" = "likidazioa esportatu da - {0}"
+voucher | bonua | voucher code = "bonu-kodea"; payment type "voucher" = "bonua"; never "kupoia", "txartela"
+sponsoring (type) | babesletza / babesletza mota | "Sponsoring" = "Babesletza"; distinct from sponsor "sustatzailea"
+tag (proband/staff/inventory/trial tag) | datu gehigarria | pl. datu gehigarriak; "subjektuaren datu gehigarria", "entseguaren datu gehigarria"; never "etiketa", "xehetasuna"
+privacy consent | datuen babeserako baimena | informed consent = "baimen informatua"; consent always with its qualifier so it is not confused with permission
+auto-delete | ezabatze automatikoa | deadline = "ezabatze automatikoaren epea"; "pending for auto-delete" = "ezabatze automatikoaren zain"
+permission profile | baimen-profila | permission = "baimena" (pl. baimenak); "sarbide-baimena" where it could be read as consent
+criteria / criterion / query (saved search) | bilaketa-irizpideak / irizpidea / bilaketa | saved query = "gordetako bilaketa", pl. gordetako bilaketak; never "kontsulta", "galdetegia", "argibide-eskaera"
+Query Builder / Query Agent | Bilaketa-sortzailea / Bilaketa-agentea | query label = "bilaketaren izena"; "Apply to query builder" = "Eraman bilaketa-sortzailera"
+conjunction (tie) / comparison operator (restriction) / join | lotura / konparazio-eragilea / elkarketa (join) | a database join in the agent prompts = "elkarketa (join)", never "lotura"
+job | ataza | pl. atazak; background task = "atzeko planoko ataza"; never "lana", "job"
+notification | jakinarazpena | pl. jakinarazpenak
+reminder | gogorarazpena | pl. gogorarazpenak; reminder period = "gogorarazpen-tartea"
+dismiss / dismissed | baztertu / baztertua | dismiss a reminder/event; "maintenance reminder dismissed - {0}" = "mantentze-gogorarazpena baztertu da - {0}"; "... dismissed reset - {0}" = "... baztertzea berrezarri da - {0}"; never "ukatu", "kaleratu"
+file / hyperlink | fitxategia / hiperesteka | pl. fitxategiak / hiperestekak; link = "esteka"
+signature (verify signature) | sinadura | sign = "sinatu", signed = "sinatua", signee = "sinatzailea"; button "Egiaztatu sinadura"; never "firma"
+verify (eCRF) vs confirm vs validate | egiaztatu, egiaztatua, egiaztapena / berretsi, berretsia, berrespena / baliozkotu, baliozkotzea | eCRF verification (SDV) and "sign-up (verified)" = egiaztatua; password/registration/e-mail/dialog confirmation = berrespena; input validation = baliozkotzea; never mix them
+lockdown / locked | blokeoa / blokeatua | lock = "blokeatu", unlock = "desblokeatu"; "record lockdown" = "erregistroaren blokeoa"
+blocking period (trial, DE Sperrfrist) | blokeo-aldia | "Blocking period (days)" = "Blokeo-aldia (egunak)"; "Blocking period days" = "Blokeo-aldiaren egunak"
+alias | aliasa | pl. aliasak; pseudonym of a subjektua
+host / trusted hosts | ostalaria / ostalari fidagarriak | "Locked (any host)" = "Blokeatua (edozein ostalari)"; server = "zerbitzaria" only where EN says server
+locale | hizkuntza | "Locale ({0})" = "Hizkuntza ({0})"; "locale {0} is not supported" = "{0} hizkuntza ez da onartzen"; literal "locale" in CSV column lists stays; never "lokala", "kokapena"
+login / logout | saio-hasiera / Hasi saioa / Amaitu saioa | noun "saio-hasiera" (pl. saio-hasierak); button "Hasi saioa"; "Login successful" = "Saioa ondo hasi da"; "Login - ${application.name}" = "Saio-hasiera - ${application.name}"; registration = "izen-ematea"; verification code (2FA) = "egiaztapen-kodea"; one-time code = "behin erabiltzeko kodea"; never "login", "logeatu"
+chart (eCRF chart) | grafikoa | pl. grafikoak; chart type = "grafiko mota"; chart definition = "grafikoaren definizioa"; state diagrams ("Update diagrams") = "diagrama" (kept apart)
+originator (inventory status, DE Auftraggeber) | eskatzailea | never "igorlea" (sender) nor "sustatzailea" (sponsor)
+proxy (responsible person) | ordezkoa | "responsible person (proxy)" = "arduraduna (ordezkoa)"; never "proxy", "ahalduna"
+beacon | baliza | label "Baliza"; web beacon in tooltips "web-baliza"; "unknown proband beacon {0}" = "subjektuaren baliza ezezaguna: {0}"
+parent (inventory/staff/user/timeline event) | gurasoa | attributive after the noun: "inbentario-elementu gurasoa", "erabiltzaile gurasoa", "pertsona/erakunde gurasoa"; column "Parent" = "Gurasoa"; never "aita", "goikoa"
+conflicts (collisions filter/column) | gainjartzeak | time overlaps of bookings/participations/duties; "Conflicts:" = "Gainjartzeak:"; never "gatazkak", "liskarrak"
+timestamp | denbora-zigilua | pl. denbora-zigiluak; "Timestamp" column = "Denbora-zigilua"; "Real timestamp" = "Benetako denbora-zigilua"; start timestamp = "hasierako denbora-zigilua"; never "data-ordua" alone, never "timestamp"
+start / stop | hasiera / amaiera | time-span labels "Start*:" = "Hasiera*:", "Stop:" = "Amaiera:"; start/stop date = "hasiera-data / amaiera-data"; as verbs (a job, sending) "abiarazi / gelditu"
+preset vs default | aurrezarpena / lehenetsia | preset value of an input field/dialog = "aurrezarpena" ("Zenbaki osoaren aurrezarpena", "«Erakutsi CVan» aurrezarpena"); default = "lehenetsia" ("by default" = "lehenespenez", "default value" = "balio lehenetsia"); never mix
+N/A | ez dago eskuragarri | NOT AVAILABLE: "Proband N/A" = "Subjektua ez dago eskuragarri", "Inventory N/A" = "Inbentarioa ez dago eskuragarri", status "N/A" = "Ez dago eskuragarri"; tight cells "–"; never "ez da aplikagarria", "E/G"
+self-registration | autoerregistroa | gen. autoerregistroaren
+Signup/ePRO portal | Signup/ePRO ataria | iness. Signup/ePRO atarian; "Signup/ePRO" kept literally
+Signup/ePRO settings | Signup/ePRO ezarpenak | technical names (signup_instance_name, settings.yml) kept
+status item | egoera-sarrera | "inbentarioaren egoera-sarrera", "parte-hartzearen egoera-sarrera"
+prefixed / postpositioned titles | izenaren aurreko tituluak / izenaren ondorengo tituluak |
+holidays | jaiegunak | holiday shifts = "jaieguneko txandak"
+# Recurring UI terms
+Click this button to ... | Egin klik botoi honetan ...-tzeko | "Click this button to open the trial." = "Egin klik botoi honetan entsegua irekitzeko."; "Click to ..." = "Egin klik ...-tzeko"; never "Klikatu"
+Are you sure ...? / Do you really want to ...? | Ziur zaude ... nahi duzula? | "Do you really want to delete this record?" = "Ziur zaude erregistro hau ezabatu nahi duzula?"
+Please enter / select ... | Idatzi ... / Hautatu ... | no "Mesedez" in short prompts; "Please leave a reason for deletion." = "Idatzi ezabatzeko arrazoia."
+save / saved | Gorde / gordea | saving = "gordetzea"; "Saved value" = "Gordetako balioa"
+delete / deleted / deletion reason | Ezabatu / ezabatua / ezabatzeko arrazoia | "Marked for deletion" = "Ezabatzeko markatua"
+remove (from a list) | Kendu | vs. delete a record = "Ezabatu"
+add / added | Gehitu / gehitua |
+create / created / created by | Sortu / sortua / sortzailea | "Create new trial" = "Sortu entsegu berria"
+edit / update / modified / modified by | Editatu / Eguneratu / aldatua / aldatzailea | "last modified" = "azken aldaketa"; "cannot be changed" = "ezin da aldatu"
+open / close / cancel / apply / confirm | Ireki / Itxi / Utzi / Aplikatu / Berretsi | "Open eCRF as PDF" = "Ireki eCRFa PDF gisa"
+pick / pick several / select | Hautatu / Hautatu batzuk / Hautatu | "<select trial>" = "<hautatu entsegua>"; "Clear selected" = "Garbitu hautapena"; "picked" = "hautatua(k)"
+show / hide | Erakutsi / Ezkutatu | "Show/hide table columns" = "Erakutsi/ezkutatu taulako zutabeak"
+search / search results / filter | Bilatu / bilaketaren emaitzak / iragazkia | search (noun) = "bilaketa"; filter (verb) = "iragazi"; "Filter for ..." = "Iragazi: ..."
+export / import | Esportatu / Inportatu | nouns "esportazioa / inportazioa" ("XLS esportazioa", "CSV inportazioa")
+load / loading | Kargatu / kargatzen | "Loading..." = "Kargatzen..."; "Error loading trials" = "Errorea entseguak kargatzean"
+upload / download | Igo / Deskargatu | "Upload file" = "Igo fitxategia"
+reset / refresh / clear | Berrezarri / Freskatu / Garbitu |
+copy / clone / print / send | Kopiatu / Klonatu / Inprimatu / Bidali | "Send e-mail" = "Bidali mezua"
+preview / calendar | aurrebista / egutegia |
+record (noun) | erregistroa | any stored data set ("subjektuaren erregistroa"); "datuak" in short labels if more natural; never for journal
+entry | sarrera | list/log entries (pl. sarrerak); "elementua" for schedule items
+ID / external ID | ID / kanpoko IDa | keep "ID": def. IDa, gen. IDaren; "Proband ID" = "Subjektuaren IDa"; "with ID {0}" = "ID hau duena: {0}" or "(ID: {0})"
+details | xehetasunak | "Trial details" = "Entseguaren xehetasunak"
+comment / title / name / description / reason | iruzkina / izenburua / izena / deskribapena / arrazoia | first name = "izena", last name = "abizena(k)"; zip code = "posta-kodea"; date of birth = "jaiotza-data"; gender = "sexua"/"generoa" as EN says sex/gender
+category / type / value | kategoria / mota / balioa | ICD-10/OPS code categories = "kategoria" too
+date / due date / period / validity period | data / epemuga / aldia / balio-aldia |
+status / status type / active / inactive | egoera / egoera mota / aktiboa / inaktiboa |
+required / optional / invalid | derrigorrezkoa / aukerakoa / baliogabea | "file required" = "fitxategia derrigorrezkoa da"; "invalid visit" = "bisita baliogabea"; "optional:" = "aukerakoa:"
+template | txantiloia |
+password / settings / account | pasahitza / ezarpenak / kontua |
+error / warning / info | errorea / abisua / informazioa |
+attachment | eranskina |
+progress | aurrerapena | "eCRF Progress" = "eCRFaren aurrerapena"; sending progress = "bidalketaren aurrerapena"
+Page {0} of {1} | {0}/{1} orria | "Page " / " of" split items: "Orria " / " /"
+(none) / <select ...> | (bat ere ez) / <hautatu ...> | keep brackets
+yes / no | bai / ez |
+CC / BCC | Cc / Bcc |
+identity provider / authentication method | identitate-hornitzailea / autentifikazio-metodoa |
+# Review decisions (consistency review of all parts, templates and Signup eu.po)
+revision / version / review | errebisioa / bertsioa / berrikuspena | three distinct terms: eCRF revision = "eCRFaren errebisioa", "Revision:" = "Errebisioa:"; version = "bertsioa"; review (eCRF states "complete - review") = "berrikuspena"
+proband group | subjektu-taldea | always the compound: "Subjektu-taldea", pl. "subjektu-taldeak", gen. "subjektu-taldearen"; never "subjektuen taldea"
+theme (UI) | itxura | "Theme:" = "Itxura:", "ui theme updated" = "interfazearen itxura eguneratu da"; never "gaia" (gaia = subject)
+enrollment status names quoted | exactly the status names | «harremanetan jarria», «baheketa zuzena», «baheketa-hutsegitea», «BI sinatua», «BI sinatu gabea», «entsegua martxan», «onarpena», «amaitua»; IC = "BI" everywhere
+eCRF validation status pending | sarreraren baliozkotzearen zain | quoted the same in job descriptions and the template
+encrypt / decrypt | zifratu / deszifratu | "zifratuta gordea", "zifratua"; never "enkriptatu"
+multi-language (L10n) | eleaniztuna | tab and labels "Eleaniztuna (L10n)", quoted «Eleaniztuna (L10n)» fitxan; "multi-language text" = "testu eleaniztuna"; never "hizkuntza anitzekoa", "eleanitza"
+selection (input field types) | hautaketa | "hautaketa bakarreko / anitzeko" (as the type names), "hautaketa-sarrera", "hautaketa-eremuak"; "hautapena" only for a selection made (min./max. selections, "Garbitu hautapena")
+form | inprimakia | inquiry form = "galdetegi-inprimakia" (also Signup), proband list form = "subjektuen zerrendako inprimakia", eCRF form = "inprimakia"; never "formularioa"
+list headers after a row count | bare indefinite noun | "{n} ikastaro", "{n} bisita", "{n} subjektuen zerrendako sarrera"; no "(ak)" / "a(k)"
+restriction / like operators in the agent prompts | konparazio-eragilea / antzekoa | prompts quote the restriction labels: "antzekoa (maiuskulak/minuskulak bereizi gabe)", "antzekoa eragileak" for the like operators (no quotes, as EN); tie = "lotura", "Loturak:"
+lookup matching in agent steps | «{0}» terminoarekin bat datozenak | no suffix on the quoted placeholder
+City / City name | herria | all address and export columns
+Effective date | indarreko data | course stop / effective date everywhere
+Due in | epemugarainoko denbora | all overview columns
+N/A / not available | ez dago eskuragarri | also "is not available" messages; quoted «Ez dago eskuragarri»
+tooltips | tresna-aholkuak | "Show tooltips" = "Erakutsi tresna-aholkuak"; kept apart from argibide-eskaera (eCRF issue)
+last name | abizenak | labels and columns "Abizenak", also Signup; tooltip "Abizenak derrigorrezkoak dira."
+year / date of birth | jaiotza-urtea / jaiotza-data | never "jaiotze-"; also Signup
+browser | nabigatzailea | UI and Signup; never "arakatzailea"
+min. / max. date, timestamp | gutxieneko / gehienezko | "Gutxieneko data", "Gehienezko denbora-zigilua"; never "data minimoa/maximoa"
+rating maximum | gehienekoa | "balorazioaren gehienekoa"
+ordinal position | posizio ordinala | never "ordinal-posizioa"
+sequence | segida | never "sekuentzia"
+CV / training record section | CVko atala / prestakuntza-egiaztagiriko atala |
+name key (site) | izenaren gakoa | label, column, export and tooltip
+account holder name | kontuaren titularraren izena |
+EC number | etika-batzordearen zenbakia | never "EB" (European Union)
+period (in days) | aldia | "Aldia egunetan zehaztu daiteke esplizituki."; never "tartea" there
+terminal state | amaierako egoera | "Hautatutako egoera mota amaierako egoera da."
+Reload | Kargatu berriro | never "Birkargatu"
+duties fixed until / from | txandak finkatuta data honetara arte / data honetatik aurrera |
+shift summary per employee / trial | txanden laburpena langile bakoitzeko / entsegu bakoitzeko |
+visit reminder | bisita-gogorarazpena |
+Google Calendar | Google Calendar zerbitzuan | product name inflected via a noun, no hyphen suffix
+numbers with endings | hyphen | "0-tik 9-ra", "1-etik hasita"
+privacy consent (Signup) | datuen babeserako baimena | also in the Signup eu.po files
+quotation marks in tooltips | « » | example values «1. bisita», «V1», «Iruzkina»; code and JSON keep "..."

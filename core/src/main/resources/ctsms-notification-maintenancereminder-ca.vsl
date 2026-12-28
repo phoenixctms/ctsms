@@ -1,0 +1,26 @@
+Benvolgut/Benvolguda #if($notification.maintenanceScheduleItem.responsiblePerson)$maintenancescheduleitem_responsibleperson_firstname#{else}$maintenancescheduleitem_responsiblepersonproxy_firstname#end,
+
+aquesta és una notificació de l'esdeveniment següent:
+
+   $type
+
+   • Inventari:                $maintenancescheduleitem_inventory_name
+   • Centre de l'inventari:    $maintenancescheduleitem_inventory_department
+   • Categoria de l'inventari: $maintenancescheduleitem_inventory_category
+
+   • Títol:                    «$notification.maintenanceScheduleItem.title»
+   • Tipus:                    $maintenancescheduleitem_type
+   • Data:                     $maintenancescheduleitem_nextrecurrence
+
+   • Contacte de l'empresa:    $maintenancescheduleitem_companycontact_name
+
+Prepareu-vos i/o prengueu les mesures adequades.
+
+Gràcies!
+
+Aquest és un correu electrònic generat pel sistema el $generated_on; és possible que ja no estigui actualitzat. No hi respongueu.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instància: $instance_name

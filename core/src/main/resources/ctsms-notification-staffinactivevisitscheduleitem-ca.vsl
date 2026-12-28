@@ -1,0 +1,33 @@
+Benvolgut/Benvolguda membre de l'equip de l'assaig $visitscheduleitem_trial_name o supervisor/a de $staff_name,
+
+aquesta és una notificació de l'esdeveniment següent:
+
+   $type
+
+   • Assaig:        $visitscheduleitem_trial_name
+   • Visita:        $visitscheduleitem_name
+#if($visit_schedule_item_day_date)
+   • Data:          $visit_schedule_item_day_date
+#else
+   • Visita des de: $visitscheduleitem_start
+   • Visita fins a: $visitscheduleitem_stop
+#end
+
+   • Llindar:       $inactive_staff_limit
+
+Empleats no disponibles ($inactive_staff.size()):
+
+#foreach($employee in $inactive_staff)
+   • $employee.name
+#end
+
+Prepareu-vos i/o prengueu les mesures adequades.
+
+Gràcies!
+
+Aquest és un correu electrònic generat pel sistema el $generated_on; és possible que ja no estigui actualitzat. No hi respongueu.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instància: $instance_name

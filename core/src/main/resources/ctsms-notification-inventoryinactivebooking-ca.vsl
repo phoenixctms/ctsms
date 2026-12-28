@@ -1,0 +1,43 @@
+Benvolgut/Benvolguda $inventorybooking_onbehalfof_firstname,
+
+aquesta és una notificació de l'esdeveniment següent:
+
+   $type
+
+   • Inventari:                $inventorybooking_inventory_name
+   • Centre de l'inventari:    $inventorybooking_inventory_department
+   • Categoria de l'inventari: $inventorybooking_inventory_category
+
+   • Tipus d'estat:            $inventorystatusentry_type
+#if($notification.inventoryStatusEntry.originator)
+   • Sol·licitant:             $inventorystatusentry_originator_name
+#end
+   • Estat des de:             $inventorystatusentry_start
+   • Estat fins a:             $inventorystatusentry_stop
+
+   • Reserva des de:           $inventorybooking_start
+   • Reserva fins a:           $inventorybooking_stop
+
+   • Per al curs:              $inventorybooking_course_name
+   • Per a l'assaig:           $inventorybooking_trial_name
+   • Per al participant:       #if($string_utils.isEmpty($inventorybooking_proband_alias))$inventorybooking_proband_id#{else}$inventorybooking_proband_alias#end
+
+
+Comentari de l'estat:
+
+$inventorystatusentry_comment
+
+Comentari de la reserva:
+
+$inventorybooking_comment
+
+Prepareu-vos i/o prengueu les mesures adequades.
+
+Gràcies!
+
+Aquest és un correu electrònic generat pel sistema el $generated_on; és possible que ja no estigui actualitzat. No hi respongueu.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instància: $instance_name

@@ -1,0 +1,26 @@
+Kaixo, $visitscheduleitem_trial_name entseguko ekipoko kidea edo $visitscheduleitem_trial_department zentroko kidea:
+
+Gertaera honen berri ematen dizugu:
+
+   $type
+
+   • Entsegua:          $visitscheduleitem_trial_name
+   • Bisita:            $visitscheduleitem_name
+   • Bisitaren hasiera: $visitscheduleitem_start
+   • Bisitaren amaiera: $visitscheduleitem_stop
+#if($notification.proband)
+
+   • Subjektua:         #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+
+#end
+
+Mesedez, prestatu eta/edo hartu beharreko neurriak.
+
+Eskerrik asko!
+
+Sistemak automatikoki sortu du mezu hau ($generated_on); baliteke dagoeneko eguneratuta ez egotea. Ez erantzun mezu honi.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instantzia: $instance_name

@@ -1,0 +1,32 @@
+Kaixo, $proband_department zentroko kidea:
+
+Gertaera honen berri ematen dizugu:
+
+   $type
+
+   • Subjektua:                     #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+
+   • Subjektuaren zentroa:          $proband_department
+   • Subjektuaren kategoria:        $proband_category
+
+   • Ezabatze automatikoaren epea:  $proband_autodeletedeadline
+#if($proband_auto_delete_prevented)
+     $proband_auto_delete_prevented
+#end
+
+   • Azken aldaketaren denbora-zigilua: $proband_modifiedtimestamp
+   • Azken aldaketa egin duena:     #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end
+
+
+Subjektuaren baimen informaturik gabe, erregistroa ezabatu egin behar da datuen pribatutasuna bermatzeko, subjektuaren datu sentikorrak babesteko eta identifikazio pertsonaleko informazioa kentzeko. Horregatik, ezabaketa ezin da desegin.
+
+Mesedez, prestatu eta/edo hartu beharreko neurriak.
+
+Eskerrik asko!
+
+Sistemak automatikoki sortu du mezu hau ($generated_on); baliteke dagoeneko eguneratuta ez egotea. Ez erantzun mezu honi.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instantzia: $instance_name
