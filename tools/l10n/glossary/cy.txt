@@ -1,0 +1,207 @@
+# English term | Welsh term(s) | note on usage (m/f = gender, pl. = plural, "y/yr/'r" = definite form)
+# Standard: modern standard Welsh as in BydTermCymru / Termiadur, Porth Termau Cenedlaethol (Canolfan Bedwyr) and the Microsoft Welsh (Cymraeg) UI; clinical-research wording of GIG Cymru / Health and Care Research Wales (treial clinigol, cyfranogwr, cydsyniad gwybodus, ymchwilydd, noddwr). Correct circumflexes and diaereses: grŵp, tîm, caniatâd, siŵr, â, ŷ, copïo, categorïau, crëwyd.
+# Address (one rule): buttons and menu entries use the verb-noun as in Microsoft Welsh ("Cadw", "Dileu", "Ychwanegu", "Agor", "Canslo", "Golygu"). Tooltips, messages and prompts address the user with "chi" forms ("Cliciwch", "Rhowch", "Dewiswch", "eich cyfrinair", "Ydych chi'n siŵr ...?"). Never "ti"/"dy" forms. Impersonal past for results: "Cadwyd y cofnod.", "Ni ellir agor y treial."
+#   "Please ..." = "... os gwelwch yn dda" only where EN stresses it; short prompts are the plain imperative: "Please enter a password." = "Rhowch gyfrinair."
+#   Notification e-mails: greeting never "Annwyl {0}," / "Annwyl $name," ("Annwyl" lenites the next word): write "Annwyl gyfaill," or "Annwyl gyfaill ({0} {1}),"; closing "Yn gywir," (formal) / "Cofion gorau,".
+# Placeholders: initial mutations (soft, nasal, aspirate, h before vowels) can NEVER apply to an inserted value. Never put {0} or $variable directly after
+#   - the article y/yr/'r (feminine nouns lenite), the possessives fy/dy/ei/ein/eich/eu/'i/'w, the vocative "Annwyl";
+#   - the prepositions i, o, am, ar, at, gan, heb, dan, dros, drwy, wrth, hyd, tan, â, gyda, tua, yn, the conjunction a, and mor, rhy, pa, dau/dwy, neu.
+#   Use a noun + colon or a noun in apposition, the value standing unchanged: "Treial: {0}", "y treial {0}", "gan y defnyddiwr {0}", "yn y ffeil {0}", "i'r cyfranogwr {0}", "{0} (treial)".
+#   "created by {0}" = "crëwyd gan y defnyddiwr {0}" or "Crëwr: {0}"; "sent to {0}" = "anfonwyd at y derbynnydd {0}"; "{0} and {1}" = "{0}, {1}" or "{0} / {1}" (never "{0} a {1}" with names).
+#   Exception: placeholders that are always figures (page numbers, counts, number formats {0,number,...}) may follow o/i/rhwng ... a: figures are never mutated in writing ("Tudalen {0} o {1}", "{0} o {1}").
+#   Never attach an ending or a clitic to a placeholder: no "{0}'r", "{0}'n", "{0}au"; after a placeholder write the full "yn" ("{0} yn weithredol", never "{0}'n"); "{0}'s name" = "enw {0}" is allowed only with the noun before ("enw'r cyfranogwr {0}").
+# Numbers: a numeral takes the singular noun with mutations that depend on the value, so with a placeholder count write "{0} o gyrsiau" (o + plural, the mutation is on our own noun) or "Cyrsiau: {0}"; never "{0} cwrs"/"{0} cyrsiau". "(s)" is dropped.
+#   In choice patterns with literal numbers apply the grammar normally: {1,choice,0#dim camau|1#1 cam|1<{1,number,integer} o gamau}.
+# Mutations of our own words are applied normally: "y dasg", "y ffeil", "y rhestr" (ll/rh do not lenite after the article), "yr eitem", "i ddileu", "dros ddileu", "o'r cofnodion", "ac eCRF".
+#   "wedi'i" agrees with the noun: masculine soft "cofnod wedi'i gadw", feminine aspirate/h "tasg wedi'i chanslo", "ffeil wedi'i hagor", plural "cofnodion wedi'u cadw".
+#   Abbreviations and product names never mutate: "yr eCRF", "yn yr eCRF", "y PDF", "yr ID", "ym mhorth Signup"; article "yr" before vowel abbreviations ("yr eCRF", "yr ID", "yr OTP").
+# Apostrophes: Welsh has many (i'r, o'r, a'r, 'n, 'i, 'w, mae'r, wedi'i, dyma'r). Items WITHOUT MF: single apostrophe. In MF items every one is doubled: "i''r", "o''r", "wedi''i", "mae''r", "Ydych chi''n". Never attach 'r or 'n to a placeholder.
+# Quotation marks: “...” (U+201C/U+201D), never the ASCII apostrophe as a quote; if EN quotes with ''{0}'' you may keep ''{0}'' (MF) or write “{0}”.
+# Trailing colons are the ASCII ":" with no space before. Keep "*:", " (", "...", leading "#" (count of). Headers in sentence case (no English Title Case). Month and day names capitalised: Ionawr, Chwefror, dydd Llun, dydd Sul.
+# Loan words kept: eCRF, ePRO, ID, PDF, CSV, XLS, XLSX, JSON, OTP, JWT, REST, LDAP, SMTP, MIME, CV, ICD-10, OPS, ATC, URL, Signup, Sign-Up, Phoenix CTMS. Everything else is translated.
+Phoenix CTMS | Phoenix CTMS | product name, never translate or mutate; "yn Phoenix CTMS" (would nasalise) -> "yn system Phoenix CTMS" / "yn y system Phoenix CTMS"
+clinical trial / trial | treial clinigol / treial | m; pl. treialon (clinigol); "y treial", "enw'r treial", "statws y treial"; never "prawf", "arbrawf"; "astudiaeth" only where EN says study
+proband | cyfranogwr | m; pl. cyfranogwyr; "y cyfranogwr", "cyfranogwr treial" where "cyfranogwr" alone could mean a course attendee; "Proband ID" = "ID y cyfranogwr"; never "ymgeisydd", "proband"; "claf" only where EN says patient
+site | safle | m; pl. safleoedd; study site/centre ("safle ymchwil" in explanations); "site's password" = "cyfrinair y safle"; never "adran" (department); website = "gwefan"
+staff | staff; person/sefydliad; aelod o staff | m, uncountable (established Welsh word, GPC); module/list "Staff"; one staff record = "person/sefydliad"; staff member = "aelod o staff" (pl. aelodau o staff); kept apart from "tîm" (trial team)
+person / organisation | person / sefydliad | m, pl. personau / m, pl. sefydliadau; "Person/sefydliad" lower case after the slash
+user | defnyddiwr | m; pl. defnyddwyr; account = "cyfrif defnyddiwr"; username = "enw defnyddiwr"
+team member | aelod tîm | m; pl. aelodau tîm; trial team = "tîm y treial"; role = "rôl" (f, pl. rolau, "y rôl"); never "aelod grŵp" (grŵp is the proband group)
+investigator / study nurse / sponsor | ymchwilydd / nyrs ymchwil / noddwr | m, pl. ymchwilwyr / f, pl. nyrsys ymchwil / m, pl. noddwyr; principal investigator = "prif ymchwilydd"; never "sbonsor"
+employee | cyflogai | m; pl. cyflogeion; only where EN says employee (staff flag)
+eCRF | eCRF | m, no mutation, no endings: "yr eCRF", "yn yr eCRF"; plural via a noun: "ffurflenni eCRF" ("eCRFs" only in tight headers); "eCRFau" forbidden
+eCRF field | maes eCRF | m; pl. meysydd eCRF; "y maes eCRF"
+eCRF section | adran eCRF | f; pl. adrannau eCRF; "yr adran" (here "adran" = section, never for site)
+eCRF issue | cais am eglurhad | m; pl. ceisiadau am eglurhad; data clarification request; "eCRF issues" = "ceisiadau am eglurhad eCRF"; short "cais" when the context is clear; never "ymholiad", "problem", "mater", "query"
+Queries (eCRF issue type/column/queue, DE Rückfragen) | Ymholiadau; ymholiad | m; pl. ymholiadau; the query issue type, its states ("ymholiad newydd", "ymholiad wedi'i gau"), columns and queues; "eCRF issues (e.g. input validation, queries)" = "ceisiadau am eglurhad eCRF (e.e. dilysu mewnbwn, ymholiadau)"; input validation = "Dilysu mewnbwn"; annotation = "Anodiad"; NEVER for saved searches ("chwiliad") nor for the inquiry ("holiad")
+Enquiries (Signup footer, contact) | Cysylltu â ni | public footer link; kept apart from the issue type "Ymholiadau"
+eCRF status | statws eCRF | m; status is always "statws" (pl. statwsau); status type = "math o statws"
+casebook / eCRF casebook | llyfr achos / llyfr achos eCRF | m; pl. llyfrau achos; all eCRFs of one cyfranogwr; never "casebook"
+input field | maes mewnbwn | m; pl. meysydd mewnbwn
+selection set value | gwerth dewis | m; pl. gwerthoedd dewis; one option of a single/multiple choice field; "opsiwn" (m, pl. opsiynau) in tooltips
+inquiry | holiad | m; pl. holiadau; trial-specific form per cyfranogwr outside visits; inquiry value = "ateb holiad"; inquiry form = "ffurflen holiad"; "holiadur" only where EN says questionnaire; never "ymholiad" (issue type) nor "arolwg" (survey)
+proband list | rhestr cyfranogwyr | f; "y rhestr cyfranogwyr", "on the proband list" = "ar restr y cyfranogwyr"
+proband list entry | cofnod rhestr cyfranogwyr | m; pl. cofnodion rhestr cyfranogwyr; short "cofnod"
+proband list attribute | priodwedd rhestr cyfranogwyr | f; pl. priodweddau; "y briodwedd"; never "nodwedd" (that is the tag)
+proband list status / enrollment status | statws ymrestru | m; enroll = "ymrestru", enrolled = "wedi'i ymrestru/wedi'u hymrestru", enrollment = "ymrestriad"; inclusion/exclusion criteria = "meini prawf cynnwys/eithrio"; never "cofrestru" (that is registration/sign-up)
+visit | ymweliad | m; pl. ymweliadau; screening visit = "ymweliad sgrinio"; never "taith"
+visit schedule | amserlen ymweliadau | f; "yr amserlen ymweliadau"
+visit schedule item | eitem amserlen | f; pl. eitemau amserlen; "yr eitem"; short "eitem"
+group (proband group) | grŵp | m; pl. grwpiau; trial arm = "braich" only where EN says arm; "no group" = "dim grŵp"; "Group \ Visit" = "Grŵp \ Ymweliad"
+token (visit / group / visit schedule item token, DE Kürzel) | talfyriad | m; pl. talfyriadau; label "Talfyriad"; the short code of a visit/group; never "tocyn" (security token) or "cod"; mass mail recipient token = "dynodydd derbynnydd"; LLM tokens = "tocynnau (tokens)"; OTP/JWT unchanged
+randomization | hapddyrannu / hapddyraniad | verb-noun hapddyrannu, noun hapddyraniad (m); randomized = "wedi'i hapddyrannu"; randomization list = "rhestr hapddyrannu"; randomization code = "cod hapddyrannu"; mode = "modd hapddyrannu"; never "randomeiddio"
+stratification | haenu / haeniad | m; stratified randomization list = "rhestr hapddyrannu haenedig"; stratum = "haen" (f, pl. haenau, "yr haen"); stratification tag = "nodwedd haenu"
+unblinding / unblinded / code break | datddallu / wedi'i ddatddallu / torri'r cod | blinding (of randomization) = "dallu" (m); "Unblinding reason" = "Rheswm dros ddatddallu"; "Unblind (code break)" = "Datddallu (torri'r cod)"; unblinding user = "Defnyddiwr a wnaeth y datddallu"; unblinding timestamp = "Stamp amser datddallu"; never "datgelu", "dadgryptio"
+blinded (proband) | ffugenwol | cyfranogwr record without names (alias/ID only), the same as EN "pseudonymous" (GDPR Welsh: ffugenwi = pseudonymise); "<blinded>" = "<ffugenwol>"; "blinded proband" = "cyfranogwr ffugenwol"; never "dall" here
+screening | sgrinio | m; screened = "wedi'i sgrinio"; screening failure = "methiant sgrinio"
+timeline / timeline event | llinell amser / digwyddiad llinell amser | f, pl. llinellau amser ("y llinell amser") / m, pl. digwyddiadau
+duty roster / duty roster turn | rota sifftiau / sifft | f ("y rota") / f, pl. sifftiau ("y sifft"); EN duty and shift are both "sifft"; shift summary = "crynodeb sifftiau"; never "dyletswydd" for a roster turn
+duty assigned / unassigned / self-allocation | sifft wedi'i neilltuo / neilltuo wedi'i ganslo / hunanddyrannu sifftiau | "Assign duty to active person" = "Neilltuo sifft i'r person gweithredol"; duty self-allocation = "hunanddyrannu sifftiau"
+journal / journal entry | dyddlyfr / cofnod dyddlyfr | m, pl. dyddlyfrau / m, pl. cofnodion dyddlyfr; change log and notes per record; never "dyddiadur", "protocol"
+audit trail | trywydd archwilio | m; eCRF data change history; never "audit trail"
+mass mail | e-bost torfol | m; pl. negeseuon e-bost torfol; e-mail = "e-bost" (pl. negeseuon e-bost); recipient = "derbynnydd" (m, pl. derbynwyr); sending = "anfon"
+course / course participation | cwrs / cyfranogiad cwrs | m, pl. cyrsiau / m, pl. cyfranogiadau; the person taking part = "mynychwr" (m, pl. mynychwyr), never "cyfranogwr" (that is the proband); participation status = "statws cyfranogiad"
+lecturer | darlithydd | m; pl. darlithwyr
+CV (curriculum vitae) | CV | keep "CV" in labels; "Show in CV" = "Dangos yn y CV"; CV position = "cofnod CV" (pl. cofnodion CV)
+training record | cofnod hyfforddiant | m; pl. cofnodion hyfforddiant; training = "hyfforddiant" (m)
+certificate (course) | tystysgrif | f; pl. tystysgrifau; "y dystysgrif"
+inventory / booking | eiddo / archeb | module "Eiddo" (m, uncountable); inventory item = "eitem eiddo" (f, pl. eitemau eiddo); inventory list = "rhestr eiddo"; booking = "archeb" (f, pl. archebion, "yr archeb"), book = "archebu"; never "stoc"
+maintenance | cynnal a chadw | m; maintenance schedule = "amserlen cynnal a chadw"; maintenance item = "eitem cynnal a chadw"
+reimbursement / money transfer | ad-daliad / trosglwyddiad arian | m, pl. ad-daliadau / m, pl. trosglwyddiadau arian; payments to cyfranogwyr; "taliad" (m, pl. taliadau) where EN says payment; never "ad-daliad treth"
+booked / open (reimbursement) | wedi'i gofnodi / heb ei gofnodi | accounting state (DE gebucht/offen); "Total booked+open" = "Cyfanswm wedi'i gofnodi+heb ei gofnodi"; "open reimbursement" = "ad-daliad heb ei gofnodi"; never "wedi'i archebu" (inventory booking), "wedi'i dalu" or "agored" for these states
+asset / cost type (reimbursement, DE Posten) | math o gost | m; pl. mathau o gost; "<no asset>" = "<dim math o gost>"; never "ased", "eitem"
+pay-off | setliad | m; pl. setliadau; "Open pay-off" = "Agor setliad"; "Pay-off exported" = "Allforiwyd y setliad"; a payoff record (money transfer) = "taliad"
+voucher | taleb | f; pl. talebau; "y daleb"; never "cwpon"
+sponsoring (type) | nawdd / math o nawdd | m; "Nawdd" as the trial field label
+charge | cost (maintenance) / ffi (eCRF) | f, "y gost" / f, "y ffi"; "Total charge" (eCRF) = "Cyfanswm y ffi"; amount = "swm"; "(in {0})" = "(uned: {0})"
+tag (proband/staff/inventory/trial tag) | nodwedd | f; pl. nodweddion; "y nodwedd", "nodwedd y cyfranogwr", "nodwedd treial"; never "tag", "label", "manylyn"
+privacy consent | cydsyniad preifatrwydd | m; informed consent = "cydsyniad gwybodus"; never "caniatâd" (that is permission)
+auto-delete | dileu awtomatig | m; deadline = "terfyn amser dileu awtomatig"; "pending for auto-delete" = "yn aros i'w ddileu'n awtomatig"
+permission profile | proffil caniatâd | m; pl. proffiliau caniatâd; permission = "caniatâd" (m, pl. caniatadau)
+criteria / criterion / query (search) | meini prawf / maen prawf / chwiliad | maen prawf m, pl. meini prawf; query (saved search criteria) = "chwiliad" (m, pl. chwiliadau); saved query = "chwiliad wedi'i gadw"; query label = "enw'r chwiliad"; never "ymholiad" (issue type) nor "holiad" (inquiry)
+Query Builder / query designer / Query Agent | Adeiladwr chwiliadau / dylunydd chwiliadau / Asiant chwilio | "Apply to query builder" = "Rhoi ar waith yn yr adeiladwr chwiliadau"
+criterion property / conjunction (tie) / comparison operator (restriction) | priodwedd maen prawf / cysylltair / gweithredydd cymharu | priodwedd f, pl. priodweddau; cysylltair m (AND/OR), pl. cysyllteiriau; database join in the agent prompts = "uniad (join)", joined row = "rhes wedi'i huno"
+job | tasg | f; pl. tasgau; "y dasg"; "tasg gefndir" where ambiguous; never "swydd", "gwaith"
+notification | hysbysiad | m; pl. hysbysiadau
+reminder | nodyn atgoffa | m; pl. nodiadau atgoffa; reminder period = "cyfnod atgoffa"
+file / hyperlink | ffeil / hyperddolen | f, pl. ffeiliau ("y ffeil") / f, pl. hyperddolenni ("yr hyperddolen"); link = "dolen" (f, pl. dolenni)
+signature (verify signature) | llofnod | m; pl. llofnodion; sign = "llofnodi", signed = "wedi'i lofnodi"; button "Gwirio llofnod"
+verify (eCRF) / confirm | gwirio, wedi'i wirio (gwiriad) / cadarnhau, wedi'i gadarnhau (cadarnhad) | eCRF verification and "sign-up (verified)" = gwirio; password/registration/e-mail confirmation = cadarnhau; dialog "Confirm" button = "Cadarnhau"; "dilysu" is reserved for validation and authentication
+lockdown / locked | cloi / dan glo | lock = "cloi", unlock = "datgloi"; "locked" = "dan glo" (unchanged after any noun, no gender agreement); "Locked (any host)" = "Dan glo (unrhyw westeiwr)"
+alias | ffugenw | m; pl. ffugenwau; pseudonym of a cyfranogwr
+host / trusted hosts | gwesteiwr / gwesteiwyr dibynadwy | m; pl. gwesteiwyr; server = "gweinydd" only where EN says server
+proxy (responsible person) | dirprwy | m; pl. dirprwyon; "Person cyfrifol (dirprwy)"; never "procsi" (network proxy)
+originator (inventory status, DE Auftraggeber) | comisiynydd | m; pl. comisiynwyr; the one who ordered/commissioned; "An originator is required ..." = "Mae angen comisiynydd ..."; never "anfonwr" (sender) or "noddwr" (sponsor)
+beacon | goleufa | f; pl. goleufeydd; "y oleufa" (lenited after the article); label "Goleufa"; web beacon = "goleufa we"; "unknown proband beacon {0}" = "goleufa cyfranogwr anhysbys: {0}"
+parent (inventory/staff/user/timeline event) | rhiant (after the noun) | Microsoft style "ffolder rhiant": "eitem eiddo rhiant", "defnyddiwr rhiant", "digwyddiad rhiant", "person/sefydliad rhiant"; column "Parent" = "Rhiant"
+Signup | Signup | product/site name, keep as EN spells it, never translate or mutate; "ym mhorth Signup", "i borth Signup"
+Sign-Up / sign-up vs. Signup | Sign-Up / Signup | follow the EN spelling: EN "Sign-Up"/"sign-up" -> "Sign-Up" ("disgrifiad Sign-Up"); EN "Signup" -> "Signup"; never "Cofrestru" for the name
+Signup/ePRO portal / settings | porth Signup/ePRO / gosodiadau Signup/ePRO | m ("y porth", "ym mhorth Signup/ePRO"); technical names (signup_instance_name, settings.yml) kept
+self-registration | hunangofrestru | m; "cofrestru" = registration
+survey status | statws arolwg | m; customer survey = "arolwg" (m, pl. arolygon); never "holiad" (inquiry)
+blocking period | cyfnod rhwystro | m; "Blocking period (days)" = "Cyfnod rhwystro (diwrnodau)"
+timestamp | stamp amser | m; pl. stampiau amser; "Real timestamp" = "Stamp amser gwirioneddol"; "Save timestamp" = "Stamp amser cadw"; start timestamp = "stamp amser dechrau"
+start / stop | Dechrau / Diwedd | time-span labels "Start*:" = "Dechrau*:", "Stop:" = "Diwedd:"; start/stop date = "dyddiad dechrau / dyddiad gorffen"; verbs (start/stop a job) "Dechrau / Stopio"
+N/A | dim ar gael | NOT AVAILABLE: "Inventory N/A" = "Eiddo (dim ar gael)", "Proband N/A" = "Cyfranogwr (dim ar gael)", "Staff N/A" = "Staff (dim ar gael)"; N/A status item = "eitem statws “dim ar gael”"; never "amherthnasol" / "D/B" (not applicable)
+preset vs default | gosodiad parod / rhagosodiad, rhagosodedig | preset (input field, dialogs) = "gosodiad parod" (m, pl. gosodiadau parod: "Gosodiad parod cyfanrif"); default (value, setting) = "rhagosodiad" (m) / adj. "rhagosodedig" ("gwerth rhagosodedig"); never swap them
+conflicts (collisions filter/column) | gorgyffwrdd | m = time overlaps; label "Gorgyffwrdd:"; tooltip "Galluogi cyfrifo achosion o orgyffwrdd amser (amseroedd ymateb hirach)."; never "gwrthdaro"
+series (repeatable section group of an eCRF) vs stratum | cyfres / haen | cyfres f, pl. cyfresi ("y gyfres"): label "Cyfres:", series index = "mynegai yn y gyfres"; "haen" only for the randomization stratum
+dismiss / dismissed | diystyru / wedi'i ddiystyru | maintenance items, timeline events; never "gwrthod", "cau"
+locale | lleoliad iaith | m; also in restrictions "(lleoliad iaith, gwag: unrhyw un)"; "iaith" only where EN says language
+login / logout | mewngofnodi / allgofnodi | button "Mewngofnodi"; a login (record/event) = "mewngofnod" (m, pl. mewngofnodion); login name = "enw defnyddiwr"; never "logio i mewn"
+physician | meddyg | m; pl. meddygon; "To physician" = "At y meddyg"; family doctor = "meddyg teulu"
+chart | siart | m; pl. siartiau; eCRF charts = "siartiau eCRF"
+identity provider / authentication method | darparwr hunaniaeth / dull dilysu hunaniaeth | authenticate = "dilysu (hunaniaeth)"; two-factor = "dilysu dau ffactor"
+OTP | OTP | "cod untro (OTP)" where EN explains it
+form (repeatable eCRF, inquiry/proband list form) | ffurflen | f; pl. ffurflenni; "y ffurflen", "Ychwanegu ffurflen"
+mode (visit schedule) | modd | m; "modd dyddiad"
+category | categori | m; pl. categorïau; ICD-10/OPS code categories too
+visit appointments / visit type | apwyntiadau ymweliad / math o ymweliad | apwyntiad m, pl. apwyntiadau
+multiple occupancy | defnydd lluosog | m; inventory and staff
+allocable (staff) | dyranadwy | "ar gael i'w ddyrannu" in tooltips
+status item | eitem statws | f; "eitem statws eiddo", "eitem statws cyfranogiad"
+count labels ("N item(s)", list headers, "picked") | plural noun + colon, value after | "Cyrsiau: {0}", "Archebion eiddo: {0}", "Cyfranogwyr wedi'u dewis: {0}"; or "{0} o gyrsiau"
+position (list order) / ordinal position | rhif trefn | m; pl. rhifau trefn; "Aildrefnu"; target position = "rhif trefn targed"; never "safle" (that is the site) nor "swydd"
+revision (eCRF, code systems) | fersiwn | f; pl. fersiynau; never "adolygiad" (that is review)
+Notify (flag/column) | Hysbysu | flag label "Hysbysu:"; team member columns "Hysbysiadau ..." stay
+content | cynnwys | m; course/file/signature content
+prolong / prolongation (password) | estyn / estyniad | "Estyniad:"
+prefixed / postpositioned titles | teitlau cyn yr enw / teitlau ar ôl yr enw |
+CC / BCC | Cc / Bcc | as Microsoft Welsh
+checked / unchecked | wedi'i dicio / heb ei dicio |
+Expires / terminal state | Yn dod i ben / statws terfynol |
+variable name | enw newidyn | newidyn m
+aliquot (budgeted reimbursement) | cyfran | f; pro-rata share
+enabled / disabled / annotation | wedi'i alluogi / wedi'i analluogi / anodiad | Active = "Gweithredol" stays apart
+Instance (e-mail templates, server) | System | f; footer "System: $instance_name"; never "Enghraifft" (= example); "this installation" = "y system hon"
+Google Calendar | Google Calendar | product name, never mutated: not "yn Google Calendar" / "i Google Calendar"; write "yn y calendr Google Calendar", "i'r calendr Google Calendar"
+ranges / until / from {0} | {0} - {1} / (hyd at y dyddiad {0}) / (o'r dyddiad {0}) | value after a noun; "rhwng {0} a {1}" only with figures
+true / false in query agent prompts | true / false | literal values, the query parser reads only true/false ("true neu false"); never "gwir/gau" there; criterion and property names in the prompts exactly as the criterion labels
+status names quoted in other texts | exact status names | a status quoted in another text is written exactly like the status itself, always in “...”
+# Recurring UI terms
+Click this button to ... | Cliciwch y botwm hwn i ... | verb-noun with soft mutation after "i": "Click this button to open the trial." = "Cliciwch y botwm hwn i agor y treial."; "... to delete the record" = "i ddileu'r cofnod"; "Click to ..." = "Cliciwch i ..."
+Are you sure ...? / Do you want to ...? | Ydych chi'n siŵr eich bod am ...? / Ydych chi am ...? | "Do you really want to delete this record?" = "Ydych chi'n siŵr eich bod am ddileu'r cofnod hwn?" (MF: chi''n)
+Please enter / select ... | Rhowch ... / Dewiswch ... | soft mutation after Rhowch: "Rhowch gyfrinair."; "Please leave a reason for deletion." = "Rhowch reswm dros ddileu."
+save / saved | Cadw / wedi'i gadw | saving = "cadw"; "Saved value" = "Gwerth wedi'i gadw"; result message "Cadwyd ..."
+delete / deleted / deletion reason | Dileu / wedi'i ddileu / rheswm dros ddileu | "Marked for deletion" = "Wedi'i farcio i'w ddileu"
+remove | Tynnu | remove from a list (vs. delete a record): "Tynnu o'r rhestr"
+add / added | Ychwanegu / wedi'i ychwanegu |
+create / created | Creu / wedi'i greu | "Create new trial" = "Creu treial newydd"; "created by {0}" = "crëwyd gan y defnyddiwr {0}" / "Crëwr: {0}"
+edit / update / modified | Golygu / Diweddaru / wedi'i addasu | "modified by {0}" = "addaswyd gan y defnyddiwr {0}"; "last modified" = "addaswyd ddiwethaf"; "cannot be changed" = "ni ellir ei newid"
+open / close | Agor / Cau |
+cancel / apply / OK | Canslo / Rhoi ar waith / Iawn |
+pick / pick several / select | Dewis / Dewis sawl un / Dewis | "<select trial>" = "<dewiswch dreial>"; "Clear selected" = "Clirio'r dewis"
+show / hide | Dangos / Cuddio | "Show/hide table columns" = "Dangos/cuddio colofnau'r tabl"
+search / search results / filter | Chwilio / canlyniadau chwilio / hidlydd | "Filter for ..." = "Hidlo: ..."; filter (verb) = "hidlo"
+export / import | Allforio / Mewnforio | nouns too: "allforio XLS", "mewnforio CSV"; result "Allforiwyd ..."
+load / loading | Llwytho / wrthi'n llwytho | "Loading..." = "Wrthi'n llwytho..."; "Error loading trials" = "Gwall wrth lwytho treialon"
+upload / download | Llwytho i fyny / Llwytho i lawr |
+reset / refresh / clear | Ailosod / Adnewyddu / Clirio |
+copy / clone / print / send | Copïo / Clonio / Argraffu / Anfon | "Send e-mail" = "Anfon e-bost"
+record (noun) | cofnod | m; pl. cofnodion; any stored data set ("cofnod y cyfranogwr")
+entry | cofnod | m; pl. cofnodion (list/journal entries); "eitem" for schedule items
+ID / external ID | ID / ID allanol | m; "Trial ID" = "ID y treial"; "with ID {0}" = "gydag ID {0}" (the value follows ID, fine); "invalid trial ID {0}" = "ID treial annilys: {0}"
+details | manylion | "Trial details" = "Manylion y treial"
+comment / title / name / description / reason | sylw / teitl / enw / disgrifiad / rheswm | first name = "enw cyntaf", last name = "cyfenw"; date of birth = "dyddiad geni"; sex = "rhyw", gender = "rhywedd"; zip code = "cod post"; city = "tref/dinas", street = "stryd", country = "gwlad"
+date / due date / period / validity period | dyddiad / dyddiad dyledus / cyfnod / cyfnod dilysrwydd |
+active / inactive | gweithredol / anweithredol |
+... required / invalid ... | ... yn ofynnol / ... annilys | lowercase messages stay lowercase: "file required" = "mae angen ffeil"; "invalid visit" = "ymweliad annilys"
+... not found | ni chanfuwyd ... | "trial {0} not found" = "ni chanfuwyd y treial {0}"; "unknown ..." = "... anhysbys: {0}"
+template | templed | m; pl. templedi
+sender / addressee / subject | anfonwr / derbynnydd / pwnc | e-mail subject = "pwnc"
+e-mail / password | e-bost / cyfrinair | e-mail address = "cyfeiriad e-bost"; password = "cyfrinair" (m, pl. cyfrineiriau)
+settings | gosodiadau | setting = "gosodiad" (m)
+calendar / preview | calendr / rhagolwg |
+Page {0} of {1} | Tudalen {0} o {1} | figures only, see the placeholder exception
+optional: | dewisol: | keep the EN trailing ":" exactly
+(none) / <select ...> | (dim) / <dewiswch ...> | keep brackets
+yes / no | Ie / Na | button/checkbox values "Ie" / "Na"
+error / warning | gwall / rhybudd | "Error: {0}" = "Gwall: {0}"
+# Review decisions (consistency review of all parts, templates and Signup)
+enrollment status names quoted elsewhere | exact status names | “IC wedi'i lofnodi”, “IC heb ei lofnodi”, “sgrinio'n iawn” (status renamed from "sgrinio OK"), “methiant sgrinio”, “cysylltwyd”, “treial ar y gweill”, “cytuno”; eCRF status example “cyflawn - adolygu”
+IC (informed consent, in status names and list columns) | IC | the abbreviation stays "IC" everywhere ("Oed (IC)", "Dyddiad IC"); spelled out only as "cydsyniad gwybodus"
+cancellation/not eligible (enrollment status) | canslo/anghymwys | no mutated "ddim" in a status name
+Queries vs eCRF issue | Ymholiadau / cais am eglurhad | confirmed in all parts; "updated" issue state quoted as “diweddariad”, "resolution" as “datrysiad”
+query (search) / Query Builder / Query Agent | chwiliad / Adeiladwr chwiliadau / Asiant chwilio | confirmed; criterion = maen prawf, criterion property = priodwedd maen prawf, tie = cysylltair, restriction = gweithredydd cymharu (also in the JSON prompt: "y gweithredydd cymharu (restriction)"); generic "cyfyngiad" only for service method parameter restrictions
+query agent prompts | criterion labels verbatim | "Ar restr cyfranogwyr y treial", "Holiad treial penodol", "Maes eCRF treial penodol", "Priodwedd rhestr cyfranogwyr treial penodol", "gwerth degol", "gwerth cyfanrif", "gwerth ie/na (true neu false)", "gwerth testun", "mewnbwn dewis - gwerth", "gwerth ffeil - enw'r ffeil", "fel (ansensitif i briflythrennau)", "#Diagnosisau"; headings Teitl: / Disgrifiad: / Nodyn:
+display booleans true / false | gwir / gau | ctsms-messages true/false; "must be set to false" = "rhaid gosod ... i “gau”" (all six flag messages); the query agent prompts keep true/false
+by default | fel rhagosodiad | never "yn ddiofyn" / "yn rhagosodedig"; default (adj.) stays "rhagosodedig", preset stays "gosodiad parod", preset value = "gwerth parod"
+decimal (input field type, limits, presets) | degolyn (noun) / degol (adj.) | "Gosodiad parod degolyn", "Terfyn isaf/uchaf degolyn"; "Gwerth degol" in value properties
+stop timestamp / stop date | stamp amser gorffen / dyddiad gorffen | labels "Stop:" = "Diwedd:"; never "stamp amser diwedd"
+pending | yn yr arfaeth | also the mass mail recipient filter ("yn yr arfaeth+wedi'u prosesu"); "pending for auto-delete" keeps "yn aros i'w dileu'n awtomatig"
+Care of (address line) | D/o (drwy law) | labels "D/o:", tooltip "Mae “d/o” (drwy law) yn ddewisol."; never "Gofal"
+tab names quoted in tooltips | exact tab labels | “Ffeiliau”, “Nodweddion”, “Amlieithog (L10n)”, “Mewnbynnu data eCRF”
+Decrypt PII | Dadgryptio data personol / ... (gartref) | labels and criterion properties alike; tooltips "gwybodaeth bersonol adnabyddadwy (PII)"
+Duties fixed from / until | Sifftiau sefydlog o / Sifftiau sefydlog hyd at | labels, criterion properties and Excel columns
+Effective date / Due in | Dyddiad effeithiol / Dyledus ymhen | never "Dyddiad dod i rym"; "Stop/Effective date" = "Diwedd/dyddiad effeithiol"
+Reminder period days | Diwrnodau'r cyfnod atgoffa | all modules
+Bank code number | Cod didoli'r banc |
+Training record section | Adran cofnod hyfforddiant |
+Stratification (labels/columns) | Haenu | "Haeniad" not used for labels
+{0} booked / open (payment method) | {0}: wedi'i gofnodi / {0}: heb ei gofnodi | colon after the method name, Excel and UI alike
+rating maximum | uchafswm y sgôr |
+index section (eCRF) | adran fynegai | adran is feminine
+seconds after a count | {0} o eiliadau | as all counts
+UTN | UTN - rhif treial cyffredinol (Universal Trial Number) |
+Instance (template footer) | System | "System: $instance_name"
+Signup inquiry form / express consent / privacy consent | ffurflen holiad / cydsyniad penodol / cydsyniad preifatrwydd | the Signup .po files follow the UI: never "ffurflen ymholiad" or "caniatâd" for consent; trial_description "astudiaethau a'r holiadau"; "Cofrestru diddordeb" (sign-up button), "safle treial" and "Cysylltu â ni" kept (public plain style, no contradiction)

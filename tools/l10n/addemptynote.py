@@ -30,6 +30,7 @@ WORDS = {
     'ca': 'cap|res|n/a|na',
     'eu': 'bat ere ez|ezer ez|ez dago|ez',
     'gl': 'ningún|ningunha|nada|non dispoñible',
+    'cy': 'dim|dim byd|ddim|n/a|na',
 }
 KEY = 'search_query_text_llm_empty_note'
 for lang in sys.argv[1:]:
