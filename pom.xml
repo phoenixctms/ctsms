@@ -283,36 +283,30 @@
 				<version>0.9.5.5</version>
 			</dependency>
 
+			<!-- all of Spring in one version, also what other libraries bring -->
 			<dependency>
 				<groupId>org.springframework</groupId>
-				<artifactId>spring-orm</artifactId>
+				<artifactId>spring-framework-bom</artifactId>
 				<version>${spring.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
 			</dependency>
 			<dependency>
 				<groupId>org.springframework</groupId>
-				<artifactId>spring-context-support</artifactId>
+				<artifactId>spring-core</artifactId>
 				<version>${spring.version}</version>
+				<exclusions>
+					<!-- the same classes as commons-logging, which other libraries need and Spring 7 uses again -->
+					<exclusion>
+						<groupId>org.springframework</groupId>
+						<artifactId>spring-jcl</artifactId>
+					</exclusion>
+				</exclusions>
 			</dependency>
 			<dependency>
-				<groupId>org.springframework</groupId>
-				<artifactId>spring-context</artifactId>
-				<version>${spring.version}</version>
-			</dependency>
-			<!-- Uncomment out below if using JDBC or aop or spring test -->
-			<dependency>
-				<groupId>org.springframework</groupId>
-				<artifactId>spring-jdbc</artifactId>
-				<version>${spring.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.springframework</groupId>
-				<artifactId>spring-aop</artifactId>
-				<version>${spring.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.springframework</groupId>
-				<artifactId>spring-test</artifactId>
-				<version>${spring.version}</version>
+				<groupId>commons-logging</groupId>
+				<artifactId>commons-logging</artifactId>
+				<version>1.3.5</version>
 			</dependency>
 			
 			<!-- <dependency>
@@ -741,7 +735,7 @@
 		<application.uuid>test</application.uuid>
 		<dataSource.name>jdbc/${application.id}</dataSource.name>
 		<dataSource>java:comp/env/${dataSource.name}</dataSource>
-		<spring.version>4.3.30.RELEASE</spring.version>
+		<spring.version>5.3.39</spring.version>
 		<!-- SCM user ID and Password here, or in user specific settings.xml file -->
 		<username></username>
 		<password></password>

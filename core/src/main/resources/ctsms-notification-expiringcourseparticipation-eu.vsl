@@ -1,0 +1,26 @@
+Kaixo, $courseparticipationstatusentry_staff_firstname:
+
+Gertaera honen berri ematen dizugu:
+
+   $type
+
+   • Ikastaroa:                 $courseparticipationstatusentry_course_name
+   • Ikastaroaren CV izenburua: $courseparticipationstatusentry_course_cvtitle
+   • Ikastaroaren zentroa:      $courseparticipationstatusentry_course_department
+   • Ikastaroaren kategoria:    $courseparticipationstatusentry_course_category
+
+   • Ikastaroaren amaiera:      $courseparticipationstatusentry_course_stop
+   • Baliozkotasunaren amaiera: $courseparticipationstatusentry_course_expiration
+
+Mesedez, sartu helbide honetan birziklatze-ikastaro egoki batean izena emateko:
+
+   $http_base_url/staff/expiringParticipationOverview.jsf
+
+Eskerrik asko!
+
+Sistemak automatikoki sortu du mezu hau ($generated_on); baliteke dagoeneko eguneratuta ez egotea. Ez erantzun mezu honi.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instantzia: $instance_name

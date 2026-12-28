@@ -1,0 +1,30 @@
+Kaixo, $trial_name entseguko ekipoko kidea edo $trial_department zentroko kidea:
+
+Gertaera honen berri ematen dizugu:
+
+   $type
+
+   • Entseguaren kodea:      $trial_name
+   • Entseguaren izenburua:  $trial_title
+   • Entseguaren zentroa:    $trial_department
+
+   • Entseguaren egoera:     $trial_status
+#if($notification.trial.status.lockdown)
+   • Blokeoa: ezin dira gehiago aldatu entsegua eta harekin lotutako erregistroak.
+#end
+#if(!$notification.trial.status.lockdown && $notification.trial.inquiryValueInputEnabled)
+   • Galdetegiko erantzunak sartzea gaituta dago.
+#else
+   • Galdetegiko erantzunak sartzea desgaituta dago.
+#end
+
+Mesedez, prestatu eta/edo hartu beharreko neurriak.
+
+Eskerrik asko!
+
+Sistemak automatikoki sortu du mezu hau ($generated_on); baliteke dagoeneko eguneratuta ez egotea. Ez erantzun mezu honi.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instantzia: $instance_name

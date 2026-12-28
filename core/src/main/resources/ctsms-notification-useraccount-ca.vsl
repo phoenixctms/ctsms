@@ -1,0 +1,41 @@
+Benvolgut/Benvolguda $user_identity_firstname,
+
+el vostre compte d'usuari de ${application.abbreviation} s'ha #if($new_user)creat#{else}modificat#end.
+
+   • Nom d'usuari: $user_name
+#if($local_auth_method)
+#if($new_user)
+   • Un administrador us comunicarà la contrasenya.
+#else
+   • La contrasenya no canvia.
+#end
+#elseif($ldap_auth_method || $oidc_auth_method)
+#if($ldap_auth_method)
+   • La contrasenya que heu d'utilitzar és la vostra contrasenya MUG.
+#else
+   • Inicieu la sessió amb «$auth_provider_name» a la pàgina d'inici de sessió.
+#end
+
+#if($new_user)
+Quan inicieu la sessió per primera vegada, introduïu la contrasenya que us ha donat l'administrador com a «contrasenya local» obligatòria.
+#else
+La propera vegada que inicieu la sessió, introduïu la vostra contrasenya actual com a «contrasenya local» obligatòria.
+#end
+#end
+
+#if($new_user)
+Podeu accedir al sistema a la pàgina següent:
+
+   $http_base_url
+
+#end
+IMPORTANT: aquest compte us permet llegir dades personals identificatives de participants registrats per usuaris del centre «$user_department». Per a garantir la protecció de dades, les credencials del compte s'han de mantenir en secret. Mai no se us demanarà que proporcioneu les credencials per correu electrònic ni a servidors diferents de «$http_domain_name#if($oidc_auth_method) / $auth_provider_name#end».
+
+Gràcies!
+
+Aquest és un correu electrònic generat pel sistema el $generated_on; és possible que ja no estigui actualitzat. No hi respongueu.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instància: $instance_name

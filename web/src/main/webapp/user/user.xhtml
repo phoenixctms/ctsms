@@ -111,23 +111,13 @@
 						</c:if>
 					</p:tab>
 					<p:tab
-						id="useractivity"
-						rendered="#{sessionScopeBean.userVisibleTabSet.contains('useractivity')}"
+						id="userassociations"
+						rendered="#{sessionScopeBean.userVisibleTabSet.contains('userassociations')}"
 						disabled="#{!userBean.created}"
 						titleStyleClass="ctsms-tabtitle"
-						title="#{messages.user_activity_tab_label}">
-						<c:if test="#{applicationScopeBean.isTabBuilt('useractivity')}">
-							<ui:include src="/META-INF/includes/user/userActivity.xhtml" />
-						</c:if>
-					</p:tab>
-					<p:tab
-						id="useractivitydiagrams"
-						rendered="#{sessionScopeBean.userVisibleTabSet.contains('useractivitydiagrams')}"
-						disabled="#{!userBean.created}"
-						titleStyleClass="ctsms-tabtitle"
-						title="#{messages.user_activity_diagrams_tab_label}">
-						<c:if test="#{applicationScopeBean.isTabBuilt('useractivitydiagrams')}">
-							<ui:include src="/META-INF/includes/user/userActivityDiagrams.xhtml" />
+						title="#{messages.user_associations_tab_label}">
+						<c:if test="#{applicationScopeBean.isTabBuilt('userassociations')}">
+							<ui:include src="/META-INF/includes/user/userAssociation.xhtml" />
 						</c:if>
 					</p:tab>
 					<p:tab

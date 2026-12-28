@@ -3,7 +3,7 @@
 <beans xmlns="http://www.springframework.org/schema/beans"
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
        xmlns:lang="http://www.springframework.org/schema/lang"
-       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-2.0.xsd http://www.springframework.org/schema/lang http://www.springframework.org/schema/lang/spring-lang-2.0.xsd">
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd http://www.springframework.org/schema/lang http://www.springframework.org/schema/lang/spring-lang.xsd">
 
     <!-- ========================= GENERAL DEFINITIONS ========================= -->
 
@@ -111,7 +111,7 @@
 </bean> -->
 
 <!-- <bean id="cacheManager" class="org.springframework.cache.ehcache.EhCacheCacheManager">
- <property name="cacheManager"><ref local="ehcache"/></property>
+ <property name="cacheManager"><ref bean="ehcache"/></property>
 </bean>
 <bean id="ehcache" class="org.springframework.cache.ehcache.EhCacheManagerFactoryBean" >
 <property name="configLocation" value="classpath:ehcache.xml"/>
@@ -297,7 +297,7 @@
         <property name="allowIfAllAbstainDecisions" value="false"/>
         <property name="decisionVoters">
             <list>
-                <ref local="${beanNamePrefix}serviceDecisionVoter"/>
+                <ref bean="${beanNamePrefix}serviceDecisionVoter"/>
             </list>
         </property>
     </bean>

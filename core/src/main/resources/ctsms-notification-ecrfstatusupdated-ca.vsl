@@ -1,0 +1,46 @@
+Benvolgut/Benvolguda membre de l'equip de l'assaig $ecrfstatusentry_listentry_trial_name o membre del centre $ecrfstatusentry_listentry_trial_department,
+
+aquesta és una notificació de l'esdeveniment següent:
+
+   $type
+
+   • Assaig:                 $ecrfstatusentry_listentry_trial_name
+   • Centre de l'assaig:     $ecrfstatusentry_listentry_trial_department
+   • Participant:            #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
+
+   • eCRF:                   $ecrf_repeat_name
+#if($notification.ecrfStatusEntry.listEntry.group)
+   • Grup de participants:   $notification.ecrfStatusEntry.listEntry.group.title
+#end
+#if($notification.ecrfStatusEntry.visit)
+   • Visita:                 $notification.ecrfStatusEntry.visit.title
+#end
+
+   • Estat de l'eCRF:        $ecrfstatusentry_status
+#if($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "OK")
+   • Validació de l'entrada: $ecrfstatusentry_validationresponsemsg
+   • Hora de la validació:   $ecrfstatusentry_validationtimestamp
+#elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "FAILED")
+   • $ecrfstatusentry_validationresponsemsg
+   • Marca de temps:         $ecrfstatusentry_validationtimestamp
+#elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "PENDING")
+   • Validació de l'entrada pendent.
+#end
+
+   • Modificat:              #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
+
+
+#if(!$notification.ecrfStatusEntry.status.done)
+Continueu amb els passos següents per a completar l'entrada de dades de l'eCRF.
+#else
+L'entrada de dades de l'eCRF s'ha completat.
+#end
+
+Gràcies!
+
+Aquest és un correu electrònic generat pel sistema el $generated_on; és possible que ja no estigui actualitzat. No hi respongueu.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instància: $instance_name

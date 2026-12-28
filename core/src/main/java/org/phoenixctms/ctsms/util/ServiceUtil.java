@@ -139,7 +139,6 @@ import org.phoenixctms.ctsms.vocycle.ProbandListEntryGraph;
 import org.phoenixctms.ctsms.vocycle.UserReflexionGraph;
 import org.springframework.transaction.support.TransactionSynchronizationAdapter;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
-import org.springframework.ui.velocity.VelocityEngineUtils;
 
 public final class ServiceUtil {
 
@@ -4174,7 +4173,9 @@ public final class ServiceUtil {
 				} catch (SecurityException e) {
 				}
 			}
-			return VelocityEngineUtils.mergeTemplateIntoString(velocityEngine, messageVslFileName, encoding, messageParameters);
+			StringWriter result = new StringWriter();
+			velocityEngine.mergeTemplate(messageVslFileName, encoding, new VelocityContext(messageParameters), result);
+			return result.toString();
 		} else {
 			return null;
 		}

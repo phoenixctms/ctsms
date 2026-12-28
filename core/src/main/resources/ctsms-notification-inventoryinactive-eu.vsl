@@ -1,0 +1,31 @@
+Kaixo, $inventorystatusentry_inventory_department zentroko kidea:
+
+Gertaera honen berri ematen dizugu:
+
+   $type
+
+   • Inbentarioa:            $inventorystatusentry_inventory_name
+   • Inbentarioaren zentroa: $inventorystatusentry_inventory_department
+   • Inbentarioaren kat.:    $inventorystatusentry_inventory_category
+
+   • Mota:                   $inventorystatusentry_type
+#if($notification.inventoryStatusEntry.originator)
+   • Eskatzailea:            $inventorystatusentry_originator_name
+#end
+   • Hasiera:                $inventorystatusentry_start
+   • Amaiera:                $inventorystatusentry_stop
+
+Iruzkina:
+
+$inventorystatusentry_comment
+
+Mesedez, prestatu eta/edo hartu beharreko neurriak.
+
+Eskerrik asko!
+
+Sistemak automatikoki sortu du mezu hau ($generated_on); baliteke dagoeneko eguneratuta ez egotea. Ez erantzun mezu honi.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instantzia: $instance_name
