@@ -1,8 +1,6 @@
 package org.phoenixctms.ctsms.web.model.user;
 
 import java.util.Collection;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
 
 import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.AuthorisationException;
@@ -12,10 +10,8 @@ import org.phoenixctms.ctsms.web.model.shared.ActivityDiagramsBeanBase;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 
 /**
- * The activity diagrams tab of a user. The diagrams are loaded when the tab is opened.
+ * The activity diagrams in the summaries of a user (UserActivityBean). They are loaded when their tab is opened.
  */
-@ManagedBean
-@ViewScoped
 public class UserActivityDiagramsBean extends ActivityDiagramsBeanBase {
 
 	private Long userId;

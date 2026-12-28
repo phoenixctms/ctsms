@@ -23,6 +23,7 @@ public class DepartmentAssociationBean extends ManagedBeanBase {
 
 	private Long departmentId;
 	private LinkedHashMap<String, DepartmentAssociationLazyModel> models;
+	private DepartmentActivityBean activityDiagramsBean;
 
 	public DepartmentAssociationBean() {
 		super();
@@ -30,6 +31,7 @@ public class DepartmentAssociationBean extends ManagedBeanBase {
 		for (Association association : Association.values()) {
 			models.put(association.name(), new DepartmentAssociationLazyModel(association));
 		}
+		activityDiagramsBean = new DepartmentActivityBean();
 	}
 
 	@Override
@@ -37,6 +39,10 @@ public class DepartmentAssociationBean extends ManagedBeanBase {
 		departmentId = id;
 		initSets();
 		return CHANGE_OUTCOME;
+	}
+
+	public DepartmentActivityBean getActivityDiagramsBean() {
+		return activityDiagramsBean;
 	}
 
 	public DepartmentAssociationLazyModel getModel(String association) {
@@ -58,6 +64,8 @@ public class DepartmentAssociationBean extends ManagedBeanBase {
 			model.setDepartmentId(departmentId);
 			model.updateRowCount();
 		}
+		// not the diagrams of the site shown before, they are loaded when their tab is opened:
+		activityDiagramsBean.changeRootEntity(null);
 	}
 
 	@Override

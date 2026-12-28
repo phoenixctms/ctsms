@@ -26,6 +26,7 @@ public class UserActivityBean extends ManagedBeanBase {
 
 	private Long userId;
 	private UserActivityLazyModel userActivityModel;
+	private UserActivityDiagramsBean activityDiagramsBean;
 	private ArrayList<SelectItem> filterDbModules;
 	private ArrayList<SelectItem> filterJournalModules;
 	private ArrayList<SelectItem> filterCategories;
@@ -34,6 +35,7 @@ public class UserActivityBean extends ManagedBeanBase {
 	public UserActivityBean() {
 		super();
 		userActivityModel = new UserActivityLazyModel();
+		activityDiagramsBean = new UserActivityDiagramsBean();
 	}
 
 	@Override
@@ -43,6 +45,10 @@ public class UserActivityBean extends ManagedBeanBase {
 		initIn();
 		initSets();
 		return CHANGE_OUTCOME;
+	}
+
+	public UserActivityDiagramsBean getActivityDiagramsBean() {
+		return activityDiagramsBean;
 	}
 
 	public String getCriteriaName(JournalEntryOutVO journalEntry) {
@@ -193,6 +199,8 @@ public class UserActivityBean extends ManagedBeanBase {
 	private void initSets() {
 		userActivityModel.setModifiedUserId(userId);
 		userActivityModel.updateRowCount();
+		// not the diagrams of the user shown before, they are loaded when their tab is opened:
+		activityDiagramsBean.changeRootEntity(null);
 		if (filterDbModules == null) {
 			filterDbModules = WebUtil.getDBModules();
 			filterDbModules.add(0, new SelectItem(CommonUtil.NO_SELECTION_VALUE, ""));
