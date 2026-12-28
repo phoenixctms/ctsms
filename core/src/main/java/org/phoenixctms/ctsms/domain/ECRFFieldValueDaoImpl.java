@@ -22,24 +22,25 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TimeZone;
 
-import org.hibernate.criterion.CriteriaSpecification;
-import org.hibernate.criterion.DetachedCriteria;
-import org.hibernate.criterion.Junction;
-import org.hibernate.criterion.MatchMode;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
-import org.hibernate.criterion.Subqueries;
 import org.phoenixctms.ctsms.UserContext;
 import org.phoenixctms.ctsms.adapt.InputFieldValueStringAdapterBase;
 import org.phoenixctms.ctsms.compare.VOIDComparator;
 import org.phoenixctms.ctsms.enumeration.ECRFFieldStatusQueue;
 import org.phoenixctms.ctsms.enumeration.InputFieldType;
-import org.phoenixctms.ctsms.query.CriteriaUtil;
-import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaSpecification;
+import org.phoenixctms.ctsms.query.criteria.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.DetachedCriteria;
+import org.phoenixctms.ctsms.query.criteria.Junction;
+import org.phoenixctms.ctsms.query.criteria.MatchMode;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Subqueries;
+import org.phoenixctms.ctsms.security.CryptoUtil;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.CommonUtil.EllipsisPlacement;
-import org.phoenixctms.ctsms.security.CryptoUtil;
 import org.phoenixctms.ctsms.util.CoreUtil;
 import org.phoenixctms.ctsms.util.DefaultSettings;
 import org.phoenixctms.ctsms.util.InputFieldUnits;
@@ -50,14 +51,14 @@ import org.phoenixctms.ctsms.util.SettingCodes;
 import org.phoenixctms.ctsms.util.Settings;
 import org.phoenixctms.ctsms.util.Settings.Bundle;
 import org.phoenixctms.ctsms.vo.ECRFFieldOutVO;
-import org.phoenixctms.ctsms.vo.InputFieldOutVO;
-import org.phoenixctms.ctsms.vo.InputFieldTypeVO;
 import org.phoenixctms.ctsms.vo.ECRFFieldValueInVO;
 import org.phoenixctms.ctsms.vo.ECRFFieldValueJsonVO;
 import org.phoenixctms.ctsms.vo.ECRFFieldValueOutVO;
 import org.phoenixctms.ctsms.vo.FileOutVO;
+import org.phoenixctms.ctsms.vo.InputFieldOutVO;
 import org.phoenixctms.ctsms.vo.InputFieldSelectionSetValueJsonVO;
 import org.phoenixctms.ctsms.vo.InputFieldSelectionSetValueOutVO;
+import org.phoenixctms.ctsms.vo.InputFieldTypeVO;
 import org.phoenixctms.ctsms.vo.LightInputFieldUnitOutVO;
 import org.phoenixctms.ctsms.vo.PSFVO;
 import org.phoenixctms.ctsms.vo.ProbandListEntryOutVO;
@@ -73,8 +74,8 @@ public class ECRFFieldValueDaoImpl
 	private static final int SERIES_INDEX_VALUE_SUMMARY_MAX_LENGTH = 120;
 	private static final String SERIES_INDEX_VALUE_SUMMARY_ELLIPSIS = "..";
 
-	private static void applyEcrfFieldValueMaxIdSubCriteria(org.hibernate.Criteria ecrfFieldValueCriteria, org.hibernate.Criteria probandListEntryCriteria,
-			org.hibernate.Criteria visitCriteria, org.hibernate.Criteria ecrfFieldCriteria,
+	private static void applyEcrfFieldValueMaxIdSubCriteria(Criteria ecrfFieldValueCriteria, Criteria probandListEntryCriteria,
+			Criteria visitCriteria, Criteria ecrfFieldCriteria,
 			Long probandListEntryId, Long ecrfFieldId) {
 		DetachedCriteria subQuery = createEcrfFieldValueDetachedCriteriaMaxId(ecrfFieldValueCriteria, probandListEntryCriteria, visitCriteria, ecrfFieldCriteria,
 				probandListEntryId,
@@ -85,8 +86,8 @@ public class ECRFFieldValueDaoImpl
 		ecrfFieldValueCriteria.add(Subqueries.propertyEq("id", subQuery));
 	}
 
-	private static void applyEcrfFieldValueMaxIdSubCriteria(org.hibernate.Criteria ecrfFieldValueCriteria, org.hibernate.Criteria probandListEntryCriteria,
-			org.hibernate.Criteria ecrfFieldCriteria,
+	private static void applyEcrfFieldValueMaxIdSubCriteria(Criteria ecrfFieldValueCriteria, Criteria probandListEntryCriteria,
+			Criteria ecrfFieldCriteria,
 			Long probandListEntryId, Long visitId, Long ecrfFieldId) {
 		DetachedCriteria subQuery = createEcrfFieldValueDetachedCriteriaMaxId(ecrfFieldValueCriteria, probandListEntryCriteria, ecrfFieldCriteria, probandListEntryId, visitId,
 				ecrfFieldId);
@@ -96,8 +97,8 @@ public class ECRFFieldValueDaoImpl
 		ecrfFieldValueCriteria.add(Subqueries.propertyEq("id", subQuery));
 	}
 
-	private static void applyEcrfFieldValueMaxIdSubCriteria(org.hibernate.Criteria ecrfFieldValueCriteria, org.hibernate.Criteria probandListEntryCriteria,
-			org.hibernate.Criteria ecrfFieldCriteria,
+	private static void applyEcrfFieldValueMaxIdSubCriteria(Criteria ecrfFieldValueCriteria, Criteria probandListEntryCriteria,
+			Criteria ecrfFieldCriteria,
 			Long probandListEntryId, Long visitId, Long repeatIndex, Long ecrfFieldId, Long index) {
 		DetachedCriteria subQuery = createEcrfFieldValueDetachedCriteriaMaxId(ecrfFieldValueCriteria, probandListEntryCriteria, ecrfFieldCriteria, probandListEntryId, visitId,
 				ecrfFieldId);
@@ -110,8 +111,8 @@ public class ECRFFieldValueDaoImpl
 		ecrfFieldValueCriteria.add(Subqueries.propertyEq("id", subQuery));
 	}
 
-	private static void applySortOrders(boolean sortByVisit, org.hibernate.Criteria listEntryCriteria, org.hibernate.Criteria ecrfFieldCriteria,
-			org.hibernate.Criteria ecrfFieldValueCriteria) {
+	private static void applySortOrders(boolean sortByVisit, Criteria listEntryCriteria, Criteria ecrfFieldCriteria,
+			Criteria ecrfFieldValueCriteria) {
 		if (listEntryCriteria != null) {
 			listEntryCriteria.addOrder(Order.asc("trial"));
 			listEntryCriteria.addOrder(Order.asc("position"));
@@ -139,9 +140,9 @@ public class ECRFFieldValueDaoImpl
 		}
 	}
 
-	private org.hibernate.Criteria applyEcrfFieldSearchCriterions(org.hibernate.Criteria ecrfFieldCriteria, String fieldQuery) {
+	private Criteria applyEcrfFieldSearchCriterions(Criteria ecrfFieldCriteria, String fieldQuery) {
 		if (!CommonUtil.isEmptyString(fieldQuery)) {
-			org.hibernate.Criteria fieldCriteria = ecrfFieldCriteria.createCriteria("field", "inputField0");
+			Criteria fieldCriteria = ecrfFieldCriteria.createCriteria("field", "inputField0");
 			Junction junction = Restrictions.disjunction();
 			junction.add(Restrictions.ilike("titleL10nKey", fieldQuery, MatchMode.ANYWHERE));
 			junction.add(Restrictions.ilike("externalId", fieldQuery, MatchMode.ANYWHERE));
@@ -163,8 +164,8 @@ public class ECRFFieldValueDaoImpl
 		return null;
 	}
 
-	private static DetachedCriteria createEcrfFieldValueDetachedCriteria(org.hibernate.Criteria ecrfFieldValueCriteria, org.hibernate.Criteria probandListEntryCriteria,
-			org.hibernate.Criteria ecrfFieldCriteria,
+	private static DetachedCriteria createEcrfFieldValueDetachedCriteria(Criteria ecrfFieldValueCriteria, Criteria probandListEntryCriteria,
+			Criteria ecrfFieldCriteria,
 			Long probandListEntryId, Long ecrfFieldId) {
 		DetachedCriteria subQuery = DetachedCriteria.forClass(ECRFFieldValueImpl.class, "ecrfFieldValue1"); // IMPL!!!!
 		if (probandListEntryId == null) {
@@ -186,8 +187,8 @@ public class ECRFFieldValueDaoImpl
 		return subQuery;
 	}
 
-	private static DetachedCriteria createEcrfFieldValueDetachedCriteria(org.hibernate.Criteria ecrfFieldValueCriteria, org.hibernate.Criteria probandListEntryCriteria,
-			org.hibernate.Criteria ecrfFieldCriteria,
+	private static DetachedCriteria createEcrfFieldValueDetachedCriteria(Criteria ecrfFieldValueCriteria, Criteria probandListEntryCriteria,
+			Criteria ecrfFieldCriteria,
 			Long probandListEntryId, Long visitId, Long ecrfFieldId) {
 		DetachedCriteria subQuery = createEcrfFieldValueDetachedCriteria(ecrfFieldValueCriteria, probandListEntryCriteria, ecrfFieldCriteria, probandListEntryId, ecrfFieldId);
 		if (visitId != null) {
@@ -198,8 +199,8 @@ public class ECRFFieldValueDaoImpl
 		return subQuery;
 	}
 
-	private static DetachedCriteria createEcrfFieldValueDetachedCriteria(org.hibernate.Criteria ecrfFieldValueCriteria, org.hibernate.Criteria probandListEntryCriteria,
-			org.hibernate.Criteria visitCriteria, org.hibernate.Criteria ecrfFieldCriteria,
+	private static DetachedCriteria createEcrfFieldValueDetachedCriteria(Criteria ecrfFieldValueCriteria, Criteria probandListEntryCriteria,
+			Criteria visitCriteria, Criteria ecrfFieldCriteria,
 			Long probandListEntryId, Long ecrfFieldId) {
 		DetachedCriteria subQuery = createEcrfFieldValueDetachedCriteria(ecrfFieldValueCriteria, probandListEntryCriteria, ecrfFieldCriteria, probandListEntryId, ecrfFieldId);
 		if (visitCriteria == null) {
@@ -210,8 +211,8 @@ public class ECRFFieldValueDaoImpl
 		return subQuery;
 	}
 
-	private static DetachedCriteria createEcrfFieldValueDetachedCriteriaMaxId(org.hibernate.Criteria ecrfFieldValueCriteria, org.hibernate.Criteria probandListEntryCriteria,
-			org.hibernate.Criteria ecrfFieldCriteria,
+	private static DetachedCriteria createEcrfFieldValueDetachedCriteriaMaxId(Criteria ecrfFieldValueCriteria, Criteria probandListEntryCriteria,
+			Criteria ecrfFieldCriteria,
 			Long probandListEntryId, Long visitId, Long ecrfFieldId) {
 		DetachedCriteria subQuery = createEcrfFieldValueDetachedCriteria(ecrfFieldValueCriteria, probandListEntryCriteria, ecrfFieldCriteria, probandListEntryId, visitId,
 				ecrfFieldId);
@@ -219,8 +220,8 @@ public class ECRFFieldValueDaoImpl
 		return subQuery;
 	}
 
-	private static DetachedCriteria createEcrfFieldValueDetachedCriteriaMaxId(org.hibernate.Criteria ecrfFieldValueCriteria, org.hibernate.Criteria probandListEntryCriteria,
-			org.hibernate.Criteria visitCriteria, org.hibernate.Criteria ecrfFieldCriteria,
+	private static DetachedCriteria createEcrfFieldValueDetachedCriteriaMaxId(Criteria ecrfFieldValueCriteria, Criteria probandListEntryCriteria,
+			Criteria visitCriteria, Criteria ecrfFieldCriteria,
 			Long probandListEntryId, Long ecrfFieldId) {
 		DetachedCriteria subQuery = createEcrfFieldValueDetachedCriteria(ecrfFieldValueCriteria, probandListEntryCriteria, ecrfFieldCriteria, visitCriteria, probandListEntryId,
 				ecrfFieldId);
@@ -228,10 +229,10 @@ public class ECRFFieldValueDaoImpl
 		return subQuery;
 	}
 
-	private org.hibernate.Criteria[] createEcrfFieldCriteria(Long probandListEntryId, Long ecrfId, Long visitId, Long repeatIndex) {
-		org.hibernate.Criteria ecrfFieldCriteria = this.getSession().createCriteria(ECRFField.class, ServiceUtil.ECRF_FIELD_VALUE_DAO_ECRF_FIELD_ALIAS);
+	private Criteria[] createEcrfFieldCriteria(Long probandListEntryId, Long ecrfId, Long visitId, Long repeatIndex) {
+		Criteria ecrfFieldCriteria = this.createCriteria(ECRFField.class, ServiceUtil.ECRF_FIELD_VALUE_DAO_ECRF_FIELD_ALIAS);
 		ecrfFieldCriteria.add(Restrictions.eq("ecrf.id", ecrfId.longValue()));
-		org.hibernate.Criteria ecrfFieldValueCriteria = ecrfFieldCriteria.createCriteria("fieldValues", ServiceUtil.ECRF_FIELD_VALUE_DAO_ECRF_FIELD_VALUE_ALIAS,
+		Criteria ecrfFieldValueCriteria = ecrfFieldCriteria.createCriteria("fieldValues", ServiceUtil.ECRF_FIELD_VALUE_DAO_ECRF_FIELD_VALUE_ALIAS,
 				CriteriaSpecification.LEFT_JOIN,
 				Restrictions.and(Restrictions.eq(ServiceUtil.ECRF_FIELD_VALUE_DAO_ECRF_FIELD_VALUE_ALIAS + ".listEntry.id", probandListEntryId.longValue()),
 						Restrictions.and(visitId != null ? Restrictions.eq(ServiceUtil.ECRF_FIELD_VALUE_DAO_ECRF_FIELD_VALUE_ALIAS + ".visit.id", visitId.longValue())
@@ -247,15 +248,15 @@ public class ECRFFieldValueDaoImpl
 				Restrictions.and(
 						Restrictions.eq("listEntry.id", probandListEntryId.longValue()),
 						Subqueries.propertyIn("id", subQuery))));
-		return new org.hibernate.Criteria[] { ecrfFieldCriteria, ecrfFieldValueCriteria };
+		return new Criteria[] { ecrfFieldCriteria, ecrfFieldValueCriteria };
 	}
 
-	private org.hibernate.Criteria createEcrfFieldValueCriteria(String alias) {
-		org.hibernate.Criteria ecrfFieldValueCriteria;
+	private Criteria createEcrfFieldValueCriteria(String alias) {
+		Criteria ecrfFieldValueCriteria;
 		if (alias != null && alias.length() > 0) {
-			ecrfFieldValueCriteria = this.getSession().createCriteria(ECRFFieldValue.class, alias);
+			ecrfFieldValueCriteria = this.createCriteria(ECRFFieldValue.class, alias);
 		} else {
-			ecrfFieldValueCriteria = this.getSession().createCriteria(ECRFFieldValue.class);
+			ecrfFieldValueCriteria = this.createCriteria(ECRFFieldValue.class);
 		}
 		return ecrfFieldValueCriteria;
 	}
@@ -479,9 +480,9 @@ public class ECRFFieldValueDaoImpl
 
 	@Override
 	protected Collection<ECRFFieldValue> handleFindByListEntryEcrfVisit(Long probandListEntryId, Long ecrfId, Long visitId, Long repeatIndex, boolean sort, PSFVO psf) throws Exception {
-		org.hibernate.Criteria ecrfFieldValueCriteria = createEcrfFieldValueCriteria(null);
+		Criteria ecrfFieldValueCriteria = createEcrfFieldValueCriteria(null);
 		ecrfFieldValueCriteria.add(Restrictions.eq("listEntry.id", probandListEntryId.longValue()));
-		org.hibernate.Criteria ecrfFieldCriteria = ecrfFieldValueCriteria.createCriteria("ecrfField");
+		Criteria ecrfFieldCriteria = ecrfFieldValueCriteria.createCriteria("ecrfField");
 		ecrfFieldCriteria.add(Restrictions.eq("ecrf.id", ecrfId.longValue()));
 		if (visitId != null) {
 			ecrfFieldValueCriteria.add(Restrictions.eq("visit.id", visitId.longValue()));
@@ -507,7 +508,7 @@ public class ECRFFieldValueDaoImpl
 		if (ecrfFieldIds == null || ecrfFieldIds.size() == 0) {
 			return new ArrayList<ECRFFieldValue>();
 		}
-		org.hibernate.Criteria ecrfFieldValueCriteria = createEcrfFieldValueCriteria(null);
+		Criteria ecrfFieldValueCriteria = createEcrfFieldValueCriteria(null);
 		ecrfFieldValueCriteria.add(Restrictions.eq("listEntry.id", probandListEntryId.longValue()));
 		ecrfFieldValueCriteria.add(Restrictions.in("ecrfField.id", ecrfFieldIds));
 		ecrfFieldValueCriteria.addOrder(Order.asc("id"));
@@ -518,7 +519,7 @@ public class ECRFFieldValueDaoImpl
 	protected Collection<ECRFFieldValue> handleFindByListEntryVisitEcrfFieldIndex(Long probandListEntryId, Long visitId, Long repeatIndex, Long ecrfFieldId, Long index, boolean auditTrail,
 			boolean sort, PSFVO psf)
 			throws Exception {
-		org.hibernate.Criteria ecrfFieldValueCriteria = createEcrfFieldValueCriteria("ecrfFieldValue0");
+		Criteria ecrfFieldValueCriteria = createEcrfFieldValueCriteria("ecrfFieldValue0");
 		ecrfFieldValueCriteria.add(Restrictions.eq("listEntry.id", probandListEntryId.longValue()));
 		if (visitId != null) {
 			ecrfFieldValueCriteria.add(Restrictions.eq("visit.id", visitId.longValue()));
@@ -551,9 +552,9 @@ public class ECRFFieldValueDaoImpl
 	@Override
 	protected Collection<Map> handleFindByListEntryEcrfVisitJsField(Long probandListEntryId, Long ecrfId, Long visitId, Long repeatIndex, boolean sort, Boolean js, String fieldQuery, PSFVO psf)
 			throws Exception {
-		org.hibernate.Criteria[] criterias = createEcrfFieldCriteria(probandListEntryId, ecrfId, visitId, repeatIndex);
-		org.hibernate.Criteria ecrfFieldCriteria = criterias[0];
-		org.hibernate.Criteria ecrfFieldValueCriteria = criterias[1];
+		Criteria[] criterias = createEcrfFieldCriteria(probandListEntryId, ecrfId, visitId, repeatIndex);
+		Criteria ecrfFieldCriteria = criterias[0];
+		Criteria ecrfFieldValueCriteria = criterias[1];
 		if (js != null) {
 			if (js) {
 				ecrfFieldCriteria.add(Restrictions.and(Restrictions.ne("jsVariableName", ""), Restrictions.isNotNull("jsVariableName")));
@@ -561,7 +562,7 @@ public class ECRFFieldValueDaoImpl
 				ecrfFieldCriteria.add(Restrictions.or(Restrictions.eq("jsVariableName", ""), Restrictions.isNull("jsVariableName")));
 			}
 		}
-		org.hibernate.Criteria fieldCriteria = applyEcrfFieldSearchCriterions(ecrfFieldCriteria, fieldQuery);
+		Criteria fieldCriteria = applyEcrfFieldSearchCriterions(ecrfFieldCriteria, fieldQuery);
 		if (psf != null) {
 			SubCriteriaMap criteriaMap = new SubCriteriaMap(ECRFField.class, ecrfFieldCriteria);
 			if (fieldCriteria != null) {
@@ -580,9 +581,9 @@ public class ECRFFieldValueDaoImpl
 	@Override
 	protected Collection<ECRFFieldValue> handleFindByListEntryEcrfVisitSection(Long probandListEntryId, Long ecrfId, Long visitId, Long repeatIndex, String section, boolean sort, PSFVO psf)
 			throws Exception {
-		org.hibernate.Criteria ecrfFieldValueCriteria = createEcrfFieldValueCriteria(null);
+		Criteria ecrfFieldValueCriteria = createEcrfFieldValueCriteria(null);
 		ecrfFieldValueCriteria.add(Restrictions.eq("listEntry.id", probandListEntryId.longValue()));
-		org.hibernate.Criteria ecrfFieldCriteria = ecrfFieldValueCriteria.createCriteria("ecrfField");
+		Criteria ecrfFieldCriteria = ecrfFieldValueCriteria.createCriteria("ecrfField");
 		ecrfFieldCriteria.add(Restrictions.eq("ecrf.id", ecrfId.longValue()));
 		if (visitId != null) {
 			ecrfFieldValueCriteria.add(Restrictions.eq("visit.id", visitId.longValue()));
@@ -610,9 +611,9 @@ public class ECRFFieldValueDaoImpl
 			String fieldQuery,
 			PSFVO psf)
 			throws Exception {
-		org.hibernate.Criteria[] criterias = createEcrfFieldCriteria(probandListEntryId, ecrfId, visitId, repeatIndex);
-		org.hibernate.Criteria ecrfFieldCriteria = criterias[0];
-		org.hibernate.Criteria ecrfFieldValueCriteria = criterias[1];
+		Criteria[] criterias = createEcrfFieldCriteria(probandListEntryId, ecrfId, visitId, repeatIndex);
+		Criteria ecrfFieldCriteria = criterias[0];
+		Criteria ecrfFieldValueCriteria = criterias[1];
 		if (section != null && section.length() > 0) {
 			ecrfFieldCriteria.add(Restrictions.eq("section", section));
 		} else {
@@ -621,7 +622,7 @@ public class ECRFFieldValueDaoImpl
 		if (index != null) {
 			ecrfFieldValueCriteria.add(Restrictions.eq("index", index.longValue()));
 		}
-		org.hibernate.Criteria fieldCriteria = applyEcrfFieldSearchCriterions(ecrfFieldCriteria, fieldQuery);
+		Criteria fieldCriteria = applyEcrfFieldSearchCriterions(ecrfFieldCriteria, fieldQuery);
 		if (js != null) {
 			if (js) {
 				ecrfFieldCriteria.add(Restrictions.and(Restrictions.ne("jsVariableName", ""), Restrictions.isNotNull("jsVariableName")));
@@ -647,7 +648,7 @@ public class ECRFFieldValueDaoImpl
 	@Override
 	protected ECRFFieldValue handleGetByListEntryVisitEcrfFieldIndex(Long probandListEntryId, Long visitId, Long repeatIndex, Long ecrfFieldId, Long index)
 			throws Exception {
-		org.hibernate.Criteria ecrfFieldValueCriteria = createEcrfFieldValueCriteria("ecrfFieldValue0");
+		Criteria ecrfFieldValueCriteria = createEcrfFieldValueCriteria("ecrfFieldValue0");
 		ecrfFieldValueCriteria.add(Restrictions.eq("listEntry.id", probandListEntryId.longValue()));
 		ecrfFieldValueCriteria.add(Restrictions.eq("ecrfField.id", ecrfFieldId.longValue()));
 		if (visitId != null) {
@@ -668,27 +669,27 @@ public class ECRFFieldValueDaoImpl
 
 	@Override
 	protected long handleGetCount(Long ecrfFieldId, boolean excludeAuditTrail) throws Exception {
-		org.hibernate.Criteria ecrfFieldValueCriteria = createEcrfFieldValueCriteria("ecrfFieldValue0");
+		Criteria ecrfFieldValueCriteria = createEcrfFieldValueCriteria("ecrfFieldValue0");
 		if (ecrfFieldId != null) {
 			ecrfFieldValueCriteria.add(Restrictions.eq("ecrfField.id", ecrfFieldId.longValue()));
 		}
 		if (excludeAuditTrail) {
-			applyEcrfFieldValueMaxIdSubCriteria(ecrfFieldValueCriteria, null, null, (org.hibernate.Criteria) null, null, ecrfFieldId);
+			applyEcrfFieldValueMaxIdSubCriteria(ecrfFieldValueCriteria, null, null, (Criteria) null, null, ecrfFieldId);
 		}
 		return (Long) ecrfFieldValueCriteria.setProjection(Projections.rowCount()).uniqueResult();
 	}
 
 	@Override
 	protected long handleGetCountField(Long probandListEntryId, Long ecrfId, Long visitId, Long repeatIndex, String fieldQuery) throws Exception {
-		org.hibernate.Criteria[] criterias = createEcrfFieldCriteria(probandListEntryId, ecrfId, visitId, repeatIndex);
-		org.hibernate.Criteria ecrfFieldCriteria = criterias[0];
+		Criteria[] criterias = createEcrfFieldCriteria(probandListEntryId, ecrfId, visitId, repeatIndex);
+		Criteria ecrfFieldCriteria = criterias[0];
 		applyEcrfFieldSearchCriterions(ecrfFieldCriteria, fieldQuery);
 		return (Long) ecrfFieldCriteria.setProjection(Projections.rowCount()).uniqueResult();
 	}
 
 	@Override
 	protected long handleGetCount(Long probandListEntryId, Long ecrfId, Long visitId, Long repeatIndex, boolean excludeAuditTrail, Boolean series, Boolean optional) throws Exception {
-		org.hibernate.Criteria ecrfFieldValueCriteria = createEcrfFieldValueCriteria("ecrfFieldValue0");
+		Criteria ecrfFieldValueCriteria = createEcrfFieldValueCriteria("ecrfFieldValue0");
 		ecrfFieldValueCriteria.add(Restrictions.eq("listEntry.id", probandListEntryId.longValue()));
 		if (visitId != null) {
 			ecrfFieldValueCriteria.add(Restrictions.eq("visit.id", visitId.longValue()));
@@ -696,7 +697,7 @@ public class ECRFFieldValueDaoImpl
 			ecrfFieldValueCriteria.add(Restrictions.isNull("visit.id"));
 		}
 		CriteriaUtil.applyRepeatIndex(ecrfFieldValueCriteria, repeatIndex);
-		org.hibernate.Criteria ecrfFieldCriteria = ecrfFieldValueCriteria.createCriteria("ecrfField", "ecrfField0");
+		Criteria ecrfFieldCriteria = ecrfFieldValueCriteria.createCriteria("ecrfField", "ecrfField0");
 		ecrfFieldCriteria.add(Restrictions.eq("ecrf.id", ecrfId.longValue()));
 		if (series != null) {
 			ecrfFieldCriteria.add(Restrictions.eq("series", series.booleanValue()));
@@ -712,7 +713,7 @@ public class ECRFFieldValueDaoImpl
 
 	@Override
 	protected long handleGetCount(Long probandListEntryId, Long ecrfId, Long visitId, Long repeatIndex, String section, boolean excludeAuditTrail, Boolean optional) throws Exception {
-		org.hibernate.Criteria ecrfFieldValueCriteria = createEcrfFieldValueCriteria("ecrfFieldValue0");
+		Criteria ecrfFieldValueCriteria = createEcrfFieldValueCriteria("ecrfFieldValue0");
 		ecrfFieldValueCriteria.add(Restrictions.eq("listEntry.id", probandListEntryId.longValue()));
 		if (visitId != null) {
 			ecrfFieldValueCriteria.add(Restrictions.eq("visit.id", visitId.longValue()));
@@ -720,7 +721,7 @@ public class ECRFFieldValueDaoImpl
 			ecrfFieldValueCriteria.add(Restrictions.isNull("visit.id"));
 		}
 		CriteriaUtil.applyRepeatIndex(ecrfFieldValueCriteria, repeatIndex);
-		org.hibernate.Criteria ecrfFieldCriteria = ecrfFieldValueCriteria.createCriteria("ecrfField", "ecrfField0");
+		Criteria ecrfFieldCriteria = ecrfFieldValueCriteria.createCriteria("ecrfField", "ecrfField0");
 		ecrfFieldCriteria.add(Restrictions.eq("ecrf.id", ecrfId.longValue()));
 		if (optional != null) {
 			ecrfFieldCriteria.add(Restrictions.eq("optional", optional.booleanValue()));
@@ -738,9 +739,9 @@ public class ECRFFieldValueDaoImpl
 
 	@Override
 	protected long handleGetCountField(Long probandListEntryId, Long ecrfId, Long visitId, Long repeatIndex, String section, Long index, String fieldQuery) throws Exception {
-		org.hibernate.Criteria[] criterias = createEcrfFieldCriteria(probandListEntryId, ecrfId, visitId, repeatIndex);
-		org.hibernate.Criteria ecrfFieldCriteria = criterias[0];
-		org.hibernate.Criteria ecrfFieldValueCriteria = criterias[1];
+		Criteria[] criterias = createEcrfFieldCriteria(probandListEntryId, ecrfId, visitId, repeatIndex);
+		Criteria ecrfFieldCriteria = criterias[0];
+		Criteria ecrfFieldValueCriteria = criterias[1];
 		if (section != null && section.length() > 0) {
 			ecrfFieldCriteria.add(Restrictions.eq("section", section));
 		} else {
@@ -755,13 +756,13 @@ public class ECRFFieldValueDaoImpl
 
 	@Override
 	protected long handleGetCount(Long ecrfId, Long visitId, String section) throws Exception {
-		org.hibernate.Criteria ecrfFieldValueCriteria = createEcrfFieldValueCriteria(null);
+		Criteria ecrfFieldValueCriteria = createEcrfFieldValueCriteria(null);
 		if (visitId != null) {
 			ecrfFieldValueCriteria.add(Restrictions.eq("visit.id", visitId.longValue()));
 		} else {
 			ecrfFieldValueCriteria.add(Restrictions.isNull("visit.id"));
 		}
-		org.hibernate.Criteria ecrfFieldCriteria = ecrfFieldValueCriteria.createCriteria("ecrfField", CriteriaSpecification.INNER_JOIN);
+		Criteria ecrfFieldCriteria = ecrfFieldValueCriteria.createCriteria("ecrfField", CriteriaSpecification.INNER_JOIN);
 		ecrfFieldCriteria.add(Restrictions.eq("ecrf.id", ecrfId.longValue()));
 		if (section != null && section.length() > 0) {
 			ecrfFieldCriteria.add(Restrictions.eq("section", section));
@@ -773,21 +774,21 @@ public class ECRFFieldValueDaoImpl
 
 	@Override
 	protected long handleGetCount(Long ecrfId, Long visitId) throws Exception {
-		org.hibernate.Criteria ecrfFieldValueCriteria = createEcrfFieldValueCriteria(null);
+		Criteria ecrfFieldValueCriteria = createEcrfFieldValueCriteria(null);
 		if (visitId != null) {
 			ecrfFieldValueCriteria.add(Restrictions.eq("visit.id", visitId.longValue()));
 		} else {
 			ecrfFieldValueCriteria.add(Restrictions.isNull("visit.id"));
 		}
-		org.hibernate.Criteria ecrfFieldCriteria = ecrfFieldValueCriteria.createCriteria("ecrfField", CriteriaSpecification.INNER_JOIN);
+		Criteria ecrfFieldCriteria = ecrfFieldValueCriteria.createCriteria("ecrfField", CriteriaSpecification.INNER_JOIN);
 		ecrfFieldCriteria.add(Restrictions.eq("ecrf.id", ecrfId.longValue()));
 		return (Long) ecrfFieldValueCriteria.setProjection(Projections.rowCount()).uniqueResult();
 	}
 
 	@Override
 	protected long handleGetCount(Long ecrfId, String section) throws Exception {
-		org.hibernate.Criteria ecrfFieldValueCriteria = createEcrfFieldValueCriteria(null);
-		org.hibernate.Criteria ecrfFieldCriteria = ecrfFieldValueCriteria.createCriteria("ecrfField", CriteriaSpecification.INNER_JOIN);
+		Criteria ecrfFieldValueCriteria = createEcrfFieldValueCriteria(null);
+		Criteria ecrfFieldCriteria = ecrfFieldValueCriteria.createCriteria("ecrfField", CriteriaSpecification.INNER_JOIN);
 		ecrfFieldCriteria.add(Restrictions.eq("ecrf.id", ecrfId.longValue())); //no visit, so across all visits
 		if (section != null && section.length() > 0) {
 			ecrfFieldCriteria.add(Restrictions.eq("section", section));
@@ -799,9 +800,9 @@ public class ECRFFieldValueDaoImpl
 
 	@Override
 	protected long handleGetCountByField(Long inputFieldId) throws Exception {
-		org.hibernate.Criteria ecrfFieldValueCriteria = createEcrfFieldValueCriteria(null);
+		Criteria ecrfFieldValueCriteria = createEcrfFieldValueCriteria(null);
 		if (inputFieldId != null) {
-			org.hibernate.Criteria ecrfFieldCriteria = ecrfFieldValueCriteria.createCriteria("ecrfField", CriteriaSpecification.INNER_JOIN);
+			Criteria ecrfFieldCriteria = ecrfFieldValueCriteria.createCriteria("ecrfField", CriteriaSpecification.INNER_JOIN);
 			ecrfFieldCriteria.add(Restrictions.eq("field.id", inputFieldId.longValue()));
 		}
 		return (Long) ecrfFieldValueCriteria.setProjection(Projections.rowCount()).uniqueResult();
@@ -809,8 +810,8 @@ public class ECRFFieldValueDaoImpl
 
 	@Override
 	protected Collection<ECRFFieldValue> handleGetLog(Long trialId, Long probandListEntryId, Long ecrfId, Long visitId, Long repeatIndex, boolean sort, PSFVO psf) throws Exception {
-		org.hibernate.Criteria ecrfFieldValueCriteria = createEcrfFieldValueCriteria("ecrfFieldValue0");
-		org.hibernate.Criteria listEntryCriteria = ecrfFieldValueCriteria.createCriteria("listEntry", "probandListEntry0");
+		Criteria ecrfFieldValueCriteria = createEcrfFieldValueCriteria("ecrfFieldValue0");
+		Criteria listEntryCriteria = ecrfFieldValueCriteria.createCriteria("listEntry", "probandListEntry0");
 		if (trialId != null || probandListEntryId != null) {
 			if (trialId != null) {
 				listEntryCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
@@ -819,8 +820,8 @@ public class ECRFFieldValueDaoImpl
 				listEntryCriteria.add(Restrictions.idEq(probandListEntryId.longValue()));
 			}
 		}
-		org.hibernate.Criteria ecrfFieldCriteria = ecrfFieldValueCriteria.createCriteria("ecrfField", "ecrfField0");
-		org.hibernate.Criteria visitCriteria = null;
+		Criteria ecrfFieldCriteria = ecrfFieldValueCriteria.createCriteria("ecrfField", "ecrfField0");
+		Criteria visitCriteria = null;
 		DetachedCriteria subQuery;
 		if (ecrfId != null) {
 			ecrfFieldCriteria.add(Restrictions.eq("ecrf.id", ecrfId.longValue()));
@@ -855,8 +856,8 @@ public class ECRFFieldValueDaoImpl
 
 	@Override
 	protected Collection<ECRFFieldValue> handleGetLog(Long trialId, Long probandListEntryId, Long ecrfId, Long visitId, Long repeatIndex, String section, boolean sort, PSFVO psf) throws Exception {
-		org.hibernate.Criteria ecrfFieldValueCriteria = createEcrfFieldValueCriteria("ecrfFieldValue0");
-		org.hibernate.Criteria listEntryCriteria = ecrfFieldValueCriteria.createCriteria("listEntry", "probandListEntry0");
+		Criteria ecrfFieldValueCriteria = createEcrfFieldValueCriteria("ecrfFieldValue0");
+		Criteria listEntryCriteria = ecrfFieldValueCriteria.createCriteria("listEntry", "probandListEntry0");
 		if (trialId != null || probandListEntryId != null) {
 			if (trialId != null) {
 				listEntryCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
@@ -865,8 +866,8 @@ public class ECRFFieldValueDaoImpl
 				listEntryCriteria.add(Restrictions.idEq(probandListEntryId.longValue()));
 			}
 		}
-		org.hibernate.Criteria ecrfFieldCriteria = ecrfFieldValueCriteria.createCriteria("ecrfField", "ecrfField0");
-		org.hibernate.Criteria visitCriteria = null;
+		Criteria ecrfFieldCriteria = ecrfFieldValueCriteria.createCriteria("ecrfField", "ecrfField0");
+		Criteria visitCriteria = null;
 		DetachedCriteria subQuery;
 		if (ecrfId != null) {
 			ecrfFieldCriteria.add(Restrictions.eq("ecrf.id", ecrfId.longValue()));
@@ -906,7 +907,7 @@ public class ECRFFieldValueDaoImpl
 
 	@Override
 	protected Long handleGetMaxIndex(Long probandListEntryId, Long visitId, Long repeatIndex, Long ecrfFieldId) throws Exception {
-		org.hibernate.Criteria ecrfFieldValueCriteria = createEcrfFieldValueCriteria(null);
+		Criteria ecrfFieldValueCriteria = createEcrfFieldValueCriteria(null);
 		ecrfFieldValueCriteria.add(Restrictions.eq("listEntry.id", probandListEntryId.longValue()));
 		ecrfFieldValueCriteria.add(Restrictions.eq("ecrfField.id", ecrfFieldId.longValue()));
 		if (visitId != null) {
@@ -921,7 +922,7 @@ public class ECRFFieldValueDaoImpl
 
 	@Override
 	protected Collection<Long> handleGetIndexes(Long probandListEntryId, Long visitId, Long repeatIndex, Long ecrfFieldId) throws Exception {
-		org.hibernate.Criteria ecrfFieldValueCriteria = createEcrfFieldValueCriteria(null);
+		Criteria ecrfFieldValueCriteria = createEcrfFieldValueCriteria(null);
 		ecrfFieldValueCriteria.add(Restrictions.eq("listEntry.id", probandListEntryId.longValue()));
 		ecrfFieldValueCriteria.add(Restrictions.eq("ecrfField.id", ecrfFieldId.longValue()));
 		if (visitId != null) {
@@ -936,7 +937,7 @@ public class ECRFFieldValueDaoImpl
 
 	@Override
 	protected Long handleGetMaxIndex(Long probandListEntryId, Long ecrfId, Long visitId, Long repeatIndex, String section) throws Exception {
-		org.hibernate.Criteria ecrfFieldValueCriteria = createEcrfFieldValueCriteria(null);
+		Criteria ecrfFieldValueCriteria = createEcrfFieldValueCriteria(null);
 		if (probandListEntryId != null) {
 			ecrfFieldValueCriteria.add(Restrictions.eq("listEntry.id", probandListEntryId.longValue()));
 		}
@@ -947,7 +948,7 @@ public class ECRFFieldValueDaoImpl
 			ecrfFieldValueCriteria.add(Restrictions.isNull("visit.id"));
 		}
 		CriteriaUtil.applyOptionalRepeatIndex(ecrfFieldValueCriteria, repeatIndex);
-		org.hibernate.Criteria ecrfFieldCriteria = ecrfFieldValueCriteria.createCriteria("ecrfField");
+		Criteria ecrfFieldCriteria = ecrfFieldValueCriteria.createCriteria("ecrfField");
 		ecrfFieldCriteria.add(Restrictions.eq("ecrf.id", ecrfId.longValue()));
 		ecrfFieldCriteria.add(Restrictions.eq("series", true));
 		if (section != null && section.length() > 0) {
@@ -1227,7 +1228,7 @@ public class ECRFFieldValueDaoImpl
 	 */
 	@SuppressWarnings("unchecked")
 	public Map<Long, Long> getSavedValueCountByIndex(Long probandListEntryId, Long ecrfId, Long visitId, Long repeatIndex, String section, Boolean optional) {
-		org.hibernate.Criteria ecrfFieldValueCriteria = createEcrfFieldValueCriteria("ecrfFieldValue0");
+		Criteria ecrfFieldValueCriteria = createEcrfFieldValueCriteria("ecrfFieldValue0");
 		ecrfFieldValueCriteria.add(Restrictions.eq("listEntry.id", probandListEntryId.longValue()));
 		if (visitId != null) {
 			ecrfFieldValueCriteria.add(Restrictions.eq("visit.id", visitId.longValue()));
@@ -1235,7 +1236,7 @@ public class ECRFFieldValueDaoImpl
 			ecrfFieldValueCriteria.add(Restrictions.isNull("visit.id"));
 		}
 		CriteriaUtil.applyRepeatIndex(ecrfFieldValueCriteria, repeatIndex);
-		org.hibernate.Criteria ecrfFieldCriteria = ecrfFieldValueCriteria.createCriteria("ecrfField", "ecrfField0");
+		Criteria ecrfFieldCriteria = ecrfFieldValueCriteria.createCriteria("ecrfField", "ecrfField0");
 		ecrfFieldCriteria.add(Restrictions.eq("ecrf.id", ecrfId.longValue()));
 		if (optional != null) {
 			ecrfFieldCriteria.add(Restrictions.eq("optional", optional.booleanValue()));
@@ -1261,7 +1262,7 @@ public class ECRFFieldValueDaoImpl
 	}
 
 	public Map<Long, String> getSeriesIndexValueSummaries(Long probandListEntryId, Long ecrfId, Long visitId, Long repeatIndex, String section) {
-		org.hibernate.Criteria ecrfFieldValueCriteria = createEcrfFieldValueCriteria("ecrfFieldValue0");
+		Criteria ecrfFieldValueCriteria = createEcrfFieldValueCriteria("ecrfFieldValue0");
 		ecrfFieldValueCriteria.add(Restrictions.eq("listEntry.id", probandListEntryId.longValue()));
 		if (visitId != null) {
 			ecrfFieldValueCriteria.add(Restrictions.eq("visit.id", visitId.longValue()));
@@ -1269,7 +1270,7 @@ public class ECRFFieldValueDaoImpl
 			ecrfFieldValueCriteria.add(Restrictions.isNull("visit.id"));
 		}
 		CriteriaUtil.applyRepeatIndex(ecrfFieldValueCriteria, repeatIndex);
-		org.hibernate.Criteria ecrfFieldCriteria = ecrfFieldValueCriteria.createCriteria("ecrfField", "ecrfField0");
+		Criteria ecrfFieldCriteria = ecrfFieldValueCriteria.createCriteria("ecrfField", "ecrfField0");
 		ecrfFieldCriteria.add(Restrictions.eq("ecrf.id", ecrfId.longValue()));
 		if (section != null && section.length() > 0) {
 			ecrfFieldCriteria.add(Restrictions.eq("section", section));
