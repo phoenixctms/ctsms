@@ -4,7 +4,9 @@
 usage: python sqldiff.py <old directory> <new directory>
 
 For the move of a DAO from one query API to another, where the SQL text changes but nothing else may. Prints a table of the kinds with an example each, and
-everything it does not know a kind for. The order of the joins is no kind on purpose: with join_collapse_limit = 1, as PostgreSQL is set up, it is the plan. Fails if there is such a rest, or if anything but SQL text (results, counts, parameters, number of executions) differs.
+everything it does not know a kind for. Fails if there is such a rest, or if anything but SQL text (results, counts, parameters, number of executions) differs.
+
+The order of the joins is no kind on purpose: PostgreSQL is set up with join_collapse_limit = 1, so another order is another plan.
 """
 import collections
 import os

@@ -12,6 +12,9 @@ on the legacy API, those in `org.phoenixctms.ctsms.query.criteria` for the moved
 
 After a move: `tools/finder-tests/run.sh results` (nothing may differ), then `tools/finder-tests/sqldiff.py` for the SQL, and only then record the snapshots again.
 
+The joins of the statement are in the order of the mapping, as before, not in the one of the calls. This matters: PostgreSQL is set up with `join_collapse_limit = 1`, so it joins
+in the order of the statement.
+
 What differs from the legacy API:
 
 - A property of an association can only be used if the association is joined and has an alias (`createCriteria("trial", "trial0")`, then `trial0.name`). Its id needs no join (`trial.id`).

@@ -59,7 +59,7 @@ sql, executed 1x:
 
 When a DAO moves to another query API, the text of its SQL changes and nothing else may. `python tools/finder-tests/sqldiff.py core/src/test/finder-snapshots <new snapshots>`
 compares the recorded snapshots with new ones (after a run with `compare`, those are in `core/target/finder-snapshots`), sorts the differences into kinds (names of aliases,
-order of the joins, brackets, ...) and prints an example of each. It fails if there is a difference of no known kind, or if results, values or the number of statements differ.
+brackets, ...) and prints an example of each. It fails if there is a difference of no known kind, or if results, values or the number of statements differ.
 
 ## A test for another DAO
 
