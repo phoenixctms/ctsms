@@ -13,6 +13,7 @@ import org.hibernate.mapping.Column;
 import org.hibernate.mapping.Table;
 import org.hibernate.mapping.UniqueKey;
 import org.hibernate.type.StandardBasicTypes;
+import org.phoenixctms.ctsms.query.criteria.SqlExpressionFunction;
 import org.phoenixctms.ctsms.query.criteria.SqlRestrictionFunction;
 import org.phoenixctms.ctsms.security.SearchHashColumn;
 
@@ -72,7 +73,8 @@ public class PostgreSQLDialect extends org.hibernate.dialect.PostgreSQLDialect {
 		registerFunction("textregexeq", new StandardSQLFunction("textregexeq", StandardBasicTypes.BOOLEAN));
 		registerFunction("texticregexeq", new StandardSQLFunction("texticregexeq", StandardBasicTypes.BOOLEAN));
 		registerFunction("regexp_replace", new StandardSQLFunction("regexp_replace", StandardBasicTypes.STRING));
-		// conditions in SQL of the criteria builder:
+		// SQL within the queries of the criteria builder:
+		registerFunction(SqlExpressionFunction.NAME, new SqlExpressionFunction());
 		registerFunction(SqlRestrictionFunction.NAME, new SqlRestrictionFunction());
 	}
 

@@ -32,7 +32,8 @@ public final class Restrictions {
 
 	private static Criterion match(String propertyName, String operator, String pattern) {
 		// not the "like" of HQL: Hibernate 6 and later append "escape ''" to it
-		return (criteria, renderer) -> renderer.getSqlCondition("? " + operator + " ?", renderer.getPath(criteria, propertyName), renderer.addParameter(pattern));
+		return (criteria, renderer) -> HqlRenderer.getSqlCall(SqlRestrictionFunction.NAME, "? " + operator + " ?", renderer.getPath(criteria, propertyName),
+				renderer.addParameter(pattern)) + " = true";
 	}
 
 	public static Criterion eq(String propertyName, Object value) {

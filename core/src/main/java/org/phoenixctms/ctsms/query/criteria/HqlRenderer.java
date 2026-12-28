@@ -299,16 +299,16 @@ public class HqlRenderer {
 	}
 
 	/**
-	 * A condition in SQL.
+	 * The call of a function for SQL.
 	 *
 	 * @param sql with a question mark for each argument
 	 */
-	String getSqlCondition(String sql, String... arguments) {
-		StringBuilder hql = new StringBuilder(SqlRestrictionFunction.NAME).append("(").append(quote(sql));
+	static String getSqlCall(String function, String sql, String... arguments) {
+		StringBuilder hql = new StringBuilder(function).append("(").append(quote(sql));
 		for (String argument : arguments) {
 			hql.append(", ").append(argument);
 		}
-		return hql.append(") = true").toString();
+		return hql.append(")").toString();
 	}
 
 	String getSubquery(AbstractCriteria<?> criteria, DetachedCriteria subQuery) {

@@ -29,6 +29,9 @@ import org.hibernate.persister.entity.EntityPersister;
 import org.hibernate.type.StandardBasicTypes;
 import org.hibernate.type.Type;
 import org.phoenixctms.ctsms.PostgreSQLDialect;
+import org.phoenixctms.ctsms.domain.ECRF;
+import org.phoenixctms.ctsms.domain.ECRFFieldStatusEntry;
+import org.phoenixctms.ctsms.domain.ECRFFieldStatusEntryImpl;
 import org.phoenixctms.ctsms.domain.ECRFFieldValueImpl;
 import org.phoenixctms.ctsms.domain.JournalEntry;
 import org.phoenixctms.ctsms.domain.Proband;
@@ -276,6 +279,12 @@ public class CriteriaRenderingTest {
 		Criteria criteria = new Criteria(session, ProbandListEntryTag.class, "tag");
 		criteria.createCriteria("tagValues", "value", CriteriaSpecification.LEFT_JOIN, Restrictions.eq("listEntry.id", 1L));
 		check(criteria, "select tag_, value_ from " + DOMAIN + "ProbandListEntryTagImpl tag_ left join tag_.tagValues value_ with value_.listEntry.id = :p1");
+		// with a join before it:
+		criteria = new Criteria(session, ECRF.class);
+		criteria.createCriteria("visits", "visit", CriteriaSpecification.LEFT_JOIN);
+		criteria.createCriteria("ecrfStatusEntries", "entry", CriteriaSpecification.LEFT_JOIN, Restrictions.eqProperty("entry.visit.id", "visit.id"));
+		check(criteria, "select this_, visit_, entry_ from " + DOMAIN
+				+ "ECRFImpl this_ left join this_.visits visit_ left join this_.ecrfStatusEntries entry_ with entry_.visit.id = visit_.id");
 	}
 
 	@Test
@@ -288,6 +297,11 @@ public class CriteriaRenderingTest {
 		criteria = new Criteria(session, Proband.class);
 		criteria.createCriteria("children").createCriteria("children");
 		check(criteria, "select this_, children_, children_1_ from " + DOMAIN + "ProbandImpl this_ inner join this_.children children_ inner join children_.children children_1_");
+		// an alias comes before a property of the same name:
+		criteria = groups();
+		criteria.createCriteria("trial", "trial");
+		check(criteria.setProjection(Projections.property("trial.name")).add(Restrictions.eq("trial.id", 1L)),
+				"select trial_.name" + GROUP + " inner join this_.trial trial_ where trial_.id = :p1");
 		criteria = groups();
 		criteria.createCriteria("trial", "a");
 		criteria.createCriteria("probandListEntries", "a");
@@ -345,6 +359,27 @@ public class CriteriaRenderingTest {
 				"this_.trial.id, max(this_.id), this_.title" + JOURNAL + " group by this_.trial.id, this_.title");
 		// back to the entities:
 		check(groups().setProjection(Projections.rowCount()).setProjection(null), "select this_" + GROUP);
+	}
+
+	private static Projection sqlMax(String sql, String groupBy) {
+		return Projections.sqlGroupProjection(sql, groupBy, new String[] { "maxId" }, new Type[] { StandardBasicTypes.LONG });
+	}
+
+	@Test
+	public void sqlGroupProjections() {
+		String sql = check(groups().setProjection(Projections.projectionList().add(Projections.max("id")).add(sqlMax("max({alias}.id) as maxId", "{alias}.trial_fk"))),
+				"select max(this_.id), cast(sql('max(?)', this_.id) as long)" + GROUP + " group by sql('?', this_.trial.id)");
+		assertTrue(sql.matches("select max\\((\\w+)\\.ID\\) as \\w+, cast\\(max\\(\\1\\.ID\\) as int8\\) as \\w+ from PROBAND_GROUP \\1 group by \\1\\.TRIAL_FK"), sql);
+		// as a subquery, its columns are those of its own root:
+		DetachedCriteria last = DetachedCriteria.forClass(ECRFFieldStatusEntryImpl.class, "entry1").setProjection(Projections.projectionList().add(sqlMax("max({alias}.id) as maxId", "{alias}.queue")));
+		last.add(Restrictions.eqProperty("listEntry.id", "entry0.listEntry.id"));
+		check(new Criteria(session, ECRFFieldStatusEntry.class, "entry0").add(Subqueries.propertyIn("id", last)),
+				"select entry0_ from " + DOMAIN + "ECRFFieldStatusEntryImpl entry0_ where entry0_.id in (select cast(sql('max(?)', entry1_.id) as long) from " + DOMAIN
+						+ "ECRFFieldStatusEntryImpl entry1_ where entry1_.listEntry.id = entry0_.listEntry.id group by sql('?', entry1_.queue))");
+		expectThrows(IllegalArgumentException.class, () -> sqlMax("max({alias}.id)", "{alias}.title"));
+		expectThrows(IllegalArgumentException.class,
+				() -> Projections.sqlGroupProjection("max({alias}.id) as a, min({alias}.id) as b", "{alias}.title", new String[] { "a", "b" },
+						new Type[] { StandardBasicTypes.LONG, StandardBasicTypes.LONG }));
 	}
 
 	@Test
