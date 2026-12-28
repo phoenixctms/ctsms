@@ -1,0 +1,31 @@
+Estimado/a membro do centro $inventorystatusentry_inventory_department:
+
+Esta é unha notificación do seguinte evento:
+
+   $type
+
+   • Inventario:          $inventorystatusentry_inventory_name
+   • Centro do inventario: $inventorystatusentry_inventory_department
+   • Categoría inv.:      $inventorystatusentry_inventory_category
+
+   • Tipo:                $inventorystatusentry_type
+#if($notification.inventoryStatusEntry.originator)
+   • Solicitante:         $inventorystatusentry_originator_name
+#end
+   • Desde:               $inventorystatusentry_start
+   • Ata:                 $inventorystatusentry_stop
+
+Comentario:
+
+$inventorystatusentry_comment
+
+Faga os preparativos e/ou tome as medidas oportunas.
+
+Grazas!
+
+Este é un correo electrónico xerado polo sistema o $generated_on; entretanto pode estar desactualizado. Non responda.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instancia: $instance_name
