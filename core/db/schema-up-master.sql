@@ -2559,15 +2559,24 @@ end if;
 
 if get_database_version() < '010901067' then
 
-  -- the activity journal and the activity diagrams of users are tabs of the new summaries tab, for users with a stored tab list:
-  update USERS set VISIBLE_USER_TAB_LIST = trim(both ',' from
-      regexp_replace(',' || VISIBLE_USER_TAB_LIST || ',', ',useractivity(diagrams)?(?=,)', '', 'g') || 'userassociations')
-    where ',' || VISIBLE_USER_TAB_LIST || ',' ~ ',useractivity(diagrams)?,';
+  -- the activity journal and the activity diagrams of users are tabs of the new summaries tab, for users with a stored tab list.
+  -- the summaries tab is appended unless it is in the list, each tab is kept once, at its first position:
+  update USERS set VISIBLE_USER_TAB_LIST = (
+      select string_agg(tabs.TAB, ',' order by tabs.POSITION) from (
+        select trim(t.TAB) as TAB, min(t.POSITION) as POSITION
+          from unnest(string_to_array(VISIBLE_USER_TAB_LIST || ',userassociations', ',')) with ordinality as t (TAB, POSITION)
+          where trim(t.TAB) not in ('', 'useractivity', 'useractivitydiagrams')
+          group by trim(t.TAB)) as tabs)
+    where VISIBLE_USER_TAB_LIST ~ '(^|,) *useractivity(diagrams)? *(,|$)';
 
   -- the activity diagrams of sites are a tab of the summaries, their tab of its own is gone:
-  update USERS set VISIBLE_DEPARTMENT_TAB_LIST = trim(both ',' from
-      regexp_replace(',' || VISIBLE_DEPARTMENT_TAB_LIST || ',', ',departmentactivity(?=,)', '', 'g'))
-    where ',' || VISIBLE_DEPARTMENT_TAB_LIST || ',' ~ ',departmentactivity,';
+  update USERS set VISIBLE_DEPARTMENT_TAB_LIST = (
+      select string_agg(tabs.TAB, ',' order by tabs.POSITION) from (
+        select trim(t.TAB) as TAB, min(t.POSITION) as POSITION
+          from unnest(string_to_array(VISIBLE_DEPARTMENT_TAB_LIST || ',departmentassociations', ',')) with ordinality as t (TAB, POSITION)
+          where trim(t.TAB) not in ('', 'departmentactivity')
+          group by trim(t.TAB)) as tabs)
+    where VISIBLE_DEPARTMENT_TAB_LIST ~ '(^|,) *departmentactivity *(,|$)';
 
   perform set_database_version('010901067');
 
