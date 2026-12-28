@@ -74,6 +74,8 @@ class EntityMetadata {
 	}
 
 	/**
+	 * Hibernate 6 and later sort the properties by name, the position has to be read from the mapping then.
+	 *
 	 * @return the position in the mapping, -1 if there is no such property (or it is the id)
 	 */
 	int getPropertyIndex(String propertyName) {
