@@ -30,6 +30,7 @@ import org.hibernate.type.StandardBasicTypes;
 import org.hibernate.type.Type;
 import org.phoenixctms.ctsms.PostgreSQLDialect;
 import org.phoenixctms.ctsms.domain.ECRF;
+import org.phoenixctms.ctsms.domain.ECRFField;
 import org.phoenixctms.ctsms.domain.ECRFFieldStatusEntry;
 import org.phoenixctms.ctsms.domain.ECRFFieldStatusEntryImpl;
 import org.phoenixctms.ctsms.domain.ECRFFieldValueImpl;
@@ -195,6 +196,39 @@ public class CriteriaRenderingTest {
 		checkCondition(Restrictions.isNotEmpty("this.probandListEntries"), "this_.probandListEntries is not empty");
 		checkCondition(Restrictions.sizeEq("probandListEntries", 1), "size(this_.probandListEntries) = :p1");
 		checkCondition(Restrictions.sizeGt("probandListEntries", 1), "size(this_.probandListEntries) > :p1");
+	}
+
+	/**
+	 * "is empty" of Hibernate 5 joins the table of the elements too.
+	 */
+	@Test
+	public void manyToManyCollections() {
+		String from = "select ecrf_ from " + DOMAIN + "ECRFImpl ecrf_ where ";
+		String sql = check(new Criteria(session, ECRF.class, "ecrf").add(Restrictions.isEmpty("groups")),
+				from + "sql_restriction('not exists (select 1 from ecrf_group where ? = ECRFS_FK)', ecrf_.id) = true");
+		assertTrue(sql.matches("select .* from ecrf (\\w+) where \\(not exists \\(select 1 from ecrf_group where \\1\\.ID = ECRFS_FK\\)\\)=true"), sql);
+		check(new Criteria(session, ECRF.class, "ecrf").add(Restrictions.isNotEmpty("ecrf.groups")),
+				from + "sql_restriction('exists (select 1 from ecrf_group where ? = ECRFS_FK)', ecrf_.id) = true");
+		// one of the outer query:
+		DetachedCriteria entries = DetachedCriteria.forClass(ECRFFieldStatusEntryImpl.class, "entry").setProjection(Projections.id()).add(Restrictions.isEmpty("ecrf.groups"));
+		check(new Criteria(session, ECRF.class, "ecrf").add(Subqueries.exists(entries)), from + "exists (select entry_.id from " + DOMAIN
+				+ "ECRFFieldStatusEntryImpl entry_ where sql_restriction('not exists (select 1 from ecrf_group where ? = ECRFS_FK)', ecrf_.id) = true)");
+	}
+
+	/**
+	 * Hibernate 5 takes "index" for the index of the collection.
+	 */
+	@Test
+	public void collectionOfElementsWithIndex() {
+		Criteria criteria = new Criteria(session, ECRFField.class, "field").addOrder(Order.asc("value.index"));
+		criteria.createCriteria("fieldValues", "value", CriteriaSpecification.LEFT_JOIN, Restrictions.isNull("value.visit.id"));
+		String sql = check(criteria, "select field_, value_ from " + DOMAIN + "ECRFFieldImpl field_ left join " + DOMAIN
+				+ "ECRFFieldValueImpl value_ with value_.ecrfField.id = field_.id and value_.visit.id is null order by value_.index asc");
+		assertTrue(sql.matches("select .* from ecrf_field (\\w+) left outer join ecrf_field_value (\\w+) on \\(\\2\\.ECRF_FIELD_FK=\\1\\.ID and \\(\\2\\.VISIT_FK is null\\)\\) order by \\2\\.INDEX asc"),
+				sql);
+		criteria = new Criteria(session, ECRFField.class, "field");
+		criteria.createCriteria("fieldValues", "value");
+		check(criteria, "select field_, value_ from " + DOMAIN + "ECRFFieldImpl field_ inner join " + DOMAIN + "ECRFFieldValueImpl value_ with value_.ecrfField.id = field_.id");
 	}
 
 	@Test

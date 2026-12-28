@@ -132,11 +132,11 @@ public final class Restrictions {
 	}
 
 	public static Criterion isEmpty(String propertyName) {
-		return (criteria, renderer) -> renderer.getCollectionPath(criteria, propertyName) + " is empty";
+		return (criteria, renderer) -> renderer.getEmptyCondition(criteria, propertyName, true);
 	}
 
 	public static Criterion isNotEmpty(String propertyName) {
-		return (criteria, renderer) -> renderer.getCollectionPath(criteria, propertyName) + " is not empty";
+		return (criteria, renderer) -> renderer.getEmptyCondition(criteria, propertyName, false);
 	}
 
 	public static Criterion sizeEq(String propertyName, int size) {

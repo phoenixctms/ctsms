@@ -37,6 +37,7 @@ public class HqlRenderer {
 
 	private final static String PARAMETER_PREFIX = "p";
 	private final static String ALIAS_SUFFIX = "_";
+	private final static String COLLECTION_INDEX = "index";
 
 	static String quote(String text) {
 		return "'" + text.replace("'", "''") + "'";
@@ -132,13 +133,33 @@ public class HqlRenderer {
 			}
 		}
 		for (AbstractCriteria<?> join : getJoins(query.root)) {
-			String association = getAssociation(join);
-			from.append(join.joinType == CriteriaSpecification.LEFT_JOIN ? " left join " : " inner join ").append(association).append(" ").append(getHqlAlias(join));
+			List<String> conditions = new ArrayList<String>();
+			from.append(join.joinType == CriteriaSpecification.LEFT_JOIN ? " left join " : " inner join ");
+			if (isEntityJoin(join)) {
+				from.append(getEntity(join).getEntityName());
+				AbstractCriteria<?> owner = getJoinOwner(join);
+				conditions.add(getColumnPath(join, getEntity(owner).getCollectionKeyColumn(getJoinProperty(join))) + " = " + getIdPath(owner));
+			} else {
+				from.append(getAssociation(join));
+			}
+			from.append(" ").append(getHqlAlias(join));
 			if (join.withClause != null) {
-				from.append(" with ").append(join.withClause.toHql(join, this));
+				conditions.add(join.withClause.toHql(join, this));
+			}
+			if (!conditions.isEmpty()) {
+				from.append(" with ").append(String.join(" and ", conditions));
 			}
 		}
 		return from.toString();
+	}
+
+	/**
+	 * If to join the entity of the elements instead of the collection: Hibernate 5 takes the property "index" of the elements for the index of the collection.
+	 */
+	private boolean isEntityJoin(AbstractCriteria<?> join) {
+		EntityMetadata owner = getEntity(getJoinOwner(join));
+		String propertyName = getJoinProperty(join);
+		return owner.isCollection(propertyName) && owner.isOneToMany(propertyName) && getEntity(join).hasProperty(COLLECTION_INDEX);
 	}
 
 	/**
@@ -225,10 +246,9 @@ public class HqlRenderer {
 	}
 
 	private boolean isAssociation(String hqlAlias, String name) {
-		for (Map.Entry<AbstractCriteria<?>, String> entry : hqlAliasByCriteria.entrySet()) {
-			if (entry.getValue().equals(hqlAlias)) {
-				return getEntity(entry.getKey()).getAssociatedEntity(name) != null;
-			}
+		AbstractCriteria<?> criteria = getCriteria(hqlAlias);
+		if (criteria != null) {
+			return getEntity(criteria).getAssociatedEntity(name) != null;
 		}
 		return outer != null && outer.isAssociation(hqlAlias, name);
 	}
@@ -239,6 +259,29 @@ public class HqlRenderer {
 			throw new QueryException("no collection of " + getEntity(criteria).getEntityName() + ": " + propertyName);
 		}
 		return path;
+	}
+
+	/**
+	 * The condition that a collection has no elements. For a many-to-many in SQL, as Hibernate 5 joins the table of the elements too.
+	 */
+	String getEmptyCondition(AbstractCriteria<?> criteria, String propertyName, boolean empty) {
+		String path = getCollectionPath(criteria, propertyName);
+		int i = path.indexOf('.');
+		AbstractCriteria<?> owner = getCriteria(path.substring(0, i));
+		String collectionName = path.substring(i + 1);
+		if (owner == null) {
+			return outer.getEmptyCondition(outer.query.root, propertyName, empty);
+		}
+		if (!getEntity(owner).isManyToMany(collectionName)) {
+			return path + (empty ? " is empty" : " is not empty");
+		}
+		EntityMetadata entity = getEntity(owner);
+		return getSqlCall(SqlRestrictionFunction.NAME, (empty ? "not " : "") + "exists (select 1 from " + entity.getCollectionTable(collectionName) + " where ? = "
+				+ entity.getCollectionKeyColumn(collectionName) + ")", getIdPath(owner)) + " = true";
+	}
+
+	private AbstractCriteria<?> getCriteria(String hqlAlias) {
+		return hqlAliasByCriteria.entrySet().stream().filter(entry -> entry.getValue().equals(hqlAlias)).map(Map.Entry::getKey).findFirst().orElse(null);
 	}
 
 	private String findPath(AbstractCriteria<?> criteria, String propertyName, boolean collection) {
