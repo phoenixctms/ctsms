@@ -80,17 +80,20 @@ public final class Restrictions {
 	}
 
 	/**
-	 * Long lists are split, as HQL cannot be parsed with one of many thousand values. And they are filled up with their last value to a few lengths, as Hibernate
+	 * Nothing is in an empty list, and everything is not in it. Long lists are split, as HQL cannot be parsed with one of many thousand values. And they are filled up with their last value to a few lengths, as Hibernate
 	 * keeps a translated query for each length.
 	 */
 	public static Criterion in(String propertyName, Collection<?> values) {
 		List<List<Object>> parts = new ArrayList<List<Object>>();
 		List<Object> copy = new ArrayList<Object>(values);
-		for (int i = 0; i == 0 || i < copy.size(); i += MAX_IN_LIST_SIZE) {
+		for (int i = 0; i < copy.size(); i += MAX_IN_LIST_SIZE) {
 			parts.add(pad(copy.subList(i, Math.min(i + MAX_IN_LIST_SIZE, copy.size()))));
 		}
 		return (criteria, renderer) -> {
 			String path = renderer.getPath(criteria, propertyName);
+			if (parts.isEmpty()) {
+				return "1 = 0"; // Hibernate 5 makes "in (null)" of it, which is not true when negated either
+			}
 			String hql = parts.stream().map(part -> path + " in (" + renderer.addParameter(part) + ")").collect(Collectors.joining(" or "));
 			return parts.size() > 1 ? "(" + hql + ")" : hql;
 		};

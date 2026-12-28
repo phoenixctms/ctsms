@@ -213,7 +213,9 @@ public class Criteria extends AbstractCriteria<Criteria> {
 	private Map<String, Object> toMap(Object row) {
 		Object[] entities = row instanceof Object[] ? (Object[]) row : new Object[] { row };
 		Map<String, Object> result = new HashMap<String, Object>();
-		result.put(query.root.getAlias(), entities[0]);
+		if (query.root.getAlias() != null) {
+			result.put(query.root.getAlias(), entities[0]);
+		}
 		for (int i = 0; i < query.joins.size(); i++) {
 			String alias = query.joins.get(i).getAlias();
 			if (alias != null) {

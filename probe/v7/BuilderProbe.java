@@ -38,6 +38,7 @@ public class BuilderProbe {
     run("enum, in, between, size, empty", s -> groups(s).add(Restrictions.in("id", 401L, 402L, 403L)).add(Restrictions.between("id", 402L, 500L)).add(Restrictions.sizeGt("probandListEntries", 0)).add(Restrictions.isNotEmpty("probandListEntries")).addOrder(Order.asc("id")).list());
     run("enum", s -> new Criteria(s, VisitScheduleItem.class).add(Restrictions.eq("mode", VisitScheduleDateMode.STATIC)).setProjection(Projections.rowCount()).uniqueResult());
     run("empty in list", s -> groups(s).add(Restrictions.in("id", new ArrayList<Long>())).list());
+    run("not in an empty list", s -> groups(s).add(Restrictions.not(Restrictions.in("id", new ArrayList<Long>()))).addOrder(Order.asc("id")).list());
     run("null value", s -> groups(s).add(Restrictions.eq("title", null)).list());
     run("localized order", s -> { Map<String, String> t = new LinkedHashMap<>(); t.put("Arm A", "z's"); return groups(s).addOrder(new L10nOrder("title", true, t)).addOrder(Order.asc("id")).list(); });
     run("cacheable, page", s -> groups(s).addOrder(Order.asc("id")).setFirstResult(1).setMaxResults(2).setCacheable(true).list());
