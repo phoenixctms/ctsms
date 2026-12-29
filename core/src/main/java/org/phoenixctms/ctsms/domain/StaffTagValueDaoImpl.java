@@ -8,13 +8,13 @@ package org.phoenixctms.ctsms.domain;
 
 import java.util.Collection;
 
-import org.hibernate.Criteria;
-import org.hibernate.criterion.CriteriaSpecification;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
-import org.phoenixctms.ctsms.query.CriteriaUtil;
-import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaSpecification;
+import org.phoenixctms.ctsms.query.criteria.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.SubCriteriaMap;
 import org.phoenixctms.ctsms.vo.PSFVO;
 import org.phoenixctms.ctsms.vo.StaffOutVO;
 import org.phoenixctms.ctsms.vo.StaffTagVO;
@@ -28,15 +28,15 @@ import org.phoenixctms.ctsms.vo.UserOutVO;
 public class StaffTagValueDaoImpl
 		extends StaffTagValueDaoBase {
 
-	private org.hibernate.Criteria createTagValueCriteria() {
-		org.hibernate.Criteria tagValueCriteria = this.getSession().createCriteria(StaffTagValue.class);
+	private Criteria createTagValueCriteria() {
+		Criteria tagValueCriteria = this.createCriteria(StaffTagValue.class);
 		return tagValueCriteria;
 	}
 
 	@Override
 	protected Collection<StaffTagValue> handleFindByStaff(Long staffId,
 			PSFVO psf) throws Exception {
-		org.hibernate.Criteria tagValueCriteria = createTagValueCriteria();
+		Criteria tagValueCriteria = createTagValueCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(StaffTagValue.class, tagValueCriteria);
 		if (staffId != null) {
 			tagValueCriteria.add(Restrictions.eq("staff.id", staffId.longValue()));
@@ -48,7 +48,7 @@ public class StaffTagValueDaoImpl
 	@Override
 	protected Collection<StaffTagValue> handleFindByStaffExcelTrainingRecordSorted(Long staffId,
 			Boolean excel, Boolean trainingRecord) throws Exception {
-		org.hibernate.Criteria tagValueCriteria = createTagValueCriteria();
+		Criteria tagValueCriteria = createTagValueCriteria();
 		tagValueCriteria.add(Restrictions.eq("staff.id", staffId.longValue()));
 		Criteria tagCriteria = tagValueCriteria.createCriteria("tag", CriteriaSpecification.INNER_JOIN);
 		if (excel != null) {
@@ -64,7 +64,7 @@ public class StaffTagValueDaoImpl
 	@Override
 	protected long handleGetCount(
 			Long staffId) throws Exception {
-		org.hibernate.Criteria tagValueCriteria = createTagValueCriteria();
+		Criteria tagValueCriteria = createTagValueCriteria();
 		if (staffId != null) {
 			tagValueCriteria.add(Restrictions.eq("staff.id", staffId.longValue()));
 		}
