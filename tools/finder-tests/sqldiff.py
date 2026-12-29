@@ -14,6 +14,7 @@ import re
 import sys
 
 IDENT = r'[A-Za-z_][\w]*'
+COLUMN_ALIAS = r'(?:y\d+_|col_\d+_\d+_)'
 
 
 def unique_aliases(sql):
@@ -60,7 +61,13 @@ def table_aliases(sql):
 
 
 def column_aliases(sql):
-    return re.sub(r' as (?:y\d+_|col_\d+_\d+_)', '', sql)
+    """Without the aliases of the columns. Where the query sorts by one, the column it stands for."""
+    first, line_break, others = sql.partition('\n')
+    for column in split(first[len('select '):], ',') if first.startswith('select ') else []:
+        match = re.fullmatch(r'\s*(?:distinct )?(.*) as (' + COLUMN_ALIAS + r')\s*', column)
+        if match:
+            others = re.sub(r'\b' + match.group(2) + r'(?= (?:asc|desc)\b)', lambda _: match.group(1), others)
+    return re.sub(r' as ' + COLUMN_ALIAS, '', first + line_break + others)
 
 
 def select_list(sql):
@@ -87,7 +94,7 @@ def select_list(sql):
 def split(condition, operator):
     """Splits at an operator that is not within brackets."""
     parts, depth, start = [], 0, 0
-    for match in re.finditer(r'[()]| ' + operator + ' ', condition):
+    for match in re.finditer(r'[()]|' + (',' if operator == ',' else ' ' + operator + ' '), condition):
         if match.group() == '(':
             depth += 1
         elif match.group() == ')':
@@ -167,7 +174,7 @@ def exists(sql):
 
 
 def negations(sql):
-    """not (a=? or a is null) is a<>? and a is not null, also with null values."""
+    """not (a=? or a is null) is a<>? and a is not null, and not a<? is a>=?, also with null values."""
     start = 0
     while True:
         match = re.compile(r'\bnot (?=\(|[\w.]+=\?)').search(sql, start)
@@ -180,8 +187,8 @@ def negations(sql):
             end = sql.index('?', start) + 1
         operator, text = simplify(sql[start:end])
         parts = split(text, operator) if operator else [text]
-        if all(re.fullmatch(r'[\w.]+(=\?| is null)', part) for part in parts):
-            parts = [part.replace('=?', '<>?').replace(' is null', ' is not null') for part in parts]
+        if all(re.fullmatch(r'[\w.]+(=\?|<\?| is null)', part) for part in parts):
+            parts = [part.replace('=?', '<>?').replace('<?', '>=?').replace(' is null', ' is not null') for part in parts]
             sql = sql[:match.start()] + '(' + (' and ' if operator == 'or' else ' or ').join(parts) + ')' + sql[end:]
 
 
