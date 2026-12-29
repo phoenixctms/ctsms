@@ -12,12 +12,13 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
 
-import org.hibernate.criterion.CriteriaSpecification;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.compare.VOIDComparator;
-import org.phoenixctms.ctsms.query.CriteriaUtil;
-import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaSpecification;
+import org.phoenixctms.ctsms.query.criteria.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.SubCriteriaMap;
 import org.phoenixctms.ctsms.vo.PSFVO;
 import org.phoenixctms.ctsms.vo.RandomizationListCodeInVO;
 import org.phoenixctms.ctsms.vo.RandomizationListCodeOutVO;
@@ -214,22 +215,22 @@ public class RandomizationListCodeDaoImpl
 		}
 	}
 
-	private org.hibernate.Criteria createRandomizationListCodeCriteria(String alias) {
-		org.hibernate.Criteria randomizationListCodeCriteria;
+	private Criteria createRandomizationListCodeCriteria(String alias) {
+		Criteria randomizationListCodeCriteria;
 		if (alias != null && alias.length() > 0) {
-			randomizationListCodeCriteria = this.getSession().createCriteria(RandomizationListCode.class, alias);
+			randomizationListCodeCriteria = this.createCriteria(RandomizationListCode.class, alias);
 		} else {
-			randomizationListCodeCriteria = this.getSession().createCriteria(RandomizationListCode.class);
+			randomizationListCodeCriteria = this.createCriteria(RandomizationListCode.class);
 		}
 		return randomizationListCodeCriteria;
 	}
 
 	@Override
 	protected Collection<RandomizationListCode> handleFindByTrialBroken(Long trialId, Boolean broken, PSFVO psf) throws Exception {
-		org.hibernate.Criteria randomizationListCodeCriteria = createRandomizationListCodeCriteria("randomizationListCode0");
+		Criteria randomizationListCodeCriteria = createRandomizationListCodeCriteria("randomizationListCode0");
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(RandomizationListCode.class, randomizationListCodeCriteria);
 		if (trialId != null) {
-			org.hibernate.Criteria randomizationListCriteria = criteriaMap.createCriteria("randomizationList", CriteriaSpecification.LEFT_JOIN);
+			Criteria randomizationListCriteria = criteriaMap.createCriteria("randomizationList", CriteriaSpecification.LEFT_JOIN);
 			randomizationListCriteria.add(Restrictions.or(
 					Restrictions.eq("trial.id", trialId.longValue()),
 					Restrictions.eq("randomizationListCode0.trial.id", trialId.longValue())));
@@ -242,7 +243,7 @@ public class RandomizationListCodeDaoImpl
 
 	@Override
 	protected Collection<RandomizationListCode> handleFindByTrialRandomizationListCode(Long trialId, Long randomizationListId, String code) throws Exception {
-		org.hibernate.Criteria randomizationListCodeCriteria = createRandomizationListCodeCriteria(null);
+		Criteria randomizationListCodeCriteria = createRandomizationListCodeCriteria(null);
 		if (trialId != null) {
 			randomizationListCodeCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
@@ -255,7 +256,7 @@ public class RandomizationListCodeDaoImpl
 
 	@Override
 	protected long handleGetCount(Long trialId, Long randomizationListId, Boolean broken) throws Exception {
-		org.hibernate.Criteria randomizationListCodeCriteria = createRandomizationListCodeCriteria(null);
+		Criteria randomizationListCodeCriteria = createRandomizationListCodeCriteria(null);
 		if (trialId != null) {
 			randomizationListCodeCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
