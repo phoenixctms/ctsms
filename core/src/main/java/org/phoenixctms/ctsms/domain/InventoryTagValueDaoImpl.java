@@ -8,10 +8,11 @@ package org.phoenixctms.ctsms.domain;
 
 import java.util.Collection;
 
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
-import org.phoenixctms.ctsms.query.CriteriaUtil;
-import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.SubCriteriaMap;
 import org.phoenixctms.ctsms.vo.InventoryOutVO;
 import org.phoenixctms.ctsms.vo.InventoryTagVO;
 import org.phoenixctms.ctsms.vo.InventoryTagValueInVO;
@@ -25,15 +26,15 @@ import org.phoenixctms.ctsms.vo.UserOutVO;
 public class InventoryTagValueDaoImpl
 		extends InventoryTagValueDaoBase {
 
-	private org.hibernate.Criteria createTagValueCriteria() {
-		org.hibernate.Criteria tagValueCriteria = this.getSession().createCriteria(InventoryTagValue.class);
+	private Criteria createTagValueCriteria() {
+		Criteria tagValueCriteria = this.createCriteria(InventoryTagValue.class);
 		return tagValueCriteria;
 	}
 
 	@Override
 	protected Collection<InventoryTagValue> handleFindByInventory(
 			Long inventoryId, PSFVO psf) throws Exception {
-		org.hibernate.Criteria tagValueCriteria = createTagValueCriteria();
+		Criteria tagValueCriteria = createTagValueCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(InventoryTagValue.class, tagValueCriteria);
 		if (inventoryId != null) {
 			tagValueCriteria.add(Restrictions.eq("inventory.id", inventoryId.longValue()));
@@ -45,7 +46,7 @@ public class InventoryTagValueDaoImpl
 	@Override
 	protected long handleGetCount(
 			Long inventoryId) throws Exception {
-		org.hibernate.Criteria tagValueCriteria = createTagValueCriteria();
+		Criteria tagValueCriteria = createTagValueCriteria();
 		if (inventoryId != null) {
 			tagValueCriteria.add(Restrictions.eq("inventory.id", inventoryId.longValue()));
 		}
