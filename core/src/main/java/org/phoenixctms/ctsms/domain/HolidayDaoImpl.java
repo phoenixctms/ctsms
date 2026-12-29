@@ -8,7 +8,8 @@ package org.phoenixctms.ctsms.domain;
 
 import java.util.Collection;
 
-import org.hibernate.criterion.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 
 import org.phoenixctms.ctsms.enumeration.HolidayBaseDate;
 
@@ -23,7 +24,7 @@ public class HolidayDaoImpl
 	 */
 	@Override
 	protected Collection<Holiday> handleFindByBaseHolidayActive(HolidayBaseDate base, Boolean holiday, Boolean active) {
-		org.hibernate.Criteria holidayCriteria = this.getSession().createCriteria(Holiday.class);
+		Criteria holidayCriteria = this.createCriteria(Holiday.class);
 		holidayCriteria.setCacheable(true);
 		if (base != null) {
 			holidayCriteria.add(Restrictions.eq("base", base));
