@@ -195,7 +195,7 @@ def sizes(sql):
     """The size of a collection: the legacy API counts the rows and has the value first, HQL counts the column of the condition, which is not null then."""
     sql = re.sub(r'\(select count\((\w+\.\w+)\)(\s+from \w+ \w+\s+where [\w.]+=)\1\)([=>])\?',
                  lambda m: '?%s(select count(*)%s%s)' % ('=' if m.group(3) == '=' else '<', m.group(2), m.group(1)), sql, flags=re.I)
-    return re.sub(r'(\?[=<]\(select count\(\*\)\s+from (\w+)) \w+(\s+where [\w.]+=)\w+\.(\w+\))', lambda m: m.group(1) + m.group(3) + m.group(4).lower(), sql)
+    return re.sub(r'(\?[=<]\(select count\(\*\)\s+from \w+) (\w+)(\s+where [\w.]+=)\2\.(\w+\))', lambda m: m.group(1) + m.group(3) + m.group(4).lower(), sql)
 
 
 KINDS = [
