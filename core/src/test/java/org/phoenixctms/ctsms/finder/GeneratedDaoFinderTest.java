@@ -166,7 +166,9 @@ public class GeneratedDaoFinderTest extends FinderTestBase {
 		call("several of the same", () -> search(StaffDao.class, where("category.person", true, SearchParameter.EQUAL_COMPARATOR),
 				where("category.id", FinderDataset.STAFF_CATEGORY, SearchParameter.EQUAL_COMPARATOR), where("person", true, SearchParameter.EQUAL_COMPARATOR)));
 		call("two steps", () -> search(ProbandDao.class, where("trialParticipations.trial.id", FinderDataset.TRIAL_1, SearchParameter.EQUAL_COMPARATOR)));
-		call("collection, each entity once", () -> search(TrialDao.class, where("groups.randomize", true, SearchParameter.NOT_EQUAL_COMPARATOR)));
+		// two groups of a trial:
+		call("collection, each entity once", () -> search(TrialDao.class, where("groups.randomize", true, SearchParameter.EQUAL_COMPARATOR)));
+		call("collection, not equal", () -> search(TrialDao.class, where("groups.randomize", true, SearchParameter.NOT_EQUAL_COMPARATOR)));
 		call("eager", () -> getDao(TrialDao.class).search(new Search(new SearchParameter[] { where("department.id", FinderDataset.DEPARTMENT_A, SearchParameter.EQUAL_COMPARATOR) },
 				true)));
 	}

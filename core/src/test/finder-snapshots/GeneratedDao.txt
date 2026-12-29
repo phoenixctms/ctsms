@@ -4085,6 +4085,16 @@ sql, executed 1x:
   -- 1109
 
 == searchByAssociation: collection, each entity once
+count: 1
+Trial in any order: 321
+sql, executed 1x:
+  select trialimpl0_.ID, groups1_.ID, trialimpl0_.{31 columns}, groups1_.{8 columns}
+  from TRIAL trialimpl0_
+  inner join PROBAND_GROUP groups1_ on trialimpl0_.ID=groups1_.TRIAL_FK
+  where groups1_.RANDOMIZE=?
+  -- true
+
+== searchByAssociation: collection, not equal
 count: 2
 Trial in any order: 321 322
 sql, executed 1x:
