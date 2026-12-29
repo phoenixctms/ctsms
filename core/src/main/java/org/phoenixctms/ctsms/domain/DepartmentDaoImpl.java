@@ -8,13 +8,14 @@ package org.phoenixctms.ctsms.domain;
 
 import java.util.Collection;
 
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
 import org.hibernate.Query;
 import org.phoenixctms.ctsms.enumeration.DBModule;
-import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.QueryUtil;
-import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.SubCriteriaMap;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.vo.CriteriaInstantVO;
@@ -54,7 +55,7 @@ public class DepartmentDaoImpl
 	@Override
 	protected Collection<Department> handleFindByVisibleId(Boolean visible, Long departmentId)
 			throws Exception {
-		org.hibernate.Criteria departmentCriteria = this.getSession().createCriteria(Department.class);
+		Criteria departmentCriteria = this.createCriteria(Department.class);
 		departmentCriteria.setCacheable(true);
 		CriteriaUtil.applyVisibleIdCriterion("visible", departmentCriteria, visible, departmentId);
 		return departmentCriteria.list();
@@ -98,7 +99,7 @@ public class DepartmentDaoImpl
 
 	@Override
 	protected Collection<Department> handleFindDepartments(Boolean visible, PSFVO psf) throws Exception {
-		org.hibernate.Criteria departmentCriteria = this.getSession().createCriteria(Department.class);
+		Criteria departmentCriteria = this.createCriteria(Department.class);
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(Department.class, departmentCriteria);
 		if (visible != null) {
 			departmentCriteria.add(Restrictions.eq("visible", visible.booleanValue()));
@@ -109,7 +110,7 @@ public class DepartmentDaoImpl
 
 	@Override
 	protected long handleGetCount(Boolean visible) throws Exception {
-		org.hibernate.Criteria departmentCriteria = this.getSession().createCriteria(Department.class);
+		Criteria departmentCriteria = this.createCriteria(Department.class);
 		if (visible != null) {
 			departmentCriteria.add(Restrictions.eq("visible", visible.booleanValue()));
 		}
