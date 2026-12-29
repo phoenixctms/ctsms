@@ -3,6 +3,9 @@
 //
 package org.phoenixctms.ctsms.query.criteria;
 
+import java.util.Collections;
+import java.util.List;
+
 import org.hibernate.type.Type;
 
 public final class Projections {
@@ -26,6 +29,28 @@ public final class Projections {
 		}
 	}
 
+	private static final class PropertyProjection implements Projection {
+
+		private final String propertyName;
+
+		private PropertyProjection(String propertyName) {
+			this.propertyName = propertyName;
+		}
+
+		@Override
+		public String toHql(AbstractCriteria<?> criteria, HqlRenderer renderer) {
+			EntityMetadata entity = renderer.getAssociatedEntity(criteria, propertyName);
+			String path = renderer.getPath(criteria, propertyName);
+			// HQL would join the table of the entity, without the rows that have none
+			return entity != null ? path + "." + entity.getIdName() : path;
+		}
+
+		@Override
+		public List<EntityMetadata> getEntities(AbstractCriteria<?> criteria, HqlRenderer renderer) {
+			return Collections.singletonList(renderer.getAssociatedEntity(criteria, propertyName));
+		}
+	}
+
 	private static Projection aggregate(String prefix, String propertyName) {
 		return (criteria, renderer) -> prefix + renderer.getValuePath(criteria, propertyName) + ")";
 	}
@@ -34,8 +59,11 @@ public final class Projections {
 		return (criteria, renderer) -> renderer.getIdPath(criteria);
 	}
 
+	/**
+	 * For an association its entities, not loaded yet unless the session has them.
+	 */
 	public static Projection property(String propertyName) {
-		return (criteria, renderer) -> renderer.getValuePath(criteria, propertyName);
+		return new PropertyProjection(propertyName);
 	}
 
 	public static Projection groupProperty(String propertyName) {
@@ -72,6 +100,11 @@ public final class Projections {
 			@Override
 			public String toHql(AbstractCriteria<?> criteria, HqlRenderer renderer) {
 				return "distinct " + projection.toHql(criteria, renderer);
+			}
+
+			@Override
+			public List<EntityMetadata> getEntities(AbstractCriteria<?> criteria, HqlRenderer renderer) {
+				return projection.getEntities(criteria, renderer);
 			}
 
 			@Override

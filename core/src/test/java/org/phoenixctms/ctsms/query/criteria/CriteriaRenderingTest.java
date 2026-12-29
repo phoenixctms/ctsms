@@ -38,8 +38,10 @@ import org.phoenixctms.ctsms.domain.JournalEntry;
 import org.phoenixctms.ctsms.domain.Proband;
 import org.phoenixctms.ctsms.domain.ProbandGroup;
 import org.phoenixctms.ctsms.domain.ProbandGroupImpl;
+import org.phoenixctms.ctsms.domain.ProbandImpl;
 import org.phoenixctms.ctsms.domain.ProbandListEntryImpl;
 import org.phoenixctms.ctsms.domain.ProbandListEntryTag;
+import org.phoenixctms.ctsms.domain.TrialImpl;
 import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
@@ -354,7 +356,8 @@ public class CriteriaRenderingTest {
 		checkFails(groups().addOrder(Order.asc("trial.name")), "no property of");
 		checkFails(groups().add(Restrictions.eq("probandListEntries", 1L)), "no property of");
 		checkFails(groups().add(Restrictions.isEmpty("title")), "no collection of");
-		checkFails(groups().setProjection(Projections.property("trial")), "association selected");
+		checkFails(groups().setProjection(Projections.groupProperty("trial")), "association instead of a value");
+		checkFails(groups().setProjection(Projections.max("trial")), "association instead of a value");
 		Criteria criteria = groups();
 		criteria.createCriteria("title");
 		checkFails(criteria, "no association of");
@@ -393,6 +396,27 @@ public class CriteriaRenderingTest {
 				"this_.trial.id, max(this_.id), this_.title" + JOURNAL + " group by this_.trial.id, this_.title");
 		// back to the entities:
 		check(groups().setProjection(Projections.rowCount()).setProjection(null), "select this_" + GROUP);
+	}
+
+	/**
+	 * Selects the id of an association, the criteria makes the entity of it.
+	 */
+	@Test
+	public void selectedAssociations() {
+		String sql = check(new Criteria(session, JournalEntry.class).setProjection(Projections.distinct(Projections.property("modifiedUser"))),
+				"select distinct this_.modifiedUser.id" + JOURNAL);
+		assertTrue(sql.matches("select distinct (\\w+)\\.MODIFIED_USER_FK as \\w+ from JOURNAL_ENTRY \\1"), sql);
+		Criteria criteria = groups();
+		criteria.createCriteria("probandListEntries", "entry");
+		criteria.setProjection(Projections.projectionList().add(Projections.property("title")).add(Projections.property("trial")).add(Projections.property("entry.proband"))
+				.add(Projections.property("entry.proband.id")));
+		check(criteria, "select this_.title, this_.trial.id, entry_.proband.id, entry_.proband.id" + GROUP + " inner join this_.probandListEntries entry_");
+		List<EntityMetadata> entities = new HqlRenderer(criteria.query, new EntityMetadata.Factory(sessionFactory)).getSelectedEntities();
+		assertEquals(entities.size(), 4);
+		assertNull(entities.get(0));
+		assertSame(entities.get(1).getMappedClass(), TrialImpl.class);
+		assertSame(entities.get(2).getMappedClass(), ProbandImpl.class);
+		assertNull(entities.get(3));
 	}
 
 	/**
