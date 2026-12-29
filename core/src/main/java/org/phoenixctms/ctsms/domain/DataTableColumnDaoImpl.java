@@ -9,9 +9,10 @@ package org.phoenixctms.ctsms.domain;
 
 import java.util.Collection;
 
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.vo.DataTableColumnVO;
 
 /**
@@ -20,8 +21,8 @@ import org.phoenixctms.ctsms.vo.DataTableColumnVO;
 public class DataTableColumnDaoImpl
 		extends DataTableColumnDaoBase {
 
-	private org.hibernate.Criteria createDataTableColumnCriteria() {
-		org.hibernate.Criteria tableColumnCriteria = this.getSession().createCriteria(DataTableColumn.class);
+	private Criteria createDataTableColumnCriteria() {
+		Criteria tableColumnCriteria = this.createCriteria(DataTableColumn.class);
 		return tableColumnCriteria;
 	}
 
@@ -29,7 +30,7 @@ public class DataTableColumnDaoImpl
 	 * {@inheritDoc}
 	 */
 	protected Collection<DataTableColumn> handleFindByUserTableColumn(Long userId, String tableName, String columnName) {
-		org.hibernate.Criteria tableColumnCriteria = createDataTableColumnCriteria();
+		Criteria tableColumnCriteria = createDataTableColumnCriteria();
 		tableColumnCriteria.add(Restrictions.eq("user.id", userId.longValue()));
 		if (tableName != null) {
 			tableColumnCriteria.add(Restrictions.eq("tableName", tableName));
@@ -88,7 +89,7 @@ public class DataTableColumnDaoImpl
 
 	@Override
 	protected long handleGetCount(Long userId, String tableName, String columnName) throws Exception {
-		org.hibernate.Criteria tableColumnCriteria = createDataTableColumnCriteria();
+		Criteria tableColumnCriteria = createDataTableColumnCriteria();
 		tableColumnCriteria.add(Restrictions.eq("user.id", userId.longValue()));
 		if (tableName != null) {
 			tableColumnCriteria.add(Restrictions.eq("tableName", tableName));
