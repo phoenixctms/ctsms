@@ -18,7 +18,7 @@ IDENT = r'[A-Za-z_][\w]*'
 
 def unique_aliases(sql):
     """Another name for the table alias of a subquery if one before has the same."""
-    used = set()
+    used, names = set(), set(re.findall(IDENT, sql))
 
     def rename(text):
         result, i = '', 0
@@ -30,7 +30,11 @@ def unique_aliases(sql):
                 i = end
         for alias in re.findall(r'(?:from|join)\s+\(?' + IDENT + r'\s+(' + IDENT + r'_)\b', own):
             if alias in used:
-                name = '%sx%d_' % (alias, len(used))
+                number = 1
+                while '%sx%d_' % (alias, number) in names:
+                    number += 1
+                name = '%sx%d_' % (alias, number)
+                names.add(name)
                 text = re.sub(r'\b' + alias + r'\b', name, text)
                 alias = name
             used.add(alias)
@@ -190,7 +194,8 @@ KINDS = [
     ('condition in SQL or with like compared with true', lambda sql: re.sub(r'\)\s*=\s*true\b', ')', sql)),
     ('negation resolved', negations),
     ('blanks before commas', lambda sql: re.sub(r'\s+,', ',', sql)),
-    ('aggregate in SQL cast to the type it has', lambda sql: re.sub(r'cast\((max\([\w.]+\)) as int8\)', r'\1', sql)),
+    # only ids, they are int8:
+    ('aggregate in SQL cast to the type it has', lambda sql: re.sub(r'cast\((max\(\w+\.id\)) as int8\)', r'\1', sql, flags=re.I)),
     ('upper and lower case of columns', lambda sql: re.sub(r'\.\w+', lambda m: m.group().lower(), sql)),
     ('what exists (...) selects, and its alias', lambda sql: re.sub(r'(exists \(select 1\s+from \w+\s+where [\w.]+=)(\w+)\)', lambda m: m.group(1) + m.group(2).lower() + ')', exists(sql))),
     ('brackets that change nothing', brackets),
@@ -221,7 +226,8 @@ def collection_columns(old_sql, new_sql):
 
     def count(match):
         table, number = match.group(1), int(match.group(2))
-        if re.search(r'\sleft outer join \w+ ' + table + r'\s', old_sql) and new_counts.get(table) == str(number - 2):
+        # a collection is joined by the id of its owner, a single association by its own id:
+        if re.search(r'\sleft outer join \w+ ' + table + r'\s+on \w+\.id=' + table + r'\.(?!id\b)', old_sql) and new_counts.get(table) == str(number - 2):
             number -= 2
         return '%s.{%d columns}' % (table, number)
     first, line_break, others = old_sql.partition('\n')
