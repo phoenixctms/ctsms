@@ -8,10 +8,11 @@ package org.phoenixctms.ctsms.domain;
 
 import java.util.Collection;
 
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
-import org.phoenixctms.ctsms.query.CriteriaUtil;
-import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.SubCriteriaMap;
 import org.phoenixctms.ctsms.vo.ContactDetailTypeVO;
 import org.phoenixctms.ctsms.vo.PSFVO;
 import org.phoenixctms.ctsms.vo.StaffContactDetailValueInVO;
@@ -25,8 +26,8 @@ import org.phoenixctms.ctsms.vo.UserOutVO;
 public class StaffContactDetailValueDaoImpl
 		extends StaffContactDetailValueDaoBase {
 
-	private org.hibernate.Criteria createContactDetailValueCriteria() {
-		org.hibernate.Criteria contactDetailValueCriteria = this.getSession().createCriteria(StaffContactDetailValue.class);
+	private Criteria createContactDetailValueCriteria() {
+		Criteria contactDetailValueCriteria = this.createCriteria(StaffContactDetailValue.class);
 		return contactDetailValueCriteria;
 	}
 
@@ -34,7 +35,7 @@ public class StaffContactDetailValueDaoImpl
 	protected Collection<StaffContactDetailValue> handleFindByStaff(
 			Long staffId, Boolean notify, Boolean na, Boolean email, Boolean phone,
 			PSFVO psf) throws Exception {
-		org.hibernate.Criteria staffContactDetailValueCriteria = createContactDetailValueCriteria();
+		Criteria staffContactDetailValueCriteria = createContactDetailValueCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(StaffContactDetailValue.class, staffContactDetailValueCriteria);
 		if (staffId != null) {
 			staffContactDetailValueCriteria.add(Restrictions.eq("staff.id", staffId.longValue()));
@@ -46,7 +47,7 @@ public class StaffContactDetailValueDaoImpl
 			staffContactDetailValueCriteria.add(Restrictions.eq("na", na.booleanValue()));
 		}
 		if (email != null || phone != null) {
-			org.hibernate.Criteria typeCriteria = criteriaMap.createCriteria("type");
+			Criteria typeCriteria = criteriaMap.createCriteria("type");
 			if (email != null) {
 				typeCriteria.add(Restrictions.eq("email", email.booleanValue()));
 			}
@@ -60,7 +61,7 @@ public class StaffContactDetailValueDaoImpl
 
 	@Override
 	protected long handleGetCount(Long staffId, Boolean notify, Boolean na, Boolean email, Boolean phone) throws Exception {
-		org.hibernate.Criteria staffContactDetailValueCriteria = createContactDetailValueCriteria();
+		Criteria staffContactDetailValueCriteria = createContactDetailValueCriteria();
 		if (staffId != null) {
 			staffContactDetailValueCriteria.add(Restrictions.eq("staff.id", staffId.longValue()));
 		}
@@ -71,7 +72,7 @@ public class StaffContactDetailValueDaoImpl
 			staffContactDetailValueCriteria.add(Restrictions.eq("na", na.booleanValue()));
 		}
 		if (email != null || phone != null) {
-			org.hibernate.Criteria typeCriteria = staffContactDetailValueCriteria.createCriteria("type");
+			Criteria typeCriteria = staffContactDetailValueCriteria.createCriteria("type");
 			if (email != null) {
 				typeCriteria.add(Restrictions.eq("email", email.booleanValue()));
 			}
