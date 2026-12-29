@@ -111,6 +111,10 @@ public class Criteria extends AbstractCriteria<Criteria> {
 		if (getAlias() == null) {
 			throw new QueryException("criteria without an alias: " + path);
 		}
+		if (SqlRestriction.OWN_ALIAS.equals(getAlias())) {
+			// would be the criteria the SQL is used at:
+			throw new QueryException("reserved name for an alias: " + getAlias());
+		}
 		return "{" + getAlias() + "}." + getColumn(propertyName);
 	}
 

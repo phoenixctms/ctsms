@@ -462,6 +462,7 @@ public class CriteriaRenderingTest {
 		assertEquals(values.getSqlColumn("listEntry"), "{startTagValues}.LIST_ENTRY_FK");
 		assertEquals(groups().getSqlColumn("title"), "{this}.TITLE");
 		expectThrows(QueryException.class, () -> tag.getSqlColumn("title"));
+		expectThrows(QueryException.class, () -> new Criteria(session, VisitScheduleItem.class, "alias").getSqlColumn("start"));
 		String start = value.getSqlColumn("timestampValue") + " + coalesce(" + criteria.getSqlColumn("offsetSeconds") + ",0) * interval '1 seconds'";
 		SqlProjection projection = (SqlProjection) Projections.sqlProjection(start + " as tagStart", new String[] { "tagStart" }, new Type[] { StandardBasicTypes.TIMESTAMP });
 		assertEquals(projection.getSql(), start);
