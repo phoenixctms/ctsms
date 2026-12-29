@@ -9,8 +9,10 @@ import org.hibernate.MappingException;
 import org.hibernate.QueryException;
 import org.hibernate.SessionFactory;
 import org.hibernate.engine.spi.SessionFactoryImplementor;
+import org.hibernate.persister.collection.AbstractCollectionPersister;
 import org.hibernate.persister.entity.AbstractEntityPersister;
 import org.hibernate.type.AssociationType;
+import org.hibernate.type.CollectionType;
 import org.hibernate.type.Type;
 
 /**
@@ -107,6 +109,29 @@ class EntityMetadata {
 			// a collection of values
 			return null;
 		}
+	}
+
+	private AbstractCollectionPersister getCollection(String propertyName) {
+		return (AbstractCollectionPersister) factory.sessionFactory.getMetamodel().collectionPersister(((CollectionType) getType(propertyName)).getRole());
+	}
+
+	boolean isManyToMany(String collectionName) {
+		return getCollection(collectionName).isManyToMany();
+	}
+
+	boolean isOneToMany(String collectionName) {
+		return getCollection(collectionName).isOneToMany();
+	}
+
+	String getCollectionTable(String collectionName) {
+		return getCollection(collectionName).getTableName();
+	}
+
+	/**
+	 * The column of the collection table with the id of this entity.
+	 */
+	String getCollectionKeyColumn(String collectionName) {
+		return getCollection(collectionName).getKeyColumnNames()[0];
 	}
 
 	String getColumn(String propertyName) {

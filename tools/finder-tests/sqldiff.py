@@ -16,8 +16,41 @@ import sys
 IDENT = r'[A-Za-z_][\w]*'
 
 
+def unique_aliases(sql):
+    """Another name for the table alias of a subquery if one before has the same."""
+    used, names = set(), set(re.findall(IDENT, sql))
+
+    def rename(text):
+        result, i = '', 0
+        own = text
+        for match in re.finditer(r'\(select ', text):
+            if match.start() >= i:
+                end = closing(text, match.start())
+                own = own.replace(text[match.start():end + 1], '')
+                i = end
+        for alias in re.findall(r'(?:from|join)\s+\(?' + IDENT + r'\s+(' + IDENT + r'_)\b', own):
+            if alias in used:
+                number = 1
+                while '%sx%d_' % (alias, number) in names:
+                    number += 1
+                name = '%sx%d_' % (alias, number)
+                names.add(name)
+                text = re.sub(r'\b' + alias + r'\b', name, text)
+                alias = name
+            used.add(alias)
+        i = 0
+        for match in re.finditer(r'\(select ', text):
+            if match.start() >= i:
+                end = closing(text, match.start())
+                result += text[i:match.start() + 1] + rename(text[match.start() + 1:end])
+                i = end
+        return result + text[i:]
+    return rename(sql)
+
+
 def table_aliases(sql):
     """Names each table alias by its table (and a number, if the table is there more than once, in the order of the conditions and joins)."""
+    sql = unique_aliases(sql)
     seen = collections.Counter()
     names = {}
     for table, alias in re.findall(r'(?:from|join)\s+\(?(' + IDENT + r')\s+(' + IDENT + r'_)\b', sql):
@@ -101,8 +134,7 @@ def brackets(sql):
             result += sql[i:match.start() + 1] + brackets(sql[match.start() + 1:end])
             i = end
     sql = result + sql[i:]
-    match = re.match(r'(.*?\nwhere )(.*?)(\norder by .*|\ngroup by .*)?$', sql, flags=re.S)
-    if not match or sql.startswith('('):
+    if sql.startswith('('):
         return sql
     subqueries = []
 
@@ -116,10 +148,22 @@ def brackets(sql):
             start = text.find('(select ')
         return text
 
-    condition = re.sub(r'(between \S+) and ', r'\1 AND ', keep(match.group(2)))
-    condition = simplify(condition)[1].replace(' AND ', ' and ')
-    condition = re.sub(r'#(\d+)#', lambda m: subqueries[int(m.group(1))], condition)
-    return match.group(1) + condition + (match.group(3) or '')
+    def simplify_match(match):
+        condition = re.sub(r'(between \S+) and ', r'\1 AND ', match.group(2))
+        return match.group(1) + simplify(condition)[1].replace(' AND ', ' and ')
+
+    # the conditions of the joins and of the query:
+    sql = re.sub(r'(\son )(.*?)(?=\s+(?:inner|left outer|right outer) join |\n(?:where|group by|order by|limit) |$)', simplify_match, keep(sql), flags=re.S)
+    sql = re.sub(r'(\nwhere )(.*?)(?=\n(?:group by|order by|limit) |$)', simplify_match, sql, flags=re.S)
+    while re.search(r'#\d+#', sql):
+        sql = re.sub(r'#(\d+)#', lambda m: subqueries[int(m.group(1))], sql)
+    return sql
+
+
+def exists(sql):
+    """What a subquery of "exists" selects does not matter. The one for a collection has no alias in the legacy API, and its columns none in front."""
+    sql = re.sub(r'\bexists \(select [\w.]+(?=\s+from )', 'exists (select 1', sql)
+    return re.sub(r'(exists \(select 1\s+from (\w+)) (\w+)(\s+where [\w.]+=)\3\.(\w+)\)', r'\1\4\5)', sql)
 
 
 def negations(sql):
@@ -149,9 +193,16 @@ KINDS = [
     ('blanks around operators', lambda sql: re.sub(r'\s*(<>|<=|>=|=|<|>)\s*(?=[?\w(])', r'\1', sql)),
     ('condition in SQL or with like compared with true', lambda sql: re.sub(r'\)\s*=\s*true\b', ')', sql)),
     ('negation resolved', negations),
+    ('blanks before commas', lambda sql: re.sub(r'\s+,', ',', sql)),
+    # only ids, they are int8:
+    ('aggregate in SQL cast to the type it has', lambda sql: re.sub(r'cast\((max\(\w+\.id\)) as int8\)', r'\1', sql, flags=re.I)),
     ('upper and lower case of columns', lambda sql: re.sub(r'\.\w+', lambda m: m.group().lower(), sql)),
+    ('what exists (...) selects, and its alias', lambda sql: re.sub(r'(exists \(select 1\s+from \w+\s+where [\w.]+=)(\w+)\)', lambda m: m.group(1) + m.group(2).lower() + ')', exists(sql))),
     ('brackets that change nothing', brackets),
 ]
+
+
+COLLECTION_COLUMNS = 'columns of a joined collection selected twice'
 
 
 def normalize(sql, without=None):
@@ -166,6 +217,21 @@ def normalize(sql, without=None):
         if name != without:
             sql = function(re.sub(r'  +', ' ', sql))
     return re.sub(r"'(\d+)'", lambda match: texts[int(match.group(1))], sql)
+
+
+def collection_columns(old_sql, new_sql):
+    """For a collection joined with "left", the legacy API selects two columns twice: the key of the collection, and the id of the element."""
+    columns = r'\b(\w+)\.\{(\d+) columns\}'
+    new_counts = dict(re.findall(columns, new_sql.split('\n', 1)[0]))
+
+    def count(match):
+        table, number = match.group(1), int(match.group(2))
+        # a collection is joined by the id of its owner, a single association by its own id:
+        if re.search(r'\sleft outer join \w+ ' + table + r'\s+on \w+\.id=' + table + r'\.(?!id\b)', old_sql) and new_counts.get(table) == str(number - 2):
+            number -= 2
+        return '%s.{%d columns}' % (table, number)
+    first, line_break, others = old_sql.partition('\n')
+    return re.sub(columns, count, first) + line_break + others
 
 
 def parse(path):
@@ -217,16 +283,21 @@ def main(old_directory, new_directory):
                 if old_sql == new_sql:
                     continue
                 total += 1
-                if normalize(old_sql) != normalize(new_sql):
-                    rest.append((where, normalize(old_sql), normalize(new_sql)))
+                old_text, new_text = normalize(old_sql), normalize(new_sql)
+                if old_text != new_text and collection_columns(old_text, new_text) == new_text:
+                    counts[COLLECTION_COLUMNS] += 1
+                    examples.setdefault(COLLECTION_COLUMNS, (where, old_sql, new_sql))
+                elif old_text != new_text:
+                    rest.append((where, old_text, new_text))
                     continue
                 for kind, function in KINDS:
-                    if normalize(old_sql, kind) != normalize(new_sql, kind):
+                    old_text, new_text = normalize(old_sql, kind), normalize(new_sql, kind)
+                    if collection_columns(old_text, new_text) != new_text:
                         counts[kind] += 1
                         if kind not in examples or len(old_sql) < len(examples[kind][1]):
                             examples[kind] = (where, old_sql, new_sql)
     print('%d statements with another SQL text\n' % total)
-    for kind, _ in KINDS:
+    for kind in [kind for kind, _ in KINDS] + [COLLECTION_COLUMNS]:
         if counts[kind]:
             where, old_sql, new_sql = examples[kind]
             print('%4d  %s\n      %s\n      - %s\n      + %s' % (counts[kind], kind, where, old_sql.replace('\n', ' '), new_sql.replace('\n', ' ')))

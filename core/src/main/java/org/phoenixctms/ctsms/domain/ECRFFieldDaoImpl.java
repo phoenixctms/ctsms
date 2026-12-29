@@ -9,18 +9,19 @@ import java.text.MessageFormat;
 import java.util.Collection;
 
 import java.util.Set;
-import org.hibernate.criterion.CriteriaSpecification;
-import org.hibernate.criterion.Criterion;
-import org.hibernate.criterion.Junction;
-import org.hibernate.criterion.MatchMode;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
 import org.hibernate.type.StandardBasicTypes;
 import org.phoenixctms.ctsms.enumeration.TextBundle;
-import org.phoenixctms.ctsms.query.CategoryCriterion;
-import org.phoenixctms.ctsms.query.CriteriaUtil;
-import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.CategoryCriterion;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaSpecification;
+import org.phoenixctms.ctsms.query.criteria.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.Criterion;
+import org.phoenixctms.ctsms.query.criteria.Junction;
+import org.phoenixctms.ctsms.query.criteria.MatchMode;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.SubCriteriaMap;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.DefaultSettings;
 import org.phoenixctms.ctsms.util.L10nUtil;
@@ -40,7 +41,7 @@ import org.phoenixctms.ctsms.vo.UserOutVO;
 public class ECRFFieldDaoImpl
 		extends ECRFFieldDaoBase {
 
-	private static void applySortOrders(org.hibernate.Criteria ecrfFieldCriteria, org.hibernate.Criteria ecrfCriteria) {
+	private static void applySortOrders(Criteria ecrfFieldCriteria, Criteria ecrfCriteria) {
 		if (ecrfFieldCriteria != null) {
 			ecrfFieldCriteria.addOrder(Order.asc("trial"));
 			if (ecrfCriteria != null) {
@@ -117,8 +118,8 @@ public class ECRFFieldDaoImpl
 				MatchMode.ANYWHERE.toMatchString(nameInfix.toLowerCase())));
 	}
 
-	private org.hibernate.Criteria createEcrfFieldCriteria() {
-		org.hibernate.Criteria ecrfFieldCriteria = this.getSession().createCriteria(ECRFField.class);
+	private Criteria createEcrfFieldCriteria() {
+		Criteria ecrfFieldCriteria = this.createCriteria(ECRFField.class);
 		return ecrfFieldCriteria;
 	}
 
@@ -127,7 +128,7 @@ public class ECRFFieldDaoImpl
 	 */
 	@Override
 	protected Collection<ECRFField> handleFindByL10nKeys(Set<String> keys) throws Exception {
-		org.hibernate.Criteria ecrfFieldCriteria = createEcrfFieldCriteria();
+		Criteria ecrfFieldCriteria = createEcrfFieldCriteria();
 		ecrfFieldCriteria.createCriteria("field", "inputField0").add(Restrictions.eq("localized", true));
 		ecrfFieldCriteria.add(CriteriaUtil.getL10nKeysInCriterion(keys, "titleL10nKey", "commentL10nKey"));
 		return ecrfFieldCriteria.list();
@@ -245,19 +246,19 @@ public class ECRFFieldDaoImpl
 
 	@Override
 	protected Collection<ECRFField> handleFindAllSorted() throws Exception {
-		org.hibernate.Criteria ecrfFieldCriteria = createEcrfFieldCriteria();
-		org.hibernate.Criteria ecrfCriteria = ecrfFieldCriteria.createCriteria("ecrf", "ecrf0", CriteriaSpecification.INNER_JOIN);
+		Criteria ecrfFieldCriteria = createEcrfFieldCriteria();
+		Criteria ecrfCriteria = ecrfFieldCriteria.createCriteria("ecrf", "ecrf0", CriteriaSpecification.INNER_JOIN);
 		applySortOrders(ecrfFieldCriteria, ecrfCriteria);
 		return ecrfFieldCriteria.list();
 	}
 
 	@Override
 	protected Collection<ECRFField> handleFindAllSorted(String nameInfix, Integer limit) throws Exception {
-		org.hibernate.Criteria ecrfFieldCriteria = createEcrfFieldCriteria();
-		org.hibernate.Criteria ecrfCriteria = ecrfFieldCriteria.createCriteria("ecrf", "ecrf0", CriteriaSpecification.INNER_JOIN);
+		Criteria ecrfFieldCriteria = createEcrfFieldCriteria();
+		Criteria ecrfCriteria = ecrfFieldCriteria.createCriteria("ecrf", "ecrf0", CriteriaSpecification.INNER_JOIN);
 		if (!CommonUtil.isEmptyString(nameInfix)) {
-			org.hibernate.Criteria trialCriteria = ecrfFieldCriteria.createCriteria("trial", "trial0", CriteriaSpecification.INNER_JOIN);
-			org.hibernate.Criteria fieldCriteria = ecrfFieldCriteria.createCriteria("field", "inputField", CriteriaSpecification.INNER_JOIN);
+			Criteria trialCriteria = ecrfFieldCriteria.createCriteria("trial", "trial0", CriteriaSpecification.INNER_JOIN);
+			Criteria fieldCriteria = ecrfFieldCriteria.createCriteria("field", "inputField", CriteriaSpecification.INNER_JOIN);
 			Junction junction = Restrictions.disjunction();
 			junction.add((new CategoryCriterion(nameInfix, "section", MatchMode.ANYWHERE)).getRestriction());
 			junction.add((new CategoryCriterion(nameInfix, "inputField.nameL10nKey", MatchMode.ANYWHERE)).getRestriction());
@@ -278,7 +279,7 @@ public class ECRFFieldDaoImpl
 	@Override
 	protected Collection<ECRFField> handleFindByEcrfJsVariableName(Long ecrfId,
 			String jsVariableName) throws Exception {
-		org.hibernate.Criteria ecrfFieldCriteria = createEcrfFieldCriteria();
+		Criteria ecrfFieldCriteria = createEcrfFieldCriteria();
 		if (ecrfId != null) {
 			ecrfFieldCriteria.add(Restrictions.eq("ecrf.id", ecrfId.longValue()));
 		}
@@ -289,7 +290,7 @@ public class ECRFFieldDaoImpl
 	@Override
 	protected Collection<ECRFField> handleFindByEcrfSectionPosition(Long ecrfId, String section,
 			Long position) throws Exception {
-		org.hibernate.Criteria ecrfFieldCriteria = createEcrfFieldCriteria();
+		Criteria ecrfFieldCriteria = createEcrfFieldCriteria();
 		if (ecrfId != null) {
 			ecrfFieldCriteria.add(Restrictions.eq("ecrf.id", ecrfId.longValue()));
 		}
@@ -307,7 +308,7 @@ public class ECRFFieldDaoImpl
 	@Override
 	protected ECRFField handleFindFirst(Long ecrfId, String section,
 			Long excludeId) throws Exception {
-		org.hibernate.Criteria ecrfFieldCriteria = createEcrfFieldCriteria();
+		Criteria ecrfFieldCriteria = createEcrfFieldCriteria();
 		ecrfFieldCriteria.add(Restrictions.eq("ecrf.id", ecrfId.longValue()));
 		if (section != null && section.length() > 0) {
 			ecrfFieldCriteria.add(Restrictions.eq("section", section));
@@ -324,7 +325,7 @@ public class ECRFFieldDaoImpl
 
 	@Override
 	protected Collection<ECRFField> handleFindByEcrfRef(Long ecrfId, String ref) throws Exception {
-		org.hibernate.Criteria ecrfFieldCriteria = createEcrfFieldCriteria();
+		Criteria ecrfFieldCriteria = createEcrfFieldCriteria();
 		if (ecrfId != null) {
 			ecrfFieldCriteria.add(Restrictions.eq("ecrf.id", ecrfId.longValue()));
 		}
@@ -337,7 +338,7 @@ public class ECRFFieldDaoImpl
 	@Override
 	protected Collection<ECRFField> handleFindByTrialEcrfSectionSeriesJs(Long trialId, Long ecrfId, String section, boolean sort, Boolean series, Boolean js, PSFVO psf)
 			throws Exception {
-		org.hibernate.Criteria ecrfFieldCriteria = createEcrfFieldCriteria();
+		Criteria ecrfFieldCriteria = createEcrfFieldCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(ECRFField.class, ecrfFieldCriteria);
 		if (trialId != null) {
 			ecrfFieldCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
@@ -360,7 +361,7 @@ public class ECRFFieldDaoImpl
 				ecrfFieldCriteria.add(Restrictions.or(Restrictions.eq("jsVariableName", ""), Restrictions.isNull("jsVariableName")));
 			}
 		}
-		org.hibernate.Criteria ecrfCriteria = null;
+		Criteria ecrfCriteria = null;
 		if (sort) {
 			ecrfCriteria = criteriaMap.createCriteria("ecrf", "ecrf0", CriteriaSpecification.INNER_JOIN);
 		}
@@ -373,7 +374,7 @@ public class ECRFFieldDaoImpl
 
 	@Override
 	protected Collection<ECRFField> handleFindByTrialEcrfSeriesJs(Long trialId, Long ecrfId, boolean sort, Boolean series, Boolean js, PSFVO psf) throws Exception {
-		org.hibernate.Criteria ecrfFieldCriteria = createEcrfFieldCriteria();
+		Criteria ecrfFieldCriteria = createEcrfFieldCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(ECRFField.class, ecrfFieldCriteria);
 		if (trialId != null) {
 			ecrfFieldCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
@@ -391,7 +392,7 @@ public class ECRFFieldDaoImpl
 				ecrfFieldCriteria.add(Restrictions.or(Restrictions.eq("jsVariableName", ""), Restrictions.isNull("jsVariableName")));
 			}
 		}
-		org.hibernate.Criteria ecrfCriteria = null;
+		Criteria ecrfCriteria = null;
 		if (sort) {
 			ecrfCriteria = criteriaMap.createCriteria("ecrf", "ecrf0", CriteriaSpecification.INNER_JOIN);
 		}
@@ -404,7 +405,7 @@ public class ECRFFieldDaoImpl
 
 	@Override
 	protected Collection<ECRFField> handleFindByTrialField(Long trialId, Long fieldId, PSFVO psf) throws Exception {
-		org.hibernate.Criteria ecrfFieldCriteria = createEcrfFieldCriteria();
+		Criteria ecrfFieldCriteria = createEcrfFieldCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(ECRFField.class, ecrfFieldCriteria);
 		if (trialId != null) {
 			ecrfFieldCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
@@ -418,7 +419,7 @@ public class ECRFFieldDaoImpl
 
 	@Override
 	protected Long handleFindMaxPosition(Long ecrfId, String section) throws Exception {
-		org.hibernate.Criteria ecrfFieldCriteria = createEcrfFieldCriteria();
+		Criteria ecrfFieldCriteria = createEcrfFieldCriteria();
 		if (ecrfId != null) {
 			ecrfFieldCriteria.add(Restrictions.eq("ecrf.id", ecrfId.longValue()));
 		}
@@ -433,7 +434,7 @@ public class ECRFFieldDaoImpl
 
 	@Override
 	protected Collection<String> handleFindSections(Long trialId, Long ecrfId, String sectionPrefix, Integer limit) throws Exception {
-		org.hibernate.Criteria ecrfFieldCriteria = createEcrfFieldCriteria();
+		Criteria ecrfFieldCriteria = createEcrfFieldCriteria();
 		if (trialId != null) {
 			ecrfFieldCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
@@ -450,7 +451,7 @@ public class ECRFFieldDaoImpl
 
 	@Override
 	protected long handleGetCount(Long trialId, Long ecrfId, Boolean series, Boolean optional) throws Exception {
-		org.hibernate.Criteria ecrfFieldCriteria = createEcrfFieldCriteria();
+		Criteria ecrfFieldCriteria = createEcrfFieldCriteria();
 		if (trialId != null) {
 			ecrfFieldCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
@@ -468,7 +469,7 @@ public class ECRFFieldDaoImpl
 
 	@Override
 	protected long handleGetCount(Long trialId, Long ecrfId, String section, Boolean series, Boolean optional) throws Exception {
-		org.hibernate.Criteria ecrfFieldCriteria = createEcrfFieldCriteria();
+		Criteria ecrfFieldCriteria = createEcrfFieldCriteria();
 		if (trialId != null) {
 			ecrfFieldCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
@@ -491,7 +492,7 @@ public class ECRFFieldDaoImpl
 
 	@Override
 	protected long handleGetCount(Long ecrfId, String section, Long ecrfFieldId) throws Exception {
-		org.hibernate.Criteria ecrfFieldCriteria = createEcrfFieldCriteria();
+		Criteria ecrfFieldCriteria = createEcrfFieldCriteria();
 		ecrfFieldCriteria.add(Restrictions.eq("ecrf.id", ecrfId.longValue()));
 		if (section != null && section.length() > 0) {
 			ecrfFieldCriteria.add(Restrictions.eq("section", section));
@@ -506,7 +507,7 @@ public class ECRFFieldDaoImpl
 
 	@Override
 	protected long handleGetCountByField(Long inputFieldId) throws Exception {
-		org.hibernate.Criteria ecrfFieldCriteria = createEcrfFieldCriteria();
+		Criteria ecrfFieldCriteria = createEcrfFieldCriteria();
 		if (inputFieldId != null) {
 			ecrfFieldCriteria.add(Restrictions.eq("field.id", inputFieldId.longValue()));
 		}
