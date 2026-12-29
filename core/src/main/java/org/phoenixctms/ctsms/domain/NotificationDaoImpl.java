@@ -17,15 +17,15 @@ import java.util.Iterator;
 import java.util.Map;
 
 import org.apache.velocity.app.VelocityEngine;
-import org.hibernate.Criteria;
-import org.hibernate.criterion.CriteriaSpecification;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.adapt.InputFieldValueStringAdapterBase;
 import org.phoenixctms.ctsms.compare.VOIDComparator;
 import org.phoenixctms.ctsms.email.NotificationMessageTemplateParameters;
-import org.phoenixctms.ctsms.query.CriteriaUtil;
-import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaSpecification;
+import org.phoenixctms.ctsms.query.criteria.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.SubCriteriaMap;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.CoreUtil;
 import org.phoenixctms.ctsms.util.DefaultMessages;
@@ -247,8 +247,8 @@ public class NotificationDaoImpl
 		return result;
 	}
 
-	private org.hibernate.Criteria createNotificationCriteria() {
-		org.hibernate.Criteria notificationCriteria = this.getSession().createCriteria(Notification.class);
+	private Criteria createNotificationCriteria() {
+		Criteria notificationCriteria = this.createCriteria(Notification.class);
 		return notificationCriteria;
 	}
 
@@ -1142,7 +1142,7 @@ public class NotificationDaoImpl
 	protected Collection<Notification> handleFindByRecipient(Long recipientId,
 			Long departmentId, Boolean obsolete, Boolean send, Boolean show, Boolean sent, Boolean dropped, PSFVO psf)
 			throws Exception {
-		org.hibernate.Criteria notificationCriteria = createNotificationCriteria();
+		Criteria notificationCriteria = createNotificationCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(Notification.class, notificationCriteria);
 		if (recipientId != null) {
 			criteriaMap.createCriteria("recipients").add(Restrictions.eq("staff.id", recipientId.longValue()));
@@ -1177,7 +1177,7 @@ public class NotificationDaoImpl
 	protected long handleGetCountByDay(Date currentDate, Long recipientId,
 			Long departmentId, Boolean obsolete, Boolean send, Boolean show, Boolean sent, Boolean dropped)
 			throws Exception {
-		org.hibernate.Criteria notificationCriteria = createNotificationCriteria();
+		Criteria notificationCriteria = createNotificationCriteria();
 		Date today;
 		if (currentDate == null) {
 			today = DateCalc.getStartOfDay(new Date());
@@ -1391,7 +1391,7 @@ public class NotificationDaoImpl
 
 	@Override
 	protected Collection<Notification> handleGetNotifications(VisitScheduleItem visitScheduleItem, Proband proband) throws Exception {
-		org.hibernate.Criteria notificationCriteria = createNotificationCriteria();
+		Criteria notificationCriteria = createNotificationCriteria();
 		notificationCriteria.add(Restrictions.eq("visitScheduleItem.id", visitScheduleItem.getId().longValue()));
 		if (proband != null) {
 			notificationCriteria.add(Restrictions.eq("proband.id", proband.getId().longValue()));
