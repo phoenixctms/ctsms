@@ -25,6 +25,7 @@ import org.hibernate.boot.Metadata;
 import org.hibernate.mapping.Column;
 import org.hibernate.mapping.PersistentClass;
 import org.hibernate.query.Query;
+import org.hibernate.type.BasicTypeReference;
 import org.hibernate.type.StandardBasicTypes;
 import org.phoenixctms.ctsms.compare.JoinComparator;
 import org.phoenixctms.ctsms.compare.VOPositionComparator;
@@ -2087,28 +2088,49 @@ public final class QueryUtil {
 		}
 	}
 
+	/**
+	 * Hibernate checks that a value has the class of the property it is compared with.
+	 */
+	static <T> void setParameter(Query<?> query, int pos, T value, BasicTypeReference<T> type) {
+		Class<?> parameterClass = query.getParameter(pos).getParameterType();
+		if (parameterClass != null && value != null) {
+			if (parameterClass.isEnum() && value instanceof String) {
+				query.setParameter(pos, Enum.valueOf((Class<Enum>) parameterClass, (String) value));
+				return;
+			} else if (Timestamp.class.equals(parameterClass) && value instanceof Date) {
+				Date date = type == StandardBasicTypes.DATE ? DateCalc.getStartOfDay((Date) value) : (Date) value;
+				query.setParameter(pos, new Timestamp(date.getTime()));
+				return;
+			} else if (Integer.class.equals(parameterClass) && value instanceof Long) {
+				query.setParameter(pos, Math.toIntExact((Long) value));
+				return;
+			}
+		}
+		query.setParameter(pos, value, type);
+	}
+
 	public static void setQueryParameterFromCriterion(String propertyName, Query query, CriterionValueType valueType, int pos, CriterionInstantVO value) throws Exception {
 		switch (valueType) {
 			case BOOLEAN:
-				query.setParameter(pos, value.getBooleanValue(), StandardBasicTypes.BOOLEAN);
+				setParameter(query, pos, value.getBooleanValue(), StandardBasicTypes.BOOLEAN);
 				break;
 			case DATE:
-				query.setParameter(pos, value.getDateValue(), StandardBasicTypes.DATE);
+				setParameter(query, pos, value.getDateValue(), StandardBasicTypes.DATE);
 				break;
 			case TIME:
-				query.setParameter(pos, value.getTimeValue(), StandardBasicTypes.TIME);
+				setParameter(query, pos, value.getTimeValue(), StandardBasicTypes.TIME);
 				break;
 			case FLOAT:
-				query.setParameter(pos, value.getFloatValue().doubleValue(), StandardBasicTypes.DOUBLE);
+				setParameter(query, pos, value.getFloatValue().doubleValue(), StandardBasicTypes.DOUBLE);
 				break;
 			case LONG:
-				query.setParameter(pos, value.getLongValue(), StandardBasicTypes.LONG);
+				setParameter(query, pos, value.getLongValue().longValue(), StandardBasicTypes.LONG);
 				break;
 			case STRING:
-				query.setParameter(pos, value.getStringValue(), StandardBasicTypes.STRING);
+				setParameter(query, pos, value.getStringValue(), StandardBasicTypes.STRING);
 				break;
 			case TIMESTAMP:
-				query.setParameter(pos, value.getTimestampValue(), StandardBasicTypes.TIMESTAMP);
+				setParameter(query, pos, value.getTimestampValue(), StandardBasicTypes.TIMESTAMP);
 				break;
 			case NONE:
 				break;
@@ -2145,67 +2167,67 @@ public final class QueryUtil {
 	static void setHashQueryParameter(Query query, SearchHashColumn hashColumn, boolean legacy, CriterionValueType valueType, int pos, CriterionInstantVO value)
 			throws Exception {
 		Serializable hashedValue = getHashedValue(valueType, value);
-		query.setParameter(pos, legacy ? CryptoUtil.legacyHashForSearchFilter(hashedValue) : CryptoUtil.hashForSearchFilter(hashColumn, hashedValue), StandardBasicTypes.BINARY);
+		setParameter(query, pos, legacy ? CryptoUtil.legacyHashForSearchFilter(hashedValue) : CryptoUtil.hashForSearchFilter(hashColumn, hashedValue), StandardBasicTypes.BINARY);
 	}
 
 	public static void setQueryParameterFromString(Query query, Class propertyClass, int pos, String value) throws Exception {
 		if (propertyClass.equals(String.class)) {
-			query.setParameter(pos, value, StandardBasicTypes.STRING);
+			setParameter(query, pos, value, StandardBasicTypes.STRING);
 		} else if (propertyClass.equals(Long.class)) {
-			query.setParameter(pos, Long.valueOf(value), StandardBasicTypes.LONG);
+			setParameter(query, pos, Long.valueOf(value), StandardBasicTypes.LONG);
 		} else if (propertyClass.equals(java.lang.Long.TYPE)) {
-			query.setParameter(pos, Long.valueOf(value), StandardBasicTypes.LONG);
+			setParameter(query, pos, Long.valueOf(value), StandardBasicTypes.LONG);
 		} else if (propertyClass.equals(Integer.class)) {
-			query.setParameter(pos, new Integer(value), StandardBasicTypes.INTEGER);
+			setParameter(query, pos, new Integer(value), StandardBasicTypes.INTEGER);
 		} else if (propertyClass.equals(java.lang.Integer.TYPE)) {
-			query.setParameter(pos, new Integer(value), StandardBasicTypes.INTEGER);
+			setParameter(query, pos, new Integer(value), StandardBasicTypes.INTEGER);
 		} else if (propertyClass.equals(Boolean.class)) {
-			query.setParameter(pos, new Boolean(value), StandardBasicTypes.BOOLEAN);
+			setParameter(query, pos, new Boolean(value), StandardBasicTypes.BOOLEAN);
 		} else if (propertyClass.equals(java.lang.Boolean.TYPE)) {
-			query.setParameter(pos, new Boolean(value), StandardBasicTypes.BOOLEAN);
+			setParameter(query, pos, new Boolean(value), StandardBasicTypes.BOOLEAN);
 		} else if (propertyClass.equals(Float.class)) {
-			query.setParameter(pos, CommonUtil.parseFloat(value, CoreUtil.getUserContext().getDecimalSeparator()), StandardBasicTypes.FLOAT);
+			setParameter(query, pos, CommonUtil.parseFloat(value, CoreUtil.getUserContext().getDecimalSeparator()), StandardBasicTypes.FLOAT);
 		} else if (propertyClass.equals(java.lang.Float.TYPE)) {
-			query.setParameter(pos, CommonUtil.parseFloat(value, CoreUtil.getUserContext().getDecimalSeparator()), StandardBasicTypes.FLOAT);
+			setParameter(query, pos, CommonUtil.parseFloat(value, CoreUtil.getUserContext().getDecimalSeparator()), StandardBasicTypes.FLOAT);
 		} else if (propertyClass.equals(Double.class)) {
-			query.setParameter(pos, CommonUtil.parseDouble(value, CoreUtil.getUserContext().getDecimalSeparator()), StandardBasicTypes.DOUBLE);
+			setParameter(query, pos, CommonUtil.parseDouble(value, CoreUtil.getUserContext().getDecimalSeparator()), StandardBasicTypes.DOUBLE);
 		} else if (propertyClass.equals(java.lang.Double.TYPE)) {
-			query.setParameter(pos, CommonUtil.parseDouble(value, CoreUtil.getUserContext().getDecimalSeparator()), StandardBasicTypes.DOUBLE);
+			setParameter(query, pos, CommonUtil.parseDouble(value, CoreUtil.getUserContext().getDecimalSeparator()), StandardBasicTypes.DOUBLE);
 		} else if (propertyClass.equals(Date.class)) {
 			Date date = CommonUtil.parseDate(value, CommonUtil.getInputDatePattern(CoreUtil.getUserContext().getDateFormat()));
-			query.setParameter(pos, date, StandardBasicTypes.DATE);
+			setParameter(query, pos, date, StandardBasicTypes.DATE);
 		} else if (propertyClass.equals(VariablePeriod.class)) {
-			query.setParameter(pos, VariablePeriod.fromString(value).name(), StandardBasicTypes.STRING);
+			setParameter(query, pos, VariablePeriod.fromString(value).name(), StandardBasicTypes.STRING);
 		} else if (propertyClass.equals(AuthenticationType.class)) {
-			query.setParameter(pos, AuthenticationType.fromString(value).name(), StandardBasicTypes.STRING);
+			setParameter(query, pos, AuthenticationType.fromString(value).name(), StandardBasicTypes.STRING);
 		} else if (propertyClass.equals(OTPAuthenticatorType.class)) {
-			query.setParameter(pos, OTPAuthenticatorType.fromString(value).name(), StandardBasicTypes.STRING);
+			setParameter(query, pos, OTPAuthenticatorType.fromString(value).name(), StandardBasicTypes.STRING);
 		} else if (propertyClass.equals(Sex.class)) {
-			query.setParameter(pos, Sex.fromString(value).name(), StandardBasicTypes.STRING);
+			setParameter(query, pos, Sex.fromString(value).name(), StandardBasicTypes.STRING);
 		} else if (propertyClass.equals(RandomizationMode.class)) {
-			query.setParameter(pos, RandomizationMode.fromString(value).name(), StandardBasicTypes.STRING);
+			setParameter(query, pos, RandomizationMode.fromString(value).name(), StandardBasicTypes.STRING);
 		} else if (propertyClass.equals(DBModule.class)) {
-			query.setParameter(pos, DBModule.fromString(value).name(), StandardBasicTypes.STRING);
+			setParameter(query, pos, DBModule.fromString(value).name(), StandardBasicTypes.STRING);
 		} else if (propertyClass.equals(HyperlinkModule.class)) {
-			query.setParameter(pos, HyperlinkModule.fromString(value).name(), StandardBasicTypes.STRING);
+			setParameter(query, pos, HyperlinkModule.fromString(value).name(), StandardBasicTypes.STRING);
 		} else if (propertyClass.equals(JournalModule.class)) {
-			query.setParameter(pos, JournalModule.fromString(value).name(), StandardBasicTypes.STRING);
+			setParameter(query, pos, JournalModule.fromString(value).name(), StandardBasicTypes.STRING);
 		} else if (propertyClass.equals(FileModule.class)) {
-			query.setParameter(pos, FileModule.fromString(value).name(), StandardBasicTypes.STRING);
+			setParameter(query, pos, FileModule.fromString(value).name(), StandardBasicTypes.STRING);
 		} else if (propertyClass.equals(Color.class)) {
-			query.setParameter(pos, Color.fromString(value).name(), StandardBasicTypes.STRING);
+			setParameter(query, pos, Color.fromString(value).name(), StandardBasicTypes.STRING);
 		} else if (propertyClass.equals(InputFieldType.class)) {
-			query.setParameter(pos, InputFieldType.fromString(value).name(), StandardBasicTypes.STRING);
+			setParameter(query, pos, InputFieldType.fromString(value).name(), StandardBasicTypes.STRING);
 		} else if (propertyClass.equals(EventImportance.class)) {
-			query.setParameter(pos, EventImportance.fromString(value).name(), StandardBasicTypes.STRING);
+			setParameter(query, pos, EventImportance.fromString(value).name(), StandardBasicTypes.STRING);
 		} else if (propertyClass.equals(JobStatus.class)) {
-			query.setParameter(pos, JobStatus.fromString(value).name(), StandardBasicTypes.STRING);
+			setParameter(query, pos, JobStatus.fromString(value).name(), StandardBasicTypes.STRING);
 		} else if (propertyClass.equals(PaymentMethod.class)) {
-			query.setParameter(pos, PaymentMethod.fromString(value).name(), StandardBasicTypes.STRING);
+			setParameter(query, pos, PaymentMethod.fromString(value).name(), StandardBasicTypes.STRING);
 		} else if (propertyClass.equals(VisitScheduleDateMode.class)) {
-			query.setParameter(pos, VisitScheduleDateMode.fromString(value).name(), StandardBasicTypes.STRING);
+			setParameter(query, pos, VisitScheduleDateMode.fromString(value).name(), StandardBasicTypes.STRING);
 			//} else if (propertyClass.isArray() && propertyClass.getComponentType().equals(java.lang.Byte.TYPE)) { // only string hashes supported, no boolean, float, etc...
-			//	query.setParameter(pos, CryptoUtil.hashForSearch(value), StandardBasicTypes.BINARY);
+			//	setParameter(query, pos, CryptoUtil.hashForSearch(value), StandardBasicTypes.BINARY);
 		} else {
 			// illegal type...
 			throw new IllegalArgumentException(MessageFormat.format(CommonUtil.INPUT_TYPE_NOT_SUPPORTED, propertyClass.toString()));

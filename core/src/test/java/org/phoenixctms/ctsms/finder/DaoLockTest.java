@@ -163,7 +163,8 @@ public class DaoLockTest {
 				return SqlRecorder.stop();
 			});
 			String sql = executions.get(executions.size() - 1).getSql();
-			Assert.assertTrue(sql.endsWith(expected), sql);
+			// Hibernate 7 names the table: "for update of c1_0 nowait"
+			Assert.assertTrue(sql.replaceAll(" of \\w+", "").endsWith(expected), sql);
 		}
 	}
 }

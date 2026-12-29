@@ -8,6 +8,7 @@
 #set ($generatedFile = "$stringUtils.replace($userTypesPackage, '.', '/')/${className}.java")
 package $userTypesPackage;
 
+import java.io.Serializable;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -92,6 +93,13 @@ public class $className implements EnhancedUserType<Enum>, ParameterizedType
     public Enum fromStringValue(CharSequence name)
     {
         return Enum.valueOf(this.enumClass, name.toString());
+    }
+
+    // the default one refuses null
+    @Override
+    public Enum assemble(Serializable cached, Object owner)
+    {
+        return (Enum)cached;
     }
 }
 #end

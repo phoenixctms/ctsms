@@ -58,6 +58,8 @@ public class SessionInterceptor implements MethodInterceptor {
 		boolean completed = false;
 		try {
 			Object result = invocation.proceed();
+			// not left to the commit, which converts the exceptions in its own way
+			sessionFactory.getCurrentSession().flush();
 			completed = true;
 			return result;
 		} finally {

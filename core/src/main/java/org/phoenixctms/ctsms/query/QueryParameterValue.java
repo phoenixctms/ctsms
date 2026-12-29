@@ -229,50 +229,50 @@ public class QueryParameterValue {
 				QueryUtil.setQueryParameterFromCriterion(null, query, valueType, pos, criterion);
 				break;
 			case TODAY:
-				query.setParameter(pos, getCachedTime(namedParameterValuesCache), StandardBasicTypes.DATE);
+				QueryUtil.setParameter(query, pos, getCachedTime(namedParameterValuesCache), StandardBasicTypes.DATE);
 				break;
 			case NOW:
-				query.setParameter(pos, CommonUtil.dateToTimestamp(getCachedTime(namedParameterValuesCache)), StandardBasicTypes.TIMESTAMP);
+				QueryUtil.setParameter(query, pos, CommonUtil.dateToTimestamp(getCachedTime(namedParameterValuesCache)), StandardBasicTypes.TIMESTAMP);
 				break;
 			case TODAY_PLUS_VARIABLE_PERIOD:
 				if (VariablePeriod.EXPLICIT.equals(period)) {
 					throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.NAMED_PARAMETER_EXPLICIT_VARIABLE_PERIOD,
 							DefaultMessages.NAMED_PARAMETER_EXPLICIT_VARIABLE_PERIOD));
 				}
-				query.setParameter(pos, DateCalc.addInterval(getCachedTime(namedParameterValuesCache), period, null), StandardBasicTypes.DATE);
+				QueryUtil.setParameter(query, pos, DateCalc.addInterval(getCachedTime(namedParameterValuesCache), period, null), StandardBasicTypes.DATE);
 				break;
 			case TODAY_MINUS_VARIABLE_PERIOD:
 				if (VariablePeriod.EXPLICIT.equals(period)) {
 					throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.NAMED_PARAMETER_EXPLICIT_VARIABLE_PERIOD,
 							DefaultMessages.NAMED_PARAMETER_EXPLICIT_VARIABLE_PERIOD));
 				}
-				query.setParameter(pos, DateCalc.subInterval(getCachedTime(namedParameterValuesCache), period, null), StandardBasicTypes.DATE);
+				QueryUtil.setParameter(query, pos, DateCalc.subInterval(getCachedTime(namedParameterValuesCache), period, null), StandardBasicTypes.DATE);
 				break;
 			case NOW_PLUS_VARIABLE_PERIOD:
 				if (VariablePeriod.EXPLICIT.equals(period)) {
 					throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.NAMED_PARAMETER_EXPLICIT_VARIABLE_PERIOD,
 							DefaultMessages.NAMED_PARAMETER_EXPLICIT_VARIABLE_PERIOD));
 				}
-				query.setParameter(pos, CommonUtil.dateToTimestamp(DateCalc.addInterval(getCachedTime(namedParameterValuesCache), period, null)), StandardBasicTypes.TIMESTAMP);
+				QueryUtil.setParameter(query, pos, CommonUtil.dateToTimestamp(DateCalc.addInterval(getCachedTime(namedParameterValuesCache), period, null)), StandardBasicTypes.TIMESTAMP);
 				break;
 			case NOW_MINUS_VARIABLE_PERIOD:
 				if (VariablePeriod.EXPLICIT.equals(period)) {
 					throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.NAMED_PARAMETER_EXPLICIT_VARIABLE_PERIOD,
 							DefaultMessages.NAMED_PARAMETER_EXPLICIT_VARIABLE_PERIOD));
 				}
-				query.setParameter(pos, CommonUtil.dateToTimestamp(DateCalc.subInterval(getCachedTime(namedParameterValuesCache), period, null)), StandardBasicTypes.TIMESTAMP);
+				QueryUtil.setParameter(query, pos, CommonUtil.dateToTimestamp(DateCalc.subInterval(getCachedTime(namedParameterValuesCache), period, null)), StandardBasicTypes.TIMESTAMP);
 				break;
 			case CONTEXT_USER_ID:
-				query.setParameter(pos, getCachedUser(namedParameterValuesCache).getId(), StandardBasicTypes.LONG);
+				QueryUtil.setParameter(query, pos, getCachedUser(namedParameterValuesCache).getId(), StandardBasicTypes.LONG);
 				break;
 			case CONTEXT_USER_DEPARTMENT_ID:
-				query.setParameter(pos, getCachedUserDepartment(namedParameterValuesCache).getId(), StandardBasicTypes.LONG);
+				QueryUtil.setParameter(query, pos, getCachedUserDepartment(namedParameterValuesCache).getId(), StandardBasicTypes.LONG);
 				break;
 			case CONTEXT_IDENTITY_ID:
-				query.setParameter(pos, getCachedIdentity(namedParameterValuesCache).getId(), StandardBasicTypes.LONG);
+				QueryUtil.setParameter(query, pos, getCachedIdentity(namedParameterValuesCache).getId(), StandardBasicTypes.LONG);
 				break;
 			case CONTEXT_IDENTITY_DEPARTMENT_ID:
-				query.setParameter(pos, getCachedIdentityDepartment(namedParameterValuesCache).getId(), StandardBasicTypes.LONG);
+				QueryUtil.setParameter(query, pos, getCachedIdentityDepartment(namedParameterValuesCache).getId(), StandardBasicTypes.LONG);
 				break;
 			default:
 		}

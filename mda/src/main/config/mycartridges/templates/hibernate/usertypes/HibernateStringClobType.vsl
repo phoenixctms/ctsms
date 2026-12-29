@@ -7,6 +7,7 @@
 #set ($generatedFile = "$stringUtils.replace($userTypesPackage, '.', '/')/${className}.java")
 package $userTypesPackage;
 
+import java.io.Serializable;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -53,5 +54,12 @@ public class $className implements UserType<String>
     public boolean isMutable()
     {
         return false;
+    }
+
+    // the default one refuses null
+    @Override
+    public String assemble(Serializable cached, Object owner)
+    {
+        return (String)cached;
     }
 }
