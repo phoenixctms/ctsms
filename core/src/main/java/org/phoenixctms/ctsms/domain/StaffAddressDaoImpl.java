@@ -8,10 +8,11 @@ package org.phoenixctms.ctsms.domain;
 
 import java.util.Collection;
 
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
-import org.phoenixctms.ctsms.query.CriteriaUtil;
-import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.SubCriteriaMap;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.vo.AddressTypeVO;
 import org.phoenixctms.ctsms.vo.PSFVO;
@@ -44,15 +45,15 @@ public class StaffAddressDaoImpl
 		return sb.toString();
 	}
 
-	private org.hibernate.Criteria createAddressCriteria() {
-		org.hibernate.Criteria addressCriteria = this.getSession().createCriteria(StaffAddress.class);
+	private Criteria createAddressCriteria() {
+		Criteria addressCriteria = this.createCriteria(StaffAddress.class);
 		return addressCriteria;
 	}
 
 	@Override
 	protected Collection<StaffAddress> handleFindByStaff(Long staffId, Boolean cv, Boolean deliver, Boolean afnus, PSFVO psf)
 			throws Exception {
-		org.hibernate.Criteria staffAddressCriteria = createAddressCriteria();
+		Criteria staffAddressCriteria = createAddressCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(StaffAddress.class, staffAddressCriteria);
 		if (staffId != null) {
 			staffAddressCriteria.add(Restrictions.eq("staff.id", staffId.longValue()));
@@ -72,7 +73,7 @@ public class StaffAddressDaoImpl
 
 	@Override
 	protected long handleGetCount(Long staffId, Boolean cv, Boolean deliver, Boolean afnus) throws Exception {
-		org.hibernate.Criteria staffAddressCriteria = createAddressCriteria();
+		Criteria staffAddressCriteria = createAddressCriteria();
 		if (staffId != null) {
 			staffAddressCriteria.add(Restrictions.eq("staff.id", staffId.longValue()));
 		}
