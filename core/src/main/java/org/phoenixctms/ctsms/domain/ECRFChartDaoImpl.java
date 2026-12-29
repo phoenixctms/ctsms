@@ -8,9 +8,10 @@ package org.phoenixctms.ctsms.domain;
 
 import java.util.Collection;
 
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.vo.ECRFChartInVO;
 import org.phoenixctms.ctsms.vo.ECRFChartOutVO;
 import org.phoenixctms.ctsms.vo.TrialOutVO;
@@ -24,8 +25,8 @@ import org.phoenixctms.ctsms.vo.UserOutVO;
 public class ECRFChartDaoImpl
 		extends ECRFChartDaoBase {
 
-	private org.hibernate.Criteria createEcrfChartCriteria() {
-		return this.getSession().createCriteria(ECRFChart.class);
+	private Criteria createEcrfChartCriteria() {
+		return this.createCriteria(ECRFChart.class);
 	}
 
 	/**
@@ -33,7 +34,7 @@ public class ECRFChartDaoImpl
 	 */
 	@Override
 	protected Collection<ECRFChart> handleFindByTrial(Long trialId) throws Exception {
-		org.hibernate.Criteria ecrfChartCriteria = createEcrfChartCriteria();
+		Criteria ecrfChartCriteria = createEcrfChartCriteria();
 		if (trialId != null) {
 			ecrfChartCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
@@ -44,7 +45,7 @@ public class ECRFChartDaoImpl
 
 	@Override
 	protected Long handleFindMaxPosition(Long trialId) throws Exception {
-		org.hibernate.Criteria ecrfChartCriteria = createEcrfChartCriteria();
+		Criteria ecrfChartCriteria = createEcrfChartCriteria();
 		if (trialId != null) {
 			ecrfChartCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
