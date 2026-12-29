@@ -24,7 +24,7 @@ import org.hibernate.tool.schema.spi.SchemaManagementToolCoordinator;
  * <p>
  * mvn -f core/pom.xml exec:java@schema-scripts
  * <p>
- * The names of the settings are those both Hibernate 5.6 and 7 know, or each ignores what only the other one knows.
+ * Works with Hibernate 5.6 and 7 as it is: both know the settings, or ignore the one that is meant for the other.
  */
 public final class SchemaScripts {
 
@@ -50,8 +50,6 @@ public final class SchemaScripts {
 		// without a connection to the database, for Hibernate 5 and 7
 		settings.put("hibernate.temp.use_jdbc_metadata_defaults", "false");
 		settings.put("hibernate.boot.allow_jdbc_metadata_access", "false");
-		// Hibernate 7 would sort the columns of the keys
-		settings.put("hibernate.column_ordering_strategy", "legacy");
 		settings.put("hibernate.format_sql", "true");
 		settings.put("hibernate.hbm2ddl.delimiter", ";");
 		settings.put("hibernate.hbm2ddl.halt_on_error", "true");
