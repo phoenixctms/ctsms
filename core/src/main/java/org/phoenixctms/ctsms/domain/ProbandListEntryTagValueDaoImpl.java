@@ -15,16 +15,17 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
-import org.hibernate.criterion.CriteriaSpecification;
-import org.hibernate.criterion.Junction;
-import org.hibernate.criterion.MatchMode;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.compare.VOIDComparator;
 import org.phoenixctms.ctsms.enumeration.InputFieldType;
-import org.phoenixctms.ctsms.query.CriteriaUtil;
-import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaSpecification;
+import org.phoenixctms.ctsms.query.criteria.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.Junction;
+import org.phoenixctms.ctsms.query.criteria.MatchMode;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.SubCriteriaMap;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.CoreUtil;
 import org.phoenixctms.ctsms.util.DefaultSettings;
@@ -55,16 +56,16 @@ public class ProbandListEntryTagValueDaoImpl
 	private final static VOIDComparator SELECTION_SET_VALUE_OUT_VO_ID_COMPARATOR = new VOIDComparator<InputFieldSelectionSetValueOutVO>(false);
 	private final static VOIDComparator SELECTION_SET_VALUE_JSON_VO_ID_COMPARATOR = new VOIDComparator<InputFieldSelectionSetValueJsonVO>(false);
 
-	private static void applySortOrders(org.hibernate.Criteria listEntryTagCriteria) {
+	private static void applySortOrders(Criteria listEntryTagCriteria) {
 		if (listEntryTagCriteria != null) {
 			listEntryTagCriteria.addOrder(Order.asc("trial"));
 			listEntryTagCriteria.addOrder(Order.asc("position"));
 		}
 	}
 
-	private org.hibernate.Criteria applyProbandListEntryTagSearchCriterions(org.hibernate.Criteria listEntryTagCriteria, String fieldQuery) {
+	private Criteria applyProbandListEntryTagSearchCriterions(Criteria listEntryTagCriteria, String fieldQuery) {
 		if (!CommonUtil.isEmptyString(fieldQuery)) {
-			org.hibernate.Criteria fieldCriteria = listEntryTagCriteria.createCriteria("field", "inputField0");
+			Criteria fieldCriteria = listEntryTagCriteria.createCriteria("field", "inputField0");
 			Junction junction = Restrictions.disjunction();
 			junction.add(Restrictions.ilike("titleL10nKey", fieldQuery, MatchMode.ANYWHERE));
 			junction.add(Restrictions.ilike("externalId", fieldQuery, MatchMode.ANYWHERE));
@@ -91,7 +92,7 @@ public class ProbandListEntryTagValueDaoImpl
 	 */
 	@SuppressWarnings("unchecked")
 	public List<Object[]> findTrialSelectionRows(Long trialId) {
-		org.hibernate.Criteria listEntryTagValueCriteria = createListEntryTagValueCriteria();
+		Criteria listEntryTagValueCriteria = createListEntryTagValueCriteria();
 		listEntryTagValueCriteria.createAlias("listEntry", "listEntry", CriteriaSpecification.INNER_JOIN);
 		listEntryTagValueCriteria.createAlias("tag", "tag", CriteriaSpecification.INNER_JOIN);
 		listEntryTagValueCriteria.createAlias("value", "inputFieldValue", CriteriaSpecification.INNER_JOIN);
@@ -109,17 +110,17 @@ public class ProbandListEntryTagValueDaoImpl
 		return listEntryTagValueCriteria.list();
 	}
 
-	private org.hibernate.Criteria createListEntryTagValueCriteria() {
-		org.hibernate.Criteria listEntryTagValueCriteria = this.getSession().createCriteria(ProbandListEntryTagValue.class);
+	private Criteria createListEntryTagValueCriteria() {
+		Criteria listEntryTagValueCriteria = this.createCriteria(ProbandListEntryTagValue.class);
 		return listEntryTagValueCriteria;
 	}
 
-	private org.hibernate.Criteria createProbandListEntryTagCriteria(Long probandListEntryId) {
+	private Criteria createProbandListEntryTagCriteria(Long probandListEntryId) {
 		ProbandListEntry listEntry = this.getProbandListEntryDao().load(probandListEntryId);
-		org.hibernate.Criteria listEntryTagCriteria = this.getSession().createCriteria(ProbandListEntryTag.class,
+		Criteria listEntryTagCriteria = this.createCriteria(ProbandListEntryTag.class,
 				ServiceUtil.PROBAND_LIST_ENTRY_TAG_VALUE_DAO_PROBAND_LIST_ENTRY_TAG_ALIAS);
 		listEntryTagCriteria.add(Restrictions.eq("trial.id", listEntry.getTrial().getId().longValue()));
-		org.hibernate.Criteria listEntryTagValueCriteria = listEntryTagCriteria.createCriteria("tagValues",
+		Criteria listEntryTagValueCriteria = listEntryTagCriteria.createCriteria("tagValues",
 				ServiceUtil.PROBAND_LIST_ENTRY_TAG_VALUE_DAO_PROBAND_LIST_ENTRY_TAG_VALUE_ALIAS,
 				CriteriaSpecification.LEFT_JOIN,
 				Restrictions.eq(ServiceUtil.PROBAND_LIST_ENTRY_TAG_VALUE_DAO_PROBAND_LIST_ENTRY_TAG_VALUE_ALIAS + ".listEntry.id", probandListEntryId.longValue()));
@@ -130,7 +131,7 @@ public class ProbandListEntryTagValueDaoImpl
 	protected Collection<ProbandListEntryTagValue> handleFindByListEntryField(
 			Long probandListEntryId, Long inputFieldId)
 			throws Exception {
-		org.hibernate.Criteria listEntryTagValueCriteria = createListEntryTagValueCriteria();
+		Criteria listEntryTagValueCriteria = createListEntryTagValueCriteria();
 		if (probandListEntryId != null) {
 			listEntryTagValueCriteria.add(Restrictions.eq("listEntry.id", probandListEntryId.longValue()));
 		}
@@ -147,7 +148,7 @@ public class ProbandListEntryTagValueDaoImpl
 
 	@Override
 	protected Collection<Map> handleFindByListEntryJsField(Long probandListEntryId, boolean sort, Boolean js, String fieldQuery, PSFVO psf) throws Exception {
-		org.hibernate.Criteria listEntryTagCriteria = createProbandListEntryTagCriteria(probandListEntryId);
+		Criteria listEntryTagCriteria = createProbandListEntryTagCriteria(probandListEntryId);
 		if (js != null) {
 			if (js) {
 				listEntryTagCriteria.add(Restrictions.and(Restrictions.ne("jsVariableName", ""), Restrictions.isNotNull("jsVariableName")));
@@ -155,7 +156,7 @@ public class ProbandListEntryTagValueDaoImpl
 				listEntryTagCriteria.add(Restrictions.or(Restrictions.eq("jsVariableName", ""), Restrictions.isNull("jsVariableName")));
 			}
 		}
-		org.hibernate.Criteria fieldCriteria = applyProbandListEntryTagSearchCriterions(listEntryTagCriteria, fieldQuery);
+		Criteria fieldCriteria = applyProbandListEntryTagSearchCriterions(listEntryTagCriteria, fieldQuery);
 		if (psf != null) {
 			SubCriteriaMap criteriaMap = new SubCriteriaMap(ProbandListEntryTag.class, listEntryTagCriteria);
 			if (fieldCriteria != null) {
@@ -175,7 +176,7 @@ public class ProbandListEntryTagValueDaoImpl
 	protected Collection<ProbandListEntryTagValue> handleFindByListEntryListEntryTag(
 			Long probandListEntryId, Long probandListEntryTagId)
 			throws Exception {
-		org.hibernate.Criteria listEntryTagValueCriteria = createListEntryTagValueCriteria();
+		Criteria listEntryTagValueCriteria = createListEntryTagValueCriteria();
 		if (probandListEntryId != null) {
 			listEntryTagValueCriteria.add(Restrictions.eq("listEntry.id", probandListEntryId.longValue()));
 		}
@@ -189,7 +190,7 @@ public class ProbandListEntryTagValueDaoImpl
 	protected long handleGetCount(
 			Long probandListEntryId, Long probandListEntryTagId)
 			throws Exception {
-		org.hibernate.Criteria listEntryTagValueCriteria = createListEntryTagValueCriteria();
+		Criteria listEntryTagValueCriteria = createListEntryTagValueCriteria();
 		if (probandListEntryId != null) {
 			listEntryTagValueCriteria.add(Restrictions.eq("listEntry.id", probandListEntryId.longValue()));
 		}
@@ -202,19 +203,19 @@ public class ProbandListEntryTagValueDaoImpl
 	@Override
 	protected long handleGetCountField(Long probandListEntryId, Long probandListEntryTagId, String fieldQuery) throws Exception {
 		if (probandListEntryId != null) {
-			org.hibernate.Criteria listEntryTagCriteria = createProbandListEntryTagCriteria(probandListEntryId);
+			Criteria listEntryTagCriteria = createProbandListEntryTagCriteria(probandListEntryId);
 			if (probandListEntryTagId != null) {
 				listEntryTagCriteria.add(Restrictions.eq("id", probandListEntryTagId.longValue()));
 			}
 			applyProbandListEntryTagSearchCriterions(listEntryTagCriteria, fieldQuery);
 			return (Long) listEntryTagCriteria.setProjection(Projections.rowCount()).uniqueResult();
 		}
-		org.hibernate.Criteria listEntryTagValueCriteria = createListEntryTagValueCriteria();
+		Criteria listEntryTagValueCriteria = createListEntryTagValueCriteria();
 		if (probandListEntryTagId != null) {
 			listEntryTagValueCriteria.add(Restrictions.eq("tag.id", probandListEntryTagId.longValue()));
 		}
 		if (!CommonUtil.isEmptyString(fieldQuery)) {
-			org.hibernate.Criteria tagCriteria = listEntryTagValueCriteria.createCriteria("tag", CriteriaSpecification.INNER_JOIN);
+			Criteria tagCriteria = listEntryTagValueCriteria.createCriteria("tag", CriteriaSpecification.INNER_JOIN);
 			applyProbandListEntryTagSearchCriterions(tagCriteria, fieldQuery);
 		}
 		return (Long) listEntryTagValueCriteria.setProjection(Projections.rowCount()).uniqueResult();
@@ -222,9 +223,9 @@ public class ProbandListEntryTagValueDaoImpl
 
 	@Override
 	protected long handleGetCountByField(Long inputFieldId) throws Exception {
-		org.hibernate.Criteria listEntryTagValueCriteria = createListEntryTagValueCriteria();
+		Criteria listEntryTagValueCriteria = createListEntryTagValueCriteria();
 		if (inputFieldId != null) {
-			org.hibernate.Criteria tagCriteria = listEntryTagValueCriteria.createCriteria("tag", CriteriaSpecification.INNER_JOIN);
+			Criteria tagCriteria = listEntryTagValueCriteria.createCriteria("tag", CriteriaSpecification.INNER_JOIN);
 			tagCriteria.add(Restrictions.eq("field.id", inputFieldId.longValue()));
 		}
 		return (Long) listEntryTagValueCriteria.setProjection(Projections.rowCount()).uniqueResult();

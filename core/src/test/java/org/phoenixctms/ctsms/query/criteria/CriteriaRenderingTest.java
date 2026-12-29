@@ -38,8 +38,10 @@ import org.phoenixctms.ctsms.domain.JournalEntry;
 import org.phoenixctms.ctsms.domain.Proband;
 import org.phoenixctms.ctsms.domain.ProbandGroup;
 import org.phoenixctms.ctsms.domain.ProbandGroupImpl;
+import org.phoenixctms.ctsms.domain.ProbandImpl;
 import org.phoenixctms.ctsms.domain.ProbandListEntryImpl;
 import org.phoenixctms.ctsms.domain.ProbandListEntryTag;
+import org.phoenixctms.ctsms.domain.TrialImpl;
 import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
@@ -205,14 +207,14 @@ public class CriteriaRenderingTest {
 	public void manyToManyCollections() {
 		String from = "select ecrf_ from " + DOMAIN + "ECRFImpl ecrf_ where ";
 		String sql = check(new Criteria(session, ECRF.class, "ecrf").add(Restrictions.isEmpty("groups")),
-				from + "sql_restriction('not exists (select 1 from ecrf_group where ? = ECRFS_FK)', ecrf_.id) = true");
-		assertTrue(sql.matches("select .* from ecrf (\\w+) where \\(not exists \\(select 1 from ecrf_group where \\1\\.ID = ECRFS_FK\\)\\)=true"), sql);
+				from + "not exists elements(ecrf_.groups)");
+		assertTrue(sql.matches("select .* from ecrf (\\w+) where  not \\(exists \\(select (\\w+)\\.GROUPS_FK from ecrf_group \\2 where \\1\\.ID=\\2\\.ECRFS_FK\\)\\)"), sql);
 		check(new Criteria(session, ECRF.class, "ecrf").add(Restrictions.isNotEmpty("ecrf.groups")),
-				from + "sql_restriction('exists (select 1 from ecrf_group where ? = ECRFS_FK)', ecrf_.id) = true");
+				from + "exists elements(ecrf_.groups)");
 		// one of the outer query:
 		DetachedCriteria entries = DetachedCriteria.forClass(ECRFFieldStatusEntryImpl.class, "entry").setProjection(Projections.id()).add(Restrictions.isEmpty("ecrf.groups"));
 		check(new Criteria(session, ECRF.class, "ecrf").add(Subqueries.exists(entries)), from + "exists (select entry_.id from " + DOMAIN
-				+ "ECRFFieldStatusEntryImpl entry_ where sql_restriction('not exists (select 1 from ecrf_group where ? = ECRFS_FK)', ecrf_.id) = true)");
+				+ "ECRFFieldStatusEntryImpl entry_ where not exists elements(ecrf_.groups))");
 	}
 
 	/**
@@ -354,7 +356,8 @@ public class CriteriaRenderingTest {
 		checkFails(groups().addOrder(Order.asc("trial.name")), "no property of");
 		checkFails(groups().add(Restrictions.eq("probandListEntries", 1L)), "no property of");
 		checkFails(groups().add(Restrictions.isEmpty("title")), "no collection of");
-		checkFails(groups().setProjection(Projections.property("trial")), "association selected");
+		checkFails(groups().setProjection(Projections.groupProperty("trial")), "association instead of a value");
+		checkFails(groups().setProjection(Projections.max("trial")), "association instead of a value");
 		Criteria criteria = groups();
 		criteria.createCriteria("title");
 		checkFails(criteria, "no association of");
@@ -393,6 +396,55 @@ public class CriteriaRenderingTest {
 				"this_.trial.id, max(this_.id), this_.title" + JOURNAL + " group by this_.trial.id, this_.title");
 		// back to the entities:
 		check(groups().setProjection(Projections.rowCount()).setProjection(null), "select this_" + GROUP);
+	}
+
+	/**
+	 * Selects the id of an association, the criteria makes the entity of it.
+	 */
+	@Test
+	public void selectedAssociations() {
+		String sql = check(new Criteria(session, JournalEntry.class).setProjection(Projections.distinct(Projections.property("modifiedUser"))),
+				"select distinct this_.modifiedUser.id" + JOURNAL);
+		assertTrue(sql.matches("select distinct (\\w+)\\.MODIFIED_USER_FK as \\w+ from JOURNAL_ENTRY \\1"), sql);
+		Criteria criteria = groups();
+		criteria.createCriteria("probandListEntries", "entry");
+		criteria.setProjection(Projections.projectionList().add(Projections.property("title")).add(Projections.property("trial")).add(Projections.property("entry.proband"))
+				.add(Projections.property("entry.proband.id")));
+		check(criteria, "select this_.title, this_.trial.id, entry_.proband.id, entry_.proband.id" + GROUP + " inner join this_.probandListEntries entry_");
+		List<EntityMetadata> entities = new HqlRenderer(criteria.query, new EntityMetadata.Factory(sessionFactory)).getSelectedEntities();
+		assertEquals(entities.size(), 4);
+		assertNull(entities.get(0));
+		assertSame(entities.get(1).getMappedClass(), TrialImpl.class);
+		assertSame(entities.get(2).getMappedClass(), ProbandImpl.class);
+		assertNull(entities.get(3));
+	}
+
+	/**
+	 * As the activity in the journal: an expression to group by, and one next to it that is not.
+	 */
+	@Test
+	public void sqlProjections() {
+		Criteria criteria = new Criteria(session, JournalEntry.class);
+		criteria.createAlias("criteria", "criteria", CriteriaSpecification.LEFT_JOIN);
+		criteria.setProjection(Projections.projectionList()
+				.add(Projections.sqlGroupProjection("date_trunc('hour', {alias}.modified_timestamp) as modifiedHour", "date_trunc('hour', {alias}.modified_timestamp)",
+						new String[] { "modifiedHour" }, new Type[] { StandardBasicTypes.TIMESTAMP }))
+				.add(Projections.groupProperty("systemMessage"))
+				.add(Projections.groupProperty("criteria.module"))
+				.add(Projections.rowCount())
+				.add(Projections.sqlProjection("sum(case when {alias}.system_message_code = 'logon' then 1 else 0 end) as logonCount", new String[] { "logonCount" },
+						new Type[] { StandardBasicTypes.LONG })));
+		String sql = check(criteria,
+				"select cast(sql('date_trunc(''hour'', ?)', this_.modifiedTimestamp) as timestamp), this_.systemMessage, criteria_.module, count(*),"
+						+ " cast(sql('sum(case when ? = ''logon'' then 1 else 0 end)', this_.systemMessageCode) as long)" + JOURNAL
+						+ " left join this_.criteria criteria_ group by sql('date_trunc(''hour'', ?)', this_.modifiedTimestamp), this_.systemMessage, criteria_.module");
+		assertTrue(sql.startsWith("select cast(date_trunc('hour', "), sql);
+		assertTrue(sql.contains("cast(sum(case when "), sql);
+		assertTrue(sql.contains(" group by date_trunc('hour', "), sql);
+		checkProjection(Projections.sqlProjection("max({alias}.id) as maxId", new String[] { "maxId" }, new Type[] { StandardBasicTypes.LONG }),
+				"cast(sql('max(?)', this_.id) as long)" + JOURNAL);
+		expectThrows(IllegalArgumentException.class,
+				() -> Projections.sqlProjection("max({alias}.id)", new String[] { "maxId" }, new Type[] { StandardBasicTypes.LONG }));
 	}
 
 	private static Projection sqlMax(String sql, String groupBy) {

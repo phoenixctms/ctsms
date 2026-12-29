@@ -123,10 +123,6 @@ class EntityMetadata {
 		return getCollection(collectionName).isOneToMany();
 	}
 
-	String getCollectionTable(String collectionName) {
-		return getCollection(collectionName).getTableName();
-	}
-
 	/**
 	 * The column of the collection table with the id of this entity.
 	 */

@@ -15,18 +15,18 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 
-import org.hibernate.criterion.CriteriaSpecification;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.ProjectionList;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
 import org.hibernate.type.StandardBasicTypes;
 import org.phoenixctms.ctsms.compare.EntityIDComparator;
 import org.phoenixctms.ctsms.enumeration.DBModule;
 import org.phoenixctms.ctsms.enumeration.JournalModule;
 import org.phoenixctms.ctsms.enumeration.VariablePeriod;
-import org.phoenixctms.ctsms.query.CriteriaUtil;
-import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.CriteriaSpecification;
+import org.phoenixctms.ctsms.query.criteria.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.ProjectionList;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.SubCriteriaMap;
 import org.phoenixctms.ctsms.security.CipherText;
 import org.phoenixctms.ctsms.security.CryptoUtil;
 import org.phoenixctms.ctsms.security.SearchHashColumn;
@@ -66,7 +66,7 @@ public class JournalEntryDaoImpl
 
 	private final static int RECENT_JOURNAL_ENTRY_PAGE_SIZE_BASE = 10;
 
-	private static void applyRecentJournalEntryTimestampCriterion(org.hibernate.Criteria journalCriteria, Date now) {
+	private static void applyRecentJournalEntryTimestampCriterion(org.phoenixctms.ctsms.query.criteria.Criteria journalCriteria, Date now) {
 		if (journalCriteria != null) {
 			VariablePeriod recentJournalEntryPeriod = Settings.getVariablePeriod(SettingCodes.RECENT_JOURNAL_ENTRY_PERIOD, Bundle.SETTINGS,
 					DefaultSettings.RECENT_JOURNAL_ENTRY_PERIOD);
@@ -250,8 +250,8 @@ public class JournalEntryDaoImpl
 		return RE_ENCRYPTERS;
 	}
 
-	private org.hibernate.Criteria applyJournalCriterion(org.hibernate.Criteria journalCriteria, JournalModule module, Long id) throws Exception {
-		org.hibernate.Criteria categoryCriteria = null;
+	private org.phoenixctms.ctsms.query.criteria.Criteria applyJournalCriterion(org.phoenixctms.ctsms.query.criteria.Criteria journalCriteria, JournalModule module, Long id) throws Exception {
+		org.phoenixctms.ctsms.query.criteria.Criteria categoryCriteria = null;
 		if (module != null) {
 			journalCriteria.add(Restrictions.or(
 					Restrictions.eq("systemMessage", false),
@@ -297,12 +297,12 @@ public class JournalEntryDaoImpl
 		return categoryCriteria;
 	}
 
-	private org.hibernate.Criteria createJournalEntryCriteria(String alias) {
-		org.hibernate.Criteria journalEntryCriteria;
+	private org.phoenixctms.ctsms.query.criteria.Criteria createJournalEntryCriteria(String alias) {
+		org.phoenixctms.ctsms.query.criteria.Criteria journalEntryCriteria;
 		if (alias != null && alias.length() > 0) {
-			journalEntryCriteria = this.getSession().createCriteria(JournalEntry.class, alias);
+			journalEntryCriteria = this.createCriteria(JournalEntry.class, alias);
 		} else {
-			journalEntryCriteria = this.getSession().createCriteria(JournalEntry.class);
+			journalEntryCriteria = this.createCriteria(JournalEntry.class);
 		}
 		return journalEntryCriteria;
 	}
@@ -493,7 +493,7 @@ public class JournalEntryDaoImpl
 	@Override
 	protected Collection<JournalEntry> handleFindActivity(JournalModule module, Long modifiedUserId, DBModule criteriaModule, Long entityDepartmentId, boolean limit, PSFVO psf)
 			throws Exception {
-		org.hibernate.Criteria journalCriteria = createJournalEntryCriteria(null);
+		org.phoenixctms.ctsms.query.criteria.Criteria journalCriteria = createJournalEntryCriteria(null);
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(JournalEntry.class, journalCriteria);
 		if (modifiedUserId != null) {
 			journalCriteria.add(Restrictions.eq("modifiedUser.id", modifiedUserId.longValue()));
@@ -564,7 +564,7 @@ public class JournalEntryDaoImpl
 
 	@Override
 	protected Collection<JournalEntry> handleFindEcrfJournal(Long trailId, Boolean systemMessage) throws Exception {
-		org.hibernate.Criteria journalCriteria = createJournalEntryCriteria(null);
+		org.phoenixctms.ctsms.query.criteria.Criteria journalCriteria = createJournalEntryCriteria(null);
 		if (systemMessage != null) {
 			journalCriteria.add(Restrictions.eq("systemMessage", systemMessage.booleanValue()));
 		}
@@ -585,9 +585,9 @@ public class JournalEntryDaoImpl
 	@Override
 	protected Collection<JournalEntry> handleFindJournal(JournalModule module,
 			Long id, boolean limitCount, PSFVO psf) throws Exception {
-		org.hibernate.Criteria journalCriteria = createJournalEntryCriteria(null);
+		org.phoenixctms.ctsms.query.criteria.Criteria journalCriteria = createJournalEntryCriteria(null);
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(JournalEntry.class, journalCriteria);
-		org.hibernate.Criteria categoryCriteria = applyJournalCriterion(journalCriteria, module, id);
+		org.phoenixctms.ctsms.query.criteria.Criteria categoryCriteria = applyJournalCriterion(journalCriteria, module, id);
 		if (categoryCriteria != null) {
 			criteriaMap.registerCriteria("category", categoryCriteria);
 		}
@@ -600,7 +600,7 @@ public class JournalEntryDaoImpl
 	@Override
 	protected Collection<User> handleFindJournalUsers(JournalModule module,
 			Long id, boolean limit) throws Exception {
-		org.hibernate.Criteria journalCriteria = createJournalEntryCriteria(null);
+		org.phoenixctms.ctsms.query.criteria.Criteria journalCriteria = createJournalEntryCriteria(null);
 		if (limit) {
 			applyRecentJournalEntryTimestampCriterion(journalCriteria, null);
 		}
@@ -612,7 +612,7 @@ public class JournalEntryDaoImpl
 	@Override
 	protected Collection<JournalEntry> handleFindRecent(JournalModule module, Long modifiedUserId, DBModule criteriaModule, Long entityDepartmentId, int maxRecentJournalEntries,
 			boolean limit) throws Exception {
-		org.hibernate.Criteria journalCriteria = createJournalEntryCriteria(null);
+		org.phoenixctms.ctsms.query.criteria.Criteria journalCriteria = createJournalEntryCriteria(null);
 		if (modifiedUserId != null) {
 			journalCriteria.add(Restrictions.eq("modifiedUser.id", modifiedUserId.longValue()));
 		}
@@ -624,7 +624,7 @@ public class JournalEntryDaoImpl
 				Restrictions.and(Restrictions.eq("systemMessage", true), Restrictions.eq("systemMessageModule", module))));
 		journalCriteria.createCriteria("category", CriteriaSpecification.LEFT_JOIN).add(Restrictions.or(Restrictions.eq("module", module), Restrictions.isNull("module")));
 		String property = null;
-		org.hibernate.Criteria entityCriteria = null;
+		org.phoenixctms.ctsms.query.criteria.Criteria entityCriteria = null;
 		switch (module) {
 			case INVENTORY_JOURNAL:
 				property = "inventory";
@@ -768,9 +768,9 @@ public class JournalEntryDaoImpl
 	@Override
 	protected Collection<JournalEntry> handleFindSystemMessages(JournalModule module,
 			Long id, String systemMessageCode, PSFVO psf) throws Exception {
-		org.hibernate.Criteria journalCriteria = createJournalEntryCriteria(null);
+		org.phoenixctms.ctsms.query.criteria.Criteria journalCriteria = createJournalEntryCriteria(null);
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(JournalEntry.class, journalCriteria);
-		org.hibernate.Criteria categoryCriteria = applyJournalCriterion(journalCriteria, module, id);
+		org.phoenixctms.ctsms.query.criteria.Criteria categoryCriteria = applyJournalCriterion(journalCriteria, module, id);
 		if (categoryCriteria != null) {
 			criteriaMap.registerCriteria("category", categoryCriteria);
 		}
@@ -783,7 +783,7 @@ public class JournalEntryDaoImpl
 	@Override
 	protected long handleGetActivityCount(JournalModule module,
 			Long modifiedUserId, DBModule criteriaModule, Long entityDepartmentId, boolean limit) throws Exception {
-		org.hibernate.Criteria journalCriteria = createJournalEntryCriteria(null);
+		org.phoenixctms.ctsms.query.criteria.Criteria journalCriteria = createJournalEntryCriteria(null);
 		if (modifiedUserId != null) {
 			journalCriteria.add(Restrictions.eq("modifiedUser.id", modifiedUserId.longValue()));
 		}
@@ -859,7 +859,7 @@ public class JournalEntryDaoImpl
 			module = journalEntry.getCategory().getModule();
 		}
 		if (module != null) {
-			org.hibernate.Criteria journalCriteria = createJournalEntryCriteria(null);
+			org.phoenixctms.ctsms.query.criteria.Criteria journalCriteria = createJournalEntryCriteria(null);
 			if (limit) {
 				applyRecentJournalEntryTimestampCriterion(journalCriteria, null);
 			}
@@ -896,7 +896,7 @@ public class JournalEntryDaoImpl
 	 */
 	@Override
 	protected Collection<JournalActivityCountVO> handleGetActivityCounts(Long departmentId, Long modifiedUserId, Timestamp from, Timestamp to) throws Exception {
-		org.hibernate.Criteria journalCriteria = createJournalEntryCriteria(null);
+		org.phoenixctms.ctsms.query.criteria.Criteria journalCriteria = createJournalEntryCriteria(null);
 		if (from != null) {
 			journalCriteria.add(Restrictions.ge("modifiedTimestamp", from));
 		}
@@ -970,7 +970,7 @@ public class JournalEntryDaoImpl
 	@Override
 	protected long handleGetCount(JournalModule module,
 			Long id) throws Exception {
-		org.hibernate.Criteria journalCriteria = createJournalEntryCriteria(null);
+		org.phoenixctms.ctsms.query.criteria.Criteria journalCriteria = createJournalEntryCriteria(null);
 		applyJournalCriterion(journalCriteria, module, id);
 		return (Long) journalCriteria.setProjection(Projections.rowCount()).uniqueResult();
 	}
@@ -978,7 +978,7 @@ public class JournalEntryDaoImpl
 	@Override
 	protected String handleGetCountSafe(JournalModule module,
 			Long id, Integer limit) throws Exception {
-		org.hibernate.Criteria journalCriteria = createJournalEntryCriteria(null);
+		org.phoenixctms.ctsms.query.criteria.Criteria journalCriteria = createJournalEntryCriteria(null);
 		applyJournalCriterion(journalCriteria, module, id);
 		return CriteriaUtil.limitCount(limit, Settings.getIntNullable(SettingCodes.JOURNAL_ENTRY_DEFAULT_COUNT_LIMIT, Bundle.SETTINGS,
 				DefaultSettings.JOURNAL_ENTRY_DEFAULT_COUNT_LIMIT), journalCriteria);

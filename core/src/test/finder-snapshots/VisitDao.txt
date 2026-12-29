@@ -2,9 +2,9 @@
 count: 3
 Visit in any order: 2011 2012 2013
 sql, executed 1x:
-  select distinct this_.ID as y0_
-  from VISIT this_
-  inner join ecrf_status_entry ecrfstatus1_ on this_.ID=ecrfstatus1_.VISIT_FK
+  select distinct visitimpl0_.ID as col_0_0_
+  from VISIT visitimpl0_
+  inner join ecrf_status_entry ecrfstatus1_ on visitimpl0_.ID=ecrfstatus1_.VISIT_FK
 sql, executed 3x:
   select visitimpl0_.{10 columns}
   from VISIT visitimpl0_
@@ -17,9 +17,9 @@ sql, executed 3x:
 count: 2
 Visit in any order: 2011 2012
 sql, executed 1x:
-  select distinct this_.ID as y0_
-  from VISIT this_
-  inner join ecrf_status_entry ecrfstatus1_ on this_.ID=ecrfstatus1_.VISIT_FK
+  select distinct visitimpl0_.ID as col_0_0_
+  from VISIT visitimpl0_
+  inner join ecrf_status_entry ecrfstatus1_ on visitimpl0_.ID=ecrfstatus1_.VISIT_FK
   where ecrfstatus1_.ECRF_FK=?
   -- 2101
 sql, executed 2x:
@@ -33,9 +33,9 @@ sql, executed 2x:
 count: 0
 in any order: 
 sql, executed 1x:
-  select distinct this_.ID as y0_
-  from VISIT this_
-  inner join ecrf_status_entry ecrfstatus1_ on this_.ID=ecrfstatus1_.VISIT_FK
+  select distinct visitimpl0_.ID as col_0_0_
+  from VISIT visitimpl0_
+  inner join ecrf_status_entry ecrfstatus1_ on visitimpl0_.ID=ecrfstatus1_.VISIT_FK
   where ecrfstatus1_.ECRF_FK=?
   -- 2104
 
@@ -43,84 +43,84 @@ sql, executed 1x:
 count: 4
 Visit in this order: 2011 2012 2013 4011
 sql, executed 1x:
-  select this_.{10 columns}
-  from VISIT this_
-  where this_.ID in (select inquiryvis1_.ID as y0_
-  from INQUIRY inquiry0_
-  inner join inquiry_visit visits3_ on inquiry0_.ID=visits3_.INQUIRIES_FK
-  inner join VISIT inquiryvis1_ on visits3_.VISITS_FK=inquiryvis1_.ID)
-  order by this_.ID asc
+  select visitimpl0_.{10 columns}
+  from VISIT visitimpl0_
+  where visitimpl0_.ID in (select visitimpl3_.ID
+  from INQUIRY inquiryimp1_
+  inner join inquiry_visit visits2_ on inquiryimp1_.ID=visits2_.INQUIRIES_FK
+  inner join VISIT visitimpl3_ on visits2_.VISITS_FK=visitimpl3_.ID)
+  order by visitimpl0_.ID asc
 
 == findByInquiries: trial, active
 count: 2
 Visit in this order: 2012 4011
 sql, executed 1x:
-  select this_.{10 columns}
-  from VISIT this_
-  where this_.TRIAL_FK=? and this_.ID in (select inquiryvis1_.ID as y0_
-  from INQUIRY inquiry0_
-  inner join inquiry_visit visits3_ on inquiry0_.ID=visits3_.INQUIRIES_FK
-  inner join VISIT inquiryvis1_ on visits3_.VISITS_FK=inquiryvis1_.ID
-  where inquiry0_.ACTIVE=?)
-  order by this_.ID asc
+  select visitimpl0_.{10 columns}
+  from VISIT visitimpl0_
+  where visitimpl0_.TRIAL_FK=? and (visitimpl0_.ID in (select visitimpl3_.ID
+  from INQUIRY inquiryimp1_
+  inner join inquiry_visit visits2_ on inquiryimp1_.ID=visits2_.INQUIRIES_FK
+  inner join VISIT visitimpl3_ on visits2_.VISITS_FK=visitimpl3_.ID
+  where inquiryimp1_.ACTIVE=?))
+  order by visitimpl0_.ID asc
   -- 321, true
 
 == findByInquiries: trial, inactive
 count: 1
 Visit in this order: 2011
 sql, executed 1x:
-  select this_.{10 columns}
-  from VISIT this_
-  where this_.TRIAL_FK=? and this_.ID in (select inquiryvis1_.ID as y0_
-  from INQUIRY inquiry0_
-  inner join inquiry_visit visits3_ on inquiry0_.ID=visits3_.INQUIRIES_FK
-  inner join VISIT inquiryvis1_ on visits3_.VISITS_FK=inquiryvis1_.ID
-  where inquiry0_.ACTIVE=?)
-  order by this_.ID asc
+  select visitimpl0_.{10 columns}
+  from VISIT visitimpl0_
+  where visitimpl0_.TRIAL_FK=? and (visitimpl0_.ID in (select visitimpl3_.ID
+  from INQUIRY inquiryimp1_
+  inner join inquiry_visit visits2_ on inquiryimp1_.ID=visits2_.INQUIRIES_FK
+  inner join VISIT visitimpl3_ on visits2_.VISITS_FK=visitimpl3_.ID
+  where inquiryimp1_.ACTIVE=?))
+  order by visitimpl0_.ID asc
   -- 321, false
 
 == findByInquiries: active on signup
 count: 3
 Visit in this order: 2012 2013 4011
 sql, executed 1x:
-  select this_.{10 columns}
-  from VISIT this_
-  where this_.ID in (select inquiryvis1_.ID as y0_
-  from INQUIRY inquiry0_
-  inner join inquiry_visit visits3_ on inquiry0_.ID=visits3_.INQUIRIES_FK
-  inner join VISIT inquiryvis1_ on visits3_.VISITS_FK=inquiryvis1_.ID
-  where inquiry0_.ACTIVE_SIGNUP=?)
-  order by this_.ID asc
+  select visitimpl0_.{10 columns}
+  from VISIT visitimpl0_
+  where visitimpl0_.ID in (select visitimpl3_.ID
+  from INQUIRY inquiryimp1_
+  inner join inquiry_visit visits2_ on inquiryimp1_.ID=visits2_.INQUIRIES_FK
+  inner join VISIT visitimpl3_ on visits2_.VISITS_FK=visitimpl3_.ID
+  where inquiryimp1_.ACTIVE_SIGNUP=?)
+  order by visitimpl0_.ID asc
   -- true
 
 == findByInquiries: trial, not on signup
 count: 2
 Visit in this order: 2011 4011
 sql, executed 1x:
-  select this_.{10 columns}
-  from VISIT this_
-  where this_.TRIAL_FK=? and this_.ID in (select inquiryvis1_.ID as y0_
-  from INQUIRY inquiry0_
-  inner join inquiry_visit visits3_ on inquiry0_.ID=visits3_.INQUIRIES_FK
-  inner join VISIT inquiryvis1_ on visits3_.VISITS_FK=inquiryvis1_.ID
-  where inquiry0_.ACTIVE_SIGNUP=?)
-  order by this_.ID asc
+  select visitimpl0_.{10 columns}
+  from VISIT visitimpl0_
+  where visitimpl0_.TRIAL_FK=? and (visitimpl0_.ID in (select visitimpl3_.ID
+  from INQUIRY inquiryimp1_
+  inner join inquiry_visit visits2_ on inquiryimp1_.ID=visits2_.INQUIRIES_FK
+  inner join VISIT visitimpl3_ on visits2_.VISITS_FK=visitimpl3_.ID
+  where inquiryimp1_.ACTIVE_SIGNUP=?))
+  order by visitimpl0_.ID asc
   -- 321, false
 
 == findByTrial: all
 count: 4
 Visit in any order: 2011 2012 2013 4011
 sql, executed 1x:
-  select this_.{10 columns}
-  from VISIT this_
+  select visitimpl0_.{10 columns}
+  from VISIT visitimpl0_
 
 == findByTrial: trial
 count: 3
 Visit in any order: 2011 2012 4011
 sql, executed 1x:
-  select this_.{10 columns}
-  from VISIT this_
-  where this_.TRIAL_FK=?
+  select visitimpl0_.{10 columns}
+  from VISIT visitimpl0_
+  where visitimpl0_.TRIAL_FK=?
   -- 321
 
 == findByTrial: trial, second page by token
@@ -128,15 +128,15 @@ count: 1
 Visit in this order: 2011
 row count: 3
 sql, executed 1x:
-  select count(*) as y0_
-  from VISIT this_
-  where this_.TRIAL_FK=?
+  select count(*) as col_0_0_
+  from VISIT visitimpl0_
+  where visitimpl0_.TRIAL_FK=?
   -- 321
 sql, executed 1x:
-  select this_.{10 columns}
-  from VISIT this_
-  where this_.TRIAL_FK=?
-  order by this_.TOKEN asc
+  select visitimpl0_.{10 columns}
+  from VISIT visitimpl0_
+  where visitimpl0_.TRIAL_FK=?
+  order by visitimpl0_.TOKEN asc
   limit ?
   offset ?
   -- 321, 1, 1
@@ -146,61 +146,61 @@ count: 1
 Visit in this order: 4011
 row count: 1
 sql, executed 1x:
-  select count(*) as y0_
-  from VISIT this_
-  inner join VISIT_TYPE visittypei1_ on this_.TYPE_FK=visittypei1_.ID
+  select count(*) as col_0_0_
+  from VISIT visitimpl0_
+  inner join VISIT_TYPE visittypei1_ on visitimpl0_.TYPE_FK=visittypei1_.ID
   where visittypei1_.TRAVEL=?
   -- true
 sql, executed 1x:
-  select this_.{10 columns}, visittypei1_.{6 columns}
-  from VISIT this_
-  inner join VISIT_TYPE visittypei1_ on this_.TYPE_FK=visittypei1_.ID
+  select visitimpl0_.ID, visittypei1_.ID, visitimpl0_.{9 columns}, visittypei1_.{5 columns}
+  from VISIT visitimpl0_
+  inner join VISIT_TYPE visittypei1_ on visitimpl0_.TYPE_FK=visittypei1_.ID
   where visittypei1_.TRAVEL=?
-  order by this_.ID desc
+  order by visitimpl0_.ID desc
   -- true
 
 == findByTrialTitleToken: all
 count: 4
 Visit in any order: 2011 2012 2013 4011
 sql, executed 1x:
-  select this_.{10 columns}
-  from VISIT this_
+  select visitimpl0_.{10 columns}
+  from VISIT visitimpl0_
 
 == findByTrialTitleToken: trial, title, token
 count: 1
 Visit in any order: 4011
 sql, executed 1x:
-  select this_.{10 columns}
-  from VISIT this_
-  where this_.TRIAL_FK=? and this_.TITLE=? and this_.TOKEN=?
+  select visitimpl0_.{10 columns}
+  from VISIT visitimpl0_
+  where visitimpl0_.TRIAL_FK=? and visitimpl0_.TITLE=? and visitimpl0_.TOKEN=?
   -- 321, 'travel visit', 'X3'
 
 == findByTrialTitleToken: title
 count: 1
 Visit in any order: 4011
 sql, executed 1x:
-  select this_.{10 columns}
-  from VISIT this_
-  where this_.TITLE=?
+  select visitimpl0_.{10 columns}
+  from VISIT visitimpl0_
+  where visitimpl0_.TITLE=?
   -- 'travel visit'
 
 == findByTrialTitleToken: token
 count: 1
 Visit in any order: 2013
 sql, executed 1x:
-  select this_.{10 columns}
-  from VISIT this_
-  where this_.TOKEN=?
+  select visitimpl0_.{10 columns}
+  from VISIT visitimpl0_
+  where visitimpl0_.TOKEN=?
   -- 'V1'
 
 == findVisitsByName: no infix
 count: 4
 Visit in this order: 2012 2011 4011 2013
 sql, executed 1x:
-  select this_.{10 columns}, trial0x1_.{32 columns}
-  from VISIT this_
-  inner join TRIAL trial0x1_ on this_.TRIAL_FK=trial0x1_.ID
-  order by trial0x1_.NAME asc, this_.TOKEN asc
+  select visitimpl0_.ID, trialimpl1_.ID, visitimpl0_.{9 columns}, trialimpl1_.{31 columns}
+  from VISIT visitimpl0_
+  inner join TRIAL trialimpl1_ on visitimpl0_.TRIAL_FK=trialimpl1_.ID
+  order by trialimpl1_.NAME asc, visitimpl0_.TOKEN asc
   limit ?
   -- 100
 
@@ -208,10 +208,10 @@ sql, executed 1x:
 count: 2
 Visit in this order: 2012 2011
 sql, executed 1x:
-  select this_.{10 columns}, trial0x1_.{32 columns}
-  from VISIT this_
-  inner join TRIAL trial0x1_ on this_.TRIAL_FK=trial0x1_.ID
-  order by trial0x1_.NAME asc, this_.TOKEN asc
+  select visitimpl0_.ID, trialimpl1_.ID, visitimpl0_.{9 columns}, trialimpl1_.{31 columns}
+  from VISIT visitimpl0_
+  inner join TRIAL trialimpl1_ on visitimpl0_.TRIAL_FK=trialimpl1_.ID
+  order by trialimpl1_.NAME asc, visitimpl0_.TOKEN asc
   limit ?
   -- 2
 
@@ -219,13 +219,13 @@ sql, executed 1x:
 count: 1
 Visit in this order: 2012
 sql, executed 1x:
-  select this_.{10 columns}, trial0x1_.{32 columns}
-  from VISIT this_
-  inner join TRIAL trial0x1_ on this_.TRIAL_FK=trial0x1_.ID
-  where (this_.TOKEN ilike ? or this_.TITLE ilike ? or trial0x1_.NAME ilike ? or lower(concat((select t.name
+  select visitimpl0_.ID, trialimpl1_.ID, visitimpl0_.{9 columns}, trialimpl1_.{31 columns}
+  from VISIT visitimpl0_
+  inner join TRIAL trialimpl1_ on visitimpl0_.TRIAL_FK=trialimpl1_.ID
+  where (visitimpl0_.TOKEN ilike ?)=true or (visitimpl0_.TITLE ilike ?)=true or (trialimpl1_.NAME ilike ?)=true or (lower(concat((select t.name
   from trial t
-  where t.id = this_.trial_fk), ' - ', this_.title)) like ?)
-  order by trial0x1_.NAME asc, this_.TOKEN asc
+  where t.id = visitimpl0_.TRIAL_FK), ' - ', visitimpl0_.TITLE)) like ?)=true
+  order by trialimpl1_.NAME asc, visitimpl0_.TOKEN asc
   limit ?
   -- '%v2%', '%v2%', '%v2%', '%v2%', 100
 
@@ -233,13 +233,13 @@ sql, executed 1x:
 count: 1
 Visit in this order: 4011
 sql, executed 1x:
-  select this_.{10 columns}, trial0x1_.{32 columns}
-  from VISIT this_
-  inner join TRIAL trial0x1_ on this_.TRIAL_FK=trial0x1_.ID
-  where (this_.TOKEN ilike ? or this_.TITLE ilike ? or trial0x1_.NAME ilike ? or lower(concat((select t.name
+  select visitimpl0_.ID, trialimpl1_.ID, visitimpl0_.{9 columns}, trialimpl1_.{31 columns}
+  from VISIT visitimpl0_
+  inner join TRIAL trialimpl1_ on visitimpl0_.TRIAL_FK=trialimpl1_.ID
+  where (visitimpl0_.TOKEN ilike ?)=true or (visitimpl0_.TITLE ilike ?)=true or (trialimpl1_.NAME ilike ?)=true or (lower(concat((select t.name
   from trial t
-  where t.id = this_.trial_fk), ' - ', this_.title)) like ?)
-  order by trial0x1_.NAME asc, this_.TOKEN asc
+  where t.id = visitimpl0_.TRIAL_FK), ' - ', visitimpl0_.TITLE)) like ?)=true
+  order by trialimpl1_.NAME asc, visitimpl0_.TOKEN asc
   limit ?
   -- '%travel%', '%travel%', '%travel%', '%travel%', 100
 
@@ -247,13 +247,13 @@ sql, executed 1x:
 count: 1
 Visit in this order: 2013
 sql, executed 1x:
-  select this_.{10 columns}, trial0x1_.{32 columns}
-  from VISIT this_
-  inner join TRIAL trial0x1_ on this_.TRIAL_FK=trial0x1_.ID
-  where (this_.TOKEN ilike ? or this_.TITLE ilike ? or trial0x1_.NAME ilike ? or lower(concat((select t.name
+  select visitimpl0_.ID, trialimpl1_.ID, visitimpl0_.{9 columns}, trialimpl1_.{31 columns}
+  from VISIT visitimpl0_
+  inner join TRIAL trialimpl1_ on visitimpl0_.TRIAL_FK=trialimpl1_.ID
+  where (visitimpl0_.TOKEN ilike ?)=true or (visitimpl0_.TITLE ilike ?)=true or (trialimpl1_.NAME ilike ?)=true or (lower(concat((select t.name
   from trial t
-  where t.id = this_.trial_fk), ' - ', this_.title)) like ?)
-  order by trial0x1_.NAME asc, this_.TOKEN asc
+  where t.id = visitimpl0_.TRIAL_FK), ' - ', visitimpl0_.TITLE)) like ?)=true
+  order by trialimpl1_.NAME asc, visitimpl0_.TOKEN asc
   limit ?
   -- '%two%', '%two%', '%two%', '%two%', 100
 
@@ -261,13 +261,13 @@ sql, executed 1x:
 count: 1
 Visit in this order: 4011
 sql, executed 1x:
-  select this_.{10 columns}, trial0x1_.{32 columns}
-  from VISIT this_
-  inner join TRIAL trial0x1_ on this_.TRIAL_FK=trial0x1_.ID
-  where (this_.TOKEN ilike ? or this_.TITLE ilike ? or trial0x1_.NAME ilike ? or lower(concat((select t.name
+  select visitimpl0_.ID, trialimpl1_.ID, visitimpl0_.{9 columns}, trialimpl1_.{31 columns}
+  from VISIT visitimpl0_
+  inner join TRIAL trialimpl1_ on visitimpl0_.TRIAL_FK=trialimpl1_.ID
+  where (visitimpl0_.TOKEN ilike ?)=true or (visitimpl0_.TITLE ilike ?)=true or (trialimpl1_.NAME ilike ?)=true or (lower(concat((select t.name
   from trial t
-  where t.id = this_.trial_fk), ' - ', this_.title)) like ?)
-  order by trial0x1_.NAME asc, this_.TOKEN asc
+  where t.id = visitimpl0_.TRIAL_FK), ' - ', visitimpl0_.TITLE)) like ?)=true
+  order by trialimpl1_.NAME asc, visitimpl0_.TOKEN asc
   limit ?
   -- '%trial-one - travel%', '%trial-one - travel%', '%trial-one - travel%', '%trial-one - travel%', 100
 
@@ -275,10 +275,10 @@ sql, executed 1x:
 count: 4
 Visit in this order: 2013 2012 2011 4011
 sql, executed 1x:
-  select this_.{10 columns}
-  from VISIT this_
-  where (not (this_.TOKEN=? or this_.TOKEN is null) or not (this_.TITLE=? or this_.TITLE is null))
-  order by this_.TOKEN asc
+  select visitimpl0_.{10 columns}
+  from VISIT visitimpl0_
+  where visitimpl0_.TOKEN<>? and (visitimpl0_.TOKEN is not null) or visitimpl0_.TITLE<>? and (visitimpl0_.TITLE is not null)
+  order by visitimpl0_.TOKEN asc
   limit ?
   -- '', '', 100
 
@@ -286,10 +286,10 @@ sql, executed 1x:
 count: 3
 Visit in this order: 2012 2011 4011
 sql, executed 1x:
-  select this_.{10 columns}
-  from VISIT this_
-  where this_.TRIAL_FK=? and (this_.TOKEN ilike ? or not (this_.TITLE=? or this_.TITLE is null))
-  order by this_.TOKEN asc
+  select visitimpl0_.{10 columns}
+  from VISIT visitimpl0_
+  where visitimpl0_.TRIAL_FK=? and ((visitimpl0_.TOKEN ilike ?)=true or visitimpl0_.TITLE<>? and (visitimpl0_.TITLE is not null))
+  order by visitimpl0_.TOKEN asc
   limit ?
   -- 321, '%w%', '', 100
 
@@ -297,10 +297,10 @@ sql, executed 1x:
 count: 1
 Visit in this order: 2012
 sql, executed 1x:
-  select this_.{10 columns}
-  from VISIT this_
-  where this_.TRIAL_FK=? and (not (this_.TOKEN=? or this_.TOKEN is null) or this_.TITLE ilike ?)
-  order by this_.TOKEN asc
+  select visitimpl0_.{10 columns}
+  from VISIT visitimpl0_
+  where visitimpl0_.TRIAL_FK=? and (visitimpl0_.TOKEN<>? and (visitimpl0_.TOKEN is not null) or (visitimpl0_.TITLE ilike ?)=true)
+  order by visitimpl0_.TOKEN asc
   limit ?
   -- 321, '', '%visit%', 1
 
@@ -308,24 +308,24 @@ sql, executed 1x:
 count: 3
 Visit in this order: 2013 2011 4011
 sql, executed 1x:
-  select this_.{10 columns}
-  from VISIT this_
-  where (this_.TOKEN ilike ? or this_.TITLE ilike ?)
-  order by this_.TOKEN asc
+  select visitimpl0_.{10 columns}
+  from VISIT visitimpl0_
+  where (visitimpl0_.TOKEN ilike ?)=true or (visitimpl0_.TITLE ilike ?)=true
+  order by visitimpl0_.TOKEN asc
   limit ?
   -- '%1%', '%travel%', 100
 
 == getCount: all
 value: 4
 sql, executed 1x:
-  select count(*) as y0_
-  from VISIT this_
+  select count(*) as col_0_0_
+  from VISIT visitimpl0_
 
 == getCount: trial
 value: 3
 sql, executed 1x:
-  select count(*) as y0_
-  from VISIT this_
-  where this_.TRIAL_FK=?
+  select count(*) as col_0_0_
+  from VISIT visitimpl0_
+  where visitimpl0_.TRIAL_FK=?
   -- 321
 

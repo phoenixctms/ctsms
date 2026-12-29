@@ -14,14 +14,15 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Set;
 
-import org.hibernate.criterion.CriteriaSpecification;
-import org.hibernate.criterion.ProjectionList;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
 import org.hibernate.type.StandardBasicTypes;
 import org.phoenixctms.ctsms.compare.InputFieldSelectionSetValueOutVOComparator;
-import org.phoenixctms.ctsms.query.CriteriaUtil;
-import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaSpecification;
+import org.phoenixctms.ctsms.query.criteria.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.ProjectionList;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.SubCriteriaMap;
 import org.phoenixctms.ctsms.vo.InputFieldSelectionSetValueOutVO;
 import org.phoenixctms.ctsms.vo.PSFVO;
 import org.phoenixctms.ctsms.vo.StratificationRandomizationListInVO;
@@ -47,19 +48,19 @@ public class StratificationRandomizationListDaoImpl
 		return result;
 	}
 
-	private org.hibernate.Criteria createStratificationRandomizationListCriteria(String alias) {
-		org.hibernate.Criteria stratificationRandomizationListCriteria;
+	private Criteria createStratificationRandomizationListCriteria(String alias) {
+		Criteria stratificationRandomizationListCriteria;
 		if (alias != null && alias.length() > 0) {
-			stratificationRandomizationListCriteria = this.getSession().createCriteria(StratificationRandomizationList.class, alias);
+			stratificationRandomizationListCriteria = this.createCriteria(StratificationRandomizationList.class, alias);
 		} else {
-			stratificationRandomizationListCriteria = this.getSession().createCriteria(StratificationRandomizationList.class);
+			stratificationRandomizationListCriteria = this.createCriteria(StratificationRandomizationList.class);
 		}
 		return stratificationRandomizationListCriteria;
 	}
 
 	@Override
 	protected Collection<StratificationRandomizationList> handleFindByTrial(Long trialId, PSFVO psf) throws Exception {
-		org.hibernate.Criteria stratificationRandomizationListCriteria = createStratificationRandomizationListCriteria(null);
+		Criteria stratificationRandomizationListCriteria = createStratificationRandomizationListCriteria(null);
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(StratificationRandomizationList.class, stratificationRandomizationListCriteria);
 		if (trialId != null) {
 			stratificationRandomizationListCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
@@ -69,7 +70,7 @@ public class StratificationRandomizationListDaoImpl
 
 	@Override
 	protected Collection<StratificationRandomizationList> handleFindByTrialTagValues(Long trialId, Set<Long> selectionSetValueIds) throws Exception {
-		org.hibernate.Criteria stratificationRandomizationListCriteria = createStratificationRandomizationListCriteria("stratificationRandomizationList0");
+		Criteria stratificationRandomizationListCriteria = createStratificationRandomizationListCriteria("stratificationRandomizationList0");
 		if (trialId != null) {
 			stratificationRandomizationListCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
@@ -88,7 +89,7 @@ public class StratificationRandomizationListDaoImpl
 		// }
 		// }
 		if (selectionSetValueIds != null && selectionSetValueIds.size() > 0) {
-			org.hibernate.Criteria selectionSetValuesCriteria = stratificationRandomizationListCriteria.createCriteria("selectionSetValues",
+			Criteria selectionSetValuesCriteria = stratificationRandomizationListCriteria.createCriteria("selectionSetValues",
 					CriteriaSpecification.INNER_JOIN);
 			selectionSetValuesCriteria.add(Restrictions.in("id", selectionSetValueIds));
 			ProjectionList proj = Projections.projectionList();
@@ -112,7 +113,7 @@ public class StratificationRandomizationListDaoImpl
 
 	@Override
 	protected long handleGetCount(Long trialId) throws Exception {
-		org.hibernate.Criteria stratificationRandomizationListCriteria = createStratificationRandomizationListCriteria(null);
+		Criteria stratificationRandomizationListCriteria = createStratificationRandomizationListCriteria(null);
 		if (trialId != null) {
 			stratificationRandomizationListCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
