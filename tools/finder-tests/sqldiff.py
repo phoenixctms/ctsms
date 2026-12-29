@@ -89,8 +89,7 @@ def select_list(sql):
             names[table].append(column)
     columns = []
     for table in sorted(set(count) | set(names)):
-        # the snapshots name up to three columns in a row, which can be four of a table if its id is selected apart from the others
-        if table in count or len(names[table]) > 3:
+        if table in count:
             columns.append('%s.{%d columns}' % (table, count[table] + len(names[table])))
         else:
             columns += ['%s.%s' % (table, column) for column in sorted(names[table])]
@@ -258,6 +257,22 @@ def normalize(sql, without=None):
     return re.sub(r"'(\d+)'", lambda match: texts[int(match.group(1))], sql)
 
 
+def named_columns(old_sql, new_sql):
+    """
+    The snapshots name up to three columns in a row and count more. Four of a table are named if its id is selected apart from the others: the names instead of the number
+    then, if there are as many. For a left joined collection the legacy API selects two more, see below.
+    """
+    new_first = new_sql.partition('\n')[0]
+    first, line_break, others = old_sql.partition('\n')
+
+    def names(match):
+        table, number = match.group(1), int(match.group(2))
+        named = re.findall(r'\b' + table + r'\.\w+', new_first)
+        collection = re.search(r'\sleft outer join \w+ ' + table + r'\s+on \w+\.id=' + table + r'\.(?!id\b)', old_sql)
+        return ', '.join(named) if len(named) > 3 and number == len(named) + (2 if collection else 0) else match.group()
+    return re.sub(r'\b(\w+)\.\{(\d+) columns\}', names, first) + line_break + others
+
+
 def collection_columns(old_sql, new_sql):
     """
     For a collection joined with "left", the legacy API selects two columns twice: the key of the collection, and the id of the element. For a many-to-many it does so
@@ -341,6 +356,7 @@ def main(old_directory, new_directory):
                     continue
                 total += 1
                 old_text, new_text = normalize(old_sql), normalize(new_sql)
+                old_text = named_columns(old_text, new_text)
                 if old_text != new_text and collection_columns(old_text, new_text) == new_text:
                     counts[COLLECTION_COLUMNS] += 1
                     examples.setdefault(COLLECTION_COLUMNS, (where, old_sql, new_sql))
@@ -349,6 +365,7 @@ def main(old_directory, new_directory):
                     continue
                 for kind, function in KINDS:
                     old_text, new_text = normalize(old_sql, kind), normalize(new_sql, kind)
+                    old_text = named_columns(old_text, new_text)
                     if collection_columns(old_text, new_text) != new_text:
                         counts[kind] += 1
                         if kind not in examples or len(old_sql) < len(examples[kind][1]):
