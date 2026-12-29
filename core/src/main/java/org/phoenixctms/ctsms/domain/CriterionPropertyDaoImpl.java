@@ -11,10 +11,11 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
 
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.compare.VOIDComparator;
 import org.phoenixctms.ctsms.enumeration.DBModule;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.vo.CriterionPropertyVO;
@@ -28,8 +29,8 @@ public class CriterionPropertyDaoImpl
 
 	private final static VOIDComparator CRITERION_RESTRICTION_ID_COMPARATOR = new VOIDComparator<CriterionRestrictionVO>(false);
 
-	private org.hibernate.Criteria createPropertyCriteria() {
-		org.hibernate.Criteria propertyCriteria = this.getSession().createCriteria(CriterionProperty.class);
+	private Criteria createPropertyCriteria() {
+		Criteria propertyCriteria = this.createCriteria(CriterionProperty.class);
 		propertyCriteria.setCacheable(true);
 		return propertyCriteria;
 	}
@@ -66,7 +67,7 @@ public class CriterionPropertyDaoImpl
 	@Override
 	protected Collection<CriterionProperty> handleFindByModule(DBModule module)
 			throws Exception {
-		org.hibernate.Criteria propertyCriteria = createPropertyCriteria();
+		Criteria propertyCriteria = createPropertyCriteria();
 		if (module != null) {
 			propertyCriteria.add(Restrictions.eq("module", module));
 		}
@@ -77,7 +78,7 @@ public class CriterionPropertyDaoImpl
 	@Override
 	protected CriterionProperty handleFindByNameL10nKey(String nameL10nKey) throws Exception {
 		if (nameL10nKey != null) {
-			org.hibernate.Criteria propertyCriteria = createPropertyCriteria();
+			Criteria propertyCriteria = createPropertyCriteria();
 			propertyCriteria.add(Restrictions.eq("nameL10nKey", nameL10nKey));
 			propertyCriteria.setMaxResults(1);
 			return (CriterionProperty) propertyCriteria.uniqueResult();
