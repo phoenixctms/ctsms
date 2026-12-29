@@ -1,7 +1,6 @@
 package org.phoenixctms.ctsms.query;
 
 import java.io.Serializable;
-import java.math.BigInteger;
 import java.sql.Time;
 import java.sql.Timestamp;
 import java.text.MessageFormat;
@@ -1066,6 +1065,9 @@ public final class QueryUtil {
 			} else {
 				hqlQuery.append(" order by _root.").append(sortField).append(direction);
 			}
+		} else {
+			// before Hibernate 7 the "select distinct" of all columns, sorted by the database, left them in this order:
+			hqlQuery.append(" order by _root.id");
 		}
 		Query query = session.createQuery(numberParameters(hqlQuery.toString()), rootEntityClass);
 		if (psf != null) {
