@@ -11,9 +11,10 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
 
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.compare.EntityIDComparator;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.vo.CourseParticipationStatusTypeVO;
@@ -47,8 +48,8 @@ public class CourseParticipationStatusTypeDaoImpl
 		super.courseParticipationStatusTypeVOToEntity(source, target, copyIfNull);
 	}
 
-	private org.hibernate.Criteria createCourseParticipationStatusTypeCriteria() {
-		org.hibernate.Criteria courseParticipationStatusTypeCriteria = this.getSession().createCriteria(CourseParticipationStatusType.class);
+	private Criteria createCourseParticipationStatusTypeCriteria() {
+		Criteria courseParticipationStatusTypeCriteria = this.createCriteria(CourseParticipationStatusType.class);
 		courseParticipationStatusTypeCriteria.setCacheable(true);
 		return courseParticipationStatusTypeCriteria;
 	}
@@ -56,7 +57,7 @@ public class CourseParticipationStatusTypeDaoImpl
 	@Override
 	protected Collection<CourseParticipationStatusType> handleFindInitialStates(
 			boolean admin, boolean selfRegistration) throws Exception {
-		org.hibernate.Criteria courseParticipationStatusTypeCriteria = createCourseParticipationStatusTypeCriteria();
+		Criteria courseParticipationStatusTypeCriteria = createCourseParticipationStatusTypeCriteria();
 		if (admin) {
 			if (selfRegistration) {
 				courseParticipationStatusTypeCriteria.add(Restrictions.eq("adminSelfRegistrationInitial", true));
