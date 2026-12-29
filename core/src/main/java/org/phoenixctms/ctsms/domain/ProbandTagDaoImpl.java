@@ -8,7 +8,8 @@ package org.phoenixctms.ctsms.domain;
 
 import java.util.Collection;
 
-import org.hibernate.criterion.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.vo.ProbandTagVO;
@@ -24,7 +25,7 @@ public class ProbandTagDaoImpl
 	 */
 	@Override
 	protected Collection<ProbandTag> handleFindByPersonAnimalIdExcel(Boolean person, Boolean animal, Long tagId, Boolean excel) {
-		org.hibernate.Criteria probandTagCriteria = this.getSession().createCriteria(ProbandTag.class);
+		Criteria probandTagCriteria = this.createCriteria(ProbandTag.class);
 		probandTagCriteria.setCacheable(true);
 		if (excel != null) {
 			probandTagCriteria.add(Restrictions.eq("excel", excel.booleanValue()));
