@@ -9,10 +9,11 @@ package org.phoenixctms.ctsms.domain;
 import java.util.ArrayList;
 import java.util.Collection;
 
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
-import org.phoenixctms.ctsms.query.CriteriaUtil;
-import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.SubCriteriaMap;
 import org.phoenixctms.ctsms.security.CipherText;
 import org.phoenixctms.ctsms.security.CryptoUtil;
 import org.phoenixctms.ctsms.security.SearchHashColumn;
@@ -358,15 +359,15 @@ public class ProbandAddressDaoImpl
 		return sb.toString();
 	}
 
-	private org.hibernate.Criteria createAddressCriteria() {
-		org.hibernate.Criteria addressCriteria = this.getSession().createCriteria(ProbandAddress.class);
+	private Criteria createAddressCriteria() {
+		Criteria addressCriteria = this.createCriteria(ProbandAddress.class);
 		return addressCriteria;
 	}
 
 	@Override
 	protected Collection<ProbandAddress> handleFindByProband(Long probandId, Boolean deliver, Boolean afnus, Boolean wireTransfer, PSFVO psf)
 			throws Exception {
-		org.hibernate.Criteria probandAddressCriteria = createAddressCriteria();
+		Criteria probandAddressCriteria = createAddressCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(ProbandAddress.class, probandAddressCriteria);
 		if (probandId != null) {
 			probandAddressCriteria.add(Restrictions.eq("proband.id", probandId.longValue()));
@@ -387,7 +388,7 @@ public class ProbandAddressDaoImpl
 	@Override
 	protected ProbandAddress handleFindByProbandWireTransfer(Long probandId)
 			throws Exception {
-		org.hibernate.Criteria probandAddressCriteria = createAddressCriteria();
+		Criteria probandAddressCriteria = createAddressCriteria();
 		probandAddressCriteria.add(Restrictions.eq("proband.id", probandId.longValue()));
 		probandAddressCriteria.add(Restrictions.eq("wireTransfer", true));
 		probandAddressCriteria.setMaxResults(1);
@@ -396,7 +397,7 @@ public class ProbandAddressDaoImpl
 
 	@Override
 	protected long handleGetCount(Long probandId, Boolean deliver, Boolean afnus, Boolean wireTransfer) throws Exception {
-		org.hibernate.Criteria probandAddressCriteria = createAddressCriteria();
+		Criteria probandAddressCriteria = createAddressCriteria();
 		if (probandId != null) {
 			probandAddressCriteria.add(Restrictions.eq("proband.id", probandId.longValue()));
 		}
