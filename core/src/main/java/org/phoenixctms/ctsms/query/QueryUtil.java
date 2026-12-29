@@ -1057,16 +1057,25 @@ public final class QueryUtil {
 		if (psf != null && psf.getUpdateRowCount()) {
 			psf.setRowCount(getRowCount(idQuery, queryValues, namedParameterValuesCache, session));
 		}
-		StringBuilder hqlQuery = new StringBuilder("select _root from ").append(rootEntityClass.getName()).append(" _root where _root.id in (").append(idQuery).append(")");
 		String sortField = psf != null ? psf.getSortField() : null;
+		int sortPath = sortField != null ? sortField.lastIndexOf('.') : -1;
+		StringBuilder hqlQuery = new StringBuilder("select _root from ").append(rootEntityClass.getName()).append(" _root");
+		if (sortPath > 0 && !ID_PROPERTY_NAME.equals(sortField.substring(sortPath + 1))) {
+			// a path in the "order by" alone is an inner join, without the records that have no such other record:
+			hqlQuery.append(" left join _root.").append(sortField, 0, sortPath).append(" _sort");
+			sortField = "_sort" + sortField.substring(sortPath);
+		} else if (sortField != null && sortField.length() > 0) {
+			sortField = "_root." + sortField;
+		}
+		hqlQuery.append(" where _root.id in (").append(idQuery).append(")");
 		if (sortField != null && sortField.length() > 0) {
 			String direction = psf.getSortOrder() ? " asc" : " desc";
 			// a computed property of the site (after the count, which has no parameter of the sort), then by ID (many rows have the same value):
-			String computedSortHql = getComputedDepartmentSortHql(rootEntityClass, sortField, "_root", queryValues);
+			String computedSortHql = getComputedDepartmentSortHql(rootEntityClass, psf.getSortField(), "_root", queryValues);
 			if (computedSortHql != null) {
 				hqlQuery.append(" order by ").append(computedSortHql).append(direction).append(", _root.id").append(direction);
 			} else {
-				hqlQuery.append(" order by _root.").append(sortField).append(direction);
+				hqlQuery.append(" order by ").append(sortField).append(direction);
 			}
 		} else {
 			// before Hibernate 7 the "select distinct" of all columns, sorted by the database, left them in this order:
