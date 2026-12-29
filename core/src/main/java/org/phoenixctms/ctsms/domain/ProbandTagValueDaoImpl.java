@@ -9,10 +9,11 @@ package org.phoenixctms.ctsms.domain;
 import java.util.ArrayList;
 import java.util.Collection;
 
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
-import org.phoenixctms.ctsms.query.CriteriaUtil;
-import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.SubCriteriaMap;
 import org.phoenixctms.ctsms.security.CipherText;
 import org.phoenixctms.ctsms.security.CryptoUtil;
 import org.phoenixctms.ctsms.security.SearchHashColumn;
@@ -73,8 +74,8 @@ public class ProbandTagValueDaoImpl
 		return RE_ENCRYPTERS;
 	}
 
-	private org.hibernate.Criteria createTagValueCriteria() {
-		org.hibernate.Criteria tagValueCriteria = this.getSession().createCriteria(ProbandTagValue.class);
+	private Criteria createTagValueCriteria() {
+		Criteria tagValueCriteria = this.createCriteria(ProbandTagValue.class);
 		return tagValueCriteria;
 	}
 
@@ -84,7 +85,7 @@ public class ProbandTagValueDaoImpl
 	 */
 	@Override
 	protected Collection<ProbandTagValue> handleFindByProband(Long probandId, PSFVO psf) throws Exception {
-		org.hibernate.Criteria tagValueCriteria = createTagValueCriteria();
+		Criteria tagValueCriteria = createTagValueCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(ProbandTagValue.class, tagValueCriteria);
 		if (probandId != null) {
 			tagValueCriteria.add(Restrictions.eq("proband.id", probandId.longValue()));
@@ -96,7 +97,7 @@ public class ProbandTagValueDaoImpl
 	@Override
 	protected long handleGetCount(
 			Long probandId) throws Exception {
-		org.hibernate.Criteria tagValueCriteria = createTagValueCriteria();
+		Criteria tagValueCriteria = createTagValueCriteria();
 		if (probandId != null) {
 			tagValueCriteria.add(Restrictions.eq("proband.id", probandId.longValue()));
 		}
