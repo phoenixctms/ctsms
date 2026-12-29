@@ -493,6 +493,24 @@ public class CriteriaRenderingTest {
 		assertTrue(sql.matches(".* order by (\\w+)\\.TITLE asc, lower\\(\\1\\.TOKEN\\) asc, \\1\\.ID desc"), sql);
 	}
 
+	@Test
+	public void projectionAliases() {
+		Criteria criteria = groups();
+		criteria.createCriteria("probandListEntries", "entries");
+		criteria.setProjection(Projections.projectionList().add(Projections.groupProperty("trial.id")).add(Projections.alias(Projections.count("entries.id"), "entryCount")));
+		String sql = check(criteria.addOrder(Order.desc("entryCount")).addOrder(Order.asc("trial.id")),
+				"select this_.trial.id, count(entries_.id) as entryCount_" + GROUP
+						+ " inner join this_.probandListEntries entries_ group by this_.trial.id order by entryCount_ desc, this_.trial.id asc");
+		assertTrue(sql.matches("select .* count\\(\\w+\\.ID\\) as (\\w+) from .* order by \\1 desc, \\w+\\.TRIAL_FK asc"), sql);
+		// before a property of the same name, and beside a join of the same name:
+		criteria = groups();
+		criteria.createCriteria("trial", "title");
+		check(criteria.setProjection(Projections.distinct(Projections.alias(Projections.property("token"), "title"))).addOrder(Order.asc("title")),
+				"select distinct this_.token as title_1_" + GROUP + " inner join this_.trial title_ order by title_1_ asc");
+		checkFails(groups().setProjection(Projections.alias(Projections.rowCount(), "groupCount")).addOrder(Order.asc("otherCount")), "no property of ");
+		expectThrows(IllegalArgumentException.class, () -> Projections.alias(Projections.projectionList(), "columns"));
+	}
+
 	private static Projection sqlMax(String sql, String groupBy) {
 		return Projections.sqlGroupProjection(sql, groupBy, new String[] { "maxId" }, new Type[] { StandardBasicTypes.LONG });
 	}

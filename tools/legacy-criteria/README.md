@@ -26,4 +26,5 @@ What differs from the legacy API:
 - `sqlProjection` and `sqlGroupProjection` are for one column (`"max({alias}.id) as maxId"`). The columns to group by may be followed by a `having`.
 - `SqlOrder` takes the directions within its text. With `distinct`, do not sort by a timestamp that is selected with `sqlProjection`: Hibernate 7 selects it with a cast PostgreSQL
   does not see as the same term.
-- Not there (yet): projections with an alias, `Property.forName`.
+- A projection with an alias (`Projections.alias`) is there to sort by it. Conditions cannot use the alias.
+- There is no `Property`: `Property.forName("a").eqProperty("b")` is `Restrictions.eqProperty("a", "b")`.

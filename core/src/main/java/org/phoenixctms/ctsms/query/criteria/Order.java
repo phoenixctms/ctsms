@@ -30,10 +30,11 @@ public class Order {
 	}
 
 	/**
-	 * What is sorted by, without the direction.
+	 * What is sorted by, without the direction: the column selected with this alias, or else the property.
 	 */
 	protected String toExpressionHql(AbstractCriteria<?> criteria, HqlRenderer renderer) {
-		return renderer.getPath(criteria, propertyName);
+		String selectAlias = renderer.getSelectAlias(propertyName);
+		return selectAlias != null ? selectAlias : renderer.getPath(criteria, propertyName);
 	}
 
 	String toHql(AbstractCriteria<?> criteria, HqlRenderer renderer) {
