@@ -9,13 +9,14 @@ package org.phoenixctms.ctsms.domain;
 import java.util.ArrayList;
 import java.util.Collection;
 
-import org.hibernate.criterion.CriteriaSpecification;
-import org.hibernate.criterion.MatchMode;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
-import org.phoenixctms.ctsms.query.CategoryCriterion;
-import org.phoenixctms.ctsms.query.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.CategoryCriterion;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaSpecification;
+import org.phoenixctms.ctsms.query.criteria.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.MatchMode;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.DefaultSettings;
 import org.phoenixctms.ctsms.util.SettingCodes;
@@ -32,17 +33,17 @@ public class OpsCodeDaoImpl
 
 	private final static boolean MATCH_FIRST_CODE = true;
 
-	private static void applyOpsCodeCodeCriterions(org.hibernate.Criteria opsCodeCriteria, String codePrefix) {
+	private static void applyOpsCodeCodeCriterions(Criteria opsCodeCriteria, String codePrefix) {
 		CategoryCriterion.apply(opsCodeCriteria, new CategoryCriterion(codePrefix, "firstCode", MatchMode.START));
 		applyOpsCodeCriterions(opsCodeCriteria);
 	}
 
-	private static void applyOpsCodeCriterions(org.hibernate.Criteria opsCodeCriteria) {
+	private static void applyOpsCodeCriterions(Criteria opsCodeCriteria) {
 		opsCodeCriteria.add(Restrictions.eq("revision", Settings.getString(SettingCodes.OPS_CODE_REVISION, Bundle.SETTINGS, DefaultSettings.OPS_CODE_REVISION)));
 		opsCodeCriteria.add(Restrictions.and(Restrictions.ne("firstCode", ""), Restrictions.isNotNull("firstCode")));
 	}
 
-	private static void applyOpsCodeTextCriterions(org.hibernate.Criteria opsCodeCriteria, String textInfix) {
+	private static void applyOpsCodeTextCriterions(Criteria opsCodeCriteria, String textInfix) {
 		ArrayList<CategoryCriterion> criterions = new ArrayList<CategoryCriterion>();
 		criterions.add(new CategoryCriterion(textInfix, "text", MatchMode.ANYWHERE));
 		if (MATCH_FIRST_CODE) {
@@ -52,8 +53,8 @@ public class OpsCodeDaoImpl
 		applyOpsCodeCriterions(opsCodeCriteria);
 	}
 
-	private org.hibernate.Criteria createOpsCodeCriteria(boolean cacheable) {
-		org.hibernate.Criteria opsCodeCriteria = this.getSession().createCriteria(OpsCode.class);
+	private Criteria createOpsCodeCriteria(boolean cacheable) {
+		Criteria opsCodeCriteria = this.createCriteria(OpsCode.class);
 		if (cacheable) {
 			opsCodeCriteria.setCacheable(true);
 		}
@@ -63,7 +64,7 @@ public class OpsCodeDaoImpl
 	@Override
 	protected Collection<String> handleFindOpsCodeCodes(String codePrefix,
 			Integer limit) throws Exception {
-		org.hibernate.Criteria opsCodeCriteria = createOpsCodeCriteria(true);
+		Criteria opsCodeCriteria = createOpsCodeCriteria(true);
 		applyOpsCodeCodeCriterions(opsCodeCriteria, codePrefix);
 		opsCodeCriteria.add(Restrictions.not(Restrictions.or(Restrictions.eq("firstCode", ""), Restrictions.isNull("firstCode"))));
 		opsCodeCriteria.addOrder(Order.asc("firstCode"));
@@ -75,7 +76,7 @@ public class OpsCodeDaoImpl
 
 	@Override
 	protected Collection<OpsCode> handleFindOpsCodes(String textInfix, Integer limit) {
-		org.hibernate.Criteria opsCodeCriteria = createOpsCodeCriteria(true);
+		Criteria opsCodeCriteria = createOpsCodeCriteria(true);
 		applyOpsCodeTextCriterions(opsCodeCriteria, textInfix);
 		opsCodeCriteria.addOrder(Order.asc("text"));
 		opsCodeCriteria.addOrder(Order.asc("id")); // same text
@@ -87,7 +88,7 @@ public class OpsCodeDaoImpl
 
 	@Override
 	protected Collection<String> handleFindOpsCodeTexts(String textInfix, Integer limit) {
-		org.hibernate.Criteria opsCodeCriteria = createOpsCodeCriteria(true);
+		Criteria opsCodeCriteria = createOpsCodeCriteria(true);
 		applyOpsCodeTextCriterions(opsCodeCriteria, textInfix);
 		opsCodeCriteria.add(Restrictions.not(Restrictions.or(Restrictions.eq("text", ""), Restrictions.isNull("text"))));
 		opsCodeCriteria.addOrder(Order.asc("text"));
@@ -99,7 +100,7 @@ public class OpsCodeDaoImpl
 
 	@Override
 	protected long handleGetProcedureCount(String revision) throws Exception {
-		org.hibernate.Criteria opsCodeCriteria = createOpsCodeCriteria(false);
+		Criteria opsCodeCriteria = createOpsCodeCriteria(false);
 		opsCodeCriteria.add(Restrictions.eq("revision", revision));
 		opsCodeCriteria.createCriteria("procedures", CriteriaSpecification.INNER_JOIN);
 		return (Long) opsCodeCriteria.setProjection(Projections.rowCount()).uniqueResult();
