@@ -2,19 +2,19 @@
 count: 2
 Trial in any order: 321 9012
 sql, executed 2x:
-  select this_.ID, this_.TIE, this_.NAME_L10N_KEY
-  from CRITERION_TIE this_
-  order by this_.ID asc
+  select criteriont0_.ID, criteriont0_.TIE, criteriont0_.NAME_L10N_KEY
+  from CRITERION_TIE criteriont0_
+  order by criteriont0_.ID asc
 sql, executed 1x:
-  select this_.{15 columns}
-  from CRITERION_PROPERTY this_
-  where this_.MODULE=?
-  order by this_.ID asc
+  select criterionp0_.{15 columns}
+  from CRITERION_PROPERTY criterionp0_
+  where criterionp0_.MODULE=?
+  order by criterionp0_.ID asc
   -- 'TRIAL_DB'
 sql, executed 1x:
-  select this_.ID, this_.RESTRICTION, this_.NAME_L10N_KEY
-  from CRITERION_RESTRICTION this_
-  order by this_.ID asc
+  select criterionr0_.ID, criterionr0_.RESTRICTION, criterionr0_.NAME_L10N_KEY
+  from CRITERION_RESTRICTION criterionr0_
+  order by criterionr0_.ID asc
 sql, executed 1x:
   select distinct trialimpl0_.{32 columns}
   from TRIAL trialimpl0_
@@ -26,19 +26,19 @@ count: 1
 Trial in this order: 321
 row count: 2
 sql, executed 2x:
-  select this_.ID, this_.TIE, this_.NAME_L10N_KEY
-  from CRITERION_TIE this_
-  order by this_.ID asc
+  select criteriont0_.ID, criteriont0_.TIE, criteriont0_.NAME_L10N_KEY
+  from CRITERION_TIE criteriont0_
+  order by criteriont0_.ID asc
 sql, executed 1x:
-  select this_.{15 columns}
-  from CRITERION_PROPERTY this_
-  where this_.MODULE=?
-  order by this_.ID asc
+  select criterionp0_.{15 columns}
+  from CRITERION_PROPERTY criterionp0_
+  where criterionp0_.MODULE=?
+  order by criterionp0_.ID asc
   -- 'TRIAL_DB'
 sql, executed 1x:
-  select this_.ID, this_.RESTRICTION, this_.NAME_L10N_KEY
-  from CRITERION_RESTRICTION this_
-  order by this_.ID asc
+  select criterionr0_.ID, criterionr0_.RESTRICTION, criterionr0_.NAME_L10N_KEY
+  from CRITERION_RESTRICTION criterionr0_
+  order by criterionr0_.ID asc
 sql, executed 1x:
   select count(*)
   from (select distinct trialimpl0_.{32 columns}
@@ -95,9 +95,9 @@ sql, executed 1x:
 count: 3
 Trial in any order: 321 322 9012
 sql, executed 1x:
-  select this_.{7 columns}
-  from USER_PERMISSION_PROFILE this_
-  where this_.USER_FK=? and this_.PROFILE in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and this_.ACTIVE=?
+  select userpermis0_.{7 columns}
+  from USER_PERMISSION_PROFILE userpermis0_
+  where userpermis0_.USER_FK=? and (userpermis0_.PROFILE in (? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ?)) and userpermis0_.ACTIVE=?
   -- 121, 'TRIAL_DETAIL_ALL_DEPARTMENTS', 'TRIAL_DETAIL_IDENTITY_DEPARTMENT', 'TRIAL_DETAIL_TEAM_MEMBER', 'TRIAL_DETAIL_USER_DEPARTMENT', 'TRIAL_MASTER_ALL_DEPARTMENTS', 'TRIAL_MASTER_IDENTITY_DEPARTMENT', 'TRIAL_MASTER_TEAM_MEMBER', 'TRIAL_MASTER_USER_DEPARTMENT', 'TRIAL_SIGNUP', 'TRIAL_VIEW_ALL_DEPARTMENTS', 'TRIAL_VIEW_IDENTITY_DEPARTMENT', 'TRIAL_VIEW_TEAM_MEMBER', 'TRIAL_VIEW_USER_DEPARTMENT', true
 sql, executed 1x:
   select trialimpl0_.{32 columns}
@@ -111,9 +111,9 @@ sql, executed 1x:
 count: 1
 Trial in any order: 321
 sql, executed 1x:
-  select this_.{7 columns}
-  from USER_PERMISSION_PROFILE this_
-  where this_.USER_FK=? and this_.PROFILE in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and this_.ACTIVE=?
+  select userpermis0_.{7 columns}
+  from USER_PERMISSION_PROFILE userpermis0_
+  where userpermis0_.USER_FK=? and (userpermis0_.PROFILE in (? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ?)) and userpermis0_.ACTIVE=?
   -- 122, 'TRIAL_DETAIL_ALL_DEPARTMENTS', 'TRIAL_DETAIL_IDENTITY_DEPARTMENT', 'TRIAL_DETAIL_TEAM_MEMBER', 'TRIAL_DETAIL_USER_DEPARTMENT', 'TRIAL_MASTER_ALL_DEPARTMENTS', 'TRIAL_MASTER_IDENTITY_DEPARTMENT', 'TRIAL_MASTER_TEAM_MEMBER', 'TRIAL_MASTER_USER_DEPARTMENT', 'TRIAL_SIGNUP', 'TRIAL_VIEW_ALL_DEPARTMENTS', 'TRIAL_VIEW_IDENTITY_DEPARTMENT', 'TRIAL_VIEW_TEAM_MEMBER', 'TRIAL_VIEW_USER_DEPARTMENT', true
 sql, executed 1x:
   select trialimpl0_.{32 columns}
@@ -169,9 +169,9 @@ sql, executed 1x:
 count: 2
 Trial in any order: 321 322
 sql, executed 1x:
-  select this_.{7 columns}
-  from USER_PERMISSION_PROFILE this_
-  where this_.USER_FK=? and this_.PROFILE in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and this_.ACTIVE=?
+  select userpermis0_.{7 columns}
+  from USER_PERMISSION_PROFILE userpermis0_
+  where userpermis0_.USER_FK=? and (userpermis0_.PROFILE in (? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ?)) and userpermis0_.ACTIVE=?
   -- 121, 'TRIAL_DETAIL_ALL_DEPARTMENTS', 'TRIAL_DETAIL_IDENTITY_DEPARTMENT', 'TRIAL_DETAIL_TEAM_MEMBER', 'TRIAL_DETAIL_USER_DEPARTMENT', 'TRIAL_MASTER_ALL_DEPARTMENTS', 'TRIAL_MASTER_IDENTITY_DEPARTMENT', 'TRIAL_MASTER_TEAM_MEMBER', 'TRIAL_MASTER_USER_DEPARTMENT', 'TRIAL_SIGNUP', 'TRIAL_VIEW_ALL_DEPARTMENTS', 'TRIAL_VIEW_IDENTITY_DEPARTMENT', 'TRIAL_VIEW_TEAM_MEMBER', 'TRIAL_VIEW_USER_DEPARTMENT', true
 sql, executed 1x:
   select trialimpl0_.{32 columns}
@@ -187,9 +187,9 @@ sql, executed 1x:
 count: 1
 Trial in any order: 321
 sql, executed 1x:
-  select this_.{7 columns}
-  from USER_PERMISSION_PROFILE this_
-  where this_.USER_FK=? and this_.PROFILE in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and this_.ACTIVE=?
+  select userpermis0_.{7 columns}
+  from USER_PERMISSION_PROFILE userpermis0_
+  where userpermis0_.USER_FK=? and (userpermis0_.PROFILE in (? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ?)) and userpermis0_.ACTIVE=?
   -- 122, 'TRIAL_DETAIL_ALL_DEPARTMENTS', 'TRIAL_DETAIL_IDENTITY_DEPARTMENT', 'TRIAL_DETAIL_TEAM_MEMBER', 'TRIAL_DETAIL_USER_DEPARTMENT', 'TRIAL_MASTER_ALL_DEPARTMENTS', 'TRIAL_MASTER_IDENTITY_DEPARTMENT', 'TRIAL_MASTER_TEAM_MEMBER', 'TRIAL_MASTER_USER_DEPARTMENT', 'TRIAL_SIGNUP', 'TRIAL_VIEW_ALL_DEPARTMENTS', 'TRIAL_VIEW_IDENTITY_DEPARTMENT', 'TRIAL_VIEW_TEAM_MEMBER', 'TRIAL_VIEW_USER_DEPARTMENT', true
 sql, executed 1x:
   select trialimpl0_.{32 columns}
@@ -631,19 +631,19 @@ sql, executed 1x:
 == getCountByCriteria: two criterions
 value: 2
 sql, executed 2x:
-  select this_.ID, this_.TIE, this_.NAME_L10N_KEY
-  from CRITERION_TIE this_
-  order by this_.ID asc
+  select criteriont0_.ID, criteriont0_.TIE, criteriont0_.NAME_L10N_KEY
+  from CRITERION_TIE criteriont0_
+  order by criteriont0_.ID asc
 sql, executed 1x:
-  select this_.{15 columns}
-  from CRITERION_PROPERTY this_
-  where this_.MODULE=?
-  order by this_.ID asc
+  select criterionp0_.{15 columns}
+  from CRITERION_PROPERTY criterionp0_
+  where criterionp0_.MODULE=?
+  order by criterionp0_.ID asc
   -- 'TRIAL_DB'
 sql, executed 1x:
-  select this_.ID, this_.RESTRICTION, this_.NAME_L10N_KEY
-  from CRITERION_RESTRICTION this_
-  order by this_.ID asc
+  select criterionr0_.ID, criterionr0_.RESTRICTION, criterionr0_.NAME_L10N_KEY
+  from CRITERION_RESTRICTION criterionr0_
+  order by criterionr0_.ID asc
 sql, executed 1x:
   select count(*)
   from (select distinct trialimpl0_.{32 columns}

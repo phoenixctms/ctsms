@@ -2,19 +2,19 @@
 count: 2
 Department in any order: 101 102
 sql, executed 2x:
-  select this_.ID, this_.TIE, this_.NAME_L10N_KEY
-  from CRITERION_TIE this_
-  order by this_.ID asc
+  select criteriont0_.ID, criteriont0_.TIE, criteriont0_.NAME_L10N_KEY
+  from CRITERION_TIE criteriont0_
+  order by criteriont0_.ID asc
 sql, executed 1x:
-  select this_.{15 columns}
-  from CRITERION_PROPERTY this_
-  where this_.MODULE=?
-  order by this_.ID asc
+  select criterionp0_.{15 columns}
+  from CRITERION_PROPERTY criterionp0_
+  where criterionp0_.MODULE=?
+  order by criterionp0_.ID asc
   -- 'DEPARTMENT_DB'
 sql, executed 1x:
-  select this_.ID, this_.RESTRICTION, this_.NAME_L10N_KEY
-  from CRITERION_RESTRICTION this_
-  order by this_.ID asc
+  select criterionr0_.ID, criterionr0_.RESTRICTION, criterionr0_.NAME_L10N_KEY
+  from CRITERION_RESTRICTION criterionr0_
+  order by criterionr0_.ID asc
 sql, executed 1x:
   select distinct department0_.{12 columns}
   from DEPARTMENT department0_
@@ -26,19 +26,19 @@ count: 1
 Department in this order: 102
 row count: 2
 sql, executed 2x:
-  select this_.ID, this_.TIE, this_.NAME_L10N_KEY
-  from CRITERION_TIE this_
-  order by this_.ID asc
+  select criteriont0_.ID, criteriont0_.TIE, criteriont0_.NAME_L10N_KEY
+  from CRITERION_TIE criteriont0_
+  order by criteriont0_.ID asc
 sql, executed 1x:
-  select this_.{15 columns}
-  from CRITERION_PROPERTY this_
-  where this_.MODULE=?
-  order by this_.ID asc
+  select criterionp0_.{15 columns}
+  from CRITERION_PROPERTY criterionp0_
+  where criterionp0_.MODULE=?
+  order by criterionp0_.ID asc
   -- 'DEPARTMENT_DB'
 sql, executed 1x:
-  select this_.ID, this_.RESTRICTION, this_.NAME_L10N_KEY
-  from CRITERION_RESTRICTION this_
-  order by this_.ID asc
+  select criterionr0_.ID, criterionr0_.RESTRICTION, criterionr0_.NAME_L10N_KEY
+  from CRITERION_RESTRICTION criterionr0_
+  order by criterionr0_.ID asc
 sql, executed 1x:
   select count(*)
   from (select distinct department0_.{12 columns}
@@ -58,34 +58,34 @@ sql, executed 1x:
 count: 2
 Department in any order: 101 102
 sql, executed 1x:
-  select this_.{12 columns}
-  from DEPARTMENT this_
+  select department0_.{12 columns}
+  from DEPARTMENT department0_
 
 == findByVisibleId: visible
 count: 1
 Department in any order: 101
 sql, executed 1x:
-  select this_.{12 columns}
-  from DEPARTMENT this_
-  where this_.VISIBLE=?
+  select department0_.{12 columns}
+  from DEPARTMENT department0_
+  where department0_.VISIBLE=?
   -- true
 
 == findByVisibleId: visible, or the id of a hidden one
 count: 2
 Department in any order: 101 102
 sql, executed 1x:
-  select this_.{12 columns}
-  from DEPARTMENT this_
-  where (this_.VISIBLE=? or this_.ID = ?)
+  select department0_.{12 columns}
+  from DEPARTMENT department0_
+  where department0_.VISIBLE=? or department0_.ID=?
   -- true, 102
 
 == findByVisibleId: id only
 count: 2
 Department in any order: 101 102
 sql, executed 1x:
-  select this_.{12 columns}
-  from DEPARTMENT this_
-  where ((this_.VISIBLE=? or this_.VISIBLE=?) or this_.ID = ?)
+  select department0_.{12 columns}
+  from DEPARTMENT department0_
+  where department0_.VISIBLE=? or department0_.VISIBLE=? or department0_.ID=?
   -- true, false, 102
 
 == findDepartments: all, second page by id
@@ -93,12 +93,12 @@ count: 1
 Department in this order: 101
 row count: 2
 sql, executed 1x:
-  select count(*) as y0_
-  from DEPARTMENT this_
+  select count(*) as col_0_0_
+  from DEPARTMENT department0_
 sql, executed 1x:
-  select this_.{12 columns}
-  from DEPARTMENT this_
-  order by this_.ID desc
+  select department0_.{12 columns}
+  from DEPARTMENT department0_
+  order by department0_.ID desc
   limit ?
   offset ?
   -- 1, 1
@@ -107,41 +107,41 @@ sql, executed 1x:
 count: 1
 Department in any order: 102
 sql, executed 1x:
-  select this_.{12 columns}
-  from DEPARTMENT this_
-  where this_.VISIBLE=?
+  select department0_.{12 columns}
+  from DEPARTMENT department0_
+  where department0_.VISIBLE=?
   -- false
 
 == getCount: all
 value: 2
 sql, executed 1x:
-  select count(*) as y0_
-  from DEPARTMENT this_
+  select count(*) as col_0_0_
+  from DEPARTMENT department0_
 
 == getCount: visible
 value: 1
 sql, executed 1x:
-  select count(*) as y0_
-  from DEPARTMENT this_
-  where this_.VISIBLE=?
+  select count(*) as col_0_0_
+  from DEPARTMENT department0_
+  where department0_.VISIBLE=?
   -- true
 
 == getCountByCriteria: two criterions
 value: 2
 sql, executed 2x:
-  select this_.ID, this_.TIE, this_.NAME_L10N_KEY
-  from CRITERION_TIE this_
-  order by this_.ID asc
+  select criteriont0_.ID, criteriont0_.TIE, criteriont0_.NAME_L10N_KEY
+  from CRITERION_TIE criteriont0_
+  order by criteriont0_.ID asc
 sql, executed 1x:
-  select this_.{15 columns}
-  from CRITERION_PROPERTY this_
-  where this_.MODULE=?
-  order by this_.ID asc
+  select criterionp0_.{15 columns}
+  from CRITERION_PROPERTY criterionp0_
+  where criterionp0_.MODULE=?
+  order by criterionp0_.ID asc
   -- 'DEPARTMENT_DB'
 sql, executed 1x:
-  select this_.ID, this_.RESTRICTION, this_.NAME_L10N_KEY
-  from CRITERION_RESTRICTION this_
-  order by this_.ID asc
+  select criterionr0_.ID, criterionr0_.RESTRICTION, criterionr0_.NAME_L10N_KEY
+  from CRITERION_RESTRICTION criterionr0_
+  order by criterionr0_.ID asc
 sql, executed 1x:
   select count(*)
   from (select distinct department0_.{12 columns}

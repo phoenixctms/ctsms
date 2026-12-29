@@ -2,58 +2,58 @@
 count: 4
 ProbandStatusType in any order: 6071 6072 6073 8421
 sql, executed 1x:
-  select this_.{6 columns}
-  from PROBAND_STATUS_TYPE this_
+  select probandsta0_.{6 columns}
+  from PROBAND_STATUS_TYPE probandsta0_
 
 == findByPersonAnimalId: person
 count: 3
 ProbandStatusType in any order: 6071 6072 6073
 sql, executed 1x:
-  select this_.{6 columns}
-  from PROBAND_STATUS_TYPE this_
-  where this_.PERSON=?
+  select probandsta0_.{6 columns}
+  from PROBAND_STATUS_TYPE probandsta0_
+  where probandsta0_.PERSON=?
   -- true
 
 == findByPersonAnimalId: person, or the id of one for animals
 count: 4
 ProbandStatusType in any order: 6071 6072 6073 8421
 sql, executed 1x:
-  select this_.{6 columns}
-  from PROBAND_STATUS_TYPE this_
-  where (this_.PERSON=? or this_.ID = ?)
+  select probandsta0_.{6 columns}
+  from PROBAND_STATUS_TYPE probandsta0_
+  where probandsta0_.PERSON=? or probandsta0_.ID=?
   -- true, 8421
 
 == findByPersonAnimalId: animal
 count: 1
 ProbandStatusType in any order: 8421
 sql, executed 1x:
-  select this_.{6 columns}
-  from PROBAND_STATUS_TYPE this_
-  where this_.ANIMAL=?
+  select probandsta0_.{6 columns}
+  from PROBAND_STATUS_TYPE probandsta0_
+  where probandsta0_.ANIMAL=?
   -- true
 
 == findByPersonAnimalId: animal, or the id of one for persons
 count: 2
 ProbandStatusType in any order: 6071 8421
 sql, executed 1x:
-  select this_.{6 columns}
-  from PROBAND_STATUS_TYPE this_
-  where (this_.ANIMAL=? or this_.ID = ?)
+  select probandsta0_.{6 columns}
+  from PROBAND_STATUS_TYPE probandsta0_
+  where probandsta0_.ANIMAL=? or probandsta0_.ID=?
   -- true, 6071
 
 == findByPersonAnimalId: person, not animal
 count: 3
 ProbandStatusType in any order: 6071 6072 6073
 sql, executed 1x:
-  select this_.{6 columns}
-  from PROBAND_STATUS_TYPE this_
-  where this_.PERSON=? and this_.ANIMAL=?
+  select probandsta0_.{6 columns}
+  from PROBAND_STATUS_TYPE probandsta0_
+  where probandsta0_.PERSON=? and probandsta0_.ANIMAL=?
   -- true, false
 
 == findByPersonAnimalId: id only, ignored
 count: 4
 ProbandStatusType in any order: 6071 6072 6073 8421
 sql, executed 1x:
-  select this_.{6 columns}
-  from PROBAND_STATUS_TYPE this_
+  select probandsta0_.{6 columns}
+  from PROBAND_STATUS_TYPE probandsta0_
 

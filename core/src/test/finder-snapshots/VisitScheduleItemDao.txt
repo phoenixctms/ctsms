@@ -554,9 +554,9 @@ sql, executed 3x:
 count: 9
 in any order: (4601, 2026-06-12 08:00:00.000, 2026-06-12 10:00:00.000) (4602, 2026-06-14 08:00:00.000, 2026-06-16 12:00:00.000) (4603, 2026-06-25 08:00:00.000, 2026-06-26 08:00:00.000) (4604, 2026-06-11 09:00:00.000, 2026-06-13 09:00:00.000) (4605, 2026-06-11 08:00:00.000, 2026-06-11 10:00:00.000) (4606, 2026-06-12 08:00:00.000, 2026-06-12 09:00:00.000) (4608, 2026-06-01 08:00:00.000, 2026-06-02 08:00:00.000) (4611, 2026-06-13 08:00:00.000, 2026-06-14 08:00:00.000) (4612, 2026-06-20 08:00:00.000, 2026-06-20 09:00:00.000)
 sql, executed 1x:
-  select this_.{7 columns}
-  from USER_PERMISSION_PROFILE this_
-  where this_.USER_FK=? and this_.PROFILE in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and this_.ACTIVE=?
+  select userpermis0_.{7 columns}
+  from USER_PERMISSION_PROFILE userpermis0_
+  where userpermis0_.USER_FK=? and (userpermis0_.PROFILE in (? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ?)) and userpermis0_.ACTIVE=?
   -- 121, 'TRIAL_DETAIL_ALL_DEPARTMENTS', 'TRIAL_DETAIL_IDENTITY_DEPARTMENT', 'TRIAL_DETAIL_TEAM_MEMBER', 'TRIAL_DETAIL_USER_DEPARTMENT', 'TRIAL_MASTER_ALL_DEPARTMENTS', 'TRIAL_MASTER_IDENTITY_DEPARTMENT', 'TRIAL_MASTER_TEAM_MEMBER', 'TRIAL_MASTER_USER_DEPARTMENT', 'TRIAL_SIGNUP', 'TRIAL_VIEW_ALL_DEPARTMENTS', 'TRIAL_VIEW_IDENTITY_DEPARTMENT', 'TRIAL_VIEW_TEAM_MEMBER', 'TRIAL_VIEW_USER_DEPARTMENT', true
 sql, executed 1x:
   select visitsched0_.ID as col_0_0_, cast(inputfield4_.TIMESTAMP_VALUE + coalesce(visitsched0_.OFFSET_SECONDS,0) * interval '1 seconds' as timestamp) as col_1_0_, cast(inputfield7_.TIMESTAMP_VALUE + coalesce(visitsched0_.OFFSET_SECONDS,0) * interval '1 seconds' as timestamp) as col_2_0_, cast(inputfield4_.TIMESTAMP_VALUE + coalesce(visitsched0_.OFFSET_SECONDS,0) * interval '1 seconds' + coalesce(visitsched0_.DURATION,0) * interval '1 seconds' as timestamp) as col_3_0_, cast(probandlis3_.PROBAND_FK as int8) as col_4_0_
@@ -591,9 +591,9 @@ sql, executed 9x:
 count: 8
 in any order: (4601, 2026-06-12 08:00:00.000, 2026-06-12 10:00:00.000) (4602, 2026-06-14 08:00:00.000, 2026-06-16 12:00:00.000) (4603, 2026-06-25 08:00:00.000, 2026-06-26 08:00:00.000) (4604, 2026-06-11 09:00:00.000, 2026-06-13 09:00:00.000) (4605, 2026-06-11 08:00:00.000, 2026-06-11 10:00:00.000) (4606, 2026-06-12 08:00:00.000, 2026-06-12 09:00:00.000) (4608, 2026-06-01 08:00:00.000, 2026-06-02 08:00:00.000) (4611, 2026-06-13 08:00:00.000, 2026-06-14 08:00:00.000)
 sql, executed 1x:
-  select this_.{7 columns}
-  from USER_PERMISSION_PROFILE this_
-  where this_.USER_FK=? and this_.PROFILE in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and this_.ACTIVE=?
+  select userpermis0_.{7 columns}
+  from USER_PERMISSION_PROFILE userpermis0_
+  where userpermis0_.USER_FK=? and (userpermis0_.PROFILE in (? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ?)) and userpermis0_.ACTIVE=?
   -- 122, 'TRIAL_DETAIL_ALL_DEPARTMENTS', 'TRIAL_DETAIL_IDENTITY_DEPARTMENT', 'TRIAL_DETAIL_TEAM_MEMBER', 'TRIAL_DETAIL_USER_DEPARTMENT', 'TRIAL_MASTER_ALL_DEPARTMENTS', 'TRIAL_MASTER_IDENTITY_DEPARTMENT', 'TRIAL_MASTER_TEAM_MEMBER', 'TRIAL_MASTER_USER_DEPARTMENT', 'TRIAL_SIGNUP', 'TRIAL_VIEW_ALL_DEPARTMENTS', 'TRIAL_VIEW_IDENTITY_DEPARTMENT', 'TRIAL_VIEW_TEAM_MEMBER', 'TRIAL_VIEW_USER_DEPARTMENT', true
 sql, executed 1x:
   select visitsched0_.ID as col_0_0_, cast(inputfield4_.TIMESTAMP_VALUE + coalesce(visitsched0_.OFFSET_SECONDS,0) * interval '1 seconds' as timestamp) as col_1_0_, cast(inputfield7_.TIMESTAMP_VALUE + coalesce(visitsched0_.OFFSET_SECONDS,0) * interval '1 seconds' as timestamp) as col_2_0_, cast(inputfield4_.TIMESTAMP_VALUE + coalesce(visitsched0_.OFFSET_SECONDS,0) * interval '1 seconds' + coalesce(visitsched0_.DURATION,0) * interval '1 seconds' as timestamp) as col_3_0_, cast(probandlis3_.PROBAND_FK as int8) as col_4_0_
@@ -898,9 +898,9 @@ sql, executed 1x:
 count: 15
 in any order: (1001, (4604, 2026-06-11 09:00:00.000, 2026-06-13 09:00:00.000)) (1001, (4605, 2026-06-11 08:00:00.000, 2026-06-11 10:00:00.000)) (1001, (4606, 2026-06-12 08:00:00.000, 2026-06-12 09:00:00.000)) (1001, (4612, 2026-06-20 08:00:00.000, 2026-06-20 09:00:00.000)) (1002, (4606, 2026-06-15 08:00:00.000, 2026-06-15 09:00:00.000)) (1003, (4605, 2026-06-18 08:00:00.000, 2026-06-18 10:00:00.000)) (1003, (4606, 2026-06-19 08:00:00.000, 2026-06-19 09:00:00.000)) (1006, (4604, 2026-07-01 09:00:00.000, 2026-07-03 09:00:00.000)) (1006, (4606, 2026-07-02 08:00:00.000, 2026-07-02 09:00:00.000)) (1010, (4612, 2026-06-20 08:00:00.000, 2026-06-20 09:00:00.000)) (null, (4601, 2026-06-12 08:00:00.000, 2026-06-12 10:00:00.000)) (null, (4602, 2026-06-14 08:00:00.000, 2026-06-16 12:00:00.000)) (null, (4603, 2026-06-25 08:00:00.000, 2026-06-26 08:00:00.000)) (null, (4608, 2026-06-01 08:00:00.000, 2026-06-02 08:00:00.000)) (null, (4611, 2026-06-13 08:00:00.000, 2026-06-14 08:00:00.000))
 sql, executed 1x:
-  select this_.{7 columns}
-  from USER_PERMISSION_PROFILE this_
-  where this_.USER_FK=? and this_.PROFILE in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and this_.ACTIVE=?
+  select userpermis0_.{7 columns}
+  from USER_PERMISSION_PROFILE userpermis0_
+  where userpermis0_.USER_FK=? and (userpermis0_.PROFILE in (? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ?)) and userpermis0_.ACTIVE=?
   -- 121, 'TRIAL_DETAIL_ALL_DEPARTMENTS', 'TRIAL_DETAIL_IDENTITY_DEPARTMENT', 'TRIAL_DETAIL_TEAM_MEMBER', 'TRIAL_DETAIL_USER_DEPARTMENT', 'TRIAL_MASTER_ALL_DEPARTMENTS', 'TRIAL_MASTER_IDENTITY_DEPARTMENT', 'TRIAL_MASTER_TEAM_MEMBER', 'TRIAL_MASTER_USER_DEPARTMENT', 'TRIAL_SIGNUP', 'TRIAL_VIEW_ALL_DEPARTMENTS', 'TRIAL_VIEW_IDENTITY_DEPARTMENT', 'TRIAL_VIEW_TEAM_MEMBER', 'TRIAL_VIEW_USER_DEPARTMENT', true
 sql, executed 1x:
   select visitsched0_.ID as col_0_0_, cast(inputfield4_.TIMESTAMP_VALUE + coalesce(visitsched0_.OFFSET_SECONDS,0) * interval '1 seconds' as timestamp) as col_1_0_, cast(inputfield7_.TIMESTAMP_VALUE + coalesce(visitsched0_.OFFSET_SECONDS,0) * interval '1 seconds' as timestamp) as col_2_0_, cast(inputfield4_.TIMESTAMP_VALUE + coalesce(visitsched0_.OFFSET_SECONDS,0) * interval '1 seconds' + coalesce(visitsched0_.DURATION,0) * interval '1 seconds' as timestamp) as col_3_0_, cast(probandlis3_.PROBAND_FK as int8) as col_4_0_

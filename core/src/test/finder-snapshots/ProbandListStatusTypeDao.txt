@@ -2,58 +2,58 @@
 count: 4
 ProbandListStatusType in this order: 221 222 8411 8412
 sql, executed 1x:
-  select this_.{12 columns}
-  from PROBAND_LIST_STATUS_TYPE this_
-  order by this_.ID asc
+  select probandlis0_.{12 columns}
+  from PROBAND_LIST_STATUS_TYPE probandlis0_
+  order by probandlis0_.ID asc
 
 == findByPerson: person
 count: 3
 ProbandListStatusType in this order: 221 222 8411
 sql, executed 1x:
-  select this_.{12 columns}
-  from PROBAND_LIST_STATUS_TYPE this_
-  where this_.PERSON=?
-  order by this_.ID asc
+  select probandlis0_.{12 columns}
+  from PROBAND_LIST_STATUS_TYPE probandlis0_
+  where probandlis0_.PERSON=?
+  order by probandlis0_.ID asc
   -- true
 
 == findByPerson: animal
 count: 1
 ProbandListStatusType in this order: 8412
 sql, executed 1x:
-  select this_.{12 columns}
-  from PROBAND_LIST_STATUS_TYPE this_
-  where this_.PERSON=?
-  order by this_.ID asc
+  select probandlis0_.{12 columns}
+  from PROBAND_LIST_STATUS_TYPE probandlis0_
+  where probandlis0_.PERSON=?
+  order by probandlis0_.ID asc
   -- false
 
 == findInitialStates: all
 count: 3
 ProbandListStatusType in this order: 221 8411 8412
 sql, executed 1x:
-  select this_.{12 columns}
-  from PROBAND_LIST_STATUS_TYPE this_
-  where this_.INITIAL=?
-  order by this_.ID asc
+  select probandlis0_.{12 columns}
+  from PROBAND_LIST_STATUS_TYPE probandlis0_
+  where probandlis0_.INITIAL=?
+  order by probandlis0_.ID asc
   -- true
 
 == findInitialStates: signup
 count: 1
 ProbandListStatusType in this order: 8411
 sql, executed 1x:
-  select this_.{12 columns}
-  from PROBAND_LIST_STATUS_TYPE this_
-  where this_.INITIAL=? and this_.SIGNUP=?
-  order by this_.ID asc
+  select probandlis0_.{12 columns}
+  from PROBAND_LIST_STATUS_TYPE probandlis0_
+  where probandlis0_.INITIAL=? and probandlis0_.SIGNUP=?
+  order by probandlis0_.ID asc
   -- true, true
 
 == findInitialStates: not signup, person
 count: 1
 ProbandListStatusType in this order: 221
 sql, executed 1x:
-  select this_.{12 columns}
-  from PROBAND_LIST_STATUS_TYPE this_
-  where this_.INITIAL=? and this_.SIGNUP=? and this_.PERSON=?
-  order by this_.ID asc
+  select probandlis0_.{12 columns}
+  from PROBAND_LIST_STATUS_TYPE probandlis0_
+  where probandlis0_.INITIAL=? and probandlis0_.SIGNUP=? and probandlis0_.PERSON=?
+  order by probandlis0_.ID asc
   -- true, false, true
 
 == findTransitions: two, itself among them

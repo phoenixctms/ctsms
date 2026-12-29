@@ -143,9 +143,9 @@ sql, executed 1x:
 count: 2
 InventoryBooking in this order: 6103 6108
 sql, executed 1x:
-  select this_.{7 columns}
-  from USER_PERMISSION_PROFILE this_
-  where this_.USER_FK=? and this_.PROFILE in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and this_.ACTIVE=?
+  select userpermis0_.{7 columns}
+  from USER_PERMISSION_PROFILE userpermis0_
+  where userpermis0_.USER_FK=? and (userpermis0_.PROFILE in (? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ?)) and userpermis0_.ACTIVE=?
   -- 121, 'COURSE_DETAIL_ALL_DEPARTMENTS', 'COURSE_DETAIL_IDENTITY_DEPARTMENT', 'COURSE_DETAIL_LECTURER', 'COURSE_DETAIL_USER_DEPARTMENT', 'COURSE_MASTER_ALL_DEPARTMENTS', 'COURSE_MASTER_IDENTITY_DEPARTMENT', 'COURSE_MASTER_LECTURER', 'COURSE_MASTER_USER_DEPARTMENT', 'COURSE_VIEW_ALL_DEPARTMENTS', 'COURSE_VIEW_IDENTITY_DEPARTMENT', 'COURSE_VIEW_LECTURER', 'COURSE_VIEW_USER_DEPARTMENT', true
 sql, executed 1x:
   select inventoryb0_.ID, courseimpl1_.ID, inventoryb0_.{12 columns}, courseimpl1_.{28 columns}
@@ -161,9 +161,9 @@ sql, executed 1x:
 count: 4
 InventoryBooking in this order: 6109 6101 6105 6107
 sql, executed 1x:
-  select this_.{7 columns}
-  from USER_PERMISSION_PROFILE this_
-  where this_.USER_FK=? and this_.PROFILE in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and this_.ACTIVE=?
+  select userpermis0_.{7 columns}
+  from USER_PERMISSION_PROFILE userpermis0_
+  where userpermis0_.USER_FK=? and (userpermis0_.PROFILE in (? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ?)) and userpermis0_.ACTIVE=?
   -- 121, 'TRIAL_DETAIL_ALL_DEPARTMENTS', 'TRIAL_DETAIL_IDENTITY_DEPARTMENT', 'TRIAL_DETAIL_TEAM_MEMBER', 'TRIAL_DETAIL_USER_DEPARTMENT', 'TRIAL_MASTER_ALL_DEPARTMENTS', 'TRIAL_MASTER_IDENTITY_DEPARTMENT', 'TRIAL_MASTER_TEAM_MEMBER', 'TRIAL_MASTER_USER_DEPARTMENT', 'TRIAL_SIGNUP', 'TRIAL_VIEW_ALL_DEPARTMENTS', 'TRIAL_VIEW_IDENTITY_DEPARTMENT', 'TRIAL_VIEW_TEAM_MEMBER', 'TRIAL_VIEW_USER_DEPARTMENT', true
 sql, executed 1x:
   select inventoryb0_.ID, trialimpl1_.ID, inventoryb0_.{12 columns}, trialimpl1_.{31 columns}
@@ -179,9 +179,9 @@ sql, executed 1x:
 count: 1
 InventoryBooking in this order: 6103
 sql, executed 1x:
-  select this_.{7 columns}
-  from USER_PERMISSION_PROFILE this_
-  where this_.USER_FK=? and this_.PROFILE in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and this_.ACTIVE=?
+  select userpermis0_.{7 columns}
+  from USER_PERMISSION_PROFILE userpermis0_
+  where userpermis0_.USER_FK=? and (userpermis0_.PROFILE in (? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ?)) and userpermis0_.ACTIVE=?
   -- 122, 'COURSE_DETAIL_ALL_DEPARTMENTS', 'COURSE_DETAIL_IDENTITY_DEPARTMENT', 'COURSE_DETAIL_LECTURER', 'COURSE_DETAIL_USER_DEPARTMENT', 'COURSE_MASTER_ALL_DEPARTMENTS', 'COURSE_MASTER_IDENTITY_DEPARTMENT', 'COURSE_MASTER_LECTURER', 'COURSE_MASTER_USER_DEPARTMENT', 'COURSE_VIEW_ALL_DEPARTMENTS', 'COURSE_VIEW_IDENTITY_DEPARTMENT', 'COURSE_VIEW_LECTURER', 'COURSE_VIEW_USER_DEPARTMENT', true
 sql, executed 1x:
   select inventoryb0_.ID, courseimpl1_.ID, inventoryb0_.{12 columns}, courseimpl1_.{28 columns}
@@ -197,9 +197,9 @@ sql, executed 1x:
 count: 2
 InventoryBooking in this order: 6109 6101
 sql, executed 1x:
-  select this_.{7 columns}
-  from USER_PERMISSION_PROFILE this_
-  where this_.USER_FK=? and this_.PROFILE in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and this_.ACTIVE=?
+  select userpermis0_.{7 columns}
+  from USER_PERMISSION_PROFILE userpermis0_
+  where userpermis0_.USER_FK=? and (userpermis0_.PROFILE in (? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ?)) and userpermis0_.ACTIVE=?
   -- 122, 'TRIAL_DETAIL_ALL_DEPARTMENTS', 'TRIAL_DETAIL_IDENTITY_DEPARTMENT', 'TRIAL_DETAIL_TEAM_MEMBER', 'TRIAL_DETAIL_USER_DEPARTMENT', 'TRIAL_MASTER_ALL_DEPARTMENTS', 'TRIAL_MASTER_IDENTITY_DEPARTMENT', 'TRIAL_MASTER_TEAM_MEMBER', 'TRIAL_MASTER_USER_DEPARTMENT', 'TRIAL_SIGNUP', 'TRIAL_VIEW_ALL_DEPARTMENTS', 'TRIAL_VIEW_IDENTITY_DEPARTMENT', 'TRIAL_VIEW_TEAM_MEMBER', 'TRIAL_VIEW_USER_DEPARTMENT', true
 sql, executed 1x:
   select inventoryb0_.ID, trialimpl1_.ID, inventoryb0_.{12 columns}, trialimpl1_.{31 columns}
@@ -362,9 +362,9 @@ sql, executed 2x:
 count: 2
 InventoryBooking in any order: 6103 6108
 sql, executed 1x:
-  select this_.{7 columns}
-  from USER_PERMISSION_PROFILE this_
-  where this_.USER_FK=? and this_.PROFILE in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and this_.ACTIVE=?
+  select userpermis0_.{7 columns}
+  from USER_PERMISSION_PROFILE userpermis0_
+  where userpermis0_.USER_FK=? and (userpermis0_.PROFILE in (? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ?)) and userpermis0_.ACTIVE=?
   -- 121, 'COURSE_DETAIL_ALL_DEPARTMENTS', 'COURSE_DETAIL_IDENTITY_DEPARTMENT', 'COURSE_DETAIL_LECTURER', 'COURSE_DETAIL_USER_DEPARTMENT', 'COURSE_MASTER_ALL_DEPARTMENTS', 'COURSE_MASTER_IDENTITY_DEPARTMENT', 'COURSE_MASTER_LECTURER', 'COURSE_MASTER_USER_DEPARTMENT', 'COURSE_VIEW_ALL_DEPARTMENTS', 'COURSE_VIEW_IDENTITY_DEPARTMENT', 'COURSE_VIEW_LECTURER', 'COURSE_VIEW_USER_DEPARTMENT', true
 sql, executed 1x:
   select inventoryb0_.ID, courseimpl1_.ID, inventoryb0_.{12 columns}, courseimpl1_.{28 columns}
@@ -379,9 +379,9 @@ sql, executed 1x:
 count: 1
 InventoryBooking in any order: 6103
 sql, executed 1x:
-  select this_.{7 columns}
-  from USER_PERMISSION_PROFILE this_
-  where this_.USER_FK=? and this_.PROFILE in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and this_.ACTIVE=?
+  select userpermis0_.{7 columns}
+  from USER_PERMISSION_PROFILE userpermis0_
+  where userpermis0_.USER_FK=? and (userpermis0_.PROFILE in (? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ?)) and userpermis0_.ACTIVE=?
   -- 122, 'COURSE_DETAIL_ALL_DEPARTMENTS', 'COURSE_DETAIL_IDENTITY_DEPARTMENT', 'COURSE_DETAIL_LECTURER', 'COURSE_DETAIL_USER_DEPARTMENT', 'COURSE_MASTER_ALL_DEPARTMENTS', 'COURSE_MASTER_IDENTITY_DEPARTMENT', 'COURSE_MASTER_LECTURER', 'COURSE_MASTER_USER_DEPARTMENT', 'COURSE_VIEW_ALL_DEPARTMENTS', 'COURSE_VIEW_IDENTITY_DEPARTMENT', 'COURSE_VIEW_LECTURER', 'COURSE_VIEW_USER_DEPARTMENT', true
 sql, executed 1x:
   select inventoryb0_.ID, courseimpl1_.ID, inventoryb0_.{12 columns}, courseimpl1_.{28 columns}
@@ -770,9 +770,9 @@ sql, executed 1x:
 count: 4
 InventoryBooking in any order: 6101 6105 6107 6109
 sql, executed 1x:
-  select this_.{7 columns}
-  from USER_PERMISSION_PROFILE this_
-  where this_.USER_FK=? and this_.PROFILE in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and this_.ACTIVE=?
+  select userpermis0_.{7 columns}
+  from USER_PERMISSION_PROFILE userpermis0_
+  where userpermis0_.USER_FK=? and (userpermis0_.PROFILE in (? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ?)) and userpermis0_.ACTIVE=?
   -- 121, 'TRIAL_DETAIL_ALL_DEPARTMENTS', 'TRIAL_DETAIL_IDENTITY_DEPARTMENT', 'TRIAL_DETAIL_TEAM_MEMBER', 'TRIAL_DETAIL_USER_DEPARTMENT', 'TRIAL_MASTER_ALL_DEPARTMENTS', 'TRIAL_MASTER_IDENTITY_DEPARTMENT', 'TRIAL_MASTER_TEAM_MEMBER', 'TRIAL_MASTER_USER_DEPARTMENT', 'TRIAL_SIGNUP', 'TRIAL_VIEW_ALL_DEPARTMENTS', 'TRIAL_VIEW_IDENTITY_DEPARTMENT', 'TRIAL_VIEW_TEAM_MEMBER', 'TRIAL_VIEW_USER_DEPARTMENT', true
 sql, executed 1x:
   select inventoryb0_.ID, trialimpl1_.ID, inventoryb0_.{12 columns}, trialimpl1_.{31 columns}

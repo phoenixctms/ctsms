@@ -2,37 +2,37 @@
 count: 3
 TrainingRecordSection in this order: 9131 6173 6174
 sql, executed 1x:
-  select this_.{6 columns}
-  from TRAINING_RECORD_SECTION this_
-  order by this_.POSITION asc
+  select trainingre0_.{6 columns}
+  from TRAINING_RECORD_SECTION trainingre0_
+  order by trainingre0_.POSITION asc
 
 == findByVisibleIdSorted: visible
 count: 2
 TrainingRecordSection in this order: 6173 6174
 sql, executed 1x:
-  select this_.{6 columns}
-  from TRAINING_RECORD_SECTION this_
-  where this_.VISIBLE=?
-  order by this_.POSITION asc
+  select trainingre0_.{6 columns}
+  from TRAINING_RECORD_SECTION trainingre0_
+  where trainingre0_.VISIBLE=?
+  order by trainingre0_.POSITION asc
   -- true
 
 == findByVisibleIdSorted: visible, or the id of a hidden one
 count: 3
 TrainingRecordSection in this order: 9131 6173 6174
 sql, executed 1x:
-  select this_.{6 columns}
-  from TRAINING_RECORD_SECTION this_
-  where (this_.VISIBLE=? or this_.ID = ?)
-  order by this_.POSITION asc
+  select trainingre0_.{6 columns}
+  from TRAINING_RECORD_SECTION trainingre0_
+  where trainingre0_.VISIBLE=? or trainingre0_.ID=?
+  order by trainingre0_.POSITION asc
   -- true, 9131
 
 == findByVisibleIdSorted: id only
 count: 3
 TrainingRecordSection in this order: 9131 6173 6174
 sql, executed 1x:
-  select this_.{6 columns}
-  from TRAINING_RECORD_SECTION this_
-  where ((this_.VISIBLE=? or this_.VISIBLE=?) or this_.ID = ?)
-  order by this_.POSITION asc
+  select trainingre0_.{6 columns}
+  from TRAINING_RECORD_SECTION trainingre0_
+  where trainingre0_.VISIBLE=? or trainingre0_.VISIBLE=? or trainingre0_.ID=?
+  order by trainingre0_.POSITION asc
   -- true, false, 9131
 

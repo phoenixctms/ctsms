@@ -2,10 +2,10 @@
 count: 2
 TrialStatusType in this order: 301 9002
 sql, executed 1x:
-  select this_.{8 columns}
-  from TRIAL_STATUS_TYPE this_
-  where this_.INITIAL=?
-  order by this_.ID asc
+  select trialstatu0_.{8 columns}
+  from TRIAL_STATUS_TYPE trialstatu0_
+  where trialstatu0_.INITIAL=?
+  order by trialstatu0_.ID asc
   -- true
 sql, executed 1x:
   select actions0_.TRIAL_STATUS_TYPES_FK, actions0_.ACTIONS_FK, trialstatu1_.ID, trialstatu1_.ACTION

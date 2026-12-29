@@ -3,12 +3,12 @@ count: 2
 Procedure in this order: 8122 8123
 row count: 4
 sql, executed 1x:
-  select count(*) as y0_
-  from PROCEDURE this_
+  select count(*) as col_0_0_
+  from PROCEDURE procedurei0_
 sql, executed 1x:
-  select this_.{11 columns}
-  from PROCEDURE this_
-  order by this_.ID asc
+  select procedurei0_.{11 columns}
+  from PROCEDURE procedurei0_
+  order by procedurei0_.ID asc
   limit ?
   offset ?
   -- 2, 1
@@ -17,49 +17,49 @@ sql, executed 1x:
 count: 3
 Procedure in any order: 8121 8122 8123
 sql, executed 1x:
-  select this_.{11 columns}
-  from PROCEDURE this_
-  where this_.PROBAND_FK=?
+  select procedurei0_.{11 columns}
+  from PROCEDURE procedurei0_
+  where procedurei0_.PROBAND_FK=?
   -- 1002
 
 == findCollidingProbandCodeInterval: no start
 count: 1
 Procedure in any order: 8123
 sql, executed 1x:
-  select this_.{11 columns}
-  from PROCEDURE this_
-  where this_.START is null and this_.PROBAND_FK=?
+  select procedurei0_.{11 columns}
+  from PROCEDURE procedurei0_
+  where (procedurei0_.START is null) and procedurei0_.PROBAND_FK=?
   -- 1002
 
 == findCollidingProbandCodeInterval: no end
 count: 1
 Procedure in any order: 8121
 sql, executed 1x:
-  select this_.{11 columns}
-  from PROCEDURE this_
-  where this_.START is not null and ((this_.STOP is null and this_.START>=?) or (this_.STOP is not null and (this_.START>=? or this_.STOP>=?))) and this_.PROBAND_FK=?
+  select procedurei0_.{11 columns}
+  from PROCEDURE procedurei0_
+  where (procedurei0_.START is not null) and ((procedurei0_.STOP is null) and procedurei0_.START>=? or (procedurei0_.STOP is not null) and (procedurei0_.START>=? or procedurei0_.STOP>=?)) and procedurei0_.PROBAND_FK=?
   -- 2026-06-15 00:00:00.000, 2026-06-15 00:00:00.000, 2026-06-15 00:00:00.000, 1002
 
 == findCollidingProbandCodeInterval: interval, code
 count: 1
 Procedure in any order: 8121
 sql, executed 1x:
-  select this_.{11 columns}
-  from PROCEDURE this_
-  where this_.START is not null and ((this_.STOP is null and (this_.START>=? and this_.START<=?)) or (this_.STOP is not null and (((this_.START>=? and this_.START<=?) or (this_.STOP>=? and this_.STOP<=?)) or (this_.START<=? and this_.STOP>=?)))) and this_.PROBAND_FK=? and this_.CODE_FK=?
+  select procedurei0_.{11 columns}
+  from PROCEDURE procedurei0_
+  where (procedurei0_.START is not null) and ((procedurei0_.STOP is null) and procedurei0_.START>=? and procedurei0_.START<=? or (procedurei0_.STOP is not null) and (procedurei0_.START>=? and procedurei0_.START<=? or procedurei0_.STOP>=? and procedurei0_.STOP<=? or procedurei0_.START<=? and procedurei0_.STOP>=?)) and procedurei0_.PROBAND_FK=? and procedurei0_.CODE_FK=?
   -- 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 1002, 8071
 
 == getCount: all
 value: 4
 sql, executed 1x:
-  select count(*) as y0_
-  from PROCEDURE this_
+  select count(*) as col_0_0_
+  from PROCEDURE procedurei0_
 
 == getCount: proband
 value: 3
 sql, executed 1x:
-  select count(*) as y0_
-  from PROCEDURE this_
-  where this_.PROBAND_FK=?
+  select count(*) as col_0_0_
+  from PROCEDURE procedurei0_
+  where procedurei0_.PROBAND_FK=?
   -- 1002
 

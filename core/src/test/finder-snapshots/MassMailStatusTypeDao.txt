@@ -2,10 +2,10 @@
 count: 1
 MassMailStatusType in this order: 4703
 sql, executed 1x:
-  select this_.{7 columns}
-  from MASS_MAIL_STATUS_TYPE this_
-  where this_.INITIAL=?
-  order by this_.ID asc
+  select massmailst0_.{7 columns}
+  from MASS_MAIL_STATUS_TYPE massmailst0_
+  where massmailst0_.INITIAL=?
+  order by massmailst0_.ID asc
   -- true
 
 == findTransitions: three, itself among them

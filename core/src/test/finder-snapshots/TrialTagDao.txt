@@ -2,58 +2,58 @@
 count: 3
 TrialTag in any order: 9141 9142 9143
 sql, executed 1x:
-  select this_.{9 columns}
-  from TRIAL_TAG this_
+  select trialtagim0_.{9 columns}
+  from TRIAL_TAG trialtagim0_
 
 == findByNotifyMissing: notify
 count: 2
 TrialTag in any order: 9142 9143
 sql, executed 1x:
-  select this_.{9 columns}
-  from TRIAL_TAG this_
-  where this_.NOTIFY_MISSING=?
+  select trialtagim0_.{9 columns}
+  from TRIAL_TAG trialtagim0_
+  where trialtagim0_.NOTIFY_MISSING=?
   -- true
 
 == findByVisibleIdExcelPayoffs: all
 count: 3
 TrialTag in any order: 9141 9142 9143
 sql, executed 1x:
-  select this_.{9 columns}
-  from TRIAL_TAG this_
+  select trialtagim0_.{9 columns}
+  from TRIAL_TAG trialtagim0_
 
 == findByVisibleIdExcelPayoffs: visible
 count: 2
 TrialTag in any order: 9141 9142
 sql, executed 1x:
-  select this_.{9 columns}
-  from TRIAL_TAG this_
-  where this_.VISIBLE=?
+  select trialtagim0_.{9 columns}
+  from TRIAL_TAG trialtagim0_
+  where trialtagim0_.VISIBLE=?
   -- true
 
 == findByVisibleIdExcelPayoffs: visible, or the id of a hidden one
 count: 3
 TrialTag in any order: 9141 9142 9143
 sql, executed 1x:
-  select this_.{9 columns}
-  from TRIAL_TAG this_
-  where (this_.VISIBLE=? or this_.ID = ?)
+  select trialtagim0_.{9 columns}
+  from TRIAL_TAG trialtagim0_
+  where trialtagim0_.VISIBLE=? or trialtagim0_.ID=?
   -- true, 9143
 
 == findByVisibleIdExcelPayoffs: in Excel
 count: 2
 TrialTag in any order: 9141 9143
 sql, executed 1x:
-  select this_.{9 columns}
-  from TRIAL_TAG this_
-  where this_.EXCEL=?
+  select trialtagim0_.{9 columns}
+  from TRIAL_TAG trialtagim0_
+  where trialtagim0_.EXCEL=?
   -- true
 
 == findByVisibleIdExcelPayoffs: in Excel, not for payoffs
 count: 1
 TrialTag in any order: 9141
 sql, executed 1x:
-  select this_.{9 columns}
-  from TRIAL_TAG this_
-  where this_.EXCEL=? and this_.PAYOFFS=?
+  select trialtagim0_.{9 columns}
+  from TRIAL_TAG trialtagim0_
+  where trialtagim0_.EXCEL=? and trialtagim0_.PAYOFFS=?
   -- true, false
 

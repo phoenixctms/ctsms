@@ -2,33 +2,33 @@
 count: 3
 StaffStatusType in any order: 6021 6022 801
 sql, executed 1x:
-  select this_.{5 columns}
-  from STAFF_STATUS_TYPE this_
+  select staffstatu0_.{5 columns}
+  from STAFF_STATUS_TYPE staffstatu0_
 
 == findByVisibleId: visible
 count: 1
 StaffStatusType in any order: 801
 sql, executed 1x:
-  select this_.{5 columns}
-  from STAFF_STATUS_TYPE this_
-  where this_.VISIBLE=?
+  select staffstatu0_.{5 columns}
+  from STAFF_STATUS_TYPE staffstatu0_
+  where staffstatu0_.VISIBLE=?
   -- true
 
 == findByVisibleId: visible, or the id of a hidden one
 count: 2
 StaffStatusType in any order: 6021 801
 sql, executed 1x:
-  select this_.{5 columns}
-  from STAFF_STATUS_TYPE this_
-  where (this_.VISIBLE=? or this_.ID = ?)
+  select staffstatu0_.{5 columns}
+  from STAFF_STATUS_TYPE staffstatu0_
+  where staffstatu0_.VISIBLE=? or staffstatu0_.ID=?
   -- true, 6021
 
 == findByVisibleId: id only
 count: 3
 StaffStatusType in any order: 6021 6022 801
 sql, executed 1x:
-  select this_.{5 columns}
-  from STAFF_STATUS_TYPE this_
-  where ((this_.VISIBLE=? or this_.VISIBLE=?) or this_.ID = ?)
+  select staffstatu0_.{5 columns}
+  from STAFF_STATUS_TYPE staffstatu0_
+  where staffstatu0_.VISIBLE=? or staffstatu0_.VISIBLE=? or staffstatu0_.ID=?
   -- true, false, 6021
 

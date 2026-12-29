@@ -2,33 +2,33 @@
 count: 3
 TimelineEventType in any order: 5601 808 9135
 sql, executed 1x:
-  select this_.{12 columns}
-  from TIMELINE_EVENT_TYPE this_
+  select timelineev0_.{12 columns}
+  from TIMELINE_EVENT_TYPE timelineev0_
 
 == findByVisibleId: visible
 count: 1
 TimelineEventType in any order: 9135
 sql, executed 1x:
-  select this_.{12 columns}
-  from TIMELINE_EVENT_TYPE this_
-  where this_.VISIBLE=?
+  select timelineev0_.{12 columns}
+  from TIMELINE_EVENT_TYPE timelineev0_
+  where timelineev0_.VISIBLE=?
   -- true
 
 == findByVisibleId: visible, or the id of a hidden one
 count: 2
 TimelineEventType in any order: 5601 9135
 sql, executed 1x:
-  select this_.{12 columns}
-  from TIMELINE_EVENT_TYPE this_
-  where (this_.VISIBLE=? or this_.ID = ?)
+  select timelineev0_.{12 columns}
+  from TIMELINE_EVENT_TYPE timelineev0_
+  where timelineev0_.VISIBLE=? or timelineev0_.ID=?
   -- true, 5601
 
 == findByVisibleId: id only
 count: 3
 TimelineEventType in any order: 5601 808 9135
 sql, executed 1x:
-  select this_.{12 columns}
-  from TIMELINE_EVENT_TYPE this_
-  where ((this_.VISIBLE=? or this_.VISIBLE=?) or this_.ID = ?)
+  select timelineev0_.{12 columns}
+  from TIMELINE_EVENT_TYPE timelineev0_
+  where timelineev0_.VISIBLE=? or timelineev0_.VISIBLE=? or timelineev0_.ID=?
   -- true, false, 5601
 

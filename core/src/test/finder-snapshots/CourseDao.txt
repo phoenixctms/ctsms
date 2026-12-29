@@ -2,19 +2,19 @@
 count: 3
 Course in any order: 5003 831 841
 sql, executed 2x:
-  select this_.ID, this_.TIE, this_.NAME_L10N_KEY
-  from CRITERION_TIE this_
-  order by this_.ID asc
+  select criteriont0_.ID, criteriont0_.TIE, criteriont0_.NAME_L10N_KEY
+  from CRITERION_TIE criteriont0_
+  order by criteriont0_.ID asc
 sql, executed 1x:
-  select this_.{15 columns}
-  from CRITERION_PROPERTY this_
-  where this_.MODULE=?
-  order by this_.ID asc
+  select criterionp0_.{15 columns}
+  from CRITERION_PROPERTY criterionp0_
+  where criterionp0_.MODULE=?
+  order by criterionp0_.ID asc
   -- 'COURSE_DB'
 sql, executed 1x:
-  select this_.ID, this_.RESTRICTION, this_.NAME_L10N_KEY
-  from CRITERION_RESTRICTION this_
-  order by this_.ID asc
+  select criterionr0_.ID, criterionr0_.RESTRICTION, criterionr0_.NAME_L10N_KEY
+  from CRITERION_RESTRICTION criterionr0_
+  order by criterionr0_.ID asc
 sql, executed 1x:
   select distinct courseimpl0_.{29 columns}
   from COURSE courseimpl0_
@@ -27,19 +27,19 @@ count: 1
 Course in this order: 841
 row count: 3
 sql, executed 2x:
-  select this_.ID, this_.TIE, this_.NAME_L10N_KEY
-  from CRITERION_TIE this_
-  order by this_.ID asc
+  select criteriont0_.ID, criteriont0_.TIE, criteriont0_.NAME_L10N_KEY
+  from CRITERION_TIE criteriont0_
+  order by criteriont0_.ID asc
 sql, executed 1x:
-  select this_.{15 columns}
-  from CRITERION_PROPERTY this_
-  where this_.MODULE=?
-  order by this_.ID asc
+  select criterionp0_.{15 columns}
+  from CRITERION_PROPERTY criterionp0_
+  where criterionp0_.MODULE=?
+  order by criterionp0_.ID asc
   -- 'COURSE_DB'
 sql, executed 1x:
-  select this_.ID, this_.RESTRICTION, this_.NAME_L10N_KEY
-  from CRITERION_RESTRICTION this_
-  order by this_.ID asc
+  select criterionr0_.ID, criterionr0_.RESTRICTION, criterionr0_.NAME_L10N_KEY
+  from CRITERION_RESTRICTION criterionr0_
+  order by criterionr0_.ID asc
 sql, executed 1x:
   select count(*)
   from (select distinct courseimpl0_.{29 columns}
@@ -522,19 +522,19 @@ sql, executed 1x:
 == getCountByCriteria: two criterions
 value: 3
 sql, executed 2x:
-  select this_.ID, this_.TIE, this_.NAME_L10N_KEY
-  from CRITERION_TIE this_
-  order by this_.ID asc
+  select criteriont0_.ID, criteriont0_.TIE, criteriont0_.NAME_L10N_KEY
+  from CRITERION_TIE criteriont0_
+  order by criteriont0_.ID asc
 sql, executed 1x:
-  select this_.{15 columns}
-  from CRITERION_PROPERTY this_
-  where this_.MODULE=?
-  order by this_.ID asc
+  select criterionp0_.{15 columns}
+  from CRITERION_PROPERTY criterionp0_
+  where criterionp0_.MODULE=?
+  order by criterionp0_.ID asc
   -- 'COURSE_DB'
 sql, executed 1x:
-  select this_.ID, this_.RESTRICTION, this_.NAME_L10N_KEY
-  from CRITERION_RESTRICTION this_
-  order by this_.ID asc
+  select criterionr0_.ID, criterionr0_.RESTRICTION, criterionr0_.NAME_L10N_KEY
+  from CRITERION_RESTRICTION criterionr0_
+  order by criterionr0_.ID asc
 sql, executed 1x:
   select count(*)
   from (select distinct courseimpl0_.{29 columns}
