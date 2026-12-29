@@ -16,21 +16,6 @@ import java.util.Map;
 import java.util.TimeZone;
 import java.util.regex.Pattern;
 
-import org.hibernate.Criteria;
-import org.hibernate.criterion.CriteriaSpecification;
-import org.hibernate.criterion.DetachedCriteria;
-import org.hibernate.criterion.Junction;
-import org.hibernate.criterion.MatchMode;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.ProjectionList;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
-import org.hibernate.criterion.Subqueries;
-import org.hibernate.engine.spi.SessionFactoryImplementor;
-import org.hibernate.persister.entity.AbstractEntityPersister;
-import org.hibernate.type.AssociationType;
-import org.hibernate.type.ComponentType;
-import org.hibernate.type.EntityType;
 import org.hibernate.type.StandardBasicTypes;
 import org.hibernate.type.Type;
 import org.phoenixctms.ctsms.adapt.ExpirationEntityAdapter;
@@ -59,6 +44,18 @@ import org.phoenixctms.ctsms.enumeration.Sex;
 import org.phoenixctms.ctsms.enumeration.TextBundle;
 import org.phoenixctms.ctsms.enumeration.VariablePeriod;
 import org.phoenixctms.ctsms.enumeration.VisitScheduleDateMode;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaSpecification;
+import org.phoenixctms.ctsms.query.criteria.Criterion;
+import org.phoenixctms.ctsms.query.criteria.DetachedCriteria;
+import org.phoenixctms.ctsms.query.criteria.Junction;
+import org.phoenixctms.ctsms.query.criteria.L10nOrder;
+import org.phoenixctms.ctsms.query.criteria.MatchMode;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.ProjectionList;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.Subqueries;
 import org.phoenixctms.ctsms.security.CryptoUtil;
 import org.phoenixctms.ctsms.security.SearchHashColumn;
 import org.phoenixctms.ctsms.util.AssociationPath;
@@ -179,13 +176,13 @@ public final class CriteriaUtil {
 	/**
 	 * The keys of a localized property whose translation (in the user's language) contains the filter value.
 	 */
-	public static org.hibernate.criterion.Criterion getL10nKeysCriterion(String entityName, String propertyName, String value) {
+	public static Criterion getL10nKeysCriterion(String entityName, String propertyName, String value) {
 		String field = entityName + AssociationPath.ASSOCIATION_PATH_SEPARATOR + propertyName;
 		TextBundle bundle = L10N_FILTER_ENTITY_FIELDS.get(field);
 		if (bundle == null) {
 			return null;
 		}
-		org.hibernate.criterion.Criterion in = getL10nKeysCriterion(bundle, propertyName, L10N_FILTER_LOCALIZED_ENTITIES.contains(entityName) ? "localized" : null, value);
+		Criterion in = getL10nKeysCriterion(bundle, propertyName, L10N_FILTER_LOCALIZED_ENTITIES.contains(entityName) ? "localized" : null, value);
 		if (in != null && L10N_FILTER_INPUT_FIELD_LOCALIZED_FIELDS.contains(field)) {
 			// the input field is not joined in the filter criteria, so its localized flag is checked by a subquery:
 			DetachedCriteria localizedSubQuery = DetachedCriteria.forClass(InputFieldImpl.class); // IMPL!!!!
@@ -224,7 +221,7 @@ public final class CriteriaUtil {
 	/**
 	 * Any of the properties holds one of the keys (IN lists chunked). Never true without keys, an empty disjunction would be no condition.
 	 */
-	public static org.hibernate.criterion.Criterion getL10nKeysInCriterion(Collection<String> keys, String... propertyPaths) {
+	public static Criterion getL10nKeysInCriterion(Collection<String> keys, String... propertyPaths) {
 		if (keys == null || keys.isEmpty()) {
 			return Restrictions.sqlRestriction("1=0");
 		}
@@ -244,7 +241,7 @@ public final class CriteriaUtil {
 	 * with the input field joined as "inputField", and optionally their section or category.
 	 */
 	public static void addL10nNameInfixCriterions(Junction junction, String nameInfix, TextBundle groupBundle, String groupProperty) {
-		org.hibernate.criterion.Criterion[] criterions = new org.hibernate.criterion.Criterion[] {
+		Criterion[] criterions = new Criterion[] {
 				getL10nKeysCriterion(TextBundle.INPUT_FIELD_TITLES, "titleL10nKey", "inputField.localized", nameInfix),
 				getL10nKeysCriterion(TextBundle.INPUT_FIELD_NAMES, "inputField.nameL10nKey", "inputField.localized", nameInfix),
 				getL10nKeysCriterion(TextBundle.INPUT_FIELD_TITLES, "inputField.titleL10nKey", "inputField.localized", nameInfix),
@@ -261,11 +258,11 @@ public final class CriteriaUtil {
 	 * with the input field joined as "inputField0", under the same conditions as the keys themselves.
 	 */
 	public static void addL10nFieldQueryCriterions(Junction junction, String fieldQuery) {
-		org.hibernate.criterion.Criterion title = getL10nKeysCriterion(TextBundle.INPUT_FIELD_TITLES, "titleL10nKey", "inputField0.localized", fieldQuery);
+		Criterion title = getL10nKeysCriterion(TextBundle.INPUT_FIELD_TITLES, "titleL10nKey", "inputField0.localized", fieldQuery);
 		if (title != null) {
 			junction.add(title);
 		}
-		org.hibernate.criterion.Criterion name = getL10nKeysCriterion(TextBundle.INPUT_FIELD_NAMES, "inputField0.nameL10nKey", "inputField0.localized", fieldQuery);
+		Criterion name = getL10nKeysCriterion(TextBundle.INPUT_FIELD_NAMES, "inputField0.nameL10nKey", "inputField0.localized", fieldQuery);
 		if (name != null) {
 			junction.add(Restrictions.and(
 					Restrictions.and(
@@ -273,7 +270,7 @@ public final class CriteriaUtil {
 							Restrictions.or(Restrictions.eq("inputField0.externalId", ""), Restrictions.isNull("inputField0.externalId"))),
 					name));
 		}
-		org.hibernate.criterion.Criterion fieldTitle = getL10nKeysCriterion(TextBundle.INPUT_FIELD_TITLES, "inputField0.titleL10nKey", "inputField0.localized", fieldQuery);
+		Criterion fieldTitle = getL10nKeysCriterion(TextBundle.INPUT_FIELD_TITLES, "inputField0.titleL10nKey", "inputField0.localized", fieldQuery);
 		if (fieldTitle != null) {
 			junction.add(Restrictions.and(
 					Restrictions.or(Restrictions.eq("titleL10nKey", ""), Restrictions.isNull("titleL10nKey")),
@@ -285,14 +282,14 @@ public final class CriteriaUtil {
 	 * The keys held by a property (path) whose translation in a bundle (in the user's language) contains the value,
 	 * optionally only where a localized flag (path) is set; null if no translation matches.
 	 */
-	public static org.hibernate.criterion.Criterion getL10nKeysCriterion(TextBundle bundle, String propertyPath, String localizedPath, String value) {
+	public static Criterion getL10nKeysCriterion(TextBundle bundle, String propertyPath, String localizedPath, String value) {
 		ArrayList<String> keys = new ArrayList<String>(L10nUtil.getMatchingInputFieldL10nKeys(bundle, value));
 		if (keys.size() == 0) {
 			return null;
 		}
-		org.hibernate.criterion.Criterion in = null;
+		Criterion in = null;
 		for (int i = 0; i < keys.size(); i += L10N_FILTER_IN_CHUNK_SIZE) {
-			org.hibernate.criterion.Criterion chunk = Restrictions.in(propertyPath, keys.subList(i, Math.min(i + L10N_FILTER_IN_CHUNK_SIZE, keys.size())));
+			Criterion chunk = Restrictions.in(propertyPath, keys.subList(i, Math.min(i + L10N_FILTER_IN_CHUNK_SIZE, keys.size())));
 			in = (in == null ? chunk : Restrictions.or(in, chunk));
 		}
 		if (localizedPath != null) {
@@ -303,11 +300,11 @@ public final class CriteriaUtil {
 	private final static String UNSUPPORTED_BINARY_RESTRICTION_CRITERION_TYPE = "unsupported binary restriction criterion type {0}";
 	private final static String UNSUPPORTED_UNARY_RESTRICTION_CRITERION_TYPE = "unsupported unary restriction criterion type {0}";
 
-	public static org.hibernate.criterion.Criterion columnMatchesRegex(String columnName, String regexPattern, boolean caseSensitive) {
+	public static Criterion columnMatchesRegex(String columnName, String regexPattern, boolean caseSensitive) {
 		return columnMatchesRegex(columnName, regexPattern, caseSensitive, false);
 	}
 
-	public static org.hibernate.criterion.Criterion columnMatchesRegex(String columnName, String regexPattern, boolean caseSensitive, boolean negate) {
+	public static Criterion columnMatchesRegex(String columnName, String regexPattern, boolean caseSensitive, boolean negate) {
 		String regexOperator;
 		if (negate) {
 			regexOperator = Settings.getString(
@@ -339,17 +336,17 @@ public final class CriteriaUtil {
 		}
 	}
 
-	private static org.hibernate.criterion.Criterion applyAlternativeFilter(SubCriteriaMap criteriaMap, AssociationPath filterFieldAssociationPath, Criteria filterCriteria,
+	private static Criterion applyAlternativeFilter(SubCriteriaMap criteriaMap, AssociationPath filterFieldAssociationPath, Criteria filterCriteria,
 			String value, PSFVO psf) throws Exception {
 		String timeZone = psf != null ? psf.getFilterTimeZone() : null;
 		Class pathClass = criteriaMap.getPropertyClassMap().get(filterFieldAssociationPath.getPathString());
 		// properties of the root entity have no path class:
 		Class l10nPathClass = pathClass != null ? pathClass : (filterFieldAssociationPath.getPathDepth() == 0 ? criteriaMap.getEntity() : null);
-		org.hibernate.criterion.Criterion l10nOr = null;
+		Criterion l10nOr = null;
 		if (l10nPathClass != null) {
 			l10nOr = getL10nKeysCriterion(getEntityName(l10nPathClass), filterFieldAssociationPath.getPropertyName(), value);
 		}
-		org.hibernate.criterion.Criterion or = null;
+		Criterion or = null;
 		if (l10nPathClass != null) {
 			or = applyAlternativeFilters(criteriaMap, filterFieldAssociationPath, filterCriteria, value, l10nPathClass, timeZone);
 		}
@@ -359,13 +356,13 @@ public final class CriteriaUtil {
 		return or;
 	}
 
-	private static org.hibernate.criterion.Criterion applyAlternativeFilters(SubCriteriaMap criteriaMap, AssociationPath filterFieldAssociationPath, Criteria filterCriteria,
+	private static Criterion applyAlternativeFilters(SubCriteriaMap criteriaMap, AssociationPath filterFieldAssociationPath, Criteria filterCriteria,
 			String value, Class pathClass, String timeZone) throws Exception {
 		{
 			String[] altFilterArr = ALTERNATIVE_FILTER_MAP
 					.get(pathClass.getSimpleName() + AssociationPath.ASSOCIATION_PATH_SEPARATOR + filterFieldAssociationPath.getPropertyName());
 			if (altFilterArr != null && altFilterArr.length > 0) {
-				org.hibernate.criterion.Criterion or = null;
+				Criterion or = null;
 				for (int i = altFilterArr.length - 1; i >= 0; i--) {
 					String altFilter = altFilterArr[i];
 					if (ALTERNATIVE_FILTER_FIRST_NAME_VARIANTS.equals(altFilter) || ALTERNATIVE_FILTER_LAST_NAME_VARIANTS.equals(altFilter)) {
@@ -397,7 +394,7 @@ public final class CriteriaUtil {
 		return null;
 	}
 
-	private static org.hibernate.criterion.Criterion getDepartmentNameCriterion(String value) {
+	private static Criterion getDepartmentNameCriterion(String value) {
 		Collection<String> matchingKeys = L10nUtil.getMatchingDepartmentNameL10nKeys(value);
 		if (matchingKeys != null && matchingKeys.size() > 0) {
 			return Restrictions.in(DEPARTMENT_NAME_L10N_KEY_PROPERTY, matchingKeys);
@@ -440,7 +437,7 @@ public final class CriteriaUtil {
 		return propertyClass;
 	}
 
-	private static org.hibernate.criterion.Criterion getAliasVariantsCriterion(String value) {
+	private static Criterion getAliasVariantsCriterion(String value) {
 		Iterator<String[]> aliasVariantsIt = CommonUtil.getAliasVariants(value).iterator();
 		if (aliasVariantsIt.hasNext()) {
 			Junction disjunction = Restrictions.disjunction();
@@ -453,7 +450,7 @@ public final class CriteriaUtil {
 		return null;
 	}
 
-	private static org.hibernate.criterion.Criterion getNormalizedVariantsCriterion(String normalizedPropertyName, String value) {
+	private static Criterion getNormalizedVariantsCriterion(String normalizedPropertyName, String value) {
 		Iterator<String[]> nameVariantsIt = CommonUtil.getOrganisationNameVariants(value).iterator();
 		if (nameVariantsIt.hasNext()) {
 			Junction disjunction = Restrictions.disjunction();
@@ -466,7 +463,7 @@ public final class CriteriaUtil {
 		return null;
 	}
 
-	private static org.hibernate.criterion.Criterion getNormalizedHashVariantsCriterion(Criteria filterCriteria, String normalizedHashPropertyName, String value)
+	private static Criterion getNormalizedHashVariantsCriterion(Criteria filterCriteria, String normalizedHashPropertyName, String value)
 			throws Exception {
 		Iterator<String[]> nameVariantsIt = CommonUtil.getOrganisationNameVariants(value).iterator();
 		if (nameVariantsIt.hasNext()) {
@@ -479,67 +476,21 @@ public final class CriteriaUtil {
 		return null;
 	}
 
-	private static org.hibernate.internal.CriteriaImpl getRootCriteriaImpl(Criteria criteria) {
-		Criteria current = criteria;
-		while (current instanceof org.hibernate.internal.CriteriaImpl.Subcriteria) {
-			current = ((org.hibernate.internal.CriteriaImpl.Subcriteria) current).getParent();
-		}
-		return (org.hibernate.internal.CriteriaImpl) current;
-	}
-
-	private static ArrayList<String> getSubcriteriaPath(Criteria criteria) {
-		ArrayList<String> pathElements = new ArrayList<String>();
-		Criteria current = criteria;
-		while (current instanceof org.hibernate.internal.CriteriaImpl.Subcriteria) {
-			org.hibernate.internal.CriteriaImpl.Subcriteria subcriteria = (org.hibernate.internal.CriteriaImpl.Subcriteria) current;
-			pathElements.add(0, subcriteria.getPath());
-			current = subcriteria.getParent();
-		}
-		return pathElements;
-	}
-
-	private static org.hibernate.criterion.Criterion hashForSearchHashContainsCriterion(Criteria criteria, String propertyName, Serializable value) throws Exception {
+	private static Criterion hashForSearchHashContainsCriterion(Criteria criteria, String propertyName, Serializable value) throws Exception {
 		if (!CryptoUtil.isHashForSearch()) {
 			return null;
 		}
-		org.hibernate.internal.CriteriaImpl rootCriteria = getRootCriteriaImpl(criteria);
-		SessionFactoryImplementor factory = rootCriteria.getSession().getFactory();
-		String[] implementors = factory.getImplementors(rootCriteria.getEntityOrClassName());
-		AbstractEntityPersister persister = (AbstractEntityPersister) factory.getEntityPersister(implementors[0]);
-		if (criteria instanceof org.hibernate.internal.CriteriaImpl) {
-			return hashForSearchHashContainsCriterion(persister, propertyName, value);
-		}
-		ArrayList<String> pathElements = getSubcriteriaPath(criteria);
-		String resolvedPropertyName = propertyName;
-		for (int i = 0; i < pathElements.size(); i++) {
-			String pathElement = pathElements.get(i);
-			Type propertyType = persister.getPropertyType(pathElement);
-			if (propertyType.isEntityType()) {
-				persister = (AbstractEntityPersister) factory.getEntityPersister(((EntityType) propertyType).getAssociatedEntityName());
-			} else if (propertyType.isComponentType()) {
-				resolvedPropertyName = pathElement + "." + resolvedPropertyName;
-			} else if (propertyType.isAssociationType()) {
-				persister = (AbstractEntityPersister) factory.getEntityPersister(((AssociationType) propertyType).getAssociatedEntityName(factory));
-			} else {
-				throw new IllegalArgumentException("Unsupported criteria path element: " + pathElement);
-			}
-		}
-		return hashForSearchHashContainsCriterion(persister, resolvedPropertyName, value);
-	}
-
-	private static org.hibernate.criterion.Criterion hashForSearchHashContainsCriterion(AbstractEntityPersister persister, String propertyName, Serializable value)
-			throws Exception {
-		SearchHashColumn column = SearchHashColumn.fromProperty(persister.getMappedClass(), propertyName);
+		SearchHashColumn column = SearchHashColumn.fromProperty(criteria.getEntityClass(), propertyName);
 		if (column == null) {
-			throw new IllegalArgumentException("no search hash: " + persister.getEntityName() + "." + propertyName);
+			throw new IllegalArgumentException("no search hash: " + criteria.getEntityClass().getName() + "." + propertyName);
 		}
-		return Restrictions.sqlRestriction(SearchHashColumn.getPositionSql("?", "?", "{alias}." + persister.getPropertyColumnNames(propertyName)[0]) + " > 0",
+		return Restrictions.sqlRestriction(SearchHashColumn.getPositionSql("?", "?", "{alias}." + criteria.getColumn(propertyName)) + " > 0",
 				new Object[] { CryptoUtil.legacyHashForSearchFilter(value), CryptoUtil.hashForSearchFilter(column, value) },
 				new Type[] { StandardBasicTypes.BINARY, StandardBasicTypes.BINARY });
 	}
 
 	private static void addHashForSearchContains(Junction junction, Criteria filterCriteria, String propertyName, Serializable value) throws Exception {
-		org.hibernate.criterion.Criterion criterion = hashForSearchHashContainsCriterion(filterCriteria, propertyName, value);
+		Criterion criterion = hashForSearchHashContainsCriterion(filterCriteria, propertyName, value);
 		if (criterion != null) {
 			junction.add(criterion);
 		}
@@ -555,7 +506,7 @@ public final class CriteriaUtil {
 		}
 	}
 
-	public static org.hibernate.criterion.Criterion getHashForSearchTextLikeCriterion(Criteria filterCriteria, String propertyName, String text) throws Exception {
+	public static Criterion getHashForSearchTextLikeCriterion(Criteria filterCriteria, String propertyName, String text) throws Exception {
 		if (CommonUtil.isEmptyString(text)) {
 			return null;
 		}
@@ -570,25 +521,25 @@ public final class CriteriaUtil {
 		return disjunction;
 	}
 
-	public static org.hibernate.criterion.Criterion getHashForSearchValueLikeCriterion(Criteria filterCriteria, String propertyName, Serializable value) throws Exception {
+	public static Criterion getHashForSearchValueLikeCriterion(Criteria filterCriteria, String propertyName, Serializable value) throws Exception {
 		return hashForSearchHashContainsCriterion(filterCriteria, propertyName, value);
 	}
 
-	public static void applyClosedIntervalCriterion(Criteria intervalCriteria, Timestamp from, Timestamp to, org.hibernate.criterion.Criterion or) {
+	public static void applyClosedIntervalCriterion(Criteria intervalCriteria, Timestamp from, Timestamp to, Criterion or) {
 		if (intervalCriteria != null) {
-			org.hibernate.criterion.Criterion criterion = getClosedIntervalCriterion(from, to, or);
+			Criterion criterion = getClosedIntervalCriterion(from, to, or);
 			if (criterion != null) {
 				intervalCriteria.add(criterion);
 			}
 		}
 	}
 
-	public static void applyIdentityTeamMemberCriterion(Criteria trialCriteria, org.hibernate.criterion.Criterion trialDepartmentCriterion,
+	public static void applyIdentityTeamMemberCriterion(Criteria trialCriteria, Criterion trialDepartmentCriterion,
 			UserPermissionProfileDao userPermissionProfileDao) {
 		applyIdentityTeamMemberCriterion(trialCriteria, trialDepartmentCriterion, null, userPermissionProfileDao);
 	}
 
-	public static void applyIdentityTeamMemberCriterion(Criteria trialCriteria, org.hibernate.criterion.Criterion trialDepartmentCriterion, org.hibernate.criterion.Criterion or,
+	public static void applyIdentityTeamMemberCriterion(Criteria trialCriteria, Criterion trialDepartmentCriterion, Criterion or,
 			UserPermissionProfileDao userPermissionProfileDao) {
 		Staff identity = CoreUtil.getUser() != null ? CoreUtil.getUser().getIdentity() : null;
 		if (identity != null) {
@@ -613,12 +564,12 @@ public final class CriteriaUtil {
 		}
 	}
 
-	public static void applyIdentityLecturerCriterion(Criteria courseCriteria, org.hibernate.criterion.Criterion courseDepartmentCriterion,
+	public static void applyIdentityLecturerCriterion(Criteria courseCriteria, Criterion courseDepartmentCriterion,
 			UserPermissionProfileDao userPermissionProfileDao) {
 		applyIdentityLecturerCriterion(courseCriteria, courseDepartmentCriterion, null, userPermissionProfileDao);
 	}
 
-	public static void applyIdentityLecturerCriterion(Criteria courseCriteria, org.hibernate.criterion.Criterion courseDepartmentCriterion, org.hibernate.criterion.Criterion or,
+	public static void applyIdentityLecturerCriterion(Criteria courseCriteria, Criterion courseDepartmentCriterion, Criterion or,
 			UserPermissionProfileDao userPermissionProfileDao) {
 		Staff identity = CoreUtil.getUser() != null ? CoreUtil.getUser().getIdentity() : null;
 		if (identity != null) {
@@ -642,11 +593,11 @@ public final class CriteriaUtil {
 		}
 	}
 
-	private static org.hibernate.criterion.Criterion getRestrictionCriterion(RestrictionCriterionTypes restriction, String propertyName, Timestamp value) {
+	private static Criterion getRestrictionCriterion(RestrictionCriterionTypes restriction, String propertyName, Timestamp value) {
 		return getRestrictionCriterion(restriction, propertyName, value, StandardBasicTypes.TIMESTAMP);
 	}
 
-	private static org.hibernate.criterion.Criterion getRestrictionCriterion(RestrictionCriterionTypes restriction, String propertyName, Object value,
+	private static Criterion getRestrictionCriterion(RestrictionCriterionTypes restriction, String propertyName, Object value,
 			Type type) {
 		if (PROPERTY_NAME_REGEXP.matcher(propertyName).find()) {
 			switch (restriction) {
@@ -669,7 +620,7 @@ public final class CriteriaUtil {
 		}
 	}
 
-	private static org.hibernate.criterion.Criterion getRestrictionCriterion(RestrictionCriterionTypes restriction, String propertyName) {
+	private static Criterion getRestrictionCriterion(RestrictionCriterionTypes restriction, String propertyName) {
 		if (PROPERTY_NAME_REGEXP.matcher(propertyName).find()) {
 			switch (restriction) {
 				case IS_NULL:
@@ -684,11 +635,11 @@ public final class CriteriaUtil {
 		}
 	}
 
-	public static org.hibernate.criterion.Criterion getClosedIntervalCriterion(Timestamp from, Timestamp to, org.hibernate.criterion.Criterion or) {
+	public static Criterion getClosedIntervalCriterion(Timestamp from, Timestamp to, Criterion or) {
 		return getClosedIntervalCriterion(from, to, or, "start", "stop");
 	}
 
-	public static org.hibernate.criterion.Criterion getClosedIntervalCriterion(Timestamp from, Timestamp to, org.hibernate.criterion.Criterion or, String startPropertyName,
+	public static Criterion getClosedIntervalCriterion(Timestamp from, Timestamp to, Criterion or, String startPropertyName,
 			String stopPropertyName) {
 		if (from != null && to != null) {
 			if (to.before(from)) {
@@ -716,17 +667,17 @@ public final class CriteriaUtil {
 		return null;
 	}
 
-	public static void applyCurrentStatusCriterion(Criteria statusEntryCriteria, Timestamp currentTimestamp, org.hibernate.criterion.Criterion or) {
+	public static void applyCurrentStatusCriterion(Criteria statusEntryCriteria, Timestamp currentTimestamp, Criterion or) {
 		if (statusEntryCriteria != null) {
 			statusEntryCriteria.add(getCurrentStatusCriterion(currentTimestamp, or));
 		}
 	}
 
-	public static org.hibernate.criterion.Criterion getCurrentStatusCriterion(Timestamp currentTimestamp, org.hibernate.criterion.Criterion or) {
+	public static Criterion getCurrentStatusCriterion(Timestamp currentTimestamp, Criterion or) {
 		return getCurrentStatusCriterion(currentTimestamp, or, "start", "stop");
 	}
 
-	public static org.hibernate.criterion.Criterion getCurrentStatusCriterion(Timestamp currentTimestamp, org.hibernate.criterion.Criterion or, String startPropertyName,
+	public static Criterion getCurrentStatusCriterion(Timestamp currentTimestamp, Criterion or, String startPropertyName,
 			String stopPropertyName) {
 		Timestamp now;
 		if (currentTimestamp == null) {
@@ -749,8 +700,8 @@ public final class CriteriaUtil {
 				or);
 	}
 
-	private static org.hibernate.criterion.Criterion applyFilter(Criteria filterCriteria, String propertyName, Class propertyClass, String value,
-			org.hibernate.criterion.Criterion or, String timeZone) throws Exception {
+	private static Criterion applyFilter(Criteria filterCriteria, String propertyName, Class propertyClass, String value,
+			Criterion or, String timeZone) throws Exception {
 		if (propertyClass.equals(String.class)) {
 			if (EXACT_STRING_FILTER_ENTITY_FIELDS.contains(propertyName)) {
 				return applyOr(Restrictions.eq(propertyName, new String(value)), or);
@@ -946,8 +897,8 @@ public final class CriteriaUtil {
 		}
 	}
 
-	public static org.hibernate.criterion.Criterion applyOr(org.hibernate.criterion.Criterion criterion, org.hibernate.criterion.Criterion or) {
-		org.hibernate.criterion.Criterion result;
+	public static Criterion applyOr(Criterion criterion, Criterion or) {
+		Criterion result;
 		if (criterion != null && or != null) {
 			result = Restrictions.or(criterion, or);
 		} else {
@@ -958,7 +909,7 @@ public final class CriteriaUtil {
 
 	public final static String REPEAT_INDEX_PROPERTY = "repeatIndex";
 
-	public static org.hibernate.criterion.Criterion getRepeatIndexCriterion(String propertyName, Long repeatIndex) {
+	public static Criterion getRepeatIndexCriterion(String propertyName, Long repeatIndex) {
 		if (repeatIndex != null) {
 			return Restrictions.eq(propertyName, repeatIndex.longValue());
 		} else {
@@ -1173,20 +1124,20 @@ public final class CriteriaUtil {
 		}
 	}
 
-	public static void applyStartOpenIntervalCriterion(Criteria intervalCriteria, Timestamp from, Timestamp to, org.hibernate.criterion.Criterion or) {
+	public static void applyStartOpenIntervalCriterion(Criteria intervalCriteria, Timestamp from, Timestamp to, Criterion or) {
 		if (intervalCriteria != null) {
-			org.hibernate.criterion.Criterion criterion = getStartOpenIntervalCriterion(from, to, or);
+			Criterion criterion = getStartOpenIntervalCriterion(from, to, or);
 			if (criterion != null) {
 				intervalCriteria.add(criterion);
 			}
 		}
 	}
 
-	public static org.hibernate.criterion.Criterion getStartOpenIntervalCriterion(Timestamp from, Timestamp to, org.hibernate.criterion.Criterion or) {
+	public static Criterion getStartOpenIntervalCriterion(Timestamp from, Timestamp to, Criterion or) {
 		return getStartOpenIntervalCriterion(from, to, or, "start", "stop");
 	}
 
-	public static org.hibernate.criterion.Criterion getStartOpenIntervalCriterion(Timestamp from, Timestamp to, org.hibernate.criterion.Criterion or, String startPropertyName,
+	public static Criterion getStartOpenIntervalCriterion(Timestamp from, Timestamp to, Criterion or, String startPropertyName,
 			String stopPropertyName) {
 		if (from != null && to != null) {
 			if (to.before(from)) {
@@ -1220,20 +1171,20 @@ public final class CriteriaUtil {
 		return null;
 	}
 
-	public static void applyStartOptionalIntervalCriterion(Criteria intervalCriteria, Timestamp from, Timestamp to, org.hibernate.criterion.Criterion or, boolean includeStop) {
+	public static void applyStartOptionalIntervalCriterion(Criteria intervalCriteria, Timestamp from, Timestamp to, Criterion or, boolean includeStop) {
 		if (intervalCriteria != null) {
-			org.hibernate.criterion.Criterion criterion = getStartOptionalIntervalCriterion(from, to, or, includeStop);
+			Criterion criterion = getStartOptionalIntervalCriterion(from, to, or, includeStop);
 			if (criterion != null) {
 				intervalCriteria.add(criterion);
 			}
 		}
 	}
 
-	public static org.hibernate.criterion.Criterion getStartOptionalIntervalCriterion(Timestamp from, Timestamp to, org.hibernate.criterion.Criterion or, boolean includeStop) {
+	public static Criterion getStartOptionalIntervalCriterion(Timestamp from, Timestamp to, Criterion or, boolean includeStop) {
 		return getStartOptionalIntervalCriterion(from, to, or, includeStop, "start", "stop");
 	}
 
-	public static org.hibernate.criterion.Criterion getStartOptionalIntervalCriterion(Timestamp from, Timestamp to, org.hibernate.criterion.Criterion or, boolean includeStop,
+	public static Criterion getStartOptionalIntervalCriterion(Timestamp from, Timestamp to, Criterion or, boolean includeStop,
 			String startPropertyName, String stopPropertyName) {
 		if (from != null && to != null) {
 			if (to.before(from)) {
@@ -1291,20 +1242,20 @@ public final class CriteriaUtil {
 		return null;
 	}
 
-	public static void applyStopOpenIntervalCriterion(Criteria intervalCriteria, Timestamp from, Timestamp to, org.hibernate.criterion.Criterion or) {
+	public static void applyStopOpenIntervalCriterion(Criteria intervalCriteria, Timestamp from, Timestamp to, Criterion or) {
 		if (intervalCriteria != null) {
-			org.hibernate.criterion.Criterion criterion = getStopOpenIntervalCriterion(from, to, or);
+			Criterion criterion = getStopOpenIntervalCriterion(from, to, or);
 			if (criterion != null) {
 				intervalCriteria.add(criterion);
 			}
 		}
 	}
 
-	public static org.hibernate.criterion.Criterion getStopOpenIntervalCriterion(Timestamp from, Timestamp to, org.hibernate.criterion.Criterion or) {
+	public static Criterion getStopOpenIntervalCriterion(Timestamp from, Timestamp to, Criterion or) {
 		return getStopOpenIntervalCriterion(from, to, or, "start", "stop");
 	}
 
-	public static org.hibernate.criterion.Criterion getStopOpenIntervalCriterion(Timestamp from, Timestamp to, org.hibernate.criterion.Criterion or, String startPropertyName,
+	public static Criterion getStopOpenIntervalCriterion(Timestamp from, Timestamp to, Criterion or, String startPropertyName,
 			String stopPropertyName) {
 		if (from != null && to != null) {
 			if (to.before(from)) {
@@ -1338,20 +1289,20 @@ public final class CriteriaUtil {
 		return null;
 	}
 
-	public static void applyStopOptionalIntervalCriterion(Criteria intervalCriteria, Timestamp from, Timestamp to, org.hibernate.criterion.Criterion or, boolean includeStop) {
+	public static void applyStopOptionalIntervalCriterion(Criteria intervalCriteria, Timestamp from, Timestamp to, Criterion or, boolean includeStop) {
 		if (intervalCriteria != null) {
-			org.hibernate.criterion.Criterion criterion = getStopOptionalIntervalCriterion(from, to, or, includeStop);
+			Criterion criterion = getStopOptionalIntervalCriterion(from, to, or, includeStop);
 			if (criterion != null) {
 				intervalCriteria.add(criterion);
 			}
 		}
 	}
 
-	public static org.hibernate.criterion.Criterion getStopOptionalIntervalCriterion(Timestamp from, Timestamp to, org.hibernate.criterion.Criterion or, boolean includeStop) {
+	public static Criterion getStopOptionalIntervalCriterion(Timestamp from, Timestamp to, Criterion or, boolean includeStop) {
 		return getStopOptionalIntervalCriterion(from, to, or, includeStop, "start", "stop");
 	}
 
-	public static org.hibernate.criterion.Criterion getStopOptionalIntervalCriterion(Timestamp from, Timestamp to, org.hibernate.criterion.Criterion or, boolean includeStop,
+	public static Criterion getStopOptionalIntervalCriterion(Timestamp from, Timestamp to, Criterion or, boolean includeStop,
 			String startPropertyName, String stopPropertyName) {
 		if (from != null && to != null) {
 			if (to.before(from)) {
@@ -1425,40 +1376,6 @@ public final class CriteriaUtil {
 					// no filter...
 				}
 			}
-		}
-	}
-
-	public final static org.hibernate.loader.criteria.CriteriaQueryTranslator getCriteriaQueryTranslator(Criteria criteria) {
-		try {
-			org.hibernate.internal.CriteriaImpl criteriaImpl = (org.hibernate.internal.CriteriaImpl) criteria;
-			org.hibernate.engine.spi.SharedSessionContractImplementor session = criteriaImpl.getSession();
-			org.hibernate.engine.spi.SessionFactoryImplementor factory = session.getFactory();
-			String[] implementors = factory.getImplementors(criteriaImpl.getEntityOrClassName());
-			return new org.hibernate.loader.criteria.CriteriaQueryTranslator(factory, criteriaImpl, implementors[0],
-					org.hibernate.loader.criteria.CriteriaQueryTranslator.ROOT_SQL_ALIAS);
-		} catch (Exception e) {
-			return null;
-		}
-	}
-
-	public final static String criteriaToSql(Criteria criteria) {
-		try {
-			org.hibernate.internal.CriteriaImpl criteriaImpl = (org.hibernate.internal.CriteriaImpl) criteria;
-			org.hibernate.engine.spi.SharedSessionContractImplementor session = criteriaImpl.getSession();
-			org.hibernate.engine.spi.SessionFactoryImplementor factory = session.getFactory();
-			String[] implementors = factory.getImplementors(criteriaImpl.getEntityOrClassName());
-			org.hibernate.loader.criteria.CriteriaQueryTranslator translator = new org.hibernate.loader.criteria.CriteriaQueryTranslator(factory, criteriaImpl, implementors[0],
-					org.hibernate.loader.criteria.CriteriaQueryTranslator.ROOT_SQL_ALIAS);
-			org.hibernate.loader.criteria.CriteriaJoinWalker walker = new org.hibernate.loader.criteria.CriteriaJoinWalker(
-					(org.hibernate.persister.entity.OuterJoinLoadable) factory.getEntityPersister(implementors[0]),
-					translator,
-					factory,
-					criteriaImpl,
-					criteriaImpl.getEntityOrClassName(),
-					session.getLoadQueryInfluencers());
-			return walker.getSQLString();
-		} catch (Exception e) {
-			return null;
 		}
 	}
 

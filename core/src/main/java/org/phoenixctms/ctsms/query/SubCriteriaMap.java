@@ -1,14 +1,10 @@
 package org.phoenixctms.ctsms.query;
 
 import java.util.HashMap;
-import java.util.Iterator;
-import java.util.List;
 
-import org.hibernate.Criteria;
-import org.hibernate.criterion.CriteriaSpecification;
-import org.hibernate.internal.CriteriaImpl;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaSpecification;
 import org.phoenixctms.ctsms.util.AssociationPath;
-import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.CoreUtil;
 import org.phoenixctms.ctsms.util.DefaultMessages;
 import org.phoenixctms.ctsms.util.L10nUtil;
@@ -47,31 +43,7 @@ public class SubCriteriaMap {
 	}
 
 	public void resetCriteria(boolean resetSort) {
-		List criterionEntries = CommonUtil.getDeclaredFieldValue(this.criteria, "criterionEntries");
-		criterionEntries.clear();
-		List subcriteriaList = CommonUtil.getDeclaredFieldValue(this.criteria, "subcriteriaList");
-		subcriteriaList.clear();
-		if (resetSort) {
-			List orderEntries = CommonUtil.getDeclaredFieldValue(this.criteria, "orderEntries");
-			orderEntries.clear();
-		}
-	}
-
-	/**
-	 * The join of an association the query already has, also if it was created without this map (Hibernate does not allow to join
-	 * it again: "duplicate association path"); null if there is none.
-	 */
-	private Criteria getJoinedCriteria(Criteria parent, String association) {
-		if (criteria instanceof CriteriaImpl) {
-			Iterator it = ((CriteriaImpl) criteria).iterateSubcriteria();
-			while (it.hasNext()) {
-				CriteriaImpl.Subcriteria joined = (CriteriaImpl.Subcriteria) it.next();
-				if (joined.getParent() == parent && joined.getPath().equals(association)) {
-					return joined;
-				}
-			}
-		}
-		return null;
+		criteria.reset(resetSort);
 	}
 
 	private Criteria createCriteria(AssociationPath fullyQualifiedPropertyName, boolean isPropertyAssociation, int... joinTypes) {
@@ -81,7 +53,7 @@ public class SubCriteriaMap {
 	private Criteria createCriteria(AssociationPath fullyQualifiedPropertyName, boolean isPropertyAssociation, String alias, int... joinTypes) {
 		if (fullyQualifiedPropertyName.isValid()) {
 			String path;
-			org.hibernate.Criteria subCriteria = criteria;
+			Criteria subCriteria = criteria;
 			Class propertyClass = entity;
 			for (int i = 0; i < fullyQualifiedPropertyName.getPathDepth(); i++) {
 				path = fullyQualifiedPropertyName.getPathString(i + 1);
@@ -89,7 +61,8 @@ public class SubCriteriaMap {
 					subCriteria = propertyPathMap.get(path);
 					propertyClass = propertyClassMap.get(path);
 				} else {
-					Criteria joinedCriteria = getJoinedCriteria(subCriteria, fullyQualifiedPropertyName.getPathElement(i));
+					// an association can only be joined once, also if it was joined without this map:
+					Criteria joinedCriteria = subCriteria.getJoin(fullyQualifiedPropertyName.getPathElement(i));
 					if (joinedCriteria != null) {
 						subCriteria = joinedCriteria;
 					} else if (!isPropertyAssociation && alias != null && alias.length() > 0 && i == fullyQualifiedPropertyName.getPathDepth() - 1) {
@@ -105,7 +78,7 @@ public class SubCriteriaMap {
 			path = fullyQualifiedPropertyName.getFullQualifiedPropertyName();
 			if (isPropertyAssociation) {
 				if (!propertyPathMap.containsKey(path)) {
-					Criteria joinedCriteria = getJoinedCriteria(subCriteria, fullyQualifiedPropertyName.getPropertyName());
+					Criteria joinedCriteria = subCriteria.getJoin(fullyQualifiedPropertyName.getPropertyName());
 					if (joinedCriteria != null) {
 						subCriteria = joinedCriteria;
 					} else if (alias != null && alias.length() > 0) {
@@ -166,14 +139,14 @@ public class SubCriteriaMap {
 		return propertyClassMap;
 	}
 
-	public HashMap<String, org.hibernate.Criteria> getPropertyPathMap() {
+	public HashMap<String, Criteria> getPropertyPathMap() {
 		return propertyPathMap;
 	}
 
 	public void registerCriteria(AssociationPath fullyQualifiedPropertyName, Criteria... criterias) {
 		if (fullyQualifiedPropertyName.isValid()) {
 			String path;
-			org.hibernate.Criteria subCriteria = criteria;
+			Criteria subCriteria = criteria;
 			Class propertyClass = entity;
 			for (int i = 0; i < fullyQualifiedPropertyName.getPathDepth(); i++) {
 				path = fullyQualifiedPropertyName.getPathString(i + 1);

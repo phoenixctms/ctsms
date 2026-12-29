@@ -10,8 +10,8 @@ package org.phoenixctms.ctsms.domain;
 import java.util.Collection;
 
 import org.phoenixctms.ctsms.enumeration.JobModule;
+import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.criteria.Criteria;
-import org.phoenixctms.ctsms.query.criteria.CriteriaUtil;
 import org.phoenixctms.ctsms.query.criteria.Order;
 import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.util.L10nUtil;

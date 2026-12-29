@@ -15,8 +15,8 @@ import org.phoenixctms.ctsms.query.criteria.Order;
 import org.phoenixctms.ctsms.query.criteria.Projections;
 import org.phoenixctms.ctsms.query.criteria.Restrictions;
 
-import org.phoenixctms.ctsms.query.criteria.CategoryCriterion;
-import org.phoenixctms.ctsms.query.criteria.CriteriaUtil;
+import org.phoenixctms.ctsms.query.CategoryCriterion;
+import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.util.DefaultSettings;
 import org.phoenixctms.ctsms.util.SettingCodes;
 import org.phoenixctms.ctsms.util.Settings;

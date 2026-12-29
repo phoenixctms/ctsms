@@ -10,12 +10,12 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.Set;
 
+import org.phoenixctms.ctsms.query.CriteriaUtil;
+import org.phoenixctms.ctsms.query.SubCriteriaMap;
 import org.phoenixctms.ctsms.query.criteria.Criteria;
-import org.phoenixctms.ctsms.query.criteria.CriteriaUtil;
 import org.phoenixctms.ctsms.query.criteria.Order;
 import org.phoenixctms.ctsms.query.criteria.Projections;
 import org.phoenixctms.ctsms.query.criteria.Restrictions;
-import org.phoenixctms.ctsms.query.criteria.SubCriteriaMap;
 import org.phoenixctms.ctsms.util.InputFieldUnits;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;

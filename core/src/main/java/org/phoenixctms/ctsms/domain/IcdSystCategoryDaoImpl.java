@@ -12,9 +12,9 @@ import java.util.Collections;
 import java.util.Iterator;
 
 import org.phoenixctms.ctsms.compare.FieldComparator;
-import org.phoenixctms.ctsms.query.criteria.CategoryCriterion;
+import org.phoenixctms.ctsms.query.CategoryCriterion;
+import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.criteria.Criteria;
-import org.phoenixctms.ctsms.query.criteria.CriteriaUtil;
 import org.phoenixctms.ctsms.query.criteria.MatchMode;
 import org.phoenixctms.ctsms.query.criteria.Order;
 import org.phoenixctms.ctsms.query.criteria.Projections;
