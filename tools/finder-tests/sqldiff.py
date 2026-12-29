@@ -68,7 +68,8 @@ def column_aliases(sql):
         start, text = order[-1].start(), order[-1].group()
         for column in split(first[len('select '):], ','):
             match = re.fullmatch(r'\s*(?:distinct )?(.*) as (' + COLUMN_ALIAS + r')\s*', column)
-            if match:
+            # a number would be the position of a column
+            if match and not match.group(1).strip().isdigit():
                 text = re.sub(r'\b' + match.group(2) + r'(?= (?:asc|desc)\b)', match.group(1).replace('\\', r'\\'), text)
         sql = sql[:start] + text + sql[order[-1].end():]
     return re.sub(r' as ' + COLUMN_ALIAS, '', sql)
