@@ -2,46 +2,46 @@
 count: 5
 Notification in any order: 5311 5312 5313 5314 5315
 sql, executed 1x:
-  select this_.{26 columns}
-  from NOTIFICATION this_
+  select notificati0_.{26 columns}
+  from NOTIFICATION notificati0_
 
 == findByRecipient: recipient
 count: 4
 Notification in any order: 5311 5312 5313 5314
 sql, executed 1x:
-  select this_.{26 columns}, notificati1_.{8 columns}
-  from NOTIFICATION this_
-  inner join NOTIFICATION_RECIPIENT notificati1_ on this_.ID=notificati1_.NOTIFICATION_FK
-  where notificati1_.STAFF_FK=?
+  select notificati0_.ID, recipients1_.ID, notificati0_.{25 columns}, recipients1_.{7 columns}
+  from NOTIFICATION notificati0_
+  inner join NOTIFICATION_RECIPIENT recipients1_ on notificati0_.ID=recipients1_.NOTIFICATION_FK
+  where recipients1_.STAFF_FK=?
   -- 141
 
 == findByRecipient: department, not obsolete
 count: 2
 Notification in any order: 5311 5312
 sql, executed 1x:
-  select this_.{26 columns}
-  from NOTIFICATION this_
-  where this_.DEPARTMENT_FK=? and this_.OBSOLETE=?
+  select notificati0_.{26 columns}
+  from NOTIFICATION notificati0_
+  where notificati0_.DEPARTMENT_FK=? and notificati0_.OBSOLETE=?
   -- 101, false
 
 == findByRecipient: recipient, types to send
 count: 3
 Notification in any order: 5311 5312 5313
 sql, executed 1x:
-  select this_.{26 columns}, notificati2_.{9 columns}, notificati1_.{8 columns}
-  from NOTIFICATION this_
-  inner join NOTIFICATION_TYPE notificati2_ on this_.TYPE_FK=notificati2_.ID
-  inner join NOTIFICATION_RECIPIENT notificati1_ on this_.ID=notificati1_.NOTIFICATION_FK
-  where notificati1_.STAFF_FK=? and notificati2_.SEND=?
+  select notificati0_.ID, recipients2_.ID, notificati1_.ID, notificati0_.{25 columns}, recipients2_.{7 columns}, notificati1_.{8 columns}
+  from NOTIFICATION notificati0_
+  inner join NOTIFICATION_TYPE notificati1_ on notificati0_.TYPE_FK=notificati1_.ID
+  inner join NOTIFICATION_RECIPIENT recipients2_ on notificati0_.ID=recipients2_.NOTIFICATION_FK
+  where recipients2_.STAFF_FK=? and notificati1_.SEND=?
   -- 141, true
 
 == findByRecipient: types to show, but not to send
 count: 1
 Notification in any order: 5314
 sql, executed 1x:
-  select this_.{26 columns}, notificati1_.{9 columns}
-  from NOTIFICATION this_
-  inner join NOTIFICATION_TYPE notificati1_ on this_.TYPE_FK=notificati1_.ID
+  select notificati0_.ID, notificati1_.ID, notificati0_.{25 columns}, notificati1_.{8 columns}
+  from NOTIFICATION notificati0_
+  inner join NOTIFICATION_TYPE notificati1_ on notificati0_.TYPE_FK=notificati1_.ID
   where notificati1_.SEND=? and notificati1_.SHOW=?
   -- false, true
 
@@ -49,20 +49,20 @@ sql, executed 1x:
 count: 2
 Notification in any order: 5311 5313
 sql, executed 1x:
-  select this_.{26 columns}, notificati1_.{8 columns}
-  from NOTIFICATION this_
-  inner join NOTIFICATION_RECIPIENT notificati1_ on this_.ID=notificati1_.NOTIFICATION_FK
-  where notificati1_.STAFF_FK=? and notificati1_.SENT=? and notificati1_.DROPPED=?
+  select notificati0_.ID, recipients1_.ID, notificati0_.{25 columns}, recipients1_.{7 columns}
+  from NOTIFICATION notificati0_
+  inner join NOTIFICATION_RECIPIENT recipients1_ on notificati0_.ID=recipients1_.NOTIFICATION_FK
+  where recipients1_.STAFF_FK=? and recipients1_.SENT=? and recipients1_.DROPPED=?
   -- 141, true, false
 
 == findByRecipient: sent
 count: 2
 Notification in any order: 5311 5313
 sql, executed 1x:
-  select distinct this_.ID as y0_
-  from NOTIFICATION this_
-  inner join NOTIFICATION_RECIPIENT notificati1_ on this_.ID=notificati1_.NOTIFICATION_FK
-  where notificati1_.SENT=?
+  select distinct notificati0_.ID as col_0_0_
+  from NOTIFICATION notificati0_
+  inner join NOTIFICATION_RECIPIENT recipients1_ on notificati0_.ID=recipients1_.NOTIFICATION_FK
+  where recipients1_.SENT=?
   -- true
 sql, executed 2x:
   select notificati0_.{26 columns}
@@ -75,10 +75,10 @@ sql, executed 2x:
 count: 2
 Notification in any order: 5312 5315
 sql, executed 1x:
-  select distinct this_.ID as y0_
-  from NOTIFICATION this_
-  inner join NOTIFICATION_RECIPIENT notificati1_ on this_.ID=notificati1_.NOTIFICATION_FK
-  where notificati1_.DROPPED=?
+  select distinct notificati0_.ID as col_0_0_
+  from NOTIFICATION notificati0_
+  inner join NOTIFICATION_RECIPIENT recipients1_ on notificati0_.ID=recipients1_.NOTIFICATION_FK
+  where recipients1_.DROPPED=?
   -- true
 sql, executed 2x:
   select notificati0_.{26 columns}
@@ -92,17 +92,17 @@ count: 2
 Notification in this order: 5313 5312
 row count: 4
 sql, executed 1x:
-  select count(distinct (this_.ID)) as y0_
-  from NOTIFICATION this_
-  inner join NOTIFICATION_RECIPIENT notificati1_ on this_.ID=notificati1_.NOTIFICATION_FK
-  where notificati1_.DROPPED=?
+  select count(distinct notificati0_.ID) as col_0_0_
+  from NOTIFICATION notificati0_
+  inner join NOTIFICATION_RECIPIENT recipients1_ on notificati0_.ID=recipients1_.NOTIFICATION_FK
+  where recipients1_.DROPPED=?
   -- false
 sql, executed 1x:
-  select distinct this_.ID as y0_, this_.SUBJECT as y1_
-  from NOTIFICATION this_
-  inner join NOTIFICATION_RECIPIENT notificati1_ on this_.ID=notificati1_.NOTIFICATION_FK
-  where notificati1_.DROPPED=?
-  order by this_.SUBJECT asc
+  select distinct notificati0_.ID as col_0_0_, notificati0_.SUBJECT as col_1_0_
+  from NOTIFICATION notificati0_
+  inner join NOTIFICATION_RECIPIENT recipients1_ on notificati0_.ID=recipients1_.NOTIFICATION_FK
+  where recipients1_.DROPPED=?
+  order by notificati0_.SUBJECT asc
   limit ?
   offset ?
   -- false, 2, 1
@@ -118,19 +118,19 @@ count: 2
 Notification in this order: 5311 5312
 row count: 2
 sql, executed 1x:
-  select count(distinct (this_.ID)) as y0_
-  from NOTIFICATION this_
-  inner join NOTIFICATION_TYPE notificati2_ on this_.TYPE_FK=notificati2_.ID
-  inner join NOTIFICATION_RECIPIENT notificati1_ on this_.ID=notificati1_.NOTIFICATION_FK
-  where notificati1_.STAFF_FK=? and this_.OBSOLETE=? and notificati2_.SEND=?
+  select count(distinct notificati0_.ID) as col_0_0_
+  from NOTIFICATION notificati0_
+  inner join NOTIFICATION_TYPE notificati1_ on notificati0_.TYPE_FK=notificati1_.ID
+  inner join NOTIFICATION_RECIPIENT recipients2_ on notificati0_.ID=recipients2_.NOTIFICATION_FK
+  where recipients2_.STAFF_FK=? and notificati0_.OBSOLETE=? and notificati1_.SEND=?
   -- 141, false, true
 sql, executed 1x:
-  select distinct this_.ID as y0_, this_.SUBJECT as y1_
-  from NOTIFICATION this_
-  inner join NOTIFICATION_TYPE notificati2_ on this_.TYPE_FK=notificati2_.ID
-  inner join NOTIFICATION_RECIPIENT notificati1_ on this_.ID=notificati1_.NOTIFICATION_FK
-  where notificati1_.STAFF_FK=? and this_.OBSOLETE=? and notificati2_.SEND=?
-  order by this_.SUBJECT desc
+  select distinct notificati0_.ID as col_0_0_, notificati0_.SUBJECT as col_1_0_
+  from NOTIFICATION notificati0_
+  inner join NOTIFICATION_TYPE notificati1_ on notificati0_.TYPE_FK=notificati1_.ID
+  inner join NOTIFICATION_RECIPIENT recipients2_ on notificati0_.ID=recipients2_.NOTIFICATION_FK
+  where recipients2_.STAFF_FK=? and notificati0_.OBSOLETE=? and notificati1_.SEND=?
+  order by notificati0_.SUBJECT desc
   -- 141, false, true
 sql, executed 2x:
   select notificati0_.{26 columns}
@@ -142,114 +142,114 @@ sql, executed 2x:
 == getCountByDay: day
 value: 3
 sql, executed 1x:
-  select count(*) as y0_
-  from NOTIFICATION this_
-  where this_.DATE=?
+  select count(*) as col_0_0_
+  from NOTIFICATION notificati0_
+  where notificati0_.DATE=?
   -- 2026-06-15 00:00:00.000
 
 == getCountByDay: today
 value: 0
 sql, executed 1x:
-  select count(*) as y0_
-  from NOTIFICATION this_
-  where this_.DATE=?
+  select count(*) as col_0_0_
+  from NOTIFICATION notificati0_
+  where notificati0_.DATE=?
   -- <today>
 
 == getCountByDay: recipient
 value: 3
 sql, executed 1x:
-  select count(*) as y0_
-  from NOTIFICATION this_
-  inner join NOTIFICATION_RECIPIENT notificati1_ on this_.ID=notificati1_.NOTIFICATION_FK
-  where this_.DATE=? and notificati1_.STAFF_FK=?
+  select count(*) as col_0_0_
+  from NOTIFICATION notificati0_
+  inner join NOTIFICATION_RECIPIENT recipients1_ on notificati0_.ID=recipients1_.NOTIFICATION_FK
+  where notificati0_.DATE=? and recipients1_.STAFF_FK=?
   -- 2026-06-15 00:00:00.000, 141
 
 == getCountByDay: recipient, sent, not dropped
 value: 1
 sql, executed 1x:
-  select count(*) as y0_
-  from NOTIFICATION this_
-  inner join NOTIFICATION_RECIPIENT notificati1_ on this_.ID=notificati1_.NOTIFICATION_FK
-  where this_.DATE=? and notificati1_.STAFF_FK=? and notificati1_.SENT=? and notificati1_.DROPPED=?
+  select count(*) as col_0_0_
+  from NOTIFICATION notificati0_
+  inner join NOTIFICATION_RECIPIENT recipients1_ on notificati0_.ID=recipients1_.NOTIFICATION_FK
+  where notificati0_.DATE=? and recipients1_.STAFF_FK=? and recipients1_.SENT=? and recipients1_.DROPPED=?
   -- 2026-06-15 00:00:00.000, 141, true, false
 
 == getCountByDay: sent
 value: 1
 sql, executed 1x:
-  select count(distinct (this_.ID)) as y0_
-  from NOTIFICATION this_
-  inner join NOTIFICATION_RECIPIENT notificati1_ on this_.ID=notificati1_.NOTIFICATION_FK
-  where this_.DATE=? and notificati1_.SENT=?
+  select count(distinct notificati0_.ID) as col_0_0_
+  from NOTIFICATION notificati0_
+  inner join NOTIFICATION_RECIPIENT recipients1_ on notificati0_.ID=recipients1_.NOTIFICATION_FK
+  where notificati0_.DATE=? and recipients1_.SENT=?
   -- 2026-06-15 00:00:00.000, true
 
 == getCountByDay: not dropped
 value: 3
 sql, executed 1x:
-  select count(distinct (this_.ID)) as y0_
-  from NOTIFICATION this_
-  inner join NOTIFICATION_RECIPIENT notificati1_ on this_.ID=notificati1_.NOTIFICATION_FK
-  where this_.DATE=? and notificati1_.DROPPED=?
+  select count(distinct notificati0_.ID) as col_0_0_
+  from NOTIFICATION notificati0_
+  inner join NOTIFICATION_RECIPIENT recipients1_ on notificati0_.ID=recipients1_.NOTIFICATION_FK
+  where notificati0_.DATE=? and recipients1_.DROPPED=?
   -- 2026-06-15 00:00:00.000, false
 
 == getCountByDay: department, not obsolete
 value: 2
 sql, executed 1x:
-  select count(*) as y0_
-  from NOTIFICATION this_
-  where this_.DATE=? and this_.DEPARTMENT_FK=? and this_.OBSOLETE=?
+  select count(*) as col_0_0_
+  from NOTIFICATION notificati0_
+  where notificati0_.DATE=? and notificati0_.DEPARTMENT_FK=? and notificati0_.OBSOLETE=?
   -- 2026-06-15 00:00:00.000, 101, false
 
 == getCountByDay: types to send
 value: 2
 sql, executed 1x:
-  select count(*) as y0_
-  from NOTIFICATION this_
-  inner join NOTIFICATION_TYPE notificati1_ on this_.TYPE_FK=notificati1_.ID
-  where this_.DATE=? and notificati1_.SEND=?
+  select count(*) as col_0_0_
+  from NOTIFICATION notificati0_
+  inner join NOTIFICATION_TYPE notificati1_ on notificati0_.TYPE_FK=notificati1_.ID
+  where notificati0_.DATE=? and notificati1_.SEND=?
   -- 2026-06-15 00:00:00.000, true
 
 == getCountByDay: types to show, but not to send
 value: 1
 sql, executed 1x:
-  select count(*) as y0_
-  from NOTIFICATION this_
-  inner join NOTIFICATION_TYPE notificati1_ on this_.TYPE_FK=notificati1_.ID
-  where this_.DATE=? and notificati1_.SEND=? and notificati1_.SHOW=?
+  select count(*) as col_0_0_
+  from NOTIFICATION notificati0_
+  inner join NOTIFICATION_TYPE notificati1_ on notificati0_.TYPE_FK=notificati1_.ID
+  where notificati0_.DATE=? and notificati1_.SEND=? and notificati1_.SHOW=?
   -- 2026-06-15 00:00:00.000, false, true
 
 == getCountByDay: types to show
 value: 3
 sql, executed 1x:
-  select count(*) as y0_
-  from NOTIFICATION this_
-  inner join NOTIFICATION_TYPE notificati1_ on this_.TYPE_FK=notificati1_.ID
-  where this_.DATE=? and notificati1_.SHOW=?
+  select count(*) as col_0_0_
+  from NOTIFICATION notificati0_
+  inner join NOTIFICATION_TYPE notificati1_ on notificati0_.TYPE_FK=notificati1_.ID
+  where notificati0_.DATE=? and notificati1_.SHOW=?
   -- 2026-06-15 00:00:00.000, true
 
 == getNotifications: item
 count: 1
 Notification in any order: 5311
 sql, executed 1x:
-  select this_.{26 columns}
-  from NOTIFICATION this_
-  where this_.VISIT_SCHEDULE_ITEM_FK=? and this_.PROBAND_FK is null
+  select notificati0_.{26 columns}
+  from NOTIFICATION notificati0_
+  where notificati0_.VISIT_SCHEDULE_ITEM_FK=? and (notificati0_.PROBAND_FK is null)
   -- 4601
 
 == getNotifications: item, proband
 count: 1
 Notification in any order: 5312
 sql, executed 1x:
-  select this_.{26 columns}
-  from NOTIFICATION this_
-  where this_.VISIT_SCHEDULE_ITEM_FK=? and this_.PROBAND_FK=?
+  select notificati0_.{26 columns}
+  from NOTIFICATION notificati0_
+  where notificati0_.VISIT_SCHEDULE_ITEM_FK=? and notificati0_.PROBAND_FK=?
   -- 4601, 1001
 
 == getNotifications: none
 count: 0
 in any order: 
 sql, executed 1x:
-  select this_.{26 columns}
-  from NOTIFICATION this_
-  where this_.VISIT_SCHEDULE_ITEM_FK=? and this_.PROBAND_FK=?
+  select notificati0_.{26 columns}
+  from NOTIFICATION notificati0_
+  where notificati0_.VISIT_SCHEDULE_ITEM_FK=? and notificati0_.PROBAND_FK=?
   -- 4604, 1001
 

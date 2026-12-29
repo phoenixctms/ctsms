@@ -2,17 +2,17 @@
 count: 6
 ProbandStatusEntry in any order: 6081 6082 6083 6084 6085 6086
 sql, executed 1x:
-  select this_.{11 columns}
-  from PROBAND_STATUS_ENTRY this_
+  select probandsta0_.{11 columns}
+  from PROBAND_STATUS_ENTRY probandsta0_
 
 == findByDepartmentCategoryInterval: department, interval
 count: 3
 ProbandStatusEntry in any order: 6081 6083 6085
 sql, executed 1x:
-  select this_.{11 columns}, probandimp1_.{18 columns}
-  from PROBAND_STATUS_ENTRY this_
-  inner join PROBAND probandimp1_ on this_.PROBAND_FK=probandimp1_.ID
-  where (((this_.START>=? and this_.START<?) or (this_.STOP>? and this_.STOP<=?)) or ((this_.START<=? and this_.STOP>=?) or (this_.START<=? and this_.STOP is null))) and probandimp1_.DEPARTMENT_FK=?
+  select probandsta0_.ID, probandimp1_.ID, probandsta0_.{10 columns}, probandimp1_.{17 columns}
+  from PROBAND_STATUS_ENTRY probandsta0_
+  inner join PROBAND probandimp1_ on probandsta0_.PROBAND_FK=probandimp1_.ID
+  where (probandsta0_.START>=? and probandsta0_.START<? or probandsta0_.STOP>? and probandsta0_.STOP<=? or probandsta0_.START<=? and probandsta0_.STOP>=? or probandsta0_.START<=? and (probandsta0_.STOP is null)) and probandimp1_.DEPARTMENT_FK=?
   -- 2026-06-12 12:00:00.000, 2026-06-14 12:00:00.000, 2026-06-12 12:00:00.000, 2026-06-14 12:00:00.000, 2026-06-12 12:00:00.000, 2026-06-14 12:00:00.000, 2026-06-12 12:00:00.000, 101
 sql, executed 1x:
   select probandcon0_.{45 columns}
@@ -24,9 +24,9 @@ sql, executed 1x:
 count: 1
 ProbandStatusEntry in any order: 6085
 sql, executed 1x:
-  select this_.{11 columns}, probandimp1_.{18 columns}
-  from PROBAND_STATUS_ENTRY this_
-  inner join PROBAND probandimp1_ on this_.PROBAND_FK=probandimp1_.ID
+  select probandsta0_.ID, probandimp1_.ID, probandsta0_.{10 columns}, probandimp1_.{17 columns}
+  from PROBAND_STATUS_ENTRY probandsta0_
+  inner join PROBAND probandimp1_ on probandsta0_.PROBAND_FK=probandimp1_.ID
   where probandimp1_.DEPARTMENT_FK=? and probandimp1_.CATEGORY_FK=?
   -- 101, 202
 sql, executed 1x:
@@ -39,9 +39,9 @@ sql, executed 1x:
 count: 1
 ProbandStatusEntry in any order: 6085
 sql, executed 1x:
-  select this_.{11 columns}, probandimp1_.{18 columns}
-  from PROBAND_STATUS_ENTRY this_
-  inner join PROBAND probandimp1_ on this_.PROBAND_FK=probandimp1_.ID
+  select probandsta0_.ID, probandimp1_.ID, probandsta0_.{10 columns}, probandimp1_.{17 columns}
+  from PROBAND_STATUS_ENTRY probandsta0_
+  inner join PROBAND probandimp1_ on probandsta0_.PROBAND_FK=probandimp1_.ID
   where probandimp1_.CATEGORY_FK=?
   -- 202
 sql, executed 1x:
@@ -54,9 +54,9 @@ sql, executed 1x:
 count: 2
 ProbandStatusEntry in any order: 6082 6086
 sql, executed 1x:
-  select this_.{11 columns}, probandsta1_.{6 columns}
-  from PROBAND_STATUS_ENTRY this_
-  inner join PROBAND_STATUS_TYPE probandsta1_ on this_.TYPE_FK=probandsta1_.ID
+  select probandsta0_.ID, probandsta1_.ID, probandsta0_.{10 columns}, probandsta1_.{5 columns}
+  from PROBAND_STATUS_ENTRY probandsta0_
+  inner join PROBAND_STATUS_TYPE probandsta1_ on probandsta0_.TYPE_FK=probandsta1_.ID
   where probandsta1_.PROBAND_ACTIVE=?
   -- true
 
@@ -64,9 +64,9 @@ sql, executed 1x:
 count: 3
 ProbandStatusEntry in any order: 6081 6084 6085
 sql, executed 1x:
-  select this_.{11 columns}, probandsta1_.{6 columns}
-  from PROBAND_STATUS_ENTRY this_
-  inner join PROBAND_STATUS_TYPE probandsta1_ on this_.TYPE_FK=probandsta1_.ID
+  select probandsta0_.ID, probandsta1_.ID, probandsta0_.{10 columns}, probandsta1_.{5 columns}
+  from PROBAND_STATUS_ENTRY probandsta0_
+  inner join PROBAND_STATUS_TYPE probandsta1_ on probandsta0_.TYPE_FK=probandsta1_.ID
   where probandsta1_.PROBAND_ACTIVE=? and probandsta1_.HIDE_AVAILABILITY=?
   -- false, false
 
@@ -74,9 +74,9 @@ sql, executed 1x:
 count: 1
 ProbandStatusEntry in any order: 6083
 sql, executed 1x:
-  select this_.{11 columns}, probandsta1_.{6 columns}
-  from PROBAND_STATUS_ENTRY this_
-  inner join PROBAND_STATUS_TYPE probandsta1_ on this_.TYPE_FK=probandsta1_.ID
+  select probandsta0_.ID, probandsta1_.ID, probandsta0_.{10 columns}, probandsta1_.{5 columns}
+  from PROBAND_STATUS_ENTRY probandsta0_
+  inner join PROBAND_STATUS_TYPE probandsta1_ on probandsta0_.TYPE_FK=probandsta1_.ID
   where probandsta1_.HIDE_AVAILABILITY=?
   -- true
 
@@ -85,12 +85,12 @@ count: 2
 ProbandStatusEntry in this order: 6081 6085
 row count: 6
 sql, executed 1x:
-  select count(*) as y0_
-  from PROBAND_STATUS_ENTRY this_
+  select count(*) as col_0_0_
+  from PROBAND_STATUS_ENTRY probandsta0_
 sql, executed 1x:
-  select this_.{11 columns}
-  from PROBAND_STATUS_ENTRY this_
-  order by this_.START asc
+  select probandsta0_.{11 columns}
+  from PROBAND_STATUS_ENTRY probandsta0_
+  order by probandsta0_.START asc
   limit ?
   offset ?
   -- 2, 2
@@ -99,45 +99,45 @@ sql, executed 1x:
 count: 2
 ProbandStatusEntry in any order: 6081 6082
 sql, executed 1x:
-  select this_.{11 columns}
-  from PROBAND_STATUS_ENTRY this_
-  where this_.PROBAND_FK=?
+  select probandsta0_.{11 columns}
+  from PROBAND_STATUS_ENTRY probandsta0_
+  where probandsta0_.PROBAND_FK=?
   -- 1001
 
 == findByProbandInterval: all
 count: 6
 ProbandStatusEntry in any order: 6081 6082 6083 6084 6085 6086
 sql, executed 1x:
-  select this_.{11 columns}
-  from PROBAND_STATUS_ENTRY this_
+  select probandsta0_.{11 columns}
+  from PROBAND_STATUS_ENTRY probandsta0_
 
 == findByProbandInterval: proband, interval, not active
 count: 1
 ProbandStatusEntry in any order: 6081
 sql, executed 1x:
-  select this_.{11 columns}, probandsta1_.{6 columns}
-  from PROBAND_STATUS_ENTRY this_
-  inner join PROBAND_STATUS_TYPE probandsta1_ on this_.TYPE_FK=probandsta1_.ID
-  where (((this_.START>=? and this_.START<?) or (this_.STOP>? and this_.STOP<=?)) or ((this_.START<=? and this_.STOP>=?) or (this_.START<=? and this_.STOP is null))) and probandsta1_.PROBAND_ACTIVE=? and this_.PROBAND_FK=?
+  select probandsta0_.ID, probandsta1_.ID, probandsta0_.{10 columns}, probandsta1_.{5 columns}
+  from PROBAND_STATUS_ENTRY probandsta0_
+  inner join PROBAND_STATUS_TYPE probandsta1_ on probandsta0_.TYPE_FK=probandsta1_.ID
+  where (probandsta0_.START>=? and probandsta0_.START<? or probandsta0_.STOP>? and probandsta0_.STOP<=? or probandsta0_.START<=? and probandsta0_.STOP>=? or probandsta0_.START<=? and (probandsta0_.STOP is null)) and probandsta1_.PROBAND_ACTIVE=? and probandsta0_.PROBAND_FK=?
   -- 2026-06-12 12:00:00.000, 2026-06-14 12:00:00.000, 2026-06-12 12:00:00.000, 2026-06-14 12:00:00.000, 2026-06-12 12:00:00.000, 2026-06-14 12:00:00.000, 2026-06-12 12:00:00.000, false, 1001
 
 == findByProbandInterval: availability hidden
 count: 1
 ProbandStatusEntry in any order: 6083
 sql, executed 1x:
-  select this_.{11 columns}, probandsta1_.{6 columns}
-  from PROBAND_STATUS_ENTRY this_
-  inner join PROBAND_STATUS_TYPE probandsta1_ on this_.TYPE_FK=probandsta1_.ID
-  where ((this_.START>=? or this_.STOP>?) or (this_.START<=? and this_.STOP is null)) and probandsta1_.HIDE_AVAILABILITY=?
+  select probandsta0_.ID, probandsta1_.ID, probandsta0_.{10 columns}, probandsta1_.{5 columns}
+  from PROBAND_STATUS_ENTRY probandsta0_
+  inner join PROBAND_STATUS_TYPE probandsta1_ on probandsta0_.TYPE_FK=probandsta1_.ID
+  where (probandsta0_.START>=? or probandsta0_.STOP>? or probandsta0_.START<=? and (probandsta0_.STOP is null)) and probandsta1_.HIDE_AVAILABILITY=?
   -- 2026-06-12 12:00:00.000, 2026-06-12 12:00:00.000, 2026-06-12 12:00:00.000, true
 
 == findByProbandInterval: active, availability not hidden
 count: 2
 ProbandStatusEntry in any order: 6082 6086
 sql, executed 1x:
-  select this_.{11 columns}, probandsta1_.{6 columns}
-  from PROBAND_STATUS_ENTRY this_
-  inner join PROBAND_STATUS_TYPE probandsta1_ on this_.TYPE_FK=probandsta1_.ID
+  select probandsta0_.ID, probandsta1_.ID, probandsta0_.{10 columns}, probandsta1_.{5 columns}
+  from PROBAND_STATUS_ENTRY probandsta0_
+  inner join PROBAND_STATUS_TYPE probandsta1_ on probandsta0_.TYPE_FK=probandsta1_.ID
   where probandsta1_.PROBAND_ACTIVE=? and probandsta1_.HIDE_AVAILABILITY=?
   -- true, false
 
@@ -145,29 +145,29 @@ sql, executed 1x:
 count: 5
 ProbandStatusEntry in any order: 6081 6083 6084 6085 6086
 sql, executed 1x:
-  select this_.{11 columns}
-  from PROBAND_STATUS_ENTRY this_
-  where ((this_.START is not null and (this_.START<=? and (this_.STOP>? or this_.STOP is null))) or (this_.STOP is not null and ((this_.START<=? or this_.START is null) and this_.STOP>?)))
+  select probandsta0_.{11 columns}
+  from PROBAND_STATUS_ENTRY probandsta0_
+  where (probandsta0_.START is not null) and probandsta0_.START<=? and (probandsta0_.STOP>? or probandsta0_.STOP is null) or (probandsta0_.STOP is not null) and (probandsta0_.START<=? or probandsta0_.START is null) and probandsta0_.STOP>?
   -- 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000
 
 == findProbandStatus: proband
 count: 1
 ProbandStatusEntry in any order: 6081
 sql, executed 1x:
-  select this_.{11 columns}
-  from PROBAND_STATUS_ENTRY this_
-  where this_.PROBAND_FK=? and ((this_.START is not null and (this_.START<=? and (this_.STOP>? or this_.STOP is null))) or (this_.STOP is not null and ((this_.START<=? or this_.START is null) and this_.STOP>?)))
+  select probandsta0_.{11 columns}
+  from PROBAND_STATUS_ENTRY probandsta0_
+  where probandsta0_.PROBAND_FK=? and ((probandsta0_.START is not null) and probandsta0_.START<=? and (probandsta0_.STOP>? or probandsta0_.STOP is null) or (probandsta0_.STOP is not null) and (probandsta0_.START<=? or probandsta0_.START is null) and probandsta0_.STOP>?)
   -- 1001, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000
 
 == findProbandStatus: department, category, not active
 count: 2
 ProbandStatusEntry in any order: 6081 6083
 sql, executed 1x:
-  select this_.{11 columns}, probandsta2_.{6 columns}, probandimp1_.{18 columns}
-  from PROBAND_STATUS_ENTRY this_
-  inner join PROBAND_STATUS_TYPE probandsta2_ on this_.TYPE_FK=probandsta2_.ID
-  inner join PROBAND probandimp1_ on this_.PROBAND_FK=probandimp1_.ID
-  where probandimp1_.DEPARTMENT_FK=? and probandimp1_.CATEGORY_FK=? and probandsta2_.PROBAND_ACTIVE=? and ((this_.START is not null and (this_.START<=? and (this_.STOP>? or this_.STOP is null))) or (this_.STOP is not null and ((this_.START<=? or this_.START is null) and this_.STOP>?)))
+  select probandsta0_.ID, probandimp2_.ID, probandsta1_.ID, probandsta0_.{10 columns}, probandimp2_.{17 columns}, probandsta1_.{5 columns}
+  from PROBAND_STATUS_ENTRY probandsta0_
+  inner join PROBAND_STATUS_TYPE probandsta1_ on probandsta0_.TYPE_FK=probandsta1_.ID
+  inner join PROBAND probandimp2_ on probandsta0_.PROBAND_FK=probandimp2_.ID
+  where probandimp2_.DEPARTMENT_FK=? and probandimp2_.CATEGORY_FK=? and probandsta1_.PROBAND_ACTIVE=? and ((probandsta0_.START is not null) and probandsta0_.START<=? and (probandsta0_.STOP>? or probandsta0_.STOP is null) or (probandsta0_.STOP is not null) and (probandsta0_.START<=? or probandsta0_.START is null) and probandsta0_.STOP>?)
   -- 101, 201, false, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000
 sql, executed 1x:
   select probandcon0_.{45 columns}
@@ -180,17 +180,17 @@ count: 2
 ProbandStatusEntry in this order: 6085 6081
 row count: 4
 sql, executed 1x:
-  select count(*) as y0_
-  from PROBAND_STATUS_ENTRY this_
-  inner join PROBAND_STATUS_TYPE probandsta1_ on this_.TYPE_FK=probandsta1_.ID
-  where probandsta1_.HIDE_AVAILABILITY=? and ((this_.START is not null and (this_.START<=? and (this_.STOP>? or this_.STOP is null))) or (this_.STOP is not null and ((this_.START<=? or this_.START is null) and this_.STOP>?)))
+  select count(*) as col_0_0_
+  from PROBAND_STATUS_ENTRY probandsta0_
+  inner join PROBAND_STATUS_TYPE probandsta1_ on probandsta0_.TYPE_FK=probandsta1_.ID
+  where probandsta1_.HIDE_AVAILABILITY=? and ((probandsta0_.START is not null) and probandsta0_.START<=? and (probandsta0_.STOP>? or probandsta0_.STOP is null) or (probandsta0_.STOP is not null) and (probandsta0_.START<=? or probandsta0_.START is null) and probandsta0_.STOP>?)
   -- false, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000
 sql, executed 1x:
-  select this_.{11 columns}, probandsta1_.{6 columns}
-  from PROBAND_STATUS_ENTRY this_
-  inner join PROBAND_STATUS_TYPE probandsta1_ on this_.TYPE_FK=probandsta1_.ID
-  where probandsta1_.HIDE_AVAILABILITY=? and ((this_.START is not null and (this_.START<=? and (this_.STOP>? or this_.STOP is null))) or (this_.STOP is not null and ((this_.START<=? or this_.START is null) and this_.STOP>?)))
-  order by this_.START desc
+  select probandsta0_.ID, probandsta1_.ID, probandsta0_.{10 columns}, probandsta1_.{5 columns}
+  from PROBAND_STATUS_ENTRY probandsta0_
+  inner join PROBAND_STATUS_TYPE probandsta1_ on probandsta0_.TYPE_FK=probandsta1_.ID
+  where probandsta1_.HIDE_AVAILABILITY=? and ((probandsta0_.START is not null) and probandsta0_.START<=? and (probandsta0_.STOP>? or probandsta0_.STOP is null) or (probandsta0_.STOP is not null) and (probandsta0_.START<=? or probandsta0_.START is null) and probandsta0_.STOP>?)
+  order by probandsta0_.START desc
   limit ?
   offset ?
   -- false, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, 2, 1
@@ -198,14 +198,14 @@ sql, executed 1x:
 == getCount: all
 value: 6
 sql, executed 1x:
-  select count(*) as y0_
-  from PROBAND_STATUS_ENTRY this_
+  select count(*) as col_0_0_
+  from PROBAND_STATUS_ENTRY probandsta0_
 
 == getCount: proband
 value: 2
 sql, executed 1x:
-  select count(*) as y0_
-  from PROBAND_STATUS_ENTRY this_
-  where this_.PROBAND_FK=?
+  select count(*) as col_0_0_
+  from PROBAND_STATUS_ENTRY probandsta0_
+  where probandsta0_.PROBAND_FK=?
   -- 1001
 

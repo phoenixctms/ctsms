@@ -2,23 +2,23 @@
 count: 5
 InventoryStatusEntry in any order: 6061 6062 6063 6064 6065
 sql, executed 1x:
-  select this_.{11 columns}
-  from INVENTORY_STATUS_ENTRY this_
+  select inventorys0_.{11 columns}
+  from INVENTORY_STATUS_ENTRY inventorys0_
 
 == findByAddressee: person, second page by start
 count: 1
 InventoryStatusEntry in this order: 6064
 row count: 2
 sql, executed 1x:
-  select count(*) as y0_
-  from INVENTORY_STATUS_ENTRY this_
-  where this_.ADDRESSEE_FK=?
+  select count(*) as col_0_0_
+  from INVENTORY_STATUS_ENTRY inventorys0_
+  where inventorys0_.ADDRESSEE_FK=?
   -- 142
 sql, executed 1x:
-  select this_.{11 columns}
-  from INVENTORY_STATUS_ENTRY this_
-  where this_.ADDRESSEE_FK=?
-  order by this_.START asc
+  select inventorys0_.{11 columns}
+  from INVENTORY_STATUS_ENTRY inventorys0_
+  where inventorys0_.ADDRESSEE_FK=?
+  order by inventorys0_.START asc
   limit ?
   offset ?
   -- 142, 1, 1
@@ -27,37 +27,37 @@ sql, executed 1x:
 count: 5
 InventoryStatusEntry in any order: 6061 6062 6063 6064 6065
 sql, executed 1x:
-  select this_.{11 columns}
-  from INVENTORY_STATUS_ENTRY this_
+  select inventorys0_.{11 columns}
+  from INVENTORY_STATUS_ENTRY inventorys0_
 
 == findByDepartmentCategoryInterval: department, interval
 count: 2
 InventoryStatusEntry in any order: 6061 6064
 sql, executed 1x:
-  select this_.{11 columns}, inventoryi1_.{14 columns}
-  from INVENTORY_STATUS_ENTRY this_
-  inner join INVENTORY inventoryi1_ on this_.INVENTORY_FK=inventoryi1_.ID
-  where (((this_.START>=? and this_.START<?) or (this_.STOP>? and this_.STOP<=?)) or ((this_.START<=? and this_.STOP>=?) or (this_.START<=? and this_.STOP is null))) and inventoryi1_.DEPARTMENT_FK=?
+  select inventorys0_.ID, inventoryi1_.ID, inventorys0_.{10 columns}, inventoryi1_.{13 columns}
+  from INVENTORY_STATUS_ENTRY inventorys0_
+  inner join INVENTORY inventoryi1_ on inventorys0_.INVENTORY_FK=inventoryi1_.ID
+  where (inventorys0_.START>=? and inventorys0_.START<? or inventorys0_.STOP>? and inventorys0_.STOP<=? or inventorys0_.START<=? and inventorys0_.STOP>=? or inventorys0_.START<=? and (inventorys0_.STOP is null)) and inventoryi1_.DEPARTMENT_FK=?
   -- 2026-06-12 12:00:00.000, 2026-06-14 12:00:00.000, 2026-06-12 12:00:00.000, 2026-06-14 12:00:00.000, 2026-06-12 12:00:00.000, 2026-06-14 12:00:00.000, 2026-06-12 12:00:00.000, 101
 
 == findByDepartmentCategoryInterval: category, status
 count: 2
 InventoryStatusEntry in any order: 6061 6065
 sql, executed 1x:
-  select this_.{11 columns}, inventoryi1_.{14 columns}
-  from INVENTORY_STATUS_ENTRY this_
-  inner join INVENTORY inventoryi1_ on this_.INVENTORY_FK=inventoryi1_.ID
-  where this_.TYPE_FK=? and inventoryi1_.CATEGORY_FK=?
+  select inventorys0_.ID, inventoryi1_.ID, inventorys0_.{10 columns}, inventoryi1_.{13 columns}
+  from INVENTORY_STATUS_ENTRY inventorys0_
+  inner join INVENTORY inventoryi1_ on inventorys0_.INVENTORY_FK=inventoryi1_.ID
+  where inventorys0_.TYPE_FK=? and inventoryi1_.CATEGORY_FK=?
   -- 6052, 6001
 
 == findByDepartmentCategoryInterval: bookable, active
 count: 1
 InventoryStatusEntry in any order: 6062
 sql, executed 1x:
-  select this_.{11 columns}, inventorys1_.{7 columns}, inventoryi2_.{14 columns}
-  from INVENTORY_STATUS_ENTRY this_
-  inner join INVENTORY_STATUS_TYPE inventorys1_ on this_.TYPE_FK=inventorys1_.ID
-  inner join INVENTORY inventoryi2_ on this_.INVENTORY_FK=inventoryi2_.ID
+  select inventorys0_.ID, inventorys1_.ID, inventoryi2_.ID, inventorys0_.{10 columns}, inventorys1_.{6 columns}, inventoryi2_.{13 columns}
+  from INVENTORY_STATUS_ENTRY inventorys0_
+  inner join INVENTORY_STATUS_TYPE inventorys1_ on inventorys0_.TYPE_FK=inventorys1_.ID
+  inner join INVENTORY inventoryi2_ on inventorys0_.INVENTORY_FK=inventoryi2_.ID
   where inventorys1_.INVENTORY_ACTIVE=? and inventoryi2_.BOOKABLE=?
   -- true, true
 
@@ -65,9 +65,9 @@ sql, executed 1x:
 count: 1
 InventoryStatusEntry in any order: 6063
 sql, executed 1x:
-  select this_.{11 columns}, inventorys1_.{7 columns}
-  from INVENTORY_STATUS_ENTRY this_
-  inner join INVENTORY_STATUS_TYPE inventorys1_ on this_.TYPE_FK=inventorys1_.ID
+  select inventorys0_.ID, inventorys1_.ID, inventorys0_.{10 columns}, inventorys1_.{6 columns}
+  from INVENTORY_STATUS_ENTRY inventorys0_
+  inner join INVENTORY_STATUS_TYPE inventorys1_ on inventorys0_.TYPE_FK=inventorys1_.ID
   where inventorys1_.HIDE_AVAILABILITY=?
   -- true
 
@@ -75,10 +75,10 @@ sql, executed 1x:
 count: 1
 InventoryStatusEntry in any order: 6064
 sql, executed 1x:
-  select this_.{11 columns}, inventorys1_.{7 columns}, inventoryi2_.{14 columns}
-  from INVENTORY_STATUS_ENTRY this_
-  inner join INVENTORY_STATUS_TYPE inventorys1_ on this_.TYPE_FK=inventorys1_.ID
-  inner join INVENTORY inventoryi2_ on this_.INVENTORY_FK=inventoryi2_.ID
+  select inventorys0_.ID, inventorys1_.ID, inventoryi2_.ID, inventorys0_.{10 columns}, inventorys1_.{6 columns}, inventoryi2_.{13 columns}
+  from INVENTORY_STATUS_ENTRY inventorys0_
+  inner join INVENTORY_STATUS_TYPE inventorys1_ on inventorys0_.TYPE_FK=inventorys1_.ID
+  inner join INVENTORY inventoryi2_ on inventorys0_.INVENTORY_FK=inventoryi2_.ID
   where inventorys1_.INVENTORY_ACTIVE=? and inventorys1_.HIDE_AVAILABILITY=? and inventoryi2_.DEPARTMENT_FK=? and inventoryi2_.CATEGORY_FK=? and inventoryi2_.BOOKABLE=?
   -- false, false, 101, 5004, false
 
@@ -87,12 +87,12 @@ count: 1
 InventoryStatusEntry in this order: 6064
 row count: 5
 sql, executed 1x:
-  select count(*) as y0_
-  from INVENTORY_STATUS_ENTRY this_
+  select count(*) as col_0_0_
+  from INVENTORY_STATUS_ENTRY inventorys0_
 sql, executed 1x:
-  select this_.{11 columns}, inventoryi1_.{14 columns}
-  from INVENTORY_STATUS_ENTRY this_
-  left outer join INVENTORY inventoryi1_ on this_.INVENTORY_FK=inventoryi1_.ID
+  select inventorys0_.ID, inventoryi1_.ID, inventorys0_.{10 columns}, inventoryi1_.{13 columns}
+  from INVENTORY_STATUS_ENTRY inventorys0_
+  left outer join INVENTORY inventoryi1_ on inventorys0_.INVENTORY_FK=inventoryi1_.ID
   order by inventoryi1_.ID asc
   limit ?
   -- 1
@@ -102,15 +102,15 @@ count: 1
 InventoryStatusEntry in this order: 6061
 row count: 3
 sql, executed 1x:
-  select count(*) as y0_
-  from INVENTORY_STATUS_ENTRY this_
-  where this_.INVENTORY_FK=?
+  select count(*) as col_0_0_
+  from INVENTORY_STATUS_ENTRY inventorys0_
+  where inventorys0_.INVENTORY_FK=?
   -- 6041
 sql, executed 1x:
-  select this_.{11 columns}
-  from INVENTORY_STATUS_ENTRY this_
-  where this_.INVENTORY_FK=?
-  order by this_.START desc
+  select inventorys0_.{11 columns}
+  from INVENTORY_STATUS_ENTRY inventorys0_
+  where inventorys0_.INVENTORY_FK=?
+  order by inventorys0_.START desc
   limit ?
   offset ?
   -- 6041, 1, 1
@@ -119,36 +119,36 @@ sql, executed 1x:
 count: 5
 InventoryStatusEntry in any order: 6061 6062 6063 6064 6065
 sql, executed 1x:
-  select this_.{11 columns}
-  from INVENTORY_STATUS_ENTRY this_
+  select inventorys0_.{11 columns}
+  from INVENTORY_STATUS_ENTRY inventorys0_
 
 == findByInventoryInterval: inventory, interval, not active
 count: 1
 InventoryStatusEntry in any order: 6061
 sql, executed 1x:
-  select this_.{11 columns}, inventorys1_.{7 columns}
-  from INVENTORY_STATUS_ENTRY this_
-  inner join INVENTORY_STATUS_TYPE inventorys1_ on this_.TYPE_FK=inventorys1_.ID
-  where (((this_.START>=? and this_.START<?) or (this_.STOP>? and this_.STOP<=?)) or ((this_.START<=? and this_.STOP>=?) or (this_.START<=? and this_.STOP is null))) and inventorys1_.INVENTORY_ACTIVE=? and this_.INVENTORY_FK=?
+  select inventorys0_.ID, inventorys1_.ID, inventorys0_.{10 columns}, inventorys1_.{6 columns}
+  from INVENTORY_STATUS_ENTRY inventorys0_
+  inner join INVENTORY_STATUS_TYPE inventorys1_ on inventorys0_.TYPE_FK=inventorys1_.ID
+  where (inventorys0_.START>=? and inventorys0_.START<? or inventorys0_.STOP>? and inventorys0_.STOP<=? or inventorys0_.START<=? and inventorys0_.STOP>=? or inventorys0_.START<=? and (inventorys0_.STOP is null)) and inventorys1_.INVENTORY_ACTIVE=? and inventorys0_.INVENTORY_FK=?
   -- 2026-06-12 12:00:00.000, 2026-06-14 12:00:00.000, 2026-06-12 12:00:00.000, 2026-06-14 12:00:00.000, 2026-06-12 12:00:00.000, 2026-06-14 12:00:00.000, 2026-06-12 12:00:00.000, false, 6041
 
 == findByInventoryInterval: availability hidden
 count: 1
 InventoryStatusEntry in any order: 6063
 sql, executed 1x:
-  select this_.{11 columns}, inventorys1_.{7 columns}
-  from INVENTORY_STATUS_ENTRY this_
-  inner join INVENTORY_STATUS_TYPE inventorys1_ on this_.TYPE_FK=inventorys1_.ID
-  where ((this_.START>=? or this_.STOP>?) or (this_.START<=? and this_.STOP is null)) and inventorys1_.HIDE_AVAILABILITY=?
+  select inventorys0_.ID, inventorys1_.ID, inventorys0_.{10 columns}, inventorys1_.{6 columns}
+  from INVENTORY_STATUS_ENTRY inventorys0_
+  inner join INVENTORY_STATUS_TYPE inventorys1_ on inventorys0_.TYPE_FK=inventorys1_.ID
+  where (inventorys0_.START>=? or inventorys0_.STOP>? or inventorys0_.START<=? and (inventorys0_.STOP is null)) and inventorys1_.HIDE_AVAILABILITY=?
   -- 2026-06-12 12:00:00.000, 2026-06-12 12:00:00.000, 2026-06-12 12:00:00.000, true
 
 == findByInventoryInterval: active, availability not hidden
 count: 1
 InventoryStatusEntry in any order: 6062
 sql, executed 1x:
-  select this_.{11 columns}, inventorys1_.{7 columns}
-  from INVENTORY_STATUS_ENTRY this_
-  inner join INVENTORY_STATUS_TYPE inventorys1_ on this_.TYPE_FK=inventorys1_.ID
+  select inventorys0_.ID, inventorys1_.ID, inventorys0_.{10 columns}, inventorys1_.{6 columns}
+  from INVENTORY_STATUS_ENTRY inventorys0_
+  inner join INVENTORY_STATUS_TYPE inventorys1_ on inventorys0_.TYPE_FK=inventorys1_.ID
   where inventorys1_.INVENTORY_ACTIVE=? and inventorys1_.HIDE_AVAILABILITY=?
   -- true, false
 
@@ -156,23 +156,23 @@ sql, executed 1x:
 count: 5
 InventoryStatusEntry in any order: 6061 6062 6063 6064 6065
 sql, executed 1x:
-  select this_.{11 columns}
-  from INVENTORY_STATUS_ENTRY this_
+  select inventorys0_.{11 columns}
+  from INVENTORY_STATUS_ENTRY inventorys0_
 
 == findByOriginator: person, first page by start
 count: 1
 InventoryStatusEntry in this order: 6062
 row count: 2
 sql, executed 1x:
-  select count(*) as y0_
-  from INVENTORY_STATUS_ENTRY this_
-  where this_.ORIGINATOR_FK=?
+  select count(*) as col_0_0_
+  from INVENTORY_STATUS_ENTRY inventorys0_
+  where inventorys0_.ORIGINATOR_FK=?
   -- 141
 sql, executed 1x:
-  select this_.{11 columns}
-  from INVENTORY_STATUS_ENTRY this_
-  where this_.ORIGINATOR_FK=?
-  order by this_.START desc
+  select inventorys0_.{11 columns}
+  from INVENTORY_STATUS_ENTRY inventorys0_
+  where inventorys0_.ORIGINATOR_FK=?
+  order by inventorys0_.START desc
   limit ?
   -- 141, 1
 
@@ -180,29 +180,29 @@ sql, executed 1x:
 count: 3
 InventoryStatusEntry in any order: 6061 6063 6064
 sql, executed 1x:
-  select this_.{11 columns}
-  from INVENTORY_STATUS_ENTRY this_
-  where ((this_.START is not null and (this_.START<=? and (this_.STOP>? or this_.STOP is null))) or (this_.STOP is not null and ((this_.START<=? or this_.START is null) and this_.STOP>?)))
+  select inventorys0_.{11 columns}
+  from INVENTORY_STATUS_ENTRY inventorys0_
+  where (inventorys0_.START is not null) and inventorys0_.START<=? and (inventorys0_.STOP>? or inventorys0_.STOP is null) or (inventorys0_.STOP is not null) and (inventorys0_.START<=? or inventorys0_.START is null) and inventorys0_.STOP>?
   -- 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000
 
 == findInventoryStatus: inventory
 count: 1
 InventoryStatusEntry in any order: 6061
 sql, executed 1x:
-  select this_.{11 columns}
-  from INVENTORY_STATUS_ENTRY this_
-  where this_.INVENTORY_FK=? and ((this_.START is not null and (this_.START<=? and (this_.STOP>? or this_.STOP is null))) or (this_.STOP is not null and ((this_.START<=? or this_.START is null) and this_.STOP>?)))
+  select inventorys0_.{11 columns}
+  from INVENTORY_STATUS_ENTRY inventorys0_
+  where inventorys0_.INVENTORY_FK=? and ((inventorys0_.START is not null) and inventorys0_.START<=? and (inventorys0_.STOP>? or inventorys0_.STOP is null) or (inventorys0_.STOP is not null) and (inventorys0_.START<=? or inventorys0_.START is null) and inventorys0_.STOP>?)
   -- 6041, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000
 
 == findInventoryStatus: department, category, not active
 count: 1
 InventoryStatusEntry in any order: 6061
 sql, executed 1x:
-  select this_.{11 columns}, inventorys2_.{7 columns}, inventoryi1_.{14 columns}
-  from INVENTORY_STATUS_ENTRY this_
-  inner join INVENTORY_STATUS_TYPE inventorys2_ on this_.TYPE_FK=inventorys2_.ID
-  inner join INVENTORY inventoryi1_ on this_.INVENTORY_FK=inventoryi1_.ID
-  where inventoryi1_.DEPARTMENT_FK=? and inventoryi1_.CATEGORY_FK=? and inventorys2_.INVENTORY_ACTIVE=? and ((this_.START is not null and (this_.START<=? and (this_.STOP>? or this_.STOP is null))) or (this_.STOP is not null and ((this_.START<=? or this_.START is null) and this_.STOP>?)))
+  select inventorys0_.ID, inventoryi2_.ID, inventorys1_.ID, inventorys0_.{10 columns}, inventoryi2_.{13 columns}, inventorys1_.{6 columns}
+  from INVENTORY_STATUS_ENTRY inventorys0_
+  inner join INVENTORY_STATUS_TYPE inventorys1_ on inventorys0_.TYPE_FK=inventorys1_.ID
+  inner join INVENTORY inventoryi2_ on inventorys0_.INVENTORY_FK=inventoryi2_.ID
+  where inventoryi2_.DEPARTMENT_FK=? and inventoryi2_.CATEGORY_FK=? and inventorys1_.INVENTORY_ACTIVE=? and ((inventorys0_.START is not null) and inventorys0_.START<=? and (inventorys0_.STOP>? or inventorys0_.STOP is null) or (inventorys0_.STOP is not null) and (inventorys0_.START<=? or inventorys0_.START is null) and inventorys0_.STOP>?)
   -- 101, 6001, false, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000
 
 == findInventoryStatus: availability not hidden, second page by start
@@ -210,17 +210,17 @@ count: 1
 InventoryStatusEntry in this order: 6064
 row count: 2
 sql, executed 1x:
-  select count(*) as y0_
-  from INVENTORY_STATUS_ENTRY this_
-  inner join INVENTORY_STATUS_TYPE inventorys1_ on this_.TYPE_FK=inventorys1_.ID
-  where inventorys1_.HIDE_AVAILABILITY=? and ((this_.START is not null and (this_.START<=? and (this_.STOP>? or this_.STOP is null))) or (this_.STOP is not null and ((this_.START<=? or this_.START is null) and this_.STOP>?)))
+  select count(*) as col_0_0_
+  from INVENTORY_STATUS_ENTRY inventorys0_
+  inner join INVENTORY_STATUS_TYPE inventorys1_ on inventorys0_.TYPE_FK=inventorys1_.ID
+  where inventorys1_.HIDE_AVAILABILITY=? and ((inventorys0_.START is not null) and inventorys0_.START<=? and (inventorys0_.STOP>? or inventorys0_.STOP is null) or (inventorys0_.STOP is not null) and (inventorys0_.START<=? or inventorys0_.START is null) and inventorys0_.STOP>?)
   -- false, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000
 sql, executed 1x:
-  select this_.{11 columns}, inventorys1_.{7 columns}
-  from INVENTORY_STATUS_ENTRY this_
-  inner join INVENTORY_STATUS_TYPE inventorys1_ on this_.TYPE_FK=inventorys1_.ID
-  where inventorys1_.HIDE_AVAILABILITY=? and ((this_.START is not null and (this_.START<=? and (this_.STOP>? or this_.STOP is null))) or (this_.STOP is not null and ((this_.START<=? or this_.START is null) and this_.STOP>?)))
-  order by this_.START asc
+  select inventorys0_.ID, inventorys1_.ID, inventorys0_.{10 columns}, inventorys1_.{6 columns}
+  from INVENTORY_STATUS_ENTRY inventorys0_
+  inner join INVENTORY_STATUS_TYPE inventorys1_ on inventorys0_.TYPE_FK=inventorys1_.ID
+  where inventorys1_.HIDE_AVAILABILITY=? and ((inventorys0_.START is not null) and inventorys0_.START<=? and (inventorys0_.STOP>? or inventorys0_.STOP is null) or (inventorys0_.STOP is not null) and (inventorys0_.START<=? or inventorys0_.START is null) and inventorys0_.STOP>?)
+  order by inventorys0_.START asc
   limit ?
   offset ?
   -- false, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, 1, 1
@@ -228,14 +228,14 @@ sql, executed 1x:
 == getCount: all
 value: 5
 sql, executed 1x:
-  select count(*) as y0_
-  from INVENTORY_STATUS_ENTRY this_
+  select count(*) as col_0_0_
+  from INVENTORY_STATUS_ENTRY inventorys0_
 
 == getCount: inventory
 value: 3
 sql, executed 1x:
-  select count(*) as y0_
-  from INVENTORY_STATUS_ENTRY this_
-  where this_.INVENTORY_FK=?
+  select count(*) as col_0_0_
+  from INVENTORY_STATUS_ENTRY inventorys0_
+  where inventorys0_.INVENTORY_FK=?
   -- 6041
 

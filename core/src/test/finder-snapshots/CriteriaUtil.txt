@@ -113,20 +113,20 @@ sql, executed 1x:
 count: 3
 Inquiry in this order: 602 603 604
 sql, executed 1x:
-  select this_.{23 columns}, inputfield2_.{46 columns}, trial0x1_.{32 columns}
-  from INQUIRY this_
-  inner join INPUT_FIELD inputfield2_ on this_.FIELD_FK=inputfield2_.ID
-  inner join TRIAL trial0x1_ on this_.TRIAL_FK=trial0x1_.ID
-  where (this_.CATEGORY ilike ? or inputfield2_.NAME_L10N_KEY ilike ? or inputfield2_.TITLE_L10N_KEY ilike ? or trial0x1_.NAME ilike ? or this_.TITLE_L10N_KEY ilike ? or this_.CATEGORY in (?) or lower(case when (this_.category is not null and length(this_.category) > 0) then concat((select t.name
+  select inquiryimp0_.ID, trialimpl2_.ID, inputfield1_.ID, inquiryimp0_.{22 columns}, trialimpl2_.{31 columns}, inputfield1_.{45 columns}
+  from INQUIRY inquiryimp0_
+  inner join INPUT_FIELD inputfield1_ on inquiryimp0_.FIELD_FK=inputfield1_.ID
+  inner join TRIAL trialimpl2_ on inquiryimp0_.TRIAL_FK=trialimpl2_.ID
+  where (inquiryimp0_.CATEGORY ilike ?)=true or (inputfield1_.NAME_L10N_KEY ilike ?)=true or (inputfield1_.TITLE_L10N_KEY ilike ?)=true or (trialimpl2_.NAME ilike ?)=true or (inquiryimp0_.TITLE_L10N_KEY ilike ?)=true or inquiryimp0_.CATEGORY in (?) or (lower(case when (inquiryimp0_.CATEGORY is not null and length(inquiryimp0_.CATEGORY) > 0) then concat((select t.name
   from trial t
-  where t.id = this_.trial_fk), ' - ', this_.category, ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  where t.id = inquiryimp0_.TRIAL_FK), ' - ', inquiryimp0_.CATEGORY, ' - ', cast(inquiryimp0_.POSITION as varchar), '. ', (select f.name_l10n_key
   from input_field f
-  where f.id = this_.field_fk)) else concat((select t.name
+  where f.id = inquiryimp0_.FIELD_FK)) else concat((select t.name
   from trial t
-  where t.id = this_.trial_fk), ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  where t.id = inquiryimp0_.TRIAL_FK), ' - ', cast(inquiryimp0_.POSITION as varchar), '. ', (select f.name_l10n_key
   from input_field f
-  where f.id = this_.field_fk)) end) like ?)
-  order by this_.TRIAL_FK asc, this_.CATEGORY asc, this_.POSITION asc
+  where f.id = inquiryimp0_.FIELD_FK)) end) like ?)=true
+  order by inquiryimp0_.TRIAL_FK asc, inquiryimp0_.CATEGORY asc, inquiryimp0_.POSITION asc
   -- '%vital%', '%vital%', '%vital%', '%vital%', '%vital%', 'category 1', '%vital%'
 
 == autocompleteByTranslation: keys of eCRF fields
@@ -153,36 +153,36 @@ sql, executed 1x:
 count: 4
 DutyRosterTurn in any order: 822 823 824 826
 sql, executed 1x:
-  select this_.{13 columns}
-  from DUTY_ROSTER_TURN this_
-  where (((this_.START>=? and this_.START<?) or (this_.STOP>? and this_.STOP<=?)) or (this_.START<=? and this_.STOP>=?)) and this_.STAFF_FK=?
+  select dutyroster0_.{13 columns}
+  from DUTY_ROSTER_TURN dutyroster0_
+  where (dutyroster0_.START>=? and dutyroster0_.START<? or dutyroster0_.STOP>? and dutyroster0_.STOP<=? or dutyroster0_.START<=? and dutyroster0_.STOP>=?) and dutyroster0_.STAFF_FK=?
   -- 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 141
 
 == closedInterval: from
 count: 6
 DutyRosterTurn in any order: 822 823 824 825 826 828
 sql, executed 1x:
-  select this_.{13 columns}
-  from DUTY_ROSTER_TURN this_
-  where (this_.START>=? or this_.STOP>?) and this_.STAFF_FK=?
+  select dutyroster0_.{13 columns}
+  from DUTY_ROSTER_TURN dutyroster0_
+  where (dutyroster0_.START>=? or dutyroster0_.STOP>?) and dutyroster0_.STAFF_FK=?
   -- 2026-06-10 00:00:00.000, 2026-06-10 00:00:00.000, 141
 
 == closedInterval: to
 count: 6
 DutyRosterTurn in any order: 821 822 823 824 826 827
 sql, executed 1x:
-  select this_.{13 columns}
-  from DUTY_ROSTER_TURN this_
-  where this_.START<? and this_.STAFF_FK=?
+  select dutyroster0_.{13 columns}
+  from DUTY_ROSTER_TURN dutyroster0_
+  where dutyroster0_.START<? and dutyroster0_.STAFF_FK=?
   -- 2026-06-20 00:00:00.000, 141
 
 == closedInterval: no interval
 count: 8
 DutyRosterTurn in any order: 821 822 823 824 825 826 827 828
 sql, executed 1x:
-  select this_.{13 columns}
-  from DUTY_ROSTER_TURN this_
-  where this_.STAFF_FK=?
+  select dutyroster0_.{13 columns}
+  from DUTY_ROSTER_TURN dutyroster0_
+  where dutyroster0_.STAFF_FK=?
   -- 141
 
 == closedInterval: to before from
@@ -293,18 +293,18 @@ sql, executed 1x:
 count: 3
 StaffStatusEntry in any order: 812 816 819
 sql, executed 1x:
-  select this_.{9 columns}
-  from STAFF_STATUS_ENTRY this_
-  where this_.STAFF_FK=? and ((this_.START is not null and (this_.START<=? and (this_.STOP>? or this_.STOP is null))) or (this_.STOP is not null and ((this_.START<=? or this_.START is null) and this_.STOP>?)))
+  select staffstatu0_.{9 columns}
+  from STAFF_STATUS_ENTRY staffstatu0_
+  where staffstatu0_.STAFF_FK=? and ((staffstatu0_.START is not null) and staffstatu0_.START<=? and (staffstatu0_.STOP>? or staffstatu0_.STOP is null) or (staffstatu0_.STOP is not null) and (staffstatu0_.START<=? or staffstatu0_.START is null) and staffstatu0_.STOP>?)
   -- 141, 2026-06-10 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-10 00:00:00.000
 
 == currentStatus: at the end of entries
 count: 3
 StaffStatusEntry in any order: 815 816 819
 sql, executed 1x:
-  select this_.{9 columns}
-  from STAFF_STATUS_ENTRY this_
-  where this_.STAFF_FK=? and ((this_.START is not null and (this_.START<=? and (this_.STOP>? or this_.STOP is null))) or (this_.STOP is not null and ((this_.START<=? or this_.START is null) and this_.STOP>?)))
+  select staffstatu0_.{9 columns}
+  from STAFF_STATUS_ENTRY staffstatu0_
+  where staffstatu0_.STAFF_FK=? and ((staffstatu0_.START is not null) and staffstatu0_.START<=? and (staffstatu0_.STOP>? or staffstatu0_.STOP is null) or (staffstatu0_.STOP is not null) and (staffstatu0_.START<=? or staffstatu0_.START is null) and staffstatu0_.STOP>?)
   -- 141, 2026-06-25 00:00:00.000, 2026-06-25 00:00:00.000, 2026-06-25 00:00:00.000, 2026-06-25 00:00:00.000
 
 == distinct: filter, no sort
@@ -584,9 +584,9 @@ sql, executed 2x:
 count: 3
 Inquiry in any order: 601 602 603
 sql, executed 1x:
-  select distinct this_.ID as y0_
-  from INQUIRY this_
-  where this_.TRIAL_FK=?
+  select distinct inquiryimp0_.ID as col_0_0_
+  from INQUIRY inquiryimp0_
+  where inquiryimp0_.TRIAL_FK=?
   -- 321
 sql, executed 3x:
   select inquiryimp0_.{23 columns}
@@ -601,15 +601,15 @@ count: 1
 Inquiry in this order: 602
 row count: 3
 sql, executed 1x:
-  select count(distinct (this_.ID)) as y0_
-  from INQUIRY this_
-  where this_.TRIAL_FK=?
+  select count(distinct inquiryimp0_.ID) as col_0_0_
+  from INQUIRY inquiryimp0_
+  where inquiryimp0_.TRIAL_FK=?
   -- 321
 sql, executed 1x:
-  select distinct this_.ID as y0_, this_.POSITION as y1_
-  from INQUIRY this_
-  where this_.TRIAL_FK=?
-  order by this_.POSITION asc
+  select distinct inquiryimp0_.ID as col_0_0_, inquiryimp0_.POSITION as col_1_0_
+  from INQUIRY inquiryimp0_
+  where inquiryimp0_.TRIAL_FK=?
+  order by inquiryimp0_.POSITION asc
   limit ?
   offset ?
   -- 321, 1, 1
@@ -624,16 +624,16 @@ count: 3
 Inquiry in this order: 602 601 603
 row count: 3
 sql, executed 1x:
-  select count(distinct (this_.ID)) as y0_
-  from INQUIRY this_
-  where this_.TRIAL_FK=?
+  select count(distinct inquiryimp0_.ID) as col_0_0_
+  from INQUIRY inquiryimp0_
+  where inquiryimp0_.TRIAL_FK=?
   -- 321
 sql, executed 1x:
-  select distinct this_.ID as y0_, field1_.NAME_L10N_KEY as y1_
-  from INQUIRY this_
-  left outer join INPUT_FIELD field1_ on this_.FIELD_FK=field1_.ID
-  where this_.TRIAL_FK=?
-  order by field1_.NAME_L10N_KEY desc
+  select distinct inquiryimp0_.ID as col_0_0_, inputfield1_.NAME_L10N_KEY as col_1_0_
+  from INQUIRY inquiryimp0_
+  left outer join INPUT_FIELD inputfield1_ on inquiryimp0_.FIELD_FK=inputfield1_.ID
+  where inquiryimp0_.TRIAL_FK=?
+  order by inputfield1_.NAME_L10N_KEY desc
   -- 321
 sql, executed 3x:
   select inquiryimp0_.{23 columns}
@@ -648,15 +648,15 @@ count: 3
 Inquiry in this order: 601 602 603
 row count: 3
 sql, executed 1x:
-  select count(distinct (this_.ID)) as y0_
-  from INQUIRY this_
-  where this_.TRIAL_FK=?
+  select count(distinct inquiryimp0_.ID) as col_0_0_
+  from INQUIRY inquiryimp0_
+  where inquiryimp0_.TRIAL_FK=?
   -- 321
 sql, executed 1x:
-  select distinct this_.ID as y0_, this_.FIELD_FK as y1_
-  from INQUIRY this_
-  where this_.TRIAL_FK=?
-  order by this_.ID asc
+  select distinct inquiryimp0_.ID as col_0_0_, inquiryimp0_.FIELD_FK as col_1_0_
+  from INQUIRY inquiryimp0_
+  where inquiryimp0_.TRIAL_FK=?
+  order by inquiryimp0_.ID asc
   -- 321
 sql, executed 3x:
   select inquiryimp0_.{23 columns}
@@ -671,17 +671,17 @@ count: 1
 Inquiry in this order: 602
 row count: 1
 sql, executed 1x:
-  select count(distinct (this_.ID)) as y0_
-  from INQUIRY this_
-  inner join INPUT_FIELD field1_ on this_.FIELD_FK=field1_.ID
-  where this_.TRIAL_FK=? and field1_.NAME_L10N_KEY ilike ?
+  select count(distinct inquiryimp0_.ID) as col_0_0_
+  from INQUIRY inquiryimp0_
+  inner join INPUT_FIELD inputfield1_ on inquiryimp0_.FIELD_FK=inputfield1_.ID
+  where inquiryimp0_.TRIAL_FK=? and (inputfield1_.NAME_L10N_KEY ilike ?)=true
   -- 321, '%text%'
 sql, executed 1x:
-  select distinct this_.ID as y0_, field1_.NAME_L10N_KEY as y1_
-  from INQUIRY this_
-  inner join INPUT_FIELD field1_ on this_.FIELD_FK=field1_.ID
-  where this_.TRIAL_FK=? and field1_.NAME_L10N_KEY ilike ?
-  order by field1_.NAME_L10N_KEY asc
+  select distinct inquiryimp0_.ID as col_0_0_, inputfield1_.NAME_L10N_KEY as col_1_0_
+  from INQUIRY inquiryimp0_
+  inner join INPUT_FIELD inputfield1_ on inquiryimp0_.FIELD_FK=inputfield1_.ID
+  where inquiryimp0_.TRIAL_FK=? and (inputfield1_.NAME_L10N_KEY ilike ?)=true
+  order by inputfield1_.NAME_L10N_KEY asc
   -- 321, '%text%'
 sql, executed 1x:
   select inquiryimp0_.{23 columns}
@@ -694,17 +694,17 @@ count: 2
 Inquiry in this order: 601 603
 row count: 2
 sql, executed 1x:
-  select count(distinct (this_.ID)) as y0_
-  from INQUIRY this_
-  inner join INPUT_FIELD inputfield1_ on this_.FIELD_FK=inputfield1_.ID
-  where this_.TRIAL_FK=? and inputfield1_.NAME_L10N_KEY ilike ?
+  select count(distinct inquiryimp0_.ID) as col_0_0_
+  from INQUIRY inquiryimp0_
+  inner join INPUT_FIELD inputfield1_ on inquiryimp0_.FIELD_FK=inputfield1_.ID
+  where inquiryimp0_.TRIAL_FK=? and (inputfield1_.NAME_L10N_KEY ilike ?)=true
   -- 321, '%integer%'
 sql, executed 1x:
-  select distinct this_.ID as y0_, this_.POSITION as y1_
-  from INQUIRY this_
-  inner join INPUT_FIELD inputfield1_ on this_.FIELD_FK=inputfield1_.ID
-  where this_.TRIAL_FK=? and inputfield1_.NAME_L10N_KEY ilike ?
-  order by this_.POSITION asc
+  select distinct inquiryimp0_.ID as col_0_0_, inquiryimp0_.POSITION as col_1_0_
+  from INQUIRY inquiryimp0_
+  inner join INPUT_FIELD inputfield1_ on inquiryimp0_.FIELD_FK=inputfield1_.ID
+  where inquiryimp0_.TRIAL_FK=? and (inputfield1_.NAME_L10N_KEY ilike ?)=true
+  order by inquiryimp0_.POSITION asc
   -- 321, '%integer%'
 sql, executed 2x:
   select inquiryimp0_.{23 columns}
@@ -718,15 +718,15 @@ count: 3
 Inquiry in this order: 601 602 603
 row count: 3
 sql, executed 1x:
-  select count(distinct (this_.ID)) as y0_
-  from INQUIRY this_
-  where this_.TRIAL_FK=?
+  select count(distinct inquiryimp0_.ID) as col_0_0_
+  from INQUIRY inquiryimp0_
+  where inquiryimp0_.TRIAL_FK=?
   -- 321
 sql, executed 1x:
-  select distinct this_.ID as y0_, this_.POSITION as y1_
-  from INQUIRY this_
-  where this_.TRIAL_FK=?
-  order by this_.POSITION asc
+  select distinct inquiryimp0_.ID as col_0_0_, inquiryimp0_.POSITION as col_1_0_
+  from INQUIRY inquiryimp0_
+  where inquiryimp0_.TRIAL_FK=?
+  order by inquiryimp0_.POSITION asc
   -- 321
 sql, executed 3x:
   select inquiryimp0_.{23 columns}
@@ -740,10 +740,10 @@ sql, executed 3x:
 count: 3
 Inquiry in this order: 601 602 603
 sql, executed 1x:
-  select distinct this_.ID as y0_, this_.POSITION as y1_
-  from INQUIRY this_
-  where this_.TRIAL_FK=?
-  order by this_.POSITION asc
+  select distinct inquiryimp0_.ID as col_0_0_, inquiryimp0_.POSITION as col_1_0_
+  from INQUIRY inquiryimp0_
+  where inquiryimp0_.TRIAL_FK=?
+  order by inquiryimp0_.POSITION asc
   -- 321
 sql, executed 3x:
   select inquiryimp0_.{23 columns}
@@ -757,41 +757,41 @@ sql, executed 3x:
 count: 1
 TimelineEvent in any order: 901
 sql, executed 1x:
-  select this_.{18 columns}, timelineev1_.{32 columns}
-  from TIMELINE_EVENT this_
-  inner join TRIAL timelineev1_ on this_.TRIAL_FK=timelineev1_.ID
-  where ((this_.STOP is null and (this_.START>=? and this_.START<=?)) or (this_.STOP is not null and (((this_.START>=? and this_.START<=?) or (this_.STOP>=? and this_.STOP<=?)) or (this_.START<=? and this_.STOP>=?)))) and timelineev1_.ID = ? and this_.DISMISSED=?
+  select timelineev0_.ID, trialimpl1_.ID, timelineev0_.{17 columns}, trialimpl1_.{31 columns}
+  from TIMELINE_EVENT timelineev0_
+  inner join TRIAL trialimpl1_ on timelineev0_.TRIAL_FK=trialimpl1_.ID
+  where ((timelineev0_.STOP is null) and timelineev0_.START>=? and timelineev0_.START<=? or (timelineev0_.STOP is not null) and (timelineev0_.START>=? and timelineev0_.START<=? or timelineev0_.STOP>=? and timelineev0_.STOP<=? or timelineev0_.START<=? and timelineev0_.STOP>=?)) and trialimpl1_.ID=? and timelineev0_.DISMISSED=?
   -- 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 321, false
 
 == events: notify
 count: 3
 TimelineEvent in any order: 901 902 903
 sql, executed 1x:
-  select this_.{18 columns}, timelineev1_.{32 columns}
-  from TIMELINE_EVENT this_
-  inner join TRIAL timelineev1_ on this_.TRIAL_FK=timelineev1_.ID
-  where ((this_.STOP is null and (this_.START>=? and this_.START<=?)) or (this_.STOP is not null and (((this_.START>=? and this_.START<=?) or (this_.STOP>=? and this_.STOP<=?)) or (this_.START<=? and this_.STOP>=?)))) and timelineev1_.ID = ? and this_.DISMISSED=?
+  select timelineev0_.ID, trialimpl1_.ID, timelineev0_.{17 columns}, trialimpl1_.{31 columns}
+  from TIMELINE_EVENT timelineev0_
+  inner join TRIAL trialimpl1_ on timelineev0_.TRIAL_FK=trialimpl1_.ID
+  where ((timelineev0_.STOP is null) and timelineev0_.START>=? and timelineev0_.START<=? or (timelineev0_.STOP is not null) and (timelineev0_.START>=? and timelineev0_.START<=? or timelineev0_.STOP>=? and timelineev0_.STOP<=? or timelineev0_.START<=? and timelineev0_.STOP>=?)) and trialimpl1_.ID=? and timelineev0_.DISMISSED=?
   -- 2026-06-10 00:00:00.000, 2026-06-30 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-30 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-30 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-30 00:00:00.000, 321, false
 
 == events: no notify
 count: 0
 in any order: 
 sql, executed 1x:
-  select this_.{18 columns}, timelineev1_.{32 columns}
-  from TIMELINE_EVENT this_
-  inner join TRIAL timelineev1_ on this_.TRIAL_FK=timelineev1_.ID
-  where ((this_.STOP is null and (this_.START>=? and this_.START<=?)) or (this_.STOP is not null and (((this_.START>=? and this_.START<=?) or (this_.STOP>=? and this_.STOP<=?)) or (this_.START<=? and this_.STOP>=?)))) and timelineev1_.ID = ? and this_.DISMISSED=?
+  select timelineev0_.ID, trialimpl1_.ID, timelineev0_.{17 columns}, trialimpl1_.{31 columns}
+  from TIMELINE_EVENT timelineev0_
+  inner join TRIAL trialimpl1_ on timelineev0_.TRIAL_FK=trialimpl1_.ID
+  where ((timelineev0_.STOP is null) and timelineev0_.START>=? and timelineev0_.START<=? or (timelineev0_.STOP is not null) and (timelineev0_.START>=? and timelineev0_.START<=? or timelineev0_.STOP>=? and timelineev0_.STOP<=? or timelineev0_.START<=? and timelineev0_.STOP>=?)) and trialimpl1_.ID=? and timelineev0_.DISMISSED=?
   -- 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 321, false
 
 == events: team member
 count: 1
 TimelineEvent in any order: 901
 sql, executed 1x:
-  select distinct this_.ID as y0_
-  from TIMELINE_EVENT this_
-  inner join TRIAL timelineev1_ on this_.TRIAL_FK=timelineev1_.ID
-  inner join TEAM_MEMBER teammember2_ on timelineev1_.ID=teammember2_.TRIAL_FK
-  where ((this_.STOP is null and (this_.START>=? and this_.START<=?)) or (this_.STOP is not null and (((this_.START>=? and this_.START<=?) or (this_.STOP>=? and this_.STOP<=?)) or (this_.START<=? and this_.STOP>=?)))) and timelineev1_.ID = ? and teammember2_.STAFF_FK=? and this_.DISMISSED=?
+  select distinct timelineev0_.ID as col_0_0_
+  from TIMELINE_EVENT timelineev0_
+  inner join TRIAL trialimpl1_ on timelineev0_.TRIAL_FK=trialimpl1_.ID
+  inner join TEAM_MEMBER members2_ on trialimpl1_.ID=members2_.TRIAL_FK
+  where ((timelineev0_.STOP is null) and timelineev0_.START>=? and timelineev0_.START<=? or (timelineev0_.STOP is not null) and (timelineev0_.START>=? and timelineev0_.START<=? or timelineev0_.STOP>=? and timelineev0_.STOP<=? or timelineev0_.START<=? and timelineev0_.STOP>=?)) and trialimpl1_.ID=? and members2_.STAFF_FK=? and timelineev0_.DISMISSED=?
   -- 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 321, 142, false
 sql, executed 1x:
   select timelineev0_.{18 columns}
@@ -1343,15 +1343,15 @@ count: 1
 InputField in this order: 613
 row count: 1
 sql, executed 1x:
-  select count(*) as y0_
-  from INPUT_FIELD this_
-  where (this_.NAME_L10N_KEY ilike ? or (this_.LOCALIZED=? and this_.NAME_L10N_KEY in (?)))
+  select count(*) as col_0_0_
+  from INPUT_FIELD inputfield0_
+  where (inputfield0_.NAME_L10N_KEY ilike ?)=true or inputfield0_.LOCALIZED=? and (inputfield0_.NAME_L10N_KEY in (?))
   -- '%blood%', true, 'field localized'
 sql, executed 1x:
-  select this_.{46 columns}
-  from INPUT_FIELD this_
-  where (this_.NAME_L10N_KEY ilike ? or (this_.LOCALIZED=? and this_.NAME_L10N_KEY in (?)))
-  order by this_.ID asc
+  select inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where (inputfield0_.NAME_L10N_KEY ilike ?)=true or inputfield0_.LOCALIZED=? and (inputfield0_.NAME_L10N_KEY in (?))
+  order by inputfield0_.ID asc
   -- '%blood%', true, 'field localized'
 
 == filterByTranslation: title of the eCRF field
@@ -2179,9 +2179,9 @@ sql, executed 1x:
 count: 1
 Course in any order: 5003
 sql, executed 1x:
-  select this_.{29 columns}
-  from COURSE this_
-  where this_.DEPARTMENT_FK=?
+  select courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where courseimpl0_.DEPARTMENT_FK=?
   -- 102
 
 == identityLecturer: lecturer, department
@@ -2193,11 +2193,11 @@ sql, executed 1x:
   where this_.USER_FK=? and this_.PROFILE in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and this_.ACTIVE=?
   -- 121, 'COURSE_DETAIL_ALL_DEPARTMENTS', 'COURSE_DETAIL_IDENTITY_DEPARTMENT', 'COURSE_DETAIL_LECTURER', 'COURSE_DETAIL_USER_DEPARTMENT', 'COURSE_MASTER_ALL_DEPARTMENTS', 'COURSE_MASTER_IDENTITY_DEPARTMENT', 'COURSE_MASTER_LECTURER', 'COURSE_MASTER_USER_DEPARTMENT', 'COURSE_VIEW_ALL_DEPARTMENTS', 'COURSE_VIEW_IDENTITY_DEPARTMENT', 'COURSE_VIEW_LECTURER', 'COURSE_VIEW_USER_DEPARTMENT', true
 sql, executed 1x:
-  select this_.{29 columns}
-  from COURSE this_
-  where (this_.DEPARTMENT_FK=? or exists (select identityLecturer_.ID as y0_
-  from LECTURER identityLecturer_
-  where identityLecturer_.STAFF_FK=? and identityLecturer_.COURSE_FK=this_.ID))
+  select courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where courseimpl0_.DEPARTMENT_FK=? or exists (select lecturerim1_.ID
+  from LECTURER lecturerim1_
+  where lecturerim1_.STAFF_FK=? and lecturerim1_.COURSE_FK=courseimpl0_.ID)
   -- 101, 142
 
 == identityLecturer: only as lecturer, department
@@ -2209,35 +2209,35 @@ sql, executed 1x:
   where this_.USER_FK=? and this_.PROFILE in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and this_.ACTIVE=?
   -- 122, 'COURSE_DETAIL_ALL_DEPARTMENTS', 'COURSE_DETAIL_IDENTITY_DEPARTMENT', 'COURSE_DETAIL_LECTURER', 'COURSE_DETAIL_USER_DEPARTMENT', 'COURSE_MASTER_ALL_DEPARTMENTS', 'COURSE_MASTER_IDENTITY_DEPARTMENT', 'COURSE_MASTER_LECTURER', 'COURSE_MASTER_USER_DEPARTMENT', 'COURSE_VIEW_ALL_DEPARTMENTS', 'COURSE_VIEW_IDENTITY_DEPARTMENT', 'COURSE_VIEW_LECTURER', 'COURSE_VIEW_USER_DEPARTMENT', true
 sql, executed 1x:
-  select this_.{29 columns}
-  from COURSE this_
-  where exists (select identityLecturer_.ID as y0_
-  from LECTURER identityLecturer_
-  where identityLecturer_.STAFF_FK=? and identityLecturer_.COURSE_FK=this_.ID)
+  select courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where exists (select lecturerim1_.ID
+  from LECTURER lecturerim1_
+  where lecturerim1_.STAFF_FK=? and lecturerim1_.COURSE_FK=courseimpl0_.ID)
   -- 142
 
 == identityTeamMember: no identity, no department
 count: 5
 Trial in any order: 321 322 5001 9011 9012
 sql, executed 1x:
-  select this_.{32 columns}
-  from TRIAL this_
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
 
 == identityTeamMember: no identity, department
 count: 2
 Trial in any order: 322 9012
 sql, executed 1x:
-  select this_.{32 columns}
-  from TRIAL this_
-  where this_.DEPARTMENT_FK=?
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where trialimpl0_.DEPARTMENT_FK=?
   -- 102
 
 == identityTeamMember: team member, no department
 count: 5
 Trial in any order: 321 322 5001 9011 9012
 sql, executed 1x:
-  select this_.{32 columns}
-  from TRIAL this_
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
 
 == identityTeamMember: team member, department
 count: 3
@@ -2248,11 +2248,11 @@ sql, executed 1x:
   where this_.USER_FK=? and this_.PROFILE in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and this_.ACTIVE=?
   -- 121, 'TRIAL_DETAIL_ALL_DEPARTMENTS', 'TRIAL_DETAIL_IDENTITY_DEPARTMENT', 'TRIAL_DETAIL_TEAM_MEMBER', 'TRIAL_DETAIL_USER_DEPARTMENT', 'TRIAL_MASTER_ALL_DEPARTMENTS', 'TRIAL_MASTER_IDENTITY_DEPARTMENT', 'TRIAL_MASTER_TEAM_MEMBER', 'TRIAL_MASTER_USER_DEPARTMENT', 'TRIAL_SIGNUP', 'TRIAL_VIEW_ALL_DEPARTMENTS', 'TRIAL_VIEW_IDENTITY_DEPARTMENT', 'TRIAL_VIEW_TEAM_MEMBER', 'TRIAL_VIEW_USER_DEPARTMENT', true
 sql, executed 1x:
-  select this_.{32 columns}
-  from TRIAL this_
-  where (this_.DEPARTMENT_FK=? or exists (select identityTeamMember_.ID as y0_
-  from TEAM_MEMBER identityTeamMember_
-  where identityTeamMember_.STAFF_FK=? and identityTeamMember_.TRIAL_FK=this_.ID and identityTeamMember_.ACCESS=?))
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where trialimpl0_.DEPARTMENT_FK=? or exists (select teammember1_.ID
+  from TEAM_MEMBER teammember1_
+  where teammember1_.STAFF_FK=? and teammember1_.TRIAL_FK=trialimpl0_.ID and teammember1_.ACCESS=?)
   -- 102, 142, true
 
 == identityTeamMember: only as team member, department
@@ -2264,11 +2264,11 @@ sql, executed 1x:
   where this_.USER_FK=? and this_.PROFILE in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and this_.ACTIVE=?
   -- 122, 'TRIAL_DETAIL_ALL_DEPARTMENTS', 'TRIAL_DETAIL_IDENTITY_DEPARTMENT', 'TRIAL_DETAIL_TEAM_MEMBER', 'TRIAL_DETAIL_USER_DEPARTMENT', 'TRIAL_MASTER_ALL_DEPARTMENTS', 'TRIAL_MASTER_IDENTITY_DEPARTMENT', 'TRIAL_MASTER_TEAM_MEMBER', 'TRIAL_MASTER_USER_DEPARTMENT', 'TRIAL_SIGNUP', 'TRIAL_VIEW_ALL_DEPARTMENTS', 'TRIAL_VIEW_IDENTITY_DEPARTMENT', 'TRIAL_VIEW_TEAM_MEMBER', 'TRIAL_VIEW_USER_DEPARTMENT', true
 sql, executed 1x:
-  select this_.{32 columns}
-  from TRIAL this_
-  where exists (select identityTeamMember_.ID as y0_
-  from TEAM_MEMBER identityTeamMember_
-  where identityTeamMember_.STAFF_FK=? and identityTeamMember_.TRIAL_FK=this_.ID and identityTeamMember_.ACCESS=?)
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where exists (select teammember1_.ID
+  from TEAM_MEMBER teammember1_
+  where teammember1_.STAFF_FK=? and teammember1_.TRIAL_FK=trialimpl0_.ID and teammember1_.ACCESS=?)
   -- 142, true
 
 == page: first
@@ -2385,9 +2385,9 @@ sql, executed 1x:
 count: 3
 TimelineEvent in any order: 901 902 903
 sql, executed 1x:
-  select this_.{18 columns}
-  from TIMELINE_EVENT this_
-  where this_.TRIAL_FK=? and this_.DISMISSED=?
+  select timelineev0_.{18 columns}
+  from TIMELINE_EVENT timelineev0_
+  where timelineev0_.TRIAL_FK=? and timelineev0_.DISMISSED=?
   -- 321, false
 
 == pageOfReminders: sort only
@@ -2395,15 +2395,15 @@ count: 3
 TimelineEvent in this order: 903 902 901
 row count: 3
 sql, executed 1x:
-  select count(*) as y0_
-  from TIMELINE_EVENT this_
-  where this_.TRIAL_FK=? and this_.DISMISSED=?
+  select count(*) as col_0_0_
+  from TIMELINE_EVENT timelineev0_
+  where timelineev0_.TRIAL_FK=? and timelineev0_.DISMISSED=?
   -- 321, false
 sql, executed 1x:
-  select this_.{18 columns}
-  from TIMELINE_EVENT this_
-  where this_.TRIAL_FK=? and this_.DISMISSED=?
-  order by this_.ID desc
+  select timelineev0_.{18 columns}
+  from TIMELINE_EVENT timelineev0_
+  where timelineev0_.TRIAL_FK=? and timelineev0_.DISMISSED=?
+  order by timelineev0_.ID desc
   -- 321, false
 
 == pageOfReminders: second page
@@ -2411,19 +2411,19 @@ count: 1
 TimelineEvent in this order: 902
 row count: 3
 sql, executed 1x:
-  select count(*) as y0_
-  from TIMELINE_EVENT this_
-  inner join TRIAL trialimpl1_ on this_.TRIAL_FK=trialimpl1_.ID
-  inner join TEAM_MEMBER teammember2_ on trialimpl1_.ID=teammember2_.TRIAL_FK
-  where this_.TRIAL_FK=? and teammember2_.STAFF_FK=? and this_.DISMISSED=?
+  select count(*) as col_0_0_
+  from TIMELINE_EVENT timelineev0_
+  inner join TRIAL trialimpl1_ on timelineev0_.TRIAL_FK=trialimpl1_.ID
+  inner join TEAM_MEMBER members2_ on trialimpl1_.ID=members2_.TRIAL_FK
+  where timelineev0_.TRIAL_FK=? and members2_.STAFF_FK=? and timelineev0_.DISMISSED=?
   -- 321, 142, false
 sql, executed 1x:
-  select this_.{18 columns}, trialimpl1_.{32 columns}, teammember2_.{21 columns}
-  from TIMELINE_EVENT this_
-  inner join TRIAL trialimpl1_ on this_.TRIAL_FK=trialimpl1_.ID
-  inner join TEAM_MEMBER teammember2_ on trialimpl1_.ID=teammember2_.TRIAL_FK
-  where this_.TRIAL_FK=? and teammember2_.STAFF_FK=? and this_.DISMISSED=?
-  order by this_.ID asc
+  select timelineev0_.ID, trialimpl1_.ID, members2_.ID, timelineev0_.{17 columns}, trialimpl1_.{31 columns}, members2_.{20 columns}
+  from TIMELINE_EVENT timelineev0_
+  inner join TRIAL trialimpl1_ on timelineev0_.TRIAL_FK=trialimpl1_.ID
+  inner join TEAM_MEMBER members2_ on trialimpl1_.ID=members2_.TRIAL_FK
+  where timelineev0_.TRIAL_FK=? and members2_.STAFF_FK=? and timelineev0_.DISMISSED=?
+  order by timelineev0_.ID asc
   -- 321, 142, false
 
 == pageOfReminders: after the last
@@ -2431,24 +2431,24 @@ count: 0
 in this order: 
 row count: 3
 sql, executed 1x:
-  select count(*) as y0_
-  from TIMELINE_EVENT this_
-  where this_.TRIAL_FK=? and this_.DISMISSED=?
+  select count(*) as col_0_0_
+  from TIMELINE_EVENT timelineev0_
+  where timelineev0_.TRIAL_FK=? and timelineev0_.DISMISSED=?
   -- 321, false
 sql, executed 1x:
-  select this_.{18 columns}
-  from TIMELINE_EVENT this_
-  where this_.TRIAL_FK=? and this_.DISMISSED=?
-  order by this_.ID asc
+  select timelineev0_.{18 columns}
+  from TIMELINE_EVENT timelineev0_
+  where timelineev0_.TRIAL_FK=? and timelineev0_.DISMISSED=?
+  order by timelineev0_.ID asc
   -- 321, false
 
 == pageOfReminders: notify off
 count: 0
 in any order: 
 sql, executed 1x:
-  select this_.{18 columns}
-  from TIMELINE_EVENT this_
-  where this_.TRIAL_FK=? and this_.DISMISSED=?
+  select timelineev0_.{18 columns}
+  from TIMELINE_EVENT timelineev0_
+  where timelineev0_.TRIAL_FK=? and timelineev0_.DISMISSED=?
   -- 321, false
 
 == sort: property
@@ -2581,50 +2581,50 @@ count: 3
 Inquiry in this order: 602 603 601
 row count: 3
 sql, executed 1x:
-  select count(*) as y0_
-  from INQUIRY this_
-  where this_.TRIAL_FK=?
+  select count(*) as col_0_0_
+  from INQUIRY inquiryimp0_
+  where inquiryimp0_.TRIAL_FK=?
   -- 321
 sql, executed 1x:
-  select this_.{23 columns}
-  from INQUIRY this_
-  where this_.TRIAL_FK=?
-  order by case this_.CATEGORY when 'category 2' then 'Anamnesis' when 'category 1' then 'Vital signs' else this_.CATEGORY end desc, this_.TRIAL_FK asc, this_.CATEGORY asc, this_.POSITION asc
+  select inquiryimp0_.{23 columns}
+  from INQUIRY inquiryimp0_
+  where inquiryimp0_.TRIAL_FK=?
+  order by case inquiryimp0_.CATEGORY when 'category 2' then 'Anamnesis' when 'category 1' then 'Vital signs' else inquiryimp0_.CATEGORY end desc, inquiryimp0_.TRIAL_FK asc, inquiryimp0_.CATEGORY asc, inquiryimp0_.POSITION asc
   -- 321
 
 == startOptionalInterval: from, to
 count: 9
 Course in any order: 832 833 834 836 837 838 842 843 847
 sql, executed 1x:
-  select this_.{29 columns}
-  from COURSE this_
-  where ((this_.START is null and (this_.STOP>=? and this_.STOP<=?)) or (this_.START is not null and (((this_.START>=? and this_.START<=?) or (this_.STOP>=? and this_.STOP<=?)) or (this_.START<=? and this_.STOP>=?))))
+  select courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where (courseimpl0_.START is null) and courseimpl0_.STOP>=? and courseimpl0_.STOP<=? or (courseimpl0_.START is not null) and (courseimpl0_.START>=? and courseimpl0_.START<=? or courseimpl0_.STOP>=? and courseimpl0_.STOP<=? or courseimpl0_.START<=? and courseimpl0_.STOP>=?)
   -- 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000
 
 == startOptionalInterval: from
 count: 14
 Course in any order: 832 833 834 835 836 837 838 842 843 844 845 846 847 848
 sql, executed 1x:
-  select this_.{29 columns}
-  from COURSE this_
-  where ((this_.START is null and this_.STOP>=?) or (this_.START is not null and (this_.START>=? or this_.STOP>=?)))
+  select courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where (courseimpl0_.START is null) and courseimpl0_.STOP>=? or (courseimpl0_.START is not null) and (courseimpl0_.START>=? or courseimpl0_.STOP>=?)
   -- 2026-06-10 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-10 00:00:00.000
 
 == startOptionalInterval: to
 count: 12
 Course in any order: 5003 831 832 833 834 836 837 838 841 842 843 847
 sql, executed 1x:
-  select this_.{29 columns}
-  from COURSE this_
-  where ((this_.START is null and this_.STOP<=?) or (this_.START is not null and (this_.START<=? or this_.STOP<=?)))
+  select courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where (courseimpl0_.START is null) and courseimpl0_.STOP<=? or (courseimpl0_.START is not null) and (courseimpl0_.START<=? or courseimpl0_.STOP<=?)
   -- 2026-06-20 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-20 00:00:00.000
 
 == startOptionalInterval: no interval
 count: 17
 Course in any order: 5003 831 832 833 834 835 836 837 838 841 842 843 844 845 846 847 848
 sql, executed 1x:
-  select this_.{29 columns}
-  from COURSE this_
+  select courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
 
 == startOptionalInterval: to before from
 error: IllegalArgumentException
@@ -2633,36 +2633,36 @@ error: IllegalArgumentException
 count: 5
 StaffStatusEntry in any order: 812 813 814 816 819
 sql, executed 1x:
-  select this_.{9 columns}
-  from STAFF_STATUS_ENTRY this_
-  where (((this_.START>=? and this_.START<?) or (this_.STOP>? and this_.STOP<=?)) or ((this_.START<=? and this_.STOP>=?) or (this_.START<=? and this_.STOP is null))) and this_.STAFF_FK=?
+  select staffstatu0_.{9 columns}
+  from STAFF_STATUS_ENTRY staffstatu0_
+  where (staffstatu0_.START>=? and staffstatu0_.START<? or staffstatu0_.STOP>? and staffstatu0_.STOP<=? or staffstatu0_.START<=? and staffstatu0_.STOP>=? or staffstatu0_.START<=? and (staffstatu0_.STOP is null)) and staffstatu0_.STAFF_FK=?
   -- 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 141
 
 == stopOpenInterval: from
 count: 7
 StaffStatusEntry in any order: 812 813 814 815 816 818 819
 sql, executed 1x:
-  select this_.{9 columns}
-  from STAFF_STATUS_ENTRY this_
-  where ((this_.START>=? or this_.STOP>?) or (this_.START<=? and this_.STOP is null)) and this_.STAFF_FK=?
+  select staffstatu0_.{9 columns}
+  from STAFF_STATUS_ENTRY staffstatu0_
+  where (staffstatu0_.START>=? or staffstatu0_.STOP>? or staffstatu0_.START<=? and (staffstatu0_.STOP is null)) and staffstatu0_.STAFF_FK=?
   -- 2026-06-10 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-10 00:00:00.000, 141
 
 == stopOpenInterval: to
 count: 7
 StaffStatusEntry in any order: 811 812 813 814 816 817 819
 sql, executed 1x:
-  select this_.{9 columns}
-  from STAFF_STATUS_ENTRY this_
-  where this_.START<? and this_.STAFF_FK=?
+  select staffstatu0_.{9 columns}
+  from STAFF_STATUS_ENTRY staffstatu0_
+  where staffstatu0_.START<? and staffstatu0_.STAFF_FK=?
   -- 2026-06-20 00:00:00.000, 141
 
 == stopOpenInterval: no interval
 count: 9
 StaffStatusEntry in any order: 811 812 813 814 815 816 817 818 819
 sql, executed 1x:
-  select this_.{9 columns}
-  from STAFF_STATUS_ENTRY this_
-  where this_.STAFF_FK=?
+  select staffstatu0_.{9 columns}
+  from STAFF_STATUS_ENTRY staffstatu0_
+  where staffstatu0_.STAFF_FK=?
   -- 141
 
 == stopOpenInterval: to before from

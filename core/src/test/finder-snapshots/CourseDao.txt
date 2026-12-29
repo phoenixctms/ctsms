@@ -61,18 +61,18 @@ sql, executed 1x:
 count: 1
 Course in any order: 5003
 sql, executed 1x:
-  select this_.{29 columns}
-  from COURSE this_
-  where this_.DEPARTMENT_FK=?
+  select courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where courseimpl0_.DEPARTMENT_FK=?
   -- 102
 
 == findByDepartmentCategoryInterval: category, until
 count: 1
 Course in any order: 831
 sql, executed 1x:
-  select this_.{29 columns}
-  from COURSE this_
-  where ((this_.START is null and this_.STOP<=?) or (this_.START is not null and (this_.START<=? or this_.STOP<=?))) and this_.CATEGORY_FK=?
+  select courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where ((courseimpl0_.START is null) and courseimpl0_.STOP<=? or (courseimpl0_.START is not null) and (courseimpl0_.START<=? or courseimpl0_.STOP<=?)) and courseimpl0_.CATEGORY_FK=?
   -- 2026-06-03 00:00:00.000, 2026-06-03 00:00:00.000, 2026-06-03 00:00:00.000, 6003
 
 == findByIdDepartment: all, last page by name
@@ -80,12 +80,12 @@ count: 2
 Course in this order: 848 5003
 row count: 17
 sql, executed 1x:
-  select count(*) as y0_
-  from COURSE this_
+  select count(*) as col_0_0_
+  from COURSE courseimpl0_
 sql, executed 1x:
-  select this_.{29 columns}
-  from COURSE this_
-  order by this_.NAME asc
+  select courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  order by courseimpl0_.NAME asc
   limit ?
   offset ?
   -- 5, 15
@@ -94,9 +94,9 @@ sql, executed 1x:
 count: 2
 Course in any order: 5003 831
 sql, executed 1x:
-  select this_.{29 columns}
-  from COURSE this_
-  where (this_.ID = ? or this_.DEPARTMENT_FK=?)
+  select courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where courseimpl0_.ID=? or courseimpl0_.DEPARTMENT_FK=?
   -- 831, 102
 
 == findByInstitution: all, first page by name
@@ -104,12 +104,12 @@ count: 2
 Course in this order: 5003 848
 row count: 17
 sql, executed 1x:
-  select count(*) as y0_
-  from COURSE this_
+  select count(*) as col_0_0_
+  from COURSE courseimpl0_
 sql, executed 1x:
-  select this_.{29 columns}
-  from COURSE this_
-  order by this_.NAME desc
+  select courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  order by courseimpl0_.NAME desc
   limit ?
   -- 2
 
@@ -117,9 +117,9 @@ sql, executed 1x:
 count: 2
 Course in any order: 831 832
 sql, executed 1x:
-  select this_.{29 columns}
-  from COURSE this_
-  where this_.INSTITUTION_FK=?
+  select courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where courseimpl0_.INSTITUTION_FK=?
   -- 6012
 
 == findByTrial: all, first page by name
@@ -127,12 +127,12 @@ count: 2
 Course in this order: 831 832
 row count: 17
 sql, executed 1x:
-  select count(*) as y0_
-  from COURSE this_
+  select count(*) as col_0_0_
+  from COURSE courseimpl0_
 sql, executed 1x:
-  select this_.{29 columns}
-  from COURSE this_
-  order by this_.NAME asc
+  select courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  order by courseimpl0_.NAME asc
   limit ?
   -- 2
 
@@ -140,18 +140,18 @@ sql, executed 1x:
 count: 2
 Course in any order: 831 832
 sql, executed 1x:
-  select this_.{29 columns}
-  from COURSE this_
-  where this_.TRIAL_FK=?
+  select courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where courseimpl0_.TRIAL_FK=?
   -- 321
 
 == findExpiring: not passed yet
 count: 1
 Course in any order: 831
 sql, executed 1x:
-  select this_.{29 columns}
-  from COURSE this_
-  where this_.EXPIRES=?
+  select courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where courseimpl0_.EXPIRES=?
   -- true
 sql, executed 1x:
   select renewals0_.PRECEDING_COURSES_FK, renewals0_.RENEWALS_FK, courseimpl1_.{29 columns}
@@ -164,9 +164,9 @@ sql, executed 1x:
 count: 2
 Course in any order: 831 841
 sql, executed 1x:
-  select this_.{29 columns}
-  from COURSE this_
-  where this_.EXPIRES=?
+  select courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where courseimpl0_.EXPIRES=?
   -- true
 sql, executed 1x:
   select renewals0_.PRECEDING_COURSES_FK, renewals0_.RENEWALS_FK, courseimpl1_.{29 columns}
@@ -179,9 +179,9 @@ sql, executed 1x:
 count: 2
 Course in any order: 831 842
 sql, executed 1x:
-  select this_.{29 columns}
-  from COURSE this_
-  where this_.EXPIRES=?
+  select courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where courseimpl0_.EXPIRES=?
   -- true
 sql, executed 1x:
   select renewals0_.PRECEDING_COURSES_FK, renewals0_.RENEWALS_FK, courseimpl1_.{29 columns}
@@ -194,9 +194,9 @@ sql, executed 1x:
 count: 0
 in any order: 
 sql, executed 1x:
-  select this_.{29 columns}
-  from COURSE this_
-  where this_.DEPARTMENT_FK=? and this_.EXPIRES=?
+  select courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where courseimpl0_.DEPARTMENT_FK=? and courseimpl0_.EXPIRES=?
   -- 102, true
 
 == findExpiring: category, second page by name
@@ -204,15 +204,15 @@ count: 1
 Course in this order: 831
 row count: 2
 sql, executed 1x:
-  select count(*) as y0_
-  from COURSE this_
-  where this_.CATEGORY_FK=? and this_.EXPIRES=?
+  select count(*) as col_0_0_
+  from COURSE courseimpl0_
+  where courseimpl0_.CATEGORY_FK=? and courseimpl0_.EXPIRES=?
   -- 6003, true
 sql, executed 1x:
-  select this_.{29 columns}
-  from COURSE this_
-  where this_.CATEGORY_FK=? and this_.EXPIRES=?
-  order by this_.NAME desc
+  select courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where courseimpl0_.CATEGORY_FK=? and courseimpl0_.EXPIRES=?
+  order by courseimpl0_.NAME desc
   -- 6003, true
 sql, executed 1x:
   select renewals0_.PRECEDING_COURSES_FK, renewals0_.RENEWALS_FK, courseimpl1_.{29 columns}
@@ -225,9 +225,9 @@ sql, executed 1x:
 count: 1
 Course in any order: 831
 sql, executed 1x:
-  select this_.{29 columns}
-  from COURSE this_
-  where this_.EXPIRES=?
+  select courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where courseimpl0_.EXPIRES=?
   -- true
 sql, executed 1x:
   select renewals0_.PRECEDING_COURSES_FK, renewals0_.RENEWALS_FK, courseimpl1_.{29 columns}
@@ -240,18 +240,18 @@ sql, executed 1x:
 count: 9
 Course in any order: 833 834 836 838 843 844 845 846 848
 sql, executed 1x:
-  select this_.{29 columns}
-  from COURSE this_
-  where ((this_.SELF_REGISTRATION=? and ((this_.PARTICIPATION_DEADLINE is null and this_.STOP>=?) or this_.PARTICIPATION_DEADLINE>=?)) or (this_.SELF_REGISTRATION=? and this_.STOP>=?))
+  select courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where courseimpl0_.SELF_REGISTRATION=? and ((courseimpl0_.PARTICIPATION_DEADLINE is null) and courseimpl0_.STOP>=? or courseimpl0_.PARTICIPATION_DEADLINE>=?) or courseimpl0_.SELF_REGISTRATION=? and courseimpl0_.STOP>=?
   -- true, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, false, 2026-06-15 12:00:00.000
 
 == findUpcoming: department, category
 count: 2
 Course in any order: 831 841
 sql, executed 1x:
-  select this_.{29 columns}
-  from COURSE this_
-  where ((this_.SELF_REGISTRATION=? and ((this_.PARTICIPATION_DEADLINE is null and this_.STOP>=?) or this_.PARTICIPATION_DEADLINE>=?)) or (this_.SELF_REGISTRATION=? and this_.STOP>=?)) and this_.DEPARTMENT_FK=? and this_.CATEGORY_FK=?
+  select courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where (courseimpl0_.SELF_REGISTRATION=? and ((courseimpl0_.PARTICIPATION_DEADLINE is null) and courseimpl0_.STOP>=? or courseimpl0_.PARTICIPATION_DEADLINE>=?) or courseimpl0_.SELF_REGISTRATION=? and courseimpl0_.STOP>=?) and courseimpl0_.DEPARTMENT_FK=? and courseimpl0_.CATEGORY_FK=?
   -- true, 2026-06-01 12:00:00.000, 2026-06-01 12:00:00.000, false, 2026-06-01 12:00:00.000, 101, 6003
 
 == findUpcoming: second page by name
@@ -259,15 +259,15 @@ count: 2
 Course in this order: 836 838
 row count: 9
 sql, executed 1x:
-  select count(*) as y0_
-  from COURSE this_
-  where ((this_.SELF_REGISTRATION=? and ((this_.PARTICIPATION_DEADLINE is null and this_.STOP>=?) or this_.PARTICIPATION_DEADLINE>=?)) or (this_.SELF_REGISTRATION=? and this_.STOP>=?))
+  select count(*) as col_0_0_
+  from COURSE courseimpl0_
+  where courseimpl0_.SELF_REGISTRATION=? and ((courseimpl0_.PARTICIPATION_DEADLINE is null) and courseimpl0_.STOP>=? or courseimpl0_.PARTICIPATION_DEADLINE>=?) or courseimpl0_.SELF_REGISTRATION=? and courseimpl0_.STOP>=?
   -- true, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, false, 2026-06-15 12:00:00.000
 sql, executed 1x:
-  select this_.{29 columns}
-  from COURSE this_
-  where ((this_.SELF_REGISTRATION=? and ((this_.PARTICIPATION_DEADLINE is null and this_.STOP>=?) or this_.PARTICIPATION_DEADLINE>=?)) or (this_.SELF_REGISTRATION=? and this_.STOP>=?))
-  order by this_.NAME asc
+  select courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where courseimpl0_.SELF_REGISTRATION=? and ((courseimpl0_.PARTICIPATION_DEADLINE is null) and courseimpl0_.STOP>=? or courseimpl0_.PARTICIPATION_DEADLINE>=?) or courseimpl0_.SELF_REGISTRATION=? and courseimpl0_.STOP>=?
+  order by courseimpl0_.NAME asc
   limit ?
   offset ?
   -- true, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, false, 2026-06-15 12:00:00.000, 2, 2
@@ -276,20 +276,20 @@ sql, executed 1x:
 count: 0
 in any order: 
 sql, executed 1x:
-  select this_.{29 columns}
-  from COURSE this_
-  where ((this_.SELF_REGISTRATION=? and ((this_.PARTICIPATION_DEADLINE is null and this_.STOP>=?) or this_.PARTICIPATION_DEADLINE>=?)) or (this_.SELF_REGISTRATION=? and this_.STOP>=?)) and this_.DEPARTMENT_FK=?
+  select courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where (courseimpl0_.SELF_REGISTRATION=? and ((courseimpl0_.PARTICIPATION_DEADLINE is null) and courseimpl0_.STOP>=? or courseimpl0_.PARTICIPATION_DEADLINE>=?) or courseimpl0_.SELF_REGISTRATION=? and courseimpl0_.STOP>=?) and courseimpl0_.DEPARTMENT_FK=?
   -- true, <now>, <now>, false, <now>, 102
 
 == findUpcomingByStaff: person who participates
 count: 4
 Course in any order: 833 834 836 838
 sql, executed 1x:
-  select this_.{29 columns}
-  from COURSE this_
-  where ((this_.SELF_REGISTRATION=? and ((this_.PARTICIPATION_DEADLINE is null and this_.STOP>=?) or this_.PARTICIPATION_DEADLINE>=?)) or ((this_.SELF_REGISTRATION=? and this_.STOP>=?) and exists (select courseParticipationStatusEntry_.ID as y0_
-  from COURSE_PARTICIPATION_STATUS_ENTRY courseParticipationStatusEntry_
-  where courseParticipationStatusEntry_.COURSE_FK=this_.ID and courseParticipationStatusEntry_.STAFF_FK=?)))
+  select courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where courseimpl0_.SELF_REGISTRATION=? and ((courseimpl0_.PARTICIPATION_DEADLINE is null) and courseimpl0_.STOP>=? or courseimpl0_.PARTICIPATION_DEADLINE>=?) or courseimpl0_.SELF_REGISTRATION=? and courseimpl0_.STOP>=? and (exists (select coursepart1_.ID
+  from COURSE_PARTICIPATION_STATUS_ENTRY coursepart1_
+  where coursepart1_.COURSE_FK=courseimpl0_.ID and coursepart1_.STAFF_FK=?))
   -- true, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, false, 2026-06-15 12:00:00.000, 142
 
 == findUpcomingByStaff: person who does not, second page by name
@@ -297,19 +297,19 @@ count: 1
 Course in this order: 838
 row count: 2
 sql, executed 1x:
-  select count(*) as y0_
-  from COURSE this_
-  where ((this_.SELF_REGISTRATION=? and ((this_.PARTICIPATION_DEADLINE is null and this_.STOP>=?) or this_.PARTICIPATION_DEADLINE>=?)) or ((this_.SELF_REGISTRATION=? and this_.STOP>=?) and exists (select courseParticipationStatusEntry_.ID as y0_
-  from COURSE_PARTICIPATION_STATUS_ENTRY courseParticipationStatusEntry_
-  where courseParticipationStatusEntry_.COURSE_FK=this_.ID and courseParticipationStatusEntry_.STAFF_FK=?)))
+  select count(*) as col_0_0_
+  from COURSE courseimpl0_
+  where courseimpl0_.SELF_REGISTRATION=? and ((courseimpl0_.PARTICIPATION_DEADLINE is null) and courseimpl0_.STOP>=? or courseimpl0_.PARTICIPATION_DEADLINE>=?) or courseimpl0_.SELF_REGISTRATION=? and courseimpl0_.STOP>=? and (exists (select coursepart1_.ID
+  from COURSE_PARTICIPATION_STATUS_ENTRY coursepart1_
+  where coursepart1_.COURSE_FK=courseimpl0_.ID and coursepart1_.STAFF_FK=?))
   -- true, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, false, 2026-06-15 12:00:00.000, 6011
 sql, executed 1x:
-  select this_.{29 columns}
-  from COURSE this_
-  where ((this_.SELF_REGISTRATION=? and ((this_.PARTICIPATION_DEADLINE is null and this_.STOP>=?) or this_.PARTICIPATION_DEADLINE>=?)) or ((this_.SELF_REGISTRATION=? and this_.STOP>=?) and exists (select courseParticipationStatusEntry_.ID as y0_
-  from COURSE_PARTICIPATION_STATUS_ENTRY courseParticipationStatusEntry_
-  where courseParticipationStatusEntry_.COURSE_FK=this_.ID and courseParticipationStatusEntry_.STAFF_FK=?)))
-  order by this_.NAME asc
+  select courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where courseimpl0_.SELF_REGISTRATION=? and ((courseimpl0_.PARTICIPATION_DEADLINE is null) and courseimpl0_.STOP>=? or courseimpl0_.PARTICIPATION_DEADLINE>=?) or courseimpl0_.SELF_REGISTRATION=? and courseimpl0_.STOP>=? and (exists (select coursepart1_.ID
+  from COURSE_PARTICIPATION_STATUS_ENTRY coursepart1_
+  where coursepart1_.COURSE_FK=courseimpl0_.ID and coursepart1_.STAFF_FK=?))
+  order by courseimpl0_.NAME asc
   limit ?
   offset ?
   -- true, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, false, 2026-06-15 12:00:00.000, 6011, 1, 1
@@ -318,22 +318,22 @@ sql, executed 1x:
 count: 2
 Course in any order: 834 836
 sql, executed 1x:
-  select this_.{29 columns}
-  from COURSE this_
-  where ((this_.SELF_REGISTRATION=? and ((this_.PARTICIPATION_DEADLINE is null and this_.STOP>=?) or this_.PARTICIPATION_DEADLINE>=?)) or ((this_.SELF_REGISTRATION=? and this_.STOP>=?) and exists (select courseParticipationStatusEntry_.ID as y0_
-  from COURSE_PARTICIPATION_STATUS_ENTRY courseParticipationStatusEntry_
-  where courseParticipationStatusEntry_.COURSE_FK=this_.ID and courseParticipationStatusEntry_.STAFF_FK=?)))
+  select courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where courseimpl0_.SELF_REGISTRATION=? and ((courseimpl0_.PARTICIPATION_DEADLINE is null) and courseimpl0_.STOP>=? or courseimpl0_.PARTICIPATION_DEADLINE>=?) or courseimpl0_.SELF_REGISTRATION=? and courseimpl0_.STOP>=? and (exists (select coursepart1_.ID
+  from COURSE_PARTICIPATION_STATUS_ENTRY coursepart1_
+  where coursepart1_.COURSE_FK=courseimpl0_.ID and coursepart1_.STAFF_FK=?))
   -- true, 2026-06-25 12:00:00.000, 2026-06-25 12:00:00.000, false, 2026-06-25 12:00:00.000, 142
 
 == findUpcomingByStaff: now
 count: 0
 in any order: 
 sql, executed 1x:
-  select this_.{29 columns}
-  from COURSE this_
-  where ((this_.SELF_REGISTRATION=? and ((this_.PARTICIPATION_DEADLINE is null and this_.STOP>=?) or this_.PARTICIPATION_DEADLINE>=?)) or ((this_.SELF_REGISTRATION=? and this_.STOP>=?) and exists (select courseParticipationStatusEntry_.ID as y0_
-  from COURSE_PARTICIPATION_STATUS_ENTRY courseParticipationStatusEntry_
-  where courseParticipationStatusEntry_.COURSE_FK=this_.ID and courseParticipationStatusEntry_.STAFF_FK=?)))
+  select courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where courseimpl0_.SELF_REGISTRATION=? and ((courseimpl0_.PARTICIPATION_DEADLINE is null) and courseimpl0_.STOP>=? or courseimpl0_.PARTICIPATION_DEADLINE>=?) or courseimpl0_.SELF_REGISTRATION=? and courseimpl0_.STOP>=? and (exists (select coursepart1_.ID
+  from COURSE_PARTICIPATION_STATUS_ENTRY coursepart1_
+  where coursepart1_.COURSE_FK=courseimpl0_.ID and coursepart1_.STAFF_FK=?))
   -- true, <now>, <now>, false, <now>, 6012
 
 == findUpcomingRenewals: course
@@ -514,9 +514,9 @@ sql, executed 1x:
 == getCount: department
 value: 16
 sql, executed 1x:
-  select count(*) as y0_
-  from COURSE this_
-  where this_.DEPARTMENT_FK=?
+  select count(*) as col_0_0_
+  from COURSE courseimpl0_
+  where courseimpl0_.DEPARTMENT_FK=?
   -- 101
 
 == getCountByCriteria: two criterions
@@ -546,40 +546,40 @@ sql, executed 1x:
 == getPrecedingCoursesCount: two
 value: 2
 sql, executed 1x:
-  select count(*) as y0_
-  from COURSE this_
-  inner join course_renewal precedingc3_ on this_.ID=precedingc3_.RENEWALS_FK
-  inner join COURSE courseimpl1_ on precedingc3_.PRECEDING_COURSES_FK=courseimpl1_.ID
-  where this_.ID = ?
+  select count(*) as col_0_0_
+  from COURSE courseimpl0_
+  inner join course_renewal precedingc1_ on courseimpl0_.ID=precedingc1_.RENEWALS_FK
+  inner join COURSE courseimpl2_ on precedingc1_.PRECEDING_COURSES_FK=courseimpl2_.ID
+  where courseimpl0_.ID=?
   -- 838
 
 == getPrecedingCoursesCount: none
 value: 0
 sql, executed 1x:
-  select count(*) as y0_
-  from COURSE this_
-  inner join course_renewal precedingc3_ on this_.ID=precedingc3_.RENEWALS_FK
-  inner join COURSE courseimpl1_ on precedingc3_.PRECEDING_COURSES_FK=courseimpl1_.ID
-  where this_.ID = ?
+  select count(*) as col_0_0_
+  from COURSE courseimpl0_
+  inner join course_renewal precedingc1_ on courseimpl0_.ID=precedingc1_.RENEWALS_FK
+  inner join COURSE courseimpl2_ on precedingc1_.PRECEDING_COURSES_FK=courseimpl2_.ID
+  where courseimpl0_.ID=?
   -- 831
 
 == getRenewalsCount: six
 value: 6
 sql, executed 1x:
-  select count(*) as y0_
-  from COURSE this_
-  inner join course_renewal renewals3_ on this_.ID=renewals3_.PRECEDING_COURSES_FK
-  inner join COURSE courseimpl1_ on renewals3_.RENEWALS_FK=courseimpl1_.ID
-  where this_.ID = ?
+  select count(*) as col_0_0_
+  from COURSE courseimpl0_
+  inner join course_renewal renewals1_ on courseimpl0_.ID=renewals1_.PRECEDING_COURSES_FK
+  inner join COURSE courseimpl2_ on renewals1_.RENEWALS_FK=courseimpl2_.ID
+  where courseimpl0_.ID=?
   -- 832
 
 == getRenewalsCount: none
 value: 0
 sql, executed 1x:
-  select count(*) as y0_
-  from COURSE this_
-  inner join course_renewal renewals3_ on this_.ID=renewals3_.PRECEDING_COURSES_FK
-  inner join COURSE courseimpl1_ on renewals3_.RENEWALS_FK=courseimpl1_.ID
-  where this_.ID = ?
+  select count(*) as col_0_0_
+  from COURSE courseimpl0_
+  inner join course_renewal renewals1_ on courseimpl0_.ID=renewals1_.PRECEDING_COURSES_FK
+  inner join COURSE courseimpl2_ on renewals1_.RENEWALS_FK=courseimpl2_.ID
+  where courseimpl0_.ID=?
   -- 831
 
