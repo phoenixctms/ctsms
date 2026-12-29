@@ -296,8 +296,8 @@ public abstract class FinderTestBase implements IHookable {
 	// the only place that knows the Hibernate API:
 	private static void clearCache() throws Exception {
 		SessionFactory sessionFactory = getContext().getBean("sessionFactory", SessionFactory.class);
-		sessionFactory.getCache().evictEntityRegions();
-		sessionFactory.getCache().evictCollectionRegions();
+		sessionFactory.getCache().evictEntityData();
+		sessionFactory.getCache().evictCollectionData();
 		sessionFactory.getCache().evictDefaultQueryRegion();
 		sessionFactory.getCache().evictQueryRegions();
 	}

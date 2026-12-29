@@ -28,7 +28,13 @@ import org.hibernate.boot.registry.StandardServiceRegistryBuilder;
 import org.hibernate.engine.spi.SessionFactoryImplementor;
 import org.hibernate.persister.entity.EntityPersister;
 import org.hibernate.type.StandardBasicTypes;
-import org.hibernate.type.Type;
+import org.hibernate.engine.spi.LoadQueryInfluencers;
+import org.hibernate.query.spi.HqlInterpretation;
+import org.hibernate.query.spi.QueryOptions;
+import org.hibernate.query.sqm.internal.DomainParameterXref;
+import org.hibernate.query.sqm.tree.select.SqmSelectStatement;
+import org.hibernate.sql.ast.tree.select.SelectStatement;
+import org.hibernate.type.BindableType;
 import org.phoenixctms.ctsms.PostgreSQLDialect;
 import org.phoenixctms.ctsms.domain.ECRF;
 import org.phoenixctms.ctsms.domain.ECRFField;
@@ -91,7 +97,14 @@ public class CriteriaRenderingTest {
 	}
 
 	private String translate(String hql) {
-		return sessionFactory.getQueryPlanCache().getHQLQueryPlan(hql, false, Collections.emptyMap()).getSqlStrings()[0];
+		HqlInterpretation<Object> query = sessionFactory.getQueryEngine().interpretHql(hql, Object.class);
+		SqmSelectStatement<?> statement = (SqmSelectStatement<?>) query.getSqmStatement();
+		SelectStatement select = sessionFactory.getQueryEngine().getSqmTranslatorFactory()
+				.createSelectTranslator(statement, QueryOptions.NONE, DomainParameterXref.from(statement), query.getParameterMetadata().createBindings(sessionFactory),
+						new LoadQueryInfluencers(sessionFactory), sessionFactory.getSqlTranslationEngine(), false)
+				.translate().getSqlAst();
+		return sessionFactory.getJdbcServices().getJdbcEnvironment().getSqlAstTranslatorFactory().buildSelectTranslator(sessionFactory, select)
+				.translate(null, QueryOptions.NONE).getSqlString();
 	}
 
 	/**
@@ -265,7 +278,7 @@ public class CriteriaRenderingTest {
 		expectThrows(IllegalArgumentException.class, groups().add(Restrictions.sqlRestriction("{alias}.title = '?'"))::toHql);
 		expectThrows(IllegalArgumentException.class, groups().add(Restrictions.sqlRestriction("{alias}.title = ?"))::toHql);
 		expectThrows(IllegalArgumentException.class, groups().add(Restrictions.sqlRestriction("1 = 1", "a", StandardBasicTypes.STRING))::toHql);
-		expectThrows(IllegalArgumentException.class, () -> Restrictions.sqlRestriction("? = ?", new Object[] { 1L, 2L }, new Type[] { StandardBasicTypes.LONG }));
+		expectThrows(IllegalArgumentException.class, () -> Restrictions.sqlRestriction("? = ?", new Object[] { 1L, 2L }, new BindableType[] { StandardBasicTypes.LONG }));
 	}
 
 	@Test
@@ -430,12 +443,12 @@ public class CriteriaRenderingTest {
 		criteria.createAlias("criteria", "criteria", CriteriaSpecification.LEFT_JOIN);
 		criteria.setProjection(Projections.projectionList()
 				.add(Projections.sqlGroupProjection("date_trunc('hour', {alias}.modified_timestamp) as modifiedHour", "date_trunc('hour', {alias}.modified_timestamp)",
-						new String[] { "modifiedHour" }, new Type[] { StandardBasicTypes.TIMESTAMP }))
+						new String[] { "modifiedHour" }, new BindableType[] { StandardBasicTypes.TIMESTAMP }))
 				.add(Projections.groupProperty("systemMessage"))
 				.add(Projections.groupProperty("criteria.module"))
 				.add(Projections.rowCount())
 				.add(Projections.sqlProjection("sum(case when {alias}.system_message_code = 'logon' then 1 else 0 end) as logonCount", new String[] { "logonCount" },
-						new Type[] { StandardBasicTypes.LONG })));
+						new BindableType[] { StandardBasicTypes.LONG })));
 		String sql = check(criteria,
 				"select cast(sql('date_trunc(''hour'', ?)', this_.modifiedTimestamp) as timestamp), this_.systemMessage, criteria_.module, count(*),"
 						+ " cast(sql('sum(case when ? = ''logon'' then 1 else 0 end)', this_.systemMessageCode) as long)" + JOURNAL
@@ -443,10 +456,10 @@ public class CriteriaRenderingTest {
 		assertTrue(sql.startsWith("select cast(date_trunc('hour', "), sql);
 		assertTrue(sql.contains("cast(sum(case when "), sql);
 		assertTrue(sql.contains(" group by date_trunc('hour', "), sql);
-		checkProjection(Projections.sqlProjection("max({alias}.id) as maxId", new String[] { "maxId" }, new Type[] { StandardBasicTypes.LONG }),
+		checkProjection(Projections.sqlProjection("max({alias}.id) as maxId", new String[] { "maxId" }, new BindableType[] { StandardBasicTypes.LONG }),
 				"cast(sql('max(?)', this_.id) as long)" + JOURNAL);
 		expectThrows(IllegalArgumentException.class,
-				() -> Projections.sqlProjection("max({alias}.id)", new String[] { "maxId" }, new Type[] { StandardBasicTypes.LONG }));
+				() -> Projections.sqlProjection("max({alias}.id)", new String[] { "maxId" }, new BindableType[] { StandardBasicTypes.LONG }));
 	}
 
 	/**
@@ -464,7 +477,7 @@ public class CriteriaRenderingTest {
 		expectThrows(QueryException.class, () -> tag.getSqlColumn("title"));
 		expectThrows(QueryException.class, () -> new Criteria(session, VisitScheduleItem.class, "alias").getSqlColumn("start"));
 		String start = value.getSqlColumn("timestampValue") + " + coalesce(" + criteria.getSqlColumn("offsetSeconds") + ",0) * interval '1 seconds'";
-		SqlProjection projection = (SqlProjection) Projections.sqlProjection(start + " as tagStart", new String[] { "tagStart" }, new Type[] { StandardBasicTypes.TIMESTAMP });
+		SqlProjection projection = (SqlProjection) Projections.sqlProjection(start + " as tagStart", new String[] { "tagStart" }, new BindableType[] { StandardBasicTypes.TIMESTAMP });
 		assertEquals(projection.getSql(), start);
 		criteria.add(Restrictions.sqlRestriction("(" + start + ") >= ?", new Timestamp(0L), StandardBasicTypes.TIMESTAMP));
 		criteria.setProjection(Projections.projectionList().add(Projections.id()).add(projection));
@@ -512,7 +525,7 @@ public class CriteriaRenderingTest {
 	}
 
 	private static Projection sqlMax(String sql, String groupBy) {
-		return Projections.sqlGroupProjection(sql, groupBy, new String[] { "maxId" }, new Type[] { StandardBasicTypes.LONG });
+		return Projections.sqlGroupProjection(sql, groupBy, new String[] { "maxId" }, new BindableType[] { StandardBasicTypes.LONG });
 	}
 
 	@Test
@@ -529,7 +542,7 @@ public class CriteriaRenderingTest {
 		expectThrows(IllegalArgumentException.class, () -> sqlMax("max({alias}.id)", "{alias}.title"));
 		expectThrows(IllegalArgumentException.class,
 				() -> Projections.sqlGroupProjection("max({alias}.id) as a, min({alias}.id) as b", "{alias}.title", new String[] { "a", "b" },
-						new Type[] { StandardBasicTypes.LONG, StandardBasicTypes.LONG }));
+						new BindableType[] { StandardBasicTypes.LONG, StandardBasicTypes.LONG }));
 	}
 
 	@Test
@@ -573,10 +586,12 @@ public class CriteriaRenderingTest {
 	 */
 	@Test
 	public void allProperties() {
-		for (EntityPersister persister : sessionFactory.getMetamodel().entityPersisters().values()) {
+		List<EntityPersister> persisters = new ArrayList<EntityPersister>();
+		sessionFactory.getMappingMetamodel().forEachEntityDescriptor(persisters::add);
+		for (EntityPersister persister : persisters) {
 			Criteria criteria = new Criteria(session, persister.getMappedClass());
 			String[] names = persister.getPropertyNames();
-			Type[] types = persister.getPropertyTypes();
+			org.hibernate.type.Type[] types = persister.getPropertyTypes();
 			for (int i = 0; i < names.length; i++) {
 				if (types[i].isCollectionType()) {
 					criteria.add(Restrictions.isEmpty(names[i]));
