@@ -233,6 +233,19 @@
 				<version>${hibernate.version}</version>
 			</dependency>
 			<dependency>
+				<groupId>org.ehcache</groupId>
+				<artifactId>ehcache</artifactId>
+				<version>3.12.0</version>
+				<classifier>jakarta</classifier>
+				<exclusions>
+					<!-- its pom names the javax one, Hibernate brings the jakarta one -->
+					<exclusion>
+						<groupId>org.glassfish.jaxb</groupId>
+						<artifactId>jaxb-runtime</artifactId>
+					</exclusion>
+				</exclusions>
+			</dependency>
+			<dependency>
 				<groupId>org.glassfish.jaxb</groupId>
 				<artifactId>jaxb-runtime</artifactId>
 				<version>4.0.7</version>
@@ -250,7 +263,7 @@
 				<version>1.18.14</version>
 			</dependency>
 			<dependency>
-				<!-- Hibernate reads the mappings with it, Jersey 1.x uses it too -->
+				<!-- for Jersey 1.x -->
 				<groupId>javax.xml.bind</groupId>
 				<artifactId>jaxb-api</artifactId>
 				<version>2.3.1</version>
@@ -259,23 +272,6 @@
 					<exclusion>
 						<groupId>javax.activation</groupId>
 						<artifactId>javax.activation-api</artifactId>
-					</exclusion>
-				</exclusions>
-			</dependency>
-			<dependency>
-				<!-- last JAXB runtime in the javax.xml.bind namespace -->
-				<groupId>org.glassfish.jaxb</groupId>
-				<artifactId>jaxb-runtime</artifactId>
-				<version>2.3.9</version>
-				<exclusions>
-					<!-- jaxb-api and activation are already provided -->
-					<exclusion>
-						<groupId>jakarta.xml.bind</groupId>
-						<artifactId>jakarta.xml.bind-api</artifactId>
-					</exclusion>
-					<exclusion>
-						<groupId>com.sun.activation</groupId>
-						<artifactId>jakarta.activation</artifactId>
 					</exclusion>
 				</exclusions>
 			</dependency>
