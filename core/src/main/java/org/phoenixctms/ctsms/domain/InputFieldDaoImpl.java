@@ -15,18 +15,19 @@ import java.util.Iterator;
 
 import java.util.Set;
 import org.hibernate.Query;
-import org.hibernate.criterion.CriteriaSpecification;
-import org.hibernate.criterion.MatchMode;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.enumeration.DBModule;
 import org.phoenixctms.ctsms.enumeration.FileModule;
 import org.phoenixctms.ctsms.enumeration.InputFieldType;
-import org.phoenixctms.ctsms.query.CategoryCriterion;
-import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.QueryUtil;
-import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.CategoryCriterion;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaSpecification;
+import org.phoenixctms.ctsms.query.criteria.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.MatchMode;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.SubCriteriaMap;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.CoreUtil;
 import org.phoenixctms.ctsms.util.DefaultSettings;
@@ -59,14 +60,14 @@ public class InputFieldDaoImpl
 			InputFieldType.SELECT_MATRIX_MANY
 	};
 
-	private static void applySortOrders(org.hibernate.Criteria inputFieldCriteria) {
+	private static void applySortOrders(Criteria inputFieldCriteria) {
 		if (inputFieldCriteria != null) {
 			inputFieldCriteria.addOrder(Order.asc("localized"));
 			inputFieldCriteria.addOrder(Order.asc("nameL10nKey"));
 		}
 	}
 
-	private static void applyUsedByCriterions(org.hibernate.Criteria inputFieldCriteria, String fieldNameInfix, String inputFieldProperty) {
+	private static void applyUsedByCriterions(Criteria inputFieldCriteria, String fieldNameInfix, String inputFieldProperty) {
 		if (inputFieldCriteria != null) {
 			if (!CommonUtil.isEmptyString(inputFieldProperty)) {
 				inputFieldCriteria.add(Restrictions.not(Restrictions.isEmpty(inputFieldProperty)));
@@ -77,8 +78,8 @@ public class InputFieldDaoImpl
 		}
 	}
 
-	private org.hibernate.Criteria createInputFieldCriteria() {
-		org.hibernate.Criteria inputFieldCriteria = this.getSession().createCriteria(InputField.class);
+	private Criteria createInputFieldCriteria() {
+		Criteria inputFieldCriteria = this.createCriteria(InputField.class);
 		return inputFieldCriteria;
 	}
 
@@ -87,7 +88,7 @@ public class InputFieldDaoImpl
 	 */
 	@Override
 	protected Collection<InputField> handleFindByL10nKeys(Set<String> keys) throws Exception {
-		org.hibernate.Criteria inputFieldCriteria = createInputFieldCriteria();
+		Criteria inputFieldCriteria = createInputFieldCriteria();
 		inputFieldCriteria.add(Restrictions.eq("localized", true));
 		inputFieldCriteria.add(CriteriaUtil.getL10nKeysInCriterion(keys, "nameL10nKey", "titleL10nKey", "topCommentL10nKey", "bottomCommentL10nKey",
 				"textPresetL10nKey", "validationErrorMsgL10nKey"));
@@ -109,7 +110,7 @@ public class InputFieldDaoImpl
 
 	@Override
 	protected Collection<InputField> handleFindById(Long fieldId, PSFVO psf) throws Exception {
-		org.hibernate.Criteria inputFieldCriteria = createInputFieldCriteria();
+		Criteria inputFieldCriteria = createInputFieldCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(InputField.class, inputFieldCriteria);
 		CriteriaUtil.applyIdDepartmentCriterion(inputFieldCriteria, fieldId, null);
 		CriteriaUtil.applyPSFVO(criteriaMap, psf);
@@ -119,7 +120,7 @@ public class InputFieldDaoImpl
 	@Override
 	protected Collection<InputField> handleFindByNameL10nKeyLocalized(
 			String nameL10nKey, Boolean localized) throws Exception {
-		org.hibernate.Criteria inputFieldCriteria = createInputFieldCriteria();
+		Criteria inputFieldCriteria = createInputFieldCriteria();
 		if (nameL10nKey != null) {
 			inputFieldCriteria.add(Restrictions.eq("nameL10nKey", nameL10nKey));
 		}
@@ -132,7 +133,7 @@ public class InputFieldDaoImpl
 	@Override
 	protected Collection<String> handleFindCategories(InputFieldType fieldType,
 			String categoryPrefix, Integer limit) throws Exception {
-		org.hibernate.Criteria inputFieldCriteria = createInputFieldCriteria();
+		Criteria inputFieldCriteria = createInputFieldCriteria();
 		if (fieldType != null) {
 			inputFieldCriteria.add(Restrictions.eq("fieldType", fieldType));
 		}
@@ -146,7 +147,7 @@ public class InputFieldDaoImpl
 
 	@Override
 	protected Collection<InputField> handleFindUsedByEcrfFieldsSorted() throws Exception {
-		org.hibernate.Criteria inputFieldCriteria = createInputFieldCriteria();
+		Criteria inputFieldCriteria = createInputFieldCriteria();
 		applyUsedByCriterions(inputFieldCriteria, null, "ecrfFields");
 		applySortOrders(inputFieldCriteria);
 		return inputFieldCriteria.list();
@@ -154,7 +155,7 @@ public class InputFieldDaoImpl
 
 	@Override
 	protected Collection<InputField> handleFindUsedByEcrfFieldsSorted(String fieldNameInfix, Integer limit) throws Exception {
-		org.hibernate.Criteria inputFieldCriteria = createInputFieldCriteria();
+		Criteria inputFieldCriteria = createInputFieldCriteria();
 		applyUsedByCriterions(inputFieldCriteria, fieldNameInfix, "ecrfFields");
 		applySortOrders(inputFieldCriteria);
 		CriteriaUtil.applyLimit(limit, Settings.getIntNullable(SettingCodes.INPUT_FIELD_SELECTION_SET_AUTOCOMPLETE_DEFAULT_RESULT_LIMIT, Bundle.SETTINGS,
@@ -164,7 +165,7 @@ public class InputFieldDaoImpl
 
 	@Override
 	protected Collection<InputField> handleFindUsedByInquiriesSorted() throws Exception {
-		org.hibernate.Criteria inputFieldCriteria = createInputFieldCriteria();
+		Criteria inputFieldCriteria = createInputFieldCriteria();
 		applyUsedByCriterions(inputFieldCriteria, null, "inquiries");
 		applySortOrders(inputFieldCriteria);
 		return inputFieldCriteria.list();
@@ -172,7 +173,7 @@ public class InputFieldDaoImpl
 
 	@Override
 	protected Collection<InputField> handleFindUsedByInquiriesSorted(String fieldNameInfix, Integer limit) throws Exception {
-		org.hibernate.Criteria inputFieldCriteria = createInputFieldCriteria();
+		Criteria inputFieldCriteria = createInputFieldCriteria();
 		applyUsedByCriterions(inputFieldCriteria, fieldNameInfix, "inquiries");
 		applySortOrders(inputFieldCriteria);
 		CriteriaUtil.applyLimit(limit, Settings.getIntNullable(SettingCodes.INPUT_FIELD_SELECTION_SET_AUTOCOMPLETE_DEFAULT_RESULT_LIMIT, Bundle.SETTINGS,
@@ -182,7 +183,7 @@ public class InputFieldDaoImpl
 
 	@Override
 	protected Collection<InputField> handleFindUsedByListEntryTagsSorted() throws Exception {
-		org.hibernate.Criteria inputFieldCriteria = createInputFieldCriteria();
+		Criteria inputFieldCriteria = createInputFieldCriteria();
 		applyUsedByCriterions(inputFieldCriteria, null, "listEntryTags");
 		applySortOrders(inputFieldCriteria);
 		return inputFieldCriteria.list();
@@ -190,7 +191,7 @@ public class InputFieldDaoImpl
 
 	@Override
 	protected Collection<InputField> handleFindUsedByListEntryTagsSorted(String fieldNameInfix, Integer limit) throws Exception {
-		org.hibernate.Criteria inputFieldCriteria = createInputFieldCriteria();
+		Criteria inputFieldCriteria = createInputFieldCriteria();
 		applyUsedByCriterions(inputFieldCriteria, fieldNameInfix, "listEntryTags");
 		applySortOrders(inputFieldCriteria);
 		CriteriaUtil.applyLimit(limit, Settings.getIntNullable(SettingCodes.INPUT_FIELD_SELECTION_SET_AUTOCOMPLETE_DEFAULT_RESULT_LIMIT, Bundle.SETTINGS,
@@ -212,12 +213,12 @@ public class InputFieldDaoImpl
 
 	@Override
 	protected long handleGetEcrfFieldMaxSelectionSetValueCount(Long trialId) throws Exception {
-		org.hibernate.Criteria inputFieldCriteria = createInputFieldCriteria();
+		Criteria inputFieldCriteria = createInputFieldCriteria();
 		inputFieldCriteria.add(
 				Restrictions.in("fieldType", SELECT_FIELD_TYPES)); // no AUTOCOMPLETE!
-		org.hibernate.Criteria ecrfFieldCriteria = inputFieldCriteria.createCriteria("ecrfFields", "ecrfFields0", CriteriaSpecification.INNER_JOIN);
+		Criteria ecrfFieldCriteria = inputFieldCriteria.createCriteria("ecrfFields", "ecrfFields0", CriteriaSpecification.INNER_JOIN);
 		ecrfFieldCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
-		org.hibernate.Criteria selectionSetValueCriteria = inputFieldCriteria.createCriteria("selectionSetValues", "inputFieldSelectionSetValues",
+		Criteria selectionSetValueCriteria = inputFieldCriteria.createCriteria("selectionSetValues", "inputFieldSelectionSetValues",
 				CriteriaSpecification.INNER_JOIN);
 		inputFieldCriteria.setProjection(Projections.projectionList()
 				.add(Projections.groupProperty("ecrfFields0.id"))
@@ -234,12 +235,12 @@ public class InputFieldDaoImpl
 
 	@Override
 	protected long handleGetInquiryMaxSelectionSetValueCount(Long trialId) throws Exception {
-		org.hibernate.Criteria inputFieldCriteria = createInputFieldCriteria();
+		Criteria inputFieldCriteria = createInputFieldCriteria();
 		inputFieldCriteria.add(
 				Restrictions.in("fieldType", SELECT_FIELD_TYPES)); // no AUTOCOMPLETE!
-		org.hibernate.Criteria ecrfFieldCriteria = inputFieldCriteria.createCriteria("inquiries", "inquiries0", CriteriaSpecification.INNER_JOIN);
+		Criteria ecrfFieldCriteria = inputFieldCriteria.createCriteria("inquiries", "inquiries0", CriteriaSpecification.INNER_JOIN);
 		ecrfFieldCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
-		org.hibernate.Criteria selectionSetValueCriteria = inputFieldCriteria.createCriteria("selectionSetValues", "inputFieldSelectionSetValues",
+		Criteria selectionSetValueCriteria = inputFieldCriteria.createCriteria("selectionSetValues", "inputFieldSelectionSetValues",
 				CriteriaSpecification.INNER_JOIN);
 		inputFieldCriteria.setProjection(Projections.projectionList()
 				.add(Projections.groupProperty("inquiries0.id"))
