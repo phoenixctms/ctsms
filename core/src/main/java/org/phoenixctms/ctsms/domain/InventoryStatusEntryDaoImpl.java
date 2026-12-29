@@ -9,12 +9,12 @@ package org.phoenixctms.ctsms.domain;
 import java.sql.Timestamp;
 import java.util.Collection;
 
-import org.hibernate.Criteria;
-import org.hibernate.criterion.CriteriaSpecification;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
-import org.phoenixctms.ctsms.query.CriteriaUtil;
-import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaSpecification;
+import org.phoenixctms.ctsms.query.criteria.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.SubCriteriaMap;
 import org.phoenixctms.ctsms.vo.InventoryOutVO;
 import org.phoenixctms.ctsms.vo.InventoryStatusEntryInVO;
 import org.phoenixctms.ctsms.vo.InventoryStatusEntryOutVO;
@@ -29,8 +29,8 @@ import org.phoenixctms.ctsms.vo.UserOutVO;
 public class InventoryStatusEntryDaoImpl
 		extends InventoryStatusEntryDaoBase {
 
-	private org.hibernate.Criteria createStatusEntryCriteria() {
-		org.hibernate.Criteria statusEntryCriteria = this.getSession().createCriteria(InventoryStatusEntry.class);
+	private Criteria createStatusEntryCriteria() {
+		Criteria statusEntryCriteria = this.createCriteria(InventoryStatusEntry.class);
 		return statusEntryCriteria;
 	}
 
