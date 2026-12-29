@@ -8,7 +8,8 @@ package org.phoenixctms.ctsms.domain;
 
 import java.util.Collection;
 
-import org.hibernate.criterion.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.vo.StaffTagVO;
@@ -22,7 +23,7 @@ public class StaffTagDaoImpl
 	@Override
 	protected Collection<StaffTag> handleFindByPersonOrganisationIdExcelTrainingRecord(
 			Boolean person, Boolean organisation, Long tagId, Boolean excel, Boolean trainingRecord) throws Exception {
-		org.hibernate.Criteria staffTagCriteria = this.getSession().createCriteria(StaffTag.class);
+		Criteria staffTagCriteria = this.createCriteria(StaffTag.class);
 		staffTagCriteria.setCacheable(true);
 		if (excel != null) {
 			staffTagCriteria.add(Restrictions.eq("excel", excel.booleanValue()));
