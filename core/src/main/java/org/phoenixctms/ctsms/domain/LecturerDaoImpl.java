@@ -8,10 +8,11 @@ package org.phoenixctms.ctsms.domain;
 
 import java.util.Collection;
 
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
-import org.phoenixctms.ctsms.query.CriteriaUtil;
-import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.SubCriteriaMap;
 import org.phoenixctms.ctsms.vo.CourseOutVO;
 import org.phoenixctms.ctsms.vo.LecturerCompetenceVO;
 import org.phoenixctms.ctsms.vo.LecturerInVO;
@@ -26,8 +27,8 @@ import org.phoenixctms.ctsms.vo.UserOutVO;
 public class LecturerDaoImpl
 		extends LecturerDaoBase {
 
-	private org.hibernate.Criteria createLecturerCriteria() {
-		org.hibernate.Criteria lecturerCriteria = this.getSession().createCriteria(Lecturer.class);
+	private Criteria createLecturerCriteria() {
+		Criteria lecturerCriteria = this.createCriteria(Lecturer.class);
 		return lecturerCriteria;
 	}
 
@@ -35,7 +36,7 @@ public class LecturerDaoImpl
 	protected Collection<Lecturer> handleFindByCourseStaffCompetence(
 			Long courseId, Long staffId, Long competenceId, PSFVO psf)
 			throws Exception {
-		org.hibernate.Criteria lecturerCriteria = createLecturerCriteria();
+		Criteria lecturerCriteria = createLecturerCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(Lecturer.class, lecturerCriteria);
 		if (courseId != null) {
 			lecturerCriteria.add(Restrictions.eq("course.id", courseId.longValue()));
@@ -52,7 +53,7 @@ public class LecturerDaoImpl
 
 	@Override
 	protected long handleGetCount(Long courseId, Long staffId, Long competenceId) throws Exception {
-		org.hibernate.Criteria lecturerCriteria = createLecturerCriteria();
+		Criteria lecturerCriteria = createLecturerCriteria();
 		if (courseId != null) {
 			lecturerCriteria.add(Restrictions.eq("course.id", courseId.longValue()));
 		}
