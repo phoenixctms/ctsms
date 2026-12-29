@@ -8,7 +8,8 @@ package org.phoenixctms.ctsms.domain;
 
 import java.util.Collection;
 
-import org.phoenixctms.ctsms.query.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaUtil;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.vo.InventoryCategoryVO;
@@ -22,7 +23,7 @@ public class InventoryCategoryDaoImpl
 	@Override
 	protected Collection<InventoryCategory> handleFindByVisibleId(Boolean visible, Long categoryId)
 			throws Exception {
-		org.hibernate.Criteria categoryCriteria = this.getSession().createCriteria(InventoryCategory.class);
+		Criteria categoryCriteria = this.createCriteria(InventoryCategory.class);
 		categoryCriteria.setCacheable(true);
 		CriteriaUtil.applyVisibleIdCriterion("visible", categoryCriteria, visible, categoryId);
 		return categoryCriteria.list();
