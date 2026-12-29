@@ -8,7 +8,8 @@ package org.phoenixctms.ctsms.domain;
 
 import java.util.Collection;
 
-import org.hibernate.criterion.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.vo.AddressTypeVO;
@@ -43,7 +44,7 @@ public class AddressTypeDaoImpl
 	@Override
 	protected Collection<AddressType> handleFindByStaffProbandAnimalId(Boolean staff,
 			Boolean proband, Boolean animal, Long typeId) throws Exception {
-		org.hibernate.Criteria typeCriteria = this.getSession().createCriteria(AddressType.class);
+		Criteria typeCriteria = this.createCriteria(AddressType.class);
 		typeCriteria.setCacheable(true);
 		if (staff != null) {
 			if (typeId != null) {
