@@ -55,7 +55,7 @@ public final class LegacyCriteriaCheck {
 		}
 		if (!found.isEmpty()) {
 			throw new IllegalStateException("criteria API of Hibernate (org.hibernate.Criteria, org.hibernate.criterion) used by " + found
-					+ ". Use org.phoenixctms.ctsms.query.criteria, in a DAO with this.createCriteria(...).");
+					+ ". Use org.phoenixctms.ctsms.query.criteria, in a DAO with this.createCriteria(...). For a class without a source any more: mvn clean.");
 		}
 		System.out.println("Legacy criteria check: " + count + " files ok");
 	}
