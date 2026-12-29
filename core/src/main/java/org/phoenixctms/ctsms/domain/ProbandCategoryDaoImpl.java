@@ -8,7 +8,8 @@ package org.phoenixctms.ctsms.domain;
 
 import java.util.Collection;
 
-import org.hibernate.criterion.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.vo.ProbandCategoryVO;
@@ -19,8 +20,8 @@ import org.phoenixctms.ctsms.vo.ProbandCategoryVO;
 public class ProbandCategoryDaoImpl
 		extends ProbandCategoryDaoBase {
 
-	private org.hibernate.Criteria createCategoryCriteria() {
-		org.hibernate.Criteria categoryCriteria = this.getSession().createCriteria(ProbandCategory.class);
+	private Criteria createCategoryCriteria() {
+		Criteria categoryCriteria = this.createCriteria(ProbandCategory.class);
 		categoryCriteria.setCacheable(true);
 		return categoryCriteria;
 	}
@@ -30,7 +31,7 @@ public class ProbandCategoryDaoImpl
 	 */
 	@Override
 	protected Collection<ProbandCategory> handleFindByPersonAnimalId(Boolean person, Boolean animal, Long categoryId) {
-		org.hibernate.Criteria categoryCriteria = createCategoryCriteria();
+		Criteria categoryCriteria = createCategoryCriteria();
 		if (person != null) {
 			if (categoryId != null) {
 				categoryCriteria.add(Restrictions.or(Restrictions.eq("person", person.booleanValue()), Restrictions.idEq(categoryId.longValue())));
@@ -50,7 +51,7 @@ public class ProbandCategoryDaoImpl
 
 	@Override
 	protected ProbandCategory handleFindPreset(boolean signup, boolean person) throws Exception {
-		org.hibernate.Criteria categoryCriteria = createCategoryCriteria();
+		Criteria categoryCriteria = createCategoryCriteria();
 		categoryCriteria.add(Restrictions.eq("signup", signup));
 		categoryCriteria.add(Restrictions.eq("preset", true));
 		if (person) {
