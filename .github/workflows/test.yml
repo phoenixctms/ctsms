@@ -32,13 +32,26 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-      # repo.maven.apache.org returns 403 to GitHub-hosted runners for this tarball.
+      # The archive server is unreachable at times, and repo.maven.apache.org returns 403 to GitHub-hosted runners
+      # for this tarball: keep it in the cache and download it only when the cache has none.
+      - name: Cache Maven distribution
+        uses: actions/cache@v6
+        with:
+          path: ~/maven-dist
+          key: maven-dist-3.8.7
       - name: Set up Maven
         run: |
           MAVEN_VERSION=3.8.7
-          curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors -o "$RUNNER_TEMP/apache-maven-${MAVEN_VERSION}-bin.tar.gz" \
-            "https://archive.apache.org/dist/maven/maven-3/${MAVEN_VERSION}/binaries/apache-maven-${MAVEN_VERSION}-bin.tar.gz"
-          tar -xzf "$RUNNER_TEMP/apache-maven-${MAVEN_VERSION}-bin.tar.gz" -C "$RUNNER_TEMP"
+          MAVEN_SHA512=21c2be0a180a326353e8f6d12289f74bc7cd53080305f05358936f3a1b6dd4d91203f4cc799e81761cf5c53c5bbe9dcc13bdb27ec8f57ecf21b2f9ceec3c8d27
+          MAVEN_TARBALL="$HOME/maven-dist/apache-maven-${MAVEN_VERSION}-bin.tar.gz"
+          mkdir -p "$HOME/maven-dist"
+          if ! echo "${MAVEN_SHA512}  ${MAVEN_TARBALL}" | sha512sum -c - >/dev/null 2>&1; then
+            rm -f "$MAVEN_TARBALL"
+            curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors -o "$MAVEN_TARBALL" \
+              "https://archive.apache.org/dist/maven/maven-3/${MAVEN_VERSION}/binaries/apache-maven-${MAVEN_VERSION}-bin.tar.gz"
+            echo "${MAVEN_SHA512}  ${MAVEN_TARBALL}" | sha512sum -c -
+          fi
+          tar -xzf "$MAVEN_TARBALL" -C "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/apache-maven-${MAVEN_VERSION}/bin" >> "$GITHUB_PATH"
       - name: Show Java and Maven versions
         run: |
