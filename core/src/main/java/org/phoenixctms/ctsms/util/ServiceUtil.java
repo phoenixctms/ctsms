@@ -6218,7 +6218,7 @@ public final class ServiceUtil {
 						Iterator<Object[]> it = evictions.values().iterator();
 						while (it.hasNext()) {
 							Object[] eviction = it.next();
-							sessionFactory.getCache().evictCollection((String) eviction[0], (Serializable) eviction[1]);
+							sessionFactory.getCache().evictCollectionData((String) eviction[0], (Serializable) eviction[1]);
 						}
 					}
 
