@@ -1,0 +1,58 @@
+Léiwe Member vun der Studienequipe $ecrffieldstatusentry_listentry_trial_name oder vum Zentrum $ecrffieldstatusentry_listentry_trial_department,
+
+dëst ass eng Benoriichtegung fir dat follgend Evenement:
+
+   $type
+
+   • Studie:                            $ecrffieldstatusentry_listentry_trial_name
+   • Zentrum vun der Studie:            $ecrffieldstatusentry_listentry_trial_department
+   • Participant:                       #if($string_utils.isEmpty($ecrffieldstatusentry_listentry_proband_alias))$ecrffieldstatusentry_listentry_proband_id#{else}$ecrffieldstatusentry_listentry_proband_alias#end
+
+   • eCRF:                              $ecrf_repeat_name
+#if($notification.ecrfFieldStatusEntry.listEntry.group)
+   • Participantegrupp:                 $notification.ecrfFieldStatusEntry.listEntry.group.title
+#end
+#if($notification.ecrfFieldStatusEntry.visit)
+   • Visite:                            $notification.ecrfFieldStatusEntry.visit.title
+#end
+   • eCRF-Sektioun:                     $ecrffieldstatusentry_ecrffield_section
+   • Agabfeld:                          ${ecrffieldstatusentry_ecrffield_position}. $ecrffieldstatusentry_ecrffield_field_name
+#if($notification.ecrfFieldStatusEntry.ecrfField.series)
+   • Serienindex:                       $ecrffieldstatusentry_index
+#end
+
+   • Status vun der eCRF-Kläerungsufro: $ecrffieldstatusentry_status
+
+   • Geännert:                          #if($notification.ecrfFieldStatusEntry.modifiedUser.identity)$ecrffieldstatusentry_modifieduser_identity_name#{else}$ecrffieldstatusentry_modifieduser_name#end
+
+
+Kommentar:
+
+$ecrffieldstatusentry_comment
+
+#if(${index_field_log.size()} > 0)Verlaf:
+
+#foreach($log in $index_field_log)
+#if(${log.class.name} == "org.phoenixctms.ctsms.vo.ECRFFieldStatusEntryOutVO")
+   • $log.status.name: $!log.comment
+#elseif(${log.class.name} == "org.phoenixctms.ctsms.vo.ECRFFieldValueOutVO")
+   • gespäichert (#if($string_utils.isEmpty($log.reasonForChange))Versioun $log.version#{else}$log.reasonForChange#end): $ecrf_input_field_value_adapter.toString($log)
+#end
+#end
+
+#end#if(!$notification.ecrfFieldStatusEntry.status.resolved)
+Kontrolléiert w.e.g. d'Agaben, fir d'eCRF-Kläerungsufro ze léisen:
+
+   $http_base_url/shared/ecrfSection.jsf?issueid=$ecrffieldstatusentry_id
+#else
+D'eCRF-Kläerungsufro ass zou.
+#end
+
+Merci!
+
+Dëst ass eng E-Mail, déi den $generated_on automatesch vum System erstallt gouf; den Inhalt kéint zwëschenzäitlech net méi aktuell sinn. Äntwert w.e.g. net op dës E-Mail.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instanz: $instance_name

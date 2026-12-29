@@ -1,0 +1,30 @@
+Léiwe Member vun der Studienequipe $trial_name oder vum Zentrum $trial_department,
+
+dëst ass eng Benoriichtegung fir dat follgend Evenement:
+
+   $type
+
+   • Studiecode:             $trial_name
+   • Titel vun der Studie:   $trial_title
+   • Zentrum vun der Studie: $trial_department
+
+   • Studiestatus:           $trial_status
+#if($notification.trial.status.lockdown)
+   • Spär: keng weider Ännerunge vun der Studie an den associéierten Donnéeën.
+#end
+#if(!$notification.trial.status.lockdown && $notification.trial.inquiryValueInputEnabled)
+   • D'Agab vun Äntwerten an de Questionnairen ass aktivéiert.
+#else
+   • D'Agab vun Äntwerten an de Questionnairen ass desaktivéiert.
+#end
+
+Preparéiert Iech w.e.g. an/oder huelt déi néideg Moossnamen.
+
+Merci!
+
+Dëst ass eng E-Mail, déi den $generated_on automatesch vum System erstallt gouf; den Inhalt kéint zwëschenzäitlech net méi aktuell sinn. Äntwert w.e.g. net op dës E-Mail.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instanz: $instance_name
