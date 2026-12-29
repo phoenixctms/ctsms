@@ -36,7 +36,7 @@ public class Order {
 		return renderer.getPath(criteria, propertyName);
 	}
 
-	final String toHql(AbstractCriteria<?> criteria, HqlRenderer renderer) {
+	String toHql(AbstractCriteria<?> criteria, HqlRenderer renderer) {
 		return toExpressionHql(criteria, renderer) + (ascending ? " asc" : " desc");
 	}
 }

@@ -14,6 +14,7 @@ import java.util.Objects;
 import java.util.Set;
 
 import org.hibernate.NonUniqueResultException;
+import org.hibernate.QueryException;
 import org.hibernate.Session;
 import org.hibernate.query.Query;
 import org.phoenixctms.ctsms.query.criteria.CriteriaSpecification.ResultTransformer;
@@ -101,6 +102,20 @@ public class Criteria extends AbstractCriteria<Criteria> {
 	 */
 	public String getColumn(String propertyName) {
 		return createRenderer().getEntity(this).getColumn(propertyName);
+	}
+
+	/**
+	 * The column of a property of this criteria, for SQL that is used at another criteria of the query: "{alias of this criteria}.column".
+	 */
+	public String getSqlColumn(String propertyName) {
+		if (getAlias() == null) {
+			throw new QueryException("criteria without an alias: " + path);
+		}
+		if (SqlRestriction.OWN_ALIAS.equals(getAlias())) {
+			// would be the criteria the SQL is used at:
+			throw new QueryException("reserved name for an alias: " + getAlias());
+		}
+		return "{" + getAlias() + "}." + getColumn(propertyName);
 	}
 
 	public Criteria setResultTransformer(ResultTransformer resultTransformer) {
