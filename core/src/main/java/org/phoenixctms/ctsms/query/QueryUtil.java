@@ -28,6 +28,7 @@ import org.hibernate.type.BasicTypeReference;
 import org.hibernate.type.StandardBasicTypes;
 import org.phoenixctms.ctsms.compare.JoinComparator;
 import org.phoenixctms.ctsms.compare.VOPositionComparator;
+import org.phoenixctms.ctsms.domain.Trial;
 import org.phoenixctms.ctsms.domain.CourseImpl;
 import org.phoenixctms.ctsms.domain.CriterionProperty;
 import org.phoenixctms.ctsms.domain.CriterionPropertyDao;
@@ -172,6 +173,8 @@ public final class QueryUtil {
 	private final static String HQL_ALIAS_PREFIX = "_";
 	private final static String HQL_ASSOCIATION_PATH_SEPARATOR = ".";
 	private final static String ID_PROPERTY_NAME = "id";
+	// the default of PostgreSQL, which Hibernate 6 and later switch off:
+	private final static String LIKE_ESCAPE = "escape '\\'";
 	private final static String SQL_ASSOCIATION_PATH_SEPARATOR = ".";
 
 	private static void addPropertyCriterionTerms(String propertyPath, String termProperty, String termFormat, QueryParameterValue... bindParams) {
@@ -730,7 +733,7 @@ public final class QueryUtil {
 		if (propertyClass.equals(String.class)) {
 			hqlWhereClause.append("lower(");
 			hqlWhereClause.append(propertyName);
-			hqlWhereClause.append(") like concat(concat('%',lower(?)),'%')");
+			hqlWhereClause.append(") like concat(concat('%',lower(?)),'%') " + LIKE_ESCAPE);
 			queryValues.add(new QueryParameterValue(propertyClass, value));
 		} else if (propertyClass.equals(Long.class)) {
 			hqlWhereClause.append(propertyName);
@@ -1171,7 +1174,7 @@ public final class QueryUtil {
 								if (hashColumn != null) {
 									queryValueAdded = appendHashForSearchEqHql(hqlTerm, queryValues, propertyName, hashColumn, property.getValueType(), criterion);
 								} else {
-									hqlTerm.append(propertyName);
+									hqlTerm.append(getComparedHql(propertyName, propertyClassMap.get(propertyNameAssociationPath.getFullQualifiedPropertyName())));
 									hqlTerm.append(" = ?");
 								}
 								break;
@@ -1181,7 +1184,7 @@ public final class QueryUtil {
 									queryValueAdded = appendHashForSearchEqHql(hqlTerm, queryValues, propertyName, hashColumn, property.getValueType(), criterion);
 									hqlTerm.append(")");
 								} else {
-									hqlTerm.append(propertyName);
+									hqlTerm.append(getComparedHql(propertyName, propertyClassMap.get(propertyNameAssociationPath.getFullQualifiedPropertyName())));
 									hqlTerm.append(" != ?");
 								}
 								break;
@@ -1209,7 +1212,7 @@ public final class QueryUtil {
 									queryValueAdded = appendHashForSearchEqHql(hqlTerm, queryValues, propertyName, hashColumn, property.getValueType(), criterion);
 								} else {
 									hqlTerm.append(propertyName);
-									hqlTerm.append(" like ?");
+									hqlTerm.append(" like ? " + LIKE_ESCAPE);
 								}
 								break;
 							case ILIKE:
@@ -1224,7 +1227,7 @@ public final class QueryUtil {
 								} else {
 									hqlTerm.append("lower(");
 									hqlTerm.append(propertyName);
-									hqlTerm.append(") like lower(?)");
+									hqlTerm.append(") like lower(?) " + LIKE_ESCAPE);
 								}
 								break;
 							case NOT_LIKE:
@@ -1240,7 +1243,7 @@ public final class QueryUtil {
 									hqlTerm.append(")");
 								} else {
 									hqlTerm.append(propertyName);
-									hqlTerm.append(" not like ?");
+									hqlTerm.append(" not like ? " + LIKE_ESCAPE);
 								}
 								break;
 							case NOT_ILIKE:
@@ -1257,7 +1260,7 @@ public final class QueryUtil {
 								} else {
 									hqlTerm.append("lower(");
 									hqlTerm.append(propertyName);
-									hqlTerm.append(") not like lower(?)");
+									hqlTerm.append(") not like lower(?) " + LIKE_ESCAPE);
 								}
 								break;
 							case IS_EMPTY:
@@ -2088,6 +2091,18 @@ public final class QueryUtil {
 		if (fullyQualifiedPropertyName.getPathDepth() == 0 || !rootEntityName.equals(fullyQualifiedPropertyName.getPathElement(0))) {
 			fullyQualifiedPropertyName.prependEntityName(rootEntityName);
 		}
+	}
+
+	/**
+	 * What a value is compared with: the ID for an association (trial.events.type), the name for an enumeration (the value of a search may be none of its constants).
+	 */
+	private static String getComparedHql(String propertyName, Class propertyClass) {
+		if (propertyClass != null && propertyClass.isEnum()) {
+			return "cast(" + propertyName + " as string)";
+		} else if (propertyClass != null && Trial.class.getPackage().equals(propertyClass.getPackage())) {
+			return propertyName + "." + ID_PROPERTY_NAME;
+		}
+		return propertyName;
 	}
 
 	/**
