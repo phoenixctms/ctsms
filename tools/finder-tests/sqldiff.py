@@ -185,6 +185,19 @@ def negations(sql):
             sql = sql[:match.start()] + '(' + (' and ' if operator == 'or' else ' or ').join(parts) + ')' + sql[end:]
 
 
+def casts(sql):
+    """A cast to the type the expression has: only of ids and counts, which are int8, of a sum of 1 and 0, and of an hour of a column that is a timestamp."""
+    return re.sub(r'cast\((max\(\w+\.id\)|count\(\*\)|sum\(case when [\w.]+ = \'\d+\' then 1 else 0 end\)) as int8\)'
+                  r'|cast\((date_trunc\(\'\d+\', \w+\.modified_timestamp\)) as timestamp\)', lambda match: match.group(1) or match.group(2), sql, flags=re.I)
+
+
+def sizes(sql):
+    """The size of a collection: the legacy API counts the rows and has the value first, HQL counts the column of the condition, which is not null then."""
+    sql = re.sub(r'\(select count\((\w+\.\w+)\)(\s+from \w+ \w+\s+where [\w.]+=)\1\)([=>])\?',
+                 lambda m: '?%s(select count(*)%s%s)' % ('=' if m.group(3) == '=' else '<', m.group(2), m.group(1)), sql, flags=re.I)
+    return re.sub(r'(\?[=<]\(select count\(\*\)\s+from (\w+)) \w+(\s+where [\w.]+=)\w+\.(\w+\))', lambda m: m.group(1) + m.group(3) + m.group(4).lower(), sql)
+
+
 KINDS = [
     ('names of table aliases', table_aliases),
     ('names of column aliases', column_aliases),
@@ -194,8 +207,8 @@ KINDS = [
     ('condition in SQL or with like compared with true', lambda sql: re.sub(r'\)\s*=\s*true\b', ')', sql)),
     ('negation resolved', negations),
     ('blanks before commas', lambda sql: re.sub(r'\s+,', ',', sql)),
-    # only ids, they are int8:
-    ('aggregate in SQL cast to the type it has', lambda sql: re.sub(r'cast\((max\(\w+\.id\)) as int8\)', r'\1', sql, flags=re.I)),
+    ('expression in SQL cast to the type it has', casts),
+    ('what the size of a collection counts, and its side', lambda sql: re.sub(r'(\?[=<]\(select count\(\*\)\s+from \w+\s+where [\w.]+=)(\w+)\)', lambda m: m.group(1) + m.group(2).lower() + ')', sizes(sql))),
     ('upper and lower case of columns', lambda sql: re.sub(r'\.\w+', lambda m: m.group().lower(), sql)),
     ('what exists (...) selects, and its alias', lambda sql: re.sub(r'(exists \(select 1\s+from \w+\s+where [\w.]+=)(\w+)\)', lambda m: m.group(1) + m.group(2).lower() + ')', exists(sql))),
     ('brackets that change nothing', brackets),
@@ -220,7 +233,10 @@ def normalize(sql, without=None):
 
 
 def collection_columns(old_sql, new_sql):
-    """For a collection joined with "left", the legacy API selects two columns twice: the key of the collection, and the id of the element."""
+    """
+    For a collection joined with "left", the legacy API selects two columns twice: the key of the collection, and the id of the element. For a many-to-many it does so
+    with every join, and the key is a column of the table between.
+    """
     columns = r'\b(\w+)\.\{(\d+) columns\}'
     new_counts = dict(re.findall(columns, new_sql.split('\n', 1)[0]))
 
@@ -231,6 +247,16 @@ def collection_columns(old_sql, new_sql):
             number -= 2
         return '%s.{%d columns}' % (table, number)
     first, line_break, others = old_sql.partition('\n')
+    new_first = new_sql.partition('\n')[0]
+    for between, key, table in re.findall(r'\sjoin \w+ (\w+)\s+on \w+\.id=\1\.(\w+)\s+(?:inner|left outer) join \w+ (\w+)\s+on \1\.\w+=\3\.id\b', old_sql):
+        key = '%s.%s' % (between, key)
+        shorter = first.replace(', ' + key, '', 1)
+        if shorter == first or key in new_first:
+            continue
+        if '%s.id, %s.id' % (table, table) in shorter and '%s.id, %s.id' % (table, table) not in new_first:
+            first = shorter.replace('%s.id, %s.id' % (table, table), '%s.id' % table, 1)
+        elif new_counts.get(table) and '%s.{%d columns}' % (table, int(new_counts[table]) + 1) in shorter:
+            first = shorter.replace('%s.{%d columns}' % (table, int(new_counts[table]) + 1), '%s.{%s columns}' % (table, new_counts[table]), 1)
     return re.sub(columns, count, first) + line_break + others
 
 
