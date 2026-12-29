@@ -86,6 +86,13 @@ public class HqlRenderer {
 		hqlAliasByCriteria.put(criteria, hqlAlias);
 	}
 
+	/**
+	 * For each column selected by a projection the entity it holds the id of, null for one that is returned as it is.
+	 */
+	List<EntityMetadata> getSelectedEntities() {
+		return query.projection.getEntities(query.root, this);
+	}
+
 	List<Parameter> getParameters() {
 		return parameters;
 	}
@@ -234,23 +241,31 @@ public class HqlRenderer {
 	}
 
 	/**
-	 * The path of a property to select or to group by. Not an association: HQL would join it, without the rows that have none.
+	 * The path of a property to aggregate or to group by. Not an association: HQL would join it, without the rows that have none.
 	 */
 	String getValuePath(AbstractCriteria<?> criteria, String propertyName) {
-		String path = getPath(criteria, propertyName);
-		String name = path.substring(path.indexOf('.') + 1);
-		if (name.indexOf('.') < 0 && isAssociation(path.substring(0, path.indexOf('.')), name)) {
-			throw new QueryException("association selected, select its id: " + propertyName);
+		if (getAssociatedEntity(criteria, propertyName) != null) {
+			throw new QueryException("association instead of a value, use its id: " + propertyName);
 		}
-		return path;
+		return getPath(criteria, propertyName);
 	}
 
-	private boolean isAssociation(String hqlAlias, String name) {
+	/**
+	 * @return null if the property is no association
+	 */
+	EntityMetadata getAssociatedEntity(AbstractCriteria<?> criteria, String propertyName) {
+		String path = getPath(criteria, propertyName);
+		int i = path.indexOf('.');
+		String name = path.substring(i + 1);
+		return name.indexOf('.') < 0 ? getAssociatedEntity(path.substring(0, i), name) : null;
+	}
+
+	private EntityMetadata getAssociatedEntity(String hqlAlias, String name) {
 		AbstractCriteria<?> criteria = getCriteria(hqlAlias);
 		if (criteria != null) {
-			return getEntity(criteria).getAssociatedEntity(name) != null;
+			return getEntity(criteria).getAssociatedEntity(name);
 		}
-		return outer != null && outer.isAssociation(hqlAlias, name);
+		return outer != null ? outer.getAssociatedEntity(hqlAlias, name) : null;
 	}
 
 	String getCollectionPath(AbstractCriteria<?> criteria, String propertyName) {
@@ -262,7 +277,7 @@ public class HqlRenderer {
 	}
 
 	/**
-	 * The condition that a collection has no elements. For a many-to-many in SQL, as Hibernate 5 joins the table of the elements too.
+	 * The condition that a collection has no elements. Not with "is empty" for a many-to-many, as Hibernate 5 joins the table of the elements too then.
 	 */
 	String getEmptyCondition(AbstractCriteria<?> criteria, String propertyName, boolean empty) {
 		String path = getCollectionPath(criteria, propertyName);
@@ -272,12 +287,10 @@ public class HqlRenderer {
 		if (owner == null) {
 			return outer.getEmptyCondition(outer.query.root, propertyName, empty);
 		}
-		if (!getEntity(owner).isManyToMany(collectionName)) {
-			return path + (empty ? " is empty" : " is not empty");
+		if (getEntity(owner).isManyToMany(collectionName)) {
+			return (empty ? "not " : "") + "exists elements(" + path + ")";
 		}
-		EntityMetadata entity = getEntity(owner);
-		return getSqlCall(SqlRestrictionFunction.NAME, (empty ? "not " : "") + "exists (select 1 from " + entity.getCollectionTable(collectionName) + " where ? = "
-				+ entity.getCollectionKeyColumn(collectionName) + ")", getIdPath(owner)) + " = true";
+		return path + (empty ? " is empty" : " is not empty");
 	}
 
 	private AbstractCriteria<?> getCriteria(String hqlAlias) {

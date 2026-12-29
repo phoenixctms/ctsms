@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 import org.hibernate.NonUniqueResultException;
@@ -157,7 +158,7 @@ public class Criteria extends AbstractCriteria<Criteria> {
 		if (execution.cacheable) {
 			hqlQuery.setCacheable(true);
 		}
-		return transform(hqlQuery.list());
+		return transform(hqlQuery.list(), renderer);
 	}
 
 	/**
@@ -178,11 +179,36 @@ public class Criteria extends AbstractCriteria<Criteria> {
 		return result;
 	}
 
-	private List<Object> transform(List<?> rows) {
+	/**
+	 * Replaces the ids of associations by their entities, as references: the property itself in HQL would load them, and join their table.
+	 */
+	private Object toValues(Object row, List<EntityMetadata> entities) {
+		if (!(row instanceof Object[])) {
+			return toValue(row, entities.get(0));
+		}
+		Object[] values = (Object[]) row;
+		for (int i = 0; i < values.length; i++) {
+			values[i] = toValue(values[i], entities.get(i));
+		}
+		return values;
+	}
+
+	private Object toValue(Object value, EntityMetadata entity) {
+		return entity != null && value != null ? execution.session.getReference(entity.getMappedClass(), value) : value;
+	}
+
+	private List<Object> transform(List<?> rows, HqlRenderer renderer) {
 		List<Object> results = new ArrayList<Object>(rows.size());
 		switch (query.resultTransformer) {
 			case PROJECTION:
-				results.addAll(rows);
+				List<EntityMetadata> entities = query.projection != null ? renderer.getSelectedEntities() : null;
+				if (entities != null && entities.stream().anyMatch(Objects::nonNull)) {
+					for (Object row : rows) {
+						results.add(toValues(row, entities));
+					}
+				} else {
+					results.addAll(rows);
+				}
 				break;
 			case ALIAS_TO_ENTITY_MAP:
 				for (Object row : rows) {

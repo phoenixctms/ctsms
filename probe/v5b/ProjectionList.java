@@ -30,6 +30,11 @@ public class ProjectionList implements Projection {
 	}
 
 	@Override
+	public List<EntityMetadata> getEntities(AbstractCriteria<?> criteria, HqlRenderer renderer) {
+		return projections.stream().flatMap(projection -> projection.getEntities(criteria, renderer).stream()).collect(Collectors.toList());
+	}
+
+	@Override
 	public String toGroupHql(AbstractCriteria<?> criteria, HqlRenderer renderer) {
 		String group = projections.stream().map(projection -> projection.toGroupHql(criteria, renderer)).filter(Objects::nonNull).collect(Collectors.joining(", "));
 		return group.isEmpty() ? null : group;
