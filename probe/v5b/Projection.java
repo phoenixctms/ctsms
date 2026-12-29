@@ -24,6 +24,13 @@ public interface Projection {
 	}
 
 	/**
+	 * If a column has this alias (Projections.alias).
+	 */
+	default boolean hasAlias(String alias) {
+		return false;
+	}
+
+	/**
 	 * @return null if the query is not grouped by it
 	 */
 	default String toGroupHql(AbstractCriteria<?> criteria, HqlRenderer renderer) {

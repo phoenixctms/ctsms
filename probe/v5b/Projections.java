@@ -51,6 +51,38 @@ public final class Projections {
 		}
 	}
 
+	/**
+	 * Another projection, with an alias or a word in front.
+	 */
+	private static class ProjectionWrapper implements Projection {
+
+		protected final Projection projection;
+
+		private ProjectionWrapper(Projection projection) {
+			this.projection = projection;
+		}
+
+		@Override
+		public String toHql(AbstractCriteria<?> criteria, HqlRenderer renderer) {
+			return projection.toHql(criteria, renderer);
+		}
+
+		@Override
+		public List<EntityMetadata> getEntities(AbstractCriteria<?> criteria, HqlRenderer renderer) {
+			return projection.getEntities(criteria, renderer);
+		}
+
+		@Override
+		public boolean hasAlias(String alias) {
+			return projection.hasAlias(alias);
+		}
+
+		@Override
+		public String toGroupHql(AbstractCriteria<?> criteria, HqlRenderer renderer) {
+			return projection.toGroupHql(criteria, renderer);
+		}
+	}
+
 	private static Projection aggregate(String prefix, String propertyName) {
 		return (criteria, renderer) -> prefix + renderer.getValuePath(criteria, propertyName) + ")";
 	}
@@ -95,21 +127,32 @@ public final class Projections {
 	}
 
 	public static Projection distinct(Projection projection) {
-		return new Projection() {
+		return new ProjectionWrapper(projection) {
 
 			@Override
 			public String toHql(AbstractCriteria<?> criteria, HqlRenderer renderer) {
-				return "distinct " + projection.toHql(criteria, renderer);
+				return "distinct " + super.toHql(criteria, renderer);
+			}
+		};
+	}
+
+	/**
+	 * A single column with an alias, to sort by it (Order.desc(alias)).
+	 */
+	public static Projection alias(Projection projection, String alias) {
+		if (projection instanceof ProjectionList) {
+			throw new IllegalArgumentException("alias for more than one column: " + alias);
+		}
+		return new ProjectionWrapper(projection) {
+
+			@Override
+			public String toHql(AbstractCriteria<?> criteria, HqlRenderer renderer) {
+				return super.toHql(criteria, renderer) + " as " + renderer.getSelectAlias(alias);
 			}
 
 			@Override
-			public List<EntityMetadata> getEntities(AbstractCriteria<?> criteria, HqlRenderer renderer) {
-				return projection.getEntities(criteria, renderer);
-			}
-
-			@Override
-			public String toGroupHql(AbstractCriteria<?> criteria, HqlRenderer renderer) {
-				return projection.toGroupHql(criteria, renderer);
+			public boolean hasAlias(String otherAlias) {
+				return alias.equals(otherAlias);
 			}
 		};
 	}
