@@ -8,9 +8,10 @@ package org.phoenixctms.ctsms.domain;
 
 import java.util.Collection;
 
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.enumeration.FileModule;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.vo.MimeTypeVO;
 
 /**
@@ -19,8 +20,8 @@ import org.phoenixctms.ctsms.vo.MimeTypeVO;
 public class MimeTypeDaoImpl
 		extends MimeTypeDaoBase {
 
-	private org.hibernate.Criteria createMimeTypeCriteria() {
-		org.hibernate.Criteria mimeTypeCriteria = this.getSession().createCriteria(MimeType.class);
+	private Criteria createMimeTypeCriteria() {
+		Criteria mimeTypeCriteria = this.createCriteria(MimeType.class);
 		mimeTypeCriteria.setCacheable(true);
 		return mimeTypeCriteria;
 	}
@@ -28,7 +29,7 @@ public class MimeTypeDaoImpl
 	@Override
 	protected Collection<MimeType> handleFindByMimeTypeModule(String mimeType,
 			FileModule module) throws Exception {
-		org.hibernate.Criteria mimeTypeCriteria = createMimeTypeCriteria();
+		Criteria mimeTypeCriteria = createMimeTypeCriteria();
 		if (mimeType != null && mimeType.length() > 0) {
 			mimeTypeCriteria.add(Restrictions.eq("mimeType", mimeType));
 		}
@@ -41,7 +42,7 @@ public class MimeTypeDaoImpl
 	@Override
 	protected Collection<String> handleFindFileNameExtensions(FileModule module, Boolean image)
 			throws Exception {
-		org.hibernate.Criteria mimeTypeCriteria = createMimeTypeCriteria();
+		Criteria mimeTypeCriteria = createMimeTypeCriteria();
 		if (module != null) {
 			mimeTypeCriteria.add(Restrictions.eq("module", module));
 		}
@@ -55,7 +56,7 @@ public class MimeTypeDaoImpl
 	@Override
 	protected long handleGetCount(String mimeType,
 			FileModule module) throws Exception {
-		org.hibernate.Criteria mimeTypeCriteria = createMimeTypeCriteria();
+		Criteria mimeTypeCriteria = createMimeTypeCriteria();
 		if (mimeType != null && mimeType.length() > 0) {
 			mimeTypeCriteria.add(Restrictions.eq("mimeType", mimeType));
 		}
