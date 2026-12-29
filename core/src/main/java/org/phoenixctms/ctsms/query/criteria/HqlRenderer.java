@@ -344,6 +344,21 @@ public class HqlRenderer {
 		return getHqlAlias(criteria) + "." + getEntity(criteria).getColumnPath(column);
 	}
 
+	/**
+	 * @param alias of the criteria the column is of ("alias" for the given one), in this query or in one around it
+	 */
+	String getColumnPath(AbstractCriteria<?> criteria, String alias, String column) {
+		if (alias.equals(SqlRestriction.OWN_ALIAS)) {
+			return getColumnPath(criteria, column);
+		}
+		for (HqlRenderer renderer = this; renderer != null; renderer = renderer.outer) {
+			if (renderer.criteriaByAlias.containsKey(alias)) {
+				return renderer.getColumnPath(renderer.criteriaByAlias.get(alias), column);
+			}
+		}
+		throw new QueryException("no criteria with the alias: " + alias);
+	}
+
 	String addParameter(Object value) {
 		return addParameter(value, null);
 	}

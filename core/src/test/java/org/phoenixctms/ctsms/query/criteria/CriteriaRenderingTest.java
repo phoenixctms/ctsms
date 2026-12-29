@@ -10,6 +10,7 @@ import static org.testng.Assert.assertTrue;
 import static org.testng.Assert.expectThrows;
 
 import java.io.File;
+import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -42,6 +43,7 @@ import org.phoenixctms.ctsms.domain.ProbandImpl;
 import org.phoenixctms.ctsms.domain.ProbandListEntryImpl;
 import org.phoenixctms.ctsms.domain.ProbandListEntryTag;
 import org.phoenixctms.ctsms.domain.TrialImpl;
+import org.phoenixctms.ctsms.domain.VisitScheduleItem;
 import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
@@ -445,6 +447,49 @@ public class CriteriaRenderingTest {
 				"cast(sql('max(?)', this_.id) as long)" + JOURNAL);
 		expectThrows(IllegalArgumentException.class,
 				() -> Projections.sqlProjection("max({alias}.id)", new String[] { "maxId" }, new Type[] { StandardBasicTypes.LONG }));
+	}
+
+	/**
+	 * As the dates of a visit schedule: columns of several criteria in one condition, projection or order.
+	 */
+	@Test
+	public void sqlOfSeveralCriteria() {
+		Criteria criteria = new Criteria(session, VisitScheduleItem.class, "item");
+		Criteria tag = criteria.createCriteria("startTag", CriteriaSpecification.LEFT_JOIN);
+		Criteria values = tag.createCriteria("tagValues", "startTagValues", CriteriaSpecification.LEFT_JOIN);
+		Criteria value = values.createCriteria("value", "startValue", CriteriaSpecification.LEFT_JOIN);
+		assertEquals(criteria.getSqlColumn("offsetSeconds"), "{item}.OFFSET_SECONDS");
+		assertEquals(values.getSqlColumn("listEntry"), "{startTagValues}.LIST_ENTRY_FK");
+		assertEquals(groups().getSqlColumn("title"), "{this}.TITLE");
+		expectThrows(QueryException.class, () -> tag.getSqlColumn("title"));
+		String start = value.getSqlColumn("timestampValue") + " + coalesce(" + criteria.getSqlColumn("offsetSeconds") + ",0) * interval '1 seconds'";
+		SqlProjection projection = (SqlProjection) Projections.sqlProjection(start + " as tagStart", new String[] { "tagStart" }, new Type[] { StandardBasicTypes.TIMESTAMP });
+		assertEquals(projection.getSql(), start);
+		criteria.add(Restrictions.sqlRestriction("(" + start + ") >= ?", new Timestamp(0L), StandardBasicTypes.TIMESTAMP));
+		criteria.setProjection(Projections.projectionList().add(Projections.id()).add(projection));
+		criteria.addOrder(new SqlOrder("(case {item}.mode when 'TAGS' then (" + start + ") else ({alias}.start) end) desc, " + criteria.getSqlColumn("id") + " asc"));
+		String sql = check(criteria, "select item_.id, cast(sql('? + coalesce(?,0) * interval ''1 seconds''', startValue_.timestampValue, item_.offsetSeconds) as timestamp) from "
+				+ DOMAIN + "VisitScheduleItemImpl item_ left join item_.startTag startTag_ left join startTag_.tagValues startTagValues_"
+				+ " left join startTagValues_.value startValue_"
+				+ " where sql_restriction('(? + coalesce(?,0) * interval ''1 seconds'') >= ?', startValue_.timestampValue, item_.offsetSeconds, :p1) = true"
+				+ " order by sql('(case ? when ''TAGS'' then (? + coalesce(?,0) * interval ''1 seconds'') else (?) end) desc, ? asc',"
+				+ " item_.mode, startValue_.timestampValue, item_.offsetSeconds, item_.start, item_.id)");
+		assertTrue(sql.matches(".* order by \\(case (\\w+)\\.MODE when 'TAGS' then \\((\\w+)\\.TIMESTAMP_VALUE \\+ coalesce\\(\\1\\.OFFSET_SECONDS,0\\) \\* interval '1 seconds'\\)"
+				+ " else \\(\\1\\.START\\) end\\) desc, \\1\\.ID asc"), sql);
+		checkFails(groups().add(Restrictions.sqlRestriction("{nothing}.title is null")), "no criteria with the alias: nothing");
+		expectThrows(IllegalArgumentException.class, groups().add(Restrictions.sqlRestriction("{this} is null"))::toHql);
+		// one of the outer query:
+		DetachedCriteria entries = DetachedCriteria.forClass(ProbandListEntryImpl.class, "entry").setProjection(Projections.id())
+				.add(Restrictions.sqlRestriction("{alias}.group_fk = {group}.id"));
+		check(new Criteria(session, ProbandGroup.class, "group").add(Subqueries.exists(entries)), "select group_ from " + DOMAIN
+				+ "ProbandGroupImpl group_ where exists (select entry_.id from " + DOMAIN + "ProbandListEntryImpl entry_ where sql_restriction('? = ?', entry_.group.id, group_.id) = true)");
+	}
+
+	@Test
+	public void sqlOrders() {
+		String sql = check(groups().addOrder(Order.asc("title")).addOrder(new SqlOrder("lower({alias}.token) asc, {alias}.id desc")),
+				"select this_" + GROUP + " order by this_.title asc, sql('lower(?) asc, ? desc', this_.token, this_.id)");
+		assertTrue(sql.matches(".* order by (\\w+)\\.TITLE asc, lower\\(\\1\\.TOKEN\\) asc, \\1\\.ID desc"), sql);
 	}
 
 	private static Projection sqlMax(String sql, String groupBy) {
