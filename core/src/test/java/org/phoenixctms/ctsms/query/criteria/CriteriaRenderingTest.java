@@ -28,6 +28,12 @@ import org.hibernate.boot.registry.StandardServiceRegistryBuilder;
 import org.hibernate.engine.spi.SessionFactoryImplementor;
 import org.hibernate.persister.entity.EntityPersister;
 import org.hibernate.type.StandardBasicTypes;
+import org.hibernate.engine.spi.LoadQueryInfluencers;
+import org.hibernate.query.spi.HqlInterpretation;
+import org.hibernate.query.spi.QueryOptions;
+import org.hibernate.query.sqm.internal.DomainParameterXref;
+import org.hibernate.query.sqm.tree.select.SqmSelectStatement;
+import org.hibernate.sql.ast.tree.select.SelectStatement;
 import org.hibernate.type.BindableType;
 import org.phoenixctms.ctsms.PostgreSQLDialect;
 import org.phoenixctms.ctsms.domain.ECRF;
@@ -91,7 +97,14 @@ public class CriteriaRenderingTest {
 	}
 
 	private String translate(String hql) {
-		return sessionFactory.getQueryPlanCache().getHQLQueryPlan(hql, false, Collections.emptyMap()).getSqlStrings()[0];
+		HqlInterpretation<Object> query = sessionFactory.getQueryEngine().interpretHql(hql, Object.class);
+		SqmSelectStatement<?> statement = (SqmSelectStatement<?>) query.getSqmStatement();
+		SelectStatement select = sessionFactory.getQueryEngine().getSqmTranslatorFactory()
+				.createSelectTranslator(statement, QueryOptions.NONE, DomainParameterXref.from(statement), query.getParameterMetadata().createBindings(sessionFactory),
+						new LoadQueryInfluencers(sessionFactory), sessionFactory.getSqlTranslationEngine(), false)
+				.translate().getSqlAst();
+		return sessionFactory.getJdbcServices().getJdbcEnvironment().getSqlAstTranslatorFactory().buildSelectTranslator(sessionFactory, select)
+				.translate(null, QueryOptions.NONE).getSqlString();
 	}
 
 	/**
@@ -573,10 +586,12 @@ public class CriteriaRenderingTest {
 	 */
 	@Test
 	public void allProperties() {
-		for (EntityPersister persister : sessionFactory.getMetamodel().entityPersisters().values()) {
+		List<EntityPersister> persisters = new ArrayList<EntityPersister>();
+		sessionFactory.getMappingMetamodel().forEachEntityDescriptor(persisters::add);
+		for (EntityPersister persister : persisters) {
 			Criteria criteria = new Criteria(session, persister.getMappedClass());
 			String[] names = persister.getPropertyNames();
-			Type[] types = persister.getPropertyTypes();
+			org.hibernate.type.Type[] types = persister.getPropertyTypes();
 			for (int i = 0; i < names.length; i++) {
 				if (types[i].isCollectionType()) {
 					criteria.add(Restrictions.isEmpty(names[i]));
