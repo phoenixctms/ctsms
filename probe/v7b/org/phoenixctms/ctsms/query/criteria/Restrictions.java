@@ -168,7 +168,7 @@ public final class Restrictions {
 	}
 
 	/**
-	 * A condition in SQL. "{alias}.column" is a column of the criteria it is added to, "?" a value.
+	 * A condition in SQL. "{alias}.column" is a column of the criteria it is added to, "{name}.column" one of the criteria with this alias, "?" a value.
 	 */
 	public static Criterion sqlRestriction(String sql) {
 		return sqlRestriction(sql, new Object[0], new BindableType[0]);

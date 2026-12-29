@@ -7,9 +7,9 @@ import org.hibernate.type.BasicType;
 import org.hibernate.type.Type;
 
 /**
- * An expression in SQL to select. "{alias}.column" is a column of the root of the query.
+ * An expression in SQL to select. "{alias}.column" is a column of the root of the query, "{name}.column" one of the criteria with this alias.
  */
-class SqlProjection implements Projection {
+public class SqlProjection implements Projection {
 
 	private final static Object[] NO_VALUES = new Object[0];
 	private final static Type[] NO_TYPES = new Type[0];
@@ -33,6 +33,13 @@ class SqlProjection implements Projection {
 		// HQL names the columns itself:
 		this.sql = sql.substring(0, sql.length() - suffix.length());
 		this.type = types[0];
+	}
+
+	/**
+	 * The expression, without the alias of the column.
+	 */
+	public String getSql() {
+		return sql;
 	}
 
 	static String toHql(String sql, AbstractCriteria<?> criteria, HqlRenderer renderer) {

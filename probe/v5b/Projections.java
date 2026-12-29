@@ -115,7 +115,8 @@ public final class Projections {
 	}
 
 	/**
-	 * An expression in SQL, one column with an alias ("sum({alias}.size) as total"). "{alias}.column" is a column of the root of the query.
+	 * An expression in SQL, one column with an alias ("sum({alias}.size) as total"). "{alias}.column" is a column of the root of the query, "{name}.column" one of the
+	 * criteria with this alias.
 	 */
 	public static Projection sqlProjection(String sql, String[] columnAliases, Type[] types) {
 		return new SqlProjection(sql, columnAliases, types);

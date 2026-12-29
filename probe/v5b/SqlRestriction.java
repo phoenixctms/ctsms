@@ -12,10 +12,13 @@ import org.hibernate.type.Type;
 
 /**
  * A condition in SQL, rendered as a call of the function "sql_restriction" (SqlRestrictionFunction): its columns and values become the arguments.
+ * "{alias}.column" is a column of the criteria it is added to, "{name}.column" one of the criteria with this alias.
  */
 class SqlRestriction implements Criterion {
 
-	private final static Pattern ARGUMENT_REGEXP = Pattern.compile("'(?:[^']|'')*'|\\?|\\{alias\\}\\.(\\w+)|\\{alias\\}");
+	/** in braces, for the criteria itself */
+	final static String OWN_ALIAS = "alias";
+	private final static Pattern ARGUMENT_REGEXP = Pattern.compile("'(?:[^']|'')*'|\\?|\\{(\\w+)\\}\\.(\\w+)|\\{\\w+\\}");
 	private final String sql;
 	private final Object[] values;
 	private final Type[] types;
@@ -55,10 +58,10 @@ class SqlRestriction implements Criterion {
 				valueCount++;
 				matcher.appendReplacement(pattern, "?");
 			} else {
-				if (matcher.group(1) == null) {
+				if (matcher.group(2) == null) {
 					throw new IllegalArgumentException("alias without a column: " + sql);
 				}
-				arguments.add(renderer.getColumnPath(criteria, matcher.group(1)));
+				arguments.add(renderer.getColumnPath(criteria, matcher.group(1), matcher.group(2)));
 				matcher.appendReplacement(pattern, "?");
 			}
 		}
