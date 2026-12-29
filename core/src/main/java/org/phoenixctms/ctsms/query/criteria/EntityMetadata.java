@@ -32,7 +32,13 @@ class EntityMetadata {
 		 * @param entityClass an entity or its interface
 		 */
 		EntityMetadata getEntity(Class<?> entityClass) {
-			String[] implementors = sessionFactory.getMetamodel().getImplementors(entityClass.getName());
+			java.util.List<String> names = new java.util.ArrayList<String>();
+			sessionFactory.getMappingMetamodel().forEachEntityDescriptor(entity -> {
+				if (entityClass.isAssignableFrom(entity.getMappedClass())) {
+					names.add(entity.getEntityName());
+				}
+			});
+			String[] implementors = names.toArray(new String[0]);
 			if (implementors.length != 1) {
 				throw new QueryException(implementors.length + " entities of " + entityClass.getName());
 			}
@@ -40,7 +46,7 @@ class EntityMetadata {
 		}
 
 		private EntityMetadata getEntity(String entityName) {
-			return new EntityMetadata(this, (AbstractEntityPersister) sessionFactory.getMetamodel().entityPersister(entityName));
+			return new EntityMetadata(this, (AbstractEntityPersister) sessionFactory.getMappingMetamodel().getEntityDescriptor(entityName));
 		}
 	}
 
@@ -71,17 +77,27 @@ class EntityMetadata {
 		if (propertyName.equals(getIdName())) {
 			return persister.getIdentifierType();
 		}
-		int index = getPropertyIndex(propertyName);
+		int index = Arrays.asList(persister.getPropertyNames()).indexOf(propertyName);
 		return index >= 0 ? persister.getPropertyTypes()[index] : null;
 	}
 
 	/**
-	 * Hibernate 6 and later sort the properties by name, the position has to be read from the mapping then.
-	 *
 	 * @return the position in the mapping, -1 if there is no such property (or it is the id)
 	 */
+	private static final java.util.Map<Class<?>, java.util.List<String>> MAPPED_NAMES = new java.util.concurrent.ConcurrentHashMap<>();
+	/** Hibernate 7 sorts the properties by name, this is the order in the mapping file */
+	private java.util.List<String> getMappedNames() {
+		return MAPPED_NAMES.computeIfAbsent(persister.getMappedClass(), c -> {
+			java.util.List<String> names = new java.util.ArrayList<>();
+			try (java.io.InputStream in = c.getResourceAsStream("/" + c.getName().replace('.', '/').replaceAll("Impl$", "") + ".hbm.xml")) {
+				java.util.regex.Matcher m = java.util.regex.Pattern.compile("<(?:property|many-to-one|one-to-one|set|bag|list|map)\\s+(?:[a-z-]+=\"[^\"]*\"\\s+)*?name=\"([^\"]+)\"").matcher(new String(in.readAllBytes(), "UTF-8"));
+				while (m.find()) names.add(m.group(1));
+			} catch (java.io.IOException e) { throw new RuntimeException(e); }
+			return names;
+		});
+	}
 	int getPropertyIndex(String propertyName) {
-		return Arrays.asList(persister.getPropertyNames()).indexOf(propertyName);
+		return getMappedNames().indexOf(propertyName) >= 0 && Arrays.asList(persister.getPropertyNames()).contains(propertyName) ? getMappedNames().indexOf(propertyName) : -1;
 	}
 
 	boolean hasProperty(String propertyName) {
@@ -112,7 +128,7 @@ class EntityMetadata {
 	}
 
 	private AbstractCollectionPersister getCollection(String propertyName) {
-		return (AbstractCollectionPersister) factory.sessionFactory.getMetamodel().collectionPersister(((CollectionType) getType(propertyName)).getRole());
+		return (AbstractCollectionPersister) factory.sessionFactory.getMappingMetamodel().getCollectionDescriptor(((CollectionType) getType(propertyName)).getRole());
 	}
 
 	boolean isManyToMany(String collectionName) {
@@ -147,7 +163,7 @@ class EntityMetadata {
 		}
 		for (String propertyName : persister.getPropertyNames()) {
 			Type type = getType(propertyName);
-			if (!type.isCollectionType() && type.getColumnSpan(factory.sessionFactory) == 1 && column.equalsIgnoreCase(getColumn(propertyName))) {
+			if (!type.isCollectionType() && type.getColumnSpan(factory.sessionFactory.getRuntimeMetamodels()) == 1 && column.equalsIgnoreCase(getColumn(propertyName))) {
 				return type.isAssociationType() ? propertyName + "." + getAssociatedEntity(propertyName).getIdName() : propertyName;
 			}
 		}

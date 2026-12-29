@@ -170,7 +170,7 @@ public class FileDaoImpl
 		// no "like", as _ and % in folder names would be wildcards:
 		return Restrictions.sqlRestriction("substr({alias}.logical_path, 1, length(?)) = ?",
 				new Object[] { prefix, prefix },
-				new org.hibernate.type.Type[] { StandardBasicTypes.STRING, StandardBasicTypes.STRING });
+				new org.hibernate.type.BindableType[] { StandardBasicTypes.STRING, StandardBasicTypes.STRING });
 	}
 
 	private final static void applySubTreeCriterion(Criteria criteria, boolean subTree, String logicalPath) {

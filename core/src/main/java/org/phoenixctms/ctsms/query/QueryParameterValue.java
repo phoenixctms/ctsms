@@ -5,7 +5,8 @@ import java.sql.Timestamp;
 import java.util.Date;
 import java.util.HashMap;
 
-import org.hibernate.Query;
+import org.hibernate.query.Query;
+import org.hibernate.type.StandardBasicTypes;
 import org.phoenixctms.ctsms.UserContext;
 import org.phoenixctms.ctsms.domain.Department;
 import org.phoenixctms.ctsms.domain.Staff;
@@ -228,50 +229,50 @@ public class QueryParameterValue {
 				QueryUtil.setQueryParameterFromCriterion(null, query, valueType, pos, criterion);
 				break;
 			case TODAY:
-				query.setDate(pos, getCachedTime(namedParameterValuesCache));
+				query.setParameter(pos, getCachedTime(namedParameterValuesCache), StandardBasicTypes.DATE);
 				break;
 			case NOW:
-				query.setTimestamp(pos, CommonUtil.dateToTimestamp(getCachedTime(namedParameterValuesCache)));
+				query.setParameter(pos, CommonUtil.dateToTimestamp(getCachedTime(namedParameterValuesCache)), StandardBasicTypes.TIMESTAMP);
 				break;
 			case TODAY_PLUS_VARIABLE_PERIOD:
 				if (VariablePeriod.EXPLICIT.equals(period)) {
 					throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.NAMED_PARAMETER_EXPLICIT_VARIABLE_PERIOD,
 							DefaultMessages.NAMED_PARAMETER_EXPLICIT_VARIABLE_PERIOD));
 				}
-				query.setDate(pos, DateCalc.addInterval(getCachedTime(namedParameterValuesCache), period, null));
+				query.setParameter(pos, DateCalc.addInterval(getCachedTime(namedParameterValuesCache), period, null), StandardBasicTypes.DATE);
 				break;
 			case TODAY_MINUS_VARIABLE_PERIOD:
 				if (VariablePeriod.EXPLICIT.equals(period)) {
 					throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.NAMED_PARAMETER_EXPLICIT_VARIABLE_PERIOD,
 							DefaultMessages.NAMED_PARAMETER_EXPLICIT_VARIABLE_PERIOD));
 				}
-				query.setDate(pos, DateCalc.subInterval(getCachedTime(namedParameterValuesCache), period, null));
+				query.setParameter(pos, DateCalc.subInterval(getCachedTime(namedParameterValuesCache), period, null), StandardBasicTypes.DATE);
 				break;
 			case NOW_PLUS_VARIABLE_PERIOD:
 				if (VariablePeriod.EXPLICIT.equals(period)) {
 					throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.NAMED_PARAMETER_EXPLICIT_VARIABLE_PERIOD,
 							DefaultMessages.NAMED_PARAMETER_EXPLICIT_VARIABLE_PERIOD));
 				}
-				query.setTimestamp(pos, CommonUtil.dateToTimestamp(DateCalc.addInterval(getCachedTime(namedParameterValuesCache), period, null)));
+				query.setParameter(pos, CommonUtil.dateToTimestamp(DateCalc.addInterval(getCachedTime(namedParameterValuesCache), period, null)), StandardBasicTypes.TIMESTAMP);
 				break;
 			case NOW_MINUS_VARIABLE_PERIOD:
 				if (VariablePeriod.EXPLICIT.equals(period)) {
 					throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.NAMED_PARAMETER_EXPLICIT_VARIABLE_PERIOD,
 							DefaultMessages.NAMED_PARAMETER_EXPLICIT_VARIABLE_PERIOD));
 				}
-				query.setTimestamp(pos, CommonUtil.dateToTimestamp(DateCalc.subInterval(getCachedTime(namedParameterValuesCache), period, null)));
+				query.setParameter(pos, CommonUtil.dateToTimestamp(DateCalc.subInterval(getCachedTime(namedParameterValuesCache), period, null)), StandardBasicTypes.TIMESTAMP);
 				break;
 			case CONTEXT_USER_ID:
-				query.setBigInteger(pos, new BigInteger(getCachedUser(namedParameterValuesCache).getId().toString()));
+				query.setParameter(pos, getCachedUser(namedParameterValuesCache).getId(), StandardBasicTypes.LONG);
 				break;
 			case CONTEXT_USER_DEPARTMENT_ID:
-				query.setBigInteger(pos, new BigInteger(getCachedUserDepartment(namedParameterValuesCache).getId().toString()));
+				query.setParameter(pos, getCachedUserDepartment(namedParameterValuesCache).getId(), StandardBasicTypes.LONG);
 				break;
 			case CONTEXT_IDENTITY_ID:
-				query.setBigInteger(pos, new BigInteger(getCachedIdentity(namedParameterValuesCache).getId().toString()));
+				query.setParameter(pos, getCachedIdentity(namedParameterValuesCache).getId(), StandardBasicTypes.LONG);
 				break;
 			case CONTEXT_IDENTITY_DEPARTMENT_ID:
-				query.setBigInteger(pos, new BigInteger(getCachedIdentityDepartment(namedParameterValuesCache).getId().toString()));
+				query.setParameter(pos, getCachedIdentityDepartment(namedParameterValuesCache).getId(), StandardBasicTypes.LONG);
 				break;
 			default:
 		}

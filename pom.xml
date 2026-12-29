@@ -223,21 +223,25 @@
 				<version>2.8.9</version>
 			</dependency>
 			<dependency>
-				<groupId>org.hibernate</groupId>
+				<groupId>org.hibernate.orm</groupId>
 				<artifactId>hibernate-core</artifactId>
 				<version>${hibernate.version}</version>
-				<exclusions>
-					<!-- javax.activation:activation is used instead -->
-					<exclusion>
-						<groupId>javax.activation</groupId>
-						<artifactId>javax.activation-api</artifactId>
-					</exclusion>
-				</exclusions>
 			</dependency>
 			<dependency>
-				<groupId>org.hibernate</groupId>
-				<artifactId>hibernate-ehcache</artifactId>
+				<groupId>org.hibernate.orm</groupId>
+				<artifactId>hibernate-jcache</artifactId>
 				<version>${hibernate.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.glassfish.jaxb</groupId>
+				<artifactId>jaxb-runtime</artifactId>
+				<version>4.0.7</version>
+			</dependency>
+			<!-- JAXB in the javax.xml.bind namespace for Jersey 1.x: other packages than jaxb-runtime 4 -->
+			<dependency>
+				<groupId>com.sun.xml.bind</groupId>
+				<artifactId>jaxb-impl</artifactId>
+				<version>2.3.9</version>
 			</dependency>
 			<dependency>
 				<!-- newer than the one of Hibernate, which does not read our class files -->
@@ -290,18 +294,6 @@
 				<version>${spring.version}</version>
 				<type>pom</type>
 				<scope>import</scope>
-			</dependency>
-			<dependency>
-				<groupId>org.springframework</groupId>
-				<artifactId>spring-core</artifactId>
-				<version>${spring.version}</version>
-				<exclusions>
-					<!-- the same classes as commons-logging, which other libraries need and Spring 7 uses again -->
-					<exclusion>
-						<groupId>org.springframework</groupId>
-						<artifactId>spring-jcl</artifactId>
-					</exclusion>
-				</exclusions>
 			</dependency>
 			<dependency>
 				<groupId>commons-logging</groupId>
@@ -380,9 +372,10 @@
 			</dependency>
 			<!-- start mail support -->
 			<dependency>
-			    <groupId>com.sun.mail</groupId>
-			    <artifactId>javax.mail</artifactId>
-			    <version>1.6.2</version>
+				<groupId>org.eclipse.angus</groupId>
+				<!-- the API and the implementation -->
+				<artifactId>jakarta.mail</artifactId>
+				<version>2.0.5</version>
 			</dependency>
 			<dependency>
 				<groupId>javax.activation</groupId>
@@ -688,7 +681,7 @@
 		<sonar.host.url>https://sonarcloud.io</sonar.host.url>
 		<!-- SonarQube apparently has a problem with .xml files -->
 		<sonar.exclusions> **/*.xml</sonar.exclusions>
-		<hibernate.version>5.6.15.Final</hibernate.version>
+		<hibernate.version>7.4.18.Final</hibernate.version>
 		<andromda.version>3.5-SNAPSHOT</andromda.version>
 		<!-- the spring and the hibernate cartridge, with our changes for Hibernate 5 and later -->
 		<andromda.hibernate.cartridge.version>3.5-ctsms-1</andromda.hibernate.cartridge.version>
@@ -735,7 +728,7 @@
 		<application.uuid>test</application.uuid>
 		<dataSource.name>jdbc/${application.id}</dataSource.name>
 		<dataSource>java:comp/env/${dataSource.name}</dataSource>
-		<spring.version>5.3.39</spring.version>
+		<spring.version>7.1.1</spring.version>
 		<!-- SCM user ID and Password here, or in user specific settings.xml file -->
 		<username></username>
 		<password></password>

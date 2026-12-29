@@ -19,7 +19,7 @@ import java.util.List;
 
 import javax.crypto.SecretKey;
 
-import org.hibernate.Query;
+import org.hibernate.query.Query;
 import org.phoenixctms.ctsms.adapt.ProbandAutoDeleteDeadlineExpirationAdapter;
 import org.phoenixctms.ctsms.enumeration.DBModule;
 import org.phoenixctms.ctsms.enumeration.FileModule;

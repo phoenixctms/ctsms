@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
 
-import org.hibernate.type.Type;
+import org.hibernate.type.BindableType;
 
 public final class Restrictions {
 
@@ -171,14 +171,14 @@ public final class Restrictions {
 	 * A condition in SQL. "{alias}.column" is a column of the criteria it is added to, "{name}.column" one of the criteria with this alias, "?" a value.
 	 */
 	public static Criterion sqlRestriction(String sql) {
-		return sqlRestriction(sql, new Object[0], new Type[0]);
+		return sqlRestriction(sql, new Object[0], new BindableType[0]);
 	}
 
-	public static Criterion sqlRestriction(String sql, Object value, Type type) {
-		return sqlRestriction(sql, new Object[] { value }, new Type[] { type });
+	public static Criterion sqlRestriction(String sql, Object value, BindableType type) {
+		return sqlRestriction(sql, new Object[] { value }, new BindableType[] { type });
 	}
 
-	public static Criterion sqlRestriction(String sql, Object[] values, Type[] types) {
+	public static Criterion sqlRestriction(String sql, Object[] values, BindableType[] types) {
 		return new SqlRestriction(sql, values, types);
 	}
 

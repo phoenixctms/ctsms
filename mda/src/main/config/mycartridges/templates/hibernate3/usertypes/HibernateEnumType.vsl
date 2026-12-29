@@ -8,231 +8,90 @@
 #set ($generatedFile = "$stringUtils.replace($userTypesPackage, '.', '/')/${className}.java")
 package $userTypesPackage;
 
-import java.io.Serializable;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
 import java.util.Properties;
 import org.hibernate.HibernateException;
+import org.hibernate.type.descriptor.WrapperOptions;
 import org.hibernate.usertype.EnhancedUserType;
 import org.hibernate.usertype.ParameterizedType;
 
 /**
- * A Hibernate UserType for Java5 enumerations. Taken from
- * <a href="http://www.hibernate.org/272.html">Java 5 EnumUserType</a>.
+ * An enumeration by the name of its literals.
  */
-public class $className implements Serializable, EnhancedUserType, ParameterizedType
+@SuppressWarnings({ "rawtypes", "unchecked" })
+public class $className implements EnhancedUserType<Enum>, ParameterizedType
 {
-    /**
-     * The serial version UID of this class. Needed for serialization.
-     */
-    private static final long serialVersionUID = 1L;
-
-    @SuppressWarnings({ "rawtypes" })
     private Class<Enum> enumClass;
 
-    /**
-     * @see org.hibernate.usertype.ParameterizedType${esc.hash}setParameterValues(java.util.Properties)
-     */
     @Override
-    @SuppressWarnings({ "unchecked", "rawtypes" })
     public void setParameterValues(Properties parameters)
     {
-        final String enumClassName = parameters.getProperty("enumClassName");
         try
         {
-            //noinspection unchecked
-            this.enumClass = (Class<Enum>)Class.forName(enumClassName);
+            this.enumClass = (Class<Enum>)Class.forName(parameters.getProperty("enumClassName"));
         }
-        catch (ClassNotFoundException cnfe)
+        catch (ClassNotFoundException e)
         {
-            throw new HibernateException("Enum class not found", cnfe);
+            throw new HibernateException("Enum class not found", e);
         }
     }
 
-    /**
-     * @see org.hibernate.usertype.UserType${esc.hash}assemble(java.io.Serializable, Object)
-     */
     @Override
-    public Object assemble(Serializable cached, Object owner) throws HibernateException
+    public int getSqlType()
     {
-        return cached;
+        return Types.VARCHAR;
     }
 
-    /**
-     * @see org.hibernate.usertype.UserType${esc.hash}deepCopy(Object)
-     */
     @Override
-    public Object deepCopy(Object value) throws HibernateException
+    public Class<Enum> returnedClass()
+    {
+        return this.enumClass;
+    }
+
+    @Override
+    public Enum nullSafeGet(ResultSet resultSet, int position, WrapperOptions options) throws SQLException
+    {
+        final String name = resultSet.getString(position);
+        return name == null ? null : Enum.valueOf(this.enumClass, name);
+    }
+
+    @Override
+    public void nullSafeSet(PreparedStatement statement, Enum value, int position, WrapperOptions options) throws SQLException
+    {
+        statement.setString(position, value == null ? null : value.name());
+    }
+
+    @Override
+    public Enum deepCopy(Enum value)
     {
         return value;
     }
 
-    /**
-     * @see org.hibernate.usertype.UserType${esc.hash}disassemble(Object)
-     */
-    @Override
-    @SuppressWarnings({ "rawtypes" })
-    public Serializable disassemble(Object value) throws HibernateException
-    {
-        return (Enum)value;
-    }
-
-    /**
-     * @see org.hibernate.usertype.UserType${esc.hash}equals(Object, Object)
-     */
-     @Override
-    public boolean equals(Object x, Object y) throws HibernateException
-    {
-        return x == y;
-    }
-
-    /**
-     * @see org.hibernate.usertype.UserType${esc.hash}hashCode(Object)
-     */
-    @Override
-    public int hashCode(Object x) throws HibernateException
-    {
-        return x.hashCode();
-    }
-
-    /**
-     * @see org.hibernate.usertype.UserType${esc.hash}isMutable()
-     */
     @Override
     public boolean isMutable()
     {
         return false;
     }
 
-    /**
-     * @param resultSet
-     * @param names
-     * @param owner
-     * @return name
-     * @throws HibernateException
-     * @throws SQLException
-     * @see org.hibernate.usertype.UserType${esc.hash}nullSafeGet(java.sql.ResultSet, String[], SharedSessionContractImplementor, Object)
-     */
-    @SuppressWarnings("unchecked")
-    public Object nullSafeGet(ResultSet resultSet, String[] names, Object owner) throws HibernateException, SQLException
-    {
-        final String name = resultSet.getString(names[0]);
-        return resultSet.wasNull() ? null : Enum.valueOf(this.enumClass, name);
-    }
-
-    /**
-     * @param statement
-     * @param value
-     * @param index
-     * @throws HibernateException
-     * @throws SQLException
-     * @see org.hibernate.usertype.UserType${esc.hash}nullSafeSet(java.sql.PreparedStatement, Object, int, SharedSessionContractImplementor)
-     */
-    @SuppressWarnings({ "rawtypes" })
-    public void nullSafeSet(PreparedStatement statement, Object value, int index) throws HibernateException, SQLException
-    {
-        if (value == null)
-        {
-            statement.setNull(index, Types.VARCHAR);
-        }
-        else
-        {
-            if(value instanceof Enum)
-            {
-                statement.setString(index, ((Enum)value).name());
-            }
-            else
-            {
-                statement.setString(index, (String)value);
-            }
-        }
-    }
-
-    /**
-     * @see ${hibernateUtils.hibernateUserTypePackage}.UserType${esc.hash}nullSafeGet(java.sql.ResultSet, String[], SharedSessionContractImplementor, Object)
-     */
-#if ($enableAnnotations)
     @Override
-#end
-    public Object nullSafeGet(ResultSet resultSet, String[] names,
-        org.hibernate.engine.spi.SharedSessionContractImplementor session, Object owner) throws HibernateException, SQLException
+    public String toSqlLiteral(Enum value)
     {
-        return this.nullSafeGet(resultSet, names, owner);
+        return '\'' + value.name() + '\'';
     }
 
-    /**
-     * @see ${hibernateUtils.hibernateUserTypePackage}.UserType${esc.hash}nullSafeSet(java.sql.PreparedStatement, Object, int, SharedSessionContractImplementor)
-     */
-#if ($enableAnnotations)
     @Override
-#end
-    public void nullSafeSet(
-        PreparedStatement preparedStatement,
-        Object data,
-        int index,
-        org.hibernate.engine.spi.SharedSessionContractImplementor session)
-        throws HibernateException, SQLException
+    public String toString(Enum value)
     {
-        this.nullSafeSet(preparedStatement, data, index);
+        return value.name();
     }
 
-    /**
-     * @see org.hibernate.usertype.UserType${esc.hash}replace(Object, Object, Object)
-     */
     @Override
-    public Object replace(Object original, Object target, Object owner) throws HibernateException
+    public Enum fromStringValue(CharSequence name)
     {
-        return original;
-    }
-
-    /**
-     * @see org.hibernate.usertype.UserType${esc.hash}returnedClass()
-     */
-    @Override
-    public Class returnedClass()
-    {
-        return this.enumClass;
-    }
-
-    /**
-     * @see org.hibernate.usertype.UserType${esc.hash}sqlTypes()
-     */
-    @Override
-    public int[] sqlTypes()
-    {
-        return new int[]{Types.VARCHAR};
-    }
-
-    /**
-     * @see org.hibernate.usertype.EnhancedUserType${esc.hash}fromXMLString(String)
-     */
-    @SuppressWarnings("unchecked")
-    @Override
-    public Object fromXMLString(String xmlValue)
-    {
-        return Enum.valueOf(this.enumClass, xmlValue);
-    }
-
-    /**
-     * @see org.hibernate.usertype.EnhancedUserType${esc.hash}objectToSQLString(Object)
-     */
-    @SuppressWarnings({ "rawtypes" })
-    @Override
-    public String objectToSQLString(Object value)
-    {
-        return '\'' + ((Enum)value).name() + '\'';
-    }
-
-    /**
-     * @see org.hibernate.usertype.EnhancedUserType${esc.hash}toXMLString(Object)
-     */
-    @SuppressWarnings({ "rawtypes" })
-    @Override
-    public String toXMLString(Object value)
-    {
-        return ((Enum)value).name();
+        return Enum.valueOf(this.enumClass, name.toString());
     }
 }
 #end

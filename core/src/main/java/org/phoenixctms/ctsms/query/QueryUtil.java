@@ -19,18 +19,13 @@ import java.util.TimeZone;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import org.hibernate.Query;
-import org.hibernate.SQLQuery;
+import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.boot.Metadata;
-import org.hibernate.engine.spi.SessionFactoryImplementor;
-import org.hibernate.hql.internal.ast.ASTQueryTranslatorFactory;
-import org.hibernate.hql.spi.QueryTranslator;
-import org.hibernate.hql.spi.QueryTranslatorFactory;
 import org.hibernate.mapping.Column;
 import org.hibernate.mapping.PersistentClass;
-import org.hibernate.metadata.ClassMetadata;
-import org.hibernate.persister.entity.AbstractEntityPersister;
+import org.hibernate.query.Query;
+import org.hibernate.type.StandardBasicTypes;
 import org.phoenixctms.ctsms.compare.JoinComparator;
 import org.phoenixctms.ctsms.compare.VOPositionComparator;
 import org.phoenixctms.ctsms.domain.CourseImpl;
@@ -271,45 +266,21 @@ public final class QueryUtil {
 	}
 
 	/**
-	 * The SQL order expression of a computed property of the site (see getComputedDepartmentProperty) for the rows of a sub-select
-	 * (alias), or null if the sort field is none.
+	 * The HQL order expression of a computed property of the site (see getComputedDepartmentProperty), or null if the sort field is none.
 	 */
-	private static String getComputedDepartmentSortSql(Class rootEntityClass, String sortField, String alias, ArrayList<QueryParameterValue> queryValues,
-			SessionFactory sessionFactory) {
+	private static String getComputedDepartmentSortHql(Class rootEntityClass, String sortField, String alias, ArrayList<QueryParameterValue> queryValues) {
 		String property = getComputedDepartmentProperty(rootEntityClass, ENTITY_NAMES.get(DBModule.DEPARTMENT_DB), new AssociationPath(sortField));
 		if (property == null) {
 			return null;
 		}
-		AbstractEntityPersister department = (AbstractEntityPersister) sessionFactory.getClassMetadata(rootEntityClass);
-		AbstractEntityPersister job = (AbstractEntityPersister) sessionFactory.getClassMetadata(JobImpl.class);
-		StringBuilder sql = new StringBuilder();
+		String jobs = " from " + JobImpl.class.getName() + " _sj where _sj.department.id = " + alias + ".id";
 		if (DEPARTMENT_JOB_COUNT_PROPERTY.equals(property)) {
-			sql.append("(select count(*) from ");
-			sql.append(job.getTableName());
-			sql.append(" _sj where _sj.");
-		} else {
-			AbstractEntityPersister jobType = (AbstractEntityPersister) sessionFactory.getClassMetadata(JobTypeImpl.class);
-			sql.append("(exists (select 1 from ");
-			sql.append(job.getTableName());
-			sql.append(" _sj join ");
-			sql.append(jobType.getTableName());
-			sql.append(" _st on _st.");
-			sql.append(jobType.getIdentifierColumnNames()[0]);
-			sql.append(" = _sj.");
-			sql.append(job.getPropertyColumnNames("type")[0]);
-			sql.append(" where _st.");
-			sql.append(jobType.getPropertyColumnNames("nameL10nKey")[0]);
-			sql.append(" = ? and _sj.");
-			queryValues.add(new QueryParameterValue(DEPARTMENT_JOB_FLAG_PROPERTIES.get(property)));
+			return "(select count(_sj.id)" + jobs + ")";
 		}
-		sql.append(job.getPropertyColumnNames("department")[0]);
-		sql.append(" = ");
-		sql.append(alias);
-		sql.append(SQL_ASSOCIATION_PATH_SEPARATOR);
-		sql.append(department.getIdentifierColumnNames()[0]);
-		sql.append(DEPARTMENT_JOB_COUNT_PROPERTY.equals(property) ? ")" : "))");
-		return sql.toString();
+		queryValues.add(new QueryParameterValue(DEPARTMENT_JOB_FLAG_PROPERTIES.get(property)));
+		return "case when exists (select 1" + jobs + " and _sj.type.nameL10nKey = ?) then 1 else 0 end";
 	}
+
 
 	private static AssociationPath rewriteDepartmentNameFilter(Class entityClass, String entityName, AssociationPath filterFieldAssociationPath,
 			HashMap<String, AssociationPath> explicitJoinsMap, HashMap<String, Class> propertyClassMap) {
@@ -740,7 +711,7 @@ public final class QueryUtil {
 			// the type of an association is the entity, mapped is its implementation:
 			owner = metadata.getEntityBinding(ownerClass.getName() + "Impl");
 		}
-		Column column = (Column) owner.getProperty(path.getPropertyName()).getColumnIterator().next();
+		Column column = owner.getProperty(path.getPropertyName()).getColumns().get(0);
 		return column.getSqlType().toUpperCase(Locale.ROOT).startsWith("TIME ") ? Time.class : propertyClass;
 	}
 
@@ -1072,66 +1043,55 @@ public final class QueryUtil {
 			CriterionTieDao criterionTieDao, CriterionPropertyDao criterionPropertyDao, CriterionRestrictionDao criterionRestrictionDao) throws Exception {
 		ArrayList<QueryParameterValue> queryValues = new ArrayList<QueryParameterValue>();
 		HashMap<NamedParameterValues, Object> namedParameterValuesCache = new HashMap<NamedParameterValues, Object>();
-		StringBuilder sqlQuery = createSQLSetStatement(criteriaInstantVO, module, psf, sessionFactory, queryValues,
+		StringBuilder idQuery = createHqlSetStatement(criteriaInstantVO, module, psf, sessionFactory, queryValues,
 				createCriterionTieMap(criterionTieDao),
 				createCriterionTieNameMap(criterionTieDao),
 				createCriterionPropertyMap(module, criterionPropertyDao),
 				createCriterionRestrictionMap(criterionRestrictionDao),
 				null);
 		Class rootEntityClass = getRootEntityClass(module);
-		SQLQuery query;
+		Session session = sessionFactory.getCurrentSession();
+		if (psf != null && psf.getUpdateRowCount()) {
+			psf.setRowCount(getRowCount(idQuery, queryValues, namedParameterValuesCache, session));
+		}
+		StringBuilder hqlQuery = new StringBuilder("select _root from ").append(rootEntityClass.getName()).append(" _root where _root.id in (").append(idQuery).append(")");
+		String sortField = psf != null ? psf.getSortField() : null;
+		if (sortField != null && sortField.length() > 0) {
+			String direction = psf.getSortOrder() ? " asc" : " desc";
+			// a computed property of the site (after the count, which has no parameter of the sort), then by ID (many rows have the same value):
+			String computedSortHql = getComputedDepartmentSortHql(rootEntityClass, sortField, "_root", queryValues);
+			if (computedSortHql != null) {
+				hqlQuery.append(" order by ").append(computedSortHql).append(direction).append(", _root.id").append(direction);
+			} else {
+				hqlQuery.append(" order by _root.").append(sortField).append(direction);
+			}
+		}
+		Query query = session.createQuery(numberParameters(hqlQuery.toString()), rootEntityClass);
 		if (psf != null) {
-			if (psf.getUpdateRowCount()) {
-				StringBuilder countStatement = new StringBuilder("select count(*) from (");
-				countStatement.append(sqlQuery);
-				countStatement.append(") as resultset");
-				Query countQuery = sessionFactory.getCurrentSession().createSQLQuery(countStatement.toString());
-				setQueryValues(countQuery, queryValues, namedParameterValuesCache);
-				psf.setRowCount(new Long(countQuery.uniqueResult().toString()));
-			}
-			String sortField = psf.getSortField();
-			String computedSortSql = sortField != null && sortField.length() > 0
-					? getComputedDepartmentSortSql(rootEntityClass, sortField, "_sorted", queryValues, sessionFactory)
-					: null;
-			if (computedSortSql != null) {
-				// a computed property of the site (after the count, which has no parameter of the sort): the rows of the set statement
-				// sorted by it, then by ID (many rows have the same value):
-				String direction = psf.getSortOrder() ? " asc" : " desc";
-				sqlQuery = new StringBuilder("select * from (").append(sqlQuery).append(") as _sorted order by ").append(computedSortSql).append(direction)
-						.append(", _sorted").append(SQL_ASSOCIATION_PATH_SEPARATOR)
-						.append(((AbstractEntityPersister) sessionFactory.getClassMetadata(rootEntityClass)).getIdentifierColumnNames()[0]).append(direction);
-			} else if (sortField != null && sortField.length() > 0) {
-				// http://weblogs.sqlteam.com/jeffs/archive/2007/12/13/select-distinct-order-by-error.aspx
-				sqlQuery.append(" order by ");
-				sqlQuery.append(getPropertyColumnName(rootEntityClass, sortField, sessionFactory));
-				if (psf.getSortOrder()) {
-					sqlQuery.append(" asc");
-				} else {
-					sqlQuery.append(" desc");
-				}
-			}
-			query = sessionFactory.getCurrentSession().createSQLQuery(sqlQuery.toString());
 			if (psf.getFirst() != null) {
 				query.setFirstResult(psf.getFirst());
 			}
 			if (psf.getPageSize() != null) {
 				query.setMaxResults(psf.getPageSize());
 			}
-		} else {
-			query = sessionFactory.getCurrentSession().createSQLQuery(sqlQuery.toString());
 		}
 		setQueryValues(query, queryValues, namedParameterValuesCache);
-		query.addEntity(rootEntityClass);
 		return query;
 	}
 
-	private static String createSQLSelectStatement(ArrayList<CriterionInstantVO> sortedCriterions, DBModule module, PSFVO psf, SessionFactory sessionFactory,
+	private static Long getRowCount(StringBuilder idQuery, ArrayList<QueryParameterValue> queryValues, HashMap<NamedParameterValues, Object> namedParameterValuesCache,
+			Session session) throws Exception {
+		Query<Long> countQuery = session.createQuery(numberParameters("select count(*) from (" + idQuery + ") resultset"), Long.class);
+		setQueryValues(countQuery, queryValues, namedParameterValuesCache);
+		return countQuery.uniqueResult();
+	}
+
+	private static String createHqlSelectStatement(ArrayList<CriterionInstantVO> sortedCriterions, DBModule module, PSFVO psf, SessionFactory sessionFactory,
 			ArrayList<QueryParameterValue> queryValues,
 			HashMap<Long, org.phoenixctms.ctsms.enumeration.CriterionTie> tieMap,
 			HashMap<Long, CriterionProperty> propertyMap,
 			HashMap<Long, org.phoenixctms.ctsms.enumeration.CriterionRestriction> restrictionMap) throws Exception {
 		StringBuilder hqlStatement = new StringBuilder("select distinct "); // always distinct
-		StringBuilder sqlSelectStatement = new StringBuilder();
 		StringBuilder hqlWhereClause = new StringBuilder();
 		StringBuilder hqlTerm;
 		HashMap<String, AssociationPath> explicitJoinsMap = new HashMap<String, AssociationPath>();
@@ -1139,7 +1099,7 @@ public final class QueryUtil {
 		Class entityClass = getRootEntityClass(module);
 		String entityClassName = entityClass.getCanonicalName();
 		String entityName = ENTITY_NAMES.get(module);
-		hqlStatement.append(entityName).append(" from ").append(entityClassName).append(" as ").append(entityName);
+		hqlStatement.append(entityName).append(".id as id from ").append(entityClassName).append(" as ").append(entityName);
 		boolean whereAppended = false;
 		if (sortedCriterions != null && sortedCriterions.size() > 0) {
 			hqlWhereClause.append(" where (");
@@ -1836,11 +1796,10 @@ public final class QueryUtil {
 		}
 		appendJoins(hqlStatement, explicitJoinsMap);
 		hqlStatement.append(hqlWhereClause);
-		sqlSelectStatement.append(hqlToSql(hqlStatement.toString(), sessionFactory));
-		return sanitizeColumnProjectionList(sqlSelectStatement.toString());
+		return hqlStatement.toString();
 	}
 
-	private static StringBuilder createSQLSetStatement(CriteriaInstantVO criteriaInstantVO,
+	private static StringBuilder createHqlSetStatement(CriteriaInstantVO criteriaInstantVO,
 			DBModule module, PSFVO psf, SessionFactory sessionFactory, ArrayList<QueryParameterValue> queryValues,
 			HashMap<Long, org.phoenixctms.ctsms.enumeration.CriterionTie> tieMap,
 			HashMap<org.phoenixctms.ctsms.enumeration.CriterionTie, String> tieNameMap,
@@ -1855,9 +1814,9 @@ public final class QueryUtil {
 				Collections.sort(sortedCriterions, new VOPositionComparator(false));
 			}
 		}
-		StringBuilder sqlSetStatement = new StringBuilder();
+		StringBuilder hqlSetStatement = new StringBuilder();
 		StringBuilder setOperationExpression = new StringBuilder();
-		boolean createSQLStatement = sessionFactory != null;
+		boolean createStatement = sessionFactory != null;
 		int selectCount = CommonUtil.SET_OPERATION_EXPRESSION_FIRST_INDEX;
 		int lastSetTieIndex = -1;
 		if (sortedCriterions != null && sortedCriterions.size() > 0) {
@@ -1891,51 +1850,51 @@ public final class QueryUtil {
 							if (leftParenthesisCount > rightParenthesisCount) {
 								int balance = leftParenthesisCount - rightParenthesisCount;
 								for (int j = 0; j < balance; j++) {
-									if (createSQLStatement) {
-										sqlSetStatement.append("(");
+									if (createStatement) {
+										hqlSetStatement.append("(");
 									}
 									setOperationExpression.append(getSetExpressionTieName(org.phoenixctms.ctsms.enumeration.CriterionTie.LEFT_PARENTHESIS, tieNameMap));
 								}
-								if (createSQLStatement) {
-									sqlSetStatement.append(createSQLSelectStatement(CoreUtil.getSubList(sortedCriterions, offset + balance, count - balance), module, psf,
+								if (createStatement) {
+									hqlSetStatement.append(createHqlSelectStatement(CoreUtil.getSubList(sortedCriterions, offset + balance, count - balance), module, psf,
 											sessionFactory, queryValues, tieMap, propertyMap, restrictionMap));
 								}
 								appendSelectHelper(setOperationExpression, selectCount);
 							} else if (leftParenthesisCount < rightParenthesisCount) {
 								int balance = rightParenthesisCount - leftParenthesisCount;
-								if (createSQLStatement) {
-									sqlSetStatement.append(createSQLSelectStatement(CoreUtil.getSubList(sortedCriterions, offset, count - balance), module, psf, sessionFactory,
+								if (createStatement) {
+									hqlSetStatement.append(createHqlSelectStatement(CoreUtil.getSubList(sortedCriterions, offset, count - balance), module, psf, sessionFactory,
 											queryValues, tieMap, propertyMap, restrictionMap));
 								}
 								appendSelectHelper(setOperationExpression, selectCount);
 								for (int j = 0; j < balance; j++) {
-									if (createSQLStatement) {
-										sqlSetStatement.append(")");
+									if (createStatement) {
+										hqlSetStatement.append(")");
 									}
 									setOperationExpression.append(getSetExpressionTieName(org.phoenixctms.ctsms.enumeration.CriterionTie.RIGHT_PARENTHESIS, tieNameMap));
 								}
 							} else {
-								if (createSQLStatement) {
-									sqlSetStatement.append(createSQLSelectStatement(CoreUtil.getSubList(sortedCriterions, offset, count), module, psf, sessionFactory, queryValues,
+								if (createStatement) {
+									hqlSetStatement.append(createHqlSelectStatement(CoreUtil.getSubList(sortedCriterions, offset, count), module, psf, sessionFactory, queryValues,
 											tieMap, propertyMap, restrictionMap));
 								}
 								appendSelectHelper(setOperationExpression, selectCount);
 							}
-							if (createSQLStatement) {
-								sqlSetStatement.append(" ");
+							if (createStatement) {
+								hqlSetStatement.append(" ");
 							}
 							setOperationExpression.append(" ");
 							if (sqlSetKeyWord != null && sqlSetKeyWord.length() > 0) {
-								if (createSQLStatement) {
-									sqlSetStatement.append(sqlSetKeyWord);
+								if (createStatement) {
+									hqlSetStatement.append(sqlSetKeyWord);
 								}
 								setOperationExpression.append(getSetExpressionTieName(tie, tieNameMap));
 							} else {
 								throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.SQL_SET_OPERATION_KEYWORD_UNDEFINED,
 										DefaultMessages.SQL_SET_OPERATION_KEYWORD_UNDEFINED, new Object[] { tie.toString() }));
 							}
-							if (createSQLStatement) {
-								sqlSetStatement.append(" ");
+							if (createStatement) {
+								hqlSetStatement.append(" ");
 							}
 							setOperationExpression.append(" ");
 							lastSetTieIndex = i;
@@ -1960,20 +1919,20 @@ public final class QueryUtil {
 			int rightParenthesisCount = getCriterionTieCount(sortedCriterions, offset, count, org.phoenixctms.ctsms.enumeration.CriterionTie.RIGHT_PARENTHESIS, tieMap);
 			if (leftParenthesisCount < rightParenthesisCount) {
 				int balance = rightParenthesisCount - leftParenthesisCount;
-				if (createSQLStatement) {
-					sqlSetStatement.append(createSQLSelectStatement(CoreUtil.getSubList(sortedCriterions, offset, count - balance), module, psf, sessionFactory, queryValues,
+				if (createStatement) {
+					hqlSetStatement.append(createHqlSelectStatement(CoreUtil.getSubList(sortedCriterions, offset, count - balance), module, psf, sessionFactory, queryValues,
 							tieMap, propertyMap, restrictionMap));
 				}
 				appendSelectHelper(setOperationExpression, selectCount);
 				for (int j = 0; j < balance; j++) {
-					if (createSQLStatement) {
-						sqlSetStatement.append(")");
+					if (createStatement) {
+						hqlSetStatement.append(")");
 					}
 					setOperationExpression.append(getSetExpressionTieName(org.phoenixctms.ctsms.enumeration.CriterionTie.RIGHT_PARENTHESIS, tieNameMap));
 				}
 			} else if (leftParenthesisCount == rightParenthesisCount) {
-				if (createSQLStatement) {
-					sqlSetStatement.append(createSQLSelectStatement(CoreUtil.getSubList(sortedCriterions, offset, count), module, psf, sessionFactory, queryValues, tieMap,
+				if (createStatement) {
+					hqlSetStatement.append(createHqlSelectStatement(CoreUtil.getSubList(sortedCriterions, offset, count), module, psf, sessionFactory, queryValues, tieMap,
 							propertyMap, restrictionMap));
 				}
 				appendSelectHelper(setOperationExpression, selectCount);
@@ -1981,8 +1940,8 @@ public final class QueryUtil {
 				throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.UNBALANCED_SET_PARENTHESES, DefaultMessages.UNBALANCED_SET_PARENTHESES));
 			}
 		} else {
-			if (createSQLStatement) {
-				sqlSetStatement.append(createSQLSelectStatement(sortedCriterions, module, psf, sessionFactory, queryValues, tieMap, propertyMap, restrictionMap));
+			if (createStatement) {
+				hqlSetStatement.append(createHqlSelectStatement(sortedCriterions, module, psf, sessionFactory, queryValues, tieMap, propertyMap, restrictionMap));
 			}
 			appendSelectHelper(setOperationExpression, selectCount);
 		}
@@ -1992,7 +1951,7 @@ public final class QueryUtil {
 			}
 			criteriaInstantVO.setSelectStatementCount(selectCount - CommonUtil.SET_OPERATION_EXPRESSION_FIRST_INDEX + 1);
 		}
-		return sqlSetStatement;
+		return hqlSetStatement;
 	}
 
 	private static int getCriterionTieCount(
@@ -2018,13 +1977,6 @@ public final class QueryUtil {
 			org.phoenixctms.ctsms.enumeration.CriterionTie tie,
 			HashMap<Long, org.phoenixctms.ctsms.enumeration.CriterionTie> tieMap) {
 		return getCriterionTieCount(criterions, 0, criterions == null ? 0 : criterions.size(), tie, tieMap);
-	}
-
-	private static String getPropertyColumnName(Class entity, String property, SessionFactory sessionFactory) {
-		ClassMetadata hibernateMetadata = sessionFactory.getClassMetadata(entity);
-		AbstractEntityPersister persister = (AbstractEntityPersister) hibernateMetadata;
-		String[] columnNames = persister.getPropertyColumnNames(property);
-		return columnNames[0];
 	}
 
 	private static Class getRootEntityClass(DBModule module) {
@@ -2058,18 +2010,13 @@ public final class QueryUtil {
 			CriterionTieDao criterionTieDao, CriterionPropertyDao criterionPropertyDao, CriterionRestrictionDao criterionRestrictionDao) throws Exception {
 		ArrayList<QueryParameterValue> queryValues = new ArrayList<QueryParameterValue>();
 		HashMap<NamedParameterValues, Object> namedParameterValuesCache = new HashMap<NamedParameterValues, Object>();
-		StringBuilder sqlQuery = createSQLSetStatement(criteriaInstantVO, module, psf, sessionFactory, queryValues,
+		StringBuilder idQuery = createHqlSetStatement(criteriaInstantVO, module, psf, sessionFactory, queryValues,
 				createCriterionTieMap(criterionTieDao),
 				createCriterionTieNameMap(criterionTieDao),
 				createCriterionPropertyMap(module, criterionPropertyDao),
 				createCriterionRestrictionMap(criterionRestrictionDao),
 				null);
-		StringBuilder countStatement = new StringBuilder("select count(*) from (");
-		countStatement.append(sqlQuery);
-		countStatement.append(") as resultset");
-		Query countQuery = sessionFactory.getCurrentSession().createSQLQuery(countStatement.toString());
-		setQueryValues(countQuery, queryValues, namedParameterValuesCache);
-		Long count = new Long(countQuery.uniqueResult().toString());
+		Long count = getRowCount(idQuery, queryValues, namedParameterValuesCache, sessionFactory.getCurrentSession());
 		if (psf != null) {
 			if (psf.getUpdateRowCount()) {
 				psf.setRowCount(count);
@@ -2105,7 +2052,7 @@ public final class QueryUtil {
 	}
 
 	/**
-	 * HQL with ?1, ?2, ... for each ?, as Hibernate does not take the plain ones any more. The SQL made of it has plain ones again, in the same order.
+	 * HQL with ?1, ?2, ... for each ?, as Hibernate does not take the plain ones any more.
 	 */
 	static String numberParameters(String hql) {
 		StringBuilder result = new StringBuilder(hql.length() + 64);
@@ -2124,24 +2071,9 @@ public final class QueryUtil {
 		return result.toString();
 	}
 
-	// //http://narcanti.keyboardsamurais.de/hibernate-hql-to-sql-translation.html
-	private static String hqlToSql(String hqlQueryText, SessionFactory sessionFactory) {
-		if (hqlQueryText != null && hqlQueryText.trim().length() > 0
-				&& sessionFactory != null) {
-			final QueryTranslatorFactory translatorFactory = new ASTQueryTranslatorFactory();
-			final SessionFactoryImplementor factory = (SessionFactoryImplementor) sessionFactory;
-			final QueryTranslator translator = translatorFactory
-					.createQueryTranslator(hqlQueryText, numberParameters(hqlQueryText),
-							Collections.EMPTY_MAP, factory, null);
-			translator.compile(Collections.EMPTY_MAP, false);
-			return translator.getSQLString();
-		}
-		return null;
-	}
-
 	public static void parseSearchQuery(CriteriaInstantVO criteriaInstantVO, DBModule module,
 			CriterionTieDao criterionTieDao) throws Exception {
-		createSQLSetStatement(criteriaInstantVO, module, null, null, new ArrayList<QueryParameterValue>(),
+		createHqlSetStatement(criteriaInstantVO, module, null, null, new ArrayList<QueryParameterValue>(),
 				createCriterionTieMap(criterionTieDao),
 				createCriterionTieNameMap(criterionTieDao),
 				null,
@@ -2155,65 +2087,28 @@ public final class QueryUtil {
 		}
 	}
 
-	private static String sanitizeColumnProjectionList(String sqlStatement) {
-		String[] columnProjectionListPatternElements = { "select distinct ", "[a-z0-9_]+", Pattern.quote(SQL_ASSOCIATION_PATH_SEPARATOR), " as ", ", ", " from " };
-		StringBuilder columnProjectionListPattern = new StringBuilder("^");
-		columnProjectionListPattern.append(columnProjectionListPatternElements[0]);
-		columnProjectionListPattern.append("((");
-		columnProjectionListPattern.append(columnProjectionListPatternElements[1]);
-		columnProjectionListPattern.append(columnProjectionListPatternElements[2]);
-		columnProjectionListPattern.append("(");
-		columnProjectionListPattern.append(columnProjectionListPatternElements[1]);
-		columnProjectionListPattern.append(")");
-		columnProjectionListPattern.append(columnProjectionListPatternElements[3]);
-		columnProjectionListPattern.append(columnProjectionListPatternElements[1]);
-		columnProjectionListPattern.append("(");
-		columnProjectionListPattern.append(columnProjectionListPatternElements[4]);
-		columnProjectionListPattern.append(")?)+)");
-		columnProjectionListPattern.append(columnProjectionListPatternElements[5]);
-		Matcher columnProjectionListMatcher = Pattern.compile(columnProjectionListPattern.toString(), Pattern.CASE_INSENSITIVE).matcher(sqlStatement);
-		StringBuilder result = new StringBuilder(columnProjectionListPatternElements[0]);
-		if (columnProjectionListMatcher.lookingAt()) {
-			String[] columnProjectionList = columnProjectionListMatcher.group(1).split(columnProjectionListPatternElements[4], -1);
-			for (int i = 0; i < columnProjectionList.length; i++) {
-				String[] columnProjection = columnProjectionList[i].trim().split(columnProjectionListPatternElements[3], 2);
-				String columnIdentifier = columnProjection[0].trim();
-				String[] columnName = columnIdentifier.split(columnProjectionListPatternElements[2], 2);
-				if (i > 0) {
-					result.append(columnProjectionListPatternElements[4]);
-				}
-				result.append(columnIdentifier);
-				result.append(columnProjectionListPatternElements[3]);
-				result.append(columnName[1].trim());
-			}
-			result.append(columnProjectionListPatternElements[5]);
-			return columnProjectionListMatcher.replaceFirst(java.util.regex.Matcher.quoteReplacement(result.toString()));
-		}
-		return sqlStatement;
-	}
-
 	public static void setQueryParameterFromCriterion(String propertyName, Query query, CriterionValueType valueType, int pos, CriterionInstantVO value) throws Exception {
 		switch (valueType) {
 			case BOOLEAN:
-				query.setBoolean(pos, value.getBooleanValue());
+				query.setParameter(pos, value.getBooleanValue(), StandardBasicTypes.BOOLEAN);
 				break;
 			case DATE:
-				query.setDate(pos, value.getDateValue());
+				query.setParameter(pos, value.getDateValue(), StandardBasicTypes.DATE);
 				break;
 			case TIME:
-				query.setTime(pos, value.getTimeValue());
+				query.setParameter(pos, value.getTimeValue(), StandardBasicTypes.TIME);
 				break;
 			case FLOAT:
-				query.setDouble(pos, value.getFloatValue().doubleValue());
+				query.setParameter(pos, value.getFloatValue().doubleValue(), StandardBasicTypes.DOUBLE);
 				break;
 			case LONG:
-				query.setBigInteger(pos, new BigInteger(value.getLongValue().toString()));
+				query.setParameter(pos, value.getLongValue(), StandardBasicTypes.LONG);
 				break;
 			case STRING:
-				query.setString(pos, value.getStringValue());
+				query.setParameter(pos, value.getStringValue(), StandardBasicTypes.STRING);
 				break;
 			case TIMESTAMP:
-				query.setTimestamp(pos, value.getTimestampValue());
+				query.setParameter(pos, value.getTimestampValue(), StandardBasicTypes.TIMESTAMP);
 				break;
 			case NONE:
 				break;
@@ -2250,67 +2145,67 @@ public final class QueryUtil {
 	static void setHashQueryParameter(Query query, SearchHashColumn hashColumn, boolean legacy, CriterionValueType valueType, int pos, CriterionInstantVO value)
 			throws Exception {
 		Serializable hashedValue = getHashedValue(valueType, value);
-		query.setBinary(pos, legacy ? CryptoUtil.legacyHashForSearchFilter(hashedValue) : CryptoUtil.hashForSearchFilter(hashColumn, hashedValue));
+		query.setParameter(pos, legacy ? CryptoUtil.legacyHashForSearchFilter(hashedValue) : CryptoUtil.hashForSearchFilter(hashColumn, hashedValue), StandardBasicTypes.BINARY);
 	}
 
 	public static void setQueryParameterFromString(Query query, Class propertyClass, int pos, String value) throws Exception {
 		if (propertyClass.equals(String.class)) {
-			query.setString(pos, value);
+			query.setParameter(pos, value, StandardBasicTypes.STRING);
 		} else if (propertyClass.equals(Long.class)) {
-			query.setBigInteger(pos, new BigInteger(value));
+			query.setParameter(pos, Long.valueOf(value), StandardBasicTypes.LONG);
 		} else if (propertyClass.equals(java.lang.Long.TYPE)) {
-			query.setBigInteger(pos, new BigInteger(value));
+			query.setParameter(pos, Long.valueOf(value), StandardBasicTypes.LONG);
 		} else if (propertyClass.equals(Integer.class)) {
-			query.setInteger(pos, new Integer(value));
+			query.setParameter(pos, new Integer(value), StandardBasicTypes.INTEGER);
 		} else if (propertyClass.equals(java.lang.Integer.TYPE)) {
-			query.setInteger(pos, new Integer(value));
+			query.setParameter(pos, new Integer(value), StandardBasicTypes.INTEGER);
 		} else if (propertyClass.equals(Boolean.class)) {
-			query.setBoolean(pos, new Boolean(value));
+			query.setParameter(pos, new Boolean(value), StandardBasicTypes.BOOLEAN);
 		} else if (propertyClass.equals(java.lang.Boolean.TYPE)) {
-			query.setBoolean(pos, new Boolean(value));
+			query.setParameter(pos, new Boolean(value), StandardBasicTypes.BOOLEAN);
 		} else if (propertyClass.equals(Float.class)) {
-			query.setFloat(pos, CommonUtil.parseFloat(value, CoreUtil.getUserContext().getDecimalSeparator()));
+			query.setParameter(pos, CommonUtil.parseFloat(value, CoreUtil.getUserContext().getDecimalSeparator()), StandardBasicTypes.FLOAT);
 		} else if (propertyClass.equals(java.lang.Float.TYPE)) {
-			query.setFloat(pos, CommonUtil.parseFloat(value, CoreUtil.getUserContext().getDecimalSeparator()));
+			query.setParameter(pos, CommonUtil.parseFloat(value, CoreUtil.getUserContext().getDecimalSeparator()), StandardBasicTypes.FLOAT);
 		} else if (propertyClass.equals(Double.class)) {
-			query.setDouble(pos, CommonUtil.parseDouble(value, CoreUtil.getUserContext().getDecimalSeparator()));
+			query.setParameter(pos, CommonUtil.parseDouble(value, CoreUtil.getUserContext().getDecimalSeparator()), StandardBasicTypes.DOUBLE);
 		} else if (propertyClass.equals(java.lang.Double.TYPE)) {
-			query.setDouble(pos, CommonUtil.parseDouble(value, CoreUtil.getUserContext().getDecimalSeparator()));
+			query.setParameter(pos, CommonUtil.parseDouble(value, CoreUtil.getUserContext().getDecimalSeparator()), StandardBasicTypes.DOUBLE);
 		} else if (propertyClass.equals(Date.class)) {
 			Date date = CommonUtil.parseDate(value, CommonUtil.getInputDatePattern(CoreUtil.getUserContext().getDateFormat()));
-			query.setDate(pos, date);
+			query.setParameter(pos, date, StandardBasicTypes.DATE);
 		} else if (propertyClass.equals(VariablePeriod.class)) {
-			query.setString(pos, VariablePeriod.fromString(value).name());
+			query.setParameter(pos, VariablePeriod.fromString(value).name(), StandardBasicTypes.STRING);
 		} else if (propertyClass.equals(AuthenticationType.class)) {
-			query.setString(pos, AuthenticationType.fromString(value).name());
+			query.setParameter(pos, AuthenticationType.fromString(value).name(), StandardBasicTypes.STRING);
 		} else if (propertyClass.equals(OTPAuthenticatorType.class)) {
-			query.setString(pos, OTPAuthenticatorType.fromString(value).name());
+			query.setParameter(pos, OTPAuthenticatorType.fromString(value).name(), StandardBasicTypes.STRING);
 		} else if (propertyClass.equals(Sex.class)) {
-			query.setString(pos, Sex.fromString(value).name());
+			query.setParameter(pos, Sex.fromString(value).name(), StandardBasicTypes.STRING);
 		} else if (propertyClass.equals(RandomizationMode.class)) {
-			query.setString(pos, RandomizationMode.fromString(value).name());
+			query.setParameter(pos, RandomizationMode.fromString(value).name(), StandardBasicTypes.STRING);
 		} else if (propertyClass.equals(DBModule.class)) {
-			query.setString(pos, DBModule.fromString(value).name());
+			query.setParameter(pos, DBModule.fromString(value).name(), StandardBasicTypes.STRING);
 		} else if (propertyClass.equals(HyperlinkModule.class)) {
-			query.setString(pos, HyperlinkModule.fromString(value).name());
+			query.setParameter(pos, HyperlinkModule.fromString(value).name(), StandardBasicTypes.STRING);
 		} else if (propertyClass.equals(JournalModule.class)) {
-			query.setString(pos, JournalModule.fromString(value).name());
+			query.setParameter(pos, JournalModule.fromString(value).name(), StandardBasicTypes.STRING);
 		} else if (propertyClass.equals(FileModule.class)) {
-			query.setString(pos, FileModule.fromString(value).name());
+			query.setParameter(pos, FileModule.fromString(value).name(), StandardBasicTypes.STRING);
 		} else if (propertyClass.equals(Color.class)) {
-			query.setString(pos, Color.fromString(value).name());
+			query.setParameter(pos, Color.fromString(value).name(), StandardBasicTypes.STRING);
 		} else if (propertyClass.equals(InputFieldType.class)) {
-			query.setString(pos, InputFieldType.fromString(value).name());
+			query.setParameter(pos, InputFieldType.fromString(value).name(), StandardBasicTypes.STRING);
 		} else if (propertyClass.equals(EventImportance.class)) {
-			query.setString(pos, EventImportance.fromString(value).name());
+			query.setParameter(pos, EventImportance.fromString(value).name(), StandardBasicTypes.STRING);
 		} else if (propertyClass.equals(JobStatus.class)) {
-			query.setString(pos, JobStatus.fromString(value).name());
+			query.setParameter(pos, JobStatus.fromString(value).name(), StandardBasicTypes.STRING);
 		} else if (propertyClass.equals(PaymentMethod.class)) {
-			query.setString(pos, PaymentMethod.fromString(value).name());
+			query.setParameter(pos, PaymentMethod.fromString(value).name(), StandardBasicTypes.STRING);
 		} else if (propertyClass.equals(VisitScheduleDateMode.class)) {
-			query.setString(pos, VisitScheduleDateMode.fromString(value).name());
+			query.setParameter(pos, VisitScheduleDateMode.fromString(value).name(), StandardBasicTypes.STRING);
 			//} else if (propertyClass.isArray() && propertyClass.getComponentType().equals(java.lang.Byte.TYPE)) { // only string hashes supported, no boolean, float, etc...
-			//	query.setBinary(pos, CryptoUtil.hashForSearch(value));
+			//	query.setParameter(pos, CryptoUtil.hashForSearch(value), StandardBasicTypes.BINARY);
 		} else {
 			// illegal type...
 			throw new IllegalArgumentException(MessageFormat.format(CommonUtil.INPUT_TYPE_NOT_SUPPORTED, propertyClass.toString()));

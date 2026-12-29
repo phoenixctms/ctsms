@@ -53,7 +53,7 @@ public class ProbandListEntryDaoImpl
 				"count(*) as selectionValuesCount",
 				"{alias}.id having count(*) = " + selectionSetValueIds.size(),
 				new String[] { "selectionValuesCount" },
-				new org.hibernate.type.Type[] { StandardBasicTypes.LONG }));
+				new org.hibernate.type.BindableType[] { StandardBasicTypes.LONG }));
 		listEntryCriteria.setProjection(proj);
 		return listEntryCriteria;
 	}
