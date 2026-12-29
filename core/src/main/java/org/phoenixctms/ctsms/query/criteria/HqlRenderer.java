@@ -277,7 +277,7 @@ public class HqlRenderer {
 	}
 
 	/**
-	 * The condition that a collection has no elements. For a many-to-many in SQL, as Hibernate 5 joins the table of the elements too.
+	 * The condition that a collection has no elements. Not with "is empty" for a many-to-many, as Hibernate 5 joins the table of the elements too then.
 	 */
 	String getEmptyCondition(AbstractCriteria<?> criteria, String propertyName, boolean empty) {
 		String path = getCollectionPath(criteria, propertyName);
@@ -287,12 +287,10 @@ public class HqlRenderer {
 		if (owner == null) {
 			return outer.getEmptyCondition(outer.query.root, propertyName, empty);
 		}
-		if (!getEntity(owner).isManyToMany(collectionName)) {
-			return path + (empty ? " is empty" : " is not empty");
+		if (getEntity(owner).isManyToMany(collectionName)) {
+			return (empty ? "not " : "") + "exists elements(" + path + ")";
 		}
-		EntityMetadata entity = getEntity(owner);
-		return getSqlCall(SqlRestrictionFunction.NAME, (empty ? "not " : "") + "exists (select 1 from " + entity.getCollectionTable(collectionName) + " where ? = "
-				+ entity.getCollectionKeyColumn(collectionName) + ")", getIdPath(owner)) + " = true";
+		return path + (empty ? " is empty" : " is not empty");
 	}
 
 	private AbstractCriteria<?> getCriteria(String hqlAlias) {

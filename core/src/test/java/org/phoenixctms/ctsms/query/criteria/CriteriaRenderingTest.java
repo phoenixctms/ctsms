@@ -207,14 +207,14 @@ public class CriteriaRenderingTest {
 	public void manyToManyCollections() {
 		String from = "select ecrf_ from " + DOMAIN + "ECRFImpl ecrf_ where ";
 		String sql = check(new Criteria(session, ECRF.class, "ecrf").add(Restrictions.isEmpty("groups")),
-				from + "sql_restriction('not exists (select 1 from ecrf_group where ? = ECRFS_FK)', ecrf_.id) = true");
-		assertTrue(sql.matches("select .* from ecrf (\\w+) where \\(not exists \\(select 1 from ecrf_group where \\1\\.ID = ECRFS_FK\\)\\)=true"), sql);
+				from + "not exists elements(ecrf_.groups)");
+		assertTrue(sql.matches("select .* from ecrf (\\w+) where  not \\(exists \\(select (\\w+)\\.GROUPS_FK from ecrf_group \\2 where \\1\\.ID=\\2\\.ECRFS_FK\\)\\)"), sql);
 		check(new Criteria(session, ECRF.class, "ecrf").add(Restrictions.isNotEmpty("ecrf.groups")),
-				from + "sql_restriction('exists (select 1 from ecrf_group where ? = ECRFS_FK)', ecrf_.id) = true");
+				from + "exists elements(ecrf_.groups)");
 		// one of the outer query:
 		DetachedCriteria entries = DetachedCriteria.forClass(ECRFFieldStatusEntryImpl.class, "entry").setProjection(Projections.id()).add(Restrictions.isEmpty("ecrf.groups"));
 		check(new Criteria(session, ECRF.class, "ecrf").add(Subqueries.exists(entries)), from + "exists (select entry_.id from " + DOMAIN
-				+ "ECRFFieldStatusEntryImpl entry_ where sql_restriction('not exists (select 1 from ecrf_group where ? = ECRFS_FK)', ecrf_.id) = true)");
+				+ "ECRFFieldStatusEntryImpl entry_ where not exists elements(ecrf_.groups))");
 	}
 
 	/**
