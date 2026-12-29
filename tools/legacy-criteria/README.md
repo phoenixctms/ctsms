@@ -19,8 +19,11 @@ What differs from the legacy API:
 
 - A property of an association can only be used if the association is joined and has an alias (`createCriteria("trial", "trial0")`, then `trial0.name`). Its id needs no join (`trial.id`).
 - An association can be selected (`Projections.property("trial")`), but not grouped by or aggregated: use its id for that.
-- SQL conditions name columns as `{alias}.column`, and must not have a question mark within a text.
+- SQL conditions, projections and orders name columns as `{alias}.column`, or `{name}.column` for the criteria with this alias (`Criteria.getSqlColumn` returns it for a property),
+  and must not have a question mark within a text.
 - Results are those of the query: a left joined collection is not initialized with the rows found.
 - `in` with an empty list finds nothing, instead of failing in the database. Long lists are split and filled up.
 - `sqlProjection` and `sqlGroupProjection` are for one column (`"max({alias}.id) as maxId"`). The columns to group by may be followed by a `having`.
-- Not there (yet): sorting by SQL, projections with an alias, `Property.forName`.
+- `SqlOrder` takes the directions within its text. With `distinct`, do not sort by a timestamp that is selected with `sqlProjection`: Hibernate 7 selects it with a cast PostgreSQL
+  does not see as the same term.
+- Not there (yet): projections with an alias, `Property.forName`.
