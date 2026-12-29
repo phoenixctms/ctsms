@@ -9,8 +9,9 @@ package org.phoenixctms.ctsms.domain;
 
 import java.util.Collection;
 
-import org.hibernate.criterion.Order;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.Order;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.vo.TrainingRecordSectionVO;
@@ -23,7 +24,7 @@ public class TrainingRecordSectionDaoImpl
 
 	@Override
 	protected Collection<TrainingRecordSection> handleFindByVisibleIdSorted(Boolean visible, Long sectionId) throws Exception {
-		org.hibernate.Criteria trainingRecordSectionCriteria = this.getSession().createCriteria(TrainingRecordSection.class);
+		Criteria trainingRecordSectionCriteria = this.createCriteria(TrainingRecordSection.class);
 		trainingRecordSectionCriteria.setCacheable(true);
 		CriteriaUtil.applyVisibleIdCriterion("visible", trainingRecordSectionCriteria, visible, sectionId);
 		trainingRecordSectionCriteria.addOrder(Order.asc("position"));

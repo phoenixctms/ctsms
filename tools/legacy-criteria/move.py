@@ -10,7 +10,8 @@ import re
 import sys
 
 NEW = 'org.phoenixctms.ctsms.query.criteria.'
-HELPERS = ('CategoryCriterion', 'CriteriaUtil', 'L10nOrder', 'SQLProjection', 'SqlOrder', 'SubCriteriaMap')
+# the classes of our own the package has now itself
+HELPERS = ('L10nOrder', 'SQLProjection', 'SqlOrder')
 
 
 def move(source):

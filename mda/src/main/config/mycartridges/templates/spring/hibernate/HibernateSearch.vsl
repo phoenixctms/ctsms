@@ -19,9 +19,17 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.phoenixctms.ctsms.query.criteria.Conjunction;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaSpecification;
+import org.phoenixctms.ctsms.query.criteria.Criterion;
+import org.phoenixctms.ctsms.query.criteria.Disjunction;
+import org.phoenixctms.ctsms.query.criteria.MatchMode;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 
 /**
- * Implements a generic search mechanism based on the Hibernate Criteria API. The
+ * Implements a generic search mechanism based on the criteria builder. The
  * <code>${criteriaSearchBaseName}</code> allows adding parameters which function as where clause. The
  * parameters are analyzed whether they should be considered or not. This depends both on the actual
  * value of the parameter and on the configuration.<br>
@@ -31,8 +39,8 @@ import java.util.Set;
  * @author Stefan Reichert
  * @author Peter Friese
  * @author Chad Brandon
- * @see ${hibernateUtils.basePackage}.Criteria
- * @see ${hibernateUtils.restrictionClass}
+ * @see Criteria
+ * @see Restrictions
  */
 #if (!$enableTemplating)
 @SuppressWarnings({"unchecked"})
@@ -40,8 +48,8 @@ import java.util.Set;
 public class $criteriaSearchBaseName
 {
     private ${criteriaSearchBaseName}Configuration configuration;
-    private ${hibernateUtils.basePackage}.Criteria rootCriteria;
-    private Map#if ($enableTemplating)<String, ${hibernateUtils.basePackage}.Criteria>#end childCriteriaMap;
+    private Criteria rootCriteria;
+    private Map#if ($enableTemplating)<String, Criteria>#end childCriteriaMap;
     private List#if ($enableTemplating)<CriteriaSearchParameter>#end orderList;
 #if ($enableTemplating)
     @SuppressWarnings("rawtypes")
@@ -79,7 +87,7 @@ public class $criteriaSearchBaseName
      * Exposes the root criteria to subclasses.
      * @return rootCriteria
      */
-    protected ${hibernateUtils.basePackage}.Criteria getRootCriteria()
+    protected Criteria getRootCriteria()
     {
         return this.rootCriteria;
     }
@@ -95,9 +103,9 @@ public class $criteriaSearchBaseName
     {
         this.configuration = new ${criteriaSearchBaseName}Configuration();
         this.resultType = resultTypeIn;
-        this.rootCriteria = session.createCriteria(this.resultType);
+        this.rootCriteria = new Criteria(session, this.resultType);
         this.rootCriteria.setCacheable(true);
-        this.childCriteriaMap = new HashMap<String, ${hibernateUtils.basePackage}.Criteria>();
+        this.childCriteriaMap = new HashMap<String, Criteria>();
         this.orderList = new ArrayList<CriteriaSearchParameter>();
     }
 
@@ -137,11 +145,11 @@ public class $criteriaSearchBaseName
                 int direction = parameter.getOrderDirection();
                 if (direction == SearchParameter.ORDER_ASC)
                 {
-                    this.getParameterCriteria(parameter).addOrder(${hibernateUtils.criterionPackage}.Order.asc(this.getParameterName(parameter)));
+                    this.getParameterCriteria(parameter).addOrder(Order.asc(this.getParameterName(parameter)));
                 }
                 else
                 {
-                    this.getParameterCriteria(parameter).addOrder(${hibernateUtils.criterionPackage}.Order.desc(this.getParameterName(parameter)));
+                    this.getParameterCriteria(parameter).addOrder(Order.desc(this.getParameterName(parameter)));
                 }
             }
         }
@@ -152,11 +160,6 @@ public class $criteriaSearchBaseName
             this.rootCriteria.setFirstResult(this.configuration.getFirstResult().intValue());
         }
 
-        // set the fetch size if configured
-        if (this.configuration.getFetchSize() != null)
-        {
-            this.rootCriteria.setFetchSize(this.configuration.getFetchSize().intValue());
-        }
 
         // limit the maximum result if configured
         if (this.configuration.getMaximumResultSize() != null)
@@ -213,7 +216,7 @@ public class $criteriaSearchBaseName
     {
         if (considerParameter(parameter))
         {
-            final ${hibernateUtils.basePackage}.Criteria parameterCriteria = this.getParameterCriteria(parameter);
+            final Criteria parameterCriteria = this.getParameterCriteria(parameter);
             final String parameterName = this.getParameterName(parameter);
 
             // check the type parameter value to add
@@ -249,13 +252,13 @@ public class $criteriaSearchBaseName
      * @param parameter the parameter for which to retrieve the criteria.
      * @return the retrieved criteria.
      */
-    private ${hibernateUtils.basePackage}.Criteria getParameterCriteria(final ${criteriaSearchBaseName}Parameter parameter)
+    private Criteria getParameterCriteria(final ${criteriaSearchBaseName}Parameter parameter)
         throws ${hibernateUtils.basePackage}.HibernateException
     {
         String[] path = ${criteriaSearchBaseName}Parameter.PATTERN.split(parameter.getParameterPattern());
-        ${hibernateUtils.basePackage}.Criteria parameterCriteria = this.rootCriteria;
+        Criteria parameterCriteria = this.rootCriteria;
 
-        ${hibernateUtils.basePackage}.Criteria childEntityCriteria;
+        Criteria childEntityCriteria;
         if (path.length > 1)
         {
             // We have a parameter affecting an attribute of an inner childEntity object so we need
@@ -361,7 +364,7 @@ public class $criteriaSearchBaseName
     }
 
     /**
-     * Adds an <code>${hibernateUtils.restrictionClass}</code> to a <code>Criteria</code>.
+     * Adds an <code>Restrictions</code> to a <code>Criteria</code>.
      *
      * @param criteria
      * @param parameterName
@@ -370,33 +373,33 @@ public class $criteriaSearchBaseName
      * @param matchMode
      */
     private void addExpression(
-        ${hibernateUtils.basePackage}.Criteria criteria,
+        Criteria criteria,
         String parameterName,
         Object parameterValue,
         int comparator,
-        ${hibernateUtils.criterionPackage}.MatchMode matchMode)
+        MatchMode matchMode)
     {
         switch (comparator)
         {
             case SearchParameter.NOT_NULL_COMPARATOR:
             {
-                criteria.add(${hibernateUtils.restrictionClass}.isNotNull(parameterName));
+                criteria.add(Restrictions.isNotNull(parameterName));
                 break;
             }
             case SearchParameter.NULL_COMPARATOR:
             {
-                criteria.add(${hibernateUtils.restrictionClass}.isNull(parameterName));
+                criteria.add(Restrictions.isNull(parameterName));
                 break;
             }
 #if ($hibernateUtils.version3OrLater)
             case SearchParameter.EMPTY_COMPARATOR:
             {
-                criteria.add(${hibernateUtils.restrictionClass}.isEmpty(parameterName));
+                criteria.add(Restrictions.isEmpty(parameterName));
                 break;
             }
             case SearchParameter.NOT_EMPTY_COMPARATOR:
             {
-                criteria.add(${hibernateUtils.restrictionClass}.isNotEmpty(parameterName));
+                criteria.add(Restrictions.isNotEmpty(parameterName));
                 break;
             }
 #end
@@ -410,96 +413,96 @@ public class $criteriaSearchBaseName
                         {
                             if ((matchMode != null) && (parameterValue instanceof String))
                             {
-                                criteria.add(${hibernateUtils.restrictionClass}.like(
+                                criteria.add(Restrictions.like(
                                     parameterName,
                                     (String)parameterValue,
                                     matchMode));
                             }
                             else
                             {
-                                criteria.add(${hibernateUtils.restrictionClass}.like(parameterName, parameterValue));
+                                criteria.add(Restrictions.like(parameterName, parameterValue.toString()));
                             }
                             break;
                         }
                         case SearchParameter.NOT_LIKE_COMPARATOR:
                         {
-                            ${hibernateUtils.criterionPackage}.SimpleExpression expression;
+                            Criterion expression;
                             if ((matchMode != null) && (parameterValue instanceof String))
                             {
-                                expression = ${hibernateUtils.restrictionClass}.like(
+                                expression = Restrictions.like(
                                     parameterName,
                                     (String)parameterValue,
                                     matchMode);
                             }
                             else
                             {
-                                expression = ${hibernateUtils.restrictionClass}.like(parameterName, parameterValue);
+                                expression = Restrictions.like(parameterName, parameterValue.toString());
                             }
-                            criteria.add(${hibernateUtils.restrictionClass}.not(expression));
+                            criteria.add(Restrictions.not(expression));
                             break;
                         }
                         case SearchParameter.INSENSITIVE_LIKE_COMPARATOR:
                         {
                             if ((matchMode != null) && (parameterValue instanceof String))
                             {
-                                criteria.add(${hibernateUtils.restrictionClass}.ilike(
+                                criteria.add(Restrictions.ilike(
                                     parameterName,
                                     (String)parameterValue,
                                     matchMode));
                             }
                             else
                             {
-                                criteria.add(${hibernateUtils.restrictionClass}.ilike(parameterName, parameterValue));
+                                criteria.add(Restrictions.ilike(parameterName, parameterValue.toString()));
                             }
                             break;
                         }
                         case SearchParameter.NOT_INSENSITIVE_LIKE_COMPARATOR:
                         {
-                            ${hibernateUtils.criterionPackage}.Criterion criterion;
+                            Criterion criterion;
                             if ((matchMode != null) && (parameterValue instanceof String))
                             {
-                                criterion = ${hibernateUtils.restrictionClass}.ilike(
+                                criterion = Restrictions.ilike(
                                     parameterName,
                                     (String)parameterValue,
                                     matchMode);
                             }
                             else
                             {
-                                criterion = ${hibernateUtils.restrictionClass}.ilike(parameterName, parameterValue);
+                                criterion = Restrictions.ilike(parameterName, parameterValue.toString());
                             }
-                            criteria.add(${hibernateUtils.restrictionClass}.not(criterion));
+                            criteria.add(Restrictions.not(criterion));
                             break;
                         }
                         case SearchParameter.EQUAL_COMPARATOR:
                         {
-                            criteria.add(${hibernateUtils.restrictionClass}.eq(parameterName, parameterValue));
+                            criteria.add(Restrictions.eq(parameterName, parameterValue));
                             break;
                         }
                         case SearchParameter.GREATER_THAN_OR_EQUAL_COMPARATOR:
                         {
-                            criteria.add(${hibernateUtils.restrictionClass}.ge(parameterName, parameterValue));
+                            criteria.add(Restrictions.ge(parameterName, parameterValue));
                             break;
                         }
                         case SearchParameter.GREATER_THAN_COMPARATOR:
                         {
-                            criteria.add(${hibernateUtils.restrictionClass}.gt(parameterName, parameterValue));
+                            criteria.add(Restrictions.gt(parameterName, parameterValue));
                             break;
                         }
                         case SearchParameter.LESS_THAN_OR_EQUAL_COMPARATOR:
                         {
-                            criteria.add(${hibernateUtils.restrictionClass}.le(parameterName, parameterValue));
+                            criteria.add(Restrictions.le(parameterName, parameterValue));
                             break;
                         }
                         case SearchParameter.LESS_THAN_COMPARATOR:
                         {
-                            criteria.add(${hibernateUtils.restrictionClass}.lt(parameterName, parameterValue));
+                            criteria.add(Restrictions.lt(parameterName, parameterValue));
                             break;
                         }
                         case SearchParameter.IN_COMPARATOR:
                         {
                             if (parameterValue instanceof Collection)
                             {
-                                criteria.add(${hibernateUtils.restrictionClass}.in(parameterName, (Collection<Object>)parameterValue));
+                                criteria.add(Restrictions.in(parameterName, (Collection<Object>)parameterValue));
                             }
                             break;
                         }
@@ -507,14 +510,14 @@ public class $criteriaSearchBaseName
                         {
                             if (parameterValue instanceof Collection)
                             {
-                                criteria.add(${hibernateUtils.restrictionClass}.not(${hibernateUtils.restrictionClass}.in(parameterName, (Collection<Object>)parameterValue)));
+                                criteria.add(Restrictions.not(Restrictions.in(parameterName, (Collection<Object>)parameterValue)));
                             }
                             break;
                         }
 #if ($hibernateUtils.version3OrLater)
                         case SearchParameter.NOT_EQUAL_COMPARATOR:
                         {
-                            criteria.add(${hibernateUtils.restrictionClass}.ne(parameterName, parameterValue));
+                            criteria.add(Restrictions.ne(parameterName, parameterValue));
                             break;
                         }
 #end
@@ -524,14 +527,14 @@ public class $criteriaSearchBaseName
                 }
                 else
                 {
-                    criteria.add(${hibernateUtils.restrictionClass}.isNull(parameterName));
+                    criteria.add(Restrictions.isNull(parameterName));
                 }
             }
         }
     }
 
     /**
-     * Adds an <code>${hibernateUtils.restrictionClass}</code> to a <code>Criteria</code>. The given <code>parameterValues</code>
+     * Adds an <code>Restrictions</code> to a <code>Criteria</code>. The given <code>parameterValues</code>
      * represents either an array of <code>String</code> or another object. The different values in the
      * array are added to a disjunction or conjunction which is connected with logical and to the other criteria of the
      * search.
@@ -544,21 +547,21 @@ public class $criteriaSearchBaseName
      * @param matchMode
      */
     private void addExpression(
-        ${hibernateUtils.basePackage}.Criteria criteria,
+        Criteria criteria,
         String parameterName,
         Object[] parameterValues,
         int comparator,
-        ${hibernateUtils.criterionPackage}.MatchMode matchMode)
+        MatchMode matchMode)
     {
         if (parameterValues != null)
         {
-            ${hibernateUtils.criterionPackage}.Disjunction disjunction = null;
-            ${hibernateUtils.criterionPackage}.Conjunction conjunction = null;
+            Disjunction disjunction = null;
+            Conjunction conjunction = null;
             switch (comparator)
             {
                 case SearchParameter.LIKE_COMPARATOR:
                 {
-                    disjunction = ${hibernateUtils.disjunctionClassName}.disjunction();
+                    disjunction = Restrictions.disjunction();
                     if ((matchMode != null) && (parameterValues instanceof String[]))
                     {
                         String[] stringParameterValues = (String[]) parameterValues;
@@ -566,12 +569,12 @@ public class $criteriaSearchBaseName
                         {
                             if (stringParameterValues[index] != null)
                             {
-                                disjunction.add(${hibernateUtils.restrictionClass}.like(
+                                disjunction.add(Restrictions.like(
                                     parameterName, stringParameterValues[index], matchMode));
                             }
                             else
                             {
-                                disjunction.add(${hibernateUtils.restrictionClass}
+                                disjunction.add(Restrictions
                                     .isNull(parameterName));
                             }
                         }
@@ -582,12 +585,12 @@ public class $criteriaSearchBaseName
                         {
                             if (parameterValues[index] != null)
                             {
-                                disjunction.add(${hibernateUtils.restrictionClass}.like(
-                                    parameterName, parameterValues[index]));
+                                disjunction.add(Restrictions.like(
+                                    parameterName, parameterValues[index].toString()));
                             }
                             else
                             {
-                                disjunction.add(${hibernateUtils.restrictionClass}
+                                disjunction.add(Restrictions
                                         .isNull(parameterName));
                             }
                         }
@@ -596,18 +599,18 @@ public class $criteriaSearchBaseName
                 }
                 case SearchParameter.INSENSITIVE_LIKE_COMPARATOR:
                 {
-                    disjunction = ${hibernateUtils.disjunctionClassName}.disjunction();
+                    disjunction = Restrictions.disjunction();
                     if ((matchMode != null) && (parameterValues instanceof String[]))
                     {
                         String[] stringParameterValues = (String[]) parameterValues;
                         for (int index = 0; index < parameterValues.length; index++)
                         {
                             if (stringParameterValues[index] != null) {
-                                disjunction.add(${hibernateUtils.restrictionClass}.ilike(
+                                disjunction.add(Restrictions.ilike(
                                     parameterName, stringParameterValues[index], matchMode));
                             }
                             else {
-                                disjunction.add(${hibernateUtils.restrictionClass}
+                                disjunction.add(Restrictions
                                     .isNull(parameterName));
                             }
                         }
@@ -618,12 +621,12 @@ public class $criteriaSearchBaseName
                         {
                             if (parameterValues[index] != null)
                             {
-                                disjunction.add(${hibernateUtils.restrictionClass}.ilike(
-                                    parameterName, parameterValues[index]));
+                                disjunction.add(Restrictions.ilike(
+                                    parameterName, parameterValues[index].toString()));
                             }
                             else
                             {
-                                disjunction.add(${hibernateUtils.restrictionClass}
+                                disjunction.add(Restrictions
                                         .isNull(parameterName));
                             }
                         }
@@ -632,112 +635,112 @@ public class $criteriaSearchBaseName
                 }
                 case SearchParameter.EQUAL_COMPARATOR:
                 {
-                    disjunction = ${hibernateUtils.disjunctionClassName}.disjunction();
+                    disjunction = Restrictions.disjunction();
                     for (int index = 0; index < parameterValues.length; index++)
                     {
                         if (parameterValues[index] != null)
                         {
-                            disjunction.add(${hibernateUtils.restrictionClass}.eq(parameterName,
+                            disjunction.add(Restrictions.eq(parameterName,
                                     parameterValues[index]));
                         }
                         else {
-                            disjunction.add(${hibernateUtils.restrictionClass}.isNull(parameterName));
+                            disjunction.add(Restrictions.isNull(parameterName));
                         }
                     }
                     break;
                 }
                 case SearchParameter.GREATER_THAN_OR_EQUAL_COMPARATOR:
                 {
-                    disjunction = ${hibernateUtils.disjunctionClassName}.disjunction();
+                    disjunction = Restrictions.disjunction();
                     for (int index = 0; index < parameterValues.length; index++)
                     {
                         if (parameterValues[index] != null)
                         {
-                            disjunction.add(${hibernateUtils.restrictionClass}.ge(parameterName,
+                            disjunction.add(Restrictions.ge(parameterName,
                                     parameterValues[index]));
                         }
                         else
                         {
-                            disjunction.add(${hibernateUtils.restrictionClass}.isNull(parameterName));
+                            disjunction.add(Restrictions.isNull(parameterName));
                         }
                     }
                     break;
                 }
                 case SearchParameter.GREATER_THAN_COMPARATOR:
                 {
-                    disjunction = ${hibernateUtils.disjunctionClassName}.disjunction();
+                    disjunction = Restrictions.disjunction();
                     for (int index = 0; index < parameterValues.length; index++)
                     {
                         if (parameterValues[index] != null)
                         {
-                            disjunction.add(${hibernateUtils.restrictionClass}.gt(parameterName,
+                            disjunction.add(Restrictions.gt(parameterName,
                                     parameterValues[index]));
                         }
                         else
                         {
-                            disjunction.add(${hibernateUtils.restrictionClass}.isNull(parameterName));
+                            disjunction.add(Restrictions.isNull(parameterName));
                         }
                     }
                     break;
                 }
                 case SearchParameter.LESS_THAN_OR_EQUAL_COMPARATOR:
                 {
-                    disjunction = ${hibernateUtils.disjunctionClassName}.disjunction();
+                    disjunction = Restrictions.disjunction();
                     for (int index = 0; index < parameterValues.length; index++)
                     {
                         if (parameterValues[index] != null)
                         {
-                            disjunction.add(${hibernateUtils.restrictionClass}.le(parameterName,
+                            disjunction.add(Restrictions.le(parameterName,
                                     parameterValues[index]));
                         }
                         else
                         {
-                            disjunction.add(${hibernateUtils.restrictionClass}.isNull(parameterName));
+                            disjunction.add(Restrictions.isNull(parameterName));
                         }
                     }
                     break;
                 }
                 case SearchParameter.LESS_THAN_COMPARATOR:
                 {
-                    disjunction = ${hibernateUtils.disjunctionClassName}.disjunction();
+                    disjunction = Restrictions.disjunction();
                     for (int index = 0; index < parameterValues.length; index++)
                     {
                         if (parameterValues[index] != null)
                         {
-                            disjunction.add(${hibernateUtils.restrictionClass}.lt(parameterName,
+                            disjunction.add(Restrictions.lt(parameterName,
                                     parameterValues[index]));
                         }
                         else
                         {
-                            disjunction.add(${hibernateUtils.restrictionClass}.isNull(parameterName));
+                            disjunction.add(Restrictions.isNull(parameterName));
                         }
                     }
                     break;
                 }
                 case SearchParameter.IN_COMPARATOR:
                 {
-                    criteria.add(${hibernateUtils.restrictionClass}.in(parameterName, parameterValues));
+                    criteria.add(Restrictions.in(parameterName, parameterValues));
                     break;
                 }
                 case SearchParameter.NOT_IN_COMPARATOR:
                 {
-                    criteria.add(${hibernateUtils.restrictionClass}.not(${hibernateUtils.restrictionClass}.in(parameterName, parameterValues)));
+                    criteria.add(Restrictions.not(Restrictions.in(parameterName, parameterValues)));
                     break;
                 }
 #if ($hibernateUtils.version3OrLater)
                 case SearchParameter.NOT_EQUAL_COMPARATOR:
                 {
-                    conjunction = ${hibernateUtils.disjunctionClassName}.conjunction();
+                    conjunction = Restrictions.conjunction();
                     for (int index = 0; index < parameterValues.length; index++)
                     {
                         if (parameterValues[index] != null)
                         {
-                            conjunction.add(${hibernateUtils.restrictionClass}.ne(parameterName,
+                            conjunction.add(Restrictions.ne(parameterName,
                                     parameterValues[index]));
                         }
                         else
                         {
-                            conjunction.add(${hibernateUtils.restrictionClass}.isNotNull(parameterName));
+                            conjunction.add(Restrictions.isNotNull(parameterName));
                         }
                     }
                     break;
@@ -763,18 +766,18 @@ public class $criteriaSearchBaseName
 #if ($hibernateUtils.version3OrLater)
                 case SearchParameter.EMPTY_COMPARATOR:
                 {
-                    criteria.add(${hibernateUtils.restrictionClass}.isEmpty(parameterName));
+                    criteria.add(Restrictions.isEmpty(parameterName));
                     break;
                 }
                 case SearchParameter.NOT_EMPTY_COMPARATOR:
                 {
-                    criteria.add(${hibernateUtils.restrictionClass}.isNotEmpty(parameterName));
+                    criteria.add(Restrictions.isNotEmpty(parameterName));
                     break;
                 }
 #end
                 default:
                 {
-                    criteria.add(${hibernateUtils.restrictionClass}.isNull(parameterName));
+                    criteria.add(Restrictions.isNull(parameterName));
                 }
             }
         }
@@ -791,22 +794,19 @@ public class $criteriaSearchBaseName
      * @return criteria The Criteria for the childEntityName.
      * @throws ${hibernateUtils.basePackage}.HibernateException
      */
-    private ${hibernateUtils.basePackage}.Criteria locateCriteria(String childEntityName, ${hibernateUtils.basePackage}.Criteria parentCriteria) throws ${hibernateUtils.basePackage}.HibernateException
+    private Criteria locateCriteria(String childEntityName, Criteria parentCriteria) throws ${hibernateUtils.basePackage}.HibernateException
     {
         if (this.childCriteriaMap.containsKey(childEntityName))
         {
             return this.childCriteriaMap.get(childEntityName);
         }
-        ${hibernateUtils.basePackage}.Criteria childCriteria = parentCriteria.createCriteria(childEntityName);
-        if (this.configuration.isForceEagerLoading())
-        {
-            parentCriteria.setFetchMode(childEntityName, ${hibernateUtils.basePackage}.FetchMode.${hibernateUtils.eagerFetchMode});
-        }
+        // the joined entity is selected with it, so isForceEagerLoading() needs nothing more
+        Criteria childCriteria = parentCriteria.createCriteria(childEntityName);
 
         // Hibernate does not support a 'unique' identifier. As a search may contain outer joins,
         // duplicates in the resultList are possible. We eliminate any duplicates here, creating a
         // distinctified resultSet (Suggestion from Hibernate itself; see www.hibernate.org's FAQ's).
-        parentCriteria.setResultTransformer(${hibernateUtils.basePackage}.criterion.CriteriaSpecification.DISTINCT_ROOT_ENTITY);
+        parentCriteria.setResultTransformer(CriteriaSpecification.DISTINCT_ROOT_ENTITY);
         this.childCriteriaMap.put(childEntityName, childCriteria);
         return childCriteria;
     }

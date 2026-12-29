@@ -180,6 +180,9 @@ def exists(sql):
 
 def negations(sql):
     """not (a=? or a is null) is a<>? and a is not null, and not a<? is a>=?, also with null values."""
+    # HQL compares "like" with true, and the negation of that is "<> true", which is null for null values too
+    sql = re.sub(r'\(([\w.]+ i?like \?)\)\s*<>\s*true\b', r'not \1', sql)
+    sql = re.sub(r'\bnot ([\w.]+) in \(', r'\1 not in (', sql)
     start = 0
     while True:
         match = re.compile(r'\bnot (?=\(|[\w.]+=\?)').search(sql, start)
@@ -254,6 +257,22 @@ def normalize(sql, without=None):
     return re.sub(r"'(\d+)'", lambda match: texts[int(match.group(1))], sql)
 
 
+def named_columns(old_sql, new_sql):
+    """
+    The snapshots name up to three columns in a row and count more. Four of a table are named if its id is selected apart from the others: the names instead of the number
+    then, if there are as many. For a left joined collection the legacy API selects two more, see below.
+    """
+    new_first = new_sql.partition('\n')[0]
+    first, line_break, others = old_sql.partition('\n')
+
+    def names(match):
+        table, number = match.group(1), int(match.group(2))
+        named = re.findall(r'\b' + table + r'\.\w+', new_first)
+        collection = re.search(r'\sleft outer join \w+ ' + table + r'\s+on \w+\.id=' + table + r'\.(?!id\b)', old_sql)
+        return ', '.join(named) if len(named) > 3 and number == len(named) + (2 if collection else 0) else match.group()
+    return re.sub(r'\b(\w+)\.\{(\d+) columns\}', names, first) + line_break + others
+
+
 def collection_columns(old_sql, new_sql):
     """
     For a collection joined with "left", the legacy API selects two columns twice: the key of the collection, and the id of the element. For a many-to-many it does so
@@ -279,6 +298,11 @@ def collection_columns(old_sql, new_sql):
             first = shorter.replace('%s.id, %s.id' % (table, table), '%s.id' % table, 1)
         elif new_counts.get(table) and '%s.{%d columns}' % (table, int(new_counts[table]) + 1) in shorter:
             first = shorter.replace('%s.{%d columns}' % (table, int(new_counts[table]) + 1), '%s.{%s columns}' % (table, new_counts[table]), 1)
+        else:
+            # up to three columns are named
+            names = ', '.join(re.findall(r'\b' + table + r'\.\w+', new_first))
+            if names and names in new_first:
+                first = shorter.replace('%s.{%d columns}' % (table, names.count(',') + 2), names, 1)
     return re.sub(columns, count, first) + line_break + others
 
 
@@ -332,6 +356,7 @@ def main(old_directory, new_directory):
                     continue
                 total += 1
                 old_text, new_text = normalize(old_sql), normalize(new_sql)
+                old_text = named_columns(old_text, new_text)
                 if old_text != new_text and collection_columns(old_text, new_text) == new_text:
                     counts[COLLECTION_COLUMNS] += 1
                     examples.setdefault(COLLECTION_COLUMNS, (where, old_sql, new_sql))
@@ -340,6 +365,7 @@ def main(old_directory, new_directory):
                     continue
                 for kind, function in KINDS:
                     old_text, new_text = normalize(old_sql, kind), normalize(new_sql, kind)
+                    old_text = named_columns(old_text, new_text)
                     if collection_columns(old_text, new_text) != new_text:
                         counts[kind] += 1
                         if kind not in examples or len(old_sql) < len(examples[kind][1]):

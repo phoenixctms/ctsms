@@ -14,12 +14,12 @@ import java.util.Iterator;
 
 import org.phoenixctms.ctsms.compare.VOIDComparator;
 import org.phoenixctms.ctsms.enumeration.HyperlinkModule;
+import org.phoenixctms.ctsms.query.CriteriaUtil;
+import org.phoenixctms.ctsms.query.SubCriteriaMap;
 import org.phoenixctms.ctsms.query.criteria.Criteria;
-import org.phoenixctms.ctsms.query.criteria.CriteriaUtil;
 import org.phoenixctms.ctsms.query.criteria.DetachedCriteria;
 import org.phoenixctms.ctsms.query.criteria.Projections;
 import org.phoenixctms.ctsms.query.criteria.Restrictions;
-import org.phoenixctms.ctsms.query.criteria.SubCriteriaMap;
 import org.phoenixctms.ctsms.query.criteria.Subqueries;
 import org.phoenixctms.ctsms.util.CoreUtil;
 import org.phoenixctms.ctsms.vo.CourseOutVO;

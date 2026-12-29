@@ -1,0 +1,6929 @@
+== loadAll: AddressTypeDao
+count: 3
+AddressType in any order: 8201 8202 8203
+sql, executed 1x:
+  select addresstyp0_.{7 columns}
+  from ADDRESS_TYPE addresstyp0_
+
+== loadAll: AlphaIdDao
+count: 9
+AlphaId in any order: 8011 8012 8013 8014 8015 8016 8017 8018 805
+sql, executed 1x:
+  select alphaidimp0_.{10 columns}
+  from ALPHA_ID alphaidimp0_
+
+== loadAll: AnimalContactParticularsDao
+count: 2
+AnimalContactParticulars in any order: 1109 1110
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+
+== loadAll: AnnouncementDao
+count: 4
+Announcement in any order: 8331 8332 8333 8334
+sql, executed 1x:
+  select announceme0_.{4 columns}
+  from ANNOUNCEMENT announceme0_
+
+== loadAll: AspAtcCodeDao
+count: 7
+AspAtcCode in any order: 8041 8042 8043 8044 8045 8046 8047
+sql, executed 1x:
+  select aspatccode0_.{4 columns}
+  from ASP_ATC_CODE aspatccode0_
+
+== loadAll: AspDao
+count: 6
+Asp in any order: 10002 8021 8022 8023 8024 8025
+sql, executed 1x:
+  select aspimpl0_.{16 columns}
+  from ASP aspimpl0_
+
+== loadAll: AspSubstanceDao
+count: 6
+AspSubstance in any order: 10001 8031 8032 8033 8034 8035
+sql, executed 1x:
+  select aspsubstan0_.ID, aspsubstan0_.NAME, aspsubstan0_.REVISION
+  from ASP_SUBSTANCE aspsubstan0_
+
+== loadAll: AuthTokenDao
+count: 4
+AuthToken in any order: 8301 8302 8303 8304
+sql, executed 1x:
+  select authtokeni0_.{8 columns}
+  from AUTH_TOKEN authtokeni0_
+
+== loadAll: BankAccountDao
+count: 4
+BankAccount in any order: 7081 8276 8277 8278
+sql, executed 1x:
+  select bankaccoun0_.{25 columns}
+  from BANK_ACCOUNT bankaccoun0_
+
+== loadAll: BankIdentificationDao
+count: 5
+BankIdentification in any order: 8271 8272 8273 8274 8275
+sql, executed 1x:
+  select bankidenti0_.{4 columns}
+  from BANK_IDENTIFICATION bankidenti0_
+
+== loadAll: BundleTextDao
+count: 13
+BundleText in any order: 7051 8351 8352 8353 8354 8355 8356 8357 911 912 913 914 915
+sql, executed 1x:
+  select bundletext0_.{8 columns}
+  from BUNDLE_TEXT bundletext0_
+
+== loadAll: CategoryPresetDao
+count: 0
+in any order: 
+sql, executed 1x:
+  select categorypr0_.{4 columns}
+  from CATEGORY_PRESET categorypr0_
+
+== loadAll: ContactDetailTypeDao
+count: 3
+ContactDetailType in any order: 8211 8212 8213
+sql, executed 1x:
+  select contactdet0_.{13 columns}
+  from CONTACT_DETAIL_TYPE contactdet0_
+
+== loadAll: CountryDao
+count: 4
+Country in any order: 8261 8262 8263 8264
+sql, executed 1x:
+  select countryimp0_.ID, countryimp0_.COUNTRY_NAME, countryimp0_.COUNTRY_CODE
+  from COUNTRY countryimp0_
+
+== loadAll: CourseCategoryDao
+count: 2
+CourseCategory in any order: 6003 802
+sql, executed 1x:
+  select coursecate0_.{6 columns}
+  from COURSE_CATEGORY coursecate0_
+
+== loadAll: CourseDao
+count: 17
+Course in any order: 5003 831 832 833 834 835 836 837 838 841 842 843 844 845 846 847 848
+sql, executed 1x:
+  select courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+
+== loadAll: CourseParticipationStatusEntryDao
+count: 10
+CourseParticipationStatusEntry in any order: 6181 6182 6183 6184 6185 6186 6187 6188 6189 6190
+sql, executed 1x:
+  select coursepart0_.{17 columns}
+  from COURSE_PARTICIPATION_STATUS_ENTRY coursepart0_
+
+== loadAll: CourseParticipationStatusTypeDao
+count: 4
+CourseParticipationStatusType in any order: 6161 6162 6163 8247
+sql, executed 1x:
+  select coursepart0_.{13 columns}
+  from COURSE_PARTICIPATION_STATUS_TYPE coursepart0_
+
+== loadAll: CriteriaDao
+count: 14
+Criteria in any order: 5020 5021 5022 5023 5024 5025 5026 5027 5028 8341 8342 8343 8344 8345
+sql, executed 1x:
+  select criteriaim0_.{11 columns}
+  from CRITERIA criteriaim0_
+
+== loadAll: CriterionDao
+count: 0
+in any order: 
+sql, executed 1x:
+  select criterioni0_.{14 columns}
+  from CRITERION criterioni0_
+
+== loadAll: CriterionPropertyDao
+count: 473
+CriterionProperty in any order: 10002 10003 10004 10005 10006 10007 10008 10009 10010 10011 10012 10013 10014 10015 10016 10017 10018 10019 10020 10021 10022 10023 10024 10025 10026 10027 10029 10030 10031 10032 10033 10034 10035 10036 10037 10038 10039 10040 10041 10042 10043 10044 10045 10046 10047 10048 10049 10050 10051 10052 10053 10054 10055 10056 10057 10058 10059 10060 10061 10062 10063 10064 10065 10066 10067 10068 10069 10070 10071 10072 10073 10074 10075 10076 10078 10080 10081 10082 10083 10084 10085 10086 10087 10088 10089 10090 10091 10092 10093 10094 10095 10096 10097 10098 10099 10100 10101 10102 10103 10104 10105 10106 10107 10109 10110 10111 10112 10113 10114 10115 10116 10117 10118 10119 10120 10121 10122 10123 10124 10125 10126 10127 10128 10129 10130 10131 10132 10133 10134 10135 10136 10137 10138 10139 10140 10141 10142 10143 10144 10145 10146 10147 10148 10149 10151 10152 10153 10154 10155 10156 10157 10158 10159 10160 10161 10162 10163 10164 10165 10166 10167 10168 10169 10170 10171 10172 10173 10174 10175 10176 10177 10178 10179 10180 10181 10182 10183 10184 10185 10186 10187 10188 10189 10190 10191 10192 10193 10194 10195 10196 10197 10198 10201 10202 10203 10204 10205 10206 10207 10208 10209 10210 10211 10212 10213 10214 10215 10217 10218 10219 10220 10221 10222 10223 10224 10225 10226 10227 10228 10229 10230 10231 10232 10233 10234 10235 10236 10237 10238 10239 10240 10241 10242 10243 10244 10245 10246 10247 10248 10249 10250 10251 10252 10253 10254 10255 10256 10257 10258 10259 10260 10261 10262 10263 10264 10265 10266 10267 10268 10269 10270 10271 10272 10273 10274 10275 10276 10277 10278 10279 10280 10281 10282 10283 10284 10285 10286 10287 10288 10289 10290 10291 10292 10293 10294 10295 10296 10297 10298 10299 10300 10301 10302 10303 10304 10305 10306 10307 10308 10309 10310 10311 10312 10313 10314 10315 10316 10317 10318 10319 10320 10321 10322 10323 10324 10325 10326 10327 10328 10329 10330 10331 10332 10333 10334 10335 10336 10337 10338 10339 10340 10341 10342 10343 10344 10345 10346 10347 10348 10349 10350 10351 10352 10353 10354 10355 10356 10357 10359 10360 10361 10362 10363 10364 10365 10366 10367 10368 10369 10370 10371 10372 10373 10374 10375 10376 10377 10378 10379 10380 10381 10382 10383 10384 10385 10386 10387 10388 10389 10390 10391 10392 10393 10394 10395 10396 10397 10398 10401 10402 10403 10404 10405 10406 10407 10408 10409 10410 10411 10412 10413 10414 10415 10416 10417 10418 10419 10420 10421 10422 10423 10424 10425 10426 10427 10428 10429 10430 10431 10432 10433 10434 10435 10436 10437 10438 10439 10440 10441 10442 10443 10444 10445 10446 10447 10448 10449 10451 10452 10453 10454 10455 10456 10457 10458 10459 10460 10461 10462 10463 10464 10465 10466 10467 10468 10469 10470 10471 10472 10473 5015 5016 6005 6006 701 702 703 7091 8001 8002 8003 8004 8005
+sql, executed 1x:
+  select criterionp0_.{15 columns}
+  from CRITERION_PROPERTY criterionp0_
+
+== loadAll: CriterionRestrictionDao
+count: 100
+CriterionRestriction in any order: 720 721 722 723 724 725 726 727 728 729 730 731 732 733 734 735 736 737 738 739 740 741 742 743 744 745 746 747 748 749 750 751 752 753 754 755 756 757 758 759 760 761 762 763 764 765 766 767 768 769 770 771 772 773 774 775 776 777 778 779 780 781 782 783 784 785 786 787 788 789 790 791 792 793 794 795 796 797 798 799 800 801 802 803 804 805 806 807 808 809 810 811 812 813 814 815 816 817 818 819
+sql, executed 1x:
+  select criterionr0_.ID, criterionr0_.RESTRICTION, criterionr0_.NAME_L10N_KEY
+  from CRITERION_RESTRICTION criterionr0_
+
+== loadAll: CriterionTieDao
+count: 7
+CriterionTie in any order: 710 711 712 713 714 715 716
+sql, executed 1x:
+  select criteriont0_.ID, criteriont0_.TIE, criteriont0_.NAME_L10N_KEY
+  from CRITERION_TIE criteriont0_
+
+== loadAll: CvPositionDao
+count: 4
+CvPosition in any order: 8251 8252 8253 8254
+sql, executed 1x:
+  select cvposition0_.{13 columns}
+  from CV_POSITION cvposition0_
+
+== loadAll: CvSectionDao
+count: 3
+CvSection in any order: 6171 6172 8243
+sql, executed 1x:
+  select cvsectioni0_.{7 columns}
+  from CV_SECTION cvsectioni0_
+
+== loadAll: DataTableColumnDao
+count: 4
+DataTableColumn in any order: 8321 8322 8323 8324
+sql, executed 1x:
+  select datatablec0_.{5 columns}
+  from DATA_TABLE_COLUMN datatablec0_
+
+== loadAll: DepartmentDao
+count: 2
+Department in any order: 101 102
+sql, executed 1x:
+  select department0_.{12 columns}
+  from DEPARTMENT department0_
+
+== loadAll: DiagnosisDao
+count: 13
+Diagnosis in any order: 8111 8112 8113 8114 851 852 853 854 855 856 857 858 859
+sql, executed 1x:
+  select diagnosisi0_.{11 columns}
+  from DIAGNOSIS diagnosisi0_
+
+== loadAll: DutyRosterTurnDao
+count: 14
+DutyRosterTurn in any order: 6121 6122 6123 6124 6125 6126 821 822 823 824 825 826 827 828
+sql, executed 1x:
+  select dutyroster0_.{13 columns}
+  from DUTY_ROSTER_TURN dutyroster0_
+
+== loadAll: ECRFChartDao
+count: 4
+ECRFChart in any order: 8371 8372 8373 8374
+sql, executed 1x:
+  select ecrfcharti0_.{9 columns}
+  from ecrf_chart ecrfcharti0_
+
+== loadAll: ECRFDao
+count: 8
+ECRF in any order: 2101 2102 2103 2104 2105 2106 2107 881
+sql, executed 1x:
+  select ecrfimpl0_.{18 columns}
+  from ecrf ecrfimpl0_
+
+== loadAll: ECRFFieldDao
+count: 13
+ECRFField in any order: 2201 2202 2203 2204 2211 2212 2213 2221 2222 2231 891 892 893
+sql, executed 1x:
+  select ecrffieldi0_.{24 columns}
+  from ecrf_field ecrffieldi0_
+
+== loadAll: ECRFFieldStatusEntryDao
+count: 24
+ECRFFieldStatusEntry in any order: 2401 2402 2403 2404 2405 2406 2407 2408 2409 2410 2411 2412 2413 2414 2421 2422 2423 2424 2431 2432 2433 2441 2442 2443
+sql, executed 1x:
+  select ecrffields0_.{12 columns}
+  from ecrf_field_status_entry ecrffields0_
+
+== loadAll: ECRFFieldStatusTypeDao
+count: 10
+ECRFFieldStatusType in any order: 2021 2022 2023 2024 2025 2026 2027 2028 2029 2030
+sql, executed 1x:
+  select ecrffields0_.{13 columns}
+  from ecrf_field_status_type ecrffields0_
+
+== loadAll: ECRFFieldValueDao
+count: 24
+ECRFFieldValue in any order: 2301 2302 2303 2304 2305 2306 2307 2311 2312 2313 2314 2315 2321 2322 2323 2324 2325 2326 2331 2332 2333 2334 2341 2342
+sql, executed 1x:
+  select ecrffieldv0_.{12 columns}
+  from ecrf_field_value ecrffieldv0_
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  -- 3301, 3302, 3303, 3304, 3305, 3306, 3307, 3311, 3312, 3313, 3314, 3315, 3321, 3322, 3323, 3324
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?, ?, ?, ?, ?, ?, ?)
+  -- 3325, 3326, 3331, 3332, 3333, 3334, 3341, 3342
+
+== loadAll: ECRFStatusActionDao
+count: 2
+ECRFStatusAction in any order: 2051 2052
+sql, executed 1x:
+  select ecrfstatus0_.ID, ecrfstatus0_.ACTION
+  from ecrf_status_action ecrfstatus0_
+
+== loadAll: ECRFStatusEntryDao
+count: 11
+ECRFStatusEntry in any order: 2501 2502 2503 2504 2505 2506 2507 2508 2509 2510 2511
+sql, executed 1x:
+  select ecrfstatus0_.{12 columns}
+  from ecrf_status_entry ecrfstatus0_
+
+== loadAll: ECRFStatusTypeDao
+count: 7
+ECRFStatusType in any order: 2041 2042 2043 2044 2045 2046 2047
+sql, executed 1x:
+  select ecrfstatus0_.{14 columns}
+  from ecrf_status_type ecrfstatus0_
+sql, executed 1x:
+  select actions0_.E_C_R_F_STATUS_TYPES_FK, actions0_.ACTIONS_FK, ecrfstatus1_.ID, ecrfstatus1_.ACTION
+  from ecrf_status_type_action actions0_
+  inner join ecrf_status_action ecrfstatus1_ on actions0_.ACTIONS_FK=ecrfstatus1_.ID
+  where actions0_.E_C_R_F_STATUS_TYPES_FK in (?, ?, ?, ?, ?, ?, ?)
+  -- 2041, 2042, 2043, 2044, 2045, 2046, 2047
+
+== loadAll: ErrorDao
+count: 0
+in any order: 
+sql, executed 1x:
+  select errorimpl0_.{8 columns}
+  from ERROR errorimpl0_
+
+== loadAll: FileDao
+count: 14
+File in any order: 10003 5211 5212 5213 5214 5215 5216 5217 5218 5221 5222 5223 5224 5225
+sql, executed 1x:
+  select fileimpl0_.{34 columns}
+  from FILE fileimpl0_
+
+== loadAll: FileFolderPresetDao
+count: 203
+FileFolderPreset in any order: 5231 5232 5233 5701 5702 5703 5704 5705 5706 5707 5708 5709 5710 5711 5712 5713 5714 5715 5716 5717 5718 5719 5720 5721 5722 5723 5724 5725 5726 5727 5728 5729 5730 5731 5732 5733 5734 5735 5736 5737 5738 5739 5740 5741 5742 5743 5744 5745 5746 5747 5748 5749 5750 5751 5752 5753 5754 5755 5756 5757 5758 5759 5760 5761 5762 5763 5764 5765 5766 5767 5768 5769 5770 5771 5772 5773 5774 5775 5776 5777 5778 5779 5780 5781 5782 5783 5784 5785 5786 5787 5788 5789 5790 5791 5792 5793 5794 5795 5796 5797 5798 5799 5800 5801 5802 5803 5804 5805 5806 5807 5808 5809 5810 5811 5812 5813 5814 5815 5816 5817 5818 5819 5820 5821 5822 5823 5824 5825 5826 5827 5828 5829 5830 5831 5832 5833 5834 5835 5836 5837 5838 5839 5840 5841 5842 5843 5844 5845 5846 5847 5848 5849 5850 5851 5852 5853 5854 5855 5856 5857 5858 5859 5860 5861 5862 5863 5864 5865 5866 5867 5868 5869 5870 5871 5872 5873 5874 5875 5876 5877 5878 5879 5880 5881 5882 5883 5884 5885 5886 5887 5888 5889 5890 5891 5892 5893 5894 5895 5896 5897 5898 5899 5900
+sql, executed 1x:
+  select filefolder0_.ID, filefolder0_.MODULE, filefolder0_.LOGICAL_PATH
+  from FILE_FOLDER_PRESET filefolder0_
+
+== loadAll: HolidayDao
+count: 4
+Holiday in any order: 8281 8282 8283 8284
+sql, executed 1x:
+  select holidayimp0_.{10 columns}
+  from HOLIDAY holidayimp0_
+
+== loadAll: HyperlinkCategoryDao
+count: 5
+HyperlinkCategory in any order: 8221 8222 8223 8224 8225
+sql, executed 1x:
+  select hyperlinkc0_.{5 columns}
+  from HYPERLINK_CATEGORY hyperlinkc0_
+
+== loadAll: HyperlinkDao
+count: 8
+Hyperlink in any order: 8141 8142 8143 8144 8145 8146 8147 8148
+sql, executed 1x:
+  select hyperlinki0_.{13 columns}
+  from HYPERLINK hyperlinki0_
+
+== loadAll: IcdSystBlockDao
+count: 4
+IcdSystBlock in any order: 8063 8064 8065 8066
+sql, executed 1x:
+  select icdsystblo0_.{5 columns}
+  from ICD_SYST_BLOCK icdsystblo0_
+
+== loadAll: IcdSystCategoryDao
+count: 4
+IcdSystCategory in any order: 8067 8068 8069 8070
+sql, executed 1x:
+  select icdsystcat0_.{5 columns}
+  from ICD_SYST_CATEGORY icdsystcat0_
+
+== loadAll: IcdSystDao
+count: 3
+IcdSyst in any order: 806 8061 8062
+sql, executed 1x:
+  select icdsystimp0_.{5 columns}
+  from ICD_SYST icdsystimp0_
+
+== loadAll: IcdSystModifierDao
+count: 0
+in any order: 
+sql, executed 1x:
+  select icdsystmod0_.{4 columns}
+  from ICD_SYST_MODIFIER icdsystmod0_
+
+== loadAll: InputFieldDao
+count: 15
+InputField in any order: 2091 2092 4021 4022 4023 4024 4025 4026 611 612 613 7001 7002 7003 7004
+sql, executed 1x:
+  select inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+
+== loadAll: InputFieldSelectionSetValueDao
+count: 14
+InputFieldSelectionSetValue in any order: 4031 4032 4033 4034 4035 4036 7011 7012 7013 7014 7015 7016 7017 7018
+sql, executed 1x:
+  select inputfield0_.{15 columns}
+  from INPUT_FIELD_SELECTION_SET_VALUE inputfield0_
+
+== loadAll: InputFieldUnitDao
+count: 4
+InputFieldUnit in any order: 7061 7062 7063 7064
+sql, executed 1x:
+  select inputfield0_.{17 columns}
+  from INPUT_FIELD_UNIT inputfield0_
+
+== loadAll: InputFieldValueDao
+count: 64
+InputFieldValue in any order: 3301 3302 3303 3304 3305 3306 3307 3311 3312 3313 3314 3315 3321 3322 3323 3324 3325 3326 3331 3332 3333 3334 3341 3342 4401 4402 4403 4404 4405 4411 4412 4413 4414 4415 4421 4422 4423 4431 4432 4433 4436 4437 4441 4442 4443 4451 4461 4462 4463 651 652 653 654 655 656 7131 7132 7133 7134 7135 7136 7137 7138 7139
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+
+== loadAll: InquiryDao
+count: 10
+Inquiry in any order: 601 602 603 604 7021 7022 7023 7024 7025 7026
+sql, executed 1x:
+  select inquiryimp0_.{23 columns}
+  from INQUIRY inquiryimp0_
+
+== loadAll: InquiryValueDao
+count: 15
+InquiryValue in any order: 631 632 633 634 635 636 7031 7032 7033 7034 7035 7036 7037 7038 7039
+sql, executed 1x:
+  select inquiryval0_.{8 columns}
+  from INQUIRY_VALUE inquiryval0_
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  -- 651, 652, 653, 654, 655, 656, 7131, 7132, 7133, 7134
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?, ?, ?, ?)
+  -- 7135, 7136, 7137, 7138, 7139
+
+== loadAll: InventoryBookingDao
+count: 9
+InventoryBooking in any order: 6101 6102 6103 6104 6105 6106 6107 6108 6109
+sql, executed 1x:
+  select inventoryb0_.{13 columns}
+  from INVENTORY_BOOKING inventoryb0_
+
+== loadAll: InventoryCategoryDao
+count: 3
+InventoryCategory in any order: 5004 6001 6002
+sql, executed 1x:
+  select inventoryc0_.{8 columns}
+  from INVENTORY_CATEGORY inventoryc0_
+
+== loadAll: InventoryDao
+count: 4
+Inventory in any order: 5005 5006 6041 6042
+sql, executed 1x:
+  select inventoryi0_.{14 columns}
+  from INVENTORY inventoryi0_
+
+== loadAll: InventoryStatusEntryDao
+count: 5
+InventoryStatusEntry in any order: 6061 6062 6063 6064 6065
+sql, executed 1x:
+  select inventorys0_.{11 columns}
+  from INVENTORY_STATUS_ENTRY inventorys0_
+
+== loadAll: InventoryStatusTypeDao
+count: 3
+InventoryStatusType in any order: 6051 6052 6053
+sql, executed 1x:
+  select inventorys0_.{7 columns}
+  from INVENTORY_STATUS_TYPE inventorys0_
+
+== loadAll: InventoryTagDao
+count: 3
+InventoryTag in any order: 8231 8232 8233
+sql, executed 1x:
+  select inventoryt0_.{7 columns}
+  from INVENTORY_TAG inventoryt0_
+
+== loadAll: InventoryTagValueDao
+count: 3
+InventoryTagValue in any order: 8234 8235 8236
+sql, executed 1x:
+  select inventoryt0_.{7 columns}
+  from INVENTORY_TAG_VALUE inventoryt0_
+
+== loadAll: JobDao
+count: 9
+Job in any order: 5511 5512 5513 5514 5515 5516 5517 5518 5519
+sql, executed 1x:
+  select jobimpl0_.{23 columns}
+  from JOB jobimpl0_
+
+== loadAll: JobTypeDao
+count: 7
+JobType in any order: 5501 5502 5503 5504 5505 5506 8244
+sql, executed 1x:
+  select jobtypeimp0_.{16 columns}
+  from JOB_TYPE jobtypeimp0_
+
+== loadAll: JournalCategoryDao
+count: 3
+JournalCategory in any order: 5011 5012 807
+sql, executed 1x:
+  select journalcat0_.{8 columns}
+  from JOURNAL_CATEGORY journalcat0_
+
+== loadAll: JournalEntryDao
+count: 49
+JournalEntry in any order: 5101 5102 5103 5104 5105 5106 5107 5108 5109 5110 5111 5112 5113 5114 5115 5116 5117 5118 5119 5120 5121 5122 5123 5124 5125 5126 5127 5128 5129 5130 5131 5132 5133 5134 5135 5141 5142 5143 5144 5145 5146 5147 5148 5149 871 872 873 874 875
+sql, executed 1x:
+  select journalent0_.{27 columns}
+  from JOURNAL_ENTRY journalent0_
+
+== loadAll: KeyPairDao
+count: 4
+KeyPair in any order: 111 112 9173 9174
+sql, executed 1x:
+  select keypairimp0_.{10 columns}
+  from KEY_PAIR keypairimp0_
+sql, executed 4x:
+  select userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.KEY_PAIR_FK=?
+  -- 111
+  -- 112
+  -- 9173
+  -- 9174
+
+== loadAll: LecturerCompetenceDao
+count: 2
+LecturerCompetence in any order: 804 8241
+sql, executed 1x:
+  select lecturerco0_.{4 columns}
+  from LECTURER_COMPETENCE lecturerco0_
+
+== loadAll: LecturerDao
+count: 3
+Lecturer in any order: 8245 8246 862
+sql, executed 1x:
+  select lecturerim0_.{7 columns}
+  from LECTURER lecturerim0_
+
+== loadAll: MaintenanceScheduleItemDao
+count: 7
+MaintenanceScheduleItem in any order: 6151 6152 6153 6154 6155 6156 6157
+sql, executed 1x:
+  select maintenanc0_.{22 columns}
+  from MAINTENANCE_SCHEDULE_ITEM maintenanc0_
+
+== loadAll: MaintenanceTypeDao
+count: 2
+MaintenanceType in any order: 6141 8242
+sql, executed 1x:
+  select maintenanc0_.{4 columns}
+  from MAINTENANCE_TYPE maintenanc0_
+
+== loadAll: MassMailDao
+count: 4
+MassMail in any order: 4701 5411 5412 5413
+sql, executed 1x:
+  select massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+
+== loadAll: MassMailRecipientDao
+count: 8
+MassMailRecipient in any order: 5421 5422 5423 5424 5425 5426 5427 5428
+sql, executed 1x:
+  select massmailre0_.{22 columns}
+  from MASS_MAIL_RECIPIENT massmailre0_
+
+== loadAll: MassMailStatusTypeDao
+count: 3
+MassMailStatusType in any order: 4703 5402 5403
+sql, executed 1x:
+  select massmailst0_.{7 columns}
+  from MASS_MAIL_STATUS_TYPE massmailst0_
+
+== loadAll: MassMailTypeDao
+count: 2
+MassMailType in any order: 4702 5401
+sql, executed 1x:
+  select massmailty0_.{8 columns}
+  from MASS_MAIL_TYPE massmailty0_
+
+== loadAll: MedicationDao
+count: 6
+Medication in any order: 8131 8132 8133 8134 8135 8136
+sql, executed 1x:
+  select medication0_.{15 columns}
+  from MEDICATION medication0_
+
+== loadAll: MimeTypeDao
+count: 3
+MimeType in any order: 5201 5202 8361
+sql, executed 1x:
+  select mimetypeim0_.{6 columns}
+  from MIME_TYPE mimetypeim0_
+
+== loadAll: MoneyTransferDao
+count: 12
+MoneyTransfer in any order: 501 502 503 504 505 506 507 7071 7072 7073 7074 7075
+sql, executed 1x:
+  select moneytrans0_.{19 columns}
+  from MONEY_TRANSFER moneytrans0_
+
+== loadAll: NotificationDao
+count: 5
+Notification in any order: 5311 5312 5313 5314 5315
+sql, executed 1x:
+  select notificati0_.{26 columns}
+  from NOTIFICATION notificati0_
+
+== loadAll: NotificationRecipientDao
+count: 9
+NotificationRecipient in any order: 5321 5322 5323 5324 5325 5326 5327 8381 8382
+sql, executed 1x:
+  select notificati0_.{8 columns}
+  from NOTIFICATION_RECIPIENT notificati0_
+
+== loadAll: NotificationTypeDao
+count: 3
+NotificationType in any order: 5301 5302 5303
+sql, executed 1x:
+  select notificati0_.{9 columns}
+  from NOTIFICATION_TYPE notificati0_
+
+== loadAll: OpsCodeDao
+count: 7
+OpsCode in any order: 8071 8072 8073 8074 8075 8076 8077
+sql, executed 1x:
+  select opscodeimp0_.{9 columns}
+  from OPS_CODE opscodeimp0_
+
+== loadAll: OpsSystBlockDao
+count: 4
+OpsSystBlock in any order: 8083 8084 8085 8086
+sql, executed 1x:
+  select opssystblo0_.{5 columns}
+  from OPS_SYST_BLOCK opssystblo0_
+
+== loadAll: OpsSystCategoryDao
+count: 4
+OpsSystCategory in any order: 8087 8088 8089 8090
+sql, executed 1x:
+  select opssystcat0_.{5 columns}
+  from OPS_SYST_CATEGORY opssystcat0_
+
+== loadAll: OpsSystDao
+count: 2
+OpsSyst in any order: 8081 8082
+sql, executed 1x:
+  select opssystimp0_.{5 columns}
+  from OPS_SYST opssystimp0_
+
+== loadAll: OpsSystModifierDao
+count: 0
+in any order: 
+sql, executed 1x:
+  select opssystmod0_.{4 columns}
+  from OPS_SYST_MODIFIER opssystmod0_
+
+== loadAll: OrganisationContactParticularsDao
+count: 2
+OrganisationContactParticulars in any order: 6014 9038
+sql, executed 1x:
+  select organisati0_.{4 columns}
+  from ORGANISATION_CONTACT_PARTICULARS organisati0_
+
+== loadAll: PasswordDao
+count: 3
+Password in any order: 161 162 163
+sql, executed 1x:
+  select passwordim0_.{40 columns}
+  from PASSWORD passwordim0_
+
+== loadAll: PasswordUnlockDao
+count: 4
+PasswordUnlock in any order: 8311 8312 8313 8314
+sql, executed 1x:
+  select passwordun0_.{9 columns}
+  from PASSWORD_UNLOCK passwordun0_
+
+== loadAll: PermissionDao
+count: 4
+Permission in any order: 8292 8293 8294 8295
+sql, executed 1x:
+  select permission0_.{9 columns}
+  from PERMISSION permission0_
+
+== loadAll: PersonContactParticularsDao
+count: 6
+PersonContactParticulars in any order: 151 152 6013 9035 9036 9037
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+
+== loadAll: PrivacyConsentStatusTypeDao
+count: 2
+PrivacyConsentStatusType in any order: 211 212
+sql, executed 1x:
+  select privacycon0_.{6 columns}
+  from PRIVACY_CONSENT_STATUS_TYPE privacycon0_
+
+== loadAll: ProbandAddressDao
+count: 3
+ProbandAddress in any order: 8451 8452 8453
+sql, executed 1x:
+  select probandadd0_.{36 columns}
+  from PROBAND_ADDRESS probandadd0_
+
+== loadAll: ProbandCategoryDao
+count: 4
+ProbandCategory in any order: 201 202 203 8401
+sql, executed 1x:
+  select probandcat0_.{11 columns}
+  from PROBAND_CATEGORY probandcat0_
+
+== loadAll: ProbandContactDetailValueDao
+count: 4
+ProbandContactDetailValue in any order: 8461 8462 8463 8464
+sql, executed 1x:
+  select probandcon0_.{14 columns}
+  from PROBAND_CONTACT_DETAIL_VALUE probandcon0_
+
+== loadAll: ProbandContactParticularsDao
+count: 8
+ProbandContactParticulars in any order: 1101 1102 1103 1104 1105 1106 1107 1108
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+
+== loadAll: ProbandDao
+count: 10
+Proband in any order: 1001 1002 1003 1004 1005 1006 1007 1008 1009 1010
+sql, executed 1x:
+  select probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?, ?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  where animalcont0_.ID in (?, ?)
+  -- 1109, 1110
+
+== loadAll: ProbandGroupDao
+count: 4
+ProbandGroup in any order: 401 402 403 404
+sql, executed 1x:
+  select probandgro0_.{9 columns}
+  from PROBAND_GROUP probandgro0_
+
+== loadAll: ProbandListEntryDao
+count: 9
+ProbandListEntry in any order: 1301 1302 1303 1304 1305 1306 1307 1308 1309
+sql, executed 1x:
+  select probandlis0_.{13 columns}
+  from PROBAND_LIST_ENTRY probandlis0_
+sql, executed 1x:
+  select probandlis0_.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY probandlis0_
+  where probandlis0_.ID in (?, ?, ?, ?, ?, ?, ?, ?)
+  -- 1401, 1402, 1403, 1404, 1406, 1407, 1408, 4102
+
+== loadAll: ProbandListEntryTagDao
+count: 9
+ProbandListEntryTag in any order: 4201 4202 4203 4205 4206 4207 4211 4212 4213
+sql, executed 1x:
+  select probandlis0_.{21 columns}
+  from PROBAND_LIST_ENTRY_TAG probandlis0_
+
+== loadAll: ProbandListEntryTagValueDao
+count: 25
+ProbandListEntryTagValue in any order: 4301 4302 4303 4304 4305 4311 4312 4313 4314 4315 4321 4322 4323 4331 4332 4333 4336 4337 4341 4342 4343 4351 4361 4362 4363
+sql, executed 1x:
+  select probandlis0_.{7 columns}
+  from PROBAND_LIST_ENTRY_TAG_VALUE probandlis0_
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  -- 4401, 4402, 4403, 4404, 4405, 4411, 4412, 4413, 4414, 4415, 4421, 4422, 4423, 4431, 4432, 4433
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?, ?, ?, ?, ?, ?, ?, ?)
+  -- 4436, 4437, 4441, 4442, 4443, 4451, 4461, 4462, 4463
+
+== loadAll: ProbandListStatusEntryDao
+count: 10
+ProbandListStatusEntry in any order: 1401 1402 1403 1404 1406 1407 1408 1409 4101 4102
+sql, executed 1x:
+  select probandlis0_.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY probandlis0_
+
+== loadAll: ProbandListStatusLogLevelDao
+count: 2
+ProbandListStatusLogLevel in any order: 4111 4112
+sql, executed 1x:
+  select probandlis0_.ID, probandlis0_.LOG_LEVEL
+  from PROBAND_LIST_STATUS_LOG_LEVEL probandlis0_
+
+== loadAll: ProbandListStatusTypeDao
+count: 4
+ProbandListStatusType in any order: 221 222 8411 8412
+sql, executed 1x:
+  select probandlis0_.{12 columns}
+  from PROBAND_LIST_STATUS_TYPE probandlis0_
+
+== loadAll: ProbandStatusEntryDao
+count: 6
+ProbandStatusEntry in any order: 6081 6082 6083 6084 6085 6086
+sql, executed 1x:
+  select probandsta0_.{11 columns}
+  from PROBAND_STATUS_ENTRY probandsta0_
+
+== loadAll: ProbandStatusTypeDao
+count: 4
+ProbandStatusType in any order: 6071 6072 6073 8421
+sql, executed 1x:
+  select probandsta0_.{6 columns}
+  from PROBAND_STATUS_TYPE probandsta0_
+
+== loadAll: ProbandTagDao
+count: 3
+ProbandTag in any order: 8431 8432 8433
+sql, executed 1x:
+  select probandtag0_.{8 columns}
+  from PROBAND_TAG probandtag0_
+
+== loadAll: ProbandTagValueDao
+count: 3
+ProbandTagValue in any order: 8471 8472 8473
+sql, executed 1x:
+  select probandtag0_.{9 columns}
+  from PROBAND_TAG_VALUE probandtag0_
+
+== loadAll: ProcedureDao
+count: 4
+Procedure in any order: 8121 8122 8123 8124
+sql, executed 1x:
+  select procedurei0_.{11 columns}
+  from PROCEDURE procedurei0_
+
+== loadAll: ProfilePermissionDao
+count: 5
+ProfilePermission in any order: 8296 8297 8298 8299 8300
+sql, executed 1x:
+  select profileper0_.{4 columns}
+  from PROFILE_PERMISSION profileper0_
+
+== loadAll: RandomizationListCodeDao
+count: 6
+RandomizationListCode in any order: 4501 4502 4503 4504 8481 8482
+sql, executed 1x:
+  select randomizat0_.{11 columns}
+  from RANDOMIZATION_LIST_CODE randomizat0_
+
+== loadAll: RandomizationListCodeValueDao
+count: 0
+in any order: 
+sql, executed 1x:
+  select randomizat0_.{5 columns}
+  from RANDOMIZATION_LIST_CODE_VALUE randomizat0_
+
+== loadAll: SignatureDao
+count: 6
+Signature in any order: 8491 8492 8493 8494 8495 8496
+sql, executed 1x:
+  select signaturei0_.{13 columns}
+  from SIGNATURE signaturei0_
+
+== loadAll: SignupInstanceDao
+count: 0
+in any order: 
+sql, executed 1x:
+  select signupinst0_.{11 columns}
+  from SIGNUP_INSTANCE signupinst0_
+
+== loadAll: SponsoringTypeDao
+count: 2
+SponsoringType in any order: 303 8441
+sql, executed 1x:
+  select sponsoring0_.ID, sponsoring0_.NAME_L10N_KEY, sponsoring0_.VISIBLE
+  from SPONSORING_TYPE sponsoring0_
+
+== loadAll: StaffAddressDao
+count: 3
+StaffAddress in any order: 9041 9042 9043
+sql, executed 1x:
+  select staffaddre0_.{18 columns}
+  from STAFF_ADDRESS staffaddre0_
+
+== loadAll: StaffCategoryDao
+count: 3
+StaffCategory in any order: 131 6004 9136
+sql, executed 1x:
+  select staffcateg0_.{6 columns}
+  from STAFF_CATEGORY staffcateg0_
+
+== loadAll: StaffContactDetailValueDao
+count: 4
+StaffContactDetailValue in any order: 9051 9052 9053 9054
+sql, executed 1x:
+  select staffconta0_.{10 columns}
+  from STAFF_CONTACT_DETAIL_VALUE staffconta0_
+
+== loadAll: StaffDao
+count: 8
+Staff in any order: 141 142 6011 6012 9031 9032 9033 9034
+sql, executed 1x:
+  select staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID in (?, ?, ?, ?, ?, ?)
+  -- 151, 152, 6013, 9035, 9036, 9037
+sql, executed 1x:
+  select organisati0_.{4 columns}
+  from ORGANISATION_CONTACT_PARTICULARS organisati0_
+  where organisati0_.ID in (?, ?)
+  -- 6014, 9038
+
+== loadAll: StaffStatusEntryDao
+count: 13
+StaffStatusEntry in any order: 6031 6032 6033 6034 811 812 813 814 815 816 817 818 819
+sql, executed 1x:
+  select staffstatu0_.{9 columns}
+  from STAFF_STATUS_ENTRY staffstatu0_
+
+== loadAll: StaffStatusTypeDao
+count: 3
+StaffStatusType in any order: 6021 6022 801
+sql, executed 1x:
+  select staffstatu0_.{5 columns}
+  from STAFF_STATUS_TYPE staffstatu0_
+
+== loadAll: StaffTagDao
+count: 3
+StaffTag in any order: 9061 9062 9063
+sql, executed 1x:
+  select stafftagim0_.{9 columns}
+  from STAFF_TAG stafftagim0_
+
+== loadAll: StaffTagValueDao
+count: 4
+StaffTagValue in any order: 9071 9072 9073 9074
+sql, executed 1x:
+  select stafftagva0_.{7 columns}
+  from STAFF_TAG_VALUE stafftagva0_
+
+== loadAll: StratificationRandomizationListDao
+count: 3
+StratificationRandomizationList in any order: 4511 4512 9023
+sql, executed 1x:
+  select stratifica0_.{5 columns}
+  from STRATIFICATION_RANDOMIZATION_LIST stratifica0_
+
+== loadAll: StreetDao
+count: 7
+Street in any order: 9101 9102 9103 9104 9105 9106 9107
+sql, executed 1x:
+  select streetimpl0_.{6 columns}
+  from STREET streetimpl0_
+
+== loadAll: SurveyStatusTypeDao
+count: 2
+SurveyStatusType in any order: 304 9132
+sql, executed 1x:
+  select surveystat0_.ID, surveystat0_.NAME_L10N_KEY, surveystat0_.VISIBLE
+  from SURVEY_STATUS_TYPE surveystat0_
+
+== loadAll: TeamMemberDao
+count: 6
+TeamMember in any order: 2061 2062 5602 5603 861 9022
+sql, executed 1x:
+  select teammember0_.{21 columns}
+  from TEAM_MEMBER teammember0_
+
+== loadAll: TeamMemberRoleDao
+count: 2
+TeamMemberRole in any order: 803 9021
+sql, executed 1x:
+  select teammember0_.{4 columns}
+  from TEAM_MEMBER_ROLE teammember0_
+
+== loadAll: TimelineEventDao
+count: 9
+TimelineEvent in any order: 5611 5612 5613 5614 5615 901 902 903 904
+sql, executed 1x:
+  select timelineev0_.{18 columns}
+  from TIMELINE_EVENT timelineev0_
+
+== loadAll: TimelineEventTypeDao
+count: 3
+TimelineEventType in any order: 5601 808 9135
+sql, executed 1x:
+  select timelineev0_.{12 columns}
+  from TIMELINE_EVENT_TYPE timelineev0_
+
+== loadAll: TitleDao
+count: 4
+Title in any order: 9121 9122 9123 9124
+sql, executed 1x:
+  select titleimpl0_.ID, titleimpl0_.TITLE
+  from TITLE titleimpl0_
+
+== loadAll: TrainingRecordSectionDao
+count: 3
+TrainingRecordSection in any order: 6173 6174 9131
+sql, executed 1x:
+  select trainingre0_.{6 columns}
+  from TRAINING_RECORD_SECTION trainingre0_
+
+== loadAll: TrialDao
+count: 5
+Trial in any order: 321 322 5001 9011 9012
+sql, executed 1x:
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+
+== loadAll: TrialStatusActionDao
+count: 0
+in any order: 
+sql, executed 1x:
+  select trialstatu0_.ID, trialstatu0_.ACTION
+  from TRIAL_STATUS_ACTION trialstatu0_
+
+== loadAll: TrialStatusTypeDao
+count: 4
+TrialStatusType in any order: 301 5002 9001 9002
+sql, executed 1x:
+  select trialstatu0_.{8 columns}
+  from TRIAL_STATUS_TYPE trialstatu0_
+sql, executed 1x:
+  select actions0_.TRIAL_STATUS_TYPES_FK, actions0_.ACTIONS_FK, trialstatu1_.ID, trialstatu1_.ACTION
+  from trial_status_type_action actions0_
+  inner join TRIAL_STATUS_ACTION trialstatu1_ on actions0_.ACTIONS_FK=trialstatu1_.ID
+  where actions0_.TRIAL_STATUS_TYPES_FK in (?, ?, ?, ?)
+  -- 301, 5002, 9001, 9002
+
+== loadAll: TrialTagDao
+count: 3
+TrialTag in any order: 9141 9142 9143
+sql, executed 1x:
+  select trialtagim0_.{9 columns}
+  from TRIAL_TAG trialtagim0_
+
+== loadAll: TrialTagValueDao
+count: 4
+TrialTagValue in any order: 9151 9152 9153 9154
+sql, executed 1x:
+  select trialtagva0_.{7 columns}
+  from TRIAL_TAG_VALUE trialtagva0_
+
+== loadAll: TrialTypeDao
+count: 2
+TrialType in any order: 302 9133
+sql, executed 1x:
+  select trialtypei0_.{4 columns}
+  from TRIAL_TYPE trialtypei0_
+
+== loadAll: TrustedDeviceDao
+count: 4
+TrustedDevice in any order: 9161 9162 9163 9164
+sql, executed 1x:
+  select trusteddev0_.{8 columns}
+  from TRUSTED_DEVICE trusteddev0_
+
+== loadAll: UserDao
+count: 4
+User in any order: 121 122 9171 9172
+sql, executed 1x:
+  select userimpl0_.{45 columns}
+  from users userimpl0_
+sql, executed 1x:
+  select keypairimp0_.{10 columns}
+  from KEY_PAIR keypairimp0_
+  where keypairimp0_.ID in (?, ?, ?, ?)
+  -- 111, 112, 9173, 9174
+sql, executed 4x:
+  select userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.KEY_PAIR_FK=?
+  -- 111
+  -- 112
+  -- 9173
+  -- 9174
+
+== loadAll: UserPermissionProfileDao
+count: 3
+UserPermissionProfile in any order: 171 172 8291
+sql, executed 1x:
+  select userpermis0_.{7 columns}
+  from USER_PERMISSION_PROFILE userpermis0_
+
+== loadAll: VisitDao
+count: 4
+Visit in any order: 2011 2012 2013 4011
+sql, executed 1x:
+  select visitimpl0_.{10 columns}
+  from VISIT visitimpl0_
+
+== loadAll: VisitScheduleItemDao
+count: 10
+VisitScheduleItem in any order: 4601 4602 4603 4604 4605 4606 4607 4608 4611 4612
+sql, executed 1x:
+  select visitsched0_.{18 columns}
+  from VISIT_SCHEDULE_ITEM visitsched0_
+
+== loadAll: VisitTypeDao
+count: 3
+VisitType in any order: 2001 4001 9134
+sql, executed 1x:
+  select visittypei0_.{6 columns}
+  from VISIT_TYPE visittypei0_
+
+== loadAll: ZipDao
+count: 6
+Zip in any order: 9111 9112 9113 9114 9115 9116
+sql, executed 1x:
+  select zipimpl0_.{5 columns}
+  from ZIP zipimpl0_
+
+== loadAllPage: all rows
+count: 5
+Trial in any order: 321 322 5001 9011 9012
+sql, executed 1x:
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  limit ?
+  -- 1000
+
+== loadAllPage: no rows
+count: 0
+in any order: 
+sql, executed 1x:
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  limit ?
+  offset ?
+  -- 1000, 1000
+
+== loadAllPage: no page
+count: 5
+Trial in any order: 321 322 5001 9011 9012
+sql, executed 1x:
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+
+== loadAllSorted: AddressTypeDao
+count: 3
+AddressType in this order: 8201 8202 8203
+sql, executed 1x:
+  select addresstyp0_.{7 columns}
+  from ADDRESS_TYPE addresstyp0_
+  order by addresstyp0_.ID asc
+
+== loadAllSorted: AddressTypeDao, second page
+count: 1
+AddressType in this order: 8203
+sql, executed 1x:
+  select addresstyp0_.{7 columns}
+  from ADDRESS_TYPE addresstyp0_
+  order by addresstyp0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: AlphaIdDao
+count: 9
+AlphaId in this order: 805 8011 8012 8013 8014 8015 8016 8017 8018
+sql, executed 1x:
+  select alphaidimp0_.{10 columns}
+  from ALPHA_ID alphaidimp0_
+  order by alphaidimp0_.ID asc
+
+== loadAllSorted: AlphaIdDao, second page
+count: 2
+AlphaId in this order: 8012 8013
+sql, executed 1x:
+  select alphaidimp0_.{10 columns}
+  from ALPHA_ID alphaidimp0_
+  order by alphaidimp0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: AnimalContactParticularsDao
+count: 2
+AnimalContactParticulars in this order: 1109 1110
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  order by animalcont0_.ID asc
+
+== loadAllSorted: AnimalContactParticularsDao, second page
+count: 0
+in this order: 
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  order by animalcont0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: AnnouncementDao
+count: 4
+Announcement in this order: 8331 8332 8333 8334
+sql, executed 1x:
+  select announceme0_.{4 columns}
+  from ANNOUNCEMENT announceme0_
+  order by announceme0_.ID asc
+
+== loadAllSorted: AnnouncementDao, second page
+count: 2
+Announcement in this order: 8333 8334
+sql, executed 1x:
+  select announceme0_.{4 columns}
+  from ANNOUNCEMENT announceme0_
+  order by announceme0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: AspAtcCodeDao
+count: 7
+AspAtcCode in this order: 8041 8042 8043 8044 8045 8046 8047
+sql, executed 1x:
+  select aspatccode0_.{4 columns}
+  from ASP_ATC_CODE aspatccode0_
+  order by aspatccode0_.ID asc
+
+== loadAllSorted: AspAtcCodeDao, second page
+count: 2
+AspAtcCode in this order: 8043 8044
+sql, executed 1x:
+  select aspatccode0_.{4 columns}
+  from ASP_ATC_CODE aspatccode0_
+  order by aspatccode0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: AspDao
+count: 6
+Asp in this order: 8021 8022 8023 8024 8025 10002
+sql, executed 1x:
+  select aspimpl0_.{16 columns}
+  from ASP aspimpl0_
+  order by aspimpl0_.ID asc
+
+== loadAllSorted: AspDao, second page
+count: 2
+Asp in this order: 8023 8024
+sql, executed 1x:
+  select aspimpl0_.{16 columns}
+  from ASP aspimpl0_
+  order by aspimpl0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: AspSubstanceDao
+count: 6
+AspSubstance in this order: 8031 8032 8033 8034 8035 10001
+sql, executed 1x:
+  select aspsubstan0_.ID, aspsubstan0_.NAME, aspsubstan0_.REVISION
+  from ASP_SUBSTANCE aspsubstan0_
+  order by aspsubstan0_.ID asc
+
+== loadAllSorted: AspSubstanceDao, second page
+count: 2
+AspSubstance in this order: 8033 8034
+sql, executed 1x:
+  select aspsubstan0_.ID, aspsubstan0_.NAME, aspsubstan0_.REVISION
+  from ASP_SUBSTANCE aspsubstan0_
+  order by aspsubstan0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: AuthTokenDao
+count: 4
+AuthToken in this order: 8301 8302 8303 8304
+sql, executed 1x:
+  select authtokeni0_.{8 columns}
+  from AUTH_TOKEN authtokeni0_
+  order by authtokeni0_.ID asc
+
+== loadAllSorted: AuthTokenDao, second page
+count: 2
+AuthToken in this order: 8303 8304
+sql, executed 1x:
+  select authtokeni0_.{8 columns}
+  from AUTH_TOKEN authtokeni0_
+  order by authtokeni0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: BankAccountDao
+count: 4
+BankAccount in this order: 7081 8276 8277 8278
+sql, executed 1x:
+  select bankaccoun0_.{25 columns}
+  from BANK_ACCOUNT bankaccoun0_
+  order by bankaccoun0_.ID asc
+
+== loadAllSorted: BankAccountDao, second page
+count: 2
+BankAccount in this order: 8277 8278
+sql, executed 1x:
+  select bankaccoun0_.{25 columns}
+  from BANK_ACCOUNT bankaccoun0_
+  order by bankaccoun0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: BankIdentificationDao
+count: 5
+BankIdentification in this order: 8271 8272 8273 8274 8275
+sql, executed 1x:
+  select bankidenti0_.{4 columns}
+  from BANK_IDENTIFICATION bankidenti0_
+  order by bankidenti0_.ID asc
+
+== loadAllSorted: BankIdentificationDao, second page
+count: 2
+BankIdentification in this order: 8273 8274
+sql, executed 1x:
+  select bankidenti0_.{4 columns}
+  from BANK_IDENTIFICATION bankidenti0_
+  order by bankidenti0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: BundleTextDao
+count: 13
+BundleText in this order: 911 912 913 914 915 7051 8351 8352 8353 8354 8355 8356 8357
+sql, executed 1x:
+  select bundletext0_.{8 columns}
+  from BUNDLE_TEXT bundletext0_
+  order by bundletext0_.ID asc
+
+== loadAllSorted: BundleTextDao, second page
+count: 2
+BundleText in this order: 913 914
+sql, executed 1x:
+  select bundletext0_.{8 columns}
+  from BUNDLE_TEXT bundletext0_
+  order by bundletext0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: CategoryPresetDao
+count: 0
+in this order: 
+sql, executed 1x:
+  select categorypr0_.{4 columns}
+  from CATEGORY_PRESET categorypr0_
+  order by categorypr0_.ID asc
+
+== loadAllSorted: CategoryPresetDao, second page
+count: 0
+in this order: 
+sql, executed 1x:
+  select categorypr0_.{4 columns}
+  from CATEGORY_PRESET categorypr0_
+  order by categorypr0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: ContactDetailTypeDao
+count: 3
+ContactDetailType in this order: 8211 8212 8213
+sql, executed 1x:
+  select contactdet0_.{13 columns}
+  from CONTACT_DETAIL_TYPE contactdet0_
+  order by contactdet0_.ID asc
+
+== loadAllSorted: ContactDetailTypeDao, second page
+count: 1
+ContactDetailType in this order: 8213
+sql, executed 1x:
+  select contactdet0_.{13 columns}
+  from CONTACT_DETAIL_TYPE contactdet0_
+  order by contactdet0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: CountryDao
+count: 4
+Country in this order: 8261 8262 8263 8264
+sql, executed 1x:
+  select countryimp0_.ID, countryimp0_.COUNTRY_NAME, countryimp0_.COUNTRY_CODE
+  from COUNTRY countryimp0_
+  order by countryimp0_.ID asc
+
+== loadAllSorted: CountryDao, second page
+count: 2
+Country in this order: 8263 8264
+sql, executed 1x:
+  select countryimp0_.ID, countryimp0_.COUNTRY_NAME, countryimp0_.COUNTRY_CODE
+  from COUNTRY countryimp0_
+  order by countryimp0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: CourseCategoryDao
+count: 2
+CourseCategory in this order: 802 6003
+sql, executed 1x:
+  select coursecate0_.{6 columns}
+  from COURSE_CATEGORY coursecate0_
+  order by coursecate0_.ID asc
+
+== loadAllSorted: CourseCategoryDao, second page
+count: 0
+in this order: 
+sql, executed 1x:
+  select coursecate0_.{6 columns}
+  from COURSE_CATEGORY coursecate0_
+  order by coursecate0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: CourseDao
+count: 17
+Course in this order: 831 832 833 834 835 836 837 838 841 842 843 844 845 846 847 848 5003
+sql, executed 1x:
+  select courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  order by courseimpl0_.ID asc
+
+== loadAllSorted: CourseDao, second page
+count: 2
+Course in this order: 833 834
+sql, executed 1x:
+  select courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  order by courseimpl0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: CourseParticipationStatusEntryDao
+count: 10
+CourseParticipationStatusEntry in this order: 6181 6182 6183 6184 6185 6186 6187 6188 6189 6190
+sql, executed 1x:
+  select coursepart0_.{17 columns}
+  from COURSE_PARTICIPATION_STATUS_ENTRY coursepart0_
+  order by coursepart0_.ID asc
+
+== loadAllSorted: CourseParticipationStatusEntryDao, second page
+count: 2
+CourseParticipationStatusEntry in this order: 6183 6184
+sql, executed 1x:
+  select coursepart0_.{17 columns}
+  from COURSE_PARTICIPATION_STATUS_ENTRY coursepart0_
+  order by coursepart0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: CourseParticipationStatusTypeDao
+count: 4
+CourseParticipationStatusType in this order: 6161 6162 6163 8247
+sql, executed 1x:
+  select coursepart0_.{13 columns}
+  from COURSE_PARTICIPATION_STATUS_TYPE coursepart0_
+  order by coursepart0_.ID asc
+
+== loadAllSorted: CourseParticipationStatusTypeDao, second page
+count: 2
+CourseParticipationStatusType in this order: 6163 8247
+sql, executed 1x:
+  select coursepart0_.{13 columns}
+  from COURSE_PARTICIPATION_STATUS_TYPE coursepart0_
+  order by coursepart0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: CriteriaDao
+count: 14
+Criteria in this order: 5020 5021 5022 5023 5024 5025 5026 5027 5028 8341 8342 8343 8344 8345
+sql, executed 1x:
+  select criteriaim0_.{11 columns}
+  from CRITERIA criteriaim0_
+  order by criteriaim0_.ID asc
+
+== loadAllSorted: CriteriaDao, second page
+count: 2
+Criteria in this order: 5022 5023
+sql, executed 1x:
+  select criteriaim0_.{11 columns}
+  from CRITERIA criteriaim0_
+  order by criteriaim0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: CriterionDao
+count: 0
+in this order: 
+sql, executed 1x:
+  select criterioni0_.{14 columns}
+  from CRITERION criterioni0_
+  order by criterioni0_.ID asc
+
+== loadAllSorted: CriterionDao, second page
+count: 0
+in this order: 
+sql, executed 1x:
+  select criterioni0_.{14 columns}
+  from CRITERION criterioni0_
+  order by criterioni0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: CriterionPropertyDao
+count: 473
+CriterionProperty in this order: 701 702 703 5015 5016 6005 6006 7091 8001 8002 8003 8004 8005 10002 10003 10004 10005 10006 10007 10008 10009 10010 10011 10012 10013 10014 10015 10016 10017 10018 10019 10020 10021 10022 10023 10024 10025 10026 10027 10029 10030 10031 10032 10033 10034 10035 10036 10037 10038 10039 10040 10041 10042 10043 10044 10045 10046 10047 10048 10049 10050 10051 10052 10053 10054 10055 10056 10057 10058 10059 10060 10061 10062 10063 10064 10065 10066 10067 10068 10069 10070 10071 10072 10073 10074 10075 10076 10078 10080 10081 10082 10083 10084 10085 10086 10087 10088 10089 10090 10091 10092 10093 10094 10095 10096 10097 10098 10099 10100 10101 10102 10103 10104 10105 10106 10107 10109 10110 10111 10112 10113 10114 10115 10116 10117 10118 10119 10120 10121 10122 10123 10124 10125 10126 10127 10128 10129 10130 10131 10132 10133 10134 10135 10136 10137 10138 10139 10140 10141 10142 10143 10144 10145 10146 10147 10148 10149 10151 10152 10153 10154 10155 10156 10157 10158 10159 10160 10161 10162 10163 10164 10165 10166 10167 10168 10169 10170 10171 10172 10173 10174 10175 10176 10177 10178 10179 10180 10181 10182 10183 10184 10185 10186 10187 10188 10189 10190 10191 10192 10193 10194 10195 10196 10197 10198 10201 10202 10203 10204 10205 10206 10207 10208 10209 10210 10211 10212 10213 10214 10215 10217 10218 10219 10220 10221 10222 10223 10224 10225 10226 10227 10228 10229 10230 10231 10232 10233 10234 10235 10236 10237 10238 10239 10240 10241 10242 10243 10244 10245 10246 10247 10248 10249 10250 10251 10252 10253 10254 10255 10256 10257 10258 10259 10260 10261 10262 10263 10264 10265 10266 10267 10268 10269 10270 10271 10272 10273 10274 10275 10276 10277 10278 10279 10280 10281 10282 10283 10284 10285 10286 10287 10288 10289 10290 10291 10292 10293 10294 10295 10296 10297 10298 10299 10300 10301 10302 10303 10304 10305 10306 10307 10308 10309 10310 10311 10312 10313 10314 10315 10316 10317 10318 10319 10320 10321 10322 10323 10324 10325 10326 10327 10328 10329 10330 10331 10332 10333 10334 10335 10336 10337 10338 10339 10340 10341 10342 10343 10344 10345 10346 10347 10348 10349 10350 10351 10352 10353 10354 10355 10356 10357 10359 10360 10361 10362 10363 10364 10365 10366 10367 10368 10369 10370 10371 10372 10373 10374 10375 10376 10377 10378 10379 10380 10381 10382 10383 10384 10385 10386 10387 10388 10389 10390 10391 10392 10393 10394 10395 10396 10397 10398 10401 10402 10403 10404 10405 10406 10407 10408 10409 10410 10411 10412 10413 10414 10415 10416 10417 10418 10419 10420 10421 10422 10423 10424 10425 10426 10427 10428 10429 10430 10431 10432 10433 10434 10435 10436 10437 10438 10439 10440 10441 10442 10443 10444 10445 10446 10447 10448 10449 10451 10452 10453 10454 10455 10456 10457 10458 10459 10460 10461 10462 10463 10464 10465 10466 10467 10468 10469 10470 10471 10472 10473
+sql, executed 1x:
+  select criterionp0_.{15 columns}
+  from CRITERION_PROPERTY criterionp0_
+  order by criterionp0_.ID asc
+
+== loadAllSorted: CriterionPropertyDao, second page
+count: 2
+CriterionProperty in this order: 703 5015
+sql, executed 1x:
+  select criterionp0_.{15 columns}
+  from CRITERION_PROPERTY criterionp0_
+  order by criterionp0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: CriterionRestrictionDao
+count: 100
+CriterionRestriction in this order: 720 721 722 723 724 725 726 727 728 729 730 731 732 733 734 735 736 737 738 739 740 741 742 743 744 745 746 747 748 749 750 751 752 753 754 755 756 757 758 759 760 761 762 763 764 765 766 767 768 769 770 771 772 773 774 775 776 777 778 779 780 781 782 783 784 785 786 787 788 789 790 791 792 793 794 795 796 797 798 799 800 801 802 803 804 805 806 807 808 809 810 811 812 813 814 815 816 817 818 819
+sql, executed 1x:
+  select criterionr0_.ID, criterionr0_.RESTRICTION, criterionr0_.NAME_L10N_KEY
+  from CRITERION_RESTRICTION criterionr0_
+  order by criterionr0_.ID asc
+
+== loadAllSorted: CriterionRestrictionDao, second page
+count: 2
+CriterionRestriction in this order: 722 723
+sql, executed 1x:
+  select criterionr0_.ID, criterionr0_.RESTRICTION, criterionr0_.NAME_L10N_KEY
+  from CRITERION_RESTRICTION criterionr0_
+  order by criterionr0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: CriterionTieDao
+count: 7
+CriterionTie in this order: 710 711 712 713 714 715 716
+sql, executed 1x:
+  select criteriont0_.ID, criteriont0_.TIE, criteriont0_.NAME_L10N_KEY
+  from CRITERION_TIE criteriont0_
+  order by criteriont0_.ID asc
+
+== loadAllSorted: CriterionTieDao, second page
+count: 2
+CriterionTie in this order: 712 713
+sql, executed 1x:
+  select criteriont0_.ID, criteriont0_.TIE, criteriont0_.NAME_L10N_KEY
+  from CRITERION_TIE criteriont0_
+  order by criteriont0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: CvPositionDao
+count: 4
+CvPosition in this order: 8251 8252 8253 8254
+sql, executed 1x:
+  select cvposition0_.{13 columns}
+  from CV_POSITION cvposition0_
+  order by cvposition0_.ID asc
+
+== loadAllSorted: CvPositionDao, second page
+count: 2
+CvPosition in this order: 8253 8254
+sql, executed 1x:
+  select cvposition0_.{13 columns}
+  from CV_POSITION cvposition0_
+  order by cvposition0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: CvSectionDao
+count: 3
+CvSection in this order: 6171 6172 8243
+sql, executed 1x:
+  select cvsectioni0_.{7 columns}
+  from CV_SECTION cvsectioni0_
+  order by cvsectioni0_.ID asc
+
+== loadAllSorted: CvSectionDao, second page
+count: 1
+CvSection in this order: 8243
+sql, executed 1x:
+  select cvsectioni0_.{7 columns}
+  from CV_SECTION cvsectioni0_
+  order by cvsectioni0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: DataTableColumnDao
+count: 4
+DataTableColumn in this order: 8321 8322 8323 8324
+sql, executed 1x:
+  select datatablec0_.{5 columns}
+  from DATA_TABLE_COLUMN datatablec0_
+  order by datatablec0_.ID asc
+
+== loadAllSorted: DataTableColumnDao, second page
+count: 2
+DataTableColumn in this order: 8323 8324
+sql, executed 1x:
+  select datatablec0_.{5 columns}
+  from DATA_TABLE_COLUMN datatablec0_
+  order by datatablec0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: DepartmentDao
+count: 2
+Department in this order: 101 102
+sql, executed 1x:
+  select department0_.{12 columns}
+  from DEPARTMENT department0_
+  order by department0_.ID asc
+
+== loadAllSorted: DepartmentDao, second page
+count: 0
+in this order: 
+sql, executed 1x:
+  select department0_.{12 columns}
+  from DEPARTMENT department0_
+  order by department0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: DiagnosisDao
+count: 13
+Diagnosis in this order: 851 852 853 854 855 856 857 858 859 8111 8112 8113 8114
+sql, executed 1x:
+  select diagnosisi0_.{11 columns}
+  from DIAGNOSIS diagnosisi0_
+  order by diagnosisi0_.ID asc
+
+== loadAllSorted: DiagnosisDao, second page
+count: 2
+Diagnosis in this order: 853 854
+sql, executed 1x:
+  select diagnosisi0_.{11 columns}
+  from DIAGNOSIS diagnosisi0_
+  order by diagnosisi0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: DutyRosterTurnDao
+count: 14
+DutyRosterTurn in this order: 821 822 823 824 825 826 827 828 6121 6122 6123 6124 6125 6126
+sql, executed 1x:
+  select dutyroster0_.{13 columns}
+  from DUTY_ROSTER_TURN dutyroster0_
+  order by dutyroster0_.ID asc
+
+== loadAllSorted: DutyRosterTurnDao, second page
+count: 2
+DutyRosterTurn in this order: 823 824
+sql, executed 1x:
+  select dutyroster0_.{13 columns}
+  from DUTY_ROSTER_TURN dutyroster0_
+  order by dutyroster0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: ECRFChartDao
+count: 4
+ECRFChart in this order: 8371 8372 8373 8374
+sql, executed 1x:
+  select ecrfcharti0_.{9 columns}
+  from ecrf_chart ecrfcharti0_
+  order by ecrfcharti0_.ID asc
+
+== loadAllSorted: ECRFChartDao, second page
+count: 2
+ECRFChart in this order: 8373 8374
+sql, executed 1x:
+  select ecrfcharti0_.{9 columns}
+  from ecrf_chart ecrfcharti0_
+  order by ecrfcharti0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: ECRFDao
+count: 8
+ECRF in this order: 881 2101 2102 2103 2104 2105 2106 2107
+sql, executed 1x:
+  select ecrfimpl0_.{18 columns}
+  from ecrf ecrfimpl0_
+  order by ecrfimpl0_.ID asc
+
+== loadAllSorted: ECRFDao, second page
+count: 2
+ECRF in this order: 2102 2103
+sql, executed 1x:
+  select ecrfimpl0_.{18 columns}
+  from ecrf ecrfimpl0_
+  order by ecrfimpl0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: ECRFFieldDao
+count: 13
+ECRFField in this order: 891 892 893 2201 2202 2203 2204 2211 2212 2213 2221 2222 2231
+sql, executed 1x:
+  select ecrffieldi0_.{24 columns}
+  from ecrf_field ecrffieldi0_
+  order by ecrffieldi0_.ID asc
+
+== loadAllSorted: ECRFFieldDao, second page
+count: 2
+ECRFField in this order: 893 2201
+sql, executed 1x:
+  select ecrffieldi0_.{24 columns}
+  from ecrf_field ecrffieldi0_
+  order by ecrffieldi0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: ECRFFieldStatusEntryDao
+count: 24
+ECRFFieldStatusEntry in this order: 2401 2402 2403 2404 2405 2406 2407 2408 2409 2410 2411 2412 2413 2414 2421 2422 2423 2424 2431 2432 2433 2441 2442 2443
+sql, executed 1x:
+  select ecrffields0_.{12 columns}
+  from ecrf_field_status_entry ecrffields0_
+  order by ecrffields0_.ID asc
+
+== loadAllSorted: ECRFFieldStatusEntryDao, second page
+count: 2
+ECRFFieldStatusEntry in this order: 2403 2404
+sql, executed 1x:
+  select ecrffields0_.{12 columns}
+  from ecrf_field_status_entry ecrffields0_
+  order by ecrffields0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: ECRFFieldStatusTypeDao
+count: 10
+ECRFFieldStatusType in this order: 2021 2022 2023 2024 2025 2026 2027 2028 2029 2030
+sql, executed 1x:
+  select ecrffields0_.{13 columns}
+  from ecrf_field_status_type ecrffields0_
+  order by ecrffields0_.ID asc
+
+== loadAllSorted: ECRFFieldStatusTypeDao, second page
+count: 2
+ECRFFieldStatusType in this order: 2023 2024
+sql, executed 1x:
+  select ecrffields0_.{13 columns}
+  from ecrf_field_status_type ecrffields0_
+  order by ecrffields0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: ECRFFieldValueDao
+count: 24
+ECRFFieldValue in this order: 2301 2302 2303 2304 2305 2306 2307 2311 2312 2313 2314 2315 2321 2322 2323 2324 2325 2326 2331 2332 2333 2334 2341 2342
+sql, executed 1x:
+  select ecrffieldv0_.{12 columns}
+  from ecrf_field_value ecrffieldv0_
+  order by ecrffieldv0_.ID asc
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  -- 3301, 3302, 3303, 3304, 3305, 3306, 3307, 3311, 3312, 3313, 3314, 3315, 3321, 3322, 3323, 3324
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?, ?, ?, ?, ?, ?, ?)
+  -- 3325, 3326, 3331, 3332, 3333, 3334, 3341, 3342
+
+== loadAllSorted: ECRFFieldValueDao, second page
+count: 2
+ECRFFieldValue in this order: 2303 2304
+sql, executed 1x:
+  select ecrffieldv0_.{12 columns}
+  from ecrf_field_value ecrffieldv0_
+  order by ecrffieldv0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?)
+  -- 3303, 3304
+
+== loadAllSorted: ECRFStatusActionDao
+count: 2
+ECRFStatusAction in this order: 2051 2052
+sql, executed 1x:
+  select ecrfstatus0_.ID, ecrfstatus0_.ACTION
+  from ecrf_status_action ecrfstatus0_
+  order by ecrfstatus0_.ID asc
+
+== loadAllSorted: ECRFStatusActionDao, second page
+count: 0
+in this order: 
+sql, executed 1x:
+  select ecrfstatus0_.ID, ecrfstatus0_.ACTION
+  from ecrf_status_action ecrfstatus0_
+  order by ecrfstatus0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: ECRFStatusEntryDao
+count: 11
+ECRFStatusEntry in this order: 2501 2502 2503 2504 2505 2506 2507 2508 2509 2510 2511
+sql, executed 1x:
+  select ecrfstatus0_.{12 columns}
+  from ecrf_status_entry ecrfstatus0_
+  order by ecrfstatus0_.ID asc
+
+== loadAllSorted: ECRFStatusEntryDao, second page
+count: 2
+ECRFStatusEntry in this order: 2503 2504
+sql, executed 1x:
+  select ecrfstatus0_.{12 columns}
+  from ecrf_status_entry ecrfstatus0_
+  order by ecrfstatus0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: ECRFStatusTypeDao
+count: 7
+ECRFStatusType in this order: 2041 2042 2043 2044 2045 2046 2047
+sql, executed 1x:
+  select ecrfstatus0_.{14 columns}
+  from ecrf_status_type ecrfstatus0_
+  order by ecrfstatus0_.ID asc
+sql, executed 1x:
+  select actions0_.E_C_R_F_STATUS_TYPES_FK, actions0_.ACTIONS_FK, ecrfstatus1_.ID, ecrfstatus1_.ACTION
+  from ecrf_status_type_action actions0_
+  inner join ecrf_status_action ecrfstatus1_ on actions0_.ACTIONS_FK=ecrfstatus1_.ID
+  where actions0_.E_C_R_F_STATUS_TYPES_FK in (?, ?, ?, ?, ?, ?, ?)
+  -- 2041, 2042, 2043, 2044, 2045, 2046, 2047
+
+== loadAllSorted: ECRFStatusTypeDao, second page
+count: 2
+ECRFStatusType in this order: 2043 2044
+sql, executed 1x:
+  select ecrfstatus0_.{14 columns}
+  from ecrf_status_type ecrfstatus0_
+  order by ecrfstatus0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+sql, executed 1x:
+  select actions0_.E_C_R_F_STATUS_TYPES_FK, actions0_.ACTIONS_FK, ecrfstatus1_.ID, ecrfstatus1_.ACTION
+  from ecrf_status_type_action actions0_
+  inner join ecrf_status_action ecrfstatus1_ on actions0_.ACTIONS_FK=ecrfstatus1_.ID
+  where actions0_.E_C_R_F_STATUS_TYPES_FK in (?, ?)
+  -- 2043, 2044
+
+== loadAllSorted: ErrorDao
+count: 0
+in this order: 
+sql, executed 1x:
+  select errorimpl0_.{8 columns}
+  from ERROR errorimpl0_
+  order by errorimpl0_.ID asc
+
+== loadAllSorted: ErrorDao, second page
+count: 0
+in this order: 
+sql, executed 1x:
+  select errorimpl0_.{8 columns}
+  from ERROR errorimpl0_
+  order by errorimpl0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: FileDao
+count: 14
+File in this order: 5211 5212 5213 5214 5215 5216 5217 5218 5221 5222 5223 5224 5225 10003
+sql, executed 1x:
+  select fileimpl0_.{34 columns}
+  from FILE fileimpl0_
+  order by fileimpl0_.ID asc
+
+== loadAllSorted: FileDao, second page
+count: 2
+File in this order: 5213 5214
+sql, executed 1x:
+  select fileimpl0_.{34 columns}
+  from FILE fileimpl0_
+  order by fileimpl0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: FileFolderPresetDao
+count: 203
+FileFolderPreset in this order: 5231 5232 5233 5701 5702 5703 5704 5705 5706 5707 5708 5709 5710 5711 5712 5713 5714 5715 5716 5717 5718 5719 5720 5721 5722 5723 5724 5725 5726 5727 5728 5729 5730 5731 5732 5733 5734 5735 5736 5737 5738 5739 5740 5741 5742 5743 5744 5745 5746 5747 5748 5749 5750 5751 5752 5753 5754 5755 5756 5757 5758 5759 5760 5761 5762 5763 5764 5765 5766 5767 5768 5769 5770 5771 5772 5773 5774 5775 5776 5777 5778 5779 5780 5781 5782 5783 5784 5785 5786 5787 5788 5789 5790 5791 5792 5793 5794 5795 5796 5797 5798 5799 5800 5801 5802 5803 5804 5805 5806 5807 5808 5809 5810 5811 5812 5813 5814 5815 5816 5817 5818 5819 5820 5821 5822 5823 5824 5825 5826 5827 5828 5829 5830 5831 5832 5833 5834 5835 5836 5837 5838 5839 5840 5841 5842 5843 5844 5845 5846 5847 5848 5849 5850 5851 5852 5853 5854 5855 5856 5857 5858 5859 5860 5861 5862 5863 5864 5865 5866 5867 5868 5869 5870 5871 5872 5873 5874 5875 5876 5877 5878 5879 5880 5881 5882 5883 5884 5885 5886 5887 5888 5889 5890 5891 5892 5893 5894 5895 5896 5897 5898 5899 5900
+sql, executed 1x:
+  select filefolder0_.ID, filefolder0_.MODULE, filefolder0_.LOGICAL_PATH
+  from FILE_FOLDER_PRESET filefolder0_
+  order by filefolder0_.ID asc
+
+== loadAllSorted: FileFolderPresetDao, second page
+count: 2
+FileFolderPreset in this order: 5233 5701
+sql, executed 1x:
+  select filefolder0_.ID, filefolder0_.MODULE, filefolder0_.LOGICAL_PATH
+  from FILE_FOLDER_PRESET filefolder0_
+  order by filefolder0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: HolidayDao
+count: 4
+Holiday in this order: 8281 8282 8283 8284
+sql, executed 1x:
+  select holidayimp0_.{10 columns}
+  from HOLIDAY holidayimp0_
+  order by holidayimp0_.ID asc
+
+== loadAllSorted: HolidayDao, second page
+count: 2
+Holiday in this order: 8283 8284
+sql, executed 1x:
+  select holidayimp0_.{10 columns}
+  from HOLIDAY holidayimp0_
+  order by holidayimp0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: HyperlinkCategoryDao
+count: 5
+HyperlinkCategory in this order: 8221 8222 8223 8224 8225
+sql, executed 1x:
+  select hyperlinkc0_.{5 columns}
+  from HYPERLINK_CATEGORY hyperlinkc0_
+  order by hyperlinkc0_.ID asc
+
+== loadAllSorted: HyperlinkCategoryDao, second page
+count: 2
+HyperlinkCategory in this order: 8223 8224
+sql, executed 1x:
+  select hyperlinkc0_.{5 columns}
+  from HYPERLINK_CATEGORY hyperlinkc0_
+  order by hyperlinkc0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: HyperlinkDao
+count: 8
+Hyperlink in this order: 8141 8142 8143 8144 8145 8146 8147 8148
+sql, executed 1x:
+  select hyperlinki0_.{13 columns}
+  from HYPERLINK hyperlinki0_
+  order by hyperlinki0_.ID asc
+
+== loadAllSorted: HyperlinkDao, second page
+count: 2
+Hyperlink in this order: 8143 8144
+sql, executed 1x:
+  select hyperlinki0_.{13 columns}
+  from HYPERLINK hyperlinki0_
+  order by hyperlinki0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: IcdSystBlockDao
+count: 4
+IcdSystBlock in this order: 8063 8064 8065 8066
+sql, executed 1x:
+  select icdsystblo0_.{5 columns}
+  from ICD_SYST_BLOCK icdsystblo0_
+  order by icdsystblo0_.ID asc
+
+== loadAllSorted: IcdSystBlockDao, second page
+count: 2
+IcdSystBlock in this order: 8065 8066
+sql, executed 1x:
+  select icdsystblo0_.{5 columns}
+  from ICD_SYST_BLOCK icdsystblo0_
+  order by icdsystblo0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: IcdSystCategoryDao
+count: 4
+IcdSystCategory in this order: 8067 8068 8069 8070
+sql, executed 1x:
+  select icdsystcat0_.{5 columns}
+  from ICD_SYST_CATEGORY icdsystcat0_
+  order by icdsystcat0_.ID asc
+
+== loadAllSorted: IcdSystCategoryDao, second page
+count: 2
+IcdSystCategory in this order: 8069 8070
+sql, executed 1x:
+  select icdsystcat0_.{5 columns}
+  from ICD_SYST_CATEGORY icdsystcat0_
+  order by icdsystcat0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: IcdSystDao
+count: 3
+IcdSyst in this order: 806 8061 8062
+sql, executed 1x:
+  select icdsystimp0_.{5 columns}
+  from ICD_SYST icdsystimp0_
+  order by icdsystimp0_.ID asc
+
+== loadAllSorted: IcdSystDao, second page
+count: 1
+IcdSyst in this order: 8062
+sql, executed 1x:
+  select icdsystimp0_.{5 columns}
+  from ICD_SYST icdsystimp0_
+  order by icdsystimp0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: IcdSystModifierDao
+count: 0
+in this order: 
+sql, executed 1x:
+  select icdsystmod0_.{4 columns}
+  from ICD_SYST_MODIFIER icdsystmod0_
+  order by icdsystmod0_.ID asc
+
+== loadAllSorted: IcdSystModifierDao, second page
+count: 0
+in this order: 
+sql, executed 1x:
+  select icdsystmod0_.{4 columns}
+  from ICD_SYST_MODIFIER icdsystmod0_
+  order by icdsystmod0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: InputFieldDao
+count: 15
+InputField in this order: 611 612 613 2091 2092 4021 4022 4023 4024 4025 4026 7001 7002 7003 7004
+sql, executed 1x:
+  select inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  order by inputfield0_.ID asc
+
+== loadAllSorted: InputFieldDao, second page
+count: 2
+InputField in this order: 613 2091
+sql, executed 1x:
+  select inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  order by inputfield0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: InputFieldSelectionSetValueDao
+count: 14
+InputFieldSelectionSetValue in this order: 4031 4032 4033 4034 4035 4036 7011 7012 7013 7014 7015 7016 7017 7018
+sql, executed 1x:
+  select inputfield0_.{15 columns}
+  from INPUT_FIELD_SELECTION_SET_VALUE inputfield0_
+  order by inputfield0_.ID asc
+
+== loadAllSorted: InputFieldSelectionSetValueDao, second page
+count: 2
+InputFieldSelectionSetValue in this order: 4033 4034
+sql, executed 1x:
+  select inputfield0_.{15 columns}
+  from INPUT_FIELD_SELECTION_SET_VALUE inputfield0_
+  order by inputfield0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: InputFieldUnitDao
+count: 4
+InputFieldUnit in this order: 7061 7062 7063 7064
+sql, executed 1x:
+  select inputfield0_.{17 columns}
+  from INPUT_FIELD_UNIT inputfield0_
+  order by inputfield0_.ID asc
+
+== loadAllSorted: InputFieldUnitDao, second page
+count: 2
+InputFieldUnit in this order: 7063 7064
+sql, executed 1x:
+  select inputfield0_.{17 columns}
+  from INPUT_FIELD_UNIT inputfield0_
+  order by inputfield0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: InputFieldValueDao
+count: 64
+InputFieldValue in this order: 651 652 653 654 655 656 3301 3302 3303 3304 3305 3306 3307 3311 3312 3313 3314 3315 3321 3322 3323 3324 3325 3326 3331 3332 3333 3334 3341 3342 4401 4402 4403 4404 4405 4411 4412 4413 4414 4415 4421 4422 4423 4431 4432 4433 4436 4437 4441 4442 4443 4451 4461 4462 4463 7131 7132 7133 7134 7135 7136 7137 7138 7139
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  order by inputfield0_.ID asc
+
+== loadAllSorted: InputFieldValueDao, second page
+count: 2
+InputFieldValue in this order: 653 654
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  order by inputfield0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: InquiryDao
+count: 10
+Inquiry in this order: 601 602 603 604 7021 7022 7023 7024 7025 7026
+sql, executed 1x:
+  select inquiryimp0_.{23 columns}
+  from INQUIRY inquiryimp0_
+  order by inquiryimp0_.ID asc
+
+== loadAllSorted: InquiryDao, second page
+count: 2
+Inquiry in this order: 603 604
+sql, executed 1x:
+  select inquiryimp0_.{23 columns}
+  from INQUIRY inquiryimp0_
+  order by inquiryimp0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: InquiryValueDao
+count: 15
+InquiryValue in this order: 631 632 633 634 635 636 7031 7032 7033 7034 7035 7036 7037 7038 7039
+sql, executed 1x:
+  select inquiryval0_.{8 columns}
+  from INQUIRY_VALUE inquiryval0_
+  order by inquiryval0_.ID asc
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  -- 651, 652, 653, 654, 655, 656, 7131, 7132, 7133, 7134
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?, ?, ?, ?)
+  -- 7135, 7136, 7137, 7138, 7139
+
+== loadAllSorted: InquiryValueDao, second page
+count: 2
+InquiryValue in this order: 633 634
+sql, executed 1x:
+  select inquiryval0_.{8 columns}
+  from INQUIRY_VALUE inquiryval0_
+  order by inquiryval0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?)
+  -- 653, 654
+
+== loadAllSorted: InventoryBookingDao
+count: 9
+InventoryBooking in this order: 6101 6102 6103 6104 6105 6106 6107 6108 6109
+sql, executed 1x:
+  select inventoryb0_.{13 columns}
+  from INVENTORY_BOOKING inventoryb0_
+  order by inventoryb0_.ID asc
+
+== loadAllSorted: InventoryBookingDao, second page
+count: 2
+InventoryBooking in this order: 6103 6104
+sql, executed 1x:
+  select inventoryb0_.{13 columns}
+  from INVENTORY_BOOKING inventoryb0_
+  order by inventoryb0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: InventoryCategoryDao
+count: 3
+InventoryCategory in this order: 5004 6001 6002
+sql, executed 1x:
+  select inventoryc0_.{8 columns}
+  from INVENTORY_CATEGORY inventoryc0_
+  order by inventoryc0_.ID asc
+
+== loadAllSorted: InventoryCategoryDao, second page
+count: 1
+InventoryCategory in this order: 6002
+sql, executed 1x:
+  select inventoryc0_.{8 columns}
+  from INVENTORY_CATEGORY inventoryc0_
+  order by inventoryc0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: InventoryDao
+count: 4
+Inventory in this order: 5005 5006 6041 6042
+sql, executed 1x:
+  select inventoryi0_.{14 columns}
+  from INVENTORY inventoryi0_
+  order by inventoryi0_.ID asc
+
+== loadAllSorted: InventoryDao, second page
+count: 2
+Inventory in this order: 6041 6042
+sql, executed 1x:
+  select inventoryi0_.{14 columns}
+  from INVENTORY inventoryi0_
+  order by inventoryi0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: InventoryStatusEntryDao
+count: 5
+InventoryStatusEntry in this order: 6061 6062 6063 6064 6065
+sql, executed 1x:
+  select inventorys0_.{11 columns}
+  from INVENTORY_STATUS_ENTRY inventorys0_
+  order by inventorys0_.ID asc
+
+== loadAllSorted: InventoryStatusEntryDao, second page
+count: 2
+InventoryStatusEntry in this order: 6063 6064
+sql, executed 1x:
+  select inventorys0_.{11 columns}
+  from INVENTORY_STATUS_ENTRY inventorys0_
+  order by inventorys0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: InventoryStatusTypeDao
+count: 3
+InventoryStatusType in this order: 6051 6052 6053
+sql, executed 1x:
+  select inventorys0_.{7 columns}
+  from INVENTORY_STATUS_TYPE inventorys0_
+  order by inventorys0_.ID asc
+
+== loadAllSorted: InventoryStatusTypeDao, second page
+count: 1
+InventoryStatusType in this order: 6053
+sql, executed 1x:
+  select inventorys0_.{7 columns}
+  from INVENTORY_STATUS_TYPE inventorys0_
+  order by inventorys0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: InventoryTagDao
+count: 3
+InventoryTag in this order: 8231 8232 8233
+sql, executed 1x:
+  select inventoryt0_.{7 columns}
+  from INVENTORY_TAG inventoryt0_
+  order by inventoryt0_.ID asc
+
+== loadAllSorted: InventoryTagDao, second page
+count: 1
+InventoryTag in this order: 8233
+sql, executed 1x:
+  select inventoryt0_.{7 columns}
+  from INVENTORY_TAG inventoryt0_
+  order by inventoryt0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: InventoryTagValueDao
+count: 3
+InventoryTagValue in this order: 8234 8235 8236
+sql, executed 1x:
+  select inventoryt0_.{7 columns}
+  from INVENTORY_TAG_VALUE inventoryt0_
+  order by inventoryt0_.ID asc
+
+== loadAllSorted: InventoryTagValueDao, second page
+count: 1
+InventoryTagValue in this order: 8236
+sql, executed 1x:
+  select inventoryt0_.{7 columns}
+  from INVENTORY_TAG_VALUE inventoryt0_
+  order by inventoryt0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: JobDao
+count: 9
+Job in this order: 5511 5512 5513 5514 5515 5516 5517 5518 5519
+sql, executed 1x:
+  select jobimpl0_.{23 columns}
+  from JOB jobimpl0_
+  order by jobimpl0_.ID asc
+
+== loadAllSorted: JobDao, second page
+count: 2
+Job in this order: 5513 5514
+sql, executed 1x:
+  select jobimpl0_.{23 columns}
+  from JOB jobimpl0_
+  order by jobimpl0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: JobTypeDao
+count: 7
+JobType in this order: 5501 5502 5503 5504 5505 5506 8244
+sql, executed 1x:
+  select jobtypeimp0_.{16 columns}
+  from JOB_TYPE jobtypeimp0_
+  order by jobtypeimp0_.ID asc
+
+== loadAllSorted: JobTypeDao, second page
+count: 2
+JobType in this order: 5503 5504
+sql, executed 1x:
+  select jobtypeimp0_.{16 columns}
+  from JOB_TYPE jobtypeimp0_
+  order by jobtypeimp0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: JournalCategoryDao
+count: 3
+JournalCategory in this order: 807 5011 5012
+sql, executed 1x:
+  select journalcat0_.{8 columns}
+  from JOURNAL_CATEGORY journalcat0_
+  order by journalcat0_.ID asc
+
+== loadAllSorted: JournalCategoryDao, second page
+count: 1
+JournalCategory in this order: 5012
+sql, executed 1x:
+  select journalcat0_.{8 columns}
+  from JOURNAL_CATEGORY journalcat0_
+  order by journalcat0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: JournalEntryDao
+count: 49
+JournalEntry in this order: 871 872 873 874 875 5101 5102 5103 5104 5105 5106 5107 5108 5109 5110 5111 5112 5113 5114 5115 5116 5117 5118 5119 5120 5121 5122 5123 5124 5125 5126 5127 5128 5129 5130 5131 5132 5133 5134 5135 5141 5142 5143 5144 5145 5146 5147 5148 5149
+sql, executed 1x:
+  select journalent0_.{27 columns}
+  from JOURNAL_ENTRY journalent0_
+  order by journalent0_.ID asc
+
+== loadAllSorted: JournalEntryDao, second page
+count: 2
+JournalEntry in this order: 873 874
+sql, executed 1x:
+  select journalent0_.{27 columns}
+  from JOURNAL_ENTRY journalent0_
+  order by journalent0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: KeyPairDao
+count: 4
+KeyPair in this order: 111 112 9173 9174
+sql, executed 1x:
+  select keypairimp0_.{10 columns}
+  from KEY_PAIR keypairimp0_
+  order by keypairimp0_.ID asc
+sql, executed 4x:
+  select userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.KEY_PAIR_FK=?
+  -- 111
+  -- 112
+  -- 9173
+  -- 9174
+
+== loadAllSorted: KeyPairDao, second page
+count: 2
+KeyPair in this order: 9173 9174
+sql, executed 1x:
+  select keypairimp0_.{10 columns}
+  from KEY_PAIR keypairimp0_
+  order by keypairimp0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+sql, executed 2x:
+  select userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.KEY_PAIR_FK=?
+  -- 9173
+  -- 9174
+
+== loadAllSorted: LecturerCompetenceDao
+count: 2
+LecturerCompetence in this order: 804 8241
+sql, executed 1x:
+  select lecturerco0_.{4 columns}
+  from LECTURER_COMPETENCE lecturerco0_
+  order by lecturerco0_.ID asc
+
+== loadAllSorted: LecturerCompetenceDao, second page
+count: 0
+in this order: 
+sql, executed 1x:
+  select lecturerco0_.{4 columns}
+  from LECTURER_COMPETENCE lecturerco0_
+  order by lecturerco0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: LecturerDao
+count: 3
+Lecturer in this order: 862 8245 8246
+sql, executed 1x:
+  select lecturerim0_.{7 columns}
+  from LECTURER lecturerim0_
+  order by lecturerim0_.ID asc
+
+== loadAllSorted: LecturerDao, second page
+count: 1
+Lecturer in this order: 8246
+sql, executed 1x:
+  select lecturerim0_.{7 columns}
+  from LECTURER lecturerim0_
+  order by lecturerim0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: MaintenanceScheduleItemDao
+count: 7
+MaintenanceScheduleItem in this order: 6151 6152 6153 6154 6155 6156 6157
+sql, executed 1x:
+  select maintenanc0_.{22 columns}
+  from MAINTENANCE_SCHEDULE_ITEM maintenanc0_
+  order by maintenanc0_.ID asc
+
+== loadAllSorted: MaintenanceScheduleItemDao, second page
+count: 2
+MaintenanceScheduleItem in this order: 6153 6154
+sql, executed 1x:
+  select maintenanc0_.{22 columns}
+  from MAINTENANCE_SCHEDULE_ITEM maintenanc0_
+  order by maintenanc0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: MaintenanceTypeDao
+count: 2
+MaintenanceType in this order: 6141 8242
+sql, executed 1x:
+  select maintenanc0_.{4 columns}
+  from MAINTENANCE_TYPE maintenanc0_
+  order by maintenanc0_.ID asc
+
+== loadAllSorted: MaintenanceTypeDao, second page
+count: 0
+in this order: 
+sql, executed 1x:
+  select maintenanc0_.{4 columns}
+  from MAINTENANCE_TYPE maintenanc0_
+  order by maintenanc0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: MassMailDao
+count: 4
+MassMail in this order: 4701 5411 5412 5413
+sql, executed 1x:
+  select massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  order by massmailim0_.ID asc
+
+== loadAllSorted: MassMailDao, second page
+count: 2
+MassMail in this order: 5412 5413
+sql, executed 1x:
+  select massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  order by massmailim0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: MassMailRecipientDao
+count: 8
+MassMailRecipient in this order: 5421 5422 5423 5424 5425 5426 5427 5428
+sql, executed 1x:
+  select massmailre0_.{22 columns}
+  from MASS_MAIL_RECIPIENT massmailre0_
+  order by massmailre0_.ID asc
+
+== loadAllSorted: MassMailRecipientDao, second page
+count: 2
+MassMailRecipient in this order: 5423 5424
+sql, executed 1x:
+  select massmailre0_.{22 columns}
+  from MASS_MAIL_RECIPIENT massmailre0_
+  order by massmailre0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: MassMailStatusTypeDao
+count: 3
+MassMailStatusType in this order: 4703 5402 5403
+sql, executed 1x:
+  select massmailst0_.{7 columns}
+  from MASS_MAIL_STATUS_TYPE massmailst0_
+  order by massmailst0_.ID asc
+
+== loadAllSorted: MassMailStatusTypeDao, second page
+count: 1
+MassMailStatusType in this order: 5403
+sql, executed 1x:
+  select massmailst0_.{7 columns}
+  from MASS_MAIL_STATUS_TYPE massmailst0_
+  order by massmailst0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: MassMailTypeDao
+count: 2
+MassMailType in this order: 4702 5401
+sql, executed 1x:
+  select massmailty0_.{8 columns}
+  from MASS_MAIL_TYPE massmailty0_
+  order by massmailty0_.ID asc
+
+== loadAllSorted: MassMailTypeDao, second page
+count: 0
+in this order: 
+sql, executed 1x:
+  select massmailty0_.{8 columns}
+  from MASS_MAIL_TYPE massmailty0_
+  order by massmailty0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: MedicationDao
+count: 6
+Medication in this order: 8131 8132 8133 8134 8135 8136
+sql, executed 1x:
+  select medication0_.{15 columns}
+  from MEDICATION medication0_
+  order by medication0_.ID asc
+
+== loadAllSorted: MedicationDao, second page
+count: 2
+Medication in this order: 8133 8134
+sql, executed 1x:
+  select medication0_.{15 columns}
+  from MEDICATION medication0_
+  order by medication0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: MimeTypeDao
+count: 3
+MimeType in this order: 5201 5202 8361
+sql, executed 1x:
+  select mimetypeim0_.{6 columns}
+  from MIME_TYPE mimetypeim0_
+  order by mimetypeim0_.ID asc
+
+== loadAllSorted: MimeTypeDao, second page
+count: 1
+MimeType in this order: 8361
+sql, executed 1x:
+  select mimetypeim0_.{6 columns}
+  from MIME_TYPE mimetypeim0_
+  order by mimetypeim0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: MoneyTransferDao
+count: 12
+MoneyTransfer in this order: 501 502 503 504 505 506 507 7071 7072 7073 7074 7075
+sql, executed 1x:
+  select moneytrans0_.{19 columns}
+  from MONEY_TRANSFER moneytrans0_
+  order by moneytrans0_.ID asc
+
+== loadAllSorted: MoneyTransferDao, second page
+count: 2
+MoneyTransfer in this order: 503 504
+sql, executed 1x:
+  select moneytrans0_.{19 columns}
+  from MONEY_TRANSFER moneytrans0_
+  order by moneytrans0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: NotificationDao
+count: 5
+Notification in this order: 5311 5312 5313 5314 5315
+sql, executed 1x:
+  select notificati0_.{26 columns}
+  from NOTIFICATION notificati0_
+  order by notificati0_.ID asc
+
+== loadAllSorted: NotificationDao, second page
+count: 2
+Notification in this order: 5313 5314
+sql, executed 1x:
+  select notificati0_.{26 columns}
+  from NOTIFICATION notificati0_
+  order by notificati0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: NotificationRecipientDao
+count: 9
+NotificationRecipient in this order: 5321 5322 5323 5324 5325 5326 5327 8381 8382
+sql, executed 1x:
+  select notificati0_.{8 columns}
+  from NOTIFICATION_RECIPIENT notificati0_
+  order by notificati0_.ID asc
+
+== loadAllSorted: NotificationRecipientDao, second page
+count: 2
+NotificationRecipient in this order: 5323 5324
+sql, executed 1x:
+  select notificati0_.{8 columns}
+  from NOTIFICATION_RECIPIENT notificati0_
+  order by notificati0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: NotificationTypeDao
+count: 3
+NotificationType in this order: 5301 5302 5303
+sql, executed 1x:
+  select notificati0_.{9 columns}
+  from NOTIFICATION_TYPE notificati0_
+  order by notificati0_.ID asc
+
+== loadAllSorted: NotificationTypeDao, second page
+count: 1
+NotificationType in this order: 5303
+sql, executed 1x:
+  select notificati0_.{9 columns}
+  from NOTIFICATION_TYPE notificati0_
+  order by notificati0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: OpsCodeDao
+count: 7
+OpsCode in this order: 8071 8072 8073 8074 8075 8076 8077
+sql, executed 1x:
+  select opscodeimp0_.{9 columns}
+  from OPS_CODE opscodeimp0_
+  order by opscodeimp0_.ID asc
+
+== loadAllSorted: OpsCodeDao, second page
+count: 2
+OpsCode in this order: 8073 8074
+sql, executed 1x:
+  select opscodeimp0_.{9 columns}
+  from OPS_CODE opscodeimp0_
+  order by opscodeimp0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: OpsSystBlockDao
+count: 4
+OpsSystBlock in this order: 8083 8084 8085 8086
+sql, executed 1x:
+  select opssystblo0_.{5 columns}
+  from OPS_SYST_BLOCK opssystblo0_
+  order by opssystblo0_.ID asc
+
+== loadAllSorted: OpsSystBlockDao, second page
+count: 2
+OpsSystBlock in this order: 8085 8086
+sql, executed 1x:
+  select opssystblo0_.{5 columns}
+  from OPS_SYST_BLOCK opssystblo0_
+  order by opssystblo0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: OpsSystCategoryDao
+count: 4
+OpsSystCategory in this order: 8087 8088 8089 8090
+sql, executed 1x:
+  select opssystcat0_.{5 columns}
+  from OPS_SYST_CATEGORY opssystcat0_
+  order by opssystcat0_.ID asc
+
+== loadAllSorted: OpsSystCategoryDao, second page
+count: 2
+OpsSystCategory in this order: 8089 8090
+sql, executed 1x:
+  select opssystcat0_.{5 columns}
+  from OPS_SYST_CATEGORY opssystcat0_
+  order by opssystcat0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: OpsSystDao
+count: 2
+OpsSyst in this order: 8081 8082
+sql, executed 1x:
+  select opssystimp0_.{5 columns}
+  from OPS_SYST opssystimp0_
+  order by opssystimp0_.ID asc
+
+== loadAllSorted: OpsSystDao, second page
+count: 0
+in this order: 
+sql, executed 1x:
+  select opssystimp0_.{5 columns}
+  from OPS_SYST opssystimp0_
+  order by opssystimp0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: OpsSystModifierDao
+count: 0
+in this order: 
+sql, executed 1x:
+  select opssystmod0_.{4 columns}
+  from OPS_SYST_MODIFIER opssystmod0_
+  order by opssystmod0_.ID asc
+
+== loadAllSorted: OpsSystModifierDao, second page
+count: 0
+in this order: 
+sql, executed 1x:
+  select opssystmod0_.{4 columns}
+  from OPS_SYST_MODIFIER opssystmod0_
+  order by opssystmod0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: OrganisationContactParticularsDao
+count: 2
+OrganisationContactParticulars in this order: 6014 9038
+sql, executed 1x:
+  select organisati0_.{4 columns}
+  from ORGANISATION_CONTACT_PARTICULARS organisati0_
+  order by organisati0_.ID asc
+
+== loadAllSorted: OrganisationContactParticularsDao, second page
+count: 0
+in this order: 
+sql, executed 1x:
+  select organisati0_.{4 columns}
+  from ORGANISATION_CONTACT_PARTICULARS organisati0_
+  order by organisati0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: PasswordDao
+count: 3
+Password in this order: 161 162 163
+sql, executed 1x:
+  select passwordim0_.{40 columns}
+  from PASSWORD passwordim0_
+  order by passwordim0_.ID asc
+
+== loadAllSorted: PasswordDao, second page
+count: 1
+Password in this order: 163
+sql, executed 1x:
+  select passwordim0_.{40 columns}
+  from PASSWORD passwordim0_
+  order by passwordim0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: PasswordUnlockDao
+count: 4
+PasswordUnlock in this order: 8311 8312 8313 8314
+sql, executed 1x:
+  select passwordun0_.{9 columns}
+  from PASSWORD_UNLOCK passwordun0_
+  order by passwordun0_.ID asc
+
+== loadAllSorted: PasswordUnlockDao, second page
+count: 2
+PasswordUnlock in this order: 8313 8314
+sql, executed 1x:
+  select passwordun0_.{9 columns}
+  from PASSWORD_UNLOCK passwordun0_
+  order by passwordun0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: PermissionDao
+count: 4
+Permission in this order: 8292 8293 8294 8295
+sql, executed 1x:
+  select permission0_.{9 columns}
+  from PERMISSION permission0_
+  order by permission0_.ID asc
+
+== loadAllSorted: PermissionDao, second page
+count: 2
+Permission in this order: 8294 8295
+sql, executed 1x:
+  select permission0_.{9 columns}
+  from PERMISSION permission0_
+  order by permission0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: PersonContactParticularsDao
+count: 6
+PersonContactParticulars in this order: 151 152 6013 9035 9036 9037
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  order by personcont0_.ID asc
+
+== loadAllSorted: PersonContactParticularsDao, second page
+count: 2
+PersonContactParticulars in this order: 6013 9035
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  order by personcont0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: PrivacyConsentStatusTypeDao
+count: 2
+PrivacyConsentStatusType in this order: 211 212
+sql, executed 1x:
+  select privacycon0_.{6 columns}
+  from PRIVACY_CONSENT_STATUS_TYPE privacycon0_
+  order by privacycon0_.ID asc
+
+== loadAllSorted: PrivacyConsentStatusTypeDao, second page
+count: 0
+in this order: 
+sql, executed 1x:
+  select privacycon0_.{6 columns}
+  from PRIVACY_CONSENT_STATUS_TYPE privacycon0_
+  order by privacycon0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: ProbandAddressDao
+count: 3
+ProbandAddress in this order: 8451 8452 8453
+sql, executed 1x:
+  select probandadd0_.{36 columns}
+  from PROBAND_ADDRESS probandadd0_
+  order by probandadd0_.ID asc
+
+== loadAllSorted: ProbandAddressDao, second page
+count: 1
+ProbandAddress in this order: 8453
+sql, executed 1x:
+  select probandadd0_.{36 columns}
+  from PROBAND_ADDRESS probandadd0_
+  order by probandadd0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: ProbandCategoryDao
+count: 4
+ProbandCategory in this order: 201 202 203 8401
+sql, executed 1x:
+  select probandcat0_.{11 columns}
+  from PROBAND_CATEGORY probandcat0_
+  order by probandcat0_.ID asc
+
+== loadAllSorted: ProbandCategoryDao, second page
+count: 2
+ProbandCategory in this order: 203 8401
+sql, executed 1x:
+  select probandcat0_.{11 columns}
+  from PROBAND_CATEGORY probandcat0_
+  order by probandcat0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: ProbandContactDetailValueDao
+count: 4
+ProbandContactDetailValue in this order: 8461 8462 8463 8464
+sql, executed 1x:
+  select probandcon0_.{14 columns}
+  from PROBAND_CONTACT_DETAIL_VALUE probandcon0_
+  order by probandcon0_.ID asc
+
+== loadAllSorted: ProbandContactDetailValueDao, second page
+count: 2
+ProbandContactDetailValue in this order: 8463 8464
+sql, executed 1x:
+  select probandcon0_.{14 columns}
+  from PROBAND_CONTACT_DETAIL_VALUE probandcon0_
+  order by probandcon0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: ProbandContactParticularsDao
+count: 8
+ProbandContactParticulars in this order: 1101 1102 1103 1104 1105 1106 1107 1108
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  order by probandcon0_.ID asc
+
+== loadAllSorted: ProbandContactParticularsDao, second page
+count: 2
+ProbandContactParticulars in this order: 1103 1104
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  order by probandcon0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: ProbandDao
+count: 10
+Proband in this order: 1001 1002 1003 1004 1005 1006 1007 1008 1009 1010
+sql, executed 1x:
+  select probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  order by probandimp0_.ID asc
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?, ?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  where animalcont0_.ID in (?, ?)
+  -- 1109, 1110
+
+== loadAllSorted: ProbandDao, second page
+count: 2
+Proband in this order: 1003 1004
+sql, executed 1x:
+  select probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  order by probandimp0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?)
+  -- 1103, 1104
+
+== loadAllSorted: ProbandGroupDao
+count: 4
+ProbandGroup in this order: 401 402 403 404
+sql, executed 1x:
+  select probandgro0_.{9 columns}
+  from PROBAND_GROUP probandgro0_
+  order by probandgro0_.ID asc
+
+== loadAllSorted: ProbandGroupDao, second page
+count: 2
+ProbandGroup in this order: 403 404
+sql, executed 1x:
+  select probandgro0_.{9 columns}
+  from PROBAND_GROUP probandgro0_
+  order by probandgro0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: ProbandListEntryDao
+count: 9
+ProbandListEntry in this order: 1301 1302 1303 1304 1305 1306 1307 1308 1309
+sql, executed 1x:
+  select probandlis0_.{13 columns}
+  from PROBAND_LIST_ENTRY probandlis0_
+  order by probandlis0_.ID asc
+sql, executed 1x:
+  select probandlis0_.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY probandlis0_
+  where probandlis0_.ID in (?, ?, ?, ?, ?, ?, ?, ?)
+  -- 1401, 1402, 1403, 1404, 1406, 1407, 1408, 4102
+
+== loadAllSorted: ProbandListEntryDao, second page
+count: 2
+ProbandListEntry in this order: 1303 1304
+sql, executed 1x:
+  select probandlis0_.{13 columns}
+  from PROBAND_LIST_ENTRY probandlis0_
+  order by probandlis0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+sql, executed 1x:
+  select probandlis0_.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY probandlis0_
+  where probandlis0_.ID in (?, ?)
+  -- 1403, 1404
+
+== loadAllSorted: ProbandListEntryTagDao
+count: 9
+ProbandListEntryTag in this order: 4201 4202 4203 4205 4206 4207 4211 4212 4213
+sql, executed 1x:
+  select probandlis0_.{21 columns}
+  from PROBAND_LIST_ENTRY_TAG probandlis0_
+  order by probandlis0_.ID asc
+
+== loadAllSorted: ProbandListEntryTagDao, second page
+count: 2
+ProbandListEntryTag in this order: 4203 4205
+sql, executed 1x:
+  select probandlis0_.{21 columns}
+  from PROBAND_LIST_ENTRY_TAG probandlis0_
+  order by probandlis0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: ProbandListEntryTagValueDao
+count: 25
+ProbandListEntryTagValue in this order: 4301 4302 4303 4304 4305 4311 4312 4313 4314 4315 4321 4322 4323 4331 4332 4333 4336 4337 4341 4342 4343 4351 4361 4362 4363
+sql, executed 1x:
+  select probandlis0_.{7 columns}
+  from PROBAND_LIST_ENTRY_TAG_VALUE probandlis0_
+  order by probandlis0_.ID asc
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  -- 4401, 4402, 4403, 4404, 4405, 4411, 4412, 4413, 4414, 4415, 4421, 4422, 4423, 4431, 4432, 4433
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?, ?, ?, ?, ?, ?, ?, ?)
+  -- 4436, 4437, 4441, 4442, 4443, 4451, 4461, 4462, 4463
+
+== loadAllSorted: ProbandListEntryTagValueDao, second page
+count: 2
+ProbandListEntryTagValue in this order: 4303 4304
+sql, executed 1x:
+  select probandlis0_.{7 columns}
+  from PROBAND_LIST_ENTRY_TAG_VALUE probandlis0_
+  order by probandlis0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?)
+  -- 4403, 4404
+
+== loadAllSorted: ProbandListStatusEntryDao
+count: 10
+ProbandListStatusEntry in this order: 1401 1402 1403 1404 1406 1407 1408 1409 4101 4102
+sql, executed 1x:
+  select probandlis0_.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY probandlis0_
+  order by probandlis0_.ID asc
+
+== loadAllSorted: ProbandListStatusEntryDao, second page
+count: 2
+ProbandListStatusEntry in this order: 1403 1404
+sql, executed 1x:
+  select probandlis0_.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY probandlis0_
+  order by probandlis0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: ProbandListStatusLogLevelDao
+count: 2
+ProbandListStatusLogLevel in this order: 4111 4112
+sql, executed 1x:
+  select probandlis0_.ID, probandlis0_.LOG_LEVEL
+  from PROBAND_LIST_STATUS_LOG_LEVEL probandlis0_
+  order by probandlis0_.ID asc
+
+== loadAllSorted: ProbandListStatusLogLevelDao, second page
+count: 0
+in this order: 
+sql, executed 1x:
+  select probandlis0_.ID, probandlis0_.LOG_LEVEL
+  from PROBAND_LIST_STATUS_LOG_LEVEL probandlis0_
+  order by probandlis0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: ProbandListStatusTypeDao
+count: 4
+ProbandListStatusType in this order: 221 222 8411 8412
+sql, executed 1x:
+  select probandlis0_.{12 columns}
+  from PROBAND_LIST_STATUS_TYPE probandlis0_
+  order by probandlis0_.ID asc
+
+== loadAllSorted: ProbandListStatusTypeDao, second page
+count: 2
+ProbandListStatusType in this order: 8411 8412
+sql, executed 1x:
+  select probandlis0_.{12 columns}
+  from PROBAND_LIST_STATUS_TYPE probandlis0_
+  order by probandlis0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: ProbandStatusEntryDao
+count: 6
+ProbandStatusEntry in this order: 6081 6082 6083 6084 6085 6086
+sql, executed 1x:
+  select probandsta0_.{11 columns}
+  from PROBAND_STATUS_ENTRY probandsta0_
+  order by probandsta0_.ID asc
+
+== loadAllSorted: ProbandStatusEntryDao, second page
+count: 2
+ProbandStatusEntry in this order: 6083 6084
+sql, executed 1x:
+  select probandsta0_.{11 columns}
+  from PROBAND_STATUS_ENTRY probandsta0_
+  order by probandsta0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: ProbandStatusTypeDao
+count: 4
+ProbandStatusType in this order: 6071 6072 6073 8421
+sql, executed 1x:
+  select probandsta0_.{6 columns}
+  from PROBAND_STATUS_TYPE probandsta0_
+  order by probandsta0_.ID asc
+
+== loadAllSorted: ProbandStatusTypeDao, second page
+count: 2
+ProbandStatusType in this order: 6073 8421
+sql, executed 1x:
+  select probandsta0_.{6 columns}
+  from PROBAND_STATUS_TYPE probandsta0_
+  order by probandsta0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: ProbandTagDao
+count: 3
+ProbandTag in this order: 8431 8432 8433
+sql, executed 1x:
+  select probandtag0_.{8 columns}
+  from PROBAND_TAG probandtag0_
+  order by probandtag0_.ID asc
+
+== loadAllSorted: ProbandTagDao, second page
+count: 1
+ProbandTag in this order: 8433
+sql, executed 1x:
+  select probandtag0_.{8 columns}
+  from PROBAND_TAG probandtag0_
+  order by probandtag0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: ProbandTagValueDao
+count: 3
+ProbandTagValue in this order: 8471 8472 8473
+sql, executed 1x:
+  select probandtag0_.{9 columns}
+  from PROBAND_TAG_VALUE probandtag0_
+  order by probandtag0_.ID asc
+
+== loadAllSorted: ProbandTagValueDao, second page
+count: 1
+ProbandTagValue in this order: 8473
+sql, executed 1x:
+  select probandtag0_.{9 columns}
+  from PROBAND_TAG_VALUE probandtag0_
+  order by probandtag0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: ProcedureDao
+count: 4
+Procedure in this order: 8121 8122 8123 8124
+sql, executed 1x:
+  select procedurei0_.{11 columns}
+  from PROCEDURE procedurei0_
+  order by procedurei0_.ID asc
+
+== loadAllSorted: ProcedureDao, second page
+count: 2
+Procedure in this order: 8123 8124
+sql, executed 1x:
+  select procedurei0_.{11 columns}
+  from PROCEDURE procedurei0_
+  order by procedurei0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: ProfilePermissionDao
+count: 5
+ProfilePermission in this order: 8296 8297 8298 8299 8300
+sql, executed 1x:
+  select profileper0_.{4 columns}
+  from PROFILE_PERMISSION profileper0_
+  order by profileper0_.ID asc
+
+== loadAllSorted: ProfilePermissionDao, second page
+count: 2
+ProfilePermission in this order: 8298 8299
+sql, executed 1x:
+  select profileper0_.{4 columns}
+  from PROFILE_PERMISSION profileper0_
+  order by profileper0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: RandomizationListCodeDao
+count: 6
+RandomizationListCode in this order: 4501 4502 4503 4504 8481 8482
+sql, executed 1x:
+  select randomizat0_.{11 columns}
+  from RANDOMIZATION_LIST_CODE randomizat0_
+  order by randomizat0_.ID asc
+
+== loadAllSorted: RandomizationListCodeDao, second page
+count: 2
+RandomizationListCode in this order: 4503 4504
+sql, executed 1x:
+  select randomizat0_.{11 columns}
+  from RANDOMIZATION_LIST_CODE randomizat0_
+  order by randomizat0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: RandomizationListCodeValueDao
+count: 0
+in this order: 
+sql, executed 1x:
+  select randomizat0_.{5 columns}
+  from RANDOMIZATION_LIST_CODE_VALUE randomizat0_
+  order by randomizat0_.ID asc
+
+== loadAllSorted: RandomizationListCodeValueDao, second page
+count: 0
+in this order: 
+sql, executed 1x:
+  select randomizat0_.{5 columns}
+  from RANDOMIZATION_LIST_CODE_VALUE randomizat0_
+  order by randomizat0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: SignatureDao
+count: 6
+Signature in this order: 8491 8492 8493 8494 8495 8496
+sql, executed 1x:
+  select signaturei0_.{13 columns}
+  from SIGNATURE signaturei0_
+  order by signaturei0_.ID asc
+
+== loadAllSorted: SignatureDao, second page
+count: 2
+Signature in this order: 8493 8494
+sql, executed 1x:
+  select signaturei0_.{13 columns}
+  from SIGNATURE signaturei0_
+  order by signaturei0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: SignupInstanceDao
+count: 0
+in this order: 
+sql, executed 1x:
+  select signupinst0_.{11 columns}
+  from SIGNUP_INSTANCE signupinst0_
+  order by signupinst0_.ID asc
+
+== loadAllSorted: SignupInstanceDao, second page
+count: 0
+in this order: 
+sql, executed 1x:
+  select signupinst0_.{11 columns}
+  from SIGNUP_INSTANCE signupinst0_
+  order by signupinst0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: SponsoringTypeDao
+count: 2
+SponsoringType in this order: 303 8441
+sql, executed 1x:
+  select sponsoring0_.ID, sponsoring0_.NAME_L10N_KEY, sponsoring0_.VISIBLE
+  from SPONSORING_TYPE sponsoring0_
+  order by sponsoring0_.ID asc
+
+== loadAllSorted: SponsoringTypeDao, second page
+count: 0
+in this order: 
+sql, executed 1x:
+  select sponsoring0_.ID, sponsoring0_.NAME_L10N_KEY, sponsoring0_.VISIBLE
+  from SPONSORING_TYPE sponsoring0_
+  order by sponsoring0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: StaffAddressDao
+count: 3
+StaffAddress in this order: 9041 9042 9043
+sql, executed 1x:
+  select staffaddre0_.{18 columns}
+  from STAFF_ADDRESS staffaddre0_
+  order by staffaddre0_.ID asc
+
+== loadAllSorted: StaffAddressDao, second page
+count: 1
+StaffAddress in this order: 9043
+sql, executed 1x:
+  select staffaddre0_.{18 columns}
+  from STAFF_ADDRESS staffaddre0_
+  order by staffaddre0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: StaffCategoryDao
+count: 3
+StaffCategory in this order: 131 6004 9136
+sql, executed 1x:
+  select staffcateg0_.{6 columns}
+  from STAFF_CATEGORY staffcateg0_
+  order by staffcateg0_.ID asc
+
+== loadAllSorted: StaffCategoryDao, second page
+count: 1
+StaffCategory in this order: 9136
+sql, executed 1x:
+  select staffcateg0_.{6 columns}
+  from STAFF_CATEGORY staffcateg0_
+  order by staffcateg0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: StaffContactDetailValueDao
+count: 4
+StaffContactDetailValue in this order: 9051 9052 9053 9054
+sql, executed 1x:
+  select staffconta0_.{10 columns}
+  from STAFF_CONTACT_DETAIL_VALUE staffconta0_
+  order by staffconta0_.ID asc
+
+== loadAllSorted: StaffContactDetailValueDao, second page
+count: 2
+StaffContactDetailValue in this order: 9053 9054
+sql, executed 1x:
+  select staffconta0_.{10 columns}
+  from STAFF_CONTACT_DETAIL_VALUE staffconta0_
+  order by staffconta0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: StaffDao
+count: 8
+Staff in this order: 141 142 6011 6012 9031 9032 9033 9034
+sql, executed 1x:
+  select staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  order by staffimpl0_.ID asc
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID in (?, ?, ?, ?, ?, ?)
+  -- 151, 152, 6013, 9035, 9036, 9037
+sql, executed 1x:
+  select organisati0_.{4 columns}
+  from ORGANISATION_CONTACT_PARTICULARS organisati0_
+  where organisati0_.ID in (?, ?)
+  -- 6014, 9038
+
+== loadAllSorted: StaffDao, second page
+count: 2
+Staff in this order: 6011 6012
+sql, executed 1x:
+  select staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  order by staffimpl0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID=?
+  -- 6013
+sql, executed 1x:
+  select organisati0_.{4 columns}
+  from ORGANISATION_CONTACT_PARTICULARS organisati0_
+  where organisati0_.ID=?
+  -- 6014
+
+== loadAllSorted: StaffStatusEntryDao
+count: 13
+StaffStatusEntry in this order: 811 812 813 814 815 816 817 818 819 6031 6032 6033 6034
+sql, executed 1x:
+  select staffstatu0_.{9 columns}
+  from STAFF_STATUS_ENTRY staffstatu0_
+  order by staffstatu0_.ID asc
+
+== loadAllSorted: StaffStatusEntryDao, second page
+count: 2
+StaffStatusEntry in this order: 813 814
+sql, executed 1x:
+  select staffstatu0_.{9 columns}
+  from STAFF_STATUS_ENTRY staffstatu0_
+  order by staffstatu0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: StaffStatusTypeDao
+count: 3
+StaffStatusType in this order: 801 6021 6022
+sql, executed 1x:
+  select staffstatu0_.{5 columns}
+  from STAFF_STATUS_TYPE staffstatu0_
+  order by staffstatu0_.ID asc
+
+== loadAllSorted: StaffStatusTypeDao, second page
+count: 1
+StaffStatusType in this order: 6022
+sql, executed 1x:
+  select staffstatu0_.{5 columns}
+  from STAFF_STATUS_TYPE staffstatu0_
+  order by staffstatu0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: StaffTagDao
+count: 3
+StaffTag in this order: 9061 9062 9063
+sql, executed 1x:
+  select stafftagim0_.{9 columns}
+  from STAFF_TAG stafftagim0_
+  order by stafftagim0_.ID asc
+
+== loadAllSorted: StaffTagDao, second page
+count: 1
+StaffTag in this order: 9063
+sql, executed 1x:
+  select stafftagim0_.{9 columns}
+  from STAFF_TAG stafftagim0_
+  order by stafftagim0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: StaffTagValueDao
+count: 4
+StaffTagValue in this order: 9071 9072 9073 9074
+sql, executed 1x:
+  select stafftagva0_.{7 columns}
+  from STAFF_TAG_VALUE stafftagva0_
+  order by stafftagva0_.ID asc
+
+== loadAllSorted: StaffTagValueDao, second page
+count: 2
+StaffTagValue in this order: 9073 9074
+sql, executed 1x:
+  select stafftagva0_.{7 columns}
+  from STAFF_TAG_VALUE stafftagva0_
+  order by stafftagva0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: StratificationRandomizationListDao
+count: 3
+StratificationRandomizationList in this order: 4511 4512 9023
+sql, executed 1x:
+  select stratifica0_.{5 columns}
+  from STRATIFICATION_RANDOMIZATION_LIST stratifica0_
+  order by stratifica0_.ID asc
+
+== loadAllSorted: StratificationRandomizationListDao, second page
+count: 1
+StratificationRandomizationList in this order: 9023
+sql, executed 1x:
+  select stratifica0_.{5 columns}
+  from STRATIFICATION_RANDOMIZATION_LIST stratifica0_
+  order by stratifica0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: StreetDao
+count: 7
+Street in this order: 9101 9102 9103 9104 9105 9106 9107
+sql, executed 1x:
+  select streetimpl0_.{6 columns}
+  from STREET streetimpl0_
+  order by streetimpl0_.ID asc
+
+== loadAllSorted: StreetDao, second page
+count: 2
+Street in this order: 9103 9104
+sql, executed 1x:
+  select streetimpl0_.{6 columns}
+  from STREET streetimpl0_
+  order by streetimpl0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: SurveyStatusTypeDao
+count: 2
+SurveyStatusType in this order: 304 9132
+sql, executed 1x:
+  select surveystat0_.ID, surveystat0_.NAME_L10N_KEY, surveystat0_.VISIBLE
+  from SURVEY_STATUS_TYPE surveystat0_
+  order by surveystat0_.ID asc
+
+== loadAllSorted: SurveyStatusTypeDao, second page
+count: 0
+in this order: 
+sql, executed 1x:
+  select surveystat0_.ID, surveystat0_.NAME_L10N_KEY, surveystat0_.VISIBLE
+  from SURVEY_STATUS_TYPE surveystat0_
+  order by surveystat0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: TeamMemberDao
+count: 6
+TeamMember in this order: 861 2061 2062 5602 5603 9022
+sql, executed 1x:
+  select teammember0_.{21 columns}
+  from TEAM_MEMBER teammember0_
+  order by teammember0_.ID asc
+
+== loadAllSorted: TeamMemberDao, second page
+count: 2
+TeamMember in this order: 2062 5602
+sql, executed 1x:
+  select teammember0_.{21 columns}
+  from TEAM_MEMBER teammember0_
+  order by teammember0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: TeamMemberRoleDao
+count: 2
+TeamMemberRole in this order: 803 9021
+sql, executed 1x:
+  select teammember0_.{4 columns}
+  from TEAM_MEMBER_ROLE teammember0_
+  order by teammember0_.ID asc
+
+== loadAllSorted: TeamMemberRoleDao, second page
+count: 0
+in this order: 
+sql, executed 1x:
+  select teammember0_.{4 columns}
+  from TEAM_MEMBER_ROLE teammember0_
+  order by teammember0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: TimelineEventDao
+count: 9
+TimelineEvent in this order: 901 902 903 904 5611 5612 5613 5614 5615
+sql, executed 1x:
+  select timelineev0_.{18 columns}
+  from TIMELINE_EVENT timelineev0_
+  order by timelineev0_.ID asc
+
+== loadAllSorted: TimelineEventDao, second page
+count: 2
+TimelineEvent in this order: 903 904
+sql, executed 1x:
+  select timelineev0_.{18 columns}
+  from TIMELINE_EVENT timelineev0_
+  order by timelineev0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: TimelineEventTypeDao
+count: 3
+TimelineEventType in this order: 808 5601 9135
+sql, executed 1x:
+  select timelineev0_.{12 columns}
+  from TIMELINE_EVENT_TYPE timelineev0_
+  order by timelineev0_.ID asc
+
+== loadAllSorted: TimelineEventTypeDao, second page
+count: 1
+TimelineEventType in this order: 9135
+sql, executed 1x:
+  select timelineev0_.{12 columns}
+  from TIMELINE_EVENT_TYPE timelineev0_
+  order by timelineev0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: TitleDao
+count: 4
+Title in this order: 9121 9122 9123 9124
+sql, executed 1x:
+  select titleimpl0_.ID, titleimpl0_.TITLE
+  from TITLE titleimpl0_
+  order by titleimpl0_.ID asc
+
+== loadAllSorted: TitleDao, second page
+count: 2
+Title in this order: 9123 9124
+sql, executed 1x:
+  select titleimpl0_.ID, titleimpl0_.TITLE
+  from TITLE titleimpl0_
+  order by titleimpl0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: TrainingRecordSectionDao
+count: 3
+TrainingRecordSection in this order: 6173 6174 9131
+sql, executed 1x:
+  select trainingre0_.{6 columns}
+  from TRAINING_RECORD_SECTION trainingre0_
+  order by trainingre0_.ID asc
+
+== loadAllSorted: TrainingRecordSectionDao, second page
+count: 1
+TrainingRecordSection in this order: 9131
+sql, executed 1x:
+  select trainingre0_.{6 columns}
+  from TRAINING_RECORD_SECTION trainingre0_
+  order by trainingre0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: TrialDao
+count: 5
+Trial in this order: 321 322 5001 9011 9012
+sql, executed 1x:
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  order by trialimpl0_.ID asc
+
+== loadAllSorted: TrialDao, second page
+count: 2
+Trial in this order: 5001 9011
+sql, executed 1x:
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  order by trialimpl0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: TrialStatusActionDao
+count: 0
+in this order: 
+sql, executed 1x:
+  select trialstatu0_.ID, trialstatu0_.ACTION
+  from TRIAL_STATUS_ACTION trialstatu0_
+  order by trialstatu0_.ID asc
+
+== loadAllSorted: TrialStatusActionDao, second page
+count: 0
+in this order: 
+sql, executed 1x:
+  select trialstatu0_.ID, trialstatu0_.ACTION
+  from TRIAL_STATUS_ACTION trialstatu0_
+  order by trialstatu0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: TrialStatusTypeDao
+count: 4
+TrialStatusType in this order: 301 5002 9001 9002
+sql, executed 1x:
+  select trialstatu0_.{8 columns}
+  from TRIAL_STATUS_TYPE trialstatu0_
+  order by trialstatu0_.ID asc
+sql, executed 1x:
+  select actions0_.TRIAL_STATUS_TYPES_FK, actions0_.ACTIONS_FK, trialstatu1_.ID, trialstatu1_.ACTION
+  from trial_status_type_action actions0_
+  inner join TRIAL_STATUS_ACTION trialstatu1_ on actions0_.ACTIONS_FK=trialstatu1_.ID
+  where actions0_.TRIAL_STATUS_TYPES_FK in (?, ?, ?, ?)
+  -- 301, 5002, 9001, 9002
+
+== loadAllSorted: TrialStatusTypeDao, second page
+count: 2
+TrialStatusType in this order: 9001 9002
+sql, executed 1x:
+  select trialstatu0_.{8 columns}
+  from TRIAL_STATUS_TYPE trialstatu0_
+  order by trialstatu0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+sql, executed 1x:
+  select actions0_.TRIAL_STATUS_TYPES_FK, actions0_.ACTIONS_FK, trialstatu1_.ID, trialstatu1_.ACTION
+  from trial_status_type_action actions0_
+  inner join TRIAL_STATUS_ACTION trialstatu1_ on actions0_.ACTIONS_FK=trialstatu1_.ID
+  where actions0_.TRIAL_STATUS_TYPES_FK in (?, ?)
+  -- 9001, 9002
+
+== loadAllSorted: TrialTagDao
+count: 3
+TrialTag in this order: 9141 9142 9143
+sql, executed 1x:
+  select trialtagim0_.{9 columns}
+  from TRIAL_TAG trialtagim0_
+  order by trialtagim0_.ID asc
+
+== loadAllSorted: TrialTagDao, second page
+count: 1
+TrialTag in this order: 9143
+sql, executed 1x:
+  select trialtagim0_.{9 columns}
+  from TRIAL_TAG trialtagim0_
+  order by trialtagim0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: TrialTagValueDao
+count: 4
+TrialTagValue in this order: 9151 9152 9153 9154
+sql, executed 1x:
+  select trialtagva0_.{7 columns}
+  from TRIAL_TAG_VALUE trialtagva0_
+  order by trialtagva0_.ID asc
+
+== loadAllSorted: TrialTagValueDao, second page
+count: 2
+TrialTagValue in this order: 9153 9154
+sql, executed 1x:
+  select trialtagva0_.{7 columns}
+  from TRIAL_TAG_VALUE trialtagva0_
+  order by trialtagva0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: TrialTypeDao
+count: 2
+TrialType in this order: 302 9133
+sql, executed 1x:
+  select trialtypei0_.{4 columns}
+  from TRIAL_TYPE trialtypei0_
+  order by trialtypei0_.ID asc
+
+== loadAllSorted: TrialTypeDao, second page
+count: 0
+in this order: 
+sql, executed 1x:
+  select trialtypei0_.{4 columns}
+  from TRIAL_TYPE trialtypei0_
+  order by trialtypei0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: TrustedDeviceDao
+count: 4
+TrustedDevice in this order: 9161 9162 9163 9164
+sql, executed 1x:
+  select trusteddev0_.{8 columns}
+  from TRUSTED_DEVICE trusteddev0_
+  order by trusteddev0_.ID asc
+
+== loadAllSorted: TrustedDeviceDao, second page
+count: 2
+TrustedDevice in this order: 9163 9164
+sql, executed 1x:
+  select trusteddev0_.{8 columns}
+  from TRUSTED_DEVICE trusteddev0_
+  order by trusteddev0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: UserDao
+count: 4
+User in this order: 121 122 9171 9172
+sql, executed 1x:
+  select userimpl0_.{45 columns}
+  from users userimpl0_
+  order by userimpl0_.ID asc
+sql, executed 1x:
+  select keypairimp0_.{10 columns}
+  from KEY_PAIR keypairimp0_
+  where keypairimp0_.ID in (?, ?, ?, ?)
+  -- 111, 112, 9173, 9174
+sql, executed 4x:
+  select userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.KEY_PAIR_FK=?
+  -- 111
+  -- 112
+  -- 9173
+  -- 9174
+
+== loadAllSorted: UserDao, second page
+count: 2
+User in this order: 9171 9172
+sql, executed 1x:
+  select userimpl0_.{45 columns}
+  from users userimpl0_
+  order by userimpl0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+sql, executed 1x:
+  select keypairimp0_.{10 columns}
+  from KEY_PAIR keypairimp0_
+  where keypairimp0_.ID in (?, ?)
+  -- 9173, 9174
+sql, executed 2x:
+  select userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.KEY_PAIR_FK=?
+  -- 9173
+  -- 9174
+
+== loadAllSorted: UserPermissionProfileDao
+count: 3
+UserPermissionProfile in this order: 171 172 8291
+sql, executed 1x:
+  select userpermis0_.{7 columns}
+  from USER_PERMISSION_PROFILE userpermis0_
+  order by userpermis0_.ID asc
+
+== loadAllSorted: UserPermissionProfileDao, second page
+count: 1
+UserPermissionProfile in this order: 8291
+sql, executed 1x:
+  select userpermis0_.{7 columns}
+  from USER_PERMISSION_PROFILE userpermis0_
+  order by userpermis0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: VisitDao
+count: 4
+Visit in this order: 2011 2012 2013 4011
+sql, executed 1x:
+  select visitimpl0_.{10 columns}
+  from VISIT visitimpl0_
+  order by visitimpl0_.ID asc
+
+== loadAllSorted: VisitDao, second page
+count: 2
+Visit in this order: 2013 4011
+sql, executed 1x:
+  select visitimpl0_.{10 columns}
+  from VISIT visitimpl0_
+  order by visitimpl0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: VisitScheduleItemDao
+count: 10
+VisitScheduleItem in this order: 4601 4602 4603 4604 4605 4606 4607 4608 4611 4612
+sql, executed 1x:
+  select visitsched0_.{18 columns}
+  from VISIT_SCHEDULE_ITEM visitsched0_
+  order by visitsched0_.ID asc
+
+== loadAllSorted: VisitScheduleItemDao, second page
+count: 2
+VisitScheduleItem in this order: 4603 4604
+sql, executed 1x:
+  select visitsched0_.{18 columns}
+  from VISIT_SCHEDULE_ITEM visitsched0_
+  order by visitsched0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: VisitTypeDao
+count: 3
+VisitType in this order: 2001 4001 9134
+sql, executed 1x:
+  select visittypei0_.{6 columns}
+  from VISIT_TYPE visittypei0_
+  order by visittypei0_.ID asc
+
+== loadAllSorted: VisitTypeDao, second page
+count: 1
+VisitType in this order: 9134
+sql, executed 1x:
+  select visittypei0_.{6 columns}
+  from VISIT_TYPE visittypei0_
+  order by visittypei0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== loadAllSorted: ZipDao
+count: 6
+Zip in this order: 9111 9112 9113 9114 9115 9116
+sql, executed 1x:
+  select zipimpl0_.{5 columns}
+  from ZIP zipimpl0_
+  order by zipimpl0_.ID asc
+
+== loadAllSorted: ZipDao, second page
+count: 2
+Zip in this order: 9113 9114
+sql, executed 1x:
+  select zipimpl0_.{5 columns}
+  from ZIP zipimpl0_
+  order by zipimpl0_.ID asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== searchByAssociation: many to one
+count: 1
+Staff in any order: 141
+sql, executed 1x:
+  select staffimpl0_.ID, department1_.ID, staffimpl0_.{15 columns}, department1_.{11 columns}
+  from STAFF staffimpl0_
+  inner join DEPARTMENT department1_ on staffimpl0_.DEPARTMENT_FK=department1_.ID
+  where department1_.ID=?
+  -- 101
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID=?
+  -- 151
+
+== searchByAssociation: in, null
+count: 6
+Staff in any order: 141 142 6012 9031 9032 9033
+sql, executed 1x:
+  select staffimpl0_.ID, department1_.ID, staffimpl0_.{15 columns}, department1_.{11 columns}
+  from STAFF staffimpl0_
+  inner join DEPARTMENT department1_ on staffimpl0_.DEPARTMENT_FK=department1_.ID
+  where (department1_.ID in (? , ?)) and (staffimpl0_.PARENT_FK is null)
+  -- 101, 102
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID in (?, ?, ?, ?, ?)
+  -- 151, 152, 9035, 9036, 9037
+sql, executed 1x:
+  select organisati0_.{4 columns}
+  from ORGANISATION_CONTACT_PARTICULARS organisati0_
+  where organisati0_.ID=?
+  -- 6014
+
+== searchByAssociation: several of the same
+count: 2
+Staff in any order: 141 142
+sql, executed 1x:
+  select staffimpl0_.ID, staffcateg1_.ID, staffimpl0_.{15 columns}, staffcateg1_.{5 columns}
+  from STAFF staffimpl0_
+  inner join STAFF_CATEGORY staffcateg1_ on staffimpl0_.CATEGORY_FK=staffcateg1_.ID
+  where staffcateg1_.PERSON=? and staffcateg1_.ID=? and staffimpl0_.PERSON=?
+  -- true, 131, true
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID in (?, ?)
+  -- 151, 152
+
+== searchByAssociation: two steps
+count: 6
+Proband in any order: 1001 1002 1003 1006 1007 1009
+sql, executed 1x:
+  select probandimp0_.ID, trialparti1_.ID, trialimpl2_.ID, probandimp0_.{17 columns}, trialparti1_.{12 columns}, trialimpl2_.{31 columns}
+  from PROBAND probandimp0_
+  inner join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  inner join TRIAL trialimpl2_ on trialparti1_.TRIAL_FK=trialimpl2_.ID
+  where trialimpl2_.ID=?
+  -- 321
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1106, 1107
+sql, executed 1x:
+  select probandlis0_.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY probandlis0_
+  where probandlis0_.ID in (?, ?, ?, ?, ?)
+  -- 1401, 1402, 1403, 1404, 1406
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  where animalcont0_.ID=?
+  -- 1109
+
+== searchByAssociation: collection, each entity once
+count: 1
+Trial in any order: 321
+sql, executed 1x:
+  select trialimpl0_.ID, groups1_.ID, trialimpl0_.{31 columns}, groups1_.{8 columns}
+  from TRIAL trialimpl0_
+  inner join PROBAND_GROUP groups1_ on trialimpl0_.ID=groups1_.TRIAL_FK
+  where groups1_.RANDOMIZE=?
+  -- true
+
+== searchByAssociation: collection, not equal
+count: 2
+Trial in any order: 321 322
+sql, executed 1x:
+  select trialimpl0_.ID, groups1_.ID, trialimpl0_.{31 columns}, groups1_.{8 columns}
+  from TRIAL trialimpl0_
+  inner join PROBAND_GROUP groups1_ on trialimpl0_.ID=groups1_.TRIAL_FK
+  where groups1_.RANDOMIZE<>?
+  -- true
+
+== searchByAssociation: eager
+count: 3
+Trial in any order: 321 5001 9011
+sql, executed 1x:
+  select trialimpl0_.ID, department1_.ID, trialimpl0_.{31 columns}, department1_.{11 columns}
+  from TRIAL trialimpl0_
+  inner join DEPARTMENT department1_ on trialimpl0_.DEPARTMENT_FK=department1_.ID
+  where department1_.ID=?
+  -- 101
+
+== searchByComparator: no parameters
+count: 5
+Trial in any order: 321 322 5001 9011 9012
+sql, executed 1x:
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+
+== searchByComparator: equal, id as text
+count: 1
+Trial in any order: 321
+sql, executed 1x:
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where trialimpl0_.ID=?
+  -- 321
+
+== searchByComparator: equal, value null ignored
+count: 5
+Trial in any order: 321 322 5001 9011 9012
+sql, executed 1x:
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+
+== searchByComparator: equal, value null searched
+count: 5
+Trial in any order: 321 322 5001 9011 9012
+sql, executed 1x:
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where trialimpl0_.DESCRIPTION is null
+
+== searchByComparator: not equal
+count: 4
+Trial in any order: 322 5001 9011 9012
+sql, executed 1x:
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where trialimpl0_.ID<>?
+  -- 321
+
+== searchByComparator: greater
+count: 4
+Trial in any order: 322 5001 9011 9012
+sql, executed 1x:
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where trialimpl0_.ID>?
+  -- 321
+
+== searchByComparator: greater or equal
+count: 5
+Trial in any order: 321 322 5001 9011 9012
+sql, executed 1x:
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where trialimpl0_.ID>=?
+  -- 321
+
+== searchByComparator: less
+count: 1
+Trial in any order: 321
+sql, executed 1x:
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where trialimpl0_.ID<?
+  -- 322
+
+== searchByComparator: less or equal
+count: 2
+Trial in any order: 321 322
+sql, executed 1x:
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where trialimpl0_.ID<=?
+  -- 322
+
+== searchByComparator: in
+count: 2
+Trial in any order: 321 322
+sql, executed 1x:
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where trialimpl0_.ID in (? , ?)
+  -- 321, 322
+
+== searchByComparator: in an array
+count: 2
+Trial in any order: 321 322
+sql, executed 1x:
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where trialimpl0_.ID in (? , ?)
+  -- 321, 322
+
+== searchByComparator: not in
+count: 4
+Trial in any order: 322 5001 9011 9012
+sql, executed 1x:
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where trialimpl0_.ID not in (?)
+  -- 321
+
+== searchByComparator: null
+count: 5
+Trial in any order: 321 322 5001 9011 9012
+sql, executed 1x:
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where trialimpl0_.DESCRIPTION is null
+
+== searchByComparator: not null
+count: 5
+Trial in any order: 321 322 5001 9011 9012
+sql, executed 1x:
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where trialimpl0_.NAME is not null
+
+== searchByComparator: empty
+count: 3
+Trial in any order: 5001 9011 9012
+sql, executed 1x:
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where not (exists (select groups1_.ID
+  from PROBAND_GROUP groups1_
+  where trialimpl0_.ID=groups1_.TRIAL_FK))
+
+== searchByComparator: not empty
+count: 2
+Trial in any order: 321 322
+sql, executed 1x:
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where exists (select groups1_.ID
+  from PROBAND_GROUP groups1_
+  where trialimpl0_.ID=groups1_.TRIAL_FK)
+
+== searchById: AddressTypeDao
+count: 1
+AddressType in any order: 8201
+sql, executed 1x:
+  select addresstyp0_.{7 columns}
+  from ADDRESS_TYPE addresstyp0_
+  where addresstyp0_.ID=?
+  -- 8201
+
+== searchById: AlphaIdDao
+count: 1
+AlphaId in any order: 805
+sql, executed 1x:
+  select alphaidimp0_.{10 columns}
+  from ALPHA_ID alphaidimp0_
+  where alphaidimp0_.ID=?
+  -- 805
+
+== searchById: AnimalContactParticularsDao
+count: 1
+AnimalContactParticulars in any order: 1109
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  where animalcont0_.ID=?
+  -- 1109
+
+== searchById: AnnouncementDao
+count: 1
+Announcement in any order: 8331
+sql, executed 1x:
+  select announceme0_.{4 columns}
+  from ANNOUNCEMENT announceme0_
+  where announceme0_.ID=?
+  -- 8331
+
+== searchById: AspAtcCodeDao
+count: 1
+AspAtcCode in any order: 8041
+sql, executed 1x:
+  select aspatccode0_.{4 columns}
+  from ASP_ATC_CODE aspatccode0_
+  where aspatccode0_.ID=?
+  -- 8041
+
+== searchById: AspDao
+count: 1
+Asp in any order: 8021
+sql, executed 1x:
+  select aspimpl0_.{16 columns}
+  from ASP aspimpl0_
+  where aspimpl0_.ID=?
+  -- 8021
+
+== searchById: AspSubstanceDao
+count: 1
+AspSubstance in any order: 8031
+sql, executed 1x:
+  select aspsubstan0_.ID, aspsubstan0_.NAME, aspsubstan0_.REVISION
+  from ASP_SUBSTANCE aspsubstan0_
+  where aspsubstan0_.ID=?
+  -- 8031
+
+== searchById: AuthTokenDao
+count: 1
+AuthToken in any order: 8301
+sql, executed 1x:
+  select authtokeni0_.{8 columns}
+  from AUTH_TOKEN authtokeni0_
+  where authtokeni0_.ID=?
+  -- 8301
+
+== searchById: BankAccountDao
+count: 1
+BankAccount in any order: 7081
+sql, executed 1x:
+  select bankaccoun0_.{25 columns}
+  from BANK_ACCOUNT bankaccoun0_
+  where bankaccoun0_.ID=?
+  -- 7081
+
+== searchById: BankIdentificationDao
+count: 1
+BankIdentification in any order: 8271
+sql, executed 1x:
+  select bankidenti0_.{4 columns}
+  from BANK_IDENTIFICATION bankidenti0_
+  where bankidenti0_.ID=?
+  -- 8271
+
+== searchById: BundleTextDao
+count: 1
+BundleText in any order: 911
+sql, executed 1x:
+  select bundletext0_.{8 columns}
+  from BUNDLE_TEXT bundletext0_
+  where bundletext0_.ID=?
+  -- 911
+
+== searchById: ContactDetailTypeDao
+count: 1
+ContactDetailType in any order: 8211
+sql, executed 1x:
+  select contactdet0_.{13 columns}
+  from CONTACT_DETAIL_TYPE contactdet0_
+  where contactdet0_.ID=?
+  -- 8211
+
+== searchById: CountryDao
+count: 1
+Country in any order: 8261
+sql, executed 1x:
+  select countryimp0_.ID, countryimp0_.COUNTRY_NAME, countryimp0_.COUNTRY_CODE
+  from COUNTRY countryimp0_
+  where countryimp0_.ID=?
+  -- 8261
+
+== searchById: CourseCategoryDao
+count: 1
+CourseCategory in any order: 802
+sql, executed 1x:
+  select coursecate0_.{6 columns}
+  from COURSE_CATEGORY coursecate0_
+  where coursecate0_.ID=?
+  -- 802
+
+== searchById: CourseDao
+count: 1
+Course in any order: 831
+sql, executed 1x:
+  select courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where courseimpl0_.ID=?
+  -- 831
+
+== searchById: CourseParticipationStatusEntryDao
+count: 1
+CourseParticipationStatusEntry in any order: 6181
+sql, executed 1x:
+  select coursepart0_.{17 columns}
+  from COURSE_PARTICIPATION_STATUS_ENTRY coursepart0_
+  where coursepart0_.ID=?
+  -- 6181
+
+== searchById: CourseParticipationStatusTypeDao
+count: 1
+CourseParticipationStatusType in any order: 6161
+sql, executed 1x:
+  select coursepart0_.{13 columns}
+  from COURSE_PARTICIPATION_STATUS_TYPE coursepart0_
+  where coursepart0_.ID=?
+  -- 6161
+
+== searchById: CriteriaDao
+count: 1
+Criteria in any order: 5020
+sql, executed 1x:
+  select criteriaim0_.{11 columns}
+  from CRITERIA criteriaim0_
+  where criteriaim0_.ID=?
+  -- 5020
+
+== searchById: CriterionPropertyDao
+count: 1
+CriterionProperty in any order: 701
+sql, executed 1x:
+  select criterionp0_.{15 columns}
+  from CRITERION_PROPERTY criterionp0_
+  where criterionp0_.ID=?
+  -- 701
+
+== searchById: CriterionRestrictionDao
+count: 1
+CriterionRestriction in any order: 720
+sql, executed 1x:
+  select criterionr0_.ID, criterionr0_.RESTRICTION, criterionr0_.NAME_L10N_KEY
+  from CRITERION_RESTRICTION criterionr0_
+  where criterionr0_.ID=?
+  -- 720
+
+== searchById: CriterionTieDao
+count: 1
+CriterionTie in any order: 710
+sql, executed 1x:
+  select criteriont0_.ID, criteriont0_.TIE, criteriont0_.NAME_L10N_KEY
+  from CRITERION_TIE criteriont0_
+  where criteriont0_.ID=?
+  -- 710
+
+== searchById: CvPositionDao
+count: 1
+CvPosition in any order: 8251
+sql, executed 1x:
+  select cvposition0_.{13 columns}
+  from CV_POSITION cvposition0_
+  where cvposition0_.ID=?
+  -- 8251
+
+== searchById: CvSectionDao
+count: 1
+CvSection in any order: 6171
+sql, executed 1x:
+  select cvsectioni0_.{7 columns}
+  from CV_SECTION cvsectioni0_
+  where cvsectioni0_.ID=?
+  -- 6171
+
+== searchById: DataTableColumnDao
+count: 1
+DataTableColumn in any order: 8321
+sql, executed 1x:
+  select datatablec0_.{5 columns}
+  from DATA_TABLE_COLUMN datatablec0_
+  where datatablec0_.ID=?
+  -- 8321
+
+== searchById: DepartmentDao
+count: 1
+Department in any order: 101
+sql, executed 1x:
+  select department0_.{12 columns}
+  from DEPARTMENT department0_
+  where department0_.ID=?
+  -- 101
+
+== searchById: DiagnosisDao
+count: 1
+Diagnosis in any order: 851
+sql, executed 1x:
+  select diagnosisi0_.{11 columns}
+  from DIAGNOSIS diagnosisi0_
+  where diagnosisi0_.ID=?
+  -- 851
+
+== searchById: DutyRosterTurnDao
+count: 1
+DutyRosterTurn in any order: 821
+sql, executed 1x:
+  select dutyroster0_.{13 columns}
+  from DUTY_ROSTER_TURN dutyroster0_
+  where dutyroster0_.ID=?
+  -- 821
+
+== searchById: ECRFChartDao
+count: 1
+ECRFChart in any order: 8371
+sql, executed 1x:
+  select ecrfcharti0_.{9 columns}
+  from ecrf_chart ecrfcharti0_
+  where ecrfcharti0_.ID=?
+  -- 8371
+
+== searchById: ECRFDao
+count: 1
+ECRF in any order: 881
+sql, executed 1x:
+  select ecrfimpl0_.{18 columns}
+  from ecrf ecrfimpl0_
+  where ecrfimpl0_.ID=?
+  -- 881
+
+== searchById: ECRFFieldDao
+count: 1
+ECRFField in any order: 891
+sql, executed 1x:
+  select ecrffieldi0_.{24 columns}
+  from ecrf_field ecrffieldi0_
+  where ecrffieldi0_.ID=?
+  -- 891
+
+== searchById: ECRFFieldStatusEntryDao
+count: 1
+ECRFFieldStatusEntry in any order: 2401
+sql, executed 1x:
+  select ecrffields0_.{12 columns}
+  from ecrf_field_status_entry ecrffields0_
+  where ecrffields0_.ID=?
+  -- 2401
+
+== searchById: ECRFFieldStatusTypeDao
+count: 1
+ECRFFieldStatusType in any order: 2021
+sql, executed 1x:
+  select ecrffields0_.{13 columns}
+  from ecrf_field_status_type ecrffields0_
+  where ecrffields0_.ID=?
+  -- 2021
+
+== searchById: ECRFFieldValueDao
+count: 1
+ECRFFieldValue in any order: 2301
+sql, executed 1x:
+  select ecrffieldv0_.{12 columns}
+  from ecrf_field_value ecrffieldv0_
+  where ecrffieldv0_.ID=?
+  -- 2301
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID=?
+  -- 3301
+
+== searchById: ECRFStatusActionDao
+count: 1
+ECRFStatusAction in any order: 2051
+sql, executed 1x:
+  select ecrfstatus0_.ID, ecrfstatus0_.ACTION
+  from ecrf_status_action ecrfstatus0_
+  where ecrfstatus0_.ID=?
+  -- 2051
+
+== searchById: ECRFStatusEntryDao
+count: 1
+ECRFStatusEntry in any order: 2501
+sql, executed 1x:
+  select ecrfstatus0_.{12 columns}
+  from ecrf_status_entry ecrfstatus0_
+  where ecrfstatus0_.ID=?
+  -- 2501
+
+== searchById: ECRFStatusTypeDao
+count: 1
+ECRFStatusType in any order: 2041
+sql, executed 1x:
+  select ecrfstatus0_.{14 columns}
+  from ecrf_status_type ecrfstatus0_
+  where ecrfstatus0_.ID=?
+  -- 2041
+sql, executed 1x:
+  select actions0_.E_C_R_F_STATUS_TYPES_FK, actions0_.ACTIONS_FK, ecrfstatus1_.ID, ecrfstatus1_.ACTION
+  from ecrf_status_type_action actions0_
+  inner join ecrf_status_action ecrfstatus1_ on actions0_.ACTIONS_FK=ecrfstatus1_.ID
+  where actions0_.E_C_R_F_STATUS_TYPES_FK=?
+  -- 2041
+
+== searchById: FileDao
+count: 1
+File in any order: 5211
+sql, executed 1x:
+  select fileimpl0_.{34 columns}
+  from FILE fileimpl0_
+  where fileimpl0_.ID=?
+  -- 5211
+
+== searchById: FileFolderPresetDao
+count: 1
+FileFolderPreset in any order: 5231
+sql, executed 1x:
+  select filefolder0_.ID, filefolder0_.MODULE, filefolder0_.LOGICAL_PATH
+  from FILE_FOLDER_PRESET filefolder0_
+  where filefolder0_.ID=?
+  -- 5231
+
+== searchById: HolidayDao
+count: 1
+Holiday in any order: 8281
+sql, executed 1x:
+  select holidayimp0_.{10 columns}
+  from HOLIDAY holidayimp0_
+  where holidayimp0_.ID=?
+  -- 8281
+
+== searchById: HyperlinkCategoryDao
+count: 1
+HyperlinkCategory in any order: 8221
+sql, executed 1x:
+  select hyperlinkc0_.{5 columns}
+  from HYPERLINK_CATEGORY hyperlinkc0_
+  where hyperlinkc0_.ID=?
+  -- 8221
+
+== searchById: HyperlinkDao
+count: 1
+Hyperlink in any order: 8141
+sql, executed 1x:
+  select hyperlinki0_.{13 columns}
+  from HYPERLINK hyperlinki0_
+  where hyperlinki0_.ID=?
+  -- 8141
+
+== searchById: IcdSystBlockDao
+count: 1
+IcdSystBlock in any order: 8063
+sql, executed 1x:
+  select icdsystblo0_.{5 columns}
+  from ICD_SYST_BLOCK icdsystblo0_
+  where icdsystblo0_.ID=?
+  -- 8063
+
+== searchById: IcdSystCategoryDao
+count: 1
+IcdSystCategory in any order: 8067
+sql, executed 1x:
+  select icdsystcat0_.{5 columns}
+  from ICD_SYST_CATEGORY icdsystcat0_
+  where icdsystcat0_.ID=?
+  -- 8067
+
+== searchById: IcdSystDao
+count: 1
+IcdSyst in any order: 806
+sql, executed 1x:
+  select icdsystimp0_.{5 columns}
+  from ICD_SYST icdsystimp0_
+  where icdsystimp0_.ID=?
+  -- 806
+
+== searchById: InputFieldDao
+count: 1
+InputField in any order: 611
+sql, executed 1x:
+  select inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where inputfield0_.ID=?
+  -- 611
+
+== searchById: InputFieldSelectionSetValueDao
+count: 1
+InputFieldSelectionSetValue in any order: 4031
+sql, executed 1x:
+  select inputfield0_.{15 columns}
+  from INPUT_FIELD_SELECTION_SET_VALUE inputfield0_
+  where inputfield0_.ID=?
+  -- 4031
+
+== searchById: InputFieldUnitDao
+count: 1
+InputFieldUnit in any order: 7061
+sql, executed 1x:
+  select inputfield0_.{17 columns}
+  from INPUT_FIELD_UNIT inputfield0_
+  where inputfield0_.ID=?
+  -- 7061
+
+== searchById: InputFieldValueDao
+count: 1
+InputFieldValue in any order: 651
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID=?
+  -- 651
+
+== searchById: InquiryDao
+count: 1
+Inquiry in any order: 601
+sql, executed 1x:
+  select inquiryimp0_.{23 columns}
+  from INQUIRY inquiryimp0_
+  where inquiryimp0_.ID=?
+  -- 601
+
+== searchById: InquiryValueDao
+count: 1
+InquiryValue in any order: 631
+sql, executed 1x:
+  select inquiryval0_.{8 columns}
+  from INQUIRY_VALUE inquiryval0_
+  where inquiryval0_.ID=?
+  -- 631
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID=?
+  -- 651
+
+== searchById: InventoryBookingDao
+count: 1
+InventoryBooking in any order: 6101
+sql, executed 1x:
+  select inventoryb0_.{13 columns}
+  from INVENTORY_BOOKING inventoryb0_
+  where inventoryb0_.ID=?
+  -- 6101
+
+== searchById: InventoryCategoryDao
+count: 1
+InventoryCategory in any order: 5004
+sql, executed 1x:
+  select inventoryc0_.{8 columns}
+  from INVENTORY_CATEGORY inventoryc0_
+  where inventoryc0_.ID=?
+  -- 5004
+
+== searchById: InventoryDao
+count: 1
+Inventory in any order: 5005
+sql, executed 1x:
+  select inventoryi0_.{14 columns}
+  from INVENTORY inventoryi0_
+  where inventoryi0_.ID=?
+  -- 5005
+
+== searchById: InventoryStatusEntryDao
+count: 1
+InventoryStatusEntry in any order: 6061
+sql, executed 1x:
+  select inventorys0_.{11 columns}
+  from INVENTORY_STATUS_ENTRY inventorys0_
+  where inventorys0_.ID=?
+  -- 6061
+
+== searchById: InventoryStatusTypeDao
+count: 1
+InventoryStatusType in any order: 6051
+sql, executed 1x:
+  select inventorys0_.{7 columns}
+  from INVENTORY_STATUS_TYPE inventorys0_
+  where inventorys0_.ID=?
+  -- 6051
+
+== searchById: InventoryTagDao
+count: 1
+InventoryTag in any order: 8231
+sql, executed 1x:
+  select inventoryt0_.{7 columns}
+  from INVENTORY_TAG inventoryt0_
+  where inventoryt0_.ID=?
+  -- 8231
+
+== searchById: InventoryTagValueDao
+count: 1
+InventoryTagValue in any order: 8234
+sql, executed 1x:
+  select inventoryt0_.{7 columns}
+  from INVENTORY_TAG_VALUE inventoryt0_
+  where inventoryt0_.ID=?
+  -- 8234
+
+== searchById: JobDao
+count: 1
+Job in any order: 5511
+sql, executed 1x:
+  select jobimpl0_.{23 columns}
+  from JOB jobimpl0_
+  where jobimpl0_.ID=?
+  -- 5511
+
+== searchById: JobTypeDao
+count: 1
+JobType in any order: 5501
+sql, executed 1x:
+  select jobtypeimp0_.{16 columns}
+  from JOB_TYPE jobtypeimp0_
+  where jobtypeimp0_.ID=?
+  -- 5501
+
+== searchById: JournalCategoryDao
+count: 1
+JournalCategory in any order: 807
+sql, executed 1x:
+  select journalcat0_.{8 columns}
+  from JOURNAL_CATEGORY journalcat0_
+  where journalcat0_.ID=?
+  -- 807
+
+== searchById: JournalEntryDao
+count: 1
+JournalEntry in any order: 871
+sql, executed 1x:
+  select journalent0_.{27 columns}
+  from JOURNAL_ENTRY journalent0_
+  where journalent0_.ID=?
+  -- 871
+
+== searchById: KeyPairDao
+count: 1
+KeyPair in any order: 111
+sql, executed 1x:
+  select keypairimp0_.{10 columns}
+  from KEY_PAIR keypairimp0_
+  where keypairimp0_.ID=?
+  -- 111
+sql, executed 1x:
+  select userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.KEY_PAIR_FK=?
+  -- 111
+
+== searchById: LecturerCompetenceDao
+count: 1
+LecturerCompetence in any order: 804
+sql, executed 1x:
+  select lecturerco0_.{4 columns}
+  from LECTURER_COMPETENCE lecturerco0_
+  where lecturerco0_.ID=?
+  -- 804
+
+== searchById: LecturerDao
+count: 1
+Lecturer in any order: 862
+sql, executed 1x:
+  select lecturerim0_.{7 columns}
+  from LECTURER lecturerim0_
+  where lecturerim0_.ID=?
+  -- 862
+
+== searchById: MaintenanceScheduleItemDao
+count: 1
+MaintenanceScheduleItem in any order: 6151
+sql, executed 1x:
+  select maintenanc0_.{22 columns}
+  from MAINTENANCE_SCHEDULE_ITEM maintenanc0_
+  where maintenanc0_.ID=?
+  -- 6151
+
+== searchById: MaintenanceTypeDao
+count: 1
+MaintenanceType in any order: 6141
+sql, executed 1x:
+  select maintenanc0_.{4 columns}
+  from MAINTENANCE_TYPE maintenanc0_
+  where maintenanc0_.ID=?
+  -- 6141
+
+== searchById: MassMailDao
+count: 1
+MassMail in any order: 4701
+sql, executed 1x:
+  select massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  where massmailim0_.ID=?
+  -- 4701
+
+== searchById: MassMailRecipientDao
+count: 1
+MassMailRecipient in any order: 5421
+sql, executed 1x:
+  select massmailre0_.{22 columns}
+  from MASS_MAIL_RECIPIENT massmailre0_
+  where massmailre0_.ID=?
+  -- 5421
+
+== searchById: MassMailStatusTypeDao
+count: 1
+MassMailStatusType in any order: 4703
+sql, executed 1x:
+  select massmailst0_.{7 columns}
+  from MASS_MAIL_STATUS_TYPE massmailst0_
+  where massmailst0_.ID=?
+  -- 4703
+
+== searchById: MassMailTypeDao
+count: 1
+MassMailType in any order: 4702
+sql, executed 1x:
+  select massmailty0_.{8 columns}
+  from MASS_MAIL_TYPE massmailty0_
+  where massmailty0_.ID=?
+  -- 4702
+
+== searchById: MedicationDao
+count: 1
+Medication in any order: 8131
+sql, executed 1x:
+  select medication0_.{15 columns}
+  from MEDICATION medication0_
+  where medication0_.ID=?
+  -- 8131
+
+== searchById: MimeTypeDao
+count: 1
+MimeType in any order: 5201
+sql, executed 1x:
+  select mimetypeim0_.{6 columns}
+  from MIME_TYPE mimetypeim0_
+  where mimetypeim0_.ID=?
+  -- 5201
+
+== searchById: MoneyTransferDao
+count: 1
+MoneyTransfer in any order: 501
+sql, executed 1x:
+  select moneytrans0_.{19 columns}
+  from MONEY_TRANSFER moneytrans0_
+  where moneytrans0_.ID=?
+  -- 501
+
+== searchById: NotificationDao
+count: 1
+Notification in any order: 5311
+sql, executed 1x:
+  select notificati0_.{26 columns}
+  from NOTIFICATION notificati0_
+  where notificati0_.ID=?
+  -- 5311
+
+== searchById: NotificationRecipientDao
+count: 1
+NotificationRecipient in any order: 5321
+sql, executed 1x:
+  select notificati0_.{8 columns}
+  from NOTIFICATION_RECIPIENT notificati0_
+  where notificati0_.ID=?
+  -- 5321
+
+== searchById: NotificationTypeDao
+count: 1
+NotificationType in any order: 5301
+sql, executed 1x:
+  select notificati0_.{9 columns}
+  from NOTIFICATION_TYPE notificati0_
+  where notificati0_.ID=?
+  -- 5301
+
+== searchById: OpsCodeDao
+count: 1
+OpsCode in any order: 8071
+sql, executed 1x:
+  select opscodeimp0_.{9 columns}
+  from OPS_CODE opscodeimp0_
+  where opscodeimp0_.ID=?
+  -- 8071
+
+== searchById: OpsSystBlockDao
+count: 1
+OpsSystBlock in any order: 8083
+sql, executed 1x:
+  select opssystblo0_.{5 columns}
+  from OPS_SYST_BLOCK opssystblo0_
+  where opssystblo0_.ID=?
+  -- 8083
+
+== searchById: OpsSystCategoryDao
+count: 1
+OpsSystCategory in any order: 8087
+sql, executed 1x:
+  select opssystcat0_.{5 columns}
+  from OPS_SYST_CATEGORY opssystcat0_
+  where opssystcat0_.ID=?
+  -- 8087
+
+== searchById: OpsSystDao
+count: 1
+OpsSyst in any order: 8081
+sql, executed 1x:
+  select opssystimp0_.{5 columns}
+  from OPS_SYST opssystimp0_
+  where opssystimp0_.ID=?
+  -- 8081
+
+== searchById: OrganisationContactParticularsDao
+count: 1
+OrganisationContactParticulars in any order: 6014
+sql, executed 1x:
+  select organisati0_.{4 columns}
+  from ORGANISATION_CONTACT_PARTICULARS organisati0_
+  where organisati0_.ID=?
+  -- 6014
+
+== searchById: PasswordDao
+count: 1
+Password in any order: 161
+sql, executed 1x:
+  select passwordim0_.{40 columns}
+  from PASSWORD passwordim0_
+  where passwordim0_.ID=?
+  -- 161
+
+== searchById: PasswordUnlockDao
+count: 1
+PasswordUnlock in any order: 8311
+sql, executed 1x:
+  select passwordun0_.{9 columns}
+  from PASSWORD_UNLOCK passwordun0_
+  where passwordun0_.ID=?
+  -- 8311
+
+== searchById: PermissionDao
+count: 1
+Permission in any order: 8292
+sql, executed 1x:
+  select permission0_.{9 columns}
+  from PERMISSION permission0_
+  where permission0_.ID=?
+  -- 8292
+
+== searchById: PersonContactParticularsDao
+count: 1
+PersonContactParticulars in any order: 151
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID=?
+  -- 151
+
+== searchById: PrivacyConsentStatusTypeDao
+count: 1
+PrivacyConsentStatusType in any order: 211
+sql, executed 1x:
+  select privacycon0_.{6 columns}
+  from PRIVACY_CONSENT_STATUS_TYPE privacycon0_
+  where privacycon0_.ID=?
+  -- 211
+
+== searchById: ProbandAddressDao
+count: 1
+ProbandAddress in any order: 8451
+sql, executed 1x:
+  select probandadd0_.{36 columns}
+  from PROBAND_ADDRESS probandadd0_
+  where probandadd0_.ID=?
+  -- 8451
+
+== searchById: ProbandCategoryDao
+count: 1
+ProbandCategory in any order: 201
+sql, executed 1x:
+  select probandcat0_.{11 columns}
+  from PROBAND_CATEGORY probandcat0_
+  where probandcat0_.ID=?
+  -- 201
+
+== searchById: ProbandContactDetailValueDao
+count: 1
+ProbandContactDetailValue in any order: 8461
+sql, executed 1x:
+  select probandcon0_.{14 columns}
+  from PROBAND_CONTACT_DETAIL_VALUE probandcon0_
+  where probandcon0_.ID=?
+  -- 8461
+
+== searchById: ProbandContactParticularsDao
+count: 1
+ProbandContactParticulars in any order: 1101
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID=?
+  -- 1101
+
+== searchById: ProbandDao
+count: 1
+Proband in any order: 1001
+sql, executed 1x:
+  select probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  where probandimp0_.ID=?
+  -- 1001
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID=?
+  -- 1101
+
+== searchById: ProbandGroupDao
+count: 1
+ProbandGroup in any order: 401
+sql, executed 1x:
+  select probandgro0_.{9 columns}
+  from PROBAND_GROUP probandgro0_
+  where probandgro0_.ID=?
+  -- 401
+
+== searchById: ProbandListEntryDao
+count: 1
+ProbandListEntry in any order: 1301
+sql, executed 1x:
+  select probandlis0_.{13 columns}
+  from PROBAND_LIST_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1301
+sql, executed 1x:
+  select probandlis0_.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1401
+
+== searchById: ProbandListEntryTagDao
+count: 1
+ProbandListEntryTag in any order: 4201
+sql, executed 1x:
+  select probandlis0_.{21 columns}
+  from PROBAND_LIST_ENTRY_TAG probandlis0_
+  where probandlis0_.ID=?
+  -- 4201
+
+== searchById: ProbandListEntryTagValueDao
+count: 1
+ProbandListEntryTagValue in any order: 4301
+sql, executed 1x:
+  select probandlis0_.{7 columns}
+  from PROBAND_LIST_ENTRY_TAG_VALUE probandlis0_
+  where probandlis0_.ID=?
+  -- 4301
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID=?
+  -- 4401
+
+== searchById: ProbandListStatusEntryDao
+count: 1
+ProbandListStatusEntry in any order: 1401
+sql, executed 1x:
+  select probandlis0_.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1401
+
+== searchById: ProbandListStatusLogLevelDao
+count: 1
+ProbandListStatusLogLevel in any order: 4111
+sql, executed 1x:
+  select probandlis0_.ID, probandlis0_.LOG_LEVEL
+  from PROBAND_LIST_STATUS_LOG_LEVEL probandlis0_
+  where probandlis0_.ID=?
+  -- 4111
+
+== searchById: ProbandListStatusTypeDao
+count: 1
+ProbandListStatusType in any order: 221
+sql, executed 1x:
+  select probandlis0_.{12 columns}
+  from PROBAND_LIST_STATUS_TYPE probandlis0_
+  where probandlis0_.ID=?
+  -- 221
+
+== searchById: ProbandStatusEntryDao
+count: 1
+ProbandStatusEntry in any order: 6081
+sql, executed 1x:
+  select probandsta0_.{11 columns}
+  from PROBAND_STATUS_ENTRY probandsta0_
+  where probandsta0_.ID=?
+  -- 6081
+
+== searchById: ProbandStatusTypeDao
+count: 1
+ProbandStatusType in any order: 6071
+sql, executed 1x:
+  select probandsta0_.{6 columns}
+  from PROBAND_STATUS_TYPE probandsta0_
+  where probandsta0_.ID=?
+  -- 6071
+
+== searchById: ProbandTagDao
+count: 1
+ProbandTag in any order: 8431
+sql, executed 1x:
+  select probandtag0_.{8 columns}
+  from PROBAND_TAG probandtag0_
+  where probandtag0_.ID=?
+  -- 8431
+
+== searchById: ProbandTagValueDao
+count: 1
+ProbandTagValue in any order: 8471
+sql, executed 1x:
+  select probandtag0_.{9 columns}
+  from PROBAND_TAG_VALUE probandtag0_
+  where probandtag0_.ID=?
+  -- 8471
+
+== searchById: ProcedureDao
+count: 1
+Procedure in any order: 8121
+sql, executed 1x:
+  select procedurei0_.{11 columns}
+  from PROCEDURE procedurei0_
+  where procedurei0_.ID=?
+  -- 8121
+
+== searchById: ProfilePermissionDao
+count: 1
+ProfilePermission in any order: 8296
+sql, executed 1x:
+  select profileper0_.{4 columns}
+  from PROFILE_PERMISSION profileper0_
+  where profileper0_.ID=?
+  -- 8296
+
+== searchById: RandomizationListCodeDao
+count: 1
+RandomizationListCode in any order: 4501
+sql, executed 1x:
+  select randomizat0_.{11 columns}
+  from RANDOMIZATION_LIST_CODE randomizat0_
+  where randomizat0_.ID=?
+  -- 4501
+
+== searchById: SignatureDao
+count: 1
+Signature in any order: 8491
+sql, executed 1x:
+  select signaturei0_.{13 columns}
+  from SIGNATURE signaturei0_
+  where signaturei0_.ID=?
+  -- 8491
+
+== searchById: SponsoringTypeDao
+count: 1
+SponsoringType in any order: 303
+sql, executed 1x:
+  select sponsoring0_.ID, sponsoring0_.NAME_L10N_KEY, sponsoring0_.VISIBLE
+  from SPONSORING_TYPE sponsoring0_
+  where sponsoring0_.ID=?
+  -- 303
+
+== searchById: StaffAddressDao
+count: 1
+StaffAddress in any order: 9041
+sql, executed 1x:
+  select staffaddre0_.{18 columns}
+  from STAFF_ADDRESS staffaddre0_
+  where staffaddre0_.ID=?
+  -- 9041
+
+== searchById: StaffCategoryDao
+count: 1
+StaffCategory in any order: 131
+sql, executed 1x:
+  select staffcateg0_.{6 columns}
+  from STAFF_CATEGORY staffcateg0_
+  where staffcateg0_.ID=?
+  -- 131
+
+== searchById: StaffContactDetailValueDao
+count: 1
+StaffContactDetailValue in any order: 9051
+sql, executed 1x:
+  select staffconta0_.{10 columns}
+  from STAFF_CONTACT_DETAIL_VALUE staffconta0_
+  where staffconta0_.ID=?
+  -- 9051
+
+== searchById: StaffDao
+count: 1
+Staff in any order: 141
+sql, executed 1x:
+  select staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  where staffimpl0_.ID=?
+  -- 141
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID=?
+  -- 151
+
+== searchById: StaffStatusEntryDao
+count: 1
+StaffStatusEntry in any order: 811
+sql, executed 1x:
+  select staffstatu0_.{9 columns}
+  from STAFF_STATUS_ENTRY staffstatu0_
+  where staffstatu0_.ID=?
+  -- 811
+
+== searchById: StaffStatusTypeDao
+count: 1
+StaffStatusType in any order: 801
+sql, executed 1x:
+  select staffstatu0_.{5 columns}
+  from STAFF_STATUS_TYPE staffstatu0_
+  where staffstatu0_.ID=?
+  -- 801
+
+== searchById: StaffTagDao
+count: 1
+StaffTag in any order: 9061
+sql, executed 1x:
+  select stafftagim0_.{9 columns}
+  from STAFF_TAG stafftagim0_
+  where stafftagim0_.ID=?
+  -- 9061
+
+== searchById: StaffTagValueDao
+count: 1
+StaffTagValue in any order: 9071
+sql, executed 1x:
+  select stafftagva0_.{7 columns}
+  from STAFF_TAG_VALUE stafftagva0_
+  where stafftagva0_.ID=?
+  -- 9071
+
+== searchById: StratificationRandomizationListDao
+count: 1
+StratificationRandomizationList in any order: 4511
+sql, executed 1x:
+  select stratifica0_.{5 columns}
+  from STRATIFICATION_RANDOMIZATION_LIST stratifica0_
+  where stratifica0_.ID=?
+  -- 4511
+
+== searchById: StreetDao
+count: 1
+Street in any order: 9101
+sql, executed 1x:
+  select streetimpl0_.{6 columns}
+  from STREET streetimpl0_
+  where streetimpl0_.ID=?
+  -- 9101
+
+== searchById: SurveyStatusTypeDao
+count: 1
+SurveyStatusType in any order: 304
+sql, executed 1x:
+  select surveystat0_.ID, surveystat0_.NAME_L10N_KEY, surveystat0_.VISIBLE
+  from SURVEY_STATUS_TYPE surveystat0_
+  where surveystat0_.ID=?
+  -- 304
+
+== searchById: TeamMemberDao
+count: 1
+TeamMember in any order: 861
+sql, executed 1x:
+  select teammember0_.{21 columns}
+  from TEAM_MEMBER teammember0_
+  where teammember0_.ID=?
+  -- 861
+
+== searchById: TeamMemberRoleDao
+count: 1
+TeamMemberRole in any order: 803
+sql, executed 1x:
+  select teammember0_.{4 columns}
+  from TEAM_MEMBER_ROLE teammember0_
+  where teammember0_.ID=?
+  -- 803
+
+== searchById: TimelineEventDao
+count: 1
+TimelineEvent in any order: 901
+sql, executed 1x:
+  select timelineev0_.{18 columns}
+  from TIMELINE_EVENT timelineev0_
+  where timelineev0_.ID=?
+  -- 901
+
+== searchById: TimelineEventTypeDao
+count: 1
+TimelineEventType in any order: 808
+sql, executed 1x:
+  select timelineev0_.{12 columns}
+  from TIMELINE_EVENT_TYPE timelineev0_
+  where timelineev0_.ID=?
+  -- 808
+
+== searchById: TitleDao
+count: 1
+Title in any order: 9121
+sql, executed 1x:
+  select titleimpl0_.ID, titleimpl0_.TITLE
+  from TITLE titleimpl0_
+  where titleimpl0_.ID=?
+  -- 9121
+
+== searchById: TrainingRecordSectionDao
+count: 1
+TrainingRecordSection in any order: 6173
+sql, executed 1x:
+  select trainingre0_.{6 columns}
+  from TRAINING_RECORD_SECTION trainingre0_
+  where trainingre0_.ID=?
+  -- 6173
+
+== searchById: TrialDao
+count: 1
+Trial in any order: 321
+sql, executed 1x:
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where trialimpl0_.ID=?
+  -- 321
+
+== searchById: TrialStatusTypeDao
+count: 1
+TrialStatusType in any order: 301
+sql, executed 1x:
+  select trialstatu0_.{8 columns}
+  from TRIAL_STATUS_TYPE trialstatu0_
+  where trialstatu0_.ID=?
+  -- 301
+sql, executed 1x:
+  select actions0_.TRIAL_STATUS_TYPES_FK, actions0_.ACTIONS_FK, trialstatu1_.ID, trialstatu1_.ACTION
+  from trial_status_type_action actions0_
+  inner join TRIAL_STATUS_ACTION trialstatu1_ on actions0_.ACTIONS_FK=trialstatu1_.ID
+  where actions0_.TRIAL_STATUS_TYPES_FK=?
+  -- 301
+
+== searchById: TrialTagDao
+count: 1
+TrialTag in any order: 9141
+sql, executed 1x:
+  select trialtagim0_.{9 columns}
+  from TRIAL_TAG trialtagim0_
+  where trialtagim0_.ID=?
+  -- 9141
+
+== searchById: TrialTagValueDao
+count: 1
+TrialTagValue in any order: 9151
+sql, executed 1x:
+  select trialtagva0_.{7 columns}
+  from TRIAL_TAG_VALUE trialtagva0_
+  where trialtagva0_.ID=?
+  -- 9151
+
+== searchById: TrialTypeDao
+count: 1
+TrialType in any order: 302
+sql, executed 1x:
+  select trialtypei0_.{4 columns}
+  from TRIAL_TYPE trialtypei0_
+  where trialtypei0_.ID=?
+  -- 302
+
+== searchById: TrustedDeviceDao
+count: 1
+TrustedDevice in any order: 9161
+sql, executed 1x:
+  select trusteddev0_.{8 columns}
+  from TRUSTED_DEVICE trusteddev0_
+  where trusteddev0_.ID=?
+  -- 9161
+
+== searchById: UserDao
+count: 1
+User in any order: 121
+sql, executed 1x:
+  select userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.ID=?
+  -- 121
+sql, executed 1x:
+  select keypairimp0_.{10 columns}
+  from KEY_PAIR keypairimp0_
+  where keypairimp0_.ID=?
+  -- 111
+sql, executed 1x:
+  select userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.KEY_PAIR_FK=?
+  -- 111
+
+== searchById: UserPermissionProfileDao
+count: 1
+UserPermissionProfile in any order: 171
+sql, executed 1x:
+  select userpermis0_.{7 columns}
+  from USER_PERMISSION_PROFILE userpermis0_
+  where userpermis0_.ID=?
+  -- 171
+
+== searchById: VisitDao
+count: 1
+Visit in any order: 2011
+sql, executed 1x:
+  select visitimpl0_.{10 columns}
+  from VISIT visitimpl0_
+  where visitimpl0_.ID=?
+  -- 2011
+
+== searchById: VisitScheduleItemDao
+count: 1
+VisitScheduleItem in any order: 4601
+sql, executed 1x:
+  select visitsched0_.{18 columns}
+  from VISIT_SCHEDULE_ITEM visitsched0_
+  where visitsched0_.ID=?
+  -- 4601
+
+== searchById: VisitTypeDao
+count: 1
+VisitType in any order: 2001
+sql, executed 1x:
+  select visittypei0_.{6 columns}
+  from VISIT_TYPE visittypei0_
+  where visittypei0_.ID=?
+  -- 2001
+
+== searchById: ZipDao
+count: 1
+Zip in any order: 9111
+sql, executed 1x:
+  select zipimpl0_.{5 columns}
+  from ZIP zipimpl0_
+  where zipimpl0_.ID=?
+  -- 9111
+
+== searchByText: like
+count: 2
+Trial in any order: 322 5001
+sql, executed 1x:
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where (trialimpl0_.NAME like ?)=true
+  -- 'TRIAL-T%'
+
+== searchByText: like, anywhere
+count: 2
+Trial in any order: 9011 9012
+sql, executed 1x:
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where (trialimpl0_.NAME like ?)=true
+  -- '%IAL-F%'
+
+== searchByText: like, start
+count: 2
+Trial in any order: 322 5001
+sql, executed 1x:
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where (trialimpl0_.NAME like ?)=true
+  -- 'TRIAL-T%'
+
+== searchByText: like, end
+count: 3
+Trial in any order: 321 5001 9012
+sql, executed 1x:
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where (trialimpl0_.NAME like ?)=true
+  -- '%E'
+
+== searchByText: not like
+count: 2
+Trial in any order: 322 9011
+sql, executed 1x:
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where (trialimpl0_.NAME like ?)<>true
+  -- '%E'
+
+== searchByText: insensitive
+count: 2
+Trial in any order: 322 5001
+sql, executed 1x:
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where (trialimpl0_.NAME ilike ?)=true
+  -- 'trial-t%'
+
+== searchByText: not insensitive
+count: 3
+Trial in any order: 321 9011 9012
+sql, executed 1x:
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where (trialimpl0_.NAME ilike ?)<>true
+  -- 'trial-t%'
+
+== searchPage: in memory
+count: 3
+Trial in this order: 5001 9011 5
+sql, executed 1x:
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  order by trialimpl0_.ID asc
+
+== searchPage: in memory, with a transformation
+count: 2
+Trial in this order: 321 5
+sql, executed 1x:
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  order by trialimpl0_.ID asc
+
+== searchPage: in SQL
+count: 4
+InventoryCategory in any order: 3 5004 6001 6002
+sql, executed 1x:
+  select inventoryc0_.{8 columns}
+  from INVENTORY_CATEGORY inventoryc0_
+  where inventoryc0_.ID>?
+  limit ?
+  -- 0, 1000
+sql, executed 1x:
+  select count(*) as col_0_0_
+  from INVENTORY_CATEGORY inventoryc0_
+  where inventoryc0_.ID>?
+  limit ?
+  -- 0, 1000
+
+== searchPage: in SQL, association
+count: 2
+Staff in any order: 1 141
+sql, executed 1x:
+  select staffimpl0_.ID, department1_.ID, staffimpl0_.{15 columns}, department1_.{11 columns}
+  from STAFF staffimpl0_
+  inner join DEPARTMENT department1_ on staffimpl0_.DEPARTMENT_FK=department1_.ID
+  where department1_.ID=?
+  limit ?
+  -- 101, 1000
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID=?
+  -- 151
+sql, executed 1x:
+  select count(*) as col_0_0_
+  from STAFF staffimpl0_
+  inner join DEPARTMENT department1_ on staffimpl0_.DEPARTMENT_FK=department1_.ID
+  where department1_.ID=?
+  limit ?
+  -- 101, 1000
+
+== searchSorted: property
+count: 5
+Trial in this order: 9012 9011 321 5001 322
+sql, executed 1x:
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  order by trialimpl0_.NAME asc
+
+== searchSorted: descending, two
+count: 5
+Trial in this order: 322 5001 321 9011 9012
+sql, executed 1x:
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  order by trialimpl0_.NAME desc, trialimpl0_.ID asc
+
+== searchSorted: property of an association
+count: 5
+Trial in this order: 321 5001 9011 322 9012
+sql, executed 1x:
+  select trialimpl0_.ID, department1_.ID, trialimpl0_.{31 columns}, department1_.{11 columns}
+  from TRIAL trialimpl0_
+  inner join DEPARTMENT department1_ on trialimpl0_.DEPARTMENT_FK=department1_.ID
+  order by department1_.NAME_L10N_KEY asc, trialimpl0_.ID asc
+
+== searchSorted: restricted
+count: 5
+InputField in this order: 2091 611 2092 613 612
+sql, executed 1x:
+  select inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where (inputfield0_.NAME_L10N_KEY like ?)=true
+  order by inputfield0_.NAME_L10N_KEY asc
+  -- 'field%'
+
+== searchUnique: AddressTypeDao.searchUniqueNameL10nKey
+AddressType value: 8201
+sql, executed 1x:
+  select addresstyp0_.{7 columns}
+  from ADDRESS_TYPE addresstyp0_
+  where addresstyp0_.NAME_L10N_KEY=?
+  -- 'address_type.name_l10n_key.8201'
+
+== searchUnique: AlphaIdDao.searchUniqueHash
+AlphaId value: 805
+sql, executed 1x:
+  select alphaidimp0_.{10 columns}
+  from ALPHA_ID alphaidimp0_
+  where alphaidimp0_.HASH=?
+  -- 0
+
+== searchUnique: AuthTokenDao.searchUniqueTokenHash
+AuthToken value: 8301
+sql, executed 1x:
+  select authtokeni0_.{8 columns}
+  from AUTH_TOKEN authtokeni0_
+  where authtokeni0_.TOKEN_HASH=?
+  -- 'auth_token.token_hash.8301'
+
+== searchUnique: BankAccountDao.searchUniqueAccountHolderNameIv
+value: null
+sql, executed 1x:
+  select bankaccoun0_.{25 columns}
+  from BANK_ACCOUNT bankaccoun0_
+  where bankaccoun0_.ACCOUNT_HOLDER_NAME_IV=?
+  -- x'010203'
+
+== searchUnique: BankAccountDao.searchUniqueAccountNumberIv
+value: null
+sql, executed 1x:
+  select bankaccoun0_.{25 columns}
+  from BANK_ACCOUNT bankaccoun0_
+  where bankaccoun0_.ACCOUNT_NUMBER_IV=?
+  -- x'010203'
+
+== searchUnique: BankAccountDao.searchUniqueBankCodeNumberIv
+value: null
+sql, executed 1x:
+  select bankaccoun0_.{25 columns}
+  from BANK_ACCOUNT bankaccoun0_
+  where bankaccoun0_.BANK_CODE_NUMBER_IV=?
+  -- x'010203'
+
+== searchUnique: BankAccountDao.searchUniqueBankNameIv
+value: null
+sql, executed 1x:
+  select bankaccoun0_.{25 columns}
+  from BANK_ACCOUNT bankaccoun0_
+  where bankaccoun0_.BANK_NAME_IV=?
+  -- x'010203'
+
+== searchUnique: BankAccountDao.searchUniqueBicIv
+value: null
+sql, executed 1x:
+  select bankaccoun0_.{25 columns}
+  from BANK_ACCOUNT bankaccoun0_
+  where bankaccoun0_.BIC_IV=?
+  -- x'010203'
+
+== searchUnique: BankAccountDao.searchUniqueEncryptedAccountHolderName
+value: null
+sql, executed 1x:
+  select bankaccoun0_.{25 columns}
+  from BANK_ACCOUNT bankaccoun0_
+  where bankaccoun0_.ENCRYPTED_ACCOUNT_HOLDER_NAME=?
+  -- x'010203'
+
+== searchUnique: BankAccountDao.searchUniqueEncryptedAccountNumber
+value: null
+sql, executed 1x:
+  select bankaccoun0_.{25 columns}
+  from BANK_ACCOUNT bankaccoun0_
+  where bankaccoun0_.ENCRYPTED_ACCOUNT_NUMBER=?
+  -- x'010203'
+
+== searchUnique: BankAccountDao.searchUniqueEncryptedBankCodeNumber
+value: null
+sql, executed 1x:
+  select bankaccoun0_.{25 columns}
+  from BANK_ACCOUNT bankaccoun0_
+  where bankaccoun0_.ENCRYPTED_BANK_CODE_NUMBER=?
+  -- x'010203'
+
+== searchUnique: BankAccountDao.searchUniqueEncryptedBankName
+value: null
+sql, executed 1x:
+  select bankaccoun0_.{25 columns}
+  from BANK_ACCOUNT bankaccoun0_
+  where bankaccoun0_.ENCRYPTED_BANK_NAME=?
+  -- x'010203'
+
+== searchUnique: BankAccountDao.searchUniqueEncryptedBic
+value: null
+sql, executed 1x:
+  select bankaccoun0_.{25 columns}
+  from BANK_ACCOUNT bankaccoun0_
+  where bankaccoun0_.ENCRYPTED_BIC=?
+  -- x'010203'
+
+== searchUnique: BankAccountDao.searchUniqueEncryptedIban
+value: null
+sql, executed 1x:
+  select bankaccoun0_.{25 columns}
+  from BANK_ACCOUNT bankaccoun0_
+  where bankaccoun0_.ENCRYPTED_IBAN=?
+  -- x'010203'
+
+== searchUnique: BankAccountDao.searchUniqueIbanIv
+value: null
+sql, executed 1x:
+  select bankaccoun0_.{25 columns}
+  from BANK_ACCOUNT bankaccoun0_
+  where bankaccoun0_.IBAN_IV=?
+  -- x'010203'
+
+== searchUnique: ContactDetailTypeDao.searchUniqueNameL10nKey
+ContactDetailType value: 8211
+sql, executed 1x:
+  select contactdet0_.{13 columns}
+  from CONTACT_DETAIL_TYPE contactdet0_
+  where contactdet0_.NAME_L10N_KEY=?
+  -- 'contact_detail_type.name_l10n_key.8211'
+
+== searchUnique: CourseCategoryDao.searchUniqueNameL10nKey
+CourseCategory value: 802
+sql, executed 1x:
+  select coursecate0_.{6 columns}
+  from COURSE_CATEGORY coursecate0_
+  where coursecate0_.NAME_L10N_KEY=?
+  -- 'course_category.name_l10n_key.802'
+
+== searchUnique: CourseParticipationStatusTypeDao.searchUniqueNameL10nKey
+CourseParticipationStatusType value: 6161
+sql, executed 1x:
+  select coursepart0_.{13 columns}
+  from COURSE_PARTICIPATION_STATUS_TYPE coursepart0_
+  where coursepart0_.NAME_L10N_KEY=?
+  -- 'course_participation_status_type.name_l10n_key.6161'
+
+== searchUnique: CriterionPropertyDao.searchUniqueNameL10nKey
+CriterionProperty value: 701
+sql, executed 1x:
+  select criterionp0_.{15 columns}
+  from CRITERION_PROPERTY criterionp0_
+  where criterionp0_.NAME_L10N_KEY=?
+  -- 'proband.id'
+
+== searchUnique: CriterionRestrictionDao.searchUniqueNameL10nKey
+CriterionRestriction value: 720
+sql, executed 1x:
+  select criterionr0_.ID, criterionr0_.RESTRICTION, criterionr0_.NAME_L10N_KEY
+  from CRITERION_RESTRICTION criterionr0_
+  where criterionr0_.NAME_L10N_KEY=?
+  -- 'ID_EQ'
+
+== searchUnique: CriterionRestrictionDao.searchUniqueRestriction
+CriterionRestriction value: 720
+sql, executed 1x:
+  select criterionr0_.ID, criterionr0_.RESTRICTION, criterionr0_.NAME_L10N_KEY
+  from CRITERION_RESTRICTION criterionr0_
+  where criterionr0_.RESTRICTION=?
+  -- 'ID_EQ'
+
+== searchUnique: CriterionTieDao.searchUniqueNameL10nKey
+CriterionTie value: 710
+sql, executed 1x:
+  select criteriont0_.ID, criteriont0_.TIE, criteriont0_.NAME_L10N_KEY
+  from CRITERION_TIE criteriont0_
+  where criteriont0_.NAME_L10N_KEY=?
+  -- 'AND'
+
+== searchUnique: CriterionTieDao.searchUniqueTie
+CriterionTie value: 710
+sql, executed 1x:
+  select criteriont0_.ID, criteriont0_.TIE, criteriont0_.NAME_L10N_KEY
+  from CRITERION_TIE criteriont0_
+  where criteriont0_.TIE=?
+  -- 'AND'
+
+== searchUnique: CvSectionDao.searchUniqueNameL10nKey
+CvSection value: 6171
+sql, executed 1x:
+  select cvsectioni0_.{7 columns}
+  from CV_SECTION cvsectioni0_
+  where cvsectioni0_.NAME_L10N_KEY=?
+  -- 'cv_section.name_l10n_key.6171'
+
+== searchUnique: CvSectionDao.searchUniquePosition
+CvSection value: 6171
+sql, executed 1x:
+  select cvsectioni0_.{7 columns}
+  from CV_SECTION cvsectioni0_
+  where cvsectioni0_.POSITION=?
+  -- 1
+
+== searchUnique: DepartmentDao.searchUniqueDepartmentPasswordHash
+value: null
+sql, executed 1x:
+  select department0_.{12 columns}
+  from DEPARTMENT department0_
+  where department0_.DEPARTMENT_PASSWORD_HASH=?
+  -- x'010203'
+
+== searchUnique: DepartmentDao.searchUniqueDepartmentPasswordSalt
+value: null
+sql, executed 1x:
+  select department0_.{12 columns}
+  from DEPARTMENT department0_
+  where department0_.DEPARTMENT_PASSWORD_SALT=?
+  -- x'010203'
+
+== searchUnique: DepartmentDao.searchUniqueEncryptedKey
+value: null
+sql, executed 1x:
+  select department0_.{12 columns}
+  from DEPARTMENT department0_
+  where department0_.ENCRYPTED_KEY=?
+  -- x'010203'
+
+== searchUnique: DepartmentDao.searchUniqueKeyIv
+value: null
+sql, executed 1x:
+  select department0_.{12 columns}
+  from DEPARTMENT department0_
+  where department0_.KEY_IV=?
+  -- x'010203'
+
+== searchUnique: DepartmentDao.searchUniqueKeySalt
+value: null
+sql, executed 1x:
+  select department0_.{12 columns}
+  from DEPARTMENT department0_
+  where department0_.KEY_SALT=?
+  -- x'010203'
+
+== searchUnique: DepartmentDao.searchUniqueNameL10nKey
+Department value: 101
+sql, executed 1x:
+  select department0_.{12 columns}
+  from DEPARTMENT department0_
+  where department0_.NAME_L10N_KEY=?
+  -- 'department_a'
+
+== searchUnique: DiagnosisDao.searchUniqueCommentIv
+value: null
+sql, executed 1x:
+  select diagnosisi0_.{11 columns}
+  from DIAGNOSIS diagnosisi0_
+  where diagnosisi0_.COMMENT_IV=?
+  -- x'010203'
+
+== searchUnique: DiagnosisDao.searchUniqueEncryptedComment
+value: null
+sql, executed 1x:
+  select diagnosisi0_.{11 columns}
+  from DIAGNOSIS diagnosisi0_
+  where diagnosisi0_.ENCRYPTED_COMMENT=?
+  -- x'010203'
+
+== searchUnique: ECRFFieldStatusTypeDao.searchUniqueNameL10nKey
+ECRFFieldStatusType value: 2021
+sql, executed 1x:
+  select ecrffields0_.{13 columns}
+  from ecrf_field_status_type ecrffields0_
+  where ecrffields0_.NAME_L10N_KEY=?
+  -- 'ecrf_field_status_type.name_l10n_key.2021'
+
+== searchUnique: ECRFStatusActionDao.searchUniqueAction
+ECRFStatusAction value: 2051
+sql, executed 1x:
+  select ecrfstatus0_.ID, ecrfstatus0_.ACTION
+  from ecrf_status_action ecrfstatus0_
+  where ecrfstatus0_.ACTION=?
+  -- 'NOTIFY_ECRF_STATUS'
+
+== searchUnique: ECRFStatusTypeDao.searchUniqueNameL10nKey
+ECRFStatusType value: 2041
+sql, executed 1x:
+  select ecrfstatus0_.{14 columns}
+  from ecrf_status_type ecrfstatus0_
+  where ecrfstatus0_.NAME_L10N_KEY=?
+  -- 'ecrf_status_type.name_l10n_key.2041'
+sql, executed 1x:
+  select actions0_.E_C_R_F_STATUS_TYPES_FK, actions0_.ACTIONS_FK, ecrfstatus1_.ID, ecrfstatus1_.ACTION
+  from ecrf_status_type_action actions0_
+  inner join ecrf_status_action ecrfstatus1_ on actions0_.ACTIONS_FK=ecrfstatus1_.ID
+  where actions0_.E_C_R_F_STATUS_TYPES_FK=?
+  -- 2041
+
+== searchUnique: HolidayDao.searchUniqueNameL10nKey
+Holiday value: 8281
+sql, executed 1x:
+  select holidayimp0_.{10 columns}
+  from HOLIDAY holidayimp0_
+  where holidayimp0_.NAME_L10N_KEY=?
+  -- 'holiday.name_l10n_key.8281'
+
+== searchUnique: IcdSystDao.searchUniqueHash
+IcdSyst value: 806
+sql, executed 1x:
+  select icdsystimp0_.{5 columns}
+  from ICD_SYST icdsystimp0_
+  where icdsystimp0_.HASH=?
+  -- 0
+
+== searchUnique: InputFieldDao.searchUniqueNameL10nKey
+InputField value: 611
+sql, executed 1x:
+  select inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where inputfield0_.NAME_L10N_KEY=?
+  -- 'field integer'
+
+== searchUnique: InventoryCategoryDao.searchUniqueNameL10nKey
+InventoryCategory value: 5004
+sql, executed 1x:
+  select inventoryc0_.{8 columns}
+  from INVENTORY_CATEGORY inventoryc0_
+  where inventoryc0_.NAME_L10N_KEY=?
+  -- 'inventory_category.name_l10n_key.5004'
+
+== searchUnique: InventoryStatusTypeDao.searchUniqueNameL10nKey
+InventoryStatusType value: 6051
+sql, executed 1x:
+  select inventorys0_.{7 columns}
+  from INVENTORY_STATUS_TYPE inventorys0_
+  where inventorys0_.NAME_L10N_KEY=?
+  -- 'inventory_status_type.name_l10n_key.6051'
+
+== searchUnique: InventoryTagDao.searchUniqueNameL10nKey
+InventoryTag value: 8231
+sql, executed 1x:
+  select inventoryt0_.{7 columns}
+  from INVENTORY_TAG inventoryt0_
+  where inventoryt0_.NAME_L10N_KEY=?
+  -- 'inventory_tag.name_l10n_key.8231'
+
+== searchUnique: KeyPairDao.searchUniqueEncryptedPrivateKey
+value: null
+sql, executed 1x:
+  select keypairimp0_.{10 columns}
+  from KEY_PAIR keypairimp0_
+  where keypairimp0_.ENCRYPTED_PRIVATE_KEY=?
+  -- x'010203'
+
+== searchUnique: KeyPairDao.searchUniquePrivateKeyIv
+value: null
+sql, executed 1x:
+  select keypairimp0_.{10 columns}
+  from KEY_PAIR keypairimp0_
+  where keypairimp0_.PRIVATE_KEY_IV=?
+  -- x'010203'
+
+== searchUnique: KeyPairDao.searchUniquePrivateKeySalt
+value: null
+sql, executed 1x:
+  select keypairimp0_.{10 columns}
+  from KEY_PAIR keypairimp0_
+  where keypairimp0_.PRIVATE_KEY_SALT=?
+  -- x'010203'
+
+== searchUnique: KeyPairDao.searchUniquePublicKey
+value: null
+sql, executed 1x:
+  select keypairimp0_.{10 columns}
+  from KEY_PAIR keypairimp0_
+  where keypairimp0_.PUBLIC_KEY=?
+  -- x'010203'
+
+== searchUnique: LecturerCompetenceDao.searchUniqueNameL10nKey
+LecturerCompetence value: 804
+sql, executed 1x:
+  select lecturerco0_.{4 columns}
+  from LECTURER_COMPETENCE lecturerco0_
+  where lecturerco0_.NAME_L10N_KEY=?
+  -- 'lecturer_competence.name_l10n_key.804'
+
+== searchUnique: MaintenanceTypeDao.searchUniqueNameL10nKey
+MaintenanceType value: 6141
+sql, executed 1x:
+  select maintenanc0_.{4 columns}
+  from MAINTENANCE_TYPE maintenanc0_
+  where maintenanc0_.NAME_L10N_KEY=?
+  -- 'maintenance_type.name_l10n_key.6141'
+
+== searchUnique: MassMailRecipientDao.searchUniqueBeacon
+MassMailRecipient value: 5421
+sql, executed 1x:
+  select massmailre0_.{22 columns}
+  from MASS_MAIL_RECIPIENT massmailre0_
+  where massmailre0_.BEACON=?
+  -- 'mass_mail_recipient.beacon.5421'
+
+== searchUnique: MassMailStatusTypeDao.searchUniqueNameL10nKey
+MassMailStatusType value: 4703
+sql, executed 1x:
+  select massmailst0_.{7 columns}
+  from MASS_MAIL_STATUS_TYPE massmailst0_
+  where massmailst0_.NAME_L10N_KEY=?
+  -- 'mass_mail_status_type.name_l10n_key.4703'
+
+== searchUnique: MassMailTypeDao.searchUniqueNameL10nKey
+MassMailType value: 4702
+sql, executed 1x:
+  select massmailty0_.{8 columns}
+  from MASS_MAIL_TYPE massmailty0_
+  where massmailty0_.NAME_L10N_KEY=?
+  -- 'mass_mail_type.name_l10n_key.4702'
+
+== searchUnique: MedicationDao.searchUniqueCommentIv
+value: null
+sql, executed 1x:
+  select medication0_.{15 columns}
+  from MEDICATION medication0_
+  where medication0_.COMMENT_IV=?
+  -- x'010203'
+
+== searchUnique: MedicationDao.searchUniqueEncryptedComment
+value: null
+sql, executed 1x:
+  select medication0_.{15 columns}
+  from MEDICATION medication0_
+  where medication0_.ENCRYPTED_COMMENT=?
+  -- x'010203'
+
+== searchUnique: MoneyTransferDao.searchUniqueCommentIv
+value: null
+sql, executed 1x:
+  select moneytrans0_.{19 columns}
+  from MONEY_TRANSFER moneytrans0_
+  where moneytrans0_.COMMENT_IV=?
+  -- x'010203'
+
+== searchUnique: MoneyTransferDao.searchUniqueEncryptedComment
+value: null
+sql, executed 1x:
+  select moneytrans0_.{19 columns}
+  from MONEY_TRANSFER moneytrans0_
+  where moneytrans0_.ENCRYPTED_COMMENT=?
+  -- x'010203'
+
+== searchUnique: NotificationTypeDao.searchUniqueNameL10nKey
+NotificationType value: 5301
+sql, executed 1x:
+  select notificati0_.{9 columns}
+  from NOTIFICATION_TYPE notificati0_
+  where notificati0_.NAME_L10N_KEY=?
+  -- 'notification_type.name_l10n_key.5301'
+
+== searchUnique: NotificationTypeDao.searchUniqueType
+NotificationType value: 5301
+sql, executed 1x:
+  select notificati0_.{9 columns}
+  from NOTIFICATION_TYPE notificati0_
+  where notificati0_.TYPE=?
+  -- 'VISIT_SCHEDULE_ITEM_REMINDER'
+
+== searchUnique: OpsCodeDao.searchUniqueHash
+OpsCode value: 8071
+sql, executed 1x:
+  select opscodeimp0_.{9 columns}
+  from OPS_CODE opscodeimp0_
+  where opscodeimp0_.HASH=?
+  -- 8071
+
+== searchUnique: OpsSystDao.searchUniqueHash
+OpsSyst value: 8081
+sql, executed 1x:
+  select opssystimp0_.{5 columns}
+  from OPS_SYST opssystimp0_
+  where opssystimp0_.HASH=?
+  -- 8081
+
+== searchUnique: PasswordDao.searchUniqueDepartmentPasswordIv
+value: null
+sql, executed 1x:
+  select passwordim0_.{40 columns}
+  from PASSWORD passwordim0_
+  where passwordim0_.DEPARTMENT_PASSWORD_IV=?
+  -- x'010203'
+
+== searchUnique: PasswordDao.searchUniqueDepartmentPasswordSalt
+value: null
+sql, executed 1x:
+  select passwordim0_.{40 columns}
+  from PASSWORD passwordim0_
+  where passwordim0_.DEPARTMENT_PASSWORD_SALT=?
+  -- x'010203'
+
+== searchUnique: PasswordDao.searchUniqueEncryptedDepartmentPassword
+value: null
+sql, executed 1x:
+  select passwordim0_.{40 columns}
+  from PASSWORD passwordim0_
+  where passwordim0_.ENCRYPTED_DEPARTMENT_PASSWORD=?
+  -- x'010203'
+
+== searchUnique: PasswordDao.searchUniqueEncryptedOtpSecret
+value: null
+sql, executed 1x:
+  select passwordim0_.{40 columns}
+  from PASSWORD passwordim0_
+  where passwordim0_.ENCRYPTED_OTP_SECRET=?
+  -- x'010203'
+
+== searchUnique: PasswordDao.searchUniqueEncryptedPassword
+value: null
+sql, executed 1x:
+  select passwordim0_.{40 columns}
+  from PASSWORD passwordim0_
+  where passwordim0_.ENCRYPTED_PASSWORD=?
+  -- x'010203'
+
+== searchUnique: PasswordDao.searchUniqueOtpSecretIv
+value: null
+sql, executed 1x:
+  select passwordim0_.{40 columns}
+  from PASSWORD passwordim0_
+  where passwordim0_.OTP_SECRET_IV=?
+  -- x'010203'
+
+== searchUnique: PasswordDao.searchUniqueOtpSecretSalt
+value: null
+sql, executed 1x:
+  select passwordim0_.{40 columns}
+  from PASSWORD passwordim0_
+  where passwordim0_.OTP_SECRET_SALT=?
+  -- x'010203'
+
+== searchUnique: PasswordDao.searchUniquePasswordHash
+value: null
+sql, executed 1x:
+  select passwordim0_.{40 columns}
+  from PASSWORD passwordim0_
+  where passwordim0_.PASSWORD_HASH=?
+  -- x'010203'
+
+== searchUnique: PasswordDao.searchUniquePasswordHashSalt
+value: null
+sql, executed 1x:
+  select passwordim0_.{40 columns}
+  from PASSWORD passwordim0_
+  where passwordim0_.PASSWORD_HASH_SALT=?
+  -- x'010203'
+
+== searchUnique: PasswordDao.searchUniquePasswordIv
+value: null
+sql, executed 1x:
+  select passwordim0_.{40 columns}
+  from PASSWORD passwordim0_
+  where passwordim0_.PASSWORD_IV=?
+  -- x'010203'
+
+== searchUnique: PasswordDao.searchUniquePasswordSalt
+value: null
+sql, executed 1x:
+  select passwordim0_.{40 columns}
+  from PASSWORD passwordim0_
+  where passwordim0_.PASSWORD_SALT=?
+  -- x'010203'
+
+== searchUnique: PasswordUnlockDao.searchUniqueEncryptedPassword
+value: null
+sql, executed 1x:
+  select passwordun0_.{9 columns}
+  from PASSWORD_UNLOCK passwordun0_
+  where passwordun0_.ENCRYPTED_PASSWORD=?
+  -- x'010203'
+
+== searchUnique: PasswordUnlockDao.searchUniqueIv
+value: null
+sql, executed 1x:
+  select passwordun0_.{9 columns}
+  from PASSWORD_UNLOCK passwordun0_
+  where passwordun0_.IV=?
+  -- x'010203'
+
+== searchUnique: PasswordUnlockDao.searchUniqueKeyHash
+PasswordUnlock value: 8311
+sql, executed 1x:
+  select passwordun0_.{9 columns}
+  from PASSWORD_UNLOCK passwordun0_
+  where passwordun0_.KEY_HASH=?
+  -- 'password_unlock.key_hash.8311'
+
+== searchUnique: PasswordUnlockDao.searchUniqueSalt
+value: null
+sql, executed 1x:
+  select passwordun0_.{9 columns}
+  from PASSWORD_UNLOCK passwordun0_
+  where passwordun0_.SALT=?
+  -- x'010203'
+
+== searchUnique: PrivacyConsentStatusTypeDao.searchUniqueNameL10nKey
+PrivacyConsentStatusType value: 211
+sql, executed 1x:
+  select privacycon0_.{6 columns}
+  from PRIVACY_CONSENT_STATUS_TYPE privacycon0_
+  where privacycon0_.NAME_L10N_KEY=?
+  -- 'privacy_consent_status_type.name_l10n_key.211'
+
+== searchUnique: ProbandAddressDao.searchUniqueCareOfIv
+value: null
+sql, executed 1x:
+  select probandadd0_.{36 columns}
+  from PROBAND_ADDRESS probandadd0_
+  where probandadd0_.CARE_OF_IV=?
+  -- x'010203'
+
+== searchUnique: ProbandAddressDao.searchUniqueCityNameIv
+value: null
+sql, executed 1x:
+  select probandadd0_.{36 columns}
+  from PROBAND_ADDRESS probandadd0_
+  where probandadd0_.CITY_NAME_IV=?
+  -- x'010203'
+
+== searchUnique: ProbandAddressDao.searchUniqueCountryNameIv
+value: null
+sql, executed 1x:
+  select probandadd0_.{36 columns}
+  from PROBAND_ADDRESS probandadd0_
+  where probandadd0_.COUNTRY_NAME_IV=?
+  -- x'010203'
+
+== searchUnique: ProbandAddressDao.searchUniqueDoorNumberIv
+value: null
+sql, executed 1x:
+  select probandadd0_.{36 columns}
+  from PROBAND_ADDRESS probandadd0_
+  where probandadd0_.DOOR_NUMBER_IV=?
+  -- x'010203'
+
+== searchUnique: ProbandAddressDao.searchUniqueEncryptedCareOf
+value: null
+sql, executed 1x:
+  select probandadd0_.{36 columns}
+  from PROBAND_ADDRESS probandadd0_
+  where probandadd0_.ENCRYPTED_CARE_OF=?
+  -- x'010203'
+
+== searchUnique: ProbandAddressDao.searchUniqueEncryptedCityName
+value: null
+sql, executed 1x:
+  select probandadd0_.{36 columns}
+  from PROBAND_ADDRESS probandadd0_
+  where probandadd0_.ENCRYPTED_CITY_NAME=?
+  -- x'010203'
+
+== searchUnique: ProbandAddressDao.searchUniqueEncryptedCountryName
+value: null
+sql, executed 1x:
+  select probandadd0_.{36 columns}
+  from PROBAND_ADDRESS probandadd0_
+  where probandadd0_.ENCRYPTED_COUNTRY_NAME=?
+  -- x'010203'
+
+== searchUnique: ProbandAddressDao.searchUniqueEncryptedDoorNumber
+value: null
+sql, executed 1x:
+  select probandadd0_.{36 columns}
+  from PROBAND_ADDRESS probandadd0_
+  where probandadd0_.ENCRYPTED_DOOR_NUMBER=?
+  -- x'010203'
+
+== searchUnique: ProbandAddressDao.searchUniqueEncryptedEntrance
+value: null
+sql, executed 1x:
+  select probandadd0_.{36 columns}
+  from PROBAND_ADDRESS probandadd0_
+  where probandadd0_.ENCRYPTED_ENTRANCE=?
+  -- x'010203'
+
+== searchUnique: ProbandAddressDao.searchUniqueEncryptedHouseNumber
+value: null
+sql, executed 1x:
+  select probandadd0_.{36 columns}
+  from PROBAND_ADDRESS probandadd0_
+  where probandadd0_.ENCRYPTED_HOUSE_NUMBER=?
+  -- x'010203'
+
+== searchUnique: ProbandAddressDao.searchUniqueEncryptedProvince
+value: null
+sql, executed 1x:
+  select probandadd0_.{36 columns}
+  from PROBAND_ADDRESS probandadd0_
+  where probandadd0_.ENCRYPTED_PROVINCE=?
+  -- x'010203'
+
+== searchUnique: ProbandAddressDao.searchUniqueEncryptedStreetName
+value: null
+sql, executed 1x:
+  select probandadd0_.{36 columns}
+  from PROBAND_ADDRESS probandadd0_
+  where probandadd0_.ENCRYPTED_STREET_NAME=?
+  -- x'010203'
+
+== searchUnique: ProbandAddressDao.searchUniqueEncryptedZipCode
+value: null
+sql, executed 1x:
+  select probandadd0_.{36 columns}
+  from PROBAND_ADDRESS probandadd0_
+  where probandadd0_.ENCRYPTED_ZIP_CODE=?
+  -- x'010203'
+
+== searchUnique: ProbandAddressDao.searchUniqueEntranceIv
+value: null
+sql, executed 1x:
+  select probandadd0_.{36 columns}
+  from PROBAND_ADDRESS probandadd0_
+  where probandadd0_.ENTRANCE_IV=?
+  -- x'010203'
+
+== searchUnique: ProbandAddressDao.searchUniqueHouseNumberIv
+value: null
+sql, executed 1x:
+  select probandadd0_.{36 columns}
+  from PROBAND_ADDRESS probandadd0_
+  where probandadd0_.HOUSE_NUMBER_IV=?
+  -- x'010203'
+
+== searchUnique: ProbandAddressDao.searchUniqueProvinceIv
+value: null
+sql, executed 1x:
+  select probandadd0_.{36 columns}
+  from PROBAND_ADDRESS probandadd0_
+  where probandadd0_.PROVINCE_IV=?
+  -- x'010203'
+
+== searchUnique: ProbandAddressDao.searchUniqueStreetNameIv
+value: null
+sql, executed 1x:
+  select probandadd0_.{36 columns}
+  from PROBAND_ADDRESS probandadd0_
+  where probandadd0_.STREET_NAME_IV=?
+  -- x'010203'
+
+== searchUnique: ProbandAddressDao.searchUniqueZipCodeIv
+value: null
+sql, executed 1x:
+  select probandadd0_.{36 columns}
+  from PROBAND_ADDRESS probandadd0_
+  where probandadd0_.ZIP_CODE_IV=?
+  -- x'010203'
+
+== searchUnique: ProbandCategoryDao.searchUniqueNameL10nKey
+ProbandCategory value: 201
+sql, executed 1x:
+  select probandcat0_.{11 columns}
+  from PROBAND_CATEGORY probandcat0_
+  where probandcat0_.NAME_L10N_KEY=?
+  -- 'proband_category.name_l10n_key.201'
+
+== searchUnique: ProbandContactDetailValueDao.searchUniqueCommentIv
+value: null
+sql, executed 1x:
+  select probandcon0_.{14 columns}
+  from PROBAND_CONTACT_DETAIL_VALUE probandcon0_
+  where probandcon0_.COMMENT_IV=?
+  -- x'010203'
+
+== searchUnique: ProbandContactDetailValueDao.searchUniqueEncryptedComment
+value: null
+sql, executed 1x:
+  select probandcon0_.{14 columns}
+  from PROBAND_CONTACT_DETAIL_VALUE probandcon0_
+  where probandcon0_.ENCRYPTED_COMMENT=?
+  -- x'010203'
+
+== searchUnique: ProbandContactDetailValueDao.searchUniqueEncryptedValue
+value: null
+sql, executed 1x:
+  select probandcon0_.{14 columns}
+  from PROBAND_CONTACT_DETAIL_VALUE probandcon0_
+  where probandcon0_.ENCRYPTED_VALUE=?
+  -- x'010203'
+
+== searchUnique: ProbandContactDetailValueDao.searchUniqueValueIv
+value: null
+sql, executed 1x:
+  select probandcon0_.{14 columns}
+  from PROBAND_CONTACT_DETAIL_VALUE probandcon0_
+  where probandcon0_.VALUE_IV=?
+  -- x'010203'
+
+== searchUnique: ProbandContactParticularsDao.searchUniqueCitizenshipIv
+value: null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.CITIZENSHIP_IV=?
+  -- x'010203'
+
+== searchUnique: ProbandContactParticularsDao.searchUniqueCommentIv
+value: null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.COMMENT_IV=?
+  -- x'010203'
+
+== searchUnique: ProbandContactParticularsDao.searchUniqueDataIv
+value: null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.DATA_IV=?
+  -- x'010203'
+
+== searchUnique: ProbandContactParticularsDao.searchUniqueDateOfBirthIv
+value: null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.DATE_OF_BIRTH_IV=?
+  -- x'010203'
+
+== searchUnique: ProbandContactParticularsDao.searchUniqueEncryptedCitizenship
+value: null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ENCRYPTED_CITIZENSHIP=?
+  -- x'010203'
+
+== searchUnique: ProbandContactParticularsDao.searchUniqueEncryptedComment
+value: null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ENCRYPTED_COMMENT=?
+  -- x'010203'
+
+== searchUnique: ProbandContactParticularsDao.searchUniqueEncryptedData
+value: null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ENCRYPTED_DATA=?
+  -- x'010203'
+
+== searchUnique: ProbandContactParticularsDao.searchUniqueEncryptedDateOfBirth
+value: null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ENCRYPTED_DATE_OF_BIRTH=?
+  -- x'010203'
+
+== searchUnique: ProbandContactParticularsDao.searchUniqueEncryptedFileName
+value: null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ENCRYPTED_FILE_NAME=?
+  -- x'010203'
+
+== searchUnique: ProbandContactParticularsDao.searchUniqueEncryptedFirstName
+value: null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ENCRYPTED_FIRST_NAME=?
+  -- x'010203'
+
+== searchUnique: ProbandContactParticularsDao.searchUniqueEncryptedLastName
+value: null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ENCRYPTED_LAST_NAME=?
+  -- x'010203'
+
+== searchUnique: ProbandContactParticularsDao.searchUniqueEncryptedPostpositionedTitle1
+value: null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ENCRYPTED_POSTPOSITIONED_TITLE1=?
+  -- x'010203'
+
+== searchUnique: ProbandContactParticularsDao.searchUniqueEncryptedPostpositionedTitle2
+value: null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ENCRYPTED_POSTPOSITIONED_TITLE2=?
+  -- x'010203'
+
+== searchUnique: ProbandContactParticularsDao.searchUniqueEncryptedPostpositionedTitle3
+value: null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ENCRYPTED_POSTPOSITIONED_TITLE3=?
+  -- x'010203'
+
+== searchUnique: ProbandContactParticularsDao.searchUniqueEncryptedPrefixedTitle1
+value: null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ENCRYPTED_PREFIXED_TITLE1=?
+  -- x'010203'
+
+== searchUnique: ProbandContactParticularsDao.searchUniqueEncryptedPrefixedTitle2
+value: null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ENCRYPTED_PREFIXED_TITLE2=?
+  -- x'010203'
+
+== searchUnique: ProbandContactParticularsDao.searchUniqueEncryptedPrefixedTitle3
+value: null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ENCRYPTED_PREFIXED_TITLE3=?
+  -- x'010203'
+
+== searchUnique: ProbandContactParticularsDao.searchUniqueFileNameIv
+value: null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.FILE_NAME_IV=?
+  -- x'010203'
+
+== searchUnique: ProbandContactParticularsDao.searchUniqueFirstNameIv
+value: null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.FIRST_NAME_IV=?
+  -- x'010203'
+
+== searchUnique: ProbandContactParticularsDao.searchUniqueLastNameIv
+value: null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.LAST_NAME_IV=?
+  -- x'010203'
+
+== searchUnique: ProbandContactParticularsDao.searchUniquePostpositionedTitle1Iv
+value: null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.POSTPOSITIONED_TITLE1_IV=?
+  -- x'010203'
+
+== searchUnique: ProbandContactParticularsDao.searchUniquePostpositionedTitle2Iv
+value: null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.POSTPOSITIONED_TITLE2_IV=?
+  -- x'010203'
+
+== searchUnique: ProbandContactParticularsDao.searchUniquePostpositionedTitle3Iv
+value: null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.POSTPOSITIONED_TITLE3_IV=?
+  -- x'010203'
+
+== searchUnique: ProbandContactParticularsDao.searchUniquePrefixedTitle1Iv
+value: null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.PREFIXED_TITLE1_IV=?
+  -- x'010203'
+
+== searchUnique: ProbandContactParticularsDao.searchUniquePrefixedTitle2Iv
+value: null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.PREFIXED_TITLE2_IV=?
+  -- x'010203'
+
+== searchUnique: ProbandContactParticularsDao.searchUniquePrefixedTitle3Iv
+value: null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.PREFIXED_TITLE3_IV=?
+  -- x'010203'
+
+== searchUnique: ProbandDao.searchUniqueBeacon
+Proband value: 1001
+sql, executed 1x:
+  select probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  where probandimp0_.BEACON=?
+  -- 'proband.beacon.1001'
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID=?
+  -- 1101
+
+== searchUnique: ProbandListEntryDao.searchUniqueBeacon
+ProbandListEntry value: 1301
+sql, executed 1x:
+  select probandlis0_.{13 columns}
+  from PROBAND_LIST_ENTRY probandlis0_
+  where probandlis0_.BEACON=?
+  -- 'proband_list_entry.beacon.1301'
+sql, executed 1x:
+  select probandlis0_.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1401
+
+== searchUnique: ProbandListStatusLogLevelDao.searchUniqueLogLevel
+ProbandListStatusLogLevel value: 4111
+sql, executed 1x:
+  select probandlis0_.ID, probandlis0_.LOG_LEVEL
+  from PROBAND_LIST_STATUS_LOG_LEVEL probandlis0_
+  where probandlis0_.LOG_LEVEL=?
+  -- 'ENROLLMENT'
+
+== searchUnique: ProbandListStatusTypeDao.searchUniqueNameL10nKey
+ProbandListStatusType value: 221
+sql, executed 1x:
+  select probandlis0_.{12 columns}
+  from PROBAND_LIST_STATUS_TYPE probandlis0_
+  where probandlis0_.NAME_L10N_KEY=?
+  -- 'proband_list_status_type.name_l10n_key.221'
+
+== searchUnique: ProbandStatusEntryDao.searchUniqueCommentIv
+value: null
+sql, executed 1x:
+  select probandsta0_.{11 columns}
+  from PROBAND_STATUS_ENTRY probandsta0_
+  where probandsta0_.COMMENT_IV=?
+  -- x'010203'
+
+== searchUnique: ProbandStatusEntryDao.searchUniqueEncryptedComment
+value: null
+sql, executed 1x:
+  select probandsta0_.{11 columns}
+  from PROBAND_STATUS_ENTRY probandsta0_
+  where probandsta0_.ENCRYPTED_COMMENT=?
+  -- x'010203'
+
+== searchUnique: ProbandStatusTypeDao.searchUniqueNameL10nKey
+ProbandStatusType value: 6071
+sql, executed 1x:
+  select probandsta0_.{6 columns}
+  from PROBAND_STATUS_TYPE probandsta0_
+  where probandsta0_.NAME_L10N_KEY=?
+  -- 'proband_status_type.name_l10n_key.6071'
+
+== searchUnique: ProbandTagDao.searchUniqueNameL10nKey
+ProbandTag value: 8431
+sql, executed 1x:
+  select probandtag0_.{8 columns}
+  from PROBAND_TAG probandtag0_
+  where probandtag0_.NAME_L10N_KEY=?
+  -- 'proband_tag.name_l10n_key.8431'
+
+== searchUnique: ProbandTagValueDao.searchUniqueEncryptedValue
+value: null
+sql, executed 1x:
+  select probandtag0_.{9 columns}
+  from PROBAND_TAG_VALUE probandtag0_
+  where probandtag0_.ENCRYPTED_VALUE=?
+  -- x'010203'
+
+== searchUnique: ProbandTagValueDao.searchUniqueValueIv
+value: null
+sql, executed 1x:
+  select probandtag0_.{9 columns}
+  from PROBAND_TAG_VALUE probandtag0_
+  where probandtag0_.VALUE_IV=?
+  -- x'010203'
+
+== searchUnique: ProcedureDao.searchUniqueCommentIv
+value: null
+sql, executed 1x:
+  select procedurei0_.{11 columns}
+  from PROCEDURE procedurei0_
+  where procedurei0_.COMMENT_IV=?
+  -- x'010203'
+
+== searchUnique: ProcedureDao.searchUniqueEncryptedComment
+value: null
+sql, executed 1x:
+  select procedurei0_.{11 columns}
+  from PROCEDURE procedurei0_
+  where procedurei0_.ENCRYPTED_COMMENT=?
+  -- x'010203'
+
+== searchUnique: SponsoringTypeDao.searchUniqueNameL10nKey
+SponsoringType value: 303
+sql, executed 1x:
+  select sponsoring0_.ID, sponsoring0_.NAME_L10N_KEY, sponsoring0_.VISIBLE
+  from SPONSORING_TYPE sponsoring0_
+  where sponsoring0_.NAME_L10N_KEY=?
+  -- 'sponsoring_type.name_l10n_key.303'
+
+== searchUnique: StaffCategoryDao.searchUniqueNameL10nKey
+StaffCategory value: 131
+sql, executed 1x:
+  select staffcateg0_.{6 columns}
+  from STAFF_CATEGORY staffcateg0_
+  where staffcateg0_.NAME_L10N_KEY=?
+  -- 'staff_category.name_l10n_key.131'
+
+== searchUnique: StaffStatusTypeDao.searchUniqueNameL10nKey
+StaffStatusType value: 801
+sql, executed 1x:
+  select staffstatu0_.{5 columns}
+  from STAFF_STATUS_TYPE staffstatu0_
+  where staffstatu0_.NAME_L10N_KEY=?
+  -- 'staff_status_type.name_l10n_key.801'
+
+== searchUnique: SurveyStatusTypeDao.searchUniqueNameL10nKey
+SurveyStatusType value: 304
+sql, executed 1x:
+  select surveystat0_.ID, surveystat0_.NAME_L10N_KEY, surveystat0_.VISIBLE
+  from SURVEY_STATUS_TYPE surveystat0_
+  where surveystat0_.NAME_L10N_KEY=?
+  -- 'survey_status_type.name_l10n_key.304'
+
+== searchUnique: TeamMemberRoleDao.searchUniqueNameL10nKey
+TeamMemberRole value: 803
+sql, executed 1x:
+  select teammember0_.{4 columns}
+  from TEAM_MEMBER_ROLE teammember0_
+  where teammember0_.NAME_L10N_KEY=?
+  -- 'team_member_role.name_l10n_key.803'
+
+== searchUnique: TimelineEventTypeDao.searchUniqueNameL10nKey
+TimelineEventType value: 808
+sql, executed 1x:
+  select timelineev0_.{12 columns}
+  from TIMELINE_EVENT_TYPE timelineev0_
+  where timelineev0_.NAME_L10N_KEY=?
+  -- 'timeline_event_type.name_l10n_key.808'
+
+== searchUnique: TitleDao.searchUniqueTitle
+Title value: 9121
+sql, executed 1x:
+  select titleimpl0_.ID, titleimpl0_.TITLE
+  from TITLE titleimpl0_
+  where titleimpl0_.TITLE=?
+  -- 'Mag.'
+
+== searchUnique: TrainingRecordSectionDao.searchUniqueNameL10nKey
+TrainingRecordSection value: 6173
+sql, executed 1x:
+  select trainingre0_.{6 columns}
+  from TRAINING_RECORD_SECTION trainingre0_
+  where trainingre0_.NAME_L10N_KEY=?
+  -- 'training_record_section.name_l10n_key.6173'
+
+== searchUnique: TrainingRecordSectionDao.searchUniquePosition
+TrainingRecordSection value: 6173
+sql, executed 1x:
+  select trainingre0_.{6 columns}
+  from TRAINING_RECORD_SECTION trainingre0_
+  where trainingre0_.POSITION=?
+  -- 1
+
+== searchUnique: TrialStatusTypeDao.searchUniqueNameL10nKey
+TrialStatusType value: 301
+sql, executed 1x:
+  select trialstatu0_.{8 columns}
+  from TRIAL_STATUS_TYPE trialstatu0_
+  where trialstatu0_.NAME_L10N_KEY=?
+  -- 'trial_status_type.name_l10n_key.301'
+sql, executed 1x:
+  select actions0_.TRIAL_STATUS_TYPES_FK, actions0_.ACTIONS_FK, trialstatu1_.ID, trialstatu1_.ACTION
+  from trial_status_type_action actions0_
+  inner join TRIAL_STATUS_ACTION trialstatu1_ on actions0_.ACTIONS_FK=trialstatu1_.ID
+  where actions0_.TRIAL_STATUS_TYPES_FK=?
+  -- 301
+
+== searchUnique: TrialTagDao.searchUniqueNameL10nKey
+TrialTag value: 9141
+sql, executed 1x:
+  select trialtagim0_.{9 columns}
+  from TRIAL_TAG trialtagim0_
+  where trialtagim0_.NAME_L10N_KEY=?
+  -- 'trial_tag.name_l10n_key.9141'
+
+== searchUnique: TrialTypeDao.searchUniqueNameL10nKey
+TrialType value: 302
+sql, executed 1x:
+  select trialtypei0_.{4 columns}
+  from TRIAL_TYPE trialtypei0_
+  where trialtypei0_.NAME_L10N_KEY=?
+  -- 'trial_type.name_l10n_key.302'
+
+== searchUnique: TrustedDeviceDao.searchUniqueDeviceToken
+TrustedDevice value: 9161
+sql, executed 1x:
+  select trusteddev0_.{8 columns}
+  from TRUSTED_DEVICE trusteddev0_
+  where trusteddev0_.DEVICE_TOKEN=?
+  -- 'trusted_device.device_token.9161'
+
+== searchUnique: UserDao.searchUniqueName
+User value: 121
+sql, executed 1x:
+  select userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.NAME=?
+  -- 'user_a'
+sql, executed 1x:
+  select keypairimp0_.{10 columns}
+  from KEY_PAIR keypairimp0_
+  where keypairimp0_.ID=?
+  -- 111
+sql, executed 1x:
+  select userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.KEY_PAIR_FK=?
+  -- 111
+
+== searchUnique: VisitTypeDao.searchUniqueNameL10nKey
+VisitType value: 2001
+sql, executed 1x:
+  select visittypei0_.{6 columns}
+  from VISIT_TYPE visittypei0_
+  where visittypei0_.NAME_L10N_KEY=?
+  -- 'visit_type.name_l10n_key.2001'
+

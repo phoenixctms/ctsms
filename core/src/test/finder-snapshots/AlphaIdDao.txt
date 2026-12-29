@@ -2,10 +2,10 @@
 count: 2
 in this order: 'A00.0' 'A00.1'
 sql, executed 1x:
-  select distinct this_.PRIMARY_CODE as y0_
-  from ALPHA_ID this_
-  where this_.PRIMARY_CODE ilike ? and this_.REVISION=? and (this_.PRIMARY_CODE<>? and this_.PRIMARY_CODE is not null) and this_.VALID=? and not (this_.PRIMARY_CODE=? or this_.PRIMARY_CODE is null)
-  order by this_.PRIMARY_CODE asc
+  select distinct alphaidimp0_.PRIMARY_CODE as col_0_0_
+  from ALPHA_ID alphaidimp0_
+  where (alphaidimp0_.PRIMARY_CODE ilike ?)=true and alphaidimp0_.REVISION=? and alphaidimp0_.PRIMARY_CODE<>? and (alphaidimp0_.PRIMARY_CODE is not null) and alphaidimp0_.VALID=? and alphaidimp0_.PRIMARY_CODE<>? and (alphaidimp0_.PRIMARY_CODE is not null)
+  order by alphaidimp0_.PRIMARY_CODE asc
   limit ?
   -- 'a00%', 'icd10gm2012_alphaid_edv_ascii_20110930', '', true, '', 100
 
@@ -13,10 +13,10 @@ sql, executed 1x:
 count: 3
 in this order: 'A00.0' 'A00.1' 'A01.0'
 sql, executed 1x:
-  select distinct this_.PRIMARY_CODE as y0_
-  from ALPHA_ID this_
-  where not (this_.PRIMARY_CODE=? or this_.PRIMARY_CODE is null) and this_.REVISION=? and (this_.PRIMARY_CODE<>? and this_.PRIMARY_CODE is not null) and this_.VALID=? and not (this_.PRIMARY_CODE=? or this_.PRIMARY_CODE is null)
-  order by this_.PRIMARY_CODE asc
+  select distinct alphaidimp0_.PRIMARY_CODE as col_0_0_
+  from ALPHA_ID alphaidimp0_
+  where alphaidimp0_.PRIMARY_CODE<>? and (alphaidimp0_.PRIMARY_CODE is not null) and alphaidimp0_.REVISION=? and alphaidimp0_.PRIMARY_CODE<>? and (alphaidimp0_.PRIMARY_CODE is not null) and alphaidimp0_.VALID=? and alphaidimp0_.PRIMARY_CODE<>? and (alphaidimp0_.PRIMARY_CODE is not null)
+  order by alphaidimp0_.PRIMARY_CODE asc
   limit ?
   -- '', 'icd10gm2012_alphaid_edv_ascii_20110930', '', true, '', 100
 
@@ -24,10 +24,10 @@ sql, executed 1x:
 count: 1
 in this order: 'A00.0'
 sql, executed 1x:
-  select distinct this_.PRIMARY_CODE as y0_
-  from ALPHA_ID this_
-  where not (this_.PRIMARY_CODE=? or this_.PRIMARY_CODE is null) and this_.REVISION=? and (this_.PRIMARY_CODE<>? and this_.PRIMARY_CODE is not null) and this_.VALID=? and not (this_.PRIMARY_CODE=? or this_.PRIMARY_CODE is null)
-  order by this_.PRIMARY_CODE asc
+  select distinct alphaidimp0_.PRIMARY_CODE as col_0_0_
+  from ALPHA_ID alphaidimp0_
+  where alphaidimp0_.PRIMARY_CODE<>? and (alphaidimp0_.PRIMARY_CODE is not null) and alphaidimp0_.REVISION=? and alphaidimp0_.PRIMARY_CODE<>? and (alphaidimp0_.PRIMARY_CODE is not null) and alphaidimp0_.VALID=? and alphaidimp0_.PRIMARY_CODE<>? and (alphaidimp0_.PRIMARY_CODE is not null)
+  order by alphaidimp0_.PRIMARY_CODE asc
   limit ?
   -- '', 'icd10gm2012_alphaid_edv_ascii_20110930', '', true, '', 1
 
@@ -35,10 +35,10 @@ sql, executed 1x:
 count: 2
 in this order: 'Acute cholera' 'Cholera'
 sql, executed 1x:
-  select distinct this_.TEXT as y0_
-  from ALPHA_ID this_
-  where ((this_.TEXT ilike ? or this_.PRIMARY_CODE ilike ?)) and this_.REVISION=? and (this_.PRIMARY_CODE<>? and this_.PRIMARY_CODE is not null) and this_.VALID=? and not (this_.TEXT=? or this_.TEXT is null)
-  order by this_.TEXT asc
+  select distinct alphaidimp0_.TEXT as col_0_0_
+  from ALPHA_ID alphaidimp0_
+  where ((alphaidimp0_.TEXT ilike ?)=true or (alphaidimp0_.PRIMARY_CODE ilike ?)=true) and alphaidimp0_.REVISION=? and alphaidimp0_.PRIMARY_CODE<>? and (alphaidimp0_.PRIMARY_CODE is not null) and alphaidimp0_.VALID=? and alphaidimp0_.TEXT<>? and (alphaidimp0_.TEXT is not null)
+  order by alphaidimp0_.TEXT asc
   limit ?
   -- '%chol%', 'chol', 'icd10gm2012_alphaid_edv_ascii_20110930', '', true, '', 100
 
@@ -46,10 +46,10 @@ sql, executed 1x:
 count: 1
 in this order: 'Typhoid fever'
 sql, executed 1x:
-  select distinct this_.TEXT as y0_
-  from ALPHA_ID this_
-  where ((this_.TEXT ilike ? or this_.PRIMARY_CODE ilike ?)) and this_.REVISION=? and (this_.PRIMARY_CODE<>? and this_.PRIMARY_CODE is not null) and this_.VALID=? and not (this_.TEXT=? or this_.TEXT is null)
-  order by this_.TEXT asc
+  select distinct alphaidimp0_.TEXT as col_0_0_
+  from ALPHA_ID alphaidimp0_
+  where ((alphaidimp0_.TEXT ilike ?)=true or (alphaidimp0_.PRIMARY_CODE ilike ?)=true) and alphaidimp0_.REVISION=? and alphaidimp0_.PRIMARY_CODE<>? and (alphaidimp0_.PRIMARY_CODE is not null) and alphaidimp0_.VALID=? and alphaidimp0_.TEXT<>? and (alphaidimp0_.TEXT is not null)
+  order by alphaidimp0_.TEXT asc
   limit ?
   -- '%a01.0%', 'a01.0', 'icd10gm2012_alphaid_edv_ascii_20110930', '', true, '', 100
 
@@ -57,10 +57,10 @@ sql, executed 1x:
 count: 2
 in this order: 'Acute cholera' 'Cholera'
 sql, executed 1x:
-  select distinct this_.TEXT as y0_
-  from ALPHA_ID this_
-  where ((not (this_.TEXT=? or this_.TEXT is null) or not (this_.PRIMARY_CODE=? or this_.PRIMARY_CODE is null))) and this_.REVISION=? and (this_.PRIMARY_CODE<>? and this_.PRIMARY_CODE is not null) and this_.VALID=? and not (this_.TEXT=? or this_.TEXT is null)
-  order by this_.TEXT asc
+  select distinct alphaidimp0_.TEXT as col_0_0_
+  from ALPHA_ID alphaidimp0_
+  where (alphaidimp0_.TEXT<>? and (alphaidimp0_.TEXT is not null) or alphaidimp0_.PRIMARY_CODE<>? and (alphaidimp0_.PRIMARY_CODE is not null)) and alphaidimp0_.REVISION=? and alphaidimp0_.PRIMARY_CODE<>? and (alphaidimp0_.PRIMARY_CODE is not null) and alphaidimp0_.VALID=? and alphaidimp0_.TEXT<>? and (alphaidimp0_.TEXT is not null)
+  order by alphaidimp0_.TEXT asc
   limit ?
   -- '', '', 'icd10gm2012_alphaid_edv_ascii_20110930', '', true, '', 2
 
@@ -68,10 +68,10 @@ sql, executed 1x:
 count: 2
 AlphaId in this order: 8012 8011
 sql, executed 1x:
-  select this_.{10 columns}
-  from ALPHA_ID this_
-  where ((this_.TEXT ilike ? or this_.PRIMARY_CODE ilike ?)) and this_.REVISION=? and (this_.PRIMARY_CODE<>? and this_.PRIMARY_CODE is not null) and this_.VALID=?
-  order by this_.TEXT asc, this_.ID asc
+  select alphaidimp0_.{10 columns}
+  from ALPHA_ID alphaidimp0_
+  where ((alphaidimp0_.TEXT ilike ?)=true or (alphaidimp0_.PRIMARY_CODE ilike ?)=true) and alphaidimp0_.REVISION=? and alphaidimp0_.PRIMARY_CODE<>? and (alphaidimp0_.PRIMARY_CODE is not null) and alphaidimp0_.VALID=?
+  order by alphaidimp0_.TEXT asc, alphaidimp0_.ID asc
   limit ?
   -- '%chol%', 'chol', 'icd10gm2012_alphaid_edv_ascii_20110930', '', true, 100
 
@@ -79,10 +79,10 @@ sql, executed 1x:
 count: 1
 AlphaId in this order: 8012
 sql, executed 1x:
-  select this_.{10 columns}
-  from ALPHA_ID this_
-  where ((this_.TEXT ilike ? or this_.PRIMARY_CODE ilike ?)) and this_.REVISION=? and (this_.PRIMARY_CODE<>? and this_.PRIMARY_CODE is not null) and this_.VALID=?
-  order by this_.TEXT asc, this_.ID asc
+  select alphaidimp0_.{10 columns}
+  from ALPHA_ID alphaidimp0_
+  where ((alphaidimp0_.TEXT ilike ?)=true or (alphaidimp0_.PRIMARY_CODE ilike ?)=true) and alphaidimp0_.REVISION=? and alphaidimp0_.PRIMARY_CODE<>? and (alphaidimp0_.PRIMARY_CODE is not null) and alphaidimp0_.VALID=?
+  order by alphaidimp0_.TEXT asc, alphaidimp0_.ID asc
   limit ?
   -- '%a00.1%', 'a00.1', 'icd10gm2012_alphaid_edv_ascii_20110930', '', true, 100
 
@@ -90,10 +90,10 @@ sql, executed 1x:
 count: 0
 in this order: 
 sql, executed 1x:
-  select this_.{10 columns}
-  from ALPHA_ID this_
-  where ((this_.TEXT ilike ? or this_.PRIMARY_CODE ilike ?)) and this_.REVISION=? and (this_.PRIMARY_CODE<>? and this_.PRIMARY_CODE is not null) and this_.VALID=?
-  order by this_.TEXT asc, this_.ID asc
+  select alphaidimp0_.{10 columns}
+  from ALPHA_ID alphaidimp0_
+  where ((alphaidimp0_.TEXT ilike ?)=true or (alphaidimp0_.PRIMARY_CODE ilike ?)=true) and alphaidimp0_.REVISION=? and alphaidimp0_.PRIMARY_CODE<>? and (alphaidimp0_.PRIMARY_CODE is not null) and alphaidimp0_.VALID=?
+  order by alphaidimp0_.TEXT asc, alphaidimp0_.ID asc
   limit ?
   -- '%a00%', 'a00', 'icd10gm2012_alphaid_edv_ascii_20110930', '', true, 100
 
@@ -101,10 +101,10 @@ sql, executed 1x:
 count: 2
 AlphaId in this order: 8012 8011
 sql, executed 1x:
-  select this_.{10 columns}
-  from ALPHA_ID this_
-  where ((not (this_.TEXT=? or this_.TEXT is null) or not (this_.PRIMARY_CODE=? or this_.PRIMARY_CODE is null))) and this_.REVISION=? and (this_.PRIMARY_CODE<>? and this_.PRIMARY_CODE is not null) and this_.VALID=?
-  order by this_.TEXT asc, this_.ID asc
+  select alphaidimp0_.{10 columns}
+  from ALPHA_ID alphaidimp0_
+  where (alphaidimp0_.TEXT<>? and (alphaidimp0_.TEXT is not null) or alphaidimp0_.PRIMARY_CODE<>? and (alphaidimp0_.PRIMARY_CODE is not null)) and alphaidimp0_.REVISION=? and alphaidimp0_.PRIMARY_CODE<>? and (alphaidimp0_.PRIMARY_CODE is not null) and alphaidimp0_.VALID=?
+  order by alphaidimp0_.TEXT asc, alphaidimp0_.ID asc
   limit ?
   -- '', '', 'icd10gm2012_alphaid_edv_ascii_20110930', '', true, 2
 
@@ -112,10 +112,10 @@ sql, executed 1x:
 count: 2
 AlphaId in this order: 8013 8014
 sql, executed 1x:
-  select this_.{10 columns}
-  from ALPHA_ID this_
-  where ((this_.TEXT ilike ? or this_.PRIMARY_CODE ilike ?)) and this_.REVISION=? and (this_.PRIMARY_CODE<>? and this_.PRIMARY_CODE is not null) and this_.VALID=?
-  order by this_.TEXT asc, this_.ID asc
+  select alphaidimp0_.{10 columns}
+  from ALPHA_ID alphaidimp0_
+  where ((alphaidimp0_.TEXT ilike ?)=true or (alphaidimp0_.PRIMARY_CODE ilike ?)=true) and alphaidimp0_.REVISION=? and alphaidimp0_.PRIMARY_CODE<>? and (alphaidimp0_.PRIMARY_CODE is not null) and alphaidimp0_.VALID=?
+  order by alphaidimp0_.TEXT asc, alphaidimp0_.ID asc
   limit ?
   -- '%typhoid%', 'typhoid', 'icd10gm2012_alphaid_edv_ascii_20110930', '', true, 100
 
@@ -123,37 +123,37 @@ sql, executed 1x:
 count: 1
 AlphaId in this order: 8013
 sql, executed 1x:
-  select this_.{10 columns}
-  from ALPHA_ID this_
-  where ((this_.TEXT ilike ? or this_.PRIMARY_CODE ilike ?)) and this_.REVISION=? and (this_.PRIMARY_CODE<>? and this_.PRIMARY_CODE is not null) and this_.VALID=?
-  order by this_.TEXT asc, this_.ID asc
+  select alphaidimp0_.{10 columns}
+  from ALPHA_ID alphaidimp0_
+  where ((alphaidimp0_.TEXT ilike ?)=true or (alphaidimp0_.PRIMARY_CODE ilike ?)=true) and alphaidimp0_.REVISION=? and alphaidimp0_.PRIMARY_CODE<>? and (alphaidimp0_.PRIMARY_CODE is not null) and alphaidimp0_.VALID=?
+  order by alphaidimp0_.TEXT asc, alphaidimp0_.ID asc
   limit ?
   -- '%typhoid%', 'typhoid', 'icd10gm2012_alphaid_edv_ascii_20110930', '', true, 1
 
 == getDiagnosisCount: revision
 value: 3
 sql, executed 1x:
-  select count(*) as y0_
-  from ALPHA_ID this_
-  inner join DIAGNOSIS diagnosisi1_ on this_.ID=diagnosisi1_.CODE_FK
-  where this_.REVISION=?
+  select count(*) as col_0_0_
+  from ALPHA_ID alphaidimp0_
+  inner join DIAGNOSIS diagnoses1_ on alphaidimp0_.ID=diagnoses1_.CODE_FK
+  where alphaidimp0_.REVISION=?
   -- 'icd10gm2012_alphaid_edv_ascii_20110930'
 
 == getDiagnosisCount: old revision
 value: 1
 sql, executed 1x:
-  select count(*) as y0_
-  from ALPHA_ID this_
-  inner join DIAGNOSIS diagnosisi1_ on this_.ID=diagnosisi1_.CODE_FK
-  where this_.REVISION=?
+  select count(*) as col_0_0_
+  from ALPHA_ID alphaidimp0_
+  inner join DIAGNOSIS diagnoses1_ on alphaidimp0_.ID=diagnoses1_.CODE_FK
+  where alphaidimp0_.REVISION=?
   -- 'icd10gm2011_alphaid_edv_ascii_20100930'
 
 == getDiagnosisCount: no revision
 value: 0
 sql, executed 1x:
-  select count(*) as y0_
-  from ALPHA_ID this_
-  inner join DIAGNOSIS diagnosisi1_ on this_.ID=diagnosisi1_.CODE_FK
-  where this_.REVISION=?
+  select count(*) as col_0_0_
+  from ALPHA_ID alphaidimp0_
+  inner join DIAGNOSIS diagnoses1_ on alphaidimp0_.ID=diagnoses1_.CODE_FK
+  where alphaidimp0_.REVISION=?
   -- null
 

@@ -3,12 +3,12 @@ count: 2
 StaffContactDetailValue in this order: 9052 9051
 row count: 4
 sql, executed 1x:
-  select count(*) as y0_
-  from STAFF_CONTACT_DETAIL_VALUE this_
+  select count(*) as col_0_0_
+  from STAFF_CONTACT_DETAIL_VALUE staffconta0_
 sql, executed 1x:
-  select this_.{10 columns}
-  from STAFF_CONTACT_DETAIL_VALUE this_
-  order by this_.ID desc
+  select staffconta0_.{10 columns}
+  from STAFF_CONTACT_DETAIL_VALUE staffconta0_
+  order by staffconta0_.ID desc
   limit ?
   offset ?
   -- 2, 2
@@ -17,27 +17,27 @@ sql, executed 1x:
 count: 2
 StaffContactDetailValue in any order: 9051 9053
 sql, executed 1x:
-  select this_.{10 columns}
-  from STAFF_CONTACT_DETAIL_VALUE this_
-  where this_.STAFF_FK=? and this_.NOTIFY=?
+  select staffconta0_.{10 columns}
+  from STAFF_CONTACT_DETAIL_VALUE staffconta0_
+  where staffconta0_.STAFF_FK=? and staffconta0_.NOTIFY=?
   -- 141, true
 
 == findByStaff: not available
 count: 1
 StaffContactDetailValue in any order: 9052
 sql, executed 1x:
-  select this_.{10 columns}
-  from STAFF_CONTACT_DETAIL_VALUE this_
-  where this_.NA=?
+  select staffconta0_.{10 columns}
+  from STAFF_CONTACT_DETAIL_VALUE staffconta0_
+  where staffconta0_.NA=?
   -- true
 
 == findByStaff: e-mail
 count: 2
 StaffContactDetailValue in any order: 9051 9052
 sql, executed 1x:
-  select this_.{10 columns}, contactdet1_.{13 columns}
-  from STAFF_CONTACT_DETAIL_VALUE this_
-  inner join CONTACT_DETAIL_TYPE contactdet1_ on this_.TYPE_FK=contactdet1_.ID
+  select staffconta0_.ID, contactdet1_.ID, staffconta0_.{9 columns}, contactdet1_.{12 columns}
+  from STAFF_CONTACT_DETAIL_VALUE staffconta0_
+  inner join CONTACT_DETAIL_TYPE contactdet1_ on staffconta0_.TYPE_FK=contactdet1_.ID
   where contactdet1_.EMAIL=?
   -- true
 
@@ -46,49 +46,49 @@ count: 2
 StaffContactDetailValue in this order: 9053 9054
 row count: 2
 sql, executed 1x:
-  select count(*) as y0_
-  from STAFF_CONTACT_DETAIL_VALUE this_
-  inner join CONTACT_DETAIL_TYPE contactdet1_ on this_.TYPE_FK=contactdet1_.ID
+  select count(*) as col_0_0_
+  from STAFF_CONTACT_DETAIL_VALUE staffconta0_
+  inner join CONTACT_DETAIL_TYPE contactdet1_ on staffconta0_.TYPE_FK=contactdet1_.ID
   where contactdet1_.PHONE=? and contactdet1_.EMAIL=?
   -- true, false
 sql, executed 1x:
-  select this_.{10 columns}, contactdet1_.{13 columns}
-  from STAFF_CONTACT_DETAIL_VALUE this_
-  inner join CONTACT_DETAIL_TYPE contactdet1_ on this_.TYPE_FK=contactdet1_.ID
+  select staffconta0_.ID, contactdet1_.ID, staffconta0_.{9 columns}, contactdet1_.{12 columns}
+  from STAFF_CONTACT_DETAIL_VALUE staffconta0_
+  inner join CONTACT_DETAIL_TYPE contactdet1_ on staffconta0_.TYPE_FK=contactdet1_.ID
   where contactdet1_.PHONE=? and contactdet1_.EMAIL=?
-  order by this_.ID asc
+  order by staffconta0_.ID asc
   limit ?
   -- true, false, 5
 
 == getCount: all
 value: 4
 sql, executed 1x:
-  select count(*) as y0_
-  from STAFF_CONTACT_DETAIL_VALUE this_
+  select count(*) as col_0_0_
+  from STAFF_CONTACT_DETAIL_VALUE staffconta0_
 
 == getCount: person, notify
 value: 2
 sql, executed 1x:
-  select count(*) as y0_
-  from STAFF_CONTACT_DETAIL_VALUE this_
-  where this_.STAFF_FK=? and this_.NOTIFY=?
+  select count(*) as col_0_0_
+  from STAFF_CONTACT_DETAIL_VALUE staffconta0_
+  where staffconta0_.STAFF_FK=? and staffconta0_.NOTIFY=?
   -- 141, true
 
 == getCount: available, e-mail
 value: 1
 sql, executed 1x:
-  select count(*) as y0_
-  from STAFF_CONTACT_DETAIL_VALUE this_
-  inner join CONTACT_DETAIL_TYPE contactdet1_ on this_.TYPE_FK=contactdet1_.ID
-  where this_.NA=? and contactdet1_.EMAIL=?
+  select count(*) as col_0_0_
+  from STAFF_CONTACT_DETAIL_VALUE staffconta0_
+  inner join CONTACT_DETAIL_TYPE contactdet1_ on staffconta0_.TYPE_FK=contactdet1_.ID
+  where staffconta0_.NA=? and contactdet1_.EMAIL=?
   -- false, true
 
 == getCount: phone
 value: 2
 sql, executed 1x:
-  select count(*) as y0_
-  from STAFF_CONTACT_DETAIL_VALUE this_
-  inner join CONTACT_DETAIL_TYPE contactdet1_ on this_.TYPE_FK=contactdet1_.ID
+  select count(*) as col_0_0_
+  from STAFF_CONTACT_DETAIL_VALUE staffconta0_
+  inner join CONTACT_DETAIL_TYPE contactdet1_ on staffconta0_.TYPE_FK=contactdet1_.ID
   where contactdet1_.PHONE=?
   -- true
 

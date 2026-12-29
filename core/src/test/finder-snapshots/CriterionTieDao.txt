@@ -1,9 +1,9 @@
 == findByTie: tie
 CriterionTie value: 711
 sql, executed 1x:
-  select this_.ID, this_.TIE, this_.NAME_L10N_KEY
-  from CRITERION_TIE this_
-  where this_.TIE=?
+  select criteriont0_.ID, criteriont0_.TIE, criteriont0_.NAME_L10N_KEY
+  from CRITERION_TIE criteriont0_
+  where criteriont0_.TIE=?
   limit ?
   -- 'OR', 1
 

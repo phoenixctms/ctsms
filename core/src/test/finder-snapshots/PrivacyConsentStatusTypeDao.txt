@@ -1,10 +1,10 @@
 == findConfirmState: all
 PrivacyConsentStatusType value: 212
 sql, executed 1x:
-  select this_.{6 columns}
-  from PRIVACY_CONSENT_STATUS_TYPE this_
-  where this_.CONFIRM=?
-  order by this_.ID desc
+  select privacycon0_.{6 columns}
+  from PRIVACY_CONSENT_STATUS_TYPE privacycon0_
+  where privacycon0_.CONFIRM=?
+  order by privacycon0_.ID desc
   limit ?
   -- true, 1
 
@@ -12,10 +12,10 @@ sql, executed 1x:
 count: 1
 PrivacyConsentStatusType in this order: 211
 sql, executed 1x:
-  select this_.{6 columns}
-  from PRIVACY_CONSENT_STATUS_TYPE this_
-  where this_.INITIAL=?
-  order by this_.ID asc
+  select privacycon0_.{6 columns}
+  from PRIVACY_CONSENT_STATUS_TYPE privacycon0_
+  where privacycon0_.INITIAL=?
+  order by privacycon0_.ID asc
   -- true
 
 == findTransitions: two, itself among them

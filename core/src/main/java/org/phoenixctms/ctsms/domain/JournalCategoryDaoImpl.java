@@ -8,9 +8,10 @@ package org.phoenixctms.ctsms.domain;
 
 import java.util.Collection;
 
-import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.enumeration.JournalModule;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.vo.JournalCategoryVO;
@@ -21,8 +22,8 @@ import org.phoenixctms.ctsms.vo.JournalCategoryVO;
 public class JournalCategoryDaoImpl
 		extends JournalCategoryDaoBase {
 
-	private org.hibernate.Criteria createCategoryCriteria() {
-		org.hibernate.Criteria categoryCriteria = this.getSession().createCriteria(JournalCategory.class);
+	private Criteria createCategoryCriteria() {
+		Criteria categoryCriteria = this.createCriteria(JournalCategory.class);
 		categoryCriteria.setCacheable(true);
 		return categoryCriteria;
 	}
@@ -30,7 +31,7 @@ public class JournalCategoryDaoImpl
 	@Override
 	protected Collection<JournalCategory> handleFindByModuleVisibleId(
 			JournalModule module, Boolean visible, Long categoryId) throws Exception {
-		org.hibernate.Criteria categoryCriteria = createCategoryCriteria();
+		Criteria categoryCriteria = createCategoryCriteria();
 		if (module != null) {
 			categoryCriteria.add(Restrictions.eq("module", module));
 		}
@@ -41,7 +42,7 @@ public class JournalCategoryDaoImpl
 	@Override
 	protected JournalCategory handleFindPreset(JournalModule module)
 			throws Exception {
-		org.hibernate.Criteria categoryCriteria = createCategoryCriteria();
+		Criteria categoryCriteria = createCategoryCriteria();
 		if (module != null) {
 			categoryCriteria.add(Restrictions.eq("module", module));
 		}

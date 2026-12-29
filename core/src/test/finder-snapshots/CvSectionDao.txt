@@ -2,47 +2,47 @@
 count: 3
 CvSection in this order: 8243 6171 6172
 sql, executed 1x:
-  select this_.{7 columns}
-  from CV_SECTION this_
-  order by this_.POSITION asc
+  select cvsectioni0_.{7 columns}
+  from CV_SECTION cvsectioni0_
+  order by cvsectioni0_.POSITION asc
 
 == findByVisibleIdSorted: visible
 count: 2
 CvSection in this order: 6171 6172
 sql, executed 1x:
-  select this_.{7 columns}
-  from CV_SECTION this_
-  where this_.VISIBLE=?
-  order by this_.POSITION asc
+  select cvsectioni0_.{7 columns}
+  from CV_SECTION cvsectioni0_
+  where cvsectioni0_.VISIBLE=?
+  order by cvsectioni0_.POSITION asc
   -- true
 
 == findByVisibleIdSorted: not visible
 count: 1
 CvSection in this order: 8243
 sql, executed 1x:
-  select this_.{7 columns}
-  from CV_SECTION this_
-  where this_.VISIBLE=?
-  order by this_.POSITION asc
+  select cvsectioni0_.{7 columns}
+  from CV_SECTION cvsectioni0_
+  where cvsectioni0_.VISIBLE=?
+  order by cvsectioni0_.POSITION asc
   -- false
 
 == findByVisibleIdSorted: visible, or the id of a hidden one
 count: 3
 CvSection in this order: 8243 6171 6172
 sql, executed 1x:
-  select this_.{7 columns}
-  from CV_SECTION this_
-  where (this_.VISIBLE=? or this_.ID = ?)
-  order by this_.POSITION asc
+  select cvsectioni0_.{7 columns}
+  from CV_SECTION cvsectioni0_
+  where cvsectioni0_.VISIBLE=? or cvsectioni0_.ID=?
+  order by cvsectioni0_.POSITION asc
   -- true, 8243
 
 == findByVisibleIdSorted: id only
 count: 3
 CvSection in this order: 8243 6171 6172
 sql, executed 1x:
-  select this_.{7 columns}
-  from CV_SECTION this_
-  where ((this_.VISIBLE=? or this_.VISIBLE=?) or this_.ID = ?)
-  order by this_.POSITION asc
+  select cvsectioni0_.{7 columns}
+  from CV_SECTION cvsectioni0_
+  where cvsectioni0_.VISIBLE=? or cvsectioni0_.VISIBLE=? or cvsectioni0_.ID=?
+  order by cvsectioni0_.POSITION asc
   -- true, false, 8243
 

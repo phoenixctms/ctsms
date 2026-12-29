@@ -2,58 +2,58 @@
 count: 3
 StaffCategory in any order: 131 6004 9136
 sql, executed 1x:
-  select this_.{6 columns}
-  from STAFF_CATEGORY this_
+  select staffcateg0_.{6 columns}
+  from STAFF_CATEGORY staffcateg0_
 
 == findByPersonOrganisationId: person
 count: 2
 StaffCategory in any order: 131 6004
 sql, executed 1x:
-  select this_.{6 columns}
-  from STAFF_CATEGORY this_
-  where this_.PERSON=?
+  select staffcateg0_.{6 columns}
+  from STAFF_CATEGORY staffcateg0_
+  where staffcateg0_.PERSON=?
   -- true
 
 == findByPersonOrganisationId: person, or the id of another one
 count: 3
 StaffCategory in any order: 131 6004 9136
 sql, executed 1x:
-  select this_.{6 columns}
-  from STAFF_CATEGORY this_
-  where (this_.PERSON=? or this_.ID = ?)
+  select staffcateg0_.{6 columns}
+  from STAFF_CATEGORY staffcateg0_
+  where staffcateg0_.PERSON=? or staffcateg0_.ID=?
   -- true, 9136
 
 == findByPersonOrganisationId: organisation
 count: 2
 StaffCategory in any order: 6004 9136
 sql, executed 1x:
-  select this_.{6 columns}
-  from STAFF_CATEGORY this_
-  where this_.ORGANISATION=?
+  select staffcateg0_.{6 columns}
+  from STAFF_CATEGORY staffcateg0_
+  where staffcateg0_.ORGANISATION=?
   -- true
 
 == findByPersonOrganisationId: organisation, or the id of another one
 count: 3
 StaffCategory in any order: 131 6004 9136
 sql, executed 1x:
-  select this_.{6 columns}
-  from STAFF_CATEGORY this_
-  where (this_.ORGANISATION=? or this_.ID = ?)
+  select staffcateg0_.{6 columns}
+  from STAFF_CATEGORY staffcateg0_
+  where staffcateg0_.ORGANISATION=? or staffcateg0_.ID=?
   -- true, 131
 
 == findByPersonOrganisationId: person and organisation
 count: 1
 StaffCategory in any order: 6004
 sql, executed 1x:
-  select this_.{6 columns}
-  from STAFF_CATEGORY this_
-  where this_.PERSON=? and this_.ORGANISATION=?
+  select staffcateg0_.{6 columns}
+  from STAFF_CATEGORY staffcateg0_
+  where staffcateg0_.PERSON=? and staffcateg0_.ORGANISATION=?
   -- true, true
 
 == findByPersonOrganisationId: id only
 count: 3
 StaffCategory in any order: 131 6004 9136
 sql, executed 1x:
-  select this_.{6 columns}
-  from STAFF_CATEGORY this_
+  select staffcateg0_.{6 columns}
+  from STAFF_CATEGORY staffcateg0_
 

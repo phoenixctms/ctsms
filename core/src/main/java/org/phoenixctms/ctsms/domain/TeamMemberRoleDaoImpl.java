@@ -9,6 +9,7 @@ package org.phoenixctms.ctsms.domain;
 import java.util.Collection;
 
 import org.phoenixctms.ctsms.query.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.vo.TeamMemberRoleVO;
@@ -24,7 +25,7 @@ public class TeamMemberRoleDaoImpl
 	 */
 	@Override
 	protected Collection<TeamMemberRole> handleFindByVisibleId(Boolean visible, Long roleId) {
-		org.hibernate.Criteria roleCriteria = this.getSession().createCriteria(TeamMemberRole.class);
+		Criteria roleCriteria = this.createCriteria(TeamMemberRole.class);
 		roleCriteria.setCacheable(true);
 		CriteriaUtil.applyVisibleIdCriterion("visible", roleCriteria, visible, roleId);
 		return roleCriteria.list();

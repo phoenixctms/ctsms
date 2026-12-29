@@ -27,12 +27,12 @@ import javax.mail.internet.MimeMessage;
 
 import org.phoenixctms.ctsms.email.MassMailEmailSender;
 import org.phoenixctms.ctsms.enumeration.FileModule;
+import org.phoenixctms.ctsms.query.CriteriaUtil;
+import org.phoenixctms.ctsms.query.SubCriteriaMap;
 import org.phoenixctms.ctsms.query.criteria.Conjunction;
 import org.phoenixctms.ctsms.query.criteria.Criteria;
-import org.phoenixctms.ctsms.query.criteria.CriteriaUtil;
 import org.phoenixctms.ctsms.query.criteria.Projections;
 import org.phoenixctms.ctsms.query.criteria.Restrictions;
-import org.phoenixctms.ctsms.query.criteria.SubCriteriaMap;
 import org.phoenixctms.ctsms.security.CryptoUtil;
 import org.phoenixctms.ctsms.security.reencrypt.DataReEncrypter;
 import org.phoenixctms.ctsms.security.reencrypt.ReEncrypter;

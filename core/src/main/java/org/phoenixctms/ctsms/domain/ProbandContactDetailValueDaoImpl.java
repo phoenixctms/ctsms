@@ -9,10 +9,11 @@ package org.phoenixctms.ctsms.domain;
 import java.util.ArrayList;
 import java.util.Collection;
 
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.security.CipherText;
 import org.phoenixctms.ctsms.security.CryptoUtil;
 import org.phoenixctms.ctsms.security.SearchHashColumn;
@@ -105,15 +106,15 @@ public class ProbandContactDetailValueDaoImpl
 		return RE_ENCRYPTERS;
 	}
 
-	private org.hibernate.Criteria createContactDetailValueCriteria() {
-		org.hibernate.Criteria contactDetailValueCriteria = this.getSession().createCriteria(ProbandContactDetailValue.class);
+	private Criteria createContactDetailValueCriteria() {
+		Criteria contactDetailValueCriteria = this.createCriteria(ProbandContactDetailValue.class);
 		return contactDetailValueCriteria;
 	}
 
 	@Override
 	protected Collection<ProbandContactDetailValue> handleFindByProband(
 			Long probandId, Boolean notify, Boolean na, Boolean email, Boolean phone, PSFVO psf) throws Exception {
-		org.hibernate.Criteria probandContactDetailValueCriteria = createContactDetailValueCriteria();
+		Criteria probandContactDetailValueCriteria = createContactDetailValueCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(ProbandContactDetailValue.class, probandContactDetailValueCriteria);
 		if (probandId != null) {
 			probandContactDetailValueCriteria.add(Restrictions.eq("proband.id", probandId.longValue()));
@@ -125,7 +126,7 @@ public class ProbandContactDetailValueDaoImpl
 			probandContactDetailValueCriteria.add(Restrictions.eq("na", na.booleanValue()));
 		}
 		if (email != null || phone != null) {
-			org.hibernate.Criteria typeCriteria = criteriaMap.createCriteria("type");
+			Criteria typeCriteria = criteriaMap.createCriteria("type");
 			if (email != null) {
 				typeCriteria.add(Restrictions.eq("email", email.booleanValue()));
 			}
@@ -139,7 +140,7 @@ public class ProbandContactDetailValueDaoImpl
 
 	@Override
 	protected long handleGetCount(Long probandId, Boolean notify, Boolean na, Boolean email, Boolean phone) throws Exception {
-		org.hibernate.Criteria probandContactDetailValueCriteria = createContactDetailValueCriteria();
+		Criteria probandContactDetailValueCriteria = createContactDetailValueCriteria();
 		if (probandId != null) {
 			probandContactDetailValueCriteria.add(Restrictions.eq("proband.id", probandId.longValue()));
 		}
@@ -150,7 +151,7 @@ public class ProbandContactDetailValueDaoImpl
 			probandContactDetailValueCriteria.add(Restrictions.eq("na", na.booleanValue()));
 		}
 		if (email != null || phone != null) {
-			org.hibernate.Criteria typeCriteria = probandContactDetailValueCriteria.createCriteria("type");
+			Criteria typeCriteria = probandContactDetailValueCriteria.createCriteria("type");
 			if (email != null) {
 				typeCriteria.add(Restrictions.eq("email", email.booleanValue()));
 			}

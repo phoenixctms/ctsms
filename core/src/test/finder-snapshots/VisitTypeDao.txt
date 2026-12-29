@@ -2,33 +2,33 @@
 count: 3
 VisitType in any order: 2001 4001 9134
 sql, executed 1x:
-  select this_.{6 columns}
-  from VISIT_TYPE this_
+  select visittypei0_.{6 columns}
+  from VISIT_TYPE visittypei0_
 
 == findByVisibleId: visible
 count: 2
 VisitType in any order: 2001 4001
 sql, executed 1x:
-  select this_.{6 columns}
-  from VISIT_TYPE this_
-  where this_.VISIBLE=?
+  select visittypei0_.{6 columns}
+  from VISIT_TYPE visittypei0_
+  where visittypei0_.VISIBLE=?
   -- true
 
 == findByVisibleId: visible, or the id of a hidden one
 count: 3
 VisitType in any order: 2001 4001 9134
 sql, executed 1x:
-  select this_.{6 columns}
-  from VISIT_TYPE this_
-  where (this_.VISIBLE=? or this_.ID = ?)
+  select visittypei0_.{6 columns}
+  from VISIT_TYPE visittypei0_
+  where visittypei0_.VISIBLE=? or visittypei0_.ID=?
   -- true, 9134
 
 == findByVisibleId: id only
 count: 3
 VisitType in any order: 2001 4001 9134
 sql, executed 1x:
-  select this_.{6 columns}
-  from VISIT_TYPE this_
-  where ((this_.VISIBLE=? or this_.VISIBLE=?) or this_.ID = ?)
+  select visittypei0_.{6 columns}
+  from VISIT_TYPE visittypei0_
+  where visittypei0_.VISIBLE=? or visittypei0_.VISIBLE=? or visittypei0_.ID=?
   -- true, false, 9134
 

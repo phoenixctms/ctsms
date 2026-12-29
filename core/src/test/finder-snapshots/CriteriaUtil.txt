@@ -803,22 +803,22 @@ sql, executed 1x:
 count: 2
 Password in any order: 162 163
 sql, executed 1x:
-  select this_.{40 columns}
-  from PASSWORD this_
-  where this_.ID = (select max(password1_.ID) as y0_
-  from PASSWORD password1_
-  where password1_.USER_FK=this_.USER_FK) and this_.EXPIRES=?
+  select passwordim0_.{40 columns}
+  from PASSWORD passwordim0_
+  where passwordim0_.ID=(select max(passwordim1_.ID)
+  from PASSWORD passwordim1_
+  where passwordim1_.USER_FK=passwordim0_.USER_FK) and passwordim0_.EXPIRES=?
   -- true
 
 == expirations: not passed yet
 count: 1
 Password in any order: 163
 sql, executed 1x:
-  select this_.{40 columns}
-  from PASSWORD this_
-  where this_.ID = (select max(password1_.ID) as y0_
-  from PASSWORD password1_
-  where password1_.USER_FK=this_.USER_FK) and this_.EXPIRES=?
+  select passwordim0_.{40 columns}
+  from PASSWORD passwordim0_
+  where passwordim0_.ID=(select max(passwordim1_.ID)
+  from PASSWORD passwordim1_
+  where passwordim1_.USER_FK=passwordim0_.USER_FK) and passwordim0_.EXPIRES=?
   -- true
 
 == expirations: notify
@@ -826,30 +826,30 @@ count: 1
 Password in this order: 162
 row count: 1
 sql, executed 1x:
-  select count(*) as y0_
-  from PASSWORD this_
-  where this_.ID = (select max(password1_.ID) as y0_
-  from PASSWORD password1_
-  where password1_.USER_FK=this_.USER_FK) and this_.EXPIRES=? and this_.PROLONGABLE=?
+  select count(*) as col_0_0_
+  from PASSWORD passwordim0_
+  where passwordim0_.ID=(select max(passwordim1_.ID)
+  from PASSWORD passwordim1_
+  where passwordim1_.USER_FK=passwordim0_.USER_FK) and passwordim0_.EXPIRES=? and passwordim0_.PROLONGABLE=?
   -- true, true
 sql, executed 1x:
-  select this_.{40 columns}
-  from PASSWORD this_
-  where this_.ID = (select max(password1_.ID) as y0_
-  from PASSWORD password1_
-  where password1_.USER_FK=this_.USER_FK) and this_.EXPIRES=? and this_.PROLONGABLE=?
-  order by this_.ID asc
+  select passwordim0_.{40 columns}
+  from PASSWORD passwordim0_
+  where passwordim0_.ID=(select max(passwordim1_.ID)
+  from PASSWORD passwordim1_
+  where passwordim1_.USER_FK=passwordim0_.USER_FK) and passwordim0_.EXPIRES=? and passwordim0_.PROLONGABLE=?
+  order by passwordim0_.ID asc
   -- true, true
 
 == expirations: no notify
 count: 1
 Password in any order: 163
 sql, executed 1x:
-  select this_.{40 columns}
-  from PASSWORD this_
-  where this_.ID = (select max(password1_.ID) as y0_
-  from PASSWORD password1_
-  where password1_.USER_FK=this_.USER_FK) and this_.EXPIRES=? and this_.PROLONGABLE=?
+  select passwordim0_.{40 columns}
+  from PASSWORD passwordim0_
+  where passwordim0_.ID=(select max(passwordim1_.ID)
+  from PASSWORD passwordim1_
+  where passwordim1_.USER_FK=passwordim0_.USER_FK) and passwordim0_.EXPIRES=? and passwordim0_.PROLONGABLE=?
   -- true, false
 
 == filterByAlternatives: animalParticulars.animalName = t-00
@@ -1069,15 +1069,15 @@ count: 2
 Department in this order: 101 102
 row count: 2
 sql, executed 1x:
-  select count(*) as y0_
-  from DEPARTMENT this_
-  where (this_.NAME_L10N_KEY ilike ? or this_.NAME_L10N_KEY in (?, ?))
+  select count(*) as col_0_0_
+  from DEPARTMENT department0_
+  where (department0_.NAME_L10N_KEY ilike ?)=true or department0_.NAME_L10N_KEY in (? , ?)
   -- '%site%', 'department_a', 'department_b'
 sql, executed 1x:
-  select this_.{12 columns}
-  from DEPARTMENT this_
-  where (this_.NAME_L10N_KEY ilike ? or this_.NAME_L10N_KEY in (?, ?))
-  order by this_.ID asc
+  select department0_.{12 columns}
+  from DEPARTMENT department0_
+  where (department0_.NAME_L10N_KEY ilike ?)=true or department0_.NAME_L10N_KEY in (? , ?)
+  order by department0_.ID asc
   -- '%site%', 'department_a', 'department_b'
 
 == filterByDepartmentName: flag of the REST API
@@ -2188,9 +2188,9 @@ sql, executed 1x:
 count: 16
 Course in any order: 831 832 833 834 835 836 837 838 841 842 843 844 845 846 847 848
 sql, executed 1x:
-  select this_.{7 columns}
-  from USER_PERMISSION_PROFILE this_
-  where this_.USER_FK=? and this_.PROFILE in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and this_.ACTIVE=?
+  select userpermis0_.{7 columns}
+  from USER_PERMISSION_PROFILE userpermis0_
+  where userpermis0_.USER_FK=? and (userpermis0_.PROFILE in (? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ?)) and userpermis0_.ACTIVE=?
   -- 121, 'COURSE_DETAIL_ALL_DEPARTMENTS', 'COURSE_DETAIL_IDENTITY_DEPARTMENT', 'COURSE_DETAIL_LECTURER', 'COURSE_DETAIL_USER_DEPARTMENT', 'COURSE_MASTER_ALL_DEPARTMENTS', 'COURSE_MASTER_IDENTITY_DEPARTMENT', 'COURSE_MASTER_LECTURER', 'COURSE_MASTER_USER_DEPARTMENT', 'COURSE_VIEW_ALL_DEPARTMENTS', 'COURSE_VIEW_IDENTITY_DEPARTMENT', 'COURSE_VIEW_LECTURER', 'COURSE_VIEW_USER_DEPARTMENT', true
 sql, executed 1x:
   select courseimpl0_.{29 columns}
@@ -2204,9 +2204,9 @@ sql, executed 1x:
 count: 1
 Course in any order: 833
 sql, executed 1x:
-  select this_.{7 columns}
-  from USER_PERMISSION_PROFILE this_
-  where this_.USER_FK=? and this_.PROFILE in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and this_.ACTIVE=?
+  select userpermis0_.{7 columns}
+  from USER_PERMISSION_PROFILE userpermis0_
+  where userpermis0_.USER_FK=? and (userpermis0_.PROFILE in (? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ?)) and userpermis0_.ACTIVE=?
   -- 122, 'COURSE_DETAIL_ALL_DEPARTMENTS', 'COURSE_DETAIL_IDENTITY_DEPARTMENT', 'COURSE_DETAIL_LECTURER', 'COURSE_DETAIL_USER_DEPARTMENT', 'COURSE_MASTER_ALL_DEPARTMENTS', 'COURSE_MASTER_IDENTITY_DEPARTMENT', 'COURSE_MASTER_LECTURER', 'COURSE_MASTER_USER_DEPARTMENT', 'COURSE_VIEW_ALL_DEPARTMENTS', 'COURSE_VIEW_IDENTITY_DEPARTMENT', 'COURSE_VIEW_LECTURER', 'COURSE_VIEW_USER_DEPARTMENT', true
 sql, executed 1x:
   select courseimpl0_.{29 columns}
@@ -2243,9 +2243,9 @@ sql, executed 1x:
 count: 3
 Trial in any order: 321 322 9012
 sql, executed 1x:
-  select this_.{7 columns}
-  from USER_PERMISSION_PROFILE this_
-  where this_.USER_FK=? and this_.PROFILE in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and this_.ACTIVE=?
+  select userpermis0_.{7 columns}
+  from USER_PERMISSION_PROFILE userpermis0_
+  where userpermis0_.USER_FK=? and (userpermis0_.PROFILE in (? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ?)) and userpermis0_.ACTIVE=?
   -- 121, 'TRIAL_DETAIL_ALL_DEPARTMENTS', 'TRIAL_DETAIL_IDENTITY_DEPARTMENT', 'TRIAL_DETAIL_TEAM_MEMBER', 'TRIAL_DETAIL_USER_DEPARTMENT', 'TRIAL_MASTER_ALL_DEPARTMENTS', 'TRIAL_MASTER_IDENTITY_DEPARTMENT', 'TRIAL_MASTER_TEAM_MEMBER', 'TRIAL_MASTER_USER_DEPARTMENT', 'TRIAL_SIGNUP', 'TRIAL_VIEW_ALL_DEPARTMENTS', 'TRIAL_VIEW_IDENTITY_DEPARTMENT', 'TRIAL_VIEW_TEAM_MEMBER', 'TRIAL_VIEW_USER_DEPARTMENT', true
 sql, executed 1x:
   select trialimpl0_.{32 columns}
@@ -2259,9 +2259,9 @@ sql, executed 1x:
 count: 1
 Trial in any order: 321
 sql, executed 1x:
-  select this_.{7 columns}
-  from USER_PERMISSION_PROFILE this_
-  where this_.USER_FK=? and this_.PROFILE in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and this_.ACTIVE=?
+  select userpermis0_.{7 columns}
+  from USER_PERMISSION_PROFILE userpermis0_
+  where userpermis0_.USER_FK=? and (userpermis0_.PROFILE in (? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ?)) and userpermis0_.ACTIVE=?
   -- 122, 'TRIAL_DETAIL_ALL_DEPARTMENTS', 'TRIAL_DETAIL_IDENTITY_DEPARTMENT', 'TRIAL_DETAIL_TEAM_MEMBER', 'TRIAL_DETAIL_USER_DEPARTMENT', 'TRIAL_MASTER_ALL_DEPARTMENTS', 'TRIAL_MASTER_IDENTITY_DEPARTMENT', 'TRIAL_MASTER_TEAM_MEMBER', 'TRIAL_MASTER_USER_DEPARTMENT', 'TRIAL_SIGNUP', 'TRIAL_VIEW_ALL_DEPARTMENTS', 'TRIAL_VIEW_IDENTITY_DEPARTMENT', 'TRIAL_VIEW_TEAM_MEMBER', 'TRIAL_VIEW_USER_DEPARTMENT', true
 sql, executed 1x:
   select trialimpl0_.{32 columns}
@@ -2672,18 +2672,18 @@ error: IllegalArgumentException
 count: 7
 Diagnosis in any order: 852 853 854 856 857 858 859
 sql, executed 1x:
-  select this_.{11 columns}
-  from DIAGNOSIS this_
-  where this_.START is not null and ((this_.STOP is null and (this_.START>=? and this_.START<=?)) or (this_.STOP is not null and (((this_.START>=? and this_.START<=?) or (this_.STOP>=? and this_.STOP<=?)) or (this_.START<=? and this_.STOP>=?)))) and this_.PROBAND_FK=?
+  select diagnosisi0_.{11 columns}
+  from DIAGNOSIS diagnosisi0_
+  where (diagnosisi0_.START is not null) and ((diagnosisi0_.STOP is null) and diagnosisi0_.START>=? and diagnosisi0_.START<=? or (diagnosisi0_.STOP is not null) and (diagnosisi0_.START>=? and diagnosisi0_.START<=? or diagnosisi0_.STOP>=? and diagnosisi0_.STOP<=? or diagnosisi0_.START<=? and diagnosisi0_.STOP>=?)) and diagnosisi0_.PROBAND_FK=?
   -- 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 1001
 
 == stopOptionalInterval: from
 count: 8
 Diagnosis in any order: 852 853 854 855 856 857 858 859
 sql, executed 1x:
-  select this_.{11 columns}
-  from DIAGNOSIS this_
-  where this_.START is not null and ((this_.STOP is null and this_.START>=?) or (this_.STOP is not null and (this_.START>=? or this_.STOP>=?))) and this_.PROBAND_FK=?
+  select diagnosisi0_.{11 columns}
+  from DIAGNOSIS diagnosisi0_
+  where (diagnosisi0_.START is not null) and ((diagnosisi0_.STOP is null) and diagnosisi0_.START>=? or (diagnosisi0_.STOP is not null) and (diagnosisi0_.START>=? or diagnosisi0_.STOP>=?)) and diagnosisi0_.PROBAND_FK=?
   -- 2026-06-10 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-10 00:00:00.000, 1001
 
 == stopOptionalInterval: to before from
@@ -2693,42 +2693,42 @@ error: IllegalArgumentException
 count: 2
 Department in any order: 101 102
 sql, executed 1x:
-  select this_.{12 columns}
-  from DEPARTMENT this_
+  select department0_.{12 columns}
+  from DEPARTMENT department0_
 
 == visibleId: visible
 count: 1
 Department in any order: 101
 sql, executed 1x:
-  select this_.{12 columns}
-  from DEPARTMENT this_
-  where this_.VISIBLE=?
+  select department0_.{12 columns}
+  from DEPARTMENT department0_
+  where department0_.VISIBLE=?
   -- true
 
 == visibleId: visible or id
 count: 2
 Department in any order: 101 102
 sql, executed 1x:
-  select this_.{12 columns}
-  from DEPARTMENT this_
-  where (this_.VISIBLE=? or this_.ID = ?)
+  select department0_.{12 columns}
+  from DEPARTMENT department0_
+  where department0_.VISIBLE=? or department0_.ID=?
   -- true, 102
 
 == visibleId: active or not, or id
 count: 0
 in any order: 
 sql, executed 1x:
-  select this_.{25 columns}
-  from BANK_ACCOUNT this_
-  where this_.PROBAND_FK=? and ((this_.ACTIVE=? or this_.ACTIVE=?) or this_.ID = ?)
+  select bankaccoun0_.{25 columns}
+  from BANK_ACCOUNT bankaccoun0_
+  where bankaccoun0_.PROBAND_FK=? and (bankaccoun0_.ACTIVE=? or bankaccoun0_.ACTIVE=? or bankaccoun0_.ID=?)
   -- 1001, true, false, 1
 
 == visibleId: id
 count: 2
 Department in any order: 101 102
 sql, executed 1x:
-  select this_.{12 columns}
-  from DEPARTMENT this_
-  where ((this_.VISIBLE=? or this_.VISIBLE=?) or this_.ID = ?)
+  select department0_.{12 columns}
+  from DEPARTMENT department0_
+  where department0_.VISIBLE=? or department0_.VISIBLE=? or department0_.ID=?
   -- true, false, 102
 

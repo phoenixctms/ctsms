@@ -11,15 +11,15 @@ import java.util.Iterator;
 import java.util.List;
 
 import org.phoenixctms.ctsms.enumeration.ECRFValidationStatus;
+import org.phoenixctms.ctsms.query.CriteriaUtil;
+import org.phoenixctms.ctsms.query.SubCriteriaMap;
 import org.phoenixctms.ctsms.query.criteria.Criteria;
 import org.phoenixctms.ctsms.query.criteria.CriteriaSpecification;
-import org.phoenixctms.ctsms.query.criteria.CriteriaUtil;
 import org.phoenixctms.ctsms.query.criteria.DetachedCriteria;
 import org.phoenixctms.ctsms.query.criteria.Order;
 import org.phoenixctms.ctsms.query.criteria.ProjectionList;
 import org.phoenixctms.ctsms.query.criteria.Projections;
 import org.phoenixctms.ctsms.query.criteria.Restrictions;
-import org.phoenixctms.ctsms.query.criteria.SubCriteriaMap;
 import org.phoenixctms.ctsms.query.criteria.Subqueries;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;

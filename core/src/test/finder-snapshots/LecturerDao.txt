@@ -3,12 +3,12 @@ count: 1
 Lecturer in this order: 8245
 row count: 3
 sql, executed 1x:
-  select count(*) as y0_
-  from LECTURER this_
+  select count(*) as col_0_0_
+  from LECTURER lecturerim0_
 sql, executed 1x:
-  select this_.{7 columns}
-  from LECTURER this_
-  order by this_.ID asc
+  select lecturerim0_.{7 columns}
+  from LECTURER lecturerim0_
+  order by lecturerim0_.ID asc
   limit ?
   offset ?
   -- 1, 1
@@ -17,48 +17,48 @@ sql, executed 1x:
 count: 2
 Lecturer in any order: 8245 8246
 sql, executed 1x:
-  select this_.{7 columns}
-  from LECTURER this_
-  where this_.COURSE_FK=?
+  select lecturerim0_.{7 columns}
+  from LECTURER lecturerim0_
+  where lecturerim0_.COURSE_FK=?
   -- 5003
 
 == findByCourseStaffCompetence: person
 count: 1
 Lecturer in any order: 862
 sql, executed 1x:
-  select this_.{7 columns}
-  from LECTURER this_
-  where this_.STAFF_FK=?
+  select lecturerim0_.{7 columns}
+  from LECTURER lecturerim0_
+  where lecturerim0_.STAFF_FK=?
   -- 142
 
 == findByCourseStaffCompetence: course, competence
 count: 1
 Lecturer in any order: 8246
 sql, executed 1x:
-  select this_.{7 columns}
-  from LECTURER this_
-  where this_.COURSE_FK=? and this_.COMPETENCE_FK=?
+  select lecturerim0_.{7 columns}
+  from LECTURER lecturerim0_
+  where lecturerim0_.COURSE_FK=? and lecturerim0_.COMPETENCE_FK=?
   -- 5003, 804
 
 == getCount: all
 value: 3
 sql, executed 1x:
-  select count(*) as y0_
-  from LECTURER this_
+  select count(*) as col_0_0_
+  from LECTURER lecturerim0_
 
 == getCount: course
 value: 2
 sql, executed 1x:
-  select count(*) as y0_
-  from LECTURER this_
-  where this_.COURSE_FK=?
+  select count(*) as col_0_0_
+  from LECTURER lecturerim0_
+  where lecturerim0_.COURSE_FK=?
   -- 5003
 
 == getCount: person, competence
 value: 1
 sql, executed 1x:
-  select count(*) as y0_
-  from LECTURER this_
-  where this_.STAFF_FK=? and this_.COMPETENCE_FK=?
+  select count(*) as col_0_0_
+  from LECTURER lecturerim0_
+  where lecturerim0_.STAFF_FK=? and lecturerim0_.COMPETENCE_FK=?
   -- 142, 804
 

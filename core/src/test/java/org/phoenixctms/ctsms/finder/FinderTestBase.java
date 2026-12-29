@@ -77,6 +77,24 @@ public abstract class FinderTestBase implements IHookable {
 	}
 
 	/**
+	 * The interfaces of all DAOs, sorted by name.
+	 */
+	protected static List<Class<?>> getDaoInterfaces() throws Exception {
+		TreeSet<String> names = new TreeSet<String>();
+		for (String bean : getContext().getBeanDefinitionNames()) {
+			// eCRFDao of ECRFDao, see getDao:
+			if (bean.endsWith("Dao")) {
+				names.add(Department.class.getPackageName() + "." + bean.substring(0, 1).toUpperCase() + bean.substring(1));
+			}
+		}
+		ArrayList<Class<?>> result = new ArrayList<Class<?>>();
+		for (String name : names) {
+			result.add(Class.forName(name));
+		}
+		return result;
+	}
+
+	/**
 	 * The one exception to the rule that the tests call the DAO interfaces only: a few queries are public methods of the implementation class and not in the model, the
 	 * services get to them with ServiceUtil.unwrapDao too.
 	 */

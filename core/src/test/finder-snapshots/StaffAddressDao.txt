@@ -3,12 +3,12 @@ count: 1
 StaffAddress in this order: 9042
 row count: 3
 sql, executed 1x:
-  select count(*) as y0_
-  from STAFF_ADDRESS this_
+  select count(*) as col_0_0_
+  from STAFF_ADDRESS staffaddre0_
 sql, executed 1x:
-  select this_.{18 columns}
-  from STAFF_ADDRESS this_
-  order by this_.ID desc
+  select staffaddre0_.{18 columns}
+  from STAFF_ADDRESS staffaddre0_
+  order by staffaddre0_.ID desc
   limit ?
   offset ?
   -- 1, 1
@@ -17,48 +17,48 @@ sql, executed 1x:
 count: 2
 StaffAddress in any order: 9041 9042
 sql, executed 1x:
-  select this_.{18 columns}
-  from STAFF_ADDRESS this_
-  where this_.STAFF_FK=?
+  select staffaddre0_.{18 columns}
+  from STAFF_ADDRESS staffaddre0_
+  where staffaddre0_.STAFF_FK=?
   -- 141
 
 == findByStaff: cv
 count: 1
 StaffAddress in any order: 9041
 sql, executed 1x:
-  select this_.{18 columns}
-  from STAFF_ADDRESS this_
-  where this_.CV=?
+  select staffaddre0_.{18 columns}
+  from STAFF_ADDRESS staffaddre0_
+  where staffaddre0_.CV=?
   -- true
 
 == findByStaff: person, delivery, not afnus
 count: 1
 StaffAddress in any order: 9041
 sql, executed 1x:
-  select this_.{18 columns}
-  from STAFF_ADDRESS this_
-  where this_.STAFF_FK=? and this_.DELIVER=? and this_.AFNUS=?
+  select staffaddre0_.{18 columns}
+  from STAFF_ADDRESS staffaddre0_
+  where staffaddre0_.STAFF_FK=? and staffaddre0_.DELIVER=? and staffaddre0_.AFNUS=?
   -- 141, true, false
 
 == getCount: all
 value: 3
 sql, executed 1x:
-  select count(*) as y0_
-  from STAFF_ADDRESS this_
+  select count(*) as col_0_0_
+  from STAFF_ADDRESS staffaddre0_
 
 == getCount: person, delivery
 value: 2
 sql, executed 1x:
-  select count(*) as y0_
-  from STAFF_ADDRESS this_
-  where this_.STAFF_FK=? and this_.DELIVER=?
+  select count(*) as col_0_0_
+  from STAFF_ADDRESS staffaddre0_
+  where staffaddre0_.STAFF_FK=? and staffaddre0_.DELIVER=?
   -- 141, true
 
 == getCount: not cv, afnus
 value: 1
 sql, executed 1x:
-  select count(*) as y0_
-  from STAFF_ADDRESS this_
-  where this_.CV=? and this_.AFNUS=?
+  select count(*) as col_0_0_
+  from STAFF_ADDRESS staffaddre0_
+  where staffaddre0_.CV=? and staffaddre0_.AFNUS=?
   -- false, true
 

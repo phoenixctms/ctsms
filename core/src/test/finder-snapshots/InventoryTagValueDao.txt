@@ -3,12 +3,12 @@ count: 1
 InventoryTagValue in this order: 8236
 row count: 3
 sql, executed 1x:
-  select count(*) as y0_
-  from INVENTORY_TAG_VALUE this_
+  select count(*) as col_0_0_
+  from INVENTORY_TAG_VALUE inventoryt0_
 sql, executed 1x:
-  select this_.{7 columns}
-  from INVENTORY_TAG_VALUE this_
-  order by this_.VALUE asc
+  select inventoryt0_.{7 columns}
+  from INVENTORY_TAG_VALUE inventoryt0_
+  order by inventoryt0_.VALUE asc
   limit ?
   offset ?
   -- 1, 1
@@ -17,22 +17,22 @@ sql, executed 1x:
 count: 2
 InventoryTagValue in any order: 8234 8235
 sql, executed 1x:
-  select this_.{7 columns}
-  from INVENTORY_TAG_VALUE this_
-  where this_.INVENTORY_FK=?
+  select inventoryt0_.{7 columns}
+  from INVENTORY_TAG_VALUE inventoryt0_
+  where inventoryt0_.INVENTORY_FK=?
   -- 6041
 
 == getCount: all
 value: 3
 sql, executed 1x:
-  select count(*) as y0_
-  from INVENTORY_TAG_VALUE this_
+  select count(*) as col_0_0_
+  from INVENTORY_TAG_VALUE inventoryt0_
 
 == getCount: inventory
 value: 2
 sql, executed 1x:
-  select count(*) as y0_
-  from INVENTORY_TAG_VALUE this_
-  where this_.INVENTORY_FK=?
+  select count(*) as col_0_0_
+  from INVENTORY_TAG_VALUE inventoryt0_
+  where inventoryt0_.INVENTORY_FK=?
   -- 6041
 

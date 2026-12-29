@@ -2,10 +2,10 @@
 count: 1
 Country in this order: 8263
 sql, executed 1x:
-  select this_.ID, this_.COUNTRY_NAME, this_.COUNTRY_CODE
-  from COUNTRY this_
-  where (this_.COUNTRY_NAME ilike ? and not (this_.COUNTRY_CODE=? or this_.COUNTRY_CODE is null))
-  order by this_.COUNTRY_NAME asc
+  select countryimp0_.ID, countryimp0_.COUNTRY_NAME, countryimp0_.COUNTRY_CODE
+  from COUNTRY countryimp0_
+  where (countryimp0_.COUNTRY_NAME ilike ?)=true and countryimp0_.COUNTRY_CODE<>? and (countryimp0_.COUNTRY_CODE is not null)
+  order by countryimp0_.COUNTRY_NAME asc
   limit ?
   -- '%ustr%', '', 100
 
@@ -13,10 +13,10 @@ sql, executed 1x:
 count: 1
 Country in this order: 8261
 sql, executed 1x:
-  select this_.ID, this_.COUNTRY_NAME, this_.COUNTRY_CODE
-  from COUNTRY this_
-  where (not (this_.COUNTRY_NAME=? or this_.COUNTRY_NAME is null) and this_.COUNTRY_CODE ilike ?)
-  order by this_.COUNTRY_NAME asc
+  select countryimp0_.ID, countryimp0_.COUNTRY_NAME, countryimp0_.COUNTRY_CODE
+  from COUNTRY countryimp0_
+  where countryimp0_.COUNTRY_NAME<>? and (countryimp0_.COUNTRY_NAME is not null) and (countryimp0_.COUNTRY_CODE ilike ?)=true
+  order by countryimp0_.COUNTRY_NAME asc
   limit ?
   -- '', '%g%', 100
 
@@ -24,10 +24,10 @@ sql, executed 1x:
 count: 1
 Country in this order: 8262
 sql, executed 1x:
-  select this_.ID, this_.COUNTRY_NAME, this_.COUNTRY_CODE
-  from COUNTRY this_
-  where (this_.COUNTRY_NAME ilike ? and this_.COUNTRY_CODE ilike ?)
-  order by this_.COUNTRY_NAME asc
+  select countryimp0_.ID, countryimp0_.COUNTRY_NAME, countryimp0_.COUNTRY_CODE
+  from COUNTRY countryimp0_
+  where (countryimp0_.COUNTRY_NAME ilike ?)=true and (countryimp0_.COUNTRY_CODE ilike ?)=true
+  order by countryimp0_.COUNTRY_NAME asc
   limit ?
   -- '%g%', '%de%', 100
 
@@ -35,10 +35,10 @@ sql, executed 1x:
 count: 2
 Country in this order: 8263 8262
 sql, executed 1x:
-  select this_.ID, this_.COUNTRY_NAME, this_.COUNTRY_CODE
-  from COUNTRY this_
-  where (not (this_.COUNTRY_NAME=? or this_.COUNTRY_NAME is null) and not (this_.COUNTRY_CODE=? or this_.COUNTRY_CODE is null))
-  order by this_.COUNTRY_NAME asc
+  select countryimp0_.ID, countryimp0_.COUNTRY_NAME, countryimp0_.COUNTRY_CODE
+  from COUNTRY countryimp0_
+  where countryimp0_.COUNTRY_NAME<>? and (countryimp0_.COUNTRY_NAME is not null) and countryimp0_.COUNTRY_CODE<>? and (countryimp0_.COUNTRY_CODE is not null)
+  order by countryimp0_.COUNTRY_NAME asc
   limit ?
   -- '', '', 2
 
@@ -46,10 +46,10 @@ sql, executed 1x:
 count: 1
 in this order: 'GREECE'
 sql, executed 1x:
-  select distinct this_.COUNTRY_NAME as y0_
-  from COUNTRY this_
-  where this_.COUNTRY_NAME ilike ? and not (this_.COUNTRY_NAME=? or this_.COUNTRY_NAME is null)
-  order by this_.COUNTRY_NAME asc
+  select distinct countryimp0_.COUNTRY_NAME as col_0_0_
+  from COUNTRY countryimp0_
+  where (countryimp0_.COUNTRY_NAME ilike ?)=true and countryimp0_.COUNTRY_NAME<>? and (countryimp0_.COUNTRY_NAME is not null)
+  order by countryimp0_.COUNTRY_NAME asc
   limit ?
   -- '%gre%', '', 100
 
@@ -57,10 +57,10 @@ sql, executed 1x:
 count: 3
 in this order: 'AUSTRIA' 'GERMANY' 'GREECE'
 sql, executed 1x:
-  select distinct this_.COUNTRY_NAME as y0_
-  from COUNTRY this_
-  where not (this_.COUNTRY_NAME=? or this_.COUNTRY_NAME is null) and not (this_.COUNTRY_NAME=? or this_.COUNTRY_NAME is null)
-  order by this_.COUNTRY_NAME asc
+  select distinct countryimp0_.COUNTRY_NAME as col_0_0_
+  from COUNTRY countryimp0_
+  where countryimp0_.COUNTRY_NAME<>? and (countryimp0_.COUNTRY_NAME is not null) and countryimp0_.COUNTRY_NAME<>? and (countryimp0_.COUNTRY_NAME is not null)
+  order by countryimp0_.COUNTRY_NAME asc
   limit ?
   -- '', '', 100
 
@@ -68,10 +68,10 @@ sql, executed 1x:
 count: 1
 in this order: 'AUSTRIA'
 sql, executed 1x:
-  select distinct this_.COUNTRY_NAME as y0_
-  from COUNTRY this_
-  where not (this_.COUNTRY_NAME=? or this_.COUNTRY_NAME is null) and not (this_.COUNTRY_NAME=? or this_.COUNTRY_NAME is null)
-  order by this_.COUNTRY_NAME asc
+  select distinct countryimp0_.COUNTRY_NAME as col_0_0_
+  from COUNTRY countryimp0_
+  where countryimp0_.COUNTRY_NAME<>? and (countryimp0_.COUNTRY_NAME is not null) and countryimp0_.COUNTRY_NAME<>? and (countryimp0_.COUNTRY_NAME is not null)
+  order by countryimp0_.COUNTRY_NAME asc
   limit ?
   -- '', '', 1
 

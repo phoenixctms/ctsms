@@ -12,14 +12,15 @@ import java.util.Iterator;
 import java.util.Set;
 
 import org.hibernate.Transaction;
-import org.hibernate.criterion.CriteriaSpecification;
-import org.hibernate.criterion.MatchMode;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.compare.VOIDComparator;
 import org.phoenixctms.ctsms.query.CategoryCriterion;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaSpecification;
+import org.phoenixctms.ctsms.query.criteria.MatchMode;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.util.DefaultSettings;
 import org.phoenixctms.ctsms.util.SettingCodes;
 import org.phoenixctms.ctsms.util.Settings;
@@ -41,7 +42,7 @@ public class AspDaoImpl
 	private final static VOIDComparator SUBSTANCE_ID_COMPARATOR = new VOIDComparator<AspSubstanceVO>(false);
 	private final static VOIDComparator ATC_CODE_ID_COMPARATOR = new VOIDComparator<AspAtcCodeVO>(false);
 
-	private static void applyAspNameCriterions(org.hibernate.Criteria aspCriteria, String nameInfix) {
+	private static void applyAspNameCriterions(Criteria aspCriteria, String nameInfix) {
 		String revision = Settings.getString(SettingCodes.ASP_REVISION, Bundle.SETTINGS, DefaultSettings.ASP_REVISION);
 		ArrayList<CategoryCriterion> criterions = new ArrayList<CategoryCriterion>();
 		criterions.add(new CategoryCriterion(nameInfix, "name", MatchMode.ANYWHERE));
@@ -49,12 +50,12 @@ public class AspDaoImpl
 			criterions.add(new CategoryCriterion(nameInfix, "registrationNumber", MatchMode.EXACT));
 		}
 		if (MATCH_SUBSTANCE_NAME) {
-			org.hibernate.Criteria substancesCriteria = aspCriteria.createCriteria("substances", "substances0", CriteriaSpecification.LEFT_JOIN);
+			Criteria substancesCriteria = aspCriteria.createCriteria("substances", "substances0", CriteriaSpecification.LEFT_JOIN);
 			substancesCriteria.add(Restrictions.or(Restrictions.eq("revision", revision), Restrictions.isNull("id"))); // also products without a substance
 			criterions.add(new CategoryCriterion(nameInfix, "substances0.name", MatchMode.ANYWHERE));
 		}
 		if (MATCH_ATC_CODE_CODE) {
-			org.hibernate.Criteria atcCodesCriteria = aspCriteria.createCriteria("atcCodes", "atcCodes0", CriteriaSpecification.LEFT_JOIN);
+			Criteria atcCodesCriteria = aspCriteria.createCriteria("atcCodes", "atcCodes0", CriteriaSpecification.LEFT_JOIN);
 			atcCodesCriteria.add(Restrictions.or(Restrictions.eq("revision", revision), Restrictions.isNull("id"))); // also products without an ATC code
 			criterions.add(new CategoryCriterion(nameInfix, "atcCodes0.code", MatchMode.EXACT));
 		}
@@ -111,8 +112,8 @@ public class AspDaoImpl
 		}
 	}
 
-	private org.hibernate.Criteria createAspCriteria(boolean cacheable) {
-		org.hibernate.Criteria aspCriteria = this.getSession().createCriteria(Asp.class);
+	private Criteria createAspCriteria(boolean cacheable) {
+		Criteria aspCriteria = this.createCriteria(Asp.class);
 		if (cacheable) {
 			aspCriteria.setCacheable(true);
 		}
@@ -121,7 +122,7 @@ public class AspDaoImpl
 
 	@Override
 	protected Collection<String> handleFindAspNames(String nameInfix, Integer limit) {
-		org.hibernate.Criteria aspCriteria = createAspCriteria(true);
+		Criteria aspCriteria = createAspCriteria(true);
 		applyAspNameCriterions(aspCriteria, nameInfix);
 		aspCriteria.add(Restrictions.not(Restrictions.or(Restrictions.eq("name", ""), Restrictions.isNull("name"))));
 		aspCriteria.addOrder(Order.asc("name"));
@@ -133,7 +134,7 @@ public class AspDaoImpl
 
 	@Override
 	protected Collection<Asp> handleFindAsps(String nameInfix, Integer limit) throws Exception {
-		org.hibernate.Criteria aspCriteria = createAspCriteria(true);
+		Criteria aspCriteria = createAspCriteria(true);
 		applyAspNameCriterions(aspCriteria, nameInfix);
 		aspCriteria.addOrder(Order.asc("name"));
 		CriteriaUtil.applyLimit(limit,
@@ -148,7 +149,7 @@ public class AspDaoImpl
 
 	@Override
 	protected long handleGetMedicationCount(String revision) throws Exception {
-		org.hibernate.Criteria aspCriteria = createAspCriteria(false);
+		Criteria aspCriteria = createAspCriteria(false);
 		aspCriteria.add(Restrictions.eq("revision", revision));
 		aspCriteria.createCriteria("medications", CriteriaSpecification.INNER_JOIN);
 		return (Long) aspCriteria.setProjection(Projections.rowCount()).uniqueResult();

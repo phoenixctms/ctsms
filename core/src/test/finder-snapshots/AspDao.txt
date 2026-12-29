@@ -2,13 +2,13 @@
 count: 1
 in this order: 'Aspirin'
 sql, executed 1x:
-  select distinct this_.NAME as y0_
-  from ASP this_
-  left outer join asp_ingredient substances4_ on this_.ID=substances4_.ASPS_FK
-  left outer join ASP_SUBSTANCE substances1_ on substances4_.SUBSTANCES_FK=substances1_.ID
-  left outer join ASP_ATC_CODE atccodes0x2_ on this_.ID=atccodes0x2_.ASP_FK
-  where (substances1_.REVISION=? or substances1_.ID is null) and (atccodes0x2_.REVISION=? or atccodes0x2_.ID is null) and ((this_.NAME ilike ? or this_.REGISTRATION_NUMBER ilike ? or substances1_.NAME ilike ? or atccodes0x2_.CODE ilike ?)) and this_.REVISION=? and not (this_.NAME=? or this_.NAME is null)
-  order by this_.NAME asc
+  select distinct aspimpl0_.NAME as col_0_0_
+  from ASP aspimpl0_
+  left outer join asp_ingredient substances1_ on aspimpl0_.ID=substances1_.ASPS_FK
+  left outer join ASP_SUBSTANCE aspsubstan2_ on substances1_.SUBSTANCES_FK=aspsubstan2_.ID
+  left outer join ASP_ATC_CODE atccodes3_ on aspimpl0_.ID=atccodes3_.ASP_FK
+  where (aspsubstan2_.REVISION=? or aspsubstan2_.ID is null) and (atccodes3_.REVISION=? or atccodes3_.ID is null) and ((aspimpl0_.NAME ilike ?)=true or (aspimpl0_.REGISTRATION_NUMBER ilike ?)=true or (aspsubstan2_.NAME ilike ?)=true or (atccodes3_.CODE ilike ?)=true) and aspimpl0_.REVISION=? and aspimpl0_.NAME<>? and (aspimpl0_.NAME is not null)
+  order by aspimpl0_.NAME asc
   limit ?
   -- 'asp_register_20181005', 'asp_register_20181005', '%aspirin%', 'aspirin', '%aspirin%', 'aspirin', 'asp_register_20181005', '', 100
 
@@ -16,13 +16,13 @@ sql, executed 1x:
 count: 1
 in this order: 'Aspirin'
 sql, executed 1x:
-  select distinct this_.NAME as y0_
-  from ASP this_
-  left outer join asp_ingredient substances4_ on this_.ID=substances4_.ASPS_FK
-  left outer join ASP_SUBSTANCE substances1_ on substances4_.SUBSTANCES_FK=substances1_.ID
-  left outer join ASP_ATC_CODE atccodes0x2_ on this_.ID=atccodes0x2_.ASP_FK
-  where (substances1_.REVISION=? or substances1_.ID is null) and (atccodes0x2_.REVISION=? or atccodes0x2_.ID is null) and ((this_.NAME ilike ? or this_.REGISTRATION_NUMBER ilike ? or substances1_.NAME ilike ? or atccodes0x2_.CODE ilike ?)) and this_.REVISION=? and not (this_.NAME=? or this_.NAME is null)
-  order by this_.NAME asc
+  select distinct aspimpl0_.NAME as col_0_0_
+  from ASP aspimpl0_
+  left outer join asp_ingredient substances1_ on aspimpl0_.ID=substances1_.ASPS_FK
+  left outer join ASP_SUBSTANCE aspsubstan2_ on substances1_.SUBSTANCES_FK=aspsubstan2_.ID
+  left outer join ASP_ATC_CODE atccodes3_ on aspimpl0_.ID=atccodes3_.ASP_FK
+  where (aspsubstan2_.REVISION=? or aspsubstan2_.ID is null) and (atccodes3_.REVISION=? or atccodes3_.ID is null) and ((aspimpl0_.NAME ilike ?)=true or (aspimpl0_.REGISTRATION_NUMBER ilike ?)=true or (aspsubstan2_.NAME ilike ?)=true or (atccodes3_.CODE ilike ?)=true) and aspimpl0_.REVISION=? and aspimpl0_.NAME<>? and (aspimpl0_.NAME is not null)
+  order by aspimpl0_.NAME asc
   limit ?
   -- 'asp_register_20181005', 'asp_register_20181005', '%acetyl%', 'acetyl', '%acetyl%', 'acetyl', 'asp_register_20181005', '', 1
 
@@ -30,13 +30,13 @@ sql, executed 1x:
 count: 5
 in this order: 'Aspirin' 'Mexalen' 'Saline' 'Thomapyrin' 'Water'
 sql, executed 1x:
-  select distinct this_.NAME as y0_
-  from ASP this_
-  left outer join asp_ingredient substances4_ on this_.ID=substances4_.ASPS_FK
-  left outer join ASP_SUBSTANCE substances1_ on substances4_.SUBSTANCES_FK=substances1_.ID
-  left outer join ASP_ATC_CODE atccodes0x2_ on this_.ID=atccodes0x2_.ASP_FK
-  where (substances1_.REVISION=? or substances1_.ID is null) and (atccodes0x2_.REVISION=? or atccodes0x2_.ID is null) and ((not (this_.NAME=? or this_.NAME is null) or not (this_.REGISTRATION_NUMBER=? or this_.REGISTRATION_NUMBER is null) or not (substances1_.NAME=? or substances1_.NAME is null) or not (atccodes0x2_.CODE=? or atccodes0x2_.CODE is null))) and this_.REVISION=? and not (this_.NAME=? or this_.NAME is null)
-  order by this_.NAME asc
+  select distinct aspimpl0_.NAME as col_0_0_
+  from ASP aspimpl0_
+  left outer join asp_ingredient substances1_ on aspimpl0_.ID=substances1_.ASPS_FK
+  left outer join ASP_SUBSTANCE aspsubstan2_ on substances1_.SUBSTANCES_FK=aspsubstan2_.ID
+  left outer join ASP_ATC_CODE atccodes3_ on aspimpl0_.ID=atccodes3_.ASP_FK
+  where (aspsubstan2_.REVISION=? or aspsubstan2_.ID is null) and (atccodes3_.REVISION=? or atccodes3_.ID is null) and (aspimpl0_.NAME<>? and (aspimpl0_.NAME is not null) or aspimpl0_.REGISTRATION_NUMBER<>? and (aspimpl0_.REGISTRATION_NUMBER is not null) or aspsubstan2_.NAME<>? and (aspsubstan2_.NAME is not null) or atccodes3_.CODE<>? and (atccodes3_.CODE is not null)) and aspimpl0_.REVISION=? and aspimpl0_.NAME<>? and (aspimpl0_.NAME is not null)
+  order by aspimpl0_.NAME asc
   limit ?
   -- 'asp_register_20181005', 'asp_register_20181005', '', '', '', '', 'asp_register_20181005', '', 100
 
@@ -44,13 +44,13 @@ sql, executed 1x:
 count: 1
 Asp in this order: 8021
 sql, executed 1x:
-  select distinct this_.ID as y0_, this_.NAME as y1_
-  from ASP this_
-  left outer join asp_ingredient substances4_ on this_.ID=substances4_.ASPS_FK
-  left outer join ASP_SUBSTANCE substances1_ on substances4_.SUBSTANCES_FK=substances1_.ID
-  left outer join ASP_ATC_CODE atccodes0x2_ on this_.ID=atccodes0x2_.ASP_FK
-  where (substances1_.REVISION=? or substances1_.ID is null) and (atccodes0x2_.REVISION=? or atccodes0x2_.ID is null) and ((this_.NAME ilike ? or this_.REGISTRATION_NUMBER ilike ? or substances1_.NAME ilike ? or atccodes0x2_.CODE ilike ?)) and this_.REVISION=?
-  order by this_.NAME asc
+  select distinct aspimpl0_.ID as col_0_0_, aspimpl0_.NAME as col_1_0_
+  from ASP aspimpl0_
+  left outer join asp_ingredient substances1_ on aspimpl0_.ID=substances1_.ASPS_FK
+  left outer join ASP_SUBSTANCE aspsubstan2_ on substances1_.SUBSTANCES_FK=aspsubstan2_.ID
+  left outer join ASP_ATC_CODE atccodes3_ on aspimpl0_.ID=atccodes3_.ASP_FK
+  where (aspsubstan2_.REVISION=? or aspsubstan2_.ID is null) and (atccodes3_.REVISION=? or atccodes3_.ID is null) and ((aspimpl0_.NAME ilike ?)=true or (aspimpl0_.REGISTRATION_NUMBER ilike ?)=true or (aspsubstan2_.NAME ilike ?)=true or (atccodes3_.CODE ilike ?)=true) and aspimpl0_.REVISION=?
+  order by aspimpl0_.NAME asc
   limit ?
   -- 'asp_register_20181005', 'asp_register_20181005', '%aspirin%', 'aspirin', '%aspirin%', 'aspirin', 'asp_register_20181005', 100
 sql, executed 1x:
@@ -63,13 +63,13 @@ sql, executed 1x:
 count: 1
 Asp in this order: 8022
 sql, executed 1x:
-  select distinct this_.ID as y0_, this_.NAME as y1_
-  from ASP this_
-  left outer join asp_ingredient substances4_ on this_.ID=substances4_.ASPS_FK
-  left outer join ASP_SUBSTANCE substances1_ on substances4_.SUBSTANCES_FK=substances1_.ID
-  left outer join ASP_ATC_CODE atccodes0x2_ on this_.ID=atccodes0x2_.ASP_FK
-  where (substances1_.REVISION=? or substances1_.ID is null) and (atccodes0x2_.REVISION=? or atccodes0x2_.ID is null) and ((this_.NAME ilike ? or this_.REGISTRATION_NUMBER ilike ? or substances1_.NAME ilike ? or atccodes0x2_.CODE ilike ?)) and this_.REVISION=?
-  order by this_.NAME asc
+  select distinct aspimpl0_.ID as col_0_0_, aspimpl0_.NAME as col_1_0_
+  from ASP aspimpl0_
+  left outer join asp_ingredient substances1_ on aspimpl0_.ID=substances1_.ASPS_FK
+  left outer join ASP_SUBSTANCE aspsubstan2_ on substances1_.SUBSTANCES_FK=aspsubstan2_.ID
+  left outer join ASP_ATC_CODE atccodes3_ on aspimpl0_.ID=atccodes3_.ASP_FK
+  where (aspsubstan2_.REVISION=? or aspsubstan2_.ID is null) and (atccodes3_.REVISION=? or atccodes3_.ID is null) and ((aspimpl0_.NAME ilike ?)=true or (aspimpl0_.REGISTRATION_NUMBER ilike ?)=true or (aspsubstan2_.NAME ilike ?)=true or (atccodes3_.CODE ilike ?)=true) and aspimpl0_.REVISION=?
+  order by aspimpl0_.NAME asc
   limit ?
   -- 'asp_register_20181005', 'asp_register_20181005', '%1-200%', '1-200', '%1-200%', '1-200', 'asp_register_20181005', 100
 sql, executed 1x:
@@ -82,13 +82,13 @@ sql, executed 1x:
 count: 2
 Asp in this order: 8023 8022
 sql, executed 1x:
-  select distinct this_.ID as y0_, this_.NAME as y1_
-  from ASP this_
-  left outer join asp_ingredient substances4_ on this_.ID=substances4_.ASPS_FK
-  left outer join ASP_SUBSTANCE substances1_ on substances4_.SUBSTANCES_FK=substances1_.ID
-  left outer join ASP_ATC_CODE atccodes0x2_ on this_.ID=atccodes0x2_.ASP_FK
-  where (substances1_.REVISION=? or substances1_.ID is null) and (atccodes0x2_.REVISION=? or atccodes0x2_.ID is null) and ((this_.NAME ilike ? or this_.REGISTRATION_NUMBER ilike ? or substances1_.NAME ilike ? or atccodes0x2_.CODE ilike ?)) and this_.REVISION=?
-  order by this_.NAME asc
+  select distinct aspimpl0_.ID as col_0_0_, aspimpl0_.NAME as col_1_0_
+  from ASP aspimpl0_
+  left outer join asp_ingredient substances1_ on aspimpl0_.ID=substances1_.ASPS_FK
+  left outer join ASP_SUBSTANCE aspsubstan2_ on substances1_.SUBSTANCES_FK=aspsubstan2_.ID
+  left outer join ASP_ATC_CODE atccodes3_ on aspimpl0_.ID=atccodes3_.ASP_FK
+  where (aspsubstan2_.REVISION=? or aspsubstan2_.ID is null) and (atccodes3_.REVISION=? or atccodes3_.ID is null) and ((aspimpl0_.NAME ilike ?)=true or (aspimpl0_.REGISTRATION_NUMBER ilike ?)=true or (aspsubstan2_.NAME ilike ?)=true or (atccodes3_.CODE ilike ?)=true) and aspimpl0_.REVISION=?
+  order by aspimpl0_.NAME asc
   limit ?
   -- 'asp_register_20181005', 'asp_register_20181005', '%paracet%', 'paracet', '%paracet%', 'paracet', 'asp_register_20181005', 100
 sql, executed 2x:
@@ -102,13 +102,13 @@ sql, executed 2x:
 count: 2
 Asp in this order: 8021 8022
 sql, executed 1x:
-  select distinct this_.ID as y0_, this_.NAME as y1_
-  from ASP this_
-  left outer join asp_ingredient substances4_ on this_.ID=substances4_.ASPS_FK
-  left outer join ASP_SUBSTANCE substances1_ on substances4_.SUBSTANCES_FK=substances1_.ID
-  left outer join ASP_ATC_CODE atccodes0x2_ on this_.ID=atccodes0x2_.ASP_FK
-  where (substances1_.REVISION=? or substances1_.ID is null) and (atccodes0x2_.REVISION=? or atccodes0x2_.ID is null) and ((this_.NAME ilike ? or this_.REGISTRATION_NUMBER ilike ? or substances1_.NAME ilike ? or atccodes0x2_.CODE ilike ?)) and this_.REVISION=?
-  order by this_.NAME asc
+  select distinct aspimpl0_.ID as col_0_0_, aspimpl0_.NAME as col_1_0_
+  from ASP aspimpl0_
+  left outer join asp_ingredient substances1_ on aspimpl0_.ID=substances1_.ASPS_FK
+  left outer join ASP_SUBSTANCE aspsubstan2_ on substances1_.SUBSTANCES_FK=aspsubstan2_.ID
+  left outer join ASP_ATC_CODE atccodes3_ on aspimpl0_.ID=atccodes3_.ASP_FK
+  where (aspsubstan2_.REVISION=? or aspsubstan2_.ID is null) and (atccodes3_.REVISION=? or atccodes3_.ID is null) and ((aspimpl0_.NAME ilike ?)=true or (aspimpl0_.REGISTRATION_NUMBER ilike ?)=true or (aspsubstan2_.NAME ilike ?)=true or (atccodes3_.CODE ilike ?)=true) and aspimpl0_.REVISION=?
+  order by aspimpl0_.NAME asc
   limit ?
   -- 'asp_register_20181005', 'asp_register_20181005', '%n02ba01%', 'n02ba01', '%n02ba01%', 'n02ba01', 'asp_register_20181005', 100
 sql, executed 2x:
@@ -122,13 +122,13 @@ sql, executed 2x:
 count: 1
 Asp in this order: 8024
 sql, executed 1x:
-  select distinct this_.ID as y0_, this_.NAME as y1_
-  from ASP this_
-  left outer join asp_ingredient substances4_ on this_.ID=substances4_.ASPS_FK
-  left outer join ASP_SUBSTANCE substances1_ on substances4_.SUBSTANCES_FK=substances1_.ID
-  left outer join ASP_ATC_CODE atccodes0x2_ on this_.ID=atccodes0x2_.ASP_FK
-  where (substances1_.REVISION=? or substances1_.ID is null) and (atccodes0x2_.REVISION=? or atccodes0x2_.ID is null) and ((this_.NAME ilike ? or this_.REGISTRATION_NUMBER ilike ? or substances1_.NAME ilike ? or atccodes0x2_.CODE ilike ?)) and this_.REVISION=?
-  order by this_.NAME asc
+  select distinct aspimpl0_.ID as col_0_0_, aspimpl0_.NAME as col_1_0_
+  from ASP aspimpl0_
+  left outer join asp_ingredient substances1_ on aspimpl0_.ID=substances1_.ASPS_FK
+  left outer join ASP_SUBSTANCE aspsubstan2_ on substances1_.SUBSTANCES_FK=aspsubstan2_.ID
+  left outer join ASP_ATC_CODE atccodes3_ on aspimpl0_.ID=atccodes3_.ASP_FK
+  where (aspsubstan2_.REVISION=? or aspsubstan2_.ID is null) and (atccodes3_.REVISION=? or atccodes3_.ID is null) and ((aspimpl0_.NAME ilike ?)=true or (aspimpl0_.REGISTRATION_NUMBER ilike ?)=true or (aspsubstan2_.NAME ilike ?)=true or (atccodes3_.CODE ilike ?)=true) and aspimpl0_.REVISION=?
+  order by aspimpl0_.NAME asc
   limit ?
   -- 'asp_register_20181005', 'asp_register_20181005', '%water%', 'water', '%water%', 'water', 'asp_register_20181005', 100
 sql, executed 1x:
@@ -141,13 +141,13 @@ sql, executed 1x:
 count: 1
 Asp in this order: 10002
 sql, executed 1x:
-  select distinct this_.ID as y0_, this_.NAME as y1_
-  from ASP this_
-  left outer join asp_ingredient substances4_ on this_.ID=substances4_.ASPS_FK
-  left outer join ASP_SUBSTANCE substances1_ on substances4_.SUBSTANCES_FK=substances1_.ID
-  left outer join ASP_ATC_CODE atccodes0x2_ on this_.ID=atccodes0x2_.ASP_FK
-  where (substances1_.REVISION=? or substances1_.ID is null) and (atccodes0x2_.REVISION=? or atccodes0x2_.ID is null) and ((this_.NAME ilike ? or this_.REGISTRATION_NUMBER ilike ? or substances1_.NAME ilike ? or atccodes0x2_.CODE ilike ?)) and this_.REVISION=?
-  order by this_.NAME asc
+  select distinct aspimpl0_.ID as col_0_0_, aspimpl0_.NAME as col_1_0_
+  from ASP aspimpl0_
+  left outer join asp_ingredient substances1_ on aspimpl0_.ID=substances1_.ASPS_FK
+  left outer join ASP_SUBSTANCE aspsubstan2_ on substances1_.SUBSTANCES_FK=aspsubstan2_.ID
+  left outer join ASP_ATC_CODE atccodes3_ on aspimpl0_.ID=atccodes3_.ASP_FK
+  where (aspsubstan2_.REVISION=? or aspsubstan2_.ID is null) and (atccodes3_.REVISION=? or atccodes3_.ID is null) and ((aspimpl0_.NAME ilike ?)=true or (aspimpl0_.REGISTRATION_NUMBER ilike ?)=true or (aspsubstan2_.NAME ilike ?)=true or (atccodes3_.CODE ilike ?)=true) and aspimpl0_.REVISION=?
+  order by aspimpl0_.NAME asc
   limit ?
   -- 'asp_register_20181005', 'asp_register_20181005', '%saline%', 'saline', '%saline%', 'saline', 'asp_register_20181005', 100
 sql, executed 1x:
@@ -160,13 +160,13 @@ sql, executed 1x:
 count: 5
 Asp in this order: 8021 8023 10002 8022 8024
 sql, executed 1x:
-  select distinct this_.ID as y0_, this_.NAME as y1_
-  from ASP this_
-  left outer join asp_ingredient substances4_ on this_.ID=substances4_.ASPS_FK
-  left outer join ASP_SUBSTANCE substances1_ on substances4_.SUBSTANCES_FK=substances1_.ID
-  left outer join ASP_ATC_CODE atccodes0x2_ on this_.ID=atccodes0x2_.ASP_FK
-  where (substances1_.REVISION=? or substances1_.ID is null) and (atccodes0x2_.REVISION=? or atccodes0x2_.ID is null) and ((not (this_.NAME=? or this_.NAME is null) or not (this_.REGISTRATION_NUMBER=? or this_.REGISTRATION_NUMBER is null) or not (substances1_.NAME=? or substances1_.NAME is null) or not (atccodes0x2_.CODE=? or atccodes0x2_.CODE is null))) and this_.REVISION=?
-  order by this_.NAME asc
+  select distinct aspimpl0_.ID as col_0_0_, aspimpl0_.NAME as col_1_0_
+  from ASP aspimpl0_
+  left outer join asp_ingredient substances1_ on aspimpl0_.ID=substances1_.ASPS_FK
+  left outer join ASP_SUBSTANCE aspsubstan2_ on substances1_.SUBSTANCES_FK=aspsubstan2_.ID
+  left outer join ASP_ATC_CODE atccodes3_ on aspimpl0_.ID=atccodes3_.ASP_FK
+  where (aspsubstan2_.REVISION=? or aspsubstan2_.ID is null) and (atccodes3_.REVISION=? or atccodes3_.ID is null) and (aspimpl0_.NAME<>? and (aspimpl0_.NAME is not null) or aspimpl0_.REGISTRATION_NUMBER<>? and (aspimpl0_.REGISTRATION_NUMBER is not null) or aspsubstan2_.NAME<>? and (aspsubstan2_.NAME is not null) or atccodes3_.CODE<>? and (atccodes3_.CODE is not null)) and aspimpl0_.REVISION=?
+  order by aspimpl0_.NAME asc
   limit ?
   -- 'asp_register_20181005', 'asp_register_20181005', '', '', '', '', 'asp_register_20181005', 100
 sql, executed 5x:
@@ -183,13 +183,13 @@ sql, executed 5x:
 count: 2
 Asp in this order: 8021 8023
 sql, executed 1x:
-  select distinct this_.ID as y0_, this_.NAME as y1_
-  from ASP this_
-  left outer join asp_ingredient substances4_ on this_.ID=substances4_.ASPS_FK
-  left outer join ASP_SUBSTANCE substances1_ on substances4_.SUBSTANCES_FK=substances1_.ID
-  left outer join ASP_ATC_CODE atccodes0x2_ on this_.ID=atccodes0x2_.ASP_FK
-  where (substances1_.REVISION=? or substances1_.ID is null) and (atccodes0x2_.REVISION=? or atccodes0x2_.ID is null) and ((not (this_.NAME=? or this_.NAME is null) or not (this_.REGISTRATION_NUMBER=? or this_.REGISTRATION_NUMBER is null) or not (substances1_.NAME=? or substances1_.NAME is null) or not (atccodes0x2_.CODE=? or atccodes0x2_.CODE is null))) and this_.REVISION=?
-  order by this_.NAME asc
+  select distinct aspimpl0_.ID as col_0_0_, aspimpl0_.NAME as col_1_0_
+  from ASP aspimpl0_
+  left outer join asp_ingredient substances1_ on aspimpl0_.ID=substances1_.ASPS_FK
+  left outer join ASP_SUBSTANCE aspsubstan2_ on substances1_.SUBSTANCES_FK=aspsubstan2_.ID
+  left outer join ASP_ATC_CODE atccodes3_ on aspimpl0_.ID=atccodes3_.ASP_FK
+  where (aspsubstan2_.REVISION=? or aspsubstan2_.ID is null) and (atccodes3_.REVISION=? or atccodes3_.ID is null) and (aspimpl0_.NAME<>? and (aspimpl0_.NAME is not null) or aspimpl0_.REGISTRATION_NUMBER<>? and (aspimpl0_.REGISTRATION_NUMBER is not null) or aspsubstan2_.NAME<>? and (aspsubstan2_.NAME is not null) or atccodes3_.CODE<>? and (atccodes3_.CODE is not null)) and aspimpl0_.REVISION=?
+  order by aspimpl0_.NAME asc
   limit ?
   -- 'asp_register_20181005', 'asp_register_20181005', '', '', '', '', 'asp_register_20181005', 2
 sql, executed 2x:
@@ -202,27 +202,27 @@ sql, executed 2x:
 == getMedicationCount: revision
 value: 3
 sql, executed 1x:
-  select count(*) as y0_
-  from ASP this_
-  inner join MEDICATION medication1_ on this_.ID=medication1_.ASP_FK
-  where this_.REVISION=?
+  select count(*) as col_0_0_
+  from ASP aspimpl0_
+  inner join MEDICATION medication1_ on aspimpl0_.ID=medication1_.ASP_FK
+  where aspimpl0_.REVISION=?
   -- 'asp_register_20181005'
 
 == getMedicationCount: old revision
 value: 1
 sql, executed 1x:
-  select count(*) as y0_
-  from ASP this_
-  inner join MEDICATION medication1_ on this_.ID=medication1_.ASP_FK
-  where this_.REVISION=?
+  select count(*) as col_0_0_
+  from ASP aspimpl0_
+  inner join MEDICATION medication1_ on aspimpl0_.ID=medication1_.ASP_FK
+  where aspimpl0_.REVISION=?
   -- 'asp_register_20171005'
 
 == getMedicationCount: no revision
 value: 0
 sql, executed 1x:
-  select count(*) as y0_
-  from ASP this_
-  inner join MEDICATION medication1_ on this_.ID=medication1_.ASP_FK
-  where this_.REVISION=?
+  select count(*) as col_0_0_
+  from ASP aspimpl0_
+  inner join MEDICATION medication1_ on aspimpl0_.ID=medication1_.ASP_FK
+  where aspimpl0_.REVISION=?
   -- null
 

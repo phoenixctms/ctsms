@@ -69,6 +69,8 @@ recording, unless it is expected (`callFails`). Rows for it go to `FinderDataset
 these change. The one exception are the queries that exist on an implementation class only (the services call them through `ServiceUtil.unwrapDao`): `getDaoImpl` of the base class, for
 nothing else. Read the recorded results before committing them: recording takes whatever comes.
 
+The finders every DAO has without being in the model (`loadAll`, `loadAllSorted`, `search`, `searchUnique...`) are in `GeneratedDaoFinderTest`, for all DAOs in one snapshot.
+
 ## Searches
 
 The criteria searches (`QueryUtil`, which makes HQL of the terms of a search, and the parser in `query/parser`) have tests of their own, on `SearchTestBase`. They call `findByCriteria` and

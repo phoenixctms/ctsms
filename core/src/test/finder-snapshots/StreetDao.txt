@@ -2,10 +2,10 @@
 count: 4
 in this order: 'Lake road' 'Main street' 'Park lane' 'Station road'
 sql, executed 1x:
-  select distinct this_.STREET_NAME as y0_
-  from STREET this_
-  where not (this_.STREET_NAME=? or this_.STREET_NAME is null) and not (this_.STREET_NAME=? or this_.STREET_NAME is null)
-  order by this_.STREET_NAME asc
+  select distinct streetimpl0_.STREET_NAME as col_0_0_
+  from STREET streetimpl0_
+  where streetimpl0_.STREET_NAME<>? and (streetimpl0_.STREET_NAME is not null) and streetimpl0_.STREET_NAME<>? and (streetimpl0_.STREET_NAME is not null)
+  order by streetimpl0_.STREET_NAME asc
   limit ?
   -- '', '', 100
 
@@ -13,10 +13,10 @@ sql, executed 1x:
 count: 1
 in this order: 'Lake road'
 sql, executed 1x:
-  select distinct this_.STREET_NAME as y0_
-  from STREET this_
-  where this_.STREET_NAME ilike ? and not (this_.STREET_NAME=? or this_.STREET_NAME is null)
-  order by this_.STREET_NAME asc
+  select distinct streetimpl0_.STREET_NAME as col_0_0_
+  from STREET streetimpl0_
+  where (streetimpl0_.STREET_NAME ilike ?)=true and streetimpl0_.STREET_NAME<>? and (streetimpl0_.STREET_NAME is not null)
+  order by streetimpl0_.STREET_NAME asc
   limit ?
   -- '%a%', '', 1
 
@@ -24,10 +24,10 @@ sql, executed 1x:
 count: 2
 in this order: 'Main street' 'Park lane'
 sql, executed 1x:
-  select distinct this_.STREET_NAME as y0_
-  from STREET this_
-  where this_.COUNTRY_NAME=? and this_.ZIP_CODE=? and this_.CITY_NAME=? and not (this_.STREET_NAME=? or this_.STREET_NAME is null) and not (this_.STREET_NAME=? or this_.STREET_NAME is null)
-  order by this_.STREET_NAME asc
+  select distinct streetimpl0_.STREET_NAME as col_0_0_
+  from STREET streetimpl0_
+  where streetimpl0_.COUNTRY_NAME=? and streetimpl0_.ZIP_CODE=? and streetimpl0_.CITY_NAME=? and streetimpl0_.STREET_NAME<>? and (streetimpl0_.STREET_NAME is not null) and streetimpl0_.STREET_NAME<>? and (streetimpl0_.STREET_NAME is not null)
+  order by streetimpl0_.STREET_NAME asc
   limit ?
   -- 'AUSTRIA', '8010', 'Graz', '', '', 100
 
@@ -35,10 +35,10 @@ sql, executed 1x:
 count: 4
 in this order: 'Lake road' 'Main street' 'Park lane' 'Station road'
 sql, executed 1x:
-  select distinct this_.STREET_NAME as y0_
-  from STREET this_
-  where not (this_.STREET_NAME=? or this_.STREET_NAME is null) and not (this_.STREET_NAME=? or this_.STREET_NAME is null)
-  order by this_.STREET_NAME asc
+  select distinct streetimpl0_.STREET_NAME as col_0_0_
+  from STREET streetimpl0_
+  where streetimpl0_.STREET_NAME<>? and (streetimpl0_.STREET_NAME is not null) and streetimpl0_.STREET_NAME<>? and (streetimpl0_.STREET_NAME is not null)
+  order by streetimpl0_.STREET_NAME asc
   limit ?
   -- '', '', 100
 
@@ -46,10 +46,10 @@ sql, executed 1x:
 count: 1
 in this order: 'Station road'
 sql, executed 1x:
-  select distinct this_.STREET_NAME as y0_
-  from STREET this_
-  where this_.PROVINCE=? and this_.STREET_NAME ilike ? and not (this_.STREET_NAME=? or this_.STREET_NAME is null)
-  order by this_.STREET_NAME asc
+  select distinct streetimpl0_.STREET_NAME as col_0_0_
+  from STREET streetimpl0_
+  where streetimpl0_.PROVINCE=? and (streetimpl0_.STREET_NAME ilike ?)=true and streetimpl0_.STREET_NAME<>? and (streetimpl0_.STREET_NAME is not null)
+  order by streetimpl0_.STREET_NAME asc
   limit ?
   -- 'Styria', '%road%', '', 100
 
@@ -57,10 +57,10 @@ sql, executed 1x:
 count: 1
 in this order: 'Park lane'
 sql, executed 1x:
-  select distinct this_.STREET_NAME as y0_
-  from STREET this_
-  where this_.COUNTRY_NAME=? and this_.PROVINCE=? and this_.ZIP_CODE=? and this_.CITY_NAME=? and not (this_.STREET_NAME=? or this_.STREET_NAME is null) and not (this_.STREET_NAME=? or this_.STREET_NAME is null)
-  order by this_.STREET_NAME asc
+  select distinct streetimpl0_.STREET_NAME as col_0_0_
+  from STREET streetimpl0_
+  where streetimpl0_.COUNTRY_NAME=? and streetimpl0_.PROVINCE=? and streetimpl0_.ZIP_CODE=? and streetimpl0_.CITY_NAME=? and streetimpl0_.STREET_NAME<>? and (streetimpl0_.STREET_NAME is not null) and streetimpl0_.STREET_NAME<>? and (streetimpl0_.STREET_NAME is not null)
+  order by streetimpl0_.STREET_NAME asc
   limit ?
   -- 'AUSTRIA', 'Styria', '8010', 'Graz', '', '', 1
 
@@ -68,10 +68,10 @@ sql, executed 1x:
 count: 6
 Street in this order: 9104 9103 9102 9101 9106 9105
 sql, executed 1x:
-  select this_.{6 columns}
-  from STREET this_
-  where not (this_.STREET_NAME=? or this_.STREET_NAME is null)
-  order by this_.COUNTRY_NAME asc, this_.CITY_NAME asc, this_.ZIP_CODE asc, this_.STREET_NAME asc
+  select streetimpl0_.{6 columns}
+  from STREET streetimpl0_
+  where streetimpl0_.STREET_NAME<>? and (streetimpl0_.STREET_NAME is not null)
+  order by streetimpl0_.COUNTRY_NAME asc, streetimpl0_.CITY_NAME asc, streetimpl0_.ZIP_CODE asc, streetimpl0_.STREET_NAME asc
   limit ?
   -- '', 100
 
@@ -79,10 +79,10 @@ sql, executed 1x:
 count: 2
 Street in this order: 9104 9103
 sql, executed 1x:
-  select this_.{6 columns}
-  from STREET this_
-  where not (this_.STREET_NAME=? or this_.STREET_NAME is null)
-  order by this_.COUNTRY_NAME asc, this_.CITY_NAME asc, this_.ZIP_CODE asc, this_.STREET_NAME asc
+  select streetimpl0_.{6 columns}
+  from STREET streetimpl0_
+  where streetimpl0_.STREET_NAME<>? and (streetimpl0_.STREET_NAME is not null)
+  order by streetimpl0_.COUNTRY_NAME asc, streetimpl0_.CITY_NAME asc, streetimpl0_.ZIP_CODE asc, streetimpl0_.STREET_NAME asc
   limit ?
   -- '', 2
 
@@ -90,10 +90,10 @@ sql, executed 1x:
 count: 3
 Street in this order: 9104 9101 9105
 sql, executed 1x:
-  select this_.{6 columns}
-  from STREET this_
-  where this_.STREET_NAME ilike ?
-  order by this_.COUNTRY_NAME asc, this_.CITY_NAME asc, this_.ZIP_CODE asc, this_.STREET_NAME asc
+  select streetimpl0_.{6 columns}
+  from STREET streetimpl0_
+  where (streetimpl0_.STREET_NAME ilike ?)=true
+  order by streetimpl0_.COUNTRY_NAME asc, streetimpl0_.CITY_NAME asc, streetimpl0_.ZIP_CODE asc, streetimpl0_.STREET_NAME asc
   limit ?
   -- '%main%', 100
 
@@ -101,10 +101,10 @@ sql, executed 1x:
 count: 3
 Street in this order: 9104 9103 9102
 sql, executed 1x:
-  select this_.{6 columns}
-  from STREET this_
-  where this_.COUNTRY_NAME=? and this_.CITY_NAME=? and not (this_.STREET_NAME=? or this_.STREET_NAME is null)
-  order by this_.COUNTRY_NAME asc, this_.CITY_NAME asc, this_.ZIP_CODE asc, this_.STREET_NAME asc
+  select streetimpl0_.{6 columns}
+  from STREET streetimpl0_
+  where streetimpl0_.COUNTRY_NAME=? and streetimpl0_.CITY_NAME=? and streetimpl0_.STREET_NAME<>? and (streetimpl0_.STREET_NAME is not null)
+  order by streetimpl0_.COUNTRY_NAME asc, streetimpl0_.CITY_NAME asc, streetimpl0_.ZIP_CODE asc, streetimpl0_.STREET_NAME asc
   limit ?
   -- 'AUSTRIA', 'Graz', '', 100
 
@@ -112,10 +112,10 @@ sql, executed 1x:
 count: 1
 Street in this order: 9103
 sql, executed 1x:
-  select this_.{6 columns}
-  from STREET this_
-  where this_.ZIP_CODE=? and this_.STREET_NAME ilike ?
-  order by this_.COUNTRY_NAME asc, this_.CITY_NAME asc, this_.ZIP_CODE asc, this_.STREET_NAME asc
+  select streetimpl0_.{6 columns}
+  from STREET streetimpl0_
+  where streetimpl0_.ZIP_CODE=? and (streetimpl0_.STREET_NAME ilike ?)=true
+  order by streetimpl0_.COUNTRY_NAME asc, streetimpl0_.CITY_NAME asc, streetimpl0_.ZIP_CODE asc, streetimpl0_.STREET_NAME asc
   limit ?
   -- '8010', '%lane%', 100
 
@@ -123,10 +123,10 @@ sql, executed 1x:
 count: 6
 Street in this order: 9103 9102 9101 9104 9106 9105
 sql, executed 1x:
-  select this_.{6 columns}
-  from STREET this_
-  where not (this_.STREET_NAME=? or this_.STREET_NAME is null)
-  order by this_.COUNTRY_NAME asc, this_.PROVINCE asc, this_.CITY_NAME asc, this_.ZIP_CODE asc, this_.STREET_NAME asc
+  select streetimpl0_.{6 columns}
+  from STREET streetimpl0_
+  where streetimpl0_.STREET_NAME<>? and (streetimpl0_.STREET_NAME is not null)
+  order by streetimpl0_.COUNTRY_NAME asc, streetimpl0_.PROVINCE asc, streetimpl0_.CITY_NAME asc, streetimpl0_.ZIP_CODE asc, streetimpl0_.STREET_NAME asc
   limit ?
   -- '', 100
 
@@ -134,10 +134,10 @@ sql, executed 1x:
 count: 2
 Street in this order: 9103 9102
 sql, executed 1x:
-  select this_.{6 columns}
-  from STREET this_
-  where not (this_.STREET_NAME=? or this_.STREET_NAME is null)
-  order by this_.COUNTRY_NAME asc, this_.PROVINCE asc, this_.CITY_NAME asc, this_.ZIP_CODE asc, this_.STREET_NAME asc
+  select streetimpl0_.{6 columns}
+  from STREET streetimpl0_
+  where streetimpl0_.STREET_NAME<>? and (streetimpl0_.STREET_NAME is not null)
+  order by streetimpl0_.COUNTRY_NAME asc, streetimpl0_.PROVINCE asc, streetimpl0_.CITY_NAME asc, streetimpl0_.ZIP_CODE asc, streetimpl0_.STREET_NAME asc
   limit ?
   -- '', 2
 
@@ -145,10 +145,10 @@ sql, executed 1x:
 count: 2
 Street in this order: 9103 9102
 sql, executed 1x:
-  select this_.{6 columns}
-  from STREET this_
-  where this_.PROVINCE=? and not (this_.STREET_NAME=? or this_.STREET_NAME is null)
-  order by this_.COUNTRY_NAME asc, this_.PROVINCE asc, this_.CITY_NAME asc, this_.ZIP_CODE asc, this_.STREET_NAME asc
+  select streetimpl0_.{6 columns}
+  from STREET streetimpl0_
+  where streetimpl0_.PROVINCE=? and streetimpl0_.STREET_NAME<>? and (streetimpl0_.STREET_NAME is not null)
+  order by streetimpl0_.COUNTRY_NAME asc, streetimpl0_.PROVINCE asc, streetimpl0_.CITY_NAME asc, streetimpl0_.ZIP_CODE asc, streetimpl0_.STREET_NAME asc
   limit ?
   -- 'Styria', '', 100
 
@@ -156,10 +156,10 @@ sql, executed 1x:
 count: 1
 Street in this order: 9102
 sql, executed 1x:
-  select this_.{6 columns}
-  from STREET this_
-  where this_.COUNTRY_NAME=? and this_.PROVINCE=? and this_.ZIP_CODE=? and this_.CITY_NAME=? and this_.STREET_NAME ilike ?
-  order by this_.COUNTRY_NAME asc, this_.PROVINCE asc, this_.CITY_NAME asc, this_.ZIP_CODE asc, this_.STREET_NAME asc
+  select streetimpl0_.{6 columns}
+  from STREET streetimpl0_
+  where streetimpl0_.COUNTRY_NAME=? and streetimpl0_.PROVINCE=? and streetimpl0_.ZIP_CODE=? and streetimpl0_.CITY_NAME=? and (streetimpl0_.STREET_NAME ilike ?)=true
+  order by streetimpl0_.COUNTRY_NAME asc, streetimpl0_.PROVINCE asc, streetimpl0_.CITY_NAME asc, streetimpl0_.ZIP_CODE asc, streetimpl0_.STREET_NAME asc
   limit ?
   -- 'AUSTRIA', 'Styria', '8020', 'Graz', '%road%', 100
 
@@ -167,10 +167,10 @@ sql, executed 1x:
 count: 5
 in this order: '1010' '8010' '8020' '80331' '80335'
 sql, executed 1x:
-  select distinct this_.ZIP_CODE as y0_
-  from STREET this_
-  where not (this_.ZIP_CODE=? or this_.ZIP_CODE is null) and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null)
-  order by this_.ZIP_CODE asc
+  select distinct streetimpl0_.ZIP_CODE as col_0_0_
+  from STREET streetimpl0_
+  where streetimpl0_.ZIP_CODE<>? and (streetimpl0_.ZIP_CODE is not null) and streetimpl0_.ZIP_CODE<>? and (streetimpl0_.ZIP_CODE is not null)
+  order by streetimpl0_.ZIP_CODE asc
   limit ?
   -- '', '', 100
 
@@ -178,10 +178,10 @@ sql, executed 1x:
 count: 1
 in this order: '8010'
 sql, executed 1x:
-  select distinct this_.ZIP_CODE as y0_
-  from STREET this_
-  where this_.ZIP_CODE ilike ? and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null)
-  order by this_.ZIP_CODE asc
+  select distinct streetimpl0_.ZIP_CODE as col_0_0_
+  from STREET streetimpl0_
+  where (streetimpl0_.ZIP_CODE ilike ?)=true and streetimpl0_.ZIP_CODE<>? and (streetimpl0_.ZIP_CODE is not null)
+  order by streetimpl0_.ZIP_CODE asc
   limit ?
   -- '80%', '', 1
 
@@ -189,10 +189,10 @@ sql, executed 1x:
 count: 1
 in this order: '8010'
 sql, executed 1x:
-  select distinct this_.ZIP_CODE as y0_
-  from STREET this_
-  where this_.COUNTRY_NAME=? and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null) and this_.CITY_NAME=? and this_.STREET_NAME=? and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null)
-  order by this_.ZIP_CODE asc
+  select distinct streetimpl0_.ZIP_CODE as col_0_0_
+  from STREET streetimpl0_
+  where streetimpl0_.COUNTRY_NAME=? and streetimpl0_.ZIP_CODE<>? and (streetimpl0_.ZIP_CODE is not null) and streetimpl0_.CITY_NAME=? and streetimpl0_.STREET_NAME=? and streetimpl0_.ZIP_CODE<>? and (streetimpl0_.ZIP_CODE is not null)
+  order by streetimpl0_.ZIP_CODE asc
   limit ?
   -- 'AUSTRIA', '', 'Graz', 'Park lane', '', 100
 
@@ -200,10 +200,10 @@ sql, executed 1x:
 count: 5
 in this order: '1010' '8010' '8020' '80331' '80335'
 sql, executed 1x:
-  select distinct this_.ZIP_CODE as y0_
-  from STREET this_
-  where not (this_.ZIP_CODE=? or this_.ZIP_CODE is null) and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null)
-  order by this_.ZIP_CODE asc
+  select distinct streetimpl0_.ZIP_CODE as col_0_0_
+  from STREET streetimpl0_
+  where streetimpl0_.ZIP_CODE<>? and (streetimpl0_.ZIP_CODE is not null) and streetimpl0_.ZIP_CODE<>? and (streetimpl0_.ZIP_CODE is not null)
+  order by streetimpl0_.ZIP_CODE asc
   limit ?
   -- '', '', 100
 
@@ -211,10 +211,10 @@ sql, executed 1x:
 count: 2
 in this order: '80331' '80335'
 sql, executed 1x:
-  select distinct this_.ZIP_CODE as y0_
-  from STREET this_
-  where this_.PROVINCE=? and this_.ZIP_CODE ilike ? and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null)
-  order by this_.ZIP_CODE asc
+  select distinct streetimpl0_.ZIP_CODE as col_0_0_
+  from STREET streetimpl0_
+  where streetimpl0_.PROVINCE=? and (streetimpl0_.ZIP_CODE ilike ?)=true and streetimpl0_.ZIP_CODE<>? and (streetimpl0_.ZIP_CODE is not null)
+  order by streetimpl0_.ZIP_CODE asc
   limit ?
   -- 'Bavaria', '80%', '', 100
 
@@ -222,10 +222,10 @@ sql, executed 1x:
 count: 1
 in this order: '8020'
 sql, executed 1x:
-  select distinct this_.ZIP_CODE as y0_
-  from STREET this_
-  where this_.COUNTRY_NAME=? and this_.PROVINCE=? and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null) and this_.CITY_NAME=? and this_.STREET_NAME=? and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null)
-  order by this_.ZIP_CODE asc
+  select distinct streetimpl0_.ZIP_CODE as col_0_0_
+  from STREET streetimpl0_
+  where streetimpl0_.COUNTRY_NAME=? and streetimpl0_.PROVINCE=? and streetimpl0_.ZIP_CODE<>? and (streetimpl0_.ZIP_CODE is not null) and streetimpl0_.CITY_NAME=? and streetimpl0_.STREET_NAME=? and streetimpl0_.ZIP_CODE<>? and (streetimpl0_.ZIP_CODE is not null)
+  order by streetimpl0_.ZIP_CODE asc
   limit ?
   -- 'AUSTRIA', 'Styria', '', 'Graz', 'Station road', '', 1
 

@@ -2,10 +2,10 @@
 count: 3
 in this order: 'Graz' 'Munich' 'Vienna'
 sql, executed 1x:
-  select distinct this_.CITY_NAME as y0_
-  from ZIP this_
-  where (not (this_.COUNTRY_NAME=? or this_.COUNTRY_NAME is null) and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null) and not (this_.CITY_NAME=? or this_.CITY_NAME is null)) and not (this_.CITY_NAME=? or this_.CITY_NAME is null)
-  order by this_.CITY_NAME asc
+  select distinct zipimpl0_.CITY_NAME as col_0_0_
+  from ZIP zipimpl0_
+  where zipimpl0_.COUNTRY_NAME<>? and (zipimpl0_.COUNTRY_NAME is not null) and zipimpl0_.ZIP_CODE<>? and (zipimpl0_.ZIP_CODE is not null) and zipimpl0_.CITY_NAME<>? and (zipimpl0_.CITY_NAME is not null) and zipimpl0_.CITY_NAME<>? and (zipimpl0_.CITY_NAME is not null)
+  order by zipimpl0_.CITY_NAME asc
   limit ?
   -- '', '', '', '', 100
 
@@ -13,10 +13,10 @@ sql, executed 1x:
 count: 2
 in this order: 'Graz' 'Vienna'
 sql, executed 1x:
-  select distinct this_.CITY_NAME as y0_
-  from ZIP this_
-  where (this_.COUNTRY_NAME ilike ? and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null) and not (this_.CITY_NAME=? or this_.CITY_NAME is null)) and not (this_.CITY_NAME=? or this_.CITY_NAME is null)
-  order by this_.CITY_NAME asc
+  select distinct zipimpl0_.CITY_NAME as col_0_0_
+  from ZIP zipimpl0_
+  where (zipimpl0_.COUNTRY_NAME ilike ?)=true and zipimpl0_.ZIP_CODE<>? and (zipimpl0_.ZIP_CODE is not null) and zipimpl0_.CITY_NAME<>? and (zipimpl0_.CITY_NAME is not null) and zipimpl0_.CITY_NAME<>? and (zipimpl0_.CITY_NAME is not null)
+  order by zipimpl0_.CITY_NAME asc
   limit ?
   -- '%ustr%', '', '', '', 100
 
@@ -24,10 +24,10 @@ sql, executed 1x:
 count: 1
 in this order: 'Graz'
 sql, executed 1x:
-  select distinct this_.CITY_NAME as y0_
-  from ZIP this_
-  where (not (this_.COUNTRY_NAME=? or this_.COUNTRY_NAME is null) and this_.ZIP_CODE ilike ? and this_.CITY_NAME ilike ?) and not (this_.CITY_NAME=? or this_.CITY_NAME is null)
-  order by this_.CITY_NAME asc
+  select distinct zipimpl0_.CITY_NAME as col_0_0_
+  from ZIP zipimpl0_
+  where zipimpl0_.COUNTRY_NAME<>? and (zipimpl0_.COUNTRY_NAME is not null) and (zipimpl0_.ZIP_CODE ilike ?)=true and (zipimpl0_.CITY_NAME ilike ?)=true and zipimpl0_.CITY_NAME<>? and (zipimpl0_.CITY_NAME is not null)
+  order by zipimpl0_.CITY_NAME asc
   limit ?
   -- '', '80%', '%a%', '', 1
 
@@ -35,10 +35,10 @@ sql, executed 1x:
 count: 3
 in this order: 'Graz' 'Munich' 'Vienna'
 sql, executed 1x:
-  select distinct this_.CITY_NAME as y0_
-  from ZIP this_
-  where (not (this_.COUNTRY_NAME=? or this_.COUNTRY_NAME is null) and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null) and not (this_.CITY_NAME=? or this_.CITY_NAME is null)) and not (this_.CITY_NAME=? or this_.CITY_NAME is null)
-  order by this_.CITY_NAME asc
+  select distinct zipimpl0_.CITY_NAME as col_0_0_
+  from ZIP zipimpl0_
+  where zipimpl0_.COUNTRY_NAME<>? and (zipimpl0_.COUNTRY_NAME is not null) and zipimpl0_.ZIP_CODE<>? and (zipimpl0_.ZIP_CODE is not null) and zipimpl0_.CITY_NAME<>? and (zipimpl0_.CITY_NAME is not null) and zipimpl0_.CITY_NAME<>? and (zipimpl0_.CITY_NAME is not null)
+  order by zipimpl0_.CITY_NAME asc
   limit ?
   -- '', '', '', '', 100
 
@@ -46,10 +46,10 @@ sql, executed 1x:
 count: 1
 in this order: 'Graz'
 sql, executed 1x:
-  select distinct this_.CITY_NAME as y0_
-  from ZIP this_
-  where (not (this_.COUNTRY_NAME=? or this_.COUNTRY_NAME is null) and this_.PROVINCE ilike ? and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null) and not (this_.CITY_NAME=? or this_.CITY_NAME is null)) and not (this_.CITY_NAME=? or this_.CITY_NAME is null)
-  order by this_.CITY_NAME asc
+  select distinct zipimpl0_.CITY_NAME as col_0_0_
+  from ZIP zipimpl0_
+  where zipimpl0_.COUNTRY_NAME<>? and (zipimpl0_.COUNTRY_NAME is not null) and (zipimpl0_.PROVINCE ilike ?)=true and zipimpl0_.ZIP_CODE<>? and (zipimpl0_.ZIP_CODE is not null) and zipimpl0_.CITY_NAME<>? and (zipimpl0_.CITY_NAME is not null) and zipimpl0_.CITY_NAME<>? and (zipimpl0_.CITY_NAME is not null)
+  order by zipimpl0_.CITY_NAME asc
   limit ?
   -- '', '%styr%', '', '', '', 100
 
@@ -57,10 +57,10 @@ sql, executed 1x:
 count: 1
 in this order: 'Graz'
 sql, executed 1x:
-  select distinct this_.CITY_NAME as y0_
-  from ZIP this_
-  where (this_.COUNTRY_NAME ilike ? and this_.PROVINCE ilike ? and this_.ZIP_CODE ilike ? and this_.CITY_NAME ilike ?) and not (this_.CITY_NAME=? or this_.CITY_NAME is null)
-  order by this_.CITY_NAME asc
+  select distinct zipimpl0_.CITY_NAME as col_0_0_
+  from ZIP zipimpl0_
+  where (zipimpl0_.COUNTRY_NAME ilike ?)=true and (zipimpl0_.PROVINCE ilike ?)=true and (zipimpl0_.ZIP_CODE ilike ?)=true and (zipimpl0_.CITY_NAME ilike ?)=true and zipimpl0_.CITY_NAME<>? and (zipimpl0_.CITY_NAME is not null)
+  order by zipimpl0_.CITY_NAME asc
   limit ?
   -- '%austria%', '%styria%', '80%', '%graz%', '', 1
 
@@ -68,10 +68,10 @@ sql, executed 1x:
 count: 2
 in this order: 'Bavaria' 'Styria'
 sql, executed 1x:
-  select distinct this_.PROVINCE as y0_
-  from ZIP this_
-  where (not (this_.COUNTRY_NAME=? or this_.COUNTRY_NAME is null) and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null) and not (this_.CITY_NAME=? or this_.CITY_NAME is null)) and not (this_.PROVINCE=? or this_.PROVINCE is null)
-  order by this_.PROVINCE asc
+  select distinct zipimpl0_.PROVINCE as col_0_0_
+  from ZIP zipimpl0_
+  where zipimpl0_.COUNTRY_NAME<>? and (zipimpl0_.COUNTRY_NAME is not null) and zipimpl0_.ZIP_CODE<>? and (zipimpl0_.ZIP_CODE is not null) and zipimpl0_.CITY_NAME<>? and (zipimpl0_.CITY_NAME is not null) and zipimpl0_.PROVINCE<>? and (zipimpl0_.PROVINCE is not null)
+  order by zipimpl0_.PROVINCE asc
   limit ?
   -- '', '', '', '', 100
 
@@ -79,10 +79,10 @@ sql, executed 1x:
 count: 2
 in this order: 'Bavaria' 'Styria'
 sql, executed 1x:
-  select distinct this_.PROVINCE as y0_
-  from ZIP this_
-  where (not (this_.COUNTRY_NAME=? or this_.COUNTRY_NAME is null) and this_.PROVINCE ilike ? and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null) and not (this_.CITY_NAME=? or this_.CITY_NAME is null)) and not (this_.PROVINCE=? or this_.PROVINCE is null)
-  order by this_.PROVINCE asc
+  select distinct zipimpl0_.PROVINCE as col_0_0_
+  from ZIP zipimpl0_
+  where zipimpl0_.COUNTRY_NAME<>? and (zipimpl0_.COUNTRY_NAME is not null) and (zipimpl0_.PROVINCE ilike ?)=true and zipimpl0_.ZIP_CODE<>? and (zipimpl0_.ZIP_CODE is not null) and zipimpl0_.CITY_NAME<>? and (zipimpl0_.CITY_NAME is not null) and zipimpl0_.PROVINCE<>? and (zipimpl0_.PROVINCE is not null)
+  order by zipimpl0_.PROVINCE asc
   limit ?
   -- '', '%a%', '', '', '', 100
 
@@ -90,10 +90,10 @@ sql, executed 1x:
 count: 1
 in this order: 'Bavaria'
 sql, executed 1x:
-  select distinct this_.PROVINCE as y0_
-  from ZIP this_
-  where (not (this_.COUNTRY_NAME=? or this_.COUNTRY_NAME is null) and this_.ZIP_CODE ilike ? and not (this_.CITY_NAME=? or this_.CITY_NAME is null)) and not (this_.PROVINCE=? or this_.PROVINCE is null)
-  order by this_.PROVINCE asc
+  select distinct zipimpl0_.PROVINCE as col_0_0_
+  from ZIP zipimpl0_
+  where zipimpl0_.COUNTRY_NAME<>? and (zipimpl0_.COUNTRY_NAME is not null) and (zipimpl0_.ZIP_CODE ilike ?)=true and zipimpl0_.CITY_NAME<>? and (zipimpl0_.CITY_NAME is not null) and zipimpl0_.PROVINCE<>? and (zipimpl0_.PROVINCE is not null)
+  order by zipimpl0_.PROVINCE asc
   limit ?
   -- '', '80%', '', '', 1
 
@@ -101,10 +101,10 @@ sql, executed 1x:
 count: 5
 in this order: '1010' '8010' '8020' '80331' '80335'
 sql, executed 1x:
-  select distinct this_.ZIP_CODE as y0_
-  from ZIP this_
-  where (not (this_.COUNTRY_NAME=? or this_.COUNTRY_NAME is null) and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null) and not (this_.CITY_NAME=? or this_.CITY_NAME is null)) and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null)
-  order by this_.ZIP_CODE asc
+  select distinct zipimpl0_.ZIP_CODE as col_0_0_
+  from ZIP zipimpl0_
+  where zipimpl0_.COUNTRY_NAME<>? and (zipimpl0_.COUNTRY_NAME is not null) and zipimpl0_.ZIP_CODE<>? and (zipimpl0_.ZIP_CODE is not null) and zipimpl0_.CITY_NAME<>? and (zipimpl0_.CITY_NAME is not null) and zipimpl0_.ZIP_CODE<>? and (zipimpl0_.ZIP_CODE is not null)
+  order by zipimpl0_.ZIP_CODE asc
   limit ?
   -- '', '', '', '', 100
 
@@ -112,10 +112,10 @@ sql, executed 1x:
 count: 3
 in this order: '1010' '8010' '8020'
 sql, executed 1x:
-  select distinct this_.ZIP_CODE as y0_
-  from ZIP this_
-  where (this_.COUNTRY_NAME ilike ? and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null) and not (this_.CITY_NAME=? or this_.CITY_NAME is null)) and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null)
-  order by this_.ZIP_CODE asc
+  select distinct zipimpl0_.ZIP_CODE as col_0_0_
+  from ZIP zipimpl0_
+  where (zipimpl0_.COUNTRY_NAME ilike ?)=true and zipimpl0_.ZIP_CODE<>? and (zipimpl0_.ZIP_CODE is not null) and zipimpl0_.CITY_NAME<>? and (zipimpl0_.CITY_NAME is not null) and zipimpl0_.ZIP_CODE<>? and (zipimpl0_.ZIP_CODE is not null)
+  order by zipimpl0_.ZIP_CODE asc
   limit ?
   -- '%ustr%', '', '', '', 100
 
@@ -123,10 +123,10 @@ sql, executed 1x:
 count: 1
 in this order: '8010'
 sql, executed 1x:
-  select distinct this_.ZIP_CODE as y0_
-  from ZIP this_
-  where (not (this_.COUNTRY_NAME=? or this_.COUNTRY_NAME is null) and this_.ZIP_CODE ilike ? and this_.CITY_NAME ilike ?) and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null)
-  order by this_.ZIP_CODE asc
+  select distinct zipimpl0_.ZIP_CODE as col_0_0_
+  from ZIP zipimpl0_
+  where zipimpl0_.COUNTRY_NAME<>? and (zipimpl0_.COUNTRY_NAME is not null) and (zipimpl0_.ZIP_CODE ilike ?)=true and (zipimpl0_.CITY_NAME ilike ?)=true and zipimpl0_.ZIP_CODE<>? and (zipimpl0_.ZIP_CODE is not null)
+  order by zipimpl0_.ZIP_CODE asc
   limit ?
   -- '', '80%', '%a%', '', 1
 
@@ -134,10 +134,10 @@ sql, executed 1x:
 count: 5
 in this order: '1010' '8010' '8020' '80331' '80335'
 sql, executed 1x:
-  select distinct this_.ZIP_CODE as y0_
-  from ZIP this_
-  where (not (this_.COUNTRY_NAME=? or this_.COUNTRY_NAME is null) and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null) and not (this_.CITY_NAME=? or this_.CITY_NAME is null)) and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null)
-  order by this_.ZIP_CODE asc
+  select distinct zipimpl0_.ZIP_CODE as col_0_0_
+  from ZIP zipimpl0_
+  where zipimpl0_.COUNTRY_NAME<>? and (zipimpl0_.COUNTRY_NAME is not null) and zipimpl0_.ZIP_CODE<>? and (zipimpl0_.ZIP_CODE is not null) and zipimpl0_.CITY_NAME<>? and (zipimpl0_.CITY_NAME is not null) and zipimpl0_.ZIP_CODE<>? and (zipimpl0_.ZIP_CODE is not null)
+  order by zipimpl0_.ZIP_CODE asc
   limit ?
   -- '', '', '', '', 100
 
@@ -145,10 +145,10 @@ sql, executed 1x:
 count: 2
 in this order: '8010' '8020'
 sql, executed 1x:
-  select distinct this_.ZIP_CODE as y0_
-  from ZIP this_
-  where (not (this_.COUNTRY_NAME=? or this_.COUNTRY_NAME is null) and this_.PROVINCE ilike ? and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null) and not (this_.CITY_NAME=? or this_.CITY_NAME is null)) and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null)
-  order by this_.ZIP_CODE asc
+  select distinct zipimpl0_.ZIP_CODE as col_0_0_
+  from ZIP zipimpl0_
+  where zipimpl0_.COUNTRY_NAME<>? and (zipimpl0_.COUNTRY_NAME is not null) and (zipimpl0_.PROVINCE ilike ?)=true and zipimpl0_.ZIP_CODE<>? and (zipimpl0_.ZIP_CODE is not null) and zipimpl0_.CITY_NAME<>? and (zipimpl0_.CITY_NAME is not null) and zipimpl0_.ZIP_CODE<>? and (zipimpl0_.ZIP_CODE is not null)
+  order by zipimpl0_.ZIP_CODE asc
   limit ?
   -- '', '%styr%', '', '', '', 100
 
@@ -156,10 +156,10 @@ sql, executed 1x:
 count: 1
 in this order: '8010'
 sql, executed 1x:
-  select distinct this_.ZIP_CODE as y0_
-  from ZIP this_
-  where (this_.COUNTRY_NAME ilike ? and this_.PROVINCE ilike ? and this_.ZIP_CODE ilike ? and this_.CITY_NAME ilike ?) and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null)
-  order by this_.ZIP_CODE asc
+  select distinct zipimpl0_.ZIP_CODE as col_0_0_
+  from ZIP zipimpl0_
+  where (zipimpl0_.COUNTRY_NAME ilike ?)=true and (zipimpl0_.PROVINCE ilike ?)=true and (zipimpl0_.ZIP_CODE ilike ?)=true and (zipimpl0_.CITY_NAME ilike ?)=true and zipimpl0_.ZIP_CODE<>? and (zipimpl0_.ZIP_CODE is not null)
+  order by zipimpl0_.ZIP_CODE asc
   limit ?
   -- '%austria%', '%styria%', '80%', '%graz%', '', 1
 
@@ -167,10 +167,10 @@ sql, executed 1x:
 count: 5
 Zip in this order: 9113 9112 9111 9115 9114
 sql, executed 1x:
-  select this_.{5 columns}
-  from ZIP this_
-  where (not (this_.COUNTRY_NAME=? or this_.COUNTRY_NAME is null) and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null) and not (this_.CITY_NAME=? or this_.CITY_NAME is null))
-  order by this_.COUNTRY_NAME asc, this_.CITY_NAME asc, this_.ZIP_CODE asc
+  select zipimpl0_.{5 columns}
+  from ZIP zipimpl0_
+  where zipimpl0_.COUNTRY_NAME<>? and (zipimpl0_.COUNTRY_NAME is not null) and zipimpl0_.ZIP_CODE<>? and (zipimpl0_.ZIP_CODE is not null) and zipimpl0_.CITY_NAME<>? and (zipimpl0_.CITY_NAME is not null)
+  order by zipimpl0_.COUNTRY_NAME asc, zipimpl0_.CITY_NAME asc, zipimpl0_.ZIP_CODE asc
   limit ?
   -- '', '', '', 100
 
@@ -178,10 +178,10 @@ sql, executed 1x:
 count: 3
 Zip in this order: 9113 9112 9111
 sql, executed 1x:
-  select this_.{5 columns}
-  from ZIP this_
-  where (this_.COUNTRY_NAME ilike ? and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null) and not (this_.CITY_NAME=? or this_.CITY_NAME is null))
-  order by this_.COUNTRY_NAME asc, this_.CITY_NAME asc, this_.ZIP_CODE asc
+  select zipimpl0_.{5 columns}
+  from ZIP zipimpl0_
+  where (zipimpl0_.COUNTRY_NAME ilike ?)=true and zipimpl0_.ZIP_CODE<>? and (zipimpl0_.ZIP_CODE is not null) and zipimpl0_.CITY_NAME<>? and (zipimpl0_.CITY_NAME is not null)
+  order by zipimpl0_.COUNTRY_NAME asc, zipimpl0_.CITY_NAME asc, zipimpl0_.ZIP_CODE asc
   limit ?
   -- '%ustr%', '', '', 100
 
@@ -189,10 +189,10 @@ sql, executed 1x:
 count: 1
 Zip in this order: 9113
 sql, executed 1x:
-  select this_.{5 columns}
-  from ZIP this_
-  where (not (this_.COUNTRY_NAME=? or this_.COUNTRY_NAME is null) and this_.ZIP_CODE ilike ? and this_.CITY_NAME ilike ?)
-  order by this_.COUNTRY_NAME asc, this_.CITY_NAME asc, this_.ZIP_CODE asc
+  select zipimpl0_.{5 columns}
+  from ZIP zipimpl0_
+  where zipimpl0_.COUNTRY_NAME<>? and (zipimpl0_.COUNTRY_NAME is not null) and (zipimpl0_.ZIP_CODE ilike ?)=true and (zipimpl0_.CITY_NAME ilike ?)=true
+  order by zipimpl0_.COUNTRY_NAME asc, zipimpl0_.CITY_NAME asc, zipimpl0_.ZIP_CODE asc
   limit ?
   -- '', '80%', '%a%', 1
 
@@ -200,10 +200,10 @@ sql, executed 1x:
 count: 5
 Zip in this order: 9113 9112 9111 9115 9114
 sql, executed 1x:
-  select this_.{5 columns}
-  from ZIP this_
-  where (not (this_.COUNTRY_NAME=? or this_.COUNTRY_NAME is null) and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null) and not (this_.CITY_NAME=? or this_.CITY_NAME is null))
-  order by this_.COUNTRY_NAME asc, this_.CITY_NAME asc, this_.ZIP_CODE asc
+  select zipimpl0_.{5 columns}
+  from ZIP zipimpl0_
+  where zipimpl0_.COUNTRY_NAME<>? and (zipimpl0_.COUNTRY_NAME is not null) and zipimpl0_.ZIP_CODE<>? and (zipimpl0_.ZIP_CODE is not null) and zipimpl0_.CITY_NAME<>? and (zipimpl0_.CITY_NAME is not null)
+  order by zipimpl0_.COUNTRY_NAME asc, zipimpl0_.CITY_NAME asc, zipimpl0_.ZIP_CODE asc
   limit ?
   -- '', '', '', 100
 
@@ -211,10 +211,10 @@ sql, executed 1x:
 count: 2
 Zip in this order: 9113 9112
 sql, executed 1x:
-  select this_.{5 columns}
-  from ZIP this_
-  where (not (this_.COUNTRY_NAME=? or this_.COUNTRY_NAME is null) and this_.PROVINCE ilike ? and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null) and not (this_.CITY_NAME=? or this_.CITY_NAME is null))
-  order by this_.COUNTRY_NAME asc, this_.CITY_NAME asc, this_.ZIP_CODE asc
+  select zipimpl0_.{5 columns}
+  from ZIP zipimpl0_
+  where zipimpl0_.COUNTRY_NAME<>? and (zipimpl0_.COUNTRY_NAME is not null) and (zipimpl0_.PROVINCE ilike ?)=true and zipimpl0_.ZIP_CODE<>? and (zipimpl0_.ZIP_CODE is not null) and zipimpl0_.CITY_NAME<>? and (zipimpl0_.CITY_NAME is not null)
+  order by zipimpl0_.COUNTRY_NAME asc, zipimpl0_.CITY_NAME asc, zipimpl0_.ZIP_CODE asc
   limit ?
   -- '', '%styr%', '', '', 100
 
@@ -222,10 +222,10 @@ sql, executed 1x:
 count: 1
 Zip in this order: 9113
 sql, executed 1x:
-  select this_.{5 columns}
-  from ZIP this_
-  where (this_.COUNTRY_NAME ilike ? and this_.PROVINCE ilike ? and this_.ZIP_CODE ilike ? and this_.CITY_NAME ilike ?)
-  order by this_.COUNTRY_NAME asc, this_.CITY_NAME asc, this_.ZIP_CODE asc
+  select zipimpl0_.{5 columns}
+  from ZIP zipimpl0_
+  where (zipimpl0_.COUNTRY_NAME ilike ?)=true and (zipimpl0_.PROVINCE ilike ?)=true and (zipimpl0_.ZIP_CODE ilike ?)=true and (zipimpl0_.CITY_NAME ilike ?)=true
+  order by zipimpl0_.COUNTRY_NAME asc, zipimpl0_.CITY_NAME asc, zipimpl0_.ZIP_CODE asc
   limit ?
   -- '%austria%', '%styria%', '80%', '%graz%', 1
 

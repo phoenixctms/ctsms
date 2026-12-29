@@ -9,10 +9,11 @@ package org.phoenixctms.ctsms.domain;
 
 import java.util.Collection;
 
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.enumeration.JobModule;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.vo.JobTypeVO;
@@ -28,7 +29,7 @@ public class JobTypeDaoImpl
 	 * {@inheritDoc}
 	 */
 	protected Collection<JobType> handleFindByModuleTrialVisibleId(JobModule module, Long trialId, Boolean visible, Long typeId) {
-		org.hibernate.Criteria typeCriteria = this.getSession().createCriteria(JobType.class);
+		Criteria typeCriteria = this.createCriteria(JobType.class);
 		typeCriteria.setCacheable(true);
 		if (module != null) {
 			typeCriteria.add(Restrictions.eq("module", module));

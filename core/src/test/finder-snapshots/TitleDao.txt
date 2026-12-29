@@ -2,10 +2,10 @@
 count: 2
 in this order: 'Dipl.-Ing.' 'Dr.'
 sql, executed 1x:
-  select distinct this_.TITLE as y0_
-  from TITLE this_
-  where this_.TITLE ilike ? and not (this_.TITLE=? or this_.TITLE is null)
-  order by this_.TITLE asc
+  select distinct titleimpl0_.TITLE as col_0_0_
+  from TITLE titleimpl0_
+  where (titleimpl0_.TITLE ilike ?)=true and titleimpl0_.TITLE<>? and (titleimpl0_.TITLE is not null)
+  order by titleimpl0_.TITLE asc
   limit ?
   -- 'd%', '', 100
 
@@ -13,10 +13,10 @@ sql, executed 1x:
 count: 3
 in this order: 'Dipl.-Ing.' 'Dr.' 'Mag.'
 sql, executed 1x:
-  select distinct this_.TITLE as y0_
-  from TITLE this_
-  where not (this_.TITLE=? or this_.TITLE is null) and not (this_.TITLE=? or this_.TITLE is null)
-  order by this_.TITLE asc
+  select distinct titleimpl0_.TITLE as col_0_0_
+  from TITLE titleimpl0_
+  where titleimpl0_.TITLE<>? and (titleimpl0_.TITLE is not null) and titleimpl0_.TITLE<>? and (titleimpl0_.TITLE is not null)
+  order by titleimpl0_.TITLE asc
   limit ?
   -- '', '', 100
 
@@ -24,10 +24,10 @@ sql, executed 1x:
 count: 1
 in this order: 'Dipl.-Ing.'
 sql, executed 1x:
-  select distinct this_.TITLE as y0_
-  from TITLE this_
-  where not (this_.TITLE=? or this_.TITLE is null) and not (this_.TITLE=? or this_.TITLE is null)
-  order by this_.TITLE asc
+  select distinct titleimpl0_.TITLE as col_0_0_
+  from TITLE titleimpl0_
+  where titleimpl0_.TITLE<>? and (titleimpl0_.TITLE is not null) and titleimpl0_.TITLE<>? and (titleimpl0_.TITLE is not null)
+  order by titleimpl0_.TITLE asc
   limit ?
   -- '', '', 1
 

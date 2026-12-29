@@ -11,10 +11,11 @@ import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.Collection;
 
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.security.CipherText;
 import org.phoenixctms.ctsms.security.CryptoUtil;
 import org.phoenixctms.ctsms.security.SearchHashColumn;
@@ -87,8 +88,8 @@ public class ProcedureDaoImpl
 		return RE_ENCRYPTERS;
 	}
 
-	private org.hibernate.Criteria createProcedureCriteria() {
-		org.hibernate.Criteria procedureCriteria = this.getSession().createCriteria(Procedure.class);
+	private Criteria createProcedureCriteria() {
+		Criteria procedureCriteria = this.createCriteria(Procedure.class);
 		return procedureCriteria;
 	}
 
@@ -98,7 +99,7 @@ public class ProcedureDaoImpl
 	 */
 	@Override
 	protected Collection<Procedure> handleFindByProband(Long probandId, PSFVO psf) throws Exception {
-		org.hibernate.Criteria procedureCriteria = createProcedureCriteria();
+		Criteria procedureCriteria = createProcedureCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(Procedure.class, procedureCriteria);
 		if (probandId != null) {
 			procedureCriteria.add(Restrictions.eq("proband.id", probandId.longValue()));
@@ -112,7 +113,7 @@ public class ProcedureDaoImpl
 	 */
 	@Override
 	protected Collection<Procedure> handleFindCollidingProbandCodeInterval(Long probandId, Long codeId, Timestamp from, Timestamp to) {
-		org.hibernate.Criteria procedureCriteria = createProcedureCriteria();
+		Criteria procedureCriteria = createProcedureCriteria();
 		if (from != null) {
 			procedureCriteria.add(Restrictions.isNotNull("start"));
 			CriteriaUtil.applyStopOptionalIntervalCriterion(procedureCriteria, from, to, null, true);
@@ -128,7 +129,7 @@ public class ProcedureDaoImpl
 
 	@Override
 	protected long handleGetCount(Long probandId) throws Exception {
-		org.hibernate.Criteria procedureCriteria = createProcedureCriteria();
+		Criteria procedureCriteria = createProcedureCriteria();
 		if (probandId != null) {
 			procedureCriteria.add(Restrictions.eq("proband.id", probandId.longValue()));
 		}

@@ -14,15 +14,16 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Set;
 
-import org.hibernate.criterion.CriteriaSpecification;
-import org.hibernate.criterion.MatchMode;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.compare.VOIDComparator;
 import org.phoenixctms.ctsms.query.CategoryCriterion;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaSpecification;
+import org.phoenixctms.ctsms.query.criteria.MatchMode;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.security.CipherText;
 import org.phoenixctms.ctsms.security.CryptoUtil;
 import org.phoenixctms.ctsms.security.SearchHashColumn;
@@ -114,14 +115,14 @@ public class MedicationDaoImpl
 		return result;
 	}
 
-	private org.hibernate.Criteria createMedicationCriteria() {
-		org.hibernate.Criteria medicationCriteria = this.getSession().createCriteria(Medication.class);
+	private Criteria createMedicationCriteria() {
+		Criteria medicationCriteria = this.createCriteria(Medication.class);
 		return medicationCriteria;
 	}
 
 	@Override
 	protected Collection<Medication> handleFindByProband(Long probandId, PSFVO psf) throws Exception {
-		org.hibernate.Criteria medicationCriteria = createMedicationCriteria();
+		Criteria medicationCriteria = createMedicationCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(Medication.class, medicationCriteria);
 		if (probandId != null) {
 			medicationCriteria.add(Restrictions.eq("proband.id", probandId.longValue()));
@@ -133,7 +134,7 @@ public class MedicationDaoImpl
 	@Override
 	protected Collection<Medication> handleFindCollidingProbandDiagnosisProcedureAspSubstancesInterval(Long probandId, Long diagnosisId, Long procedureId, Long aspId,
 			Set<Long> aspSubstanceIds, Timestamp from, Timestamp to) throws Exception {
-		org.hibernate.Criteria medicationCriteria = createMedicationCriteria();
+		Criteria medicationCriteria = createMedicationCriteria();
 		if (from != null) {
 			medicationCriteria.add(Restrictions.isNotNull("start"));
 			CriteriaUtil.applyStopOptionalIntervalCriterion(medicationCriteria, from, to, null, true);
@@ -155,7 +156,7 @@ public class MedicationDaoImpl
 			medicationCriteria.add(Restrictions.eq("asp.id", aspId.longValue()));
 		}
 		if (aspSubstanceIds != null && aspSubstanceIds.size() > 0) {
-			org.hibernate.Criteria substancesCriteria = medicationCriteria.createCriteria("substances", CriteriaSpecification.INNER_JOIN);
+			Criteria substancesCriteria = medicationCriteria.createCriteria("substances", CriteriaSpecification.INNER_JOIN);
 			substancesCriteria.add(Restrictions.in("id", aspSubstanceIds));
 		}
 		return medicationCriteria.list();
@@ -163,7 +164,7 @@ public class MedicationDaoImpl
 
 	@Override
 	protected Collection<String> handleFindDoseUnits(String doseUnitPrefix, Integer limit) throws Exception {
-		org.hibernate.Criteria medicationCriteria = createMedicationCriteria();
+		Criteria medicationCriteria = createMedicationCriteria();
 		CategoryCriterion.apply(medicationCriteria, new CategoryCriterion(doseUnitPrefix, "doseUnit", MatchMode.START));
 		medicationCriteria.add(Restrictions.not(Restrictions.or(Restrictions.eq("doseUnit", ""), Restrictions.isNull("doseUnit"))));
 		medicationCriteria.addOrder(Order.asc("doseUnit"));
@@ -175,7 +176,7 @@ public class MedicationDaoImpl
 
 	@Override
 	protected long handleGetCount(Long probandId, Long diagnosisId, Long procedureId) throws Exception {
-		org.hibernate.Criteria medicationCriteria = createMedicationCriteria();
+		Criteria medicationCriteria = createMedicationCriteria();
 		if (probandId != null) {
 			medicationCriteria.add(Restrictions.eq("proband.id", probandId.longValue()));
 		}

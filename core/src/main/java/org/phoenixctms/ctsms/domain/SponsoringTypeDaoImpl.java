@@ -9,6 +9,7 @@ package org.phoenixctms.ctsms.domain;
 import java.util.Collection;
 
 import org.phoenixctms.ctsms.query.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.vo.SponsoringTypeVO;
@@ -19,8 +20,8 @@ import org.phoenixctms.ctsms.vo.SponsoringTypeVO;
 public class SponsoringTypeDaoImpl
 		extends SponsoringTypeDaoBase {
 
-	private org.hibernate.Criteria createSponsoringTypeCriteria() {
-		org.hibernate.Criteria sponsoringTypeCriteria = this.getSession().createCriteria(SponsoringType.class);
+	private Criteria createSponsoringTypeCriteria() {
+		Criteria sponsoringTypeCriteria = this.createCriteria(SponsoringType.class);
 		sponsoringTypeCriteria.setCacheable(true);
 		return sponsoringTypeCriteria;
 	}
@@ -30,7 +31,7 @@ public class SponsoringTypeDaoImpl
 	 */
 	@Override
 	protected Collection<SponsoringType> handleFindByVisibleId(Boolean visible, Long typeId) {
-		org.hibernate.Criteria sponsoringTypeCriteria = createSponsoringTypeCriteria();
+		Criteria sponsoringTypeCriteria = createSponsoringTypeCriteria();
 		CriteriaUtil.applyVisibleIdCriterion("visible", sponsoringTypeCriteria, visible, typeId);
 		return sponsoringTypeCriteria.list();
 	}

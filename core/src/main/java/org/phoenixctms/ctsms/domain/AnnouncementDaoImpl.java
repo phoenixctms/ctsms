@@ -6,8 +6,9 @@
  */
 package org.phoenixctms.ctsms.domain;
 
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.vo.AnnouncementVO;
 
 /**
@@ -42,7 +43,7 @@ public class AnnouncementDaoImpl
 	 */
 	@Override
 	protected Announcement handleGetAnnouncement() {
-		org.hibernate.Criteria announcementCriteria = this.getSession().createCriteria(Announcement.class);
+		Criteria announcementCriteria = this.createCriteria(Announcement.class);
 		// not cacheable: announcements are created/hidden by dbtool (another JVM), which cannot invalidate the query cache
 		announcementCriteria.add(Restrictions.eq("visible", true));
 		announcementCriteria.addOrder(Order.desc("timestamp"));

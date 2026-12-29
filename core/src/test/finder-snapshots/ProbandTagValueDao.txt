@@ -3,12 +3,12 @@ count: 1
 ProbandTagValue in this order: 8472
 row count: 3
 sql, executed 1x:
-  select count(*) as y0_
-  from PROBAND_TAG_VALUE this_
+  select count(*) as col_0_0_
+  from PROBAND_TAG_VALUE probandtag0_
 sql, executed 1x:
-  select this_.{9 columns}
-  from PROBAND_TAG_VALUE this_
-  order by this_.ID desc
+  select probandtag0_.{9 columns}
+  from PROBAND_TAG_VALUE probandtag0_
+  order by probandtag0_.ID desc
   limit ?
   offset ?
   -- 1, 1
@@ -17,22 +17,22 @@ sql, executed 1x:
 count: 2
 ProbandTagValue in any order: 8471 8472
 sql, executed 1x:
-  select this_.{9 columns}
-  from PROBAND_TAG_VALUE this_
-  where this_.PROBAND_FK=?
+  select probandtag0_.{9 columns}
+  from PROBAND_TAG_VALUE probandtag0_
+  where probandtag0_.PROBAND_FK=?
   -- 1002
 
 == getCount: all
 value: 3
 sql, executed 1x:
-  select count(*) as y0_
-  from PROBAND_TAG_VALUE this_
+  select count(*) as col_0_0_
+  from PROBAND_TAG_VALUE probandtag0_
 
 == getCount: proband
 value: 2
 sql, executed 1x:
-  select count(*) as y0_
-  from PROBAND_TAG_VALUE this_
-  where this_.PROBAND_FK=?
+  select count(*) as col_0_0_
+  from PROBAND_TAG_VALUE probandtag0_
+  where probandtag0_.PROBAND_FK=?
   -- 1002
 

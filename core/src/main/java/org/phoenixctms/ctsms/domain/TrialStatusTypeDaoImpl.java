@@ -11,10 +11,11 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
 
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.compare.EntityIDComparator;
 import org.phoenixctms.ctsms.compare.VOIDComparator;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.vo.TrialStatusActionVO;
@@ -29,8 +30,8 @@ public class TrialStatusTypeDaoImpl
 	private final static EntityIDComparator ID_COMPARATOR = new EntityIDComparator<TrialStatusType>(false);
 	private final static VOIDComparator ACTION_ID_COMPARATOR = new VOIDComparator<TrialStatusActionVO>(false);
 
-	private org.hibernate.Criteria createTrialStatusTypeCriteria() {
-		org.hibernate.Criteria trialStatusTypeCriteria = this.getSession().createCriteria(TrialStatusType.class);
+	private Criteria createTrialStatusTypeCriteria() {
+		Criteria trialStatusTypeCriteria = this.createCriteria(TrialStatusType.class);
 		trialStatusTypeCriteria.setCacheable(true);
 		return trialStatusTypeCriteria;
 	}
@@ -40,7 +41,7 @@ public class TrialStatusTypeDaoImpl
 	 */
 	@Override
 	protected Collection<TrialStatusType> handleFindInitialStates() {
-		org.hibernate.Criteria trialStatusTypeCriteria = createTrialStatusTypeCriteria();
+		Criteria trialStatusTypeCriteria = createTrialStatusTypeCriteria();
 		trialStatusTypeCriteria.add(Restrictions.eq("initial", true));
 		trialStatusTypeCriteria.addOrder(Order.asc("id"));
 		return trialStatusTypeCriteria.list();

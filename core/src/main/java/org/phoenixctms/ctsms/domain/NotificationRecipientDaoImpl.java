@@ -8,9 +8,10 @@ package org.phoenixctms.ctsms.domain;
 
 import java.util.Collection;
 
-import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.util.DefaultSettings;
 import org.phoenixctms.ctsms.util.SettingCodes;
 import org.phoenixctms.ctsms.util.Settings;
@@ -27,7 +28,7 @@ public class NotificationRecipientDaoImpl
 	@Override
 	protected Collection<NotificationRecipient> handleFindPending(Long notificationId, Long departmentId,
 			PSFVO psf) throws Exception {
-		org.hibernate.Criteria notificationRecipientCriteria = this.getSession().createCriteria(NotificationRecipient.class);
+		Criteria notificationRecipientCriteria = this.createCriteria(NotificationRecipient.class);
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(NotificationRecipient.class, notificationRecipientCriteria);
 		if (notificationId != null) {
 			notificationRecipientCriteria.add(Restrictions.eq("notification.id", notificationId.longValue()));

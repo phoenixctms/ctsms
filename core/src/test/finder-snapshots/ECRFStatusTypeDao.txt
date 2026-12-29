@@ -2,10 +2,10 @@
 count: 1
 ECRFStatusType in this order: 2041
 sql, executed 1x:
-  select this_.{14 columns}
-  from ecrf_status_type this_
-  where this_.INITIAL=?
-  order by this_.ID asc
+  select ecrfstatus0_.{14 columns}
+  from ecrf_status_type ecrfstatus0_
+  where ecrfstatus0_.INITIAL=?
+  order by ecrfstatus0_.ID asc
   -- true
 sql, executed 1x:
   select actions0_.E_C_R_F_STATUS_TYPES_FK, actions0_.ACTIONS_FK, ecrfstatus1_.ID, ecrfstatus1_.ACTION

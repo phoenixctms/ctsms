@@ -12,15 +12,15 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
 
-import org.hibernate.criterion.MatchMode;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.compare.FieldComparator;
 import org.phoenixctms.ctsms.enumeration.DBModule;
 import org.phoenixctms.ctsms.query.CategoryCriterion;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.MatchMode;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.util.DefaultSettings;
 import org.phoenixctms.ctsms.util.SettingCodes;
 import org.phoenixctms.ctsms.util.Settings;
@@ -39,8 +39,8 @@ import org.phoenixctms.ctsms.vocycle.CriteriaGraph;
 public class CriteriaDaoImpl
 		extends CriteriaDaoBase {
 
-	private org.hibernate.Criteria createCriteriaCriteria() {
-		org.hibernate.Criteria criteriaCriteria = this.getSession().createCriteria(Criteria.class);
+	private org.phoenixctms.ctsms.query.criteria.Criteria createCriteriaCriteria() {
+		org.phoenixctms.ctsms.query.criteria.Criteria criteriaCriteria = this.createCriteria(Criteria.class);
 		return criteriaCriteria;
 	}
 
@@ -132,7 +132,7 @@ public class CriteriaDaoImpl
 	@Override
 	protected Collection<Criteria> handleFindByModule(DBModule module, Boolean loadByDefault, PSFVO psf)
 			throws Exception {
-		org.hibernate.Criteria criteriaCriteria = createCriteriaCriteria();
+		org.phoenixctms.ctsms.query.criteria.Criteria criteriaCriteria = createCriteriaCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(Criteria.class, criteriaCriteria);
 		if (module != null) {
 			criteriaCriteria.add(Restrictions.eq("module", module));
@@ -147,7 +147,7 @@ public class CriteriaDaoImpl
 	@Override
 	protected Collection<Criteria> handleFindByModuleCategory(DBModule module,
 			String category, Boolean loadByDefault, PSFVO psf) throws Exception {
-		org.hibernate.Criteria criteriaCriteria = createCriteriaCriteria();
+		org.phoenixctms.ctsms.query.criteria.Criteria criteriaCriteria = createCriteriaCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(Criteria.class, criteriaCriteria);
 		if (module != null) {
 			criteriaCriteria.add(Restrictions.eq("module", module));
@@ -167,7 +167,7 @@ public class CriteriaDaoImpl
 	@Override
 	protected Collection<String> handleFindCategories(DBModule module, String categoryPrefix, Integer limit)
 			throws Exception {
-		org.hibernate.Criteria criteriaCriteria = createCriteriaCriteria();
+		org.phoenixctms.ctsms.query.criteria.Criteria criteriaCriteria = createCriteriaCriteria();
 		if (module != null) {
 			criteriaCriteria.add(Restrictions.eq("module", module));
 		}
