@@ -76,7 +76,7 @@ public class InputFieldValueDaoImpl
 		inputFieldValue.setFileValue(null);
 		super.remove(inputFieldValue);
 		if (fileValue != null && handleGetFileValueCount(fileValue.getId()) == 0l) {
-			this.getSession().delete(fileValue);
+			this.getSession().remove(fileValue);
 		}
 	}
 

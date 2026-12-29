@@ -14,7 +14,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 
 import java.util.Set;
-import org.hibernate.Query;
+import org.hibernate.query.Query;
 import org.phoenixctms.ctsms.enumeration.DBModule;
 import org.phoenixctms.ctsms.enumeration.FileModule;
 import org.phoenixctms.ctsms.enumeration.InputFieldType;

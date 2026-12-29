@@ -373,9 +373,9 @@ public class ToolsServiceImpl
 		}
 		Cache cache = sessionFactory.getCache();
 		if (cache != null) {
-			cache.evictCollectionRegions();
+			cache.evictCollectionData();
 			cache.evictDefaultQueryRegion();
-			cache.evictEntityRegions();
+			cache.evictEntityData();
 			cache.evictQueryRegions();
 		}
 	}

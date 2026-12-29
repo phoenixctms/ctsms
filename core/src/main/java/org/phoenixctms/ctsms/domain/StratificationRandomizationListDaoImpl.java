@@ -98,7 +98,7 @@ public class StratificationRandomizationListDaoImpl
 					"count(*) as selectionSetValuesCount",
 					"{alias}.id having count(*) = " + selectionSetValueIds.size(),
 					new String[] { "selectionSetValuesCount" },
-					new org.hibernate.type.Type[] { StandardBasicTypes.LONG }));
+					new org.hibernate.type.BindableType[] { StandardBasicTypes.LONG }));
 			stratificationRandomizationListCriteria.setProjection(proj);
 			ArrayList<StratificationRandomizationList> result = new ArrayList<StratificationRandomizationList>();
 			Iterator it = stratificationRandomizationListCriteria.list().iterator();

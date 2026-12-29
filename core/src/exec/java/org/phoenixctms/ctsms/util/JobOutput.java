@@ -4,7 +4,7 @@ import java.nio.charset.Charset;
 import java.text.MessageFormat;
 import java.util.Date;
 
-import javax.mail.internet.MimeMessage;
+import jakarta.mail.internet.MimeMessage;
 
 import org.apache.commons.cli.CommandLine;
 import org.apache.commons.cli.Option;

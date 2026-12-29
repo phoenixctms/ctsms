@@ -139,7 +139,7 @@ public class ECRFFieldStatusEntryDaoImpl
 					"max({alias}.id) as maxId",
 					"{alias}.queue",
 					new String[] { "maxId" },
-					new org.hibernate.type.Type[] { StandardBasicTypes.LONG }));
+					new org.hibernate.type.BindableType[] { StandardBasicTypes.LONG }));
 			subQuery.setProjection(proj);
 		}
 		return subQuery;
