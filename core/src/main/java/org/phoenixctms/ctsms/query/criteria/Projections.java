@@ -82,6 +82,13 @@ public final class Projections {
 	}
 
 	/**
+	 * An expression in SQL, one column with an alias ("sum({alias}.size) as total"). "{alias}.column" is a column of the root of the query.
+	 */
+	public static Projection sqlProjection(String sql, String[] columnAliases, Type[] types) {
+		return new SqlProjection(sql, columnAliases, types);
+	}
+
+	/**
 	 * An aggregate in SQL, one column with an alias ("max({alias}.id) as maxId"). "{alias}.column" is a column of the root of the query.
 	 */
 	public static Projection sqlGroupProjection(String sql, String groupBy, String[] columnAliases, Type[] types) {

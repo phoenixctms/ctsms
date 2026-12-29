@@ -395,6 +395,34 @@ public class CriteriaRenderingTest {
 		check(groups().setProjection(Projections.rowCount()).setProjection(null), "select this_" + GROUP);
 	}
 
+	/**
+	 * As the activity in the journal: an expression to group by, and one next to it that is not.
+	 */
+	@Test
+	public void sqlProjections() {
+		Criteria criteria = new Criteria(session, JournalEntry.class);
+		criteria.createAlias("criteria", "criteria", CriteriaSpecification.LEFT_JOIN);
+		criteria.setProjection(Projections.projectionList()
+				.add(Projections.sqlGroupProjection("date_trunc('hour', {alias}.modified_timestamp) as modifiedHour", "date_trunc('hour', {alias}.modified_timestamp)",
+						new String[] { "modifiedHour" }, new Type[] { StandardBasicTypes.TIMESTAMP }))
+				.add(Projections.groupProperty("systemMessage"))
+				.add(Projections.groupProperty("criteria.module"))
+				.add(Projections.rowCount())
+				.add(Projections.sqlProjection("sum(case when {alias}.system_message_code = 'logon' then 1 else 0 end) as logonCount", new String[] { "logonCount" },
+						new Type[] { StandardBasicTypes.LONG })));
+		String sql = check(criteria,
+				"select cast(sql('date_trunc(''hour'', ?)', this_.modifiedTimestamp) as timestamp), this_.systemMessage, criteria_.module, count(*),"
+						+ " cast(sql('sum(case when ? = ''logon'' then 1 else 0 end)', this_.systemMessageCode) as long)" + JOURNAL
+						+ " left join this_.criteria criteria_ group by sql('date_trunc(''hour'', ?)', this_.modifiedTimestamp), this_.systemMessage, criteria_.module");
+		assertTrue(sql.startsWith("select cast(date_trunc('hour', "), sql);
+		assertTrue(sql.contains("cast(sum(case when "), sql);
+		assertTrue(sql.contains(" group by date_trunc('hour', "), sql);
+		checkProjection(Projections.sqlProjection("max({alias}.id) as maxId", new String[] { "maxId" }, new Type[] { StandardBasicTypes.LONG }),
+				"cast(sql('max(?)', this_.id) as long)" + JOURNAL);
+		expectThrows(IllegalArgumentException.class,
+				() -> Projections.sqlProjection("max({alias}.id)", new String[] { "maxId" }, new Type[] { StandardBasicTypes.LONG }));
+	}
+
 	private static Projection sqlMax(String sql, String groupBy) {
 		return Projections.sqlGroupProjection(sql, groupBy, new String[] { "maxId" }, new Type[] { StandardBasicTypes.LONG });
 	}

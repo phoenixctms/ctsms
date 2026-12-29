@@ -22,5 +22,5 @@ What differs from the legacy API:
 - SQL conditions name columns as `{alias}.column`, and must not have a question mark within a text.
 - Results are those of the query: a left joined collection is not initialized with the rows found.
 - `in` with an empty list finds nothing, instead of failing in the database. Long lists are split and filled up.
-- `sqlGroupProjection` is for one column (`"max({alias}.id) as maxId"`). The columns to group by may be followed by a `having`.
-- Not there (yet): `sqlProjection`, sorting by SQL, projections with an alias, `Property.forName`.
+- `sqlProjection` and `sqlGroupProjection` are for one column (`"max({alias}.id) as maxId"`). The columns to group by may be followed by a `having`.
+- Not there (yet): sorting by SQL, projections with an alias, `Property.forName`.
