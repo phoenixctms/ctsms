@@ -8,10 +8,11 @@ package org.phoenixctms.ctsms.domain;
 
 import java.util.Collection;
 
-import org.hibernate.criterion.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 
 import org.phoenixctms.ctsms.enumeration.HyperlinkModule;
-import org.phoenixctms.ctsms.query.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.CriteriaUtil;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.vo.HyperlinkCategoryVO;
@@ -25,7 +26,7 @@ public class HyperlinkCategoryDaoImpl
 	@Override
 	protected Collection<HyperlinkCategory> handleFindByModuleVisibleId(
 			HyperlinkModule module, Boolean visible, Long criteriaId) throws Exception {
-		org.hibernate.Criteria categoryCriteria = this.getSession().createCriteria(HyperlinkCategory.class);
+		Criteria categoryCriteria = this.createCriteria(HyperlinkCategory.class);
 		categoryCriteria.setCacheable(true);
 		if (module != null) {
 			categoryCriteria.add(Restrictions.eq("module", module));
