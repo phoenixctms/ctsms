@@ -8,7 +8,8 @@ package org.phoenixctms.ctsms.domain;
 
 import java.util.Collection;
 
-import org.phoenixctms.ctsms.query.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaUtil;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.vo.SurveyStatusTypeVO;
@@ -19,8 +20,8 @@ import org.phoenixctms.ctsms.vo.SurveyStatusTypeVO;
 public class SurveyStatusTypeDaoImpl
 		extends SurveyStatusTypeDaoBase {
 
-	private org.hibernate.Criteria createSurveyStatusTypeCriteria() {
-		org.hibernate.Criteria surveyStatusTypeCriteria = this.getSession().createCriteria(SurveyStatusType.class);
+	private Criteria createSurveyStatusTypeCriteria() {
+		Criteria surveyStatusTypeCriteria = this.createCriteria(SurveyStatusType.class);
 		surveyStatusTypeCriteria.setCacheable(true);
 		return surveyStatusTypeCriteria;
 	}
@@ -30,7 +31,7 @@ public class SurveyStatusTypeDaoImpl
 	 */
 	@Override
 	protected Collection<SurveyStatusType> handleFindByVisibleId(Boolean visible, Long typeId) {
-		org.hibernate.Criteria surveyStatusTypeCriteria = createSurveyStatusTypeCriteria();
+		Criteria surveyStatusTypeCriteria = createSurveyStatusTypeCriteria();
 		CriteriaUtil.applyVisibleIdCriterion("visible", surveyStatusTypeCriteria, visible, typeId);
 		return surveyStatusTypeCriteria.list();
 	}
