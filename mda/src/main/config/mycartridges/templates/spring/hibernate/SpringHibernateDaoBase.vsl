@@ -35,8 +35,8 @@ package $entity.packageName;
 #end
 
 import org.phoenixctms.ctsms.VOCacheContext;
+import org.phoenixctms.ctsms.query.criteria.Order;
 import org.phoenixctms.ctsms.security.reencrypt.ReEncrypter;
-import org.hibernate.criterion.Order;
 import org.hibernate.LockMode;
 /**
  * <p>
@@ -248,7 +248,7 @@ public abstract class $entity.daoBaseName
     {
         try
         {
-            final ${hibernateUtils.basePackage}.Criteria criteria = this.getSession().createCriteria(${entity.fullyQualifiedEntityImplementationName}.class);
+            final org.phoenixctms.ctsms.query.criteria.Criteria criteria = this.createCriteria(${entity.fullyQualifiedEntityImplementationName}.class);
             if (pageNumber > 0 && pageSize > 0)
             {
                 criteria.setFirstResult(this.calculateFirstResult(pageNumber, pageSize));
@@ -271,7 +271,7 @@ public abstract class $entity.daoBaseName
     {
         try
         {
-            final ${hibernateUtils.basePackage}.Criteria criteria = this.getSession().createCriteria(${entity.fullyQualifiedEntityImplementationName}.class);
+            final org.phoenixctms.ctsms.query.criteria.Criteria criteria = this.createCriteria(${entity.fullyQualifiedEntityImplementationName}.class);
             if (pageNumber > 0 && pageSize > 0)
             {
                 criteria.setFirstResult(this.calculateFirstResult(pageNumber, pageSize));
@@ -826,7 +826,7 @@ public abstract class $entity.daoBaseName
 #set($criteriaClass = $criteriaArgument.type)
 #foreach($criteriaAttribute in $criteriaClass.getAttributes(true))
 #if($criteriaAttribute.matchModePresent)
-#set($matchModeArgument = ", ${hibernateUtils.criterionPackage}.MatchMode.${criteriaAttribute.matchModeConstant}")
+#set($matchModeArgument = ", org.phoenixctms.ctsms.query.criteria.MatchMode.${criteriaAttribute.matchModeConstant}")
 #else
 #set($matchModeArgument = "")
 #end

@@ -11,6 +11,7 @@ package $springTypesPackage;
 #end
 
 import java.util.regex.Pattern;
+import org.phoenixctms.ctsms.query.criteria.MatchMode;
 
 /**
  * A <code>${criteriaSearchBaseName}Parameter</code> represents a parameter for a <code>${criteriaSearchBaseName}</code>.
@@ -50,7 +51,7 @@ public class ${criteriaSearchBaseName}Parameter
 
     private Object parameterValue;
     private String parameterPattern;
-    private ${hibernateUtils.criterionPackage}.MatchMode matchMode = null;
+    private MatchMode matchMode = null;
     private int orderDirection = ORDER_UNSET;
     private int orderRelevance = RELEVANCE_UNSET;
 
@@ -187,7 +188,7 @@ public class ${criteriaSearchBaseName}Parameter
         Object parameterValueIn,
         String parameterPatternIn,
         boolean searchIfNull,
-        ${hibernateUtils.criterionPackage}.MatchMode matchModeIn)
+        MatchMode matchModeIn)
     {
          this(parameterValueIn, parameterPatternIn, searchIfNull);
          this.matchMode = matchModeIn;
@@ -206,7 +207,7 @@ public class ${criteriaSearchBaseName}Parameter
         String parameterValueIn,
         String parameterPatternIn,
         boolean searchIfNull,
-        ${hibernateUtils.criterionPackage}.MatchMode matchModeIn)
+        MatchMode matchModeIn)
     {
         this(parameterValueIn, parameterPatternIn, searchIfNull);
         this.matchMode = matchModeIn;
@@ -225,7 +226,7 @@ public class ${criteriaSearchBaseName}Parameter
         String[] parameterValueIn,
         String parameterPatternIn,
         boolean searchIfNull,
-        ${hibernateUtils.criterionPackage}.MatchMode matchModeIn)
+        MatchMode matchModeIn)
     {
         this(parameterValueIn, parameterPatternIn, searchIfNull);
         this.matchMode = matchModeIn;
@@ -246,7 +247,7 @@ public class ${criteriaSearchBaseName}Parameter
         String parameterPatternIn,
         boolean searchIfNull,
         int comparatorIn,
-        ${hibernateUtils.criterionPackage}.MatchMode matchModeIn)
+        MatchMode matchModeIn)
     {
         this(parameterValueIn, parameterPatternIn, searchIfNull, comparatorIn);
         this.matchMode = matchModeIn;
@@ -264,7 +265,7 @@ public class ${criteriaSearchBaseName}Parameter
         Object parameterValueIn,
         String parameterPatternIn,
         int comparatorIn,
-        ${hibernateUtils.criterionPackage}.MatchMode matchModeIn)
+        MatchMode matchModeIn)
     {
         this(parameterValueIn, parameterPatternIn, comparatorIn);
         this.matchMode = matchModeIn;
@@ -280,7 +281,7 @@ public class ${criteriaSearchBaseName}Parameter
     public ${criteriaSearchBaseName}Parameter(
         Object parameterValueIn,
         String parameterPatternIn,
-        ${hibernateUtils.criterionPackage}.MatchMode matchModeIn)
+        MatchMode matchModeIn)
     {
         this(parameterValueIn, parameterPatternIn);
         this.matchMode = matchModeIn;
@@ -296,7 +297,7 @@ public class ${criteriaSearchBaseName}Parameter
     public ${criteriaSearchBaseName}Parameter(
         String parameterValueIn,
         String parameterPatternIn,
-        ${hibernateUtils.criterionPackage}.MatchMode matchModeIn)
+        MatchMode matchModeIn)
     {
         this(parameterValueIn, parameterPatternIn);
         this.matchMode = matchModeIn;
@@ -313,7 +314,7 @@ public class ${criteriaSearchBaseName}Parameter
     public ${criteriaSearchBaseName}Parameter(
         String[] parameterValueIn,
         String parameterPatternIn,
-        ${hibernateUtils.criterionPackage}.MatchMode matchModeIn)
+        MatchMode matchModeIn)
     {
         this(parameterValueIn, parameterPatternIn);
         this.matchMode = matchModeIn;
@@ -379,7 +380,7 @@ public class ${criteriaSearchBaseName}Parameter
     /**
      * @return The hibernate matchmode of this parameter.
      */
-    public ${hibernateUtils.criterionPackage}.MatchMode getMatchMode()
+    public MatchMode getMatchMode()
     {
         return this.matchMode;
     }
@@ -389,7 +390,7 @@ public class ${criteriaSearchBaseName}Parameter
      *
      * @param matchModeIn The hibernate matchmode.
      */
-    public void setMatchMode(${hibernateUtils.criterionPackage}.MatchMode matchModeIn)
+    public void setMatchMode(MatchMode matchModeIn)
     {
         this.matchMode = matchModeIn;
     }
