@@ -9,7 +9,8 @@ package org.phoenixctms.ctsms.domain;
 
 import java.util.Collection;
 
-import org.phoenixctms.ctsms.query.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaUtil;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.vo.MassMailTypeVO;
@@ -20,15 +21,15 @@ import org.phoenixctms.ctsms.vo.MassMailTypeVO;
 public class MassMailTypeDaoImpl
 		extends MassMailTypeDaoBase {
 
-	private org.hibernate.Criteria createMassMailTypeCriteria() {
-		org.hibernate.Criteria massMailTypeCriteria = this.getSession().createCriteria(MassMailType.class);
+	private Criteria createMassMailTypeCriteria() {
+		Criteria massMailTypeCriteria = this.createCriteria(MassMailType.class);
 		massMailTypeCriteria.setCacheable(true);
 		return massMailTypeCriteria;
 	}
 
 	@Override
 	protected Collection<MassMailType> handleFindByVisibleId(Boolean visible, Long typeId) {
-		org.hibernate.Criteria typeCriteria = createMassMailTypeCriteria();
+		Criteria typeCriteria = createMassMailTypeCriteria();
 		CriteriaUtil.applyVisibleIdCriterion("visible", typeCriteria, visible, typeId);
 		return typeCriteria.list();
 	}
