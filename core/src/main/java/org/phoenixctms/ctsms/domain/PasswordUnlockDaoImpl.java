@@ -8,9 +8,9 @@ package org.phoenixctms.ctsms.domain;
 
 import java.util.Collection;
 
-import org.hibernate.Criteria;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 
 /**
  * @see PasswordUnlock
@@ -23,7 +23,7 @@ public class PasswordUnlockDaoImpl
 	 */
 	@Override
 	protected Collection<PasswordUnlock> handleFindByPassword(Long passwordId) {
-		Criteria passwordUnlockCriteria = this.getSession().createCriteria(PasswordUnlock.class);
+		Criteria passwordUnlockCriteria = this.createCriteria(PasswordUnlock.class);
 		if (passwordId != null) {
 			passwordUnlockCriteria.add(Restrictions.eq("password.id", passwordId.longValue()));
 		}
