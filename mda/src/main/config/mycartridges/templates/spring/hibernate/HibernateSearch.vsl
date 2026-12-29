@@ -800,6 +800,7 @@ public class $criteriaSearchBaseName
         {
             return this.childCriteriaMap.get(childEntityName);
         }
+        // the joined entity is selected with it, so isForceEagerLoading() needs nothing more
         Criteria childCriteria = parentCriteria.createCriteria(childEntityName);
 
         // Hibernate does not support a 'unique' identifier. As a search may contain outer joins,

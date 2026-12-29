@@ -13,7 +13,8 @@ moves the DAO: imports, names, and `this.getSession().createCriteria(...)` to `t
 `tools/finder-tests/sqldiff.py` for the SQL, and only then record the snapshots again.
 
 Left for Hibernate 7: `QueryUtil` (the criteria searches) does not use the criteria API, but the classes Hibernate 5 translates HQL to SQL with (`QueryTranslator`,
-`ASTQueryTranslatorFactory`), its metadata (`ClassMetadata`, `AbstractEntityPersister`) and `SQLQuery`. They are gone in Hibernate 6 too.
+`ASTQueryTranslatorFactory`), `ClassMetadata` and `SQLQuery`. They are gone in Hibernate 6 too. The names of tables and columns come from `AbstractEntityPersister`, also in
+`EntityMetadata` of the builder; Hibernate 6 has another way to it.
 
 The joins of the statement are in the order of the mapping, as before, not in the one of the calls. This matters: PostgreSQL is set up with `join_collapse_limit = 1`, so it joins
 in the order of the statement.
