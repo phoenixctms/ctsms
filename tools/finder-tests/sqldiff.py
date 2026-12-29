@@ -185,10 +185,20 @@ def negations(sql):
             sql = sql[:match.start()] + '(' + (' and ' if operator == 'or' else ' or ').join(parts) + ')' + sql[end:]
 
 
+# the calculated dates of the visit schedule: a column of the type timestamp plus intervals
+TAG_DATE = r"\w+\.timestamp_value \+ coalesce\(\w+\.offset_seconds,0\) \* interval '\d+'"
+TAG_DATE_STOP = TAG_DATE + r" \+ coalesce\(\w+\.duration,0\) \* interval '\d+'"
+INT8 = r"max\(\w+\.id\)|count\(\*\)|sum\(case when [\w.]+ = '\d+' then 1 else 0 end\)|\w+\.proband_fk"
+TIMESTAMP = (r"date_trunc\('\d+', \w+\.modified_timestamp\)|" + TAG_DATE + '|' + TAG_DATE_STOP + r'|least\(min\(\w+\.start\), min\(' + TAG_DATE + r'\)\)'
+             + r'|greatest\(max\(\w+\.stop\), max\(' + TAG_DATE + r'\), max\(' + TAG_DATE_STOP + r'\)\)')
+
+
 def casts(sql):
-    """A cast to the type the expression has: only of ids and counts, which are int8, of a sum of 1 and 0, and of an hour of a column that is a timestamp."""
-    return re.sub(r'cast\((max\(\w+\.id\)|count\(\*\)|sum\(case when [\w.]+ = \'\d+\' then 1 else 0 end\)) as int8\)'
-                  r'|cast\((date_trunc\(\'\d+\', \w+\.modified_timestamp\)) as timestamp\)', lambda match: match.group(1) or match.group(2), sql, flags=re.I)
+    """
+    A cast to the type the expression has: only of ids and counts, which are int8, of a sum of 1 and 0, of an hour of a column that is a timestamp, and of the dates of the
+    visit schedule.
+    """
+    return re.sub(r'cast\((' + INT8 + r') as int8\)|cast\((' + TIMESTAMP + r') as timestamp\)', lambda match: match.group(1) or match.group(2), sql, flags=re.I)
 
 
 def sizes(sql):
