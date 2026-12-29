@@ -378,9 +378,30 @@
 							</arguments>
 						</configuration>
 					</execution>
+					<execution>
+						<!-- core/db/schema-create.sql and schema-drop.sql, after a build: mvn -f core/pom.xml exec:java@schema-scripts
+							(the install and upgrade scripts look for this id) -->
+						<id>schema-scripts</id>
+						<phase>none</phase>
+						<goals>
+							<goal>java</goal>
+						</goals>
+						<configuration>
+							<mainClass>org.phoenixctms.ctsms.executable.SchemaScripts</mainClass>
+							<classpathScope>runtime</classpathScope>
+							<arguments>
+								<argument>${basedir}/target/src/main/java</argument>
+								<argument>hbm.xml</argument>
+								<argument>org.phoenixctms.ctsms.PostgreSQLDialect</argument>
+								<argument>${basedir}/db/schema-create.sql</argument>
+								<argument>${basedir}/db/schema-drop.sql</argument>
+							</arguments>
+						</configuration>
+					</execution>
 				</executions>
 			</plugin>
 			<plugin>
+				<!-- the goal "schema" is replaced by schema-scripts above. It is kept as long as it works (it does not with Hibernate 7), for install scripts of before -->
 				<groupId>org.andromda.maven.plugins</groupId>
 				<artifactId>andromdapp-maven-plugin</artifactId>
 				<executions>

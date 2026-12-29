@@ -8,7 +8,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.EnumSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.TreeMap;
@@ -39,13 +38,12 @@ import org.hibernate.mapping.Set;
 import org.hibernate.mapping.SimpleValue;
 import org.hibernate.mapping.ToOne;
 import org.hibernate.mapping.Value;
-import org.hibernate.tool.hbm2ddl.SchemaExport;
-import org.hibernate.tool.schema.TargetType;
 import org.hibernate.type.Type;
+import org.phoenixctms.ctsms.executable.SchemaScripts;
 
 /**
- * Reads the mapping files as Hibernate does and writes the DDL of its schema export and what it made of the mappings. The only part of the snapshots that uses classes of
- * Hibernate, so the only one to change with it. Started by run.sh as a single source file.
+ * Writes the DDL of the schema (SchemaScripts) and what Hibernate made of the mapping files. The only part of the snapshots that uses classes of Hibernate, so the only one
+ * to change with it. Started by run.sh as a single source file.
  */
 public final class SchemaSnapshot {
 
@@ -66,10 +64,11 @@ public final class SchemaSnapshot {
 		if (files.isEmpty()) {
 			throw new IllegalStateException("no *." + args[1] + " in " + args[0] + ", build the source tree first");
 		}
+		// the scripts of an installation
+		Path ddl = Path.of(args[3]);
+		SchemaScripts.write(Path.of(args[0]), args[1], args[2], ddl, ddl.resolveSibling("schema-drop.sql"));
 		try (PrintWriter mappings = new PrintWriter(args[4], StandardCharsets.UTF_8)) {
-			SchemaSnapshot snapshot = new SchemaSnapshot(files, args[2], mappings);
-			snapshot.writeDdl(Path.of(args[3]));
-			snapshot.writeEntities();
+			new SchemaSnapshot(files, args[2], mappings).writeEntities();
 		}
 	}
 
@@ -87,12 +86,6 @@ public final class SchemaSnapshot {
 			sources.addFile(file);
 		}
 		metadata = (MetadataImplementor) sources.buildMetadata();
-	}
-
-	private void writeDdl(Path file) throws Exception {
-		// the class the schema goal runs
-		Files.deleteIfExists(file);
-		new SchemaExport().setOutputFile(file.toString()).setDelimiter(";").setHaltOnError(true).createOnly(EnumSet.of(TargetType.SCRIPT), metadata);
 	}
 
 	private void writeEntities() {
