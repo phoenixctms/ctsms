@@ -8,13 +8,14 @@ package org.phoenixctms.ctsms.domain;
 
 import java.util.Collection;
 
-import org.hibernate.criterion.MatchMode;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
-import org.phoenixctms.ctsms.query.CategoryCriterion;
-import org.phoenixctms.ctsms.query.CategoryCriterion.EmptyPrefixModes;
-import org.phoenixctms.ctsms.query.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.CategoryCriterion;
+import org.phoenixctms.ctsms.query.criteria.CategoryCriterion.EmptyPrefixModes;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.MatchMode;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.util.DefaultSettings;
 import org.phoenixctms.ctsms.util.SettingCodes;
 import org.phoenixctms.ctsms.util.Settings;
@@ -27,7 +28,7 @@ import org.phoenixctms.ctsms.vo.ZipVO;
 public class ZipDaoImpl
 		extends ZipDaoBase {
 
-	private static void applyZipCriterions(org.hibernate.Criteria zipCriteria, String countryNameInfix,
+	private static void applyZipCriterions(Criteria zipCriteria, String countryNameInfix,
 			String zipCodePrefix, String cityNameInfix) {
 		CategoryCriterion.applyAnd(zipCriteria,
 				new CategoryCriterion(countryNameInfix, "countryName", MatchMode.ANYWHERE),
@@ -35,7 +36,7 @@ public class ZipDaoImpl
 				new CategoryCriterion(cityNameInfix, "cityName", MatchMode.ANYWHERE));
 	}
 
-	private static void applyZipCriterions(org.hibernate.Criteria zipCriteria, String countryNameInfix, String provinceInfix,
+	private static void applyZipCriterions(Criteria zipCriteria, String countryNameInfix, String provinceInfix,
 			String zipCodePrefix, String cityNameInfix) {
 		CategoryCriterion.applyAnd(zipCriteria,
 				new CategoryCriterion(countryNameInfix, "countryName", MatchMode.ANYWHERE),
@@ -44,8 +45,8 @@ public class ZipDaoImpl
 				new CategoryCriterion(cityNameInfix, "cityName", MatchMode.ANYWHERE));
 	}
 
-	private org.hibernate.Criteria createZipCriteria() {
-		org.hibernate.Criteria zipCriteria = this.getSession().createCriteria(Zip.class);
+	private Criteria createZipCriteria() {
+		Criteria zipCriteria = this.createCriteria(Zip.class);
 		zipCriteria.setCacheable(true);
 		return zipCriteria;
 	}
@@ -53,7 +54,7 @@ public class ZipDaoImpl
 	@Override
 	protected Collection<String> handleFindCityNames(String countryNameInfix,
 			String zipCodePrefix, String cityNameInfix, Integer limit) throws Exception {
-		org.hibernate.Criteria zipCriteria = createZipCriteria();
+		Criteria zipCriteria = createZipCriteria();
 		applyZipCriterions(zipCriteria, countryNameInfix, zipCodePrefix, cityNameInfix);
 		zipCriteria.add(Restrictions.not(Restrictions.or(Restrictions.eq("cityName", ""), Restrictions.isNull("cityName"))));
 		zipCriteria.addOrder(Order.asc("cityName"));
@@ -67,7 +68,7 @@ public class ZipDaoImpl
 	@Override
 	protected Collection<String> handleFindZipCodes(String countryNameInfix,
 			String zipCodePrefix, String cityNameInfix, Integer limit) throws Exception {
-		org.hibernate.Criteria zipCriteria = createZipCriteria();
+		Criteria zipCriteria = createZipCriteria();
 		applyZipCriterions(zipCriteria, countryNameInfix, zipCodePrefix, cityNameInfix);
 		zipCriteria.add(Restrictions.not(Restrictions.or(Restrictions.eq("zipCode", ""), Restrictions.isNull("zipCode"))));
 		zipCriteria.addOrder(Order.asc("zipCode"));
@@ -81,7 +82,7 @@ public class ZipDaoImpl
 	@Override
 	protected Collection<Zip> handleFindZips(String countryNameInfix,
 			String zipCodePrefix, String cityNameInfix, Integer limit) throws Exception {
-		org.hibernate.Criteria zipCriteria = createZipCriteria();
+		Criteria zipCriteria = createZipCriteria();
 		applyZipCriterions(zipCriteria, countryNameInfix, zipCodePrefix, cityNameInfix);
 		zipCriteria.addOrder(Order.asc("countryName"));
 		zipCriteria.addOrder(Order.asc("cityName"));
@@ -94,7 +95,7 @@ public class ZipDaoImpl
 	@Override
 	protected Collection<String> handleFindCityNames(String countryNameInfix, String provinceInfix,
 			String zipCodePrefix, String cityNameInfix, Integer limit) throws Exception {
-		org.hibernate.Criteria zipCriteria = createZipCriteria();
+		Criteria zipCriteria = createZipCriteria();
 		applyZipCriterions(zipCriteria, countryNameInfix, provinceInfix, zipCodePrefix, cityNameInfix);
 		zipCriteria.add(Restrictions.not(Restrictions.or(Restrictions.eq("cityName", ""), Restrictions.isNull("cityName"))));
 		zipCriteria.addOrder(Order.asc("cityName"));
@@ -108,7 +109,7 @@ public class ZipDaoImpl
 	@Override
 	protected Collection<String> handleFindProvinces(String countryNameInfix, String provinceInfix,
 			String zipCodePrefix, String cityNameInfix, Integer limit) throws Exception {
-		org.hibernate.Criteria zipCriteria = createZipCriteria();
+		Criteria zipCriteria = createZipCriteria();
 		applyZipCriterions(zipCriteria, countryNameInfix, provinceInfix, zipCodePrefix, cityNameInfix);
 		zipCriteria.add(Restrictions.not(Restrictions.or(Restrictions.eq("province", ""), Restrictions.isNull("province"))));
 		zipCriteria.addOrder(Order.asc("province"));
@@ -122,7 +123,7 @@ public class ZipDaoImpl
 	@Override
 	protected Collection<String> handleFindZipCodes(String countryNameInfix, String provinceInfix,
 			String zipCodePrefix, String cityNameInfix, Integer limit) throws Exception {
-		org.hibernate.Criteria zipCriteria = createZipCriteria();
+		Criteria zipCriteria = createZipCriteria();
 		applyZipCriterions(zipCriteria, countryNameInfix, provinceInfix, zipCodePrefix, cityNameInfix);
 		zipCriteria.add(Restrictions.not(Restrictions.or(Restrictions.eq("zipCode", ""), Restrictions.isNull("zipCode"))));
 		zipCriteria.addOrder(Order.asc("zipCode"));
@@ -136,7 +137,7 @@ public class ZipDaoImpl
 	@Override
 	protected Collection<Zip> handleFindZips(String countryNameInfix, String provinceInfix,
 			String zipCodePrefix, String cityNameInfix, Integer limit) throws Exception {
-		org.hibernate.Criteria zipCriteria = createZipCriteria();
+		Criteria zipCriteria = createZipCriteria();
 		applyZipCriterions(zipCriteria, countryNameInfix, provinceInfix, zipCodePrefix, cityNameInfix);
 		zipCriteria.addOrder(Order.asc("countryName"));
 		zipCriteria.addOrder(Order.asc("cityName"));
