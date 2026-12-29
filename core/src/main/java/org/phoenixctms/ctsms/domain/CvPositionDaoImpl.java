@@ -10,13 +10,14 @@ import java.text.DateFormat;
 import java.util.Collection;
 import java.util.Date;
 
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.pdf.CVPDFDefaultSettings;
 import org.phoenixctms.ctsms.pdf.CVPDFLabelCodes;
 import org.phoenixctms.ctsms.pdf.CVPDFSettingCodes;
-import org.phoenixctms.ctsms.query.CriteriaUtil;
-import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.SubCriteriaMap;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.util.ServiceUtil;
@@ -36,8 +37,8 @@ import org.phoenixctms.ctsms.vo.UserOutVO;
 public class CvPositionDaoImpl
 		extends CvPositionDaoBase {
 
-	private org.hibernate.Criteria createCvPositionCriteria() {
-		org.hibernate.Criteria cvPositionCriteria = this.getSession().createCriteria(CvPosition.class);
+	private Criteria createCvPositionCriteria() {
+		Criteria cvPositionCriteria = this.createCriteria(CvPosition.class);
 		return cvPositionCriteria;
 	}
 
@@ -173,7 +174,7 @@ public class CvPositionDaoImpl
 	@Override
 	protected Collection<CvPosition> handleFindByInstitution(
 			Long institutionId, PSFVO psf) throws Exception {
-		org.hibernate.Criteria cvPositionCriteria = createCvPositionCriteria();
+		Criteria cvPositionCriteria = createCvPositionCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(CvPosition.class, cvPositionCriteria);
 		if (institutionId != null) {
 			cvPositionCriteria.add(Restrictions.eq("institution.id", institutionId.longValue()));
@@ -188,7 +189,7 @@ public class CvPositionDaoImpl
 	 */
 	@Override
 	protected Collection<CvPosition> handleFindByStaffSection(Long staffId, Long sectionId, Boolean showCv, PSFVO psf) throws Exception {
-		org.hibernate.Criteria cvPositionCriteria = createCvPositionCriteria();
+		Criteria cvPositionCriteria = createCvPositionCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(CvPosition.class, cvPositionCriteria);
 		if (staffId != null) {
 			cvPositionCriteria.add(Restrictions.eq("staff.id", staffId.longValue()));
@@ -205,7 +206,7 @@ public class CvPositionDaoImpl
 
 	@Override
 	protected long handleGetCount(Long staffId, Long sectionId, Boolean showCv) throws Exception {
-		org.hibernate.Criteria cvPositionCriteria = createCvPositionCriteria();
+		Criteria cvPositionCriteria = createCvPositionCriteria();
 		if (staffId != null) {
 			cvPositionCriteria.add(Restrictions.eq("staff.id", staffId.longValue()));
 		}
