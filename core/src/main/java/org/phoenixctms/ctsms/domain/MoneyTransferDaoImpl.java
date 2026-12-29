@@ -11,17 +11,17 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
-import org.hibernate.Criteria;
-import org.hibernate.criterion.CriteriaSpecification;
-import org.hibernate.criterion.MatchMode;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.enumeration.PaymentMethod;
-import org.phoenixctms.ctsms.query.CategoryCriterion;
-import org.phoenixctms.ctsms.query.CategoryCriterion.EmptyPrefixModes;
-import org.phoenixctms.ctsms.query.CriteriaUtil;
-import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.CategoryCriterion;
+import org.phoenixctms.ctsms.query.criteria.CategoryCriterion.EmptyPrefixModes;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaSpecification;
+import org.phoenixctms.ctsms.query.criteria.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.MatchMode;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.SubCriteriaMap;
 import org.phoenixctms.ctsms.security.CipherText;
 import org.phoenixctms.ctsms.security.CryptoUtil;
 import org.phoenixctms.ctsms.security.SearchHashColumn;
@@ -90,7 +90,7 @@ public class MoneyTransferDaoImpl
 		return RE_ENCRYPTERS;
 	}
 
-	private static void applyCostTypeCriterions(org.hibernate.Criteria moneyTransferCriteria,
+	private static void applyCostTypeCriterions(Criteria moneyTransferCriteria,
 			Long probandId, Long trialId) {
 		if (trialId != null) {
 			moneyTransferCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
@@ -100,7 +100,7 @@ public class MoneyTransferDaoImpl
 		}
 	}
 
-	private void applyCostTypeCriterions(org.hibernate.Criteria moneyTransferCriteria,
+	private void applyCostTypeCriterions(Criteria moneyTransferCriteria,
 			Long trialDepartmentId, Long trialId, Long probandDepartmentId,
 			Long probandId) {
 		Criteria trialCriteria = null;
@@ -136,19 +136,19 @@ public class MoneyTransferDaoImpl
 		}
 	}
 
-	private org.hibernate.Criteria createMoneyTransferCriteria(String alias) {
-		org.hibernate.Criteria moneyTransferCriteria;
+	private Criteria createMoneyTransferCriteria(String alias) {
+		Criteria moneyTransferCriteria;
 		if (alias != null && alias.length() > 0) {
-			moneyTransferCriteria = this.getSession().createCriteria(MoneyTransfer.class, alias);
+			moneyTransferCriteria = this.createCriteria(MoneyTransfer.class, alias);
 		} else {
-			moneyTransferCriteria = this.getSession().createCriteria(MoneyTransfer.class);
+			moneyTransferCriteria = this.createCriteria(MoneyTransfer.class);
 		}
 		return moneyTransferCriteria;
 	}
 
 	@Override
 	protected Collection<MoneyTransfer> handleFindByProbandNoTrialMethodCostTypePaid(Long probandId, PaymentMethod method, String costType, Boolean paid) throws Exception {
-		org.hibernate.Criteria moneyTransferCriteria = createMoneyTransferCriteria("moneyTransfer");
+		Criteria moneyTransferCriteria = createMoneyTransferCriteria("moneyTransfer");
 		if (method != null) {
 			moneyTransferCriteria.add(Restrictions.eq("method", method));
 		}
@@ -164,7 +164,7 @@ public class MoneyTransferDaoImpl
 	@Override
 	protected Collection<MoneyTransfer> handleFindByProbandTrialMethodCostTypePaidPerson(Long trialDepartmentId, Long trialId, Long probandDepartmentId, Long probandId,
 			PaymentMethod method, String costType, Boolean paid, Boolean person, PSFVO psf) throws Exception {
-		org.hibernate.Criteria moneyTransferCriteria = createMoneyTransferCriteria("moneyTransfer");
+		Criteria moneyTransferCriteria = createMoneyTransferCriteria("moneyTransfer");
 		if (method != null) {
 			moneyTransferCriteria.add(Restrictions.eq("method", method));
 		}
@@ -209,7 +209,7 @@ public class MoneyTransferDaoImpl
 	@Override
 	protected Collection<String> handleFindCostTypes(Long trialDepartmentId, Long trialId, Long probandDepartmentId,
 			Long probandId, String costTypePrefix, Integer limit) throws Exception {
-		org.hibernate.Criteria moneyTransferCriteria = createMoneyTransferCriteria("moneyTransfer");
+		Criteria moneyTransferCriteria = createMoneyTransferCriteria("moneyTransfer");
 		applyCostTypeCriterions(moneyTransferCriteria, trialDepartmentId, trialId, probandDepartmentId, probandId);
 		CategoryCriterion.apply(moneyTransferCriteria, new CategoryCriterion(costTypePrefix, "costType", MatchMode.START));
 		moneyTransferCriteria.addOrder(Order.asc("costType"));
@@ -221,7 +221,7 @@ public class MoneyTransferDaoImpl
 
 	@Override
 	protected long handleGetCostTypeCount(Long probandId, Long trialId) throws Exception {
-		org.hibernate.Criteria moneyTransferCriteria = createMoneyTransferCriteria(null);
+		Criteria moneyTransferCriteria = createMoneyTransferCriteria(null);
 		applyCostTypeCriterions(moneyTransferCriteria, probandId, trialId);
 		// return (Long) moneyTransferCriteria.setProjection(Projections.countDistinct("costType")).uniqueResult();
 		// postgres: count(distinct f1) yields the number of distinct ***non-null*** values of f1
@@ -231,7 +231,7 @@ public class MoneyTransferDaoImpl
 
 	@Override
 	protected long handleGetCostTypeCount(Long probandId, Long trialId, String costType) throws Exception {
-		org.hibernate.Criteria moneyTransferCriteria = createMoneyTransferCriteria(null);
+		Criteria moneyTransferCriteria = createMoneyTransferCriteria(null);
 		applyCostTypeCriterions(moneyTransferCriteria, probandId, trialId);
 		CategoryCriterion.apply(moneyTransferCriteria, new CategoryCriterion(costType, "costType", MatchMode.EXACT, EmptyPrefixModes.EMPTY_ROWS));
 		// return (Long) moneyTransferCriteria.setProjection(Projections.countDistinct("costType")).uniqueResult();
@@ -244,7 +244,7 @@ public class MoneyTransferDaoImpl
 	protected Collection<String> handleGetCostTypes(Long trialDepartmentId, Long trialId, Long probandDepartmentId,
 			Long probandId, PaymentMethod method)
 			throws Exception {
-		org.hibernate.Criteria moneyTransferCriteria = createMoneyTransferCriteria("moneyTransfer");
+		Criteria moneyTransferCriteria = createMoneyTransferCriteria("moneyTransfer");
 		if (method != null) {
 			moneyTransferCriteria.add(Restrictions.eq("method", method));
 		}
@@ -258,7 +258,7 @@ public class MoneyTransferDaoImpl
 	@Override
 	protected Collection<String> handleGetCostTypesNoTrial(Long probandId, PaymentMethod method)
 			throws Exception {
-		org.hibernate.Criteria moneyTransferCriteria = createMoneyTransferCriteria("moneyTransfer");
+		Criteria moneyTransferCriteria = createMoneyTransferCriteria("moneyTransfer");
 		if (method != null) {
 			moneyTransferCriteria.add(Restrictions.eq("method", method));
 		}
@@ -272,7 +272,7 @@ public class MoneyTransferDaoImpl
 
 	@Override
 	protected long handleGetCount(Long trialId, Long probandId, Long bankAccountId, PaymentMethod method, String costType, Boolean paid) throws Exception {
-		org.hibernate.Criteria moneyTransferCriteria = createMoneyTransferCriteria("moneyTransfer");
+		Criteria moneyTransferCriteria = createMoneyTransferCriteria("moneyTransfer");
 		if (trialId != null) {
 			moneyTransferCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}

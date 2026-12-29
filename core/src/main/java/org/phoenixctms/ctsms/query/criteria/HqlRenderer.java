@@ -53,6 +53,7 @@ public class HqlRenderer {
 	private final Set<String> hqlAliases;
 	private final Map<String, AbstractCriteria<?>> criteriaByAlias = new HashMap<String, AbstractCriteria<?>>();
 	private final Map<AbstractCriteria<?>, String> hqlAliasByCriteria = new IdentityHashMap<AbstractCriteria<?>, String>();
+	private final Map<String, String> hqlAliasBySelectAlias = new HashMap<String, String>();
 	private final Map<AbstractCriteria<?>, EntityMetadata> entityByCriteria = new IdentityHashMap<AbstractCriteria<?>, EntityMetadata>();
 
 	HqlRenderer(CriteriaQuery query, EntityMetadata.Factory metadata) {
@@ -78,12 +79,23 @@ public class HqlRenderer {
 			throw new QueryException("duplicate alias: " + alias);
 		}
 		// "this" and many property names are words of HQL
-		String name = (alias != null ? alias : defaultAlias) + ALIAS_SUFFIX;
+		hqlAliasByCriteria.put(criteria, createHqlAlias(alias != null ? alias : defaultAlias));
+	}
+
+	private String createHqlAlias(String alias) {
+		String name = alias + ALIAS_SUFFIX;
 		String hqlAlias = name;
 		for (int i = 1; !hqlAliases.add(hqlAlias.toLowerCase()); i++) {
 			hqlAlias = name + i + ALIAS_SUFFIX;
 		}
-		hqlAliasByCriteria.put(criteria, hqlAlias);
+		return hqlAlias;
+	}
+
+	/**
+	 * @return null if no column is selected with this alias
+	 */
+	String getSelectAlias(String alias) {
+		return query.projection != null && query.projection.hasAlias(alias) ? hqlAliasBySelectAlias.computeIfAbsent(alias, this::createHqlAlias) : null;
 	}
 
 	/**

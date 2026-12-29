@@ -9,12 +9,12 @@ package org.phoenixctms.ctsms.domain;
 import java.sql.Timestamp;
 import java.util.Collection;
 
-import org.hibernate.Criteria;
-import org.hibernate.criterion.CriteriaSpecification;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
-import org.phoenixctms.ctsms.query.CriteriaUtil;
-import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaSpecification;
+import org.phoenixctms.ctsms.query.criteria.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.SubCriteriaMap;
 import org.phoenixctms.ctsms.vo.PSFVO;
 import org.phoenixctms.ctsms.vo.StaffOutVO;
 import org.phoenixctms.ctsms.vo.StaffStatusEntryInVO;
@@ -28,8 +28,8 @@ import org.phoenixctms.ctsms.vo.UserOutVO;
 public class StaffStatusEntryDaoImpl
 		extends StaffStatusEntryDaoBase {
 
-	private org.hibernate.Criteria createStatusEntryCriteria() {
-		org.hibernate.Criteria staffStatusEntryCriteria = this.getSession().createCriteria(StaffStatusEntry.class);
+	private Criteria createStatusEntryCriteria() {
+		Criteria staffStatusEntryCriteria = this.createCriteria(StaffStatusEntry.class);
 		return staffStatusEntryCriteria;
 	}
 

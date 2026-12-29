@@ -59,12 +59,12 @@ count: 2
 Trial in this order: 321 5001
 row count: 5
 sql, executed 1x:
-  select count(*) as y0_
-  from TRIAL this_
+  select count(*) as col_0_0_
+  from TRIAL trialimpl0_
 sql, executed 1x:
-  select this_.{32 columns}
-  from TRIAL this_
-  order by this_.NAME asc
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  order by trialimpl0_.NAME asc
   limit ?
   offset ?
   -- 2, 2
@@ -73,22 +73,22 @@ sql, executed 1x:
 count: 2
 Trial in any order: 321 322
 sql, executed 1x:
-  select this_.{32 columns}
-  from TRIAL this_
-  where ? < (select count(*)
-  from MONEY_TRANSFER
-  where this_.ID=TRIAL_FK)
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where (select count(payoffs1_.TRIAL_FK)
+  from MONEY_TRANSFER payoffs1_
+  where trialimpl0_.ID = payoffs1_.TRIAL_FK)>?
   -- 0
 
 == findByDepartmentPayoffs: department, no payoffs
 count: 2
 Trial in any order: 5001 9011
 sql, executed 1x:
-  select this_.{32 columns}
-  from TRIAL this_
-  where this_.DEPARTMENT_FK=? and ? = (select count(*)
-  from MONEY_TRANSFER
-  where this_.ID=TRIAL_FK)
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where trialimpl0_.DEPARTMENT_FK=? and (select count(payoffs1_.TRIAL_FK)
+  from MONEY_TRANSFER payoffs1_
+  where trialimpl0_.ID = payoffs1_.TRIAL_FK)=?
   -- 101, 0
 
 == findByDepartmentPayoffs: department or team member
@@ -100,11 +100,11 @@ sql, executed 1x:
   where this_.USER_FK=? and this_.PROFILE in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and this_.ACTIVE=?
   -- 121, 'TRIAL_DETAIL_ALL_DEPARTMENTS', 'TRIAL_DETAIL_IDENTITY_DEPARTMENT', 'TRIAL_DETAIL_TEAM_MEMBER', 'TRIAL_DETAIL_USER_DEPARTMENT', 'TRIAL_MASTER_ALL_DEPARTMENTS', 'TRIAL_MASTER_IDENTITY_DEPARTMENT', 'TRIAL_MASTER_TEAM_MEMBER', 'TRIAL_MASTER_USER_DEPARTMENT', 'TRIAL_SIGNUP', 'TRIAL_VIEW_ALL_DEPARTMENTS', 'TRIAL_VIEW_IDENTITY_DEPARTMENT', 'TRIAL_VIEW_TEAM_MEMBER', 'TRIAL_VIEW_USER_DEPARTMENT', true
 sql, executed 1x:
-  select this_.{32 columns}
-  from TRIAL this_
-  where (this_.DEPARTMENT_FK=? or exists (select identityTeamMember_.ID as y0_
-  from TEAM_MEMBER identityTeamMember_
-  where identityTeamMember_.STAFF_FK=? and identityTeamMember_.TRIAL_FK=this_.ID and identityTeamMember_.ACCESS=?))
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where trialimpl0_.DEPARTMENT_FK=? or exists (select teammember1_.ID
+  from TEAM_MEMBER teammember1_
+  where teammember1_.STAFF_FK=? and teammember1_.TRIAL_FK=trialimpl0_.ID and teammember1_.ACCESS=?)
   -- 102, 142, true
 
 == findByDepartmentPayoffs: team member only
@@ -116,11 +116,11 @@ sql, executed 1x:
   where this_.USER_FK=? and this_.PROFILE in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and this_.ACTIVE=?
   -- 122, 'TRIAL_DETAIL_ALL_DEPARTMENTS', 'TRIAL_DETAIL_IDENTITY_DEPARTMENT', 'TRIAL_DETAIL_TEAM_MEMBER', 'TRIAL_DETAIL_USER_DEPARTMENT', 'TRIAL_MASTER_ALL_DEPARTMENTS', 'TRIAL_MASTER_IDENTITY_DEPARTMENT', 'TRIAL_MASTER_TEAM_MEMBER', 'TRIAL_MASTER_USER_DEPARTMENT', 'TRIAL_SIGNUP', 'TRIAL_VIEW_ALL_DEPARTMENTS', 'TRIAL_VIEW_IDENTITY_DEPARTMENT', 'TRIAL_VIEW_TEAM_MEMBER', 'TRIAL_VIEW_USER_DEPARTMENT', true
 sql, executed 1x:
-  select this_.{32 columns}
-  from TRIAL this_
-  where exists (select identityTeamMember_.ID as y0_
-  from TEAM_MEMBER identityTeamMember_
-  where identityTeamMember_.STAFF_FK=? and identityTeamMember_.TRIAL_FK=this_.ID and identityTeamMember_.ACCESS=?)
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where exists (select teammember1_.ID
+  from TEAM_MEMBER teammember1_
+  where teammember1_.STAFF_FK=? and teammember1_.TRIAL_FK=trialimpl0_.ID and teammember1_.ACCESS=?)
   -- 142, true
 
 == findByEcrfs: all, first page by name
@@ -128,18 +128,18 @@ count: 1
 Trial in this order: 322
 row count: 2
 sql, executed 1x:
-  select count(*) as y0_
-  from TRIAL this_
-  where exists (select ecrf_.ID as y0_
-  from ecrf ecrf_
-  where ecrf_.TRIAL_FK=this_.ID)
+  select count(*) as col_0_0_
+  from TRIAL trialimpl0_
+  where exists (select ecrfimpl1_.ID
+  from ecrf ecrfimpl1_
+  where ecrfimpl1_.TRIAL_FK=trialimpl0_.ID)
 sql, executed 1x:
-  select this_.{32 columns}
-  from TRIAL this_
-  where exists (select ecrf_.ID as y0_
-  from ecrf ecrf_
-  where ecrf_.TRIAL_FK=this_.ID)
-  order by this_.NAME desc
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where exists (select ecrfimpl1_.ID
+  from ecrf ecrfimpl1_
+  where ecrfimpl1_.TRIAL_FK=trialimpl0_.ID)
+  order by trialimpl0_.NAME desc
   limit ?
   -- 1
 
@@ -147,22 +147,22 @@ sql, executed 1x:
 count: 1
 Trial in any order: 321
 sql, executed 1x:
-  select this_.{32 columns}
-  from TRIAL this_
-  where exists (select ecrf_.ID as y0_
-  from ecrf ecrf_
-  where ecrf_.TRIAL_FK=this_.ID and ecrf_.CHARGE>?)
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where exists (select ecrfimpl1_.ID
+  from ecrf ecrfimpl1_
+  where ecrfimpl1_.TRIAL_FK=trialimpl0_.ID and ecrfimpl1_.CHARGE>?)
   -- 0.0
 
 == findByEcrfs: department
 count: 1
 Trial in any order: 322
 sql, executed 1x:
-  select this_.{32 columns}
-  from TRIAL this_
-  where this_.DEPARTMENT_FK=? and exists (select ecrf_.ID as y0_
-  from ecrf ecrf_
-  where ecrf_.TRIAL_FK=this_.ID)
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where trialimpl0_.DEPARTMENT_FK=? and (exists (select ecrfimpl1_.ID
+  from ecrf ecrfimpl1_
+  where ecrfimpl1_.TRIAL_FK=trialimpl0_.ID))
   -- 102
 
 == findByEcrfs: department or team member
@@ -174,13 +174,13 @@ sql, executed 1x:
   where this_.USER_FK=? and this_.PROFILE in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and this_.ACTIVE=?
   -- 121, 'TRIAL_DETAIL_ALL_DEPARTMENTS', 'TRIAL_DETAIL_IDENTITY_DEPARTMENT', 'TRIAL_DETAIL_TEAM_MEMBER', 'TRIAL_DETAIL_USER_DEPARTMENT', 'TRIAL_MASTER_ALL_DEPARTMENTS', 'TRIAL_MASTER_IDENTITY_DEPARTMENT', 'TRIAL_MASTER_TEAM_MEMBER', 'TRIAL_MASTER_USER_DEPARTMENT', 'TRIAL_SIGNUP', 'TRIAL_VIEW_ALL_DEPARTMENTS', 'TRIAL_VIEW_IDENTITY_DEPARTMENT', 'TRIAL_VIEW_TEAM_MEMBER', 'TRIAL_VIEW_USER_DEPARTMENT', true
 sql, executed 1x:
-  select this_.{32 columns}
-  from TRIAL this_
-  where (this_.DEPARTMENT_FK=? or exists (select identityTeamMember_.ID as y0_
-  from TEAM_MEMBER identityTeamMember_
-  where identityTeamMember_.STAFF_FK=? and identityTeamMember_.TRIAL_FK=this_.ID and identityTeamMember_.ACCESS=?)) and exists (select ecrf_.ID as y0_
-  from ecrf ecrf_
-  where ecrf_.TRIAL_FK=this_.ID)
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where (trialimpl0_.DEPARTMENT_FK=? or exists (select teammember1_.ID
+  from TEAM_MEMBER teammember1_
+  where teammember1_.STAFF_FK=? and teammember1_.TRIAL_FK=trialimpl0_.ID and teammember1_.ACCESS=?)) and (exists (select ecrfimpl2_.ID
+  from ecrf ecrfimpl2_
+  where ecrfimpl2_.TRIAL_FK=trialimpl0_.ID))
   -- 102, 142, true
 
 == findByEcrfs: team member only
@@ -192,13 +192,13 @@ sql, executed 1x:
   where this_.USER_FK=? and this_.PROFILE in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and this_.ACTIVE=?
   -- 122, 'TRIAL_DETAIL_ALL_DEPARTMENTS', 'TRIAL_DETAIL_IDENTITY_DEPARTMENT', 'TRIAL_DETAIL_TEAM_MEMBER', 'TRIAL_DETAIL_USER_DEPARTMENT', 'TRIAL_MASTER_ALL_DEPARTMENTS', 'TRIAL_MASTER_IDENTITY_DEPARTMENT', 'TRIAL_MASTER_TEAM_MEMBER', 'TRIAL_MASTER_USER_DEPARTMENT', 'TRIAL_SIGNUP', 'TRIAL_VIEW_ALL_DEPARTMENTS', 'TRIAL_VIEW_IDENTITY_DEPARTMENT', 'TRIAL_VIEW_TEAM_MEMBER', 'TRIAL_VIEW_USER_DEPARTMENT', true
 sql, executed 1x:
-  select this_.{32 columns}
-  from TRIAL this_
-  where exists (select identityTeamMember_.ID as y0_
-  from TEAM_MEMBER identityTeamMember_
-  where identityTeamMember_.STAFF_FK=? and identityTeamMember_.TRIAL_FK=this_.ID and identityTeamMember_.ACCESS=?) and exists (select ecrf_.ID as y0_
-  from ecrf ecrf_
-  where ecrf_.TRIAL_FK=this_.ID)
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where (exists (select teammember1_.ID
+  from TEAM_MEMBER teammember1_
+  where teammember1_.STAFF_FK=? and teammember1_.TRIAL_FK=trialimpl0_.ID and teammember1_.ACCESS=?)) and (exists (select ecrfimpl2_.ID
+  from ecrf ecrfimpl2_
+  where ecrfimpl2_.TRIAL_FK=trialimpl0_.ID))
   -- 142, true
 
 == findByIdDepartment: all, second page by name
@@ -206,12 +206,12 @@ count: 2
 Trial in this order: 321 5001
 row count: 5
 sql, executed 1x:
-  select count(*) as y0_
-  from TRIAL this_
+  select count(*) as col_0_0_
+  from TRIAL trialimpl0_
 sql, executed 1x:
-  select this_.{32 columns}
-  from TRIAL this_
-  order by this_.NAME asc
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  order by trialimpl0_.NAME asc
   limit ?
   offset ?
   -- 2, 2
@@ -220,25 +220,25 @@ sql, executed 1x:
 count: 4
 Trial in any order: 321 322 5001 9011
 sql, executed 1x:
-  select this_.{32 columns}
-  from TRIAL this_
-  where (this_.ID = ? or this_.DEPARTMENT_FK=?)
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where trialimpl0_.ID=? or trialimpl0_.DEPARTMENT_FK=?
   -- 322, 101
 
 == findByInquiryValuesProbandSorted: proband with values in trial 3
 count: 3
 Trial in this order: 321 5001 322
 sql, executed 1x:
-  select this_.{32 columns}, trialstatu1_.{8 columns}
-  from TRIAL this_
-  inner join TRIAL_STATUS_TYPE trialstatu1_ on this_.STATUS_FK=trialstatu1_.ID
-  where (exists (select inquiryValue_.ID as y0_
-  from INQUIRY_VALUE inquiryValue_
-  inner join INQUIRY inquiry0x1_ on inquiryValue_.INQUIRY_FK=inquiry0x1_.ID
-  where inquiryValue_.PROBAND_FK=? and inquiry0x1_.TRIAL_FK=this_.ID) or (exists (select inquiry1_.ID as y0_
-  from INQUIRY inquiry1_
-  where inquiry1_.TRIAL_FK=this_.ID) and (this_.INQUIRY_VALUE_INPUT_ENABLED=? and trialstatu1_.LOCKDOWN=?)))
-  order by this_.NAME asc
+  select trialimpl0_.ID, trialstatu1_.ID, trialimpl0_.{31 columns}, trialstatu1_.{7 columns}
+  from TRIAL trialimpl0_
+  inner join TRIAL_STATUS_TYPE trialstatu1_ on trialimpl0_.STATUS_FK=trialstatu1_.ID
+  where exists (select inquiryval2_.ID
+  from INQUIRY_VALUE inquiryval2_
+  inner join INQUIRY inquiryimp3_ on inquiryval2_.INQUIRY_FK=inquiryimp3_.ID
+  where inquiryval2_.PROBAND_FK=? and inquiryimp3_.TRIAL_FK=trialimpl0_.ID) or (exists (select inquiryimp4_.ID
+  from INQUIRY inquiryimp4_
+  where inquiryimp4_.TRIAL_FK=trialimpl0_.ID)) and trialimpl0_.INQUIRY_VALUE_INPUT_ENABLED=? and trialstatu1_.LOCKDOWN=?
+  order by trialimpl0_.NAME asc
   -- 1004, true, false
 sql, executed 1x:
   select actions0_.TRIAL_STATUS_TYPES_FK, actions0_.ACTIONS_FK, trialstatu1_.ID, trialstatu1_.ACTION
@@ -251,16 +251,16 @@ sql, executed 1x:
 count: 2
 Trial in this order: 321 322
 sql, executed 1x:
-  select this_.{32 columns}, trialstatu1_.{8 columns}
-  from TRIAL this_
-  inner join TRIAL_STATUS_TYPE trialstatu1_ on this_.STATUS_FK=trialstatu1_.ID
-  where (exists (select inquiryValue_.ID as y0_
-  from INQUIRY_VALUE inquiryValue_
-  inner join INQUIRY inquiry0x1_ on inquiryValue_.INQUIRY_FK=inquiry0x1_.ID
-  where inquiryValue_.PROBAND_FK=? and inquiry0x1_.TRIAL_FK=this_.ID) or (exists (select inquiry1_.ID as y0_
-  from INQUIRY inquiry1_
-  where inquiry1_.TRIAL_FK=this_.ID) and (this_.INQUIRY_VALUE_INPUT_ENABLED=? and trialstatu1_.LOCKDOWN=?)))
-  order by this_.NAME asc
+  select trialimpl0_.ID, trialstatu1_.ID, trialimpl0_.{31 columns}, trialstatu1_.{7 columns}
+  from TRIAL trialimpl0_
+  inner join TRIAL_STATUS_TYPE trialstatu1_ on trialimpl0_.STATUS_FK=trialstatu1_.ID
+  where exists (select inquiryval2_.ID
+  from INQUIRY_VALUE inquiryval2_
+  inner join INQUIRY inquiryimp3_ on inquiryval2_.INQUIRY_FK=inquiryimp3_.ID
+  where inquiryval2_.PROBAND_FK=? and inquiryimp3_.TRIAL_FK=trialimpl0_.ID) or (exists (select inquiryimp4_.ID
+  from INQUIRY inquiryimp4_
+  where inquiryimp4_.TRIAL_FK=trialimpl0_.ID)) and trialimpl0_.INQUIRY_VALUE_INPUT_ENABLED=? and trialstatu1_.LOCKDOWN=?
+  order by trialimpl0_.NAME asc
   -- 1009, true, false
 sql, executed 1x:
   select actions0_.TRIAL_STATUS_TYPES_FK, actions0_.ACTIONS_FK, trialstatu1_.ID, trialstatu1_.ACTION
@@ -273,16 +273,16 @@ sql, executed 1x:
 count: 2
 Trial in this order: 321 5001
 sql, executed 1x:
-  select this_.{32 columns}, trialstatu1_.{8 columns}
-  from TRIAL this_
-  inner join TRIAL_STATUS_TYPE trialstatu1_ on this_.STATUS_FK=trialstatu1_.ID
-  where this_.DEPARTMENT_FK=? and (exists (select inquiryValue_.ID as y0_
-  from INQUIRY_VALUE inquiryValue_
-  inner join INQUIRY inquiry0x1_ on inquiryValue_.INQUIRY_FK=inquiry0x1_.ID
-  where inquiryValue_.PROBAND_FK=? and inquiry0x1_.TRIAL_FK=this_.ID) or (exists (select inquiry1_.ID as y0_
-  from INQUIRY inquiry1_
-  where inquiry1_.TRIAL_FK=this_.ID) and (this_.INQUIRY_VALUE_INPUT_ENABLED=? and trialstatu1_.LOCKDOWN=?)))
-  order by this_.NAME asc
+  select trialimpl0_.ID, trialstatu1_.ID, trialimpl0_.{31 columns}, trialstatu1_.{7 columns}
+  from TRIAL trialimpl0_
+  inner join TRIAL_STATUS_TYPE trialstatu1_ on trialimpl0_.STATUS_FK=trialstatu1_.ID
+  where trialimpl0_.DEPARTMENT_FK=? and (exists (select inquiryval2_.ID
+  from INQUIRY_VALUE inquiryval2_
+  inner join INQUIRY inquiryimp3_ on inquiryval2_.INQUIRY_FK=inquiryimp3_.ID
+  where inquiryval2_.PROBAND_FK=? and inquiryimp3_.TRIAL_FK=trialimpl0_.ID) or (exists (select inquiryimp4_.ID
+  from INQUIRY inquiryimp4_
+  where inquiryimp4_.TRIAL_FK=trialimpl0_.ID)) and trialimpl0_.INQUIRY_VALUE_INPUT_ENABLED=? and trialstatu1_.LOCKDOWN=?)
+  order by trialimpl0_.NAME asc
   -- 101, 1004, true, false
 sql, executed 1x:
   select actions0_.TRIAL_STATUS_TYPES_FK, actions0_.ACTIONS_FK, trialstatu1_.ID, trialstatu1_.ACTION
@@ -295,16 +295,16 @@ sql, executed 1x:
 count: 2
 Trial in this order: 321 322
 sql, executed 1x:
-  select this_.{32 columns}, trialstatu1_.{8 columns}
-  from TRIAL this_
-  inner join TRIAL_STATUS_TYPE trialstatu1_ on this_.STATUS_FK=trialstatu1_.ID
-  where (exists (select inquiryValue_.ID as y0_
-  from INQUIRY_VALUE inquiryValue_
-  inner join INQUIRY inquiry0x1_ on inquiryValue_.INQUIRY_FK=inquiry0x1_.ID
-  where inquiryValue_.PROBAND_FK=? and inquiry0x1_.TRIAL_FK=this_.ID and inquiry0x1_.ACTIVE=?) or (exists (select inquiry1_.ID as y0_
-  from INQUIRY inquiry1_
-  where inquiry1_.TRIAL_FK=this_.ID and inquiry1_.ACTIVE=?) and (this_.INQUIRY_VALUE_INPUT_ENABLED=? and trialstatu1_.LOCKDOWN=?)))
-  order by this_.NAME asc
+  select trialimpl0_.ID, trialstatu1_.ID, trialimpl0_.{31 columns}, trialstatu1_.{7 columns}
+  from TRIAL trialimpl0_
+  inner join TRIAL_STATUS_TYPE trialstatu1_ on trialimpl0_.STATUS_FK=trialstatu1_.ID
+  where exists (select inquiryval2_.ID
+  from INQUIRY_VALUE inquiryval2_
+  inner join INQUIRY inquiryimp3_ on inquiryval2_.INQUIRY_FK=inquiryimp3_.ID
+  where inquiryval2_.PROBAND_FK=? and inquiryimp3_.TRIAL_FK=trialimpl0_.ID and inquiryimp3_.ACTIVE=?) or (exists (select inquiryimp4_.ID
+  from INQUIRY inquiryimp4_
+  where inquiryimp4_.TRIAL_FK=trialimpl0_.ID and inquiryimp4_.ACTIVE=?)) and trialimpl0_.INQUIRY_VALUE_INPUT_ENABLED=? and trialstatu1_.LOCKDOWN=?
+  order by trialimpl0_.NAME asc
   -- 1002, true, true, true, false
 sql, executed 1x:
   select actions0_.TRIAL_STATUS_TYPES_FK, actions0_.ACTIONS_FK, trialstatu1_.ID, trialstatu1_.ACTION
@@ -317,16 +317,16 @@ sql, executed 1x:
 count: 2
 Trial in this order: 321 5001
 sql, executed 1x:
-  select this_.{32 columns}, trialstatu1_.{8 columns}
-  from TRIAL this_
-  inner join TRIAL_STATUS_TYPE trialstatu1_ on this_.STATUS_FK=trialstatu1_.ID
-  where (exists (select inquiryValue_.ID as y0_
-  from INQUIRY_VALUE inquiryValue_
-  inner join INQUIRY inquiry0x1_ on inquiryValue_.INQUIRY_FK=inquiry0x1_.ID
-  where inquiryValue_.PROBAND_FK=? and inquiry0x1_.TRIAL_FK=this_.ID and inquiry0x1_.ACTIVE=?) or (exists (select inquiry1_.ID as y0_
-  from INQUIRY inquiry1_
-  where inquiry1_.TRIAL_FK=this_.ID and inquiry1_.ACTIVE=?) and (this_.INQUIRY_VALUE_INPUT_ENABLED=? and trialstatu1_.LOCKDOWN=?)))
-  order by this_.NAME asc
+  select trialimpl0_.ID, trialstatu1_.ID, trialimpl0_.{31 columns}, trialstatu1_.{7 columns}
+  from TRIAL trialimpl0_
+  inner join TRIAL_STATUS_TYPE trialstatu1_ on trialimpl0_.STATUS_FK=trialstatu1_.ID
+  where exists (select inquiryval2_.ID
+  from INQUIRY_VALUE inquiryval2_
+  inner join INQUIRY inquiryimp3_ on inquiryval2_.INQUIRY_FK=inquiryimp3_.ID
+  where inquiryval2_.PROBAND_FK=? and inquiryimp3_.TRIAL_FK=trialimpl0_.ID and inquiryimp3_.ACTIVE=?) or (exists (select inquiryimp4_.ID
+  from INQUIRY inquiryimp4_
+  where inquiryimp4_.TRIAL_FK=trialimpl0_.ID and inquiryimp4_.ACTIVE=?)) and trialimpl0_.INQUIRY_VALUE_INPUT_ENABLED=? and trialstatu1_.LOCKDOWN=?
+  order by trialimpl0_.NAME asc
   -- 1002, false, false, true, false
 sql, executed 1x:
   select actions0_.TRIAL_STATUS_TYPES_FK, actions0_.ACTIONS_FK, trialstatu1_.ID, trialstatu1_.ACTION
@@ -339,16 +339,16 @@ sql, executed 1x:
 count: 3
 Trial in this order: 321 5001 322
 sql, executed 1x:
-  select this_.{32 columns}, trialstatu1_.{8 columns}
-  from TRIAL this_
-  inner join TRIAL_STATUS_TYPE trialstatu1_ on this_.STATUS_FK=trialstatu1_.ID
-  where (exists (select inquiryValue_.ID as y0_
-  from INQUIRY_VALUE inquiryValue_
-  inner join INQUIRY inquiry0x1_ on inquiryValue_.INQUIRY_FK=inquiry0x1_.ID
-  where inquiryValue_.PROBAND_FK=? and inquiry0x1_.TRIAL_FK=this_.ID and inquiry0x1_.ACTIVE=? and inquiry0x1_.ACTIVE_SIGNUP=?) or (exists (select inquiry1_.ID as y0_
-  from INQUIRY inquiry1_
-  where inquiry1_.TRIAL_FK=this_.ID and inquiry1_.ACTIVE=? and inquiry1_.ACTIVE_SIGNUP=?) and (this_.INQUIRY_VALUE_INPUT_ENABLED=? and trialstatu1_.LOCKDOWN=?)))
-  order by this_.NAME asc
+  select trialimpl0_.ID, trialstatu1_.ID, trialimpl0_.{31 columns}, trialstatu1_.{7 columns}
+  from TRIAL trialimpl0_
+  inner join TRIAL_STATUS_TYPE trialstatu1_ on trialimpl0_.STATUS_FK=trialstatu1_.ID
+  where exists (select inquiryval2_.ID
+  from INQUIRY_VALUE inquiryval2_
+  inner join INQUIRY inquiryimp3_ on inquiryval2_.INQUIRY_FK=inquiryimp3_.ID
+  where inquiryval2_.PROBAND_FK=? and inquiryimp3_.TRIAL_FK=trialimpl0_.ID and inquiryimp3_.ACTIVE=? and inquiryimp3_.ACTIVE_SIGNUP=?) or (exists (select inquiryimp4_.ID
+  from INQUIRY inquiryimp4_
+  where inquiryimp4_.TRIAL_FK=trialimpl0_.ID and inquiryimp4_.ACTIVE=? and inquiryimp4_.ACTIVE_SIGNUP=?)) and trialimpl0_.INQUIRY_VALUE_INPUT_ENABLED=? and trialstatu1_.LOCKDOWN=?
+  order by trialimpl0_.NAME asc
   -- 1004, true, true, true, true, true, false
 sql, executed 1x:
   select actions0_.TRIAL_STATUS_TYPES_FK, actions0_.ACTIONS_FK, trialstatu1_.ID, trialstatu1_.ACTION
@@ -361,11 +361,11 @@ sql, executed 1x:
 count: 2
 Trial in this order: 321 322
 sql, executed 1x:
-  select this_.{32 columns}, probandlis1_.{13 columns}
-  from TRIAL this_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on this_.ID=probandlis1_.TRIAL_FK
+  select trialimpl0_.ID, probandlis1_.ID, trialimpl0_.{31 columns}, probandlis1_.{12 columns}
+  from TRIAL trialimpl0_
+  inner join PROBAND_LIST_ENTRY probandlis1_ on trialimpl0_.ID=probandlis1_.TRIAL_FK
   where probandlis1_.PROBAND_FK=?
-  order by this_.NAME asc
+  order by trialimpl0_.NAME asc
   -- 1001
 sql, executed 1x:
   select probandlis0_.{11 columns}
@@ -377,32 +377,32 @@ sql, executed 1x:
 count: 0
 in this order: 
 sql, executed 1x:
-  select this_.{32 columns}, probandlis1_.{13 columns}
-  from TRIAL this_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on this_.ID=probandlis1_.TRIAL_FK
+  select trialimpl0_.ID, probandlis1_.ID, trialimpl0_.{31 columns}, probandlis1_.{12 columns}
+  from TRIAL trialimpl0_
+  inner join PROBAND_LIST_ENTRY probandlis1_ on trialimpl0_.ID=probandlis1_.TRIAL_FK
   where probandlis1_.PROBAND_FK=?
-  order by this_.NAME asc
+  order by trialimpl0_.NAME asc
   -- 1004
 
 == findByProbandAliasFormatNotEmpty: two
 count: 2
 Trial in this order: 5001 9012
 sql, executed 1x:
-  select this_.{32 columns}
-  from TRIAL this_
-  where this_.PROBAND_ALIAS_FORMAT is not null and this_.PROBAND_ALIAS_FORMAT<>?
-  order by this_.ID asc
+  select trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where (trialimpl0_.PROBAND_ALIAS_FORMAT is not null) and trialimpl0_.PROBAND_ALIAS_FORMAT<>?
+  order by trialimpl0_.ID asc
   -- ''
 
 == findByReimbursementProbandSorted: proband
 count: 2
 Trial in this order: 321 322
 sql, executed 1x:
-  select distinct this_.ID as y0_, this_.NAME as y1_
-  from TRIAL this_
-  inner join MONEY_TRANSFER moneytrans1_ on this_.ID=moneytrans1_.TRIAL_FK
-  where moneytrans1_.PROBAND_FK=?
-  order by this_.NAME asc
+  select distinct trialimpl0_.ID as col_0_0_, trialimpl0_.NAME as col_1_0_
+  from TRIAL trialimpl0_
+  inner join MONEY_TRANSFER payoffs1_ on trialimpl0_.ID=payoffs1_.TRIAL_FK
+  where payoffs1_.PROBAND_FK=?
+  order by trialimpl0_.NAME asc
   -- 1001
 sql, executed 2x:
   select trialimpl0_.{32 columns}
@@ -415,11 +415,11 @@ sql, executed 2x:
 count: 1
 Trial in this order: 321
 sql, executed 1x:
-  select distinct this_.ID as y0_, this_.NAME as y1_
-  from TRIAL this_
-  inner join MONEY_TRANSFER moneytrans1_ on this_.ID=moneytrans1_.TRIAL_FK
-  where moneytrans1_.PROBAND_FK=? and moneytrans1_.METHOD=?
-  order by this_.NAME asc
+  select distinct trialimpl0_.ID as col_0_0_, trialimpl0_.NAME as col_1_0_
+  from TRIAL trialimpl0_
+  inner join MONEY_TRANSFER payoffs1_ on trialimpl0_.ID=payoffs1_.TRIAL_FK
+  where payoffs1_.PROBAND_FK=? and payoffs1_.METHOD=?
+  order by trialimpl0_.NAME asc
   -- 1001, 'WIRE_TRANSFER'
 sql, executed 1x:
   select trialimpl0_.{32 columns}
@@ -431,11 +431,11 @@ sql, executed 1x:
 count: 2
 Trial in this order: 321 322
 sql, executed 1x:
-  select distinct this_.ID as y0_, this_.NAME as y1_
-  from TRIAL this_
-  inner join MONEY_TRANSFER moneytrans1_ on this_.ID=moneytrans1_.TRIAL_FK
-  where moneytrans1_.PROBAND_FK=? and moneytrans1_.PAID=? and moneytrans1_.COST_TYPE ilike ?
-  order by this_.NAME asc
+  select distinct trialimpl0_.ID as col_0_0_, trialimpl0_.NAME as col_1_0_
+  from TRIAL trialimpl0_
+  inner join MONEY_TRANSFER payoffs1_ on trialimpl0_.ID=payoffs1_.TRIAL_FK
+  where payoffs1_.PROBAND_FK=? and payoffs1_.PAID=? and (payoffs1_.COST_TYPE ilike ?)=true
+  order by trialimpl0_.NAME asc
   -- 1001, true, 'travel'
 sql, executed 2x:
   select trialimpl0_.{32 columns}
@@ -448,11 +448,11 @@ sql, executed 2x:
 count: 1
 Trial in this order: 321
 sql, executed 1x:
-  select distinct this_.ID as y0_, this_.NAME as y1_
-  from TRIAL this_
-  inner join MONEY_TRANSFER moneytrans1_ on this_.ID=moneytrans1_.TRIAL_FK
-  where moneytrans1_.PROBAND_FK=? and moneytrans1_.PAID=? and moneytrans1_.COST_TYPE ilike ?
-  order by this_.NAME asc
+  select distinct trialimpl0_.ID as col_0_0_, trialimpl0_.NAME as col_1_0_
+  from TRIAL trialimpl0_
+  inner join MONEY_TRANSFER payoffs1_ on trialimpl0_.ID=payoffs1_.TRIAL_FK
+  where payoffs1_.PROBAND_FK=? and payoffs1_.PAID=? and (payoffs1_.COST_TYPE ilike ?)=true
+  order by trialimpl0_.NAME asc
   -- 1001, false, 'travel'
 sql, executed 1x:
   select trialimpl0_.{32 columns}
@@ -464,11 +464,11 @@ sql, executed 1x:
 count: 0
 in this order: 
 sql, executed 1x:
-  select distinct this_.ID as y0_, this_.NAME as y1_
-  from TRIAL this_
-  inner join MONEY_TRANSFER moneytrans1_ on this_.ID=moneytrans1_.TRIAL_FK
-  where moneytrans1_.PROBAND_FK=? and moneytrans1_.COST_TYPE ilike ?
-  order by this_.NAME asc
+  select distinct trialimpl0_.ID as col_0_0_, trialimpl0_.NAME as col_1_0_
+  from TRIAL trialimpl0_
+  inner join MONEY_TRANSFER payoffs1_ on trialimpl0_.ID=payoffs1_.TRIAL_FK
+  where payoffs1_.PROBAND_FK=? and (payoffs1_.COST_TYPE ilike ?)=true
+  order by trialimpl0_.NAME asc
   -- 1001, 'food'
 
 == findBySignup: all, second page by name
@@ -476,21 +476,21 @@ count: 1
 Trial in this order: 322
 row count: 2
 sql, executed 1x:
-  select count(*) as y0_
-  from TRIAL this_
-  inner join TRIAL_STATUS_TYPE trialstatu1_ on this_.STATUS_FK=trialstatu1_.ID
-  where trialstatu1_.LOCKDOWN=? and (this_.SIGNUP_PROBAND_LIST=? or ((this_.SIGNUP_INQUIRIES=? and exists (select inquiry_.ID as y0_
-  from INQUIRY inquiry_
-  where inquiry_.TRIAL_FK=this_.ID and inquiry_.ACTIVE_SIGNUP=?)) and this_.INQUIRY_VALUE_INPUT_ENABLED=?))
+  select count(*) as col_0_0_
+  from TRIAL trialimpl0_
+  inner join TRIAL_STATUS_TYPE trialstatu1_ on trialimpl0_.STATUS_FK=trialstatu1_.ID
+  where trialstatu1_.LOCKDOWN=? and (trialimpl0_.SIGNUP_PROBAND_LIST=? or trialimpl0_.SIGNUP_INQUIRIES=? and (exists (select inquiryimp2_.ID
+  from INQUIRY inquiryimp2_
+  where inquiryimp2_.TRIAL_FK=trialimpl0_.ID and inquiryimp2_.ACTIVE_SIGNUP=?)) and trialimpl0_.INQUIRY_VALUE_INPUT_ENABLED=?)
   -- false, true, true, true, true
 sql, executed 1x:
-  select this_.{32 columns}, trialstatu1_.{8 columns}
-  from TRIAL this_
-  inner join TRIAL_STATUS_TYPE trialstatu1_ on this_.STATUS_FK=trialstatu1_.ID
-  where trialstatu1_.LOCKDOWN=? and (this_.SIGNUP_PROBAND_LIST=? or ((this_.SIGNUP_INQUIRIES=? and exists (select inquiry_.ID as y0_
-  from INQUIRY inquiry_
-  where inquiry_.TRIAL_FK=this_.ID and inquiry_.ACTIVE_SIGNUP=?)) and this_.INQUIRY_VALUE_INPUT_ENABLED=?))
-  order by this_.NAME asc
+  select trialimpl0_.ID, trialstatu1_.ID, trialimpl0_.{31 columns}, trialstatu1_.{7 columns}
+  from TRIAL trialimpl0_
+  inner join TRIAL_STATUS_TYPE trialstatu1_ on trialimpl0_.STATUS_FK=trialstatu1_.ID
+  where trialstatu1_.LOCKDOWN=? and (trialimpl0_.SIGNUP_PROBAND_LIST=? or trialimpl0_.SIGNUP_INQUIRIES=? and (exists (select inquiryimp2_.ID
+  from INQUIRY inquiryimp2_
+  where inquiryimp2_.TRIAL_FK=trialimpl0_.ID and inquiryimp2_.ACTIVE_SIGNUP=?)) and trialimpl0_.INQUIRY_VALUE_INPUT_ENABLED=?)
+  order by trialimpl0_.NAME asc
   limit ?
   offset ?
   -- false, true, true, true, true, 1, 1
@@ -505,12 +505,12 @@ sql, executed 1x:
 count: 2
 Trial in any order: 322 9012
 sql, executed 1x:
-  select this_.{32 columns}, trialstatu1_.{8 columns}
-  from TRIAL this_
-  inner join TRIAL_STATUS_TYPE trialstatu1_ on this_.STATUS_FK=trialstatu1_.ID
-  where this_.DEPARTMENT_FK=? and trialstatu1_.LOCKDOWN=? and (this_.SIGNUP_PROBAND_LIST=? or ((this_.SIGNUP_INQUIRIES=? and exists (select inquiry_.ID as y0_
-  from INQUIRY inquiry_
-  where inquiry_.TRIAL_FK=this_.ID and inquiry_.ACTIVE_SIGNUP=?)) and this_.INQUIRY_VALUE_INPUT_ENABLED=?))
+  select trialimpl0_.ID, trialstatu1_.ID, trialimpl0_.{31 columns}, trialstatu1_.{7 columns}
+  from TRIAL trialimpl0_
+  inner join TRIAL_STATUS_TYPE trialstatu1_ on trialimpl0_.STATUS_FK=trialstatu1_.ID
+  where trialimpl0_.DEPARTMENT_FK=? and trialstatu1_.LOCKDOWN=? and (trialimpl0_.SIGNUP_PROBAND_LIST=? or trialimpl0_.SIGNUP_INQUIRIES=? and (exists (select inquiryimp2_.ID
+  from INQUIRY inquiryimp2_
+  where inquiryimp2_.TRIAL_FK=trialimpl0_.ID and inquiryimp2_.ACTIVE_SIGNUP=?)) and trialimpl0_.INQUIRY_VALUE_INPUT_ENABLED=?)
   -- 102, false, true, true, true, true
 sql, executed 1x:
   select actions0_.TRIAL_STATUS_TYPES_FK, actions0_.ACTIONS_FK, trialstatu1_.ID, trialstatu1_.ACTION
@@ -523,12 +523,12 @@ sql, executed 1x:
 count: 3
 Trial in any order: 321 322 9012
 sql, executed 1x:
-  select this_.{32 columns}, trialstatu1_.{8 columns}
-  from TRIAL this_
-  inner join TRIAL_STATUS_TYPE trialstatu1_ on this_.STATUS_FK=trialstatu1_.ID
-  where trialstatu1_.LOCKDOWN=? and (this_.SIGNUP_PROBAND_LIST=? or (exists (select inquiry_.ID as y0_
-  from INQUIRY inquiry_
-  where inquiry_.TRIAL_FK=this_.ID and inquiry_.ACTIVE_SIGNUP=?) and this_.INQUIRY_VALUE_INPUT_ENABLED=?))
+  select trialimpl0_.ID, trialstatu1_.ID, trialimpl0_.{31 columns}, trialstatu1_.{7 columns}
+  from TRIAL trialimpl0_
+  inner join TRIAL_STATUS_TYPE trialstatu1_ on trialimpl0_.STATUS_FK=trialstatu1_.ID
+  where trialstatu1_.LOCKDOWN=? and (trialimpl0_.SIGNUP_PROBAND_LIST=? or (exists (select inquiryimp2_.ID
+  from INQUIRY inquiryimp2_
+  where inquiryimp2_.TRIAL_FK=trialimpl0_.ID and inquiryimp2_.ACTIVE_SIGNUP=?)) and trialimpl0_.INQUIRY_VALUE_INPUT_ENABLED=?)
   -- false, true, true, true
 sql, executed 1x:
   select actions0_.TRIAL_STATUS_TYPES_FK, actions0_.ACTIONS_FK, trialstatu1_.ID, trialstatu1_.ACTION
@@ -542,21 +542,21 @@ count: 2
 Trial in this order: 9012 322
 row count: 2
 sql, executed 1x:
-  select count(*) as y0_
-  from TRIAL this_
-  inner join TRIAL_STATUS_TYPE trialstatu1_ on this_.STATUS_FK=trialstatu1_.ID
-  where trialstatu1_.LOCKDOWN=? and (this_.SIGNUP_PROBAND_LIST=? or ((this_.SIGNUP_INQUIRIES=? and exists (select inquiry_.ID as y0_
-  from INQUIRY inquiry_
-  where inquiry_.TRIAL_FK=this_.ID and inquiry_.ACTIVE_SIGNUP=?)) and this_.INQUIRY_VALUE_INPUT_ENABLED=?)) and trialstatu1_.ID=?
+  select count(*) as col_0_0_
+  from TRIAL trialimpl0_
+  inner join TRIAL_STATUS_TYPE trialstatu1_ on trialimpl0_.STATUS_FK=trialstatu1_.ID
+  where trialstatu1_.LOCKDOWN=? and (trialimpl0_.SIGNUP_PROBAND_LIST=? or trialimpl0_.SIGNUP_INQUIRIES=? and (exists (select inquiryimp2_.ID
+  from INQUIRY inquiryimp2_
+  where inquiryimp2_.TRIAL_FK=trialimpl0_.ID and inquiryimp2_.ACTIVE_SIGNUP=?)) and trialimpl0_.INQUIRY_VALUE_INPUT_ENABLED=?) and trialstatu1_.ID=?
   -- false, true, true, true, true, 301
 sql, executed 1x:
-  select this_.{32 columns}, trialstatu1_.{8 columns}
-  from TRIAL this_
-  inner join TRIAL_STATUS_TYPE trialstatu1_ on this_.STATUS_FK=trialstatu1_.ID
-  where trialstatu1_.LOCKDOWN=? and (this_.SIGNUP_PROBAND_LIST=? or ((this_.SIGNUP_INQUIRIES=? and exists (select inquiry_.ID as y0_
-  from INQUIRY inquiry_
-  where inquiry_.TRIAL_FK=this_.ID and inquiry_.ACTIVE_SIGNUP=?)) and this_.INQUIRY_VALUE_INPUT_ENABLED=?)) and trialstatu1_.ID=?
-  order by this_.NAME asc
+  select trialimpl0_.ID, trialstatu1_.ID, trialimpl0_.{31 columns}, trialstatu1_.{7 columns}
+  from TRIAL trialimpl0_
+  inner join TRIAL_STATUS_TYPE trialstatu1_ on trialimpl0_.STATUS_FK=trialstatu1_.ID
+  where trialstatu1_.LOCKDOWN=? and (trialimpl0_.SIGNUP_PROBAND_LIST=? or trialimpl0_.SIGNUP_INQUIRIES=? and (exists (select inquiryimp2_.ID
+  from INQUIRY inquiryimp2_
+  where inquiryimp2_.TRIAL_FK=trialimpl0_.ID and inquiryimp2_.ACTIVE_SIGNUP=?)) and trialimpl0_.INQUIRY_VALUE_INPUT_ENABLED=?) and trialstatu1_.ID=?
+  order by trialimpl0_.NAME asc
   limit ?
   -- false, true, true, true, true, 301, 5
 sql, executed 1x:
@@ -570,12 +570,12 @@ sql, executed 1x:
 count: 2
 Trial in this order: 9011 321
 sql, executed 1x:
-  select distinct this_.ID as y0_, this_.NAME as y1_
-  from TRIAL this_
-  inner join COURSE courseimpl1_ on this_.ID=courseimpl1_.TRIAL_FK
-  inner join COURSE_PARTICIPATION_STATUS_ENTRY coursepart2_ on courseimpl1_.ID=coursepart2_.COURSE_FK
-  where coursepart2_.STAFF_FK=?
-  order by this_.NAME asc
+  select distinct trialimpl0_.ID as col_0_0_, trialimpl0_.NAME as col_1_0_
+  from TRIAL trialimpl0_
+  inner join COURSE courses1_ on trialimpl0_.ID=courses1_.TRIAL_FK
+  inner join COURSE_PARTICIPATION_STATUS_ENTRY participat2_ on courses1_.ID=participat2_.COURSE_FK
+  where participat2_.STAFF_FK=?
+  order by trialimpl0_.NAME asc
   -- 141
 sql, executed 2x:
   select trialimpl0_.{32 columns}
@@ -588,13 +588,13 @@ sql, executed 2x:
 count: 1
 Trial in this order: 9011
 sql, executed 1x:
-  select distinct this_.ID as y0_, this_.NAME as y1_
-  from TRIAL this_
-  inner join TRIAL_STATUS_TYPE trialstatu3_ on this_.STATUS_FK=trialstatu3_.ID
-  inner join COURSE courseimpl1_ on this_.ID=courseimpl1_.TRIAL_FK
-  inner join COURSE_PARTICIPATION_STATUS_ENTRY coursepart2_ on courseimpl1_.ID=coursepart2_.COURSE_FK
-  where coursepart2_.STAFF_FK=? and trialstatu3_.RELEVANT_FOR_COURSES=?
-  order by this_.NAME asc
+  select distinct trialimpl0_.ID as col_0_0_, trialimpl0_.NAME as col_1_0_
+  from TRIAL trialimpl0_
+  inner join TRIAL_STATUS_TYPE trialstatu1_ on trialimpl0_.STATUS_FK=trialstatu1_.ID
+  inner join COURSE courses2_ on trialimpl0_.ID=courses2_.TRIAL_FK
+  inner join COURSE_PARTICIPATION_STATUS_ENTRY participat3_ on courses2_.ID=participat3_.COURSE_FK
+  where participat3_.STAFF_FK=? and trialstatu1_.RELEVANT_FOR_COURSES=?
+  order by trialimpl0_.NAME asc
   -- 141, true
 sql, executed 1x:
   select trialimpl0_.{32 columns}
@@ -606,13 +606,13 @@ sql, executed 1x:
 count: 1
 Trial in this order: 321
 sql, executed 1x:
-  select distinct this_.ID as y0_, this_.NAME as y1_
-  from TRIAL this_
-  inner join TRIAL_STATUS_TYPE trialstatu3_ on this_.STATUS_FK=trialstatu3_.ID
-  inner join COURSE courseimpl1_ on this_.ID=courseimpl1_.TRIAL_FK
-  inner join COURSE_PARTICIPATION_STATUS_ENTRY coursepart2_ on courseimpl1_.ID=coursepart2_.COURSE_FK
-  where coursepart2_.STAFF_FK=? and trialstatu3_.RELEVANT_FOR_COURSES=?
-  order by this_.NAME asc
+  select distinct trialimpl0_.ID as col_0_0_, trialimpl0_.NAME as col_1_0_
+  from TRIAL trialimpl0_
+  inner join TRIAL_STATUS_TYPE trialstatu1_ on trialimpl0_.STATUS_FK=trialstatu1_.ID
+  inner join COURSE courses2_ on trialimpl0_.ID=courses2_.TRIAL_FK
+  inner join COURSE_PARTICIPATION_STATUS_ENTRY participat3_ on courses2_.ID=participat3_.COURSE_FK
+  where participat3_.STAFF_FK=? and trialstatu1_.RELEVANT_FOR_COURSES=?
+  order by trialimpl0_.NAME asc
   -- 141, false
 sql, executed 1x:
   select trialimpl0_.{32 columns}
@@ -623,9 +623,9 @@ sql, executed 1x:
 == getCount: department
 value: 3
 sql, executed 1x:
-  select count(*) as y0_
-  from TRIAL this_
-  where this_.DEPARTMENT_FK=?
+  select count(*) as col_0_0_
+  from TRIAL trialimpl0_
+  where trialimpl0_.DEPARTMENT_FK=?
   -- 101
 
 == getCountByCriteria: two criterions

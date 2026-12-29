@@ -10,18 +10,19 @@ import java.util.Collection;
 import java.util.HashMap;
 
 import java.util.Set;
-import org.hibernate.criterion.CriteriaSpecification;
-import org.hibernate.criterion.Criterion;
-import org.hibernate.criterion.Junction;
-import org.hibernate.criterion.MatchMode;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.enumeration.InputFieldType;
 import org.phoenixctms.ctsms.enumeration.TextBundle;
-import org.phoenixctms.ctsms.query.CategoryCriterion;
-import org.phoenixctms.ctsms.query.CriteriaUtil;
-import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.CategoryCriterion;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaSpecification;
+import org.phoenixctms.ctsms.query.criteria.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.Criterion;
+import org.phoenixctms.ctsms.query.criteria.Junction;
+import org.phoenixctms.ctsms.query.criteria.MatchMode;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.SubCriteriaMap;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.DefaultSettings;
 import org.phoenixctms.ctsms.util.L10nUtil;
@@ -46,7 +47,7 @@ public class InputFieldSelectionSetValueDaoImpl
 	// see InputFieldSelectionSetValueGraph.getUniqueInputFieldSelectionSetValueName
 	private static final String UNIQUE_NAME_SEPARATOR = ": ";
 
-	private static void applySortOrders(org.hibernate.Criteria selectionSetValueCriteria) {
+	private static void applySortOrders(Criteria selectionSetValueCriteria) {
 		if (selectionSetValueCriteria != null) {
 			selectionSetValueCriteria.addOrder(Order.asc("field"));
 			selectionSetValueCriteria.addOrder(Order.asc("localized"));
@@ -54,9 +55,9 @@ public class InputFieldSelectionSetValueDaoImpl
 		}
 	}
 
-	private static void applyUsedByCriterions(org.hibernate.Criteria selectionSetValueCriteria, String nameInfix, String inputFieldProperty) {
+	private static void applyUsedByCriterions(Criteria selectionSetValueCriteria, String nameInfix, String inputFieldProperty) {
 		if (selectionSetValueCriteria != null) {
-			org.hibernate.Criteria fieldCriteria = selectionSetValueCriteria.createCriteria("field", "inputField", CriteriaSpecification.INNER_JOIN);
+			Criteria fieldCriteria = selectionSetValueCriteria.createCriteria("field", "inputField", CriteriaSpecification.INNER_JOIN);
 			if (!CommonUtil.isEmptyString(inputFieldProperty)) {
 				fieldCriteria.add(Restrictions.not(Restrictions.isEmpty(inputFieldProperty)));
 			}
@@ -77,8 +78,8 @@ public class InputFieldSelectionSetValueDaoImpl
 		}
 	}
 
-	private org.hibernate.Criteria createSelectionSetValueCriteria() {
-		org.hibernate.Criteria selectionSetValueCriteria = this.getSession().createCriteria(InputFieldSelectionSetValue.class);
+	private Criteria createSelectionSetValueCriteria() {
+		Criteria selectionSetValueCriteria = this.createCriteria(InputFieldSelectionSetValue.class);
 		return selectionSetValueCriteria;
 	}
 
@@ -87,7 +88,7 @@ public class InputFieldSelectionSetValueDaoImpl
 	 */
 	@Override
 	protected Collection<InputFieldSelectionSetValue> handleFindByL10nKeys(Set<String> keys) throws Exception {
-		org.hibernate.Criteria selectionSetValueCriteria = createSelectionSetValueCriteria();
+		Criteria selectionSetValueCriteria = createSelectionSetValueCriteria();
 		selectionSetValueCriteria.add(Restrictions.eq("localized", true));
 		selectionSetValueCriteria.add(CriteriaUtil.getL10nKeysInCriterion(keys, "nameL10nKey", "rowL10nKey", "columnL10nKey"));
 		return selectionSetValueCriteria.list();
@@ -97,7 +98,7 @@ public class InputFieldSelectionSetValueDaoImpl
 	protected Collection<InputFieldSelectionSetValue> handleFindByFieldNameL10nKeyLocalized(
 			Long fieldId, String nameL10nKey, boolean localized)
 			throws Exception {
-		org.hibernate.Criteria selectionSetValueCriteria = createSelectionSetValueCriteria();
+		Criteria selectionSetValueCriteria = createSelectionSetValueCriteria();
 		if (fieldId != null) {
 			selectionSetValueCriteria.add(Restrictions.eq("field.id", fieldId.longValue()));
 		}
@@ -111,7 +112,7 @@ public class InputFieldSelectionSetValueDaoImpl
 	@Override
 	protected Collection<InputFieldSelectionSetValue> handleFindByFieldPreset(
 			Long fieldId, Boolean preset, PSFVO psf) throws Exception {
-		org.hibernate.Criteria selectionSetValueCriteria = createSelectionSetValueCriteria();
+		Criteria selectionSetValueCriteria = createSelectionSetValueCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(InputFieldSelectionSetValue.class, selectionSetValueCriteria);
 		if (fieldId != null) {
 			selectionSetValueCriteria.add(Restrictions.eq("field.id", fieldId.longValue()));
@@ -126,7 +127,7 @@ public class InputFieldSelectionSetValueDaoImpl
 	@Override
 	protected Collection<InputFieldSelectionSetValue> handleFindByFieldValue(
 			Long fieldId, String value) throws Exception {
-		org.hibernate.Criteria selectionSetValueCriteria = createSelectionSetValueCriteria();
+		Criteria selectionSetValueCriteria = createSelectionSetValueCriteria();
 		if (fieldId != null) {
 			selectionSetValueCriteria.add(Restrictions.eq("field.id", fieldId.longValue()));
 		}
@@ -139,7 +140,7 @@ public class InputFieldSelectionSetValueDaoImpl
 	@Override
 	protected Collection<InputFieldSelectionSetValue> handleFindByStrokesId(
 			Long fieldId, String strokesId) throws Exception {
-		org.hibernate.Criteria selectionSetValueCriteria = createSelectionSetValueCriteria();
+		Criteria selectionSetValueCriteria = createSelectionSetValueCriteria();
 		if (fieldId != null) {
 			selectionSetValueCriteria.add(Restrictions.eq("field.id", fieldId.longValue()));
 		}
@@ -152,7 +153,7 @@ public class InputFieldSelectionSetValueDaoImpl
 	@Override
 	protected Collection<InputFieldSelectionSetValue> handleFindSelectionSetValues(Long fieldId, String nameInfix, Integer limit)
 			throws Exception {
-		org.hibernate.Criteria selectionSetValueCriteria = createSelectionSetValueCriteria();
+		Criteria selectionSetValueCriteria = createSelectionSetValueCriteria();
 		if (fieldId != null) {
 			selectionSetValueCriteria.add(Restrictions.eq("field.id", fieldId.longValue()));
 		}
@@ -175,7 +176,7 @@ public class InputFieldSelectionSetValueDaoImpl
 
 	@Override
 	protected Collection<InputFieldSelectionSetValue> handleFindUsedByEcrfFieldsSorted() throws Exception {
-		org.hibernate.Criteria selectionSetValueCriteria = createSelectionSetValueCriteria();
+		Criteria selectionSetValueCriteria = createSelectionSetValueCriteria();
 		applyUsedByCriterions(selectionSetValueCriteria, null, "ecrfFields");
 		applySortOrders(selectionSetValueCriteria);
 		return selectionSetValueCriteria.list();
@@ -183,7 +184,7 @@ public class InputFieldSelectionSetValueDaoImpl
 
 	@Override
 	protected Collection<InputFieldSelectionSetValue> handleFindUsedByEcrfFieldsSorted(String nameInfix, Integer limit) throws Exception {
-		org.hibernate.Criteria selectionSetValueCriteria = createSelectionSetValueCriteria();
+		Criteria selectionSetValueCriteria = createSelectionSetValueCriteria();
 		applyUsedByCriterions(selectionSetValueCriteria, nameInfix, "ecrfFields");
 		applySortOrders(selectionSetValueCriteria);
 		CriteriaUtil.applyLimit(limit, Settings.getIntNullable(SettingCodes.INPUT_FIELD_SELECTION_SET_AUTOCOMPLETE_DEFAULT_RESULT_LIMIT, Bundle.SETTINGS,
@@ -193,7 +194,7 @@ public class InputFieldSelectionSetValueDaoImpl
 
 	@Override
 	protected Collection<InputFieldSelectionSetValue> handleFindUsedByInquiriesSorted() throws Exception {
-		org.hibernate.Criteria selectionSetValueCriteria = createSelectionSetValueCriteria();
+		Criteria selectionSetValueCriteria = createSelectionSetValueCriteria();
 		applyUsedByCriterions(selectionSetValueCriteria, null, "inquiries");
 		applySortOrders(selectionSetValueCriteria);
 		return selectionSetValueCriteria.list();
@@ -201,7 +202,7 @@ public class InputFieldSelectionSetValueDaoImpl
 
 	@Override
 	protected Collection<InputFieldSelectionSetValue> handleFindUsedByInquiriesSorted(String nameInfix, Integer limit) throws Exception {
-		org.hibernate.Criteria selectionSetValueCriteria = createSelectionSetValueCriteria();
+		Criteria selectionSetValueCriteria = createSelectionSetValueCriteria();
 		applyUsedByCriterions(selectionSetValueCriteria, nameInfix, "inquiries");
 		applySortOrders(selectionSetValueCriteria);
 		CriteriaUtil.applyLimit(limit, Settings.getIntNullable(SettingCodes.INPUT_FIELD_SELECTION_SET_AUTOCOMPLETE_DEFAULT_RESULT_LIMIT, Bundle.SETTINGS,
@@ -211,7 +212,7 @@ public class InputFieldSelectionSetValueDaoImpl
 
 	@Override
 	protected Collection<InputFieldSelectionSetValue> handleFindUsedByListEntryTagsSorted() throws Exception {
-		org.hibernate.Criteria selectionSetValueCriteria = createSelectionSetValueCriteria();
+		Criteria selectionSetValueCriteria = createSelectionSetValueCriteria();
 		applyUsedByCriterions(selectionSetValueCriteria, null, "listEntryTags");
 		applySortOrders(selectionSetValueCriteria);
 		return selectionSetValueCriteria.list();
@@ -219,7 +220,7 @@ public class InputFieldSelectionSetValueDaoImpl
 
 	@Override
 	protected Collection<InputFieldSelectionSetValue> handleFindUsedByListEntryTagsSorted(String nameInfix, Integer limit) throws Exception {
-		org.hibernate.Criteria selectionSetValueCriteria = createSelectionSetValueCriteria();
+		Criteria selectionSetValueCriteria = createSelectionSetValueCriteria();
 		applyUsedByCriterions(selectionSetValueCriteria, nameInfix, "listEntryTags");
 		applySortOrders(selectionSetValueCriteria);
 		CriteriaUtil.applyLimit(limit, Settings.getIntNullable(SettingCodes.INPUT_FIELD_SELECTION_SET_AUTOCOMPLETE_DEFAULT_RESULT_LIMIT, Bundle.SETTINGS,
@@ -230,7 +231,7 @@ public class InputFieldSelectionSetValueDaoImpl
 	@Override
 	protected Collection<String> handleFindValues(Long fieldId, String valueInfix, Integer limit)
 			throws Exception {
-		org.hibernate.Criteria selectionSetValueCriteria = createSelectionSetValueCriteria();
+		Criteria selectionSetValueCriteria = createSelectionSetValueCriteria();
 		if (fieldId != null) {
 			selectionSetValueCriteria.add(Restrictions.eq("field.id", fieldId.longValue()));
 		}
@@ -244,7 +245,7 @@ public class InputFieldSelectionSetValueDaoImpl
 
 	@Override
 	protected long handleGetCount(Long fieldId) throws Exception {
-		org.hibernate.Criteria selectionSetValueCriteria = createSelectionSetValueCriteria();
+		Criteria selectionSetValueCriteria = createSelectionSetValueCriteria();
 		if (fieldId != null) {
 			selectionSetValueCriteria.add(Restrictions.eq("field.id", fieldId.longValue()));
 		}
@@ -253,7 +254,7 @@ public class InputFieldSelectionSetValueDaoImpl
 
 	@Override
 	protected long handleGetCount(Long fieldId, Boolean preset) throws Exception {
-		org.hibernate.Criteria selectionSetValueCriteria = createSelectionSetValueCriteria();
+		Criteria selectionSetValueCriteria = createSelectionSetValueCriteria();
 		if (fieldId != null) {
 			selectionSetValueCriteria.add(Restrictions.eq("field.id", fieldId.longValue()));
 		}
@@ -265,7 +266,7 @@ public class InputFieldSelectionSetValueDaoImpl
 
 	@Override
 	protected long handleGetCount(Long fieldId, String value) throws Exception {
-		org.hibernate.Criteria selectionSetValueCriteria = createSelectionSetValueCriteria();
+		Criteria selectionSetValueCriteria = createSelectionSetValueCriteria();
 		if (fieldId != null) {
 			selectionSetValueCriteria.add(Restrictions.eq("field.id", fieldId.longValue()));
 		}
@@ -278,7 +279,7 @@ public class InputFieldSelectionSetValueDaoImpl
 	@Override
 	protected InputFieldSelectionSetValue handleGetFieldPreset(
 			Long fieldId) throws Exception {
-		org.hibernate.Criteria selectionSetValueCriteria = createSelectionSetValueCriteria();
+		Criteria selectionSetValueCriteria = createSelectionSetValueCriteria();
 		selectionSetValueCriteria.add(Restrictions.eq("field.id", fieldId.longValue()));
 		selectionSetValueCriteria.add(Restrictions.eq("preset", true));
 		selectionSetValueCriteria.addOrder(Order.asc("id"));
