@@ -89,7 +89,8 @@ def select_list(sql):
             names[table].append(column)
     columns = []
     for table in sorted(set(count) | set(names)):
-        if table in count:
+        # the snapshots name up to three columns in a row, which can be four of a table if its id is selected apart from the others
+        if table in count or len(names[table]) > 3:
             columns.append('%s.{%d columns}' % (table, count[table] + len(names[table])))
         else:
             columns += ['%s.%s' % (table, column) for column in sorted(names[table])]
@@ -180,6 +181,9 @@ def exists(sql):
 
 def negations(sql):
     """not (a=? or a is null) is a<>? and a is not null, and not a<? is a>=?, also with null values."""
+    # HQL compares "like" with true, and the negation of that is "<> true", which is null for null values too
+    sql = re.sub(r'\(([\w.]+ i?like \?)\)\s*<>\s*true\b', r'not \1', sql)
+    sql = re.sub(r'\bnot ([\w.]+) in \(', r'\1 not in (', sql)
     start = 0
     while True:
         match = re.compile(r'\bnot (?=\(|[\w.]+=\?)').search(sql, start)
@@ -279,6 +283,11 @@ def collection_columns(old_sql, new_sql):
             first = shorter.replace('%s.id, %s.id' % (table, table), '%s.id' % table, 1)
         elif new_counts.get(table) and '%s.{%d columns}' % (table, int(new_counts[table]) + 1) in shorter:
             first = shorter.replace('%s.{%d columns}' % (table, int(new_counts[table]) + 1), '%s.{%s columns}' % (table, new_counts[table]), 1)
+        else:
+            # up to three columns are named
+            names = ', '.join(re.findall(r'\b' + table + r'\.\w+', new_first))
+            if names and names in new_first:
+                first = shorter.replace('%s.{%d columns}' % (table, names.count(',') + 2), names, 1)
     return re.sub(columns, count, first) + line_break + others
 
 
