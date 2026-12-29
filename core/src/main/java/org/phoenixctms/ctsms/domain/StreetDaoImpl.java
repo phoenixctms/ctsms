@@ -8,12 +8,13 @@ package org.phoenixctms.ctsms.domain;
 
 import java.util.Collection;
 
-import org.hibernate.criterion.MatchMode;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
-import org.phoenixctms.ctsms.query.CategoryCriterion;
-import org.phoenixctms.ctsms.query.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.CategoryCriterion;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.MatchMode;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.DefaultSettings;
 import org.phoenixctms.ctsms.util.SettingCodes;
@@ -27,7 +28,7 @@ import org.phoenixctms.ctsms.vo.StreetVO;
 public class StreetDaoImpl
 		extends StreetDaoBase {
 
-	private static void applyStreetCriterions(org.hibernate.Criteria streetCriteria, String countryName,
+	private static void applyStreetCriterions(Criteria streetCriteria, String countryName,
 			String zipCode, String cityName, String streetNameInfix) {
 		if (!CommonUtil.isEmptyString(countryName)) {
 			streetCriteria.add(Restrictions.eq("countryName", countryName));
@@ -41,7 +42,7 @@ public class StreetDaoImpl
 		CategoryCriterion.apply(streetCriteria, new CategoryCriterion(streetNameInfix, "streetName", MatchMode.ANYWHERE));
 	}
 
-	private static void applyStreetCriterions(org.hibernate.Criteria streetCriteria, String countryName, String province,
+	private static void applyStreetCriterions(Criteria streetCriteria, String countryName, String province,
 			String zipCode, String cityName, String streetNameInfix) {
 		if (!CommonUtil.isEmptyString(countryName)) {
 			streetCriteria.add(Restrictions.eq("countryName", countryName));
@@ -58,8 +59,8 @@ public class StreetDaoImpl
 		CategoryCriterion.apply(streetCriteria, new CategoryCriterion(streetNameInfix, "streetName", MatchMode.ANYWHERE));
 	}
 
-	private org.hibernate.Criteria createStreetCriteria() {
-		org.hibernate.Criteria streetCriteria = this.getSession().createCriteria(Street.class);
+	private Criteria createStreetCriteria() {
+		Criteria streetCriteria = this.createCriteria(Street.class);
 		streetCriteria.setCacheable(true);
 		return streetCriteria;
 	}
@@ -68,7 +69,7 @@ public class StreetDaoImpl
 	protected Collection<String> handleFindStreetNames(String countryName,
 			String zipCode, String cityName, String streetNameInfix, Integer limit)
 			throws Exception {
-		org.hibernate.Criteria streetCriteria = createStreetCriteria();
+		Criteria streetCriteria = createStreetCriteria();
 		applyStreetCriterions(streetCriteria, countryName, zipCode, cityName, streetNameInfix);
 		streetCriteria.add(Restrictions.not(Restrictions.or(Restrictions.eq("streetName", ""), Restrictions.isNull("streetName"))));
 		streetCriteria.addOrder(Order.asc("streetName"));
@@ -84,7 +85,7 @@ public class StreetDaoImpl
 	 */
 	@Override
 	protected Collection<Street> handleFindStreets(String countryName, String zipCode, String cityName, String streetNameInfix, Integer limit) {
-		org.hibernate.Criteria streetCriteria = createStreetCriteria();
+		Criteria streetCriteria = createStreetCriteria();
 		applyStreetCriterions(streetCriteria, countryName, zipCode, cityName, streetNameInfix);
 		streetCriteria.addOrder(Order.asc("countryName"));
 		streetCriteria.addOrder(Order.asc("cityName"));
@@ -101,7 +102,7 @@ public class StreetDaoImpl
 	 */
 	@Override
 	protected Collection<String> handleFindZipCodes(String countryName, String zipCodePrefix, String cityName, String streetName, Integer limit) {
-		org.hibernate.Criteria streetCriteria = createStreetCriteria();
+		Criteria streetCriteria = createStreetCriteria();
 		if (!CommonUtil.isEmptyString(countryName)) {
 			streetCriteria.add(Restrictions.eq("countryName", countryName));
 		}
@@ -125,7 +126,7 @@ public class StreetDaoImpl
 	protected Collection<String> handleFindStreetNames(String countryName, String province,
 			String zipCode, String cityName, String streetNameInfix, Integer limit)
 			throws Exception {
-		org.hibernate.Criteria streetCriteria = createStreetCriteria();
+		Criteria streetCriteria = createStreetCriteria();
 		applyStreetCriterions(streetCriteria, countryName, province, zipCode, cityName, streetNameInfix);
 		streetCriteria.add(Restrictions.not(Restrictions.or(Restrictions.eq("streetName", ""), Restrictions.isNull("streetName"))));
 		streetCriteria.addOrder(Order.asc("streetName"));
@@ -141,7 +142,7 @@ public class StreetDaoImpl
 	 */
 	@Override
 	protected Collection<Street> handleFindStreets(String countryName, String province, String zipCode, String cityName, String streetNameInfix, Integer limit) {
-		org.hibernate.Criteria streetCriteria = createStreetCriteria();
+		Criteria streetCriteria = createStreetCriteria();
 		applyStreetCriterions(streetCriteria, countryName, province, zipCode, cityName, streetNameInfix);
 		streetCriteria.addOrder(Order.asc("countryName"));
 		streetCriteria.addOrder(Order.asc("province"));
@@ -159,7 +160,7 @@ public class StreetDaoImpl
 	 */
 	@Override
 	protected Collection<String> handleFindZipCodes(String countryName, String province, String zipCodePrefix, String cityName, String streetName, Integer limit) {
-		org.hibernate.Criteria streetCriteria = createStreetCriteria();
+		Criteria streetCriteria = createStreetCriteria();
 		if (!CommonUtil.isEmptyString(countryName)) {
 			streetCriteria.add(Restrictions.eq("countryName", countryName));
 		}
