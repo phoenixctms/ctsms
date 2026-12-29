@@ -7,14 +7,15 @@
 package org.phoenixctms.ctsms.domain;
 
 import java.util.Collection;
-import java.util.Set;
 import java.util.Iterator;
+import java.util.Set;
 
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
-import org.phoenixctms.ctsms.query.CriteriaUtil;
-import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.SubCriteriaMap;
 import org.phoenixctms.ctsms.util.InputFieldUnits;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
@@ -35,8 +36,8 @@ public class InputFieldUnitDaoImpl
 		return unit.isLocalized() ? L10nUtil.getInputFieldValidationErrorMsg(Locales.USER, unit.getValidationErrorMsgL10nKey()) : unit.getValidationErrorMsgL10nKey();
 	}
 
-	private org.hibernate.Criteria createUnitCriteria(Long fieldId) {
-		org.hibernate.Criteria unitCriteria = this.getSession().createCriteria(InputFieldUnit.class);
+	private Criteria createUnitCriteria(Long fieldId) {
+		Criteria unitCriteria = this.createCriteria(InputFieldUnit.class);
 		if (fieldId != null) {
 			unitCriteria.add(Restrictions.eq("field.id", fieldId.longValue()));
 		}
@@ -48,7 +49,7 @@ public class InputFieldUnitDaoImpl
 	 */
 	@Override
 	protected Collection<InputFieldUnit> handleFindByL10nKeys(Set<String> keys) throws Exception {
-		org.hibernate.Criteria unitCriteria = createUnitCriteria(null);
+		Criteria unitCriteria = createUnitCriteria(null);
 		unitCriteria.add(Restrictions.eq("localized", true));
 		unitCriteria.add(CriteriaUtil.getL10nKeysInCriterion(keys, "nameL10nKey", "validationErrorMsgL10nKey"));
 		return unitCriteria.list();
@@ -56,7 +57,7 @@ public class InputFieldUnitDaoImpl
 
 	@Override
 	protected Collection<InputFieldUnit> handleFindByFieldNameL10nKeyLocalized(Long fieldId, String nameL10nKey, boolean localized) throws Exception {
-		org.hibernate.Criteria unitCriteria = createUnitCriteria(fieldId);
+		Criteria unitCriteria = createUnitCriteria(fieldId);
 		if (nameL10nKey != null) {
 			unitCriteria.add(Restrictions.eq("nameL10nKey", nameL10nKey));
 		}
@@ -66,7 +67,7 @@ public class InputFieldUnitDaoImpl
 
 	@Override
 	protected Collection<InputFieldUnit> handleFindByFieldPreset(Long fieldId, Boolean preset, PSFVO psf) throws Exception {
-		org.hibernate.Criteria unitCriteria = createUnitCriteria(fieldId);
+		Criteria unitCriteria = createUnitCriteria(fieldId);
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(InputFieldUnit.class, unitCriteria);
 		if (preset != null) {
 			unitCriteria.add(Restrictions.eq("preset", preset.booleanValue()));
@@ -81,7 +82,7 @@ public class InputFieldUnitDaoImpl
 
 	@Override
 	protected Collection<InputFieldUnit> handleFindByFieldValue(Long fieldId, String value) throws Exception {
-		org.hibernate.Criteria unitCriteria = createUnitCriteria(fieldId);
+		Criteria unitCriteria = createUnitCriteria(fieldId);
 		if (value != null) {
 			unitCriteria.add(Restrictions.eq("value", value));
 		}
