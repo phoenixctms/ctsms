@@ -255,6 +255,17 @@
 				<groupId>com.sun.xml.bind</groupId>
 				<artifactId>jaxb-impl</artifactId>
 				<version>2.3.9</version>
+				<exclusions>
+					<!-- the same artifact is the jakarta one in version 4, which Hibernate needs: jaxb-api and activation have the classes too -->
+					<exclusion>
+						<groupId>jakarta.xml.bind</groupId>
+						<artifactId>jakarta.xml.bind-api</artifactId>
+					</exclusion>
+					<exclusion>
+						<groupId>com.sun.activation</groupId>
+						<artifactId>jakarta.activation</artifactId>
+					</exclusion>
+				</exclusions>
 			</dependency>
 			<dependency>
 				<!-- newer than the one of Hibernate, which does not read our class files -->
