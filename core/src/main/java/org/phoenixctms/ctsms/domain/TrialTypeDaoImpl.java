@@ -8,7 +8,8 @@ package org.phoenixctms.ctsms.domain;
 
 import java.util.Collection;
 
-import org.phoenixctms.ctsms.query.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaUtil;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.vo.TrialTypeVO;
@@ -19,8 +20,8 @@ import org.phoenixctms.ctsms.vo.TrialTypeVO;
 public class TrialTypeDaoImpl
 		extends TrialTypeDaoBase {
 
-	private org.hibernate.Criteria createTrialTypeCriteria() {
-		org.hibernate.Criteria trialTypeCriteria = this.getSession().createCriteria(TrialType.class);
+	private Criteria createTrialTypeCriteria() {
+		Criteria trialTypeCriteria = this.createCriteria(TrialType.class);
 		trialTypeCriteria.setCacheable(true);
 		return trialTypeCriteria;
 	}
@@ -30,7 +31,7 @@ public class TrialTypeDaoImpl
 	 */
 	@Override
 	protected Collection<TrialType> handleFindByVisibleId(Boolean visible, Long typeId) {
-		org.hibernate.Criteria typeCriteria = createTrialTypeCriteria();
+		Criteria typeCriteria = createTrialTypeCriteria();
 		CriteriaUtil.applyVisibleIdCriterion("visible", typeCriteria, visible, typeId);
 		return typeCriteria.list();
 	}
