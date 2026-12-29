@@ -191,40 +191,40 @@ error: IllegalArgumentException
 == countLimit: limit not reached
 value: '5'
 sql, executed 1x:
-  select this_.ID as y0_
-  from JOURNAL_ENTRY this_
-  left outer join JOURNAL_CATEGORY journalcat1_ on this_.CATEGORY_FK=journalcat1_.ID
-  where (this_.SYSTEM_MESSAGE=? or (this_.SYSTEM_MESSAGE=? and this_.SYSTEM_MESSAGE_MODULE=?)) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and this_.TRIAL_FK=?
+  select journalent0_.ID as col_0_0_
+  from JOURNAL_ENTRY journalent0_
+  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
+  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and journalent0_.TRIAL_FK=?
   limit ?
   -- false, true, 'TRIAL_JOURNAL', 'TRIAL_JOURNAL', 321, 6
 
 == countLimit: limit exceeded
 value: '3+'
 sql, executed 1x:
-  select this_.ID as y0_
-  from JOURNAL_ENTRY this_
-  left outer join JOURNAL_CATEGORY journalcat1_ on this_.CATEGORY_FK=journalcat1_.ID
-  where (this_.SYSTEM_MESSAGE=? or (this_.SYSTEM_MESSAGE=? and this_.SYSTEM_MESSAGE_MODULE=?)) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and this_.TRIAL_FK=?
+  select journalent0_.ID as col_0_0_
+  from JOURNAL_ENTRY journalent0_
+  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
+  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and journalent0_.TRIAL_FK=?
   limit ?
   -- false, true, 'TRIAL_JOURNAL', 'TRIAL_JOURNAL', 321, 4
 
 == countLimit: limit of the settings
 value: '5'
 sql, executed 1x:
-  select this_.ID as y0_
-  from JOURNAL_ENTRY this_
-  left outer join JOURNAL_CATEGORY journalcat1_ on this_.CATEGORY_FK=journalcat1_.ID
-  where (this_.SYSTEM_MESSAGE=? or (this_.SYSTEM_MESSAGE=? and this_.SYSTEM_MESSAGE_MODULE=?)) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and this_.TRIAL_FK=?
+  select journalent0_.ID as col_0_0_
+  from JOURNAL_ENTRY journalent0_
+  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
+  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and journalent0_.TRIAL_FK=?
   limit ?
   -- false, true, 'TRIAL_JOURNAL', 'TRIAL_JOURNAL', 321, 1001
 
 == countLimit: no limit
 value: '5'
 sql, executed 1x:
-  select count(*) as y0_
-  from JOURNAL_ENTRY this_
-  left outer join JOURNAL_CATEGORY journalcat1_ on this_.CATEGORY_FK=journalcat1_.ID
-  where (this_.SYSTEM_MESSAGE=? or (this_.SYSTEM_MESSAGE=? and this_.SYSTEM_MESSAGE_MODULE=?)) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and this_.TRIAL_FK=?
+  select count(*) as col_0_0_
+  from JOURNAL_ENTRY journalent0_
+  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
+  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and journalent0_.TRIAL_FK=?
   -- false, true, 'TRIAL_JOURNAL', 'TRIAL_JOURNAL', 321
 
 == countLimit: page of a limited list
@@ -232,18 +232,18 @@ count: 2
 JournalEntry in this order: 873 874
 row count: 5
 sql, executed 1x:
-  select this_.ID as y0_
-  from JOURNAL_ENTRY this_
-  left outer join JOURNAL_CATEGORY journalcat1_ on this_.CATEGORY_FK=journalcat1_.ID
-  where (this_.SYSTEM_MESSAGE=? or (this_.SYSTEM_MESSAGE=? and this_.SYSTEM_MESSAGE_MODULE=?)) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and this_.TRIAL_FK=?
+  select journalent0_.ID as col_0_0_
+  from JOURNAL_ENTRY journalent0_
+  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
+  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and journalent0_.TRIAL_FK=?
   limit ?
   -- false, true, 'TRIAL_JOURNAL', 'TRIAL_JOURNAL', 321, 1001
 sql, executed 1x:
-  select this_.{27 columns}, journalcat1_.{8 columns}
-  from JOURNAL_ENTRY this_
-  left outer join JOURNAL_CATEGORY journalcat1_ on this_.CATEGORY_FK=journalcat1_.ID
-  where (this_.SYSTEM_MESSAGE=? or (this_.SYSTEM_MESSAGE=? and this_.SYSTEM_MESSAGE_MODULE=?)) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and this_.TRIAL_FK=?
-  order by this_.ID asc
+  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
+  from JOURNAL_ENTRY journalent0_
+  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
+  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and journalent0_.TRIAL_FK=?
+  order by journalent0_.ID asc
   limit ?
   offset ?
   -- false, true, 'TRIAL_JOURNAL', 'TRIAL_JOURNAL', 321, 2, 2
@@ -253,18 +253,18 @@ count: 0
 in this order: 
 row count: 5
 sql, executed 1x:
-  select this_.ID as y0_
-  from JOURNAL_ENTRY this_
-  left outer join JOURNAL_CATEGORY journalcat1_ on this_.CATEGORY_FK=journalcat1_.ID
-  where (this_.SYSTEM_MESSAGE=? or (this_.SYSTEM_MESSAGE=? and this_.SYSTEM_MESSAGE_MODULE=?)) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and this_.TRIAL_FK=?
+  select journalent0_.ID as col_0_0_
+  from JOURNAL_ENTRY journalent0_
+  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
+  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and journalent0_.TRIAL_FK=?
   limit ?
   -- false, true, 'TRIAL_JOURNAL', 'TRIAL_JOURNAL', 321, 1001
 sql, executed 1x:
-  select this_.{27 columns}, journalcat1_.{8 columns}
-  from JOURNAL_ENTRY this_
-  left outer join JOURNAL_CATEGORY journalcat1_ on this_.CATEGORY_FK=journalcat1_.ID
-  where (this_.SYSTEM_MESSAGE=? or (this_.SYSTEM_MESSAGE=? and this_.SYSTEM_MESSAGE_MODULE=?)) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and this_.TRIAL_FK=? and 1 <> 1
-  order by this_.ID asc
+  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
+  from JOURNAL_ENTRY journalent0_
+  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
+  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and journalent0_.TRIAL_FK=? and (1 <> 1)=true
+  order by journalent0_.ID asc
   limit ?
   offset ?
   -- false, true, 'TRIAL_JOURNAL', 'TRIAL_JOURNAL', 321, 1001, 1000
@@ -274,17 +274,17 @@ count: 2
 JournalEntry in this order: 873 874
 row count: 5
 sql, executed 1x:
-  select count(*) as y0_
-  from JOURNAL_ENTRY this_
-  left outer join JOURNAL_CATEGORY journalcat1_ on this_.CATEGORY_FK=journalcat1_.ID
-  where (this_.SYSTEM_MESSAGE=? or (this_.SYSTEM_MESSAGE=? and this_.SYSTEM_MESSAGE_MODULE=?)) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and this_.TRIAL_FK=?
+  select count(*) as col_0_0_
+  from JOURNAL_ENTRY journalent0_
+  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
+  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and journalent0_.TRIAL_FK=?
   -- false, true, 'TRIAL_JOURNAL', 'TRIAL_JOURNAL', 321
 sql, executed 1x:
-  select this_.{27 columns}, journalcat1_.{8 columns}
-  from JOURNAL_ENTRY this_
-  left outer join JOURNAL_CATEGORY journalcat1_ on this_.CATEGORY_FK=journalcat1_.ID
-  where (this_.SYSTEM_MESSAGE=? or (this_.SYSTEM_MESSAGE=? and this_.SYSTEM_MESSAGE_MODULE=?)) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and this_.TRIAL_FK=?
-  order by this_.ID asc
+  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
+  from JOURNAL_ENTRY journalent0_
+  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
+  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and journalent0_.TRIAL_FK=?
+  order by journalent0_.ID asc
   limit ?
   offset ?
   -- false, true, 'TRIAL_JOURNAL', 'TRIAL_JOURNAL', 321, 2, 2
@@ -312,16 +312,16 @@ count: 5
 ProbandListEntry in any order: 1301 1302 1303 1304 1305
 row count: 5
 sql, executed 1x:
-  select count(distinct (this_.ID)) as y0_
-  from PROBAND_LIST_ENTRY this_
-  inner join PROBAND probandimp1_ on this_.PROBAND_FK=probandimp1_.ID
-  where this_.TRIAL_FK=? and probandimp1_.PERSON=?
+  select count(distinct probandlis0_.ID) as col_0_0_
+  from PROBAND_LIST_ENTRY probandlis0_
+  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
+  where probandlis0_.TRIAL_FK=? and probandimp1_.PERSON=?
   -- 321, true
 sql, executed 1x:
-  select distinct this_.ID as y0_
-  from PROBAND_LIST_ENTRY this_
-  inner join PROBAND probandimp1_ on this_.PROBAND_FK=probandimp1_.ID
-  where this_.TRIAL_FK=? and probandimp1_.PERSON=?
+  select distinct probandlis0_.ID as col_0_0_
+  from PROBAND_LIST_ENTRY probandlis0_
+  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
+  where probandlis0_.TRIAL_FK=? and probandimp1_.PERSON=?
   -- 321, true
 sql, executed 5x:
   select probandlis0_.{13 columns}
@@ -346,17 +346,17 @@ count: 2
 ProbandListEntry in this order: 1304 1303
 row count: 5
 sql, executed 1x:
-  select count(distinct (this_.ID)) as y0_
-  from PROBAND_LIST_ENTRY this_
-  inner join PROBAND probandimp1_ on this_.PROBAND_FK=probandimp1_.ID
-  where this_.TRIAL_FK=? and probandimp1_.PERSON=?
+  select count(distinct probandlis0_.ID) as col_0_0_
+  from PROBAND_LIST_ENTRY probandlis0_
+  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
+  where probandlis0_.TRIAL_FK=? and probandimp1_.PERSON=?
   -- 321, true
 sql, executed 1x:
-  select distinct this_.ID as y0_, this_.POSITION as y1_
-  from PROBAND_LIST_ENTRY this_
-  inner join PROBAND probandimp1_ on this_.PROBAND_FK=probandimp1_.ID
-  where this_.TRIAL_FK=? and probandimp1_.PERSON=?
-  order by this_.POSITION desc
+  select distinct probandlis0_.ID as col_0_0_, probandlis0_.POSITION as col_1_0_
+  from PROBAND_LIST_ENTRY probandlis0_
+  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
+  where probandlis0_.TRIAL_FK=? and probandimp1_.PERSON=?
+  order by probandlis0_.POSITION desc
   limit ?
   offset ?
   -- 321, true, 2, 1
@@ -378,17 +378,17 @@ count: 5
 ProbandListEntry in this order: 1305 1304 1303 1302 1301
 row count: 5
 sql, executed 1x:
-  select count(distinct (this_.ID)) as y0_
-  from PROBAND_LIST_ENTRY this_
-  inner join PROBAND sortjoin1_ on this_.PROBAND_FK=sortjoin1_.ID
-  where this_.TRIAL_FK=? and sortjoin1_.PERSON=?
+  select count(distinct probandlis0_.ID) as col_0_0_
+  from PROBAND_LIST_ENTRY probandlis0_
+  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
+  where probandlis0_.TRIAL_FK=? and probandimp1_.PERSON=?
   -- 321, true
 sql, executed 1x:
-  select distinct this_.ID as y0_, sortjoin1_.RATING as y1_
-  from PROBAND_LIST_ENTRY this_
-  inner join PROBAND sortjoin1_ on this_.PROBAND_FK=sortjoin1_.ID
-  where this_.TRIAL_FK=? and sortjoin1_.PERSON=?
-  order by sortjoin1_.RATING asc
+  select distinct probandlis0_.ID as col_0_0_, probandimp1_.RATING as col_1_0_
+  from PROBAND_LIST_ENTRY probandlis0_
+  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
+  where probandlis0_.TRIAL_FK=? and probandimp1_.PERSON=?
+  order by probandimp1_.RATING asc
   -- 321, true
 sql, executed 5x:
   select probandlis0_.{13 columns}
@@ -413,17 +413,17 @@ count: 1
 ProbandListEntry in this order: 1302
 row count: 1
 sql, executed 1x:
-  select count(distinct (this_.ID)) as y0_
-  from PROBAND_LIST_ENTRY this_
-  inner join PROBAND sortjoin1_ on this_.PROBAND_FK=sortjoin1_.ID
-  where this_.TRIAL_FK=? and sortjoin1_.RATING=?
+  select count(distinct probandlis0_.ID) as col_0_0_
+  from PROBAND_LIST_ENTRY probandlis0_
+  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
+  where probandlis0_.TRIAL_FK=? and probandimp1_.RATING=?
   -- 321, 998
 sql, executed 1x:
-  select distinct this_.ID as y0_, sortjoin1_.RATING as y1_
-  from PROBAND_LIST_ENTRY this_
-  inner join PROBAND sortjoin1_ on this_.PROBAND_FK=sortjoin1_.ID
-  where this_.TRIAL_FK=? and sortjoin1_.RATING=?
-  order by sortjoin1_.RATING desc
+  select distinct probandlis0_.ID as col_0_0_, probandimp1_.RATING as col_1_0_
+  from PROBAND_LIST_ENTRY probandlis0_
+  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
+  where probandlis0_.TRIAL_FK=? and probandimp1_.RATING=?
+  order by probandimp1_.RATING desc
   -- 321, 998
 sql, executed 1x:
   select probandlis0_.{13 columns}
@@ -441,19 +441,19 @@ count: 1
 ProbandListEntry in this order: 1307
 row count: 1
 sql, executed 1x:
-  select count(distinct (this_.ID)) as y0_
-  from PROBAND_LIST_ENTRY this_
-  inner join PROBAND probandimp1_ on this_.PROBAND_FK=probandimp1_.ID
-  inner join DEPARTMENT sortjoin2_ on probandimp1_.DEPARTMENT_FK=sortjoin2_.ID
-  where this_.TRIAL_FK=? and sortjoin2_.ID=?
+  select count(distinct probandlis0_.ID) as col_0_0_
+  from PROBAND_LIST_ENTRY probandlis0_
+  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
+  inner join DEPARTMENT department2_ on probandimp1_.DEPARTMENT_FK=department2_.ID
+  where probandlis0_.TRIAL_FK=? and department2_.ID=?
   -- 322, 101
 sql, executed 1x:
-  select distinct this_.ID as y0_, sortjoin2_.ID as y1_
-  from PROBAND_LIST_ENTRY this_
-  inner join PROBAND probandimp1_ on this_.PROBAND_FK=probandimp1_.ID
-  inner join DEPARTMENT sortjoin2_ on probandimp1_.DEPARTMENT_FK=sortjoin2_.ID
-  where this_.TRIAL_FK=? and sortjoin2_.ID=?
-  order by sortjoin2_.ID asc
+  select distinct probandlis0_.ID as col_0_0_, department2_.ID as col_1_0_
+  from PROBAND_LIST_ENTRY probandlis0_
+  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
+  inner join DEPARTMENT department2_ on probandimp1_.DEPARTMENT_FK=department2_.ID
+  where probandlis0_.TRIAL_FK=? and department2_.ID=?
+  order by department2_.ID asc
   -- 322, 101
 sql, executed 1x:
   select probandlis0_.{13 columns}
@@ -471,18 +471,18 @@ count: 5
 ProbandListEntry in this order: 1301 1302 1303 1304 1305
 row count: 5
 sql, executed 1x:
-  select count(distinct (this_.ID)) as y0_
-  from PROBAND_LIST_ENTRY this_
-  inner join PROBAND probandimp1_ on this_.PROBAND_FK=probandimp1_.ID
-  where this_.TRIAL_FK=? and probandimp1_.PERSON=?
+  select count(distinct probandlis0_.ID) as col_0_0_
+  from PROBAND_LIST_ENTRY probandlis0_
+  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
+  where probandlis0_.TRIAL_FK=? and probandimp1_.PERSON=?
   -- 321, true
 sql, executed 1x:
-  select distinct this_.ID as y0_, sortjoin2_.ID as y1_
-  from PROBAND_LIST_ENTRY this_
-  inner join PROBAND probandimp1_ on this_.PROBAND_FK=probandimp1_.ID
-  left outer join PROBAND_LIST_STATUS_ENTRY sortjoin2_ on this_.LAST_STATUS_FK=sortjoin2_.ID
-  where this_.TRIAL_FK=? and probandimp1_.PERSON=?
-  order by sortjoin2_.ID asc
+  select distinct probandlis0_.ID as col_0_0_, probandlis2_.ID as col_1_0_
+  from PROBAND_LIST_ENTRY probandlis0_
+  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
+  left outer join PROBAND_LIST_STATUS_ENTRY probandlis2_ on probandlis0_.LAST_STATUS_FK=probandlis2_.ID
+  where probandlis0_.TRIAL_FK=? and probandimp1_.PERSON=?
+  order by probandlis2_.ID asc
   -- 321, true
 sql, executed 5x:
   select probandlis0_.{13 columns}
@@ -507,19 +507,19 @@ count: 4
 ProbandListEntry in this order: 1306 1303 1302 1301
 row count: 4
 sql, executed 1x:
-  select count(distinct (this_.ID)) as y0_
-  from PROBAND_LIST_ENTRY this_
-  inner join PROBAND sortjoin1_ on this_.PROBAND_FK=sortjoin1_.ID
-  inner join MONEY_TRANSFER moneytrans2_ on sortjoin1_.ID=moneytrans2_.PROBAND_FK
-  where this_.TRIAL_FK=? and moneytrans2_.PAID=?
+  select count(distinct probandlis0_.ID) as col_0_0_
+  from PROBAND_LIST_ENTRY probandlis0_
+  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
+  inner join MONEY_TRANSFER moneytrans2_ on probandimp1_.ID=moneytrans2_.PROBAND_FK
+  where probandlis0_.TRIAL_FK=? and moneytrans2_.PAID=?
   -- 321, true
 sql, executed 1x:
-  select distinct this_.ID as y0_, sortjoin1_.RATING as y1_
-  from PROBAND_LIST_ENTRY this_
-  inner join PROBAND sortjoin1_ on this_.PROBAND_FK=sortjoin1_.ID
-  inner join MONEY_TRANSFER moneytrans2_ on sortjoin1_.ID=moneytrans2_.PROBAND_FK
-  where this_.TRIAL_FK=? and moneytrans2_.PAID=?
-  order by sortjoin1_.RATING asc
+  select distinct probandlis0_.ID as col_0_0_, probandimp1_.RATING as col_1_0_
+  from PROBAND_LIST_ENTRY probandlis0_
+  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
+  inner join MONEY_TRANSFER moneytrans2_ on probandimp1_.ID=moneytrans2_.PROBAND_FK
+  where probandlis0_.TRIAL_FK=? and moneytrans2_.PAID=?
+  order by probandimp1_.RATING asc
   -- 321, true
 sql, executed 4x:
   select probandlis0_.{13 columns}
@@ -543,28 +543,28 @@ count: 0
 in this order: 
 row count: 0
 sql, executed 1x:
-  select count(distinct (this_.ID)) as y0_
-  from PROBAND_LIST_ENTRY this_
-  inner join PROBAND probandimp1_ on this_.PROBAND_FK=probandimp1_.ID
-  where this_.TRIAL_FK=? and probandimp1_.ID=?
+  select count(distinct probandlis0_.ID) as col_0_0_
+  from PROBAND_LIST_ENTRY probandlis0_
+  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
+  where probandlis0_.TRIAL_FK=? and probandimp1_.ID=?
   -- 321, 1
 sql, executed 1x:
-  select distinct this_.ID as y0_, this_.POSITION as y1_
-  from PROBAND_LIST_ENTRY this_
-  inner join PROBAND probandimp1_ on this_.PROBAND_FK=probandimp1_.ID
-  where this_.TRIAL_FK=? and probandimp1_.ID=?
-  order by this_.POSITION asc
+  select distinct probandlis0_.ID as col_0_0_, probandlis0_.POSITION as col_1_0_
+  from PROBAND_LIST_ENTRY probandlis0_
+  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
+  where probandlis0_.TRIAL_FK=? and probandimp1_.ID=?
+  order by probandlis0_.POSITION asc
   -- 321, 1
 
 == distinct: without row count
 count: 2
 ProbandListEntry in this order: 1301 1302
 sql, executed 1x:
-  select distinct this_.ID as y0_, this_.POSITION as y1_
-  from PROBAND_LIST_ENTRY this_
-  inner join PROBAND probandimp1_ on this_.PROBAND_FK=probandimp1_.ID
-  where this_.TRIAL_FK=? and probandimp1_.PERSON=?
-  order by this_.POSITION asc
+  select distinct probandlis0_.ID as col_0_0_, probandlis0_.POSITION as col_1_0_
+  from PROBAND_LIST_ENTRY probandlis0_
+  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
+  where probandlis0_.TRIAL_FK=? and probandimp1_.PERSON=?
+  order by probandlis0_.POSITION asc
   limit ?
   -- 321, true, 2
 sql, executed 2x:
