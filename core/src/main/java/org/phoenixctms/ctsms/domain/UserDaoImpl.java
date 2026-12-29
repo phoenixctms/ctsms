@@ -13,12 +13,13 @@ import java.util.Iterator;
 import java.util.Map.Entry;
 
 import org.hibernate.Query;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.enumeration.DBModule;
-import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.QueryUtil;
-import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.SubCriteriaMap;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.vo.AuthenticationTypeVO;
 import org.phoenixctms.ctsms.vo.CriteriaInstantVO;
@@ -38,14 +39,14 @@ import org.springframework.dao.DataAccessResourceFailureException;
 public class UserDaoImpl
 		extends UserDaoBase {
 
-	private org.hibernate.Criteria createUserCriteria() {
-		org.hibernate.Criteria userCriteria = this.getSession().createCriteria(User.class);
+	private Criteria createUserCriteria() {
+		Criteria userCriteria = this.createCriteria(User.class);
 		return userCriteria;
 	}
 
 	@Override
 	protected long handleGetChildrenCount(Long userId) throws Exception {
-		org.hibernate.Criteria userCriteria = createUserCriteria();
+		Criteria userCriteria = createUserCriteria();
 		userCriteria.add(Restrictions.eq("parent.id", userId.longValue()));
 		return (Long) userCriteria.setProjection(Projections.rowCount()).uniqueResult();
 	}
@@ -72,7 +73,7 @@ public class UserDaoImpl
 	@Override
 	protected Collection<User> handleFindByIdDepartment(Long userId,
 			Long departmentId, PSFVO psf) throws Exception {
-		org.hibernate.Criteria userCriteria = createUserCriteria();
+		Criteria userCriteria = createUserCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(User.class, userCriteria);
 		CriteriaUtil.applyIdDepartmentCriterion(userCriteria, userId, departmentId);
 		CriteriaUtil.applyPSFVO(criteriaMap, psf);
@@ -85,7 +86,7 @@ public class UserDaoImpl
 	 */
 	@Override
 	protected Collection<User> handleFindByIdentity(Long identityId, PSFVO psf) throws Exception {
-		org.hibernate.Criteria userCriteria = createUserCriteria();
+		Criteria userCriteria = createUserCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(User.class, userCriteria);
 		if (identityId != null) {
 			userCriteria.add(Restrictions.eq("identity.id", identityId.longValue()));
@@ -610,7 +611,7 @@ public class UserDaoImpl
 
 	@Override
 	protected long handleGetCount(Long departmentId) throws Exception {
-		org.hibernate.Criteria userCriteria = this.getSession().createCriteria(User.class);
+		Criteria userCriteria = this.createCriteria(User.class);
 		userCriteria.add(Restrictions.eq("department.id", departmentId.longValue()));
 		return (Long) userCriteria.setProjection(Projections.rowCount()).uniqueResult();
 	}
