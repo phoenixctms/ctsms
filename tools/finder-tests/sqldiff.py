@@ -61,13 +61,17 @@ def table_aliases(sql):
 
 
 def column_aliases(sql):
-    """Without the aliases of the columns. Where the query sorts by one, the column it stands for."""
-    first, line_break, others = sql.partition('\n')
-    for column in split(first[len('select '):], ',') if first.startswith('select ') else []:
-        match = re.fullmatch(r'\s*(?:distinct )?(.*) as (' + COLUMN_ALIAS + r')\s*', column)
-        if match:
-            others = re.sub(r'\b' + match.group(2) + r'(?= (?:asc|desc)\b)', lambda _: match.group(1), others)
-    return re.sub(r' as ' + COLUMN_ALIAS, '', first + line_break + others)
+    """Without the aliases of the columns. Where the query sorts by one, the column it stands for (not in subqueries, they have aliases of their own)."""
+    order = [match for match in re.finditer(r'\norder by .*', sql) if sql.count('(', 0, match.start()) == sql.count(')', 0, match.start())]
+    first = sql.partition('\n')[0]
+    if order and first.startswith('select '):
+        start, text = order[-1].start(), order[-1].group()
+        for column in split(first[len('select '):], ','):
+            match = re.fullmatch(r'\s*(?:distinct )?(.*) as (' + COLUMN_ALIAS + r')\s*', column)
+            if match:
+                text = re.sub(r'\b' + match.group(2) + r'(?= (?:asc|desc)\b)', match.group(1).replace('\\', r'\\'), text)
+        sql = sql[:start] + text + sql[order[-1].end():]
+    return re.sub(r' as ' + COLUMN_ALIAS, '', sql)
 
 
 def select_list(sql):
