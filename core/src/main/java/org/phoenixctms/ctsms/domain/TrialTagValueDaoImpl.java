@@ -8,13 +8,13 @@ package org.phoenixctms.ctsms.domain;
 
 import java.util.Collection;
 
-import org.hibernate.Criteria;
-import org.hibernate.criterion.CriteriaSpecification;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
-import org.phoenixctms.ctsms.query.CriteriaUtil;
-import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaSpecification;
+import org.phoenixctms.ctsms.query.criteria.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.SubCriteriaMap;
 import org.phoenixctms.ctsms.vo.PSFVO;
 import org.phoenixctms.ctsms.vo.TrialOutVO;
 import org.phoenixctms.ctsms.vo.TrialTagVO;
@@ -28,15 +28,15 @@ import org.phoenixctms.ctsms.vo.UserOutVO;
 public class TrialTagValueDaoImpl
 		extends TrialTagValueDaoBase {
 
-	private org.hibernate.Criteria createTagValueCriteria() {
-		org.hibernate.Criteria tagValueCriteria = this.getSession().createCriteria(TrialTagValue.class);
+	private Criteria createTagValueCriteria() {
+		Criteria tagValueCriteria = this.createCriteria(TrialTagValue.class);
 		return tagValueCriteria;
 	}
 
 	@Override
 	protected Collection<TrialTagValue> handleFindByTrial(Long trialId,
 			PSFVO psf) throws Exception {
-		org.hibernate.Criteria tagValueCriteria = createTagValueCriteria();
+		Criteria tagValueCriteria = createTagValueCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(TrialTagValue.class, tagValueCriteria);
 		if (trialId != null) {
 			tagValueCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
@@ -48,7 +48,7 @@ public class TrialTagValueDaoImpl
 	@Override
 	protected Collection<TrialTagValue> handleFindByTrialExcelPayoffsSorted(Long trialId,
 			Boolean excel, Boolean payoffs) throws Exception {
-		org.hibernate.Criteria tagValueCriteria = createTagValueCriteria();
+		Criteria tagValueCriteria = createTagValueCriteria();
 		tagValueCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		Criteria tagCriteria = tagValueCriteria.createCriteria("tag", CriteriaSpecification.INNER_JOIN);
 		if (excel != null) {
@@ -64,7 +64,7 @@ public class TrialTagValueDaoImpl
 	@Override
 	protected long handleGetCount(Long trialId,
 			Boolean payoffs, Boolean excel) throws Exception {
-		org.hibernate.Criteria tagValueCriteria = createTagValueCriteria();
+		Criteria tagValueCriteria = createTagValueCriteria();
 		if (trialId != null) {
 			tagValueCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
