@@ -11,10 +11,11 @@ import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.Collection;
 
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
-import org.phoenixctms.ctsms.query.CriteriaUtil;
-import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.SubCriteriaMap;
 import org.phoenixctms.ctsms.security.CipherText;
 import org.phoenixctms.ctsms.security.CryptoUtil;
 import org.phoenixctms.ctsms.security.SearchHashColumn;
@@ -87,8 +88,8 @@ public class DiagnosisDaoImpl
 		return RE_ENCRYPTERS;
 	}
 
-	private org.hibernate.Criteria createDiagnosisCriteria() {
-		org.hibernate.Criteria diagnosisCriteria = this.getSession().createCriteria(Diagnosis.class);
+	private Criteria createDiagnosisCriteria() {
+		Criteria diagnosisCriteria = this.createCriteria(Diagnosis.class);
 		return diagnosisCriteria;
 	}
 
@@ -214,7 +215,7 @@ public class DiagnosisDaoImpl
 	 */
 	@Override
 	protected Collection<Diagnosis> handleFindByProband(Long probandId, PSFVO psf) throws Exception {
-		org.hibernate.Criteria diagnosisCriteria = createDiagnosisCriteria();
+		Criteria diagnosisCriteria = createDiagnosisCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(Diagnosis.class, diagnosisCriteria);
 		if (probandId != null) {
 			diagnosisCriteria.add(Restrictions.eq("proband.id", probandId.longValue()));
@@ -228,7 +229,7 @@ public class DiagnosisDaoImpl
 	 */
 	@Override
 	protected Collection<Diagnosis> handleFindCollidingProbandCodeInterval(Long probandId, Long codeId, Timestamp from, Timestamp to) {
-		org.hibernate.Criteria diagnosisCriteria = createDiagnosisCriteria();
+		Criteria diagnosisCriteria = createDiagnosisCriteria();
 		if (from != null) {
 			diagnosisCriteria.add(Restrictions.isNotNull("start"));
 			CriteriaUtil.applyStopOptionalIntervalCriterion(diagnosisCriteria, from, to, null, true);
@@ -244,7 +245,7 @@ public class DiagnosisDaoImpl
 
 	@Override
 	protected long handleGetCount(Long probandId) throws Exception {
-		org.hibernate.Criteria diagnosisCriteria = createDiagnosisCriteria();
+		Criteria diagnosisCriteria = createDiagnosisCriteria();
 		if (probandId != null) {
 			diagnosisCriteria.add(Restrictions.eq("proband.id", probandId.longValue()));
 		}
