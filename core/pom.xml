@@ -356,6 +356,24 @@
 							</arguments>
 						</configuration>
 					</execution>
+					<execution>
+						<!-- fails the build if a class uses the criteria API of Hibernate (runs with -DskipTests too) -->
+						<id>legacy-criteria-check</id>
+						<phase>process-test-classes</phase>
+						<goals>
+							<goal>java</goal>
+						</goals>
+						<configuration>
+							<mainClass>org.phoenixctms.ctsms.query.LegacyCriteriaCheck</mainClass>
+							<classpathScope>test</classpathScope>
+							<arguments>
+								<argument>${basedir}/src/main/java</argument>
+								<argument>${basedir}/src/exec/java</argument>
+								<argument>${basedir}/target/src/main/java</argument>
+								<argument>${project.build.outputDirectory}</argument>
+							</arguments>
+						</configuration>
+					</execution>
 				</executions>
 			</plugin>
 			<plugin>
