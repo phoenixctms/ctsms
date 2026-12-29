@@ -15,10 +15,11 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.hibernate.Transaction;
-import org.hibernate.criterion.CriteriaSpecification;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.compare.FieldComparator;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaSpecification;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.vo.IcdSystBlockVO;
 import org.phoenixctms.ctsms.vo.IcdSystCategoryVO;
@@ -32,8 +33,8 @@ public class IcdSystDaoImpl
 
 	private final static Pattern ICD_CODE_PATTERN_REGEXP = Pattern.compile("^([A-Z])(\\d{2,2})((\\.\\d)(\\d)?)?(\\*|\\+|!)?$");
 
-	private org.hibernate.Criteria createIcdSystCriteria() {
-		org.hibernate.Criteria icdSystCriteria = this.getSession().createCriteria(IcdSyst.class);
+	private Criteria createIcdSystCriteria() {
+		Criteria icdSystCriteria = this.createCriteria(IcdSyst.class);
 		return icdSystCriteria;
 	}
 
@@ -49,10 +50,10 @@ public class IcdSystDaoImpl
 				if (detail != null && detail.length() > 0) {
 					search.append(detail);
 				}
-				org.hibernate.Criteria icdSystCriteria = createIcdSystCriteria();
+				Criteria icdSystCriteria = createIcdSystCriteria();
 				icdSystCriteria.setCacheable(true);
 				icdSystCriteria.add(Restrictions.eq("revision", revision));
-				org.hibernate.Criteria categoriesCriteria = icdSystCriteria.createCriteria("categories");
+				Criteria categoriesCriteria = icdSystCriteria.createCriteria("categories");
 				categoriesCriteria.add(Restrictions.eq("code", search.toString()));
 				categoriesCriteria.add(Restrictions.eq("last", true));
 				icdSystCriteria.setMaxResults(1);
@@ -64,7 +65,7 @@ public class IcdSystDaoImpl
 
 	@Override
 	protected long handleGetDiagnosisCount(String revision) throws Exception {
-		org.hibernate.Criteria icdSystCriteria = createIcdSystCriteria();
+		Criteria icdSystCriteria = createIcdSystCriteria();
 		icdSystCriteria.add(Restrictions.eq("revision", revision));
 		icdSystCriteria.createCriteria("alphaIds", CriteriaSpecification.INNER_JOIN)
 				.createCriteria("diagnoses", CriteriaSpecification.INNER_JOIN);
