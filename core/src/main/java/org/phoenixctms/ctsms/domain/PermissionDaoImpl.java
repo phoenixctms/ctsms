@@ -9,12 +9,13 @@ package org.phoenixctms.ctsms.domain;
 import java.util.Collection;
 import java.util.Set;
 
-import org.hibernate.criterion.CriteriaSpecification;
-import org.hibernate.criterion.DetachedCriteria;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
-import org.hibernate.criterion.Subqueries;
 import org.phoenixctms.ctsms.enumeration.PermissionProfile;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaSpecification;
+import org.phoenixctms.ctsms.query.criteria.DetachedCriteria;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.Subqueries;
 
 /**
  * @see Permission
@@ -22,8 +23,8 @@ import org.phoenixctms.ctsms.enumeration.PermissionProfile;
 public class PermissionDaoImpl
 		extends PermissionDaoBase {
 
-	private org.hibernate.Criteria createPermissionCriteria() {
-		org.hibernate.Criteria permissionCritria = this.getSession().createCriteria(Permission.class);
+	private Criteria createPermissionCriteria() {
+		Criteria permissionCritria = this.createCriteria(Permission.class);
 		return permissionCritria;
 	}
 
@@ -31,12 +32,12 @@ public class PermissionDaoImpl
 	protected Collection<Permission> handleFindByServiceMethodUser(
 			String serviceMethod, Long userId, Boolean profilePermissionActive,
 			Boolean userPermissionProfileActive, Set<PermissionProfile> profiles) throws Exception {
-		org.hibernate.Criteria permissionCritria = createPermissionCriteria();
+		Criteria permissionCritria = createPermissionCriteria();
 		if (serviceMethod != null) {
 			permissionCritria.add(Restrictions.eq("serviceMethod", serviceMethod));
 		}
 		if (userId != null || profilePermissionActive != null || userPermissionProfileActive != null || profiles != null) {
-			org.hibernate.Criteria profilePermissionCritria = permissionCritria.createCriteria("profilePermissions", CriteriaSpecification.LEFT_JOIN);
+			Criteria profilePermissionCritria = permissionCritria.createCriteria("profilePermissions", CriteriaSpecification.LEFT_JOIN);
 			if (profilePermissionActive != null) {
 				profilePermissionCritria.add(Restrictions.eq("active", profilePermissionActive.booleanValue()));
 			}
