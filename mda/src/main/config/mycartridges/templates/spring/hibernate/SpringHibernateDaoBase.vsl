@@ -722,7 +722,7 @@ public abstract class $entity.daoBaseName
     {
         try
         {
-            ${hibernateUtils.basePackage}.Query queryObject = super.getSession().createQuery(queryString);
+            org.hibernate.query.Query queryObject = super.getSession().createQuery(queryString);
 #foreach($argument in $finder.arguments)
 #set ($count = $velocityCount - 1)
 #set ($setParameterOperation = "setParameter")
@@ -1416,7 +1416,7 @@ public abstract class $entity.daoBaseName
     @SuppressWarnings({ "unchecked" })
 #end
     protected $fullyQualifiedPagingResultName getPaginationResult(
-        final ${hibernateUtils.basePackage}.Query queryObject,
+        final org.hibernate.query.Query queryObject,
         final int transform, int pageNumber, int pageSize)
     {
         try
