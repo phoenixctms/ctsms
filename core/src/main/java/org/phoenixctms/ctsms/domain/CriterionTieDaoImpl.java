@@ -6,7 +6,8 @@
  */
 package org.phoenixctms.ctsms.domain;
 
-import org.hibernate.criterion.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
@@ -43,7 +44,7 @@ public class CriterionTieDaoImpl
 	protected CriterionTie handleFindByTie(
 			org.phoenixctms.ctsms.enumeration.CriterionTie tie) throws Exception {
 		if (tie != null) {
-			org.hibernate.Criteria tieCriteria = this.getSession().createCriteria(CriterionTie.class);
+			Criteria tieCriteria = this.createCriteria(CriterionTie.class);
 			tieCriteria.setCacheable(true);
 			tieCriteria.add(Restrictions.eq("tie", tie));
 			tieCriteria.setMaxResults(1);
