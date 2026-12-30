@@ -329,20 +329,24 @@ class Parser:
         return ('function', name, distinct, arguments)
 
 
+TREES = {tuple, list, Select, SetOperation}
+
+
 def replace(node, function):
     """The tree with each expression replaced by what the function makes of it, the innermost first."""
-    if isinstance(node, SetOperation):
+    kind = type(node)
+    if kind is tuple:
+        return function(tuple([replace(child, function) if type(child) in TREES else child for child in node]))
+    if kind is list:
+        return [replace(child, function) if type(child) in TREES else child for child in node]
+    if kind is SetOperation:
         result = SetOperation(node.operator, replace(node.left, function), replace(node.right, function))
-    elif isinstance(node, Select):
+    elif kind is Select:
         result = Select()
         result.distinct = node.distinct
         result.items = replace(node.items, function)
         result.tables = [[kind, replace(table, function), alias, replace(condition, function)] for kind, table, alias, condition in node.tables]
         result.where, result.group, result.having = replace(node.where, function), replace(node.group, function), replace(node.having, function)
-    elif isinstance(node, list):
-        return [replace(child, function) for child in node]
-    elif isinstance(node, tuple):
-        return function(tuple(replace(child, function) for child in node))
     else:
         return node
     result.order, result.limit, result.offset = replace(node.order, function), replace(node.limit, function), replace(node.offset, function)
@@ -355,30 +359,35 @@ def copy(query):
 
 def nodes(node):
     """All expressions and queries of a tree, in the order of the text."""
-    if isinstance(node, SetOperation):
-        yield node
-        children = [node.left, node.right, node.order, node.limit, node.offset]
-    elif isinstance(node, Select):
-        yield node
-        children = [node.items] + [child for table in node.tables for child in (table[1], table[3])] + [node.where, node.group, node.having, node.order, node.limit, node.offset]
-    elif isinstance(node, tuple):
-        yield node
-        children = node
-    elif isinstance(node, list):
-        children = node
-    else:
-        return
-    for child in children:
-        yield from nodes(child)
+    result = []
+
+    def add(node):
+        kind = type(node)
+        if kind is SetOperation:
+            result.append(node)
+            children = [node.left, node.right, node.order, node.limit, node.offset]
+        elif kind is Select:
+            result.append(node)
+            children = [node.items] + [child for table in node.tables for child in (table[1], table[3])] + [node.where, node.group, node.having, node.order, node.limit, node.offset]
+        else:
+            if kind is tuple:
+                result.append(node)
+            children = node
+        for child in children:
+            if type(child) in TREES:
+                add(child)
+    if type(node) in TREES:
+        add(node)
+    return result
 
 
 def selects(node):
-    return [child for child in nodes(node) if isinstance(child, Select)]
+    return [child for child in nodes(node) if type(child) is Select]
 
 
 def expressions(function):
     """A rule for single expressions."""
-    return lambda query: replace(query, function)
+    return lambda query: replace(query, lambda node: function(node) if isinstance(node[0], str) else node)
 
 
 def conditions(condition):
@@ -557,6 +566,10 @@ def escapes(node):
     return node[:3] + (None,) if node[0] in ('like', 'ilike') and node[3] == "'\\'" else node
 
 
+def ordered(node):
+    return ('and', sorted(node[1], key=text)) if node[0] == 'and' else node
+
+
 def lengths(node):
     return ('function', 'length') + node[2:] if node[0] == 'function' and node[1] == 'character_length' else node
 
@@ -572,8 +585,8 @@ def counts(node):
     """The size of a collection: the count of a column the condition of the subquery compares, so it is not null."""
     if node[0] == 'query' and isinstance(node[1], Select) and len(node[1].items) == 1:
         expression = node[1].items[0][0]
-        if expression[:2] == ('function', 'count') and not expression[2] and expression[3][0][0] == 'column' and any(
-                condition[0] == '=' and expression[3][0] in condition for condition in conditions(node[1].where)):
+        if expression[:2] == ('function', 'count') and not expression[2] and expression[3][0][0] == 'column' and (expression[3][0][2] == 'id' or any(
+                condition[0] == '=' and expression[3][0] in condition for condition in conditions(node[1].where))):
             node[1].items = [(('function', 'count', False, [('*',)]), None)]
     return node
 
@@ -618,14 +631,21 @@ def joined_ids(query):
             node = keys[node[1]]
         return node
     for select in selects(query):
+        whole = any(expression[0] == 'columns' for expression, _ in select.items)
+        # with whole records, the id is one of their columns
+        select.items = [(('own', expression) if expression[0] == 'column' and whole else expression, alias) for expression, alias in select.items]
         for table in select.tables:
-            # not the condition itself
-            if not keys.get(table[2]):
-                table[1], table[3] = replace(table[1], key), replace(table[3], key)
-        whole = {expression[1] for expression, _ in select.items if expression[0] == 'columns'}
-        select.items = [(expression if expression[0] == 'column' and expression[1] in whole else replace(expression, key), alias) for expression, alias in select.items]
-        select.where, select.group, select.having, select.order = replace(select.where, key), replace(select.group, key), replace(select.having, key), replace(select.order, key)
-    return query
+            if keys.get(table[2]):
+                # the condition itself stays
+                table[3] = ('own', table[3])
+    # the innermost come first, so an own one is marked again
+    marked = replace(query, lambda node: key(node) if node[0] == 'column' else node)
+    for select, original in zip(selects(marked), selects(query)):
+        select.items = [original_item if original_item[0][0] == 'own' else item for item, original_item in zip(select.items, original.items)]
+        for table, original_table in zip(select.tables, original.tables):
+            if original_table[3] and original_table[3][0] == 'own':
+                table[3] = original_table[3]
+    return replace(marked, lambda node: node[1] if node[0] == 'own' else node)
 
 
 def unused_joins(query):
@@ -650,7 +670,7 @@ def unused_joins(query):
 
 
 def sides(node):
-    if node[0] == '=' and node[1][0] == node[2][0] == 'column' and node[1] > node[2]:
+    if node[0] == '=' and node[1][0] == node[2][0] == 'column' and str(node[1]) > str(node[2]):
         return (node[0], node[2], node[1])
     return node
 
@@ -719,8 +739,9 @@ def search(query):
                 return inner
     if isinstance(query, (Select, SetOperation)):
         selects_of_query = operands(query)
-        if isinstance(query, SetOperation) or query.distinct and query.items[0][0][0] == 'columns':
-            query.order = [(without_alias(order[0]),) + order[1:] for order in query.order]
+        if isinstance(query, SetOperation) or query.distinct and len(query.tables) and len({expression[1] for expression, _ in query.items if expression[0] in ('column', 'columns')}) == 1:
+            query.order = [(without_alias(order[0]),) + order[1:] if isinstance(query, SetOperation) or order[0][:2] == ('column', query.tables[0][2]) else order
+                           for order in query.order]
         # what is counted: distinct records are distinct ids
         if isinstance(query, Select) and not isinstance(query.tables[0][1], str) and query.items[0][0][0] == 'function':
             for select in operands(query.tables[0][1]):
@@ -750,6 +771,7 @@ KINDS = [
     ('escape character given', expressions(escapes)),
     ('name of the function length', expressions(lengths)),
     ('condition to sort by as a number', expressions(flags)),
+    ('order of the conditions', expressions(ordered)),
 ]
 
 
@@ -804,6 +826,7 @@ def values(line):
     return re.findall(r"(?:array)?\[[^\]]*\]|'(?:[^']|'')*'|[^,\s][^,]*", line[len('  -- '):])
 
 
+@functools.lru_cache(maxsize=4)
 def parse(path):
     """Calls -> (lines that are not SQL, statements (executions, SQL, parameters))"""
     calls = collections.OrderedDict()
@@ -855,10 +878,6 @@ def count_named(query, other):
         select.items = items
 
 
-def by_name(items):
-    return sorted(items, key=lambda item: item[0][:2] if item[0][0] == 'columns' else ('column',))
-
-
 def parameters(query, line):
     """The values of the parameters in the order of the common form. Those of a list as a set, it can be filled up with the last one."""
     recorded, result = values(line), []
@@ -870,7 +889,7 @@ def parameters(query, line):
             if len(node) == 2 and value(node[1][1]).startswith('array['):
                 result.append(sorted(set(re.findall(r"'(?:[^']|'')*'|[^,\s][^,]*", value(node[1][1])[len('array['):-1]))))
             else:
-                result.append(sorted({value(parameter[1]) for parameter in node[1:]}))
+                result.append(sorted({value(parameter[1]) for parameter in node[1:]}, key=str))
     in_lists = {parameter[1] for node in nodes(query) if isinstance(node, tuple) and node[0] == 'list' for parameter in node[1:]}
     return result + [value(node[1]) for node in nodes(query) if isinstance(node, tuple) and node[0] == 'parameter' and node[1] not in in_lists]
 
@@ -890,6 +909,16 @@ def compare(old_sql, new_sql, without=None):
     return old, new, kinds
 
 
+@functools.lru_cache(maxsize=None)
+def find_kinds(old_sql, new_sql):
+    old, new, kinds = compare(old_sql, new_sql)
+    for kind, _ in KINDS if text(old) == text(new) else ():
+        old_without, new_without, _ = compare(old_sql, new_sql, kind)
+        if text(old_without) != text(new_without):
+            kinds.append(kind)
+    return old, new, tuple(kinds)
+
+
 def read_changes(path):
     changes = set()
     if path:
@@ -899,7 +928,7 @@ def read_changes(path):
 
 
 def in_any_order(result):
-    return re.sub(r'\n?(.*) in (?:any|this) order: (.*)', lambda match: '\n' + match.group(1) + ': ' + ' '.join(sorted(match.group(2).split(' '))), result)
+    return re.sub(r'\n?(.*)in (?:any|this) order:(.*)', lambda match: '\n' + match.group(1) + ': ' + ' '.join(sorted(match.group(2).split(' '))), result)
 
 
 class Result:
@@ -938,7 +967,7 @@ def merge_batches(statements):
         if len(lists) != 1 or sum(isinstance(node, tuple) and node[0] == 'parameter' for node in nodes(query)) != len(lists[0]) - 1:
             result.append((head, sql, lines))
             continue
-        ids = {value for line in lines for value in parameters(query, line)[0]}
+        ids = {number for line in lines for number in parameters(query, line)[0]}
         if key not in batches:
             batches[key] = [len(result), 0, set()]
             result.append(None)
@@ -948,22 +977,34 @@ def merge_batches(statements):
     return result
 
 
-def sort_statements(statements, texts):
-    """The first one is that of the finder, the others read associations."""
-    return statements[:1] + [statement for _, statement in sorted(zip(texts[1:], statements[1:]), key=lambda pair: (pair[0], pair[1][2]))]
+def in_order_of(texts, statements, other_texts):
+    """The statements in the order the others have the same ones; those without one keep their places."""
+    remaining, result = list(range(len(texts))), [None] * len(texts)
+    for i, other_text in enumerate(other_texts):
+        same = next((j for j in ([i] if i in remaining else []) + remaining if texts[j] == other_text), None)
+        if same is not None:
+            remaining.remove(same)
+            result[i] = same
+    for i, place in enumerate(result):
+        if place is None:
+            result[i] = remaining.pop(0)
+    return [statements[i] for i in result], result != sorted(result)
 
 
-def compare_file(name, old_directory, new_directory, changes):
-    result = Result()
+CALLS_AT_ONCE = 25
+
+
+def compare_file(part, old_directory, new_directory, changes):
+    (name, first), result = part, Result()
     old_path, new_path = os.path.join(old_directory, name), os.path.join(new_directory, name)
     if not (os.path.exists(old_path) and os.path.exists(new_path)):
         result.serious.append('%s: only in one of the directories' % name)
         return result
     old, new = parse(old_path), parse(new_path)
-    for title in list(old) + list(new):
+    for title in list(old) + list(new) if first == 0 else ():
         if title not in old or title not in new:
             result.serious.append('%s %s: only in one of them' % (name, title))
-    for title in old:
+    for title in list(old)[first:first + CALLS_AT_ONCE]:
         if title in new:
             compare_call(result, '%s %s' % (name, title[len('== '):]), old[title], new[title], changes, name + ' *')
     return result
@@ -972,7 +1013,9 @@ def compare_file(name, old_directory, new_directory, changes):
 def compare_call(result, where, old, new, changes, all_changes):
     (old_result, a), (new_result, b) = old, new
     result.statements += len(a)
-    old_result = old_result.replace(' in any order: ', ' in this order: ') if in_any_order(old_result) == in_any_order(new_result) and ' in this order: ' in new_result else old_result
+    if 'in any order:' in old_result and in_any_order(old_result) == in_any_order(new_result):
+        # an order where there was none
+        old_result = new_result
     if old_result != new_result:
         change = where if where in changes else all_changes
         if change in changes and in_any_order(old_result) == in_any_order(new_result):
@@ -985,16 +1028,17 @@ def compare_call(result, where, old, new, changes, all_changes):
         result.serious.append('%s: %d statements, now %d' % (where, len(a), len(b)))
         return
     old_texts, new_texts = [text(normalize(sql)) for _, sql, _ in a], [text(normalize(sql)) for _, sql, _ in b]
-    if old_texts[1:] != new_texts[1:] and sorted(old_texts[1:]) == sorted(new_texts[1:]):
-        result.count(MOVED, where, a[1][1], b[1][1])
-        a, b = sort_statements(a, old_texts), sort_statements(b, new_texts)
+    b, moved = in_order_of(new_texts, b, old_texts)
+    if moved:
+        result.count(MOVED, where, a[-1][1], b[-1][1])
     for (old_head, old_sql, old_values), (new_head, new_sql, new_values) in zip(a, b):
         if old_sql == new_sql:
             if (old_head, old_values) != (new_head, new_values):
                 result.serious.append('%s: %s %s, now %s %s' % (where, old_head, old_values, new_head, new_values))
             continue
         result.total += 1
-        old_query, new_query, kinds = compare(old_sql, new_sql)
+        old_query, new_query, kinds = find_kinds(old_sql, new_sql)
+        kinds = list(kinds)
         if text(old_query) != text(new_query):
             result.rest.append((where, text(old_query), text(new_query)))
             continue
@@ -1012,10 +1056,6 @@ def compare_call(result, where, old, new, changes, all_changes):
                 result.serious.append('%s: values %s, now %s' % (where, old_sorted, new_sorted))
             elif old_values != new_values:
                 kinds.append(PARAMETERS)
-        for kind, _ in KINDS:
-            old_query, new_query, _ = compare(old_sql, new_sql, kind)
-            if text(old_query) != text(new_query):
-                kinds.append(kind)
         for kind in kinds:
             result.count(kind, where, old_sql, new_sql)
 
@@ -1023,8 +1063,12 @@ def compare_call(result, where, old, new, changes, all_changes):
 def main(old_directory, new_directory, changes_path=None):
     changes, result = read_changes(changes_path), Result()
     names = sorted(set(os.listdir(old_directory)) | set(os.listdir(new_directory)))
+    parts = []
+    for name in names:
+        path = os.path.join(old_directory, name)
+        parts += [(name, first) for first in range(0, len(parse(path)) if os.path.exists(path) else 1, CALLS_AT_ONCE)]
     with concurrent.futures.ProcessPoolExecutor() as executor:
-        for other in executor.map(functools.partial(compare_file, old_directory=old_directory, new_directory=new_directory, changes=changes), names):
+        for other in executor.map(functools.partial(compare_file, old_directory=old_directory, new_directory=new_directory, changes=changes), parts):
             result.add(other)
     result.serious += ['%s: listed as a change on purpose, but it is none' % change for change in sorted(changes - result.used)]
     print('%d statements, %d with another SQL text\n' % (result.statements, result.total))
