@@ -55,7 +55,7 @@ public class LogonConcurrencyTest {
 	private static final long DEPARTMENT = 9999020;
 	private static final long USER = 9999021;
 	private static final long OTHER_USER = 9999022;
-	private static final long TIMEOUT_SECONDS = 60;
+	private static final long TIMEOUT_SECONDS = 20;
 	private static final int CALLS = 8;
 	private static final int LIMIT = 3;
 	private TransactionTemplate transaction;

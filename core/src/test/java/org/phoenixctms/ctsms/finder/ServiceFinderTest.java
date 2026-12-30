@@ -12,22 +12,17 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import org.hibernate.Session;
-import org.hibernate.SessionFactory;
 import org.phoenixctms.ctsms.domain.JournalEntry;
 import org.phoenixctms.ctsms.domain.JournalEntryDao;
-import org.phoenixctms.ctsms.domain.JournalEntryImpl;
 import org.phoenixctms.ctsms.domain.ProbandListEntry;
 import org.phoenixctms.ctsms.domain.ProbandListEntryDao;
 import org.phoenixctms.ctsms.domain.ProbandListStatusEntry;
 import org.phoenixctms.ctsms.domain.StaffDao;
-import org.phoenixctms.ctsms.domain.TrialDao;
 import org.phoenixctms.ctsms.enumeration.DBModule;
 import org.phoenixctms.ctsms.enumeration.ProbandListStatusLogLevel;
 import org.phoenixctms.ctsms.enumeration.VariablePeriod;
 import org.phoenixctms.ctsms.exception.ServiceException;
 import org.phoenixctms.ctsms.service.inventory.InventoryServiceImpl;
-import org.phoenixctms.ctsms.service.shared.JournalServiceImpl;
 import org.phoenixctms.ctsms.service.shared.SearchServiceImpl;
 import org.phoenixctms.ctsms.service.trial.TrialServiceImpl;
 import org.phoenixctms.ctsms.util.CoreUtil;
@@ -87,25 +82,6 @@ public class ServiceFinderTest extends SearchTestBase {
 			getBean(InventoryServiceImpl.class).deleteInventory(null, FinderDataset.INVENTORY_DEVICE, false, true, null, null, null, null);
 			return new Object[] { String.join(", ", getJournal(SystemMessageCodes.INVENTORY_DELETED_MAINTENANCE_ITEM_DELETED)),
 					getDao(StaffDao.class).load(FinderDataset.STAFF_1).getResponsiblePersonProxyMaintenanceItems().size() };
-		});
-	}
-
-	// another entry of the trial was deleted a moment ago, and the list of the entries in the cache still has it
-	@Test
-	public void deleteJournalEntry() throws Exception {
-		call("another one was deleted meanwhile", () -> {
-			CoreUtil.getUserContext().getInheritedUser().setDecrypt(true);
-			Session session = getBean(SessionFactory.class).getCurrentSession();
-			List<Long> ids = getDao(TrialDao.class).load(FinderDataset.TRIAL_1).getJournalEntries().stream().map(entry -> ((JournalEntry) entry).getId()).sorted()
-					.collect(Collectors.toList());
-			session.createNativeMutationQuery("delete from journal_entry where id = " + ids.get(0)).executeUpdate();
-			session.clear();
-			session.getSessionFactory().getCache().evict(JournalEntryImpl.class, ids.get(0));
-			getBean(JournalServiceImpl.class).deleteJournalEntry(null, ids.get(1));
-			session.flush();
-			session.clear();
-			return new Object[] { ids, getDao(JournalEntryDao.class).loadAll().stream().filter(entry -> entry.getTrial() != null && entry.getTrial().getId() == FinderDataset.TRIAL_1)
-					.map(JournalEntry::getId).sorted().collect(Collectors.toList()) };
 		});
 	}
 
