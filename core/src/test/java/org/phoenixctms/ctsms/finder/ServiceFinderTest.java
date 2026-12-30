@@ -9,9 +9,15 @@ import java.util.stream.Collectors;
 
 import org.phoenixctms.ctsms.domain.JournalEntry;
 import org.phoenixctms.ctsms.domain.JournalEntryDao;
+import org.phoenixctms.ctsms.domain.ProbandListEntry;
+import org.phoenixctms.ctsms.domain.ProbandListEntryDao;
+import org.phoenixctms.ctsms.domain.ProbandListStatusEntry;
 import org.phoenixctms.ctsms.domain.StaffDao;
+import org.phoenixctms.ctsms.enumeration.ProbandListStatusLogLevel;
 import org.phoenixctms.ctsms.enumeration.VariablePeriod;
 import org.phoenixctms.ctsms.service.inventory.InventoryServiceImpl;
+import org.phoenixctms.ctsms.service.trial.TrialServiceImpl;
+import org.phoenixctms.ctsms.util.CoreUtil;
 import org.phoenixctms.ctsms.util.SystemMessageCodes;
 import org.phoenixctms.ctsms.vo.MaintenanceScheduleItemInVO;
 import org.testng.annotations.Test;
@@ -66,5 +72,20 @@ public class ServiceFinderTest extends FinderTestBase {
 			return new Object[] { String.join(", ", getJournal(SystemMessageCodes.INVENTORY_DELETED_MAINTENANCE_ITEM_DELETED)),
 					getDao(StaffDao.class).load(FinderDataset.STAFF_1).getResponsiblePersonProxyMaintenanceItems().size() };
 		});
+	}
+
+	// the export converts the status entries of the list entries, the entities have to keep theirs
+	@Test
+	public void exportProbandList() throws Exception {
+		for (ProbandListStatusLogLevel logLevel : new ProbandListStatusLogLevel[] { null, ProbandListStatusLogLevel.ENROLLMENT }) {
+			call("log level " + logLevel, () -> {
+				// the status entries are only in the export of a user who may decrypt
+				CoreUtil.getUserContext().getInheritedUser().setDecrypt(true);
+				getBean(TrialServiceImpl.class).exportProbandList(null, FinderDataset.TRIAL_1, null, logLevel);
+				Collection<ProbandListEntry> entries = getDao(ProbandListEntryDao.class).loadAll();
+				Collection<Object> statusEntries = entries.stream().flatMap(entry -> ((Collection<?>) entry.getStatusEntries()).stream()).collect(Collectors.toList());
+				return new Object[] { statusEntries.size(), statusEntries.stream().allMatch(ProbandListStatusEntry.class::isInstance) };
+			});
+		}
 	}
 }
