@@ -117,7 +117,7 @@ public class LogonConcurrencyTest {
 		String users = "(" + USER + ", " + OTHER_USER + ")";
 		execute("delete from journal_entry where user_fk in " + users + " or modified_user_fk in " + users,
 				"delete from auth_token where password_fk in (select id from password where user_fk in " + users + ")", "delete from password where user_fk in " + users,
-				"delete from users where id in " + users, "delete from department where id = " + DEPARTMENT);
+				"delete from key_pair where owner_fk in " + users, "delete from users where id in " + users, "delete from department where id = " + DEPARTMENT);
 		FinderTestBase.getBean(SessionFactory.class).getCache().evictAllRegions();
 	}
 
@@ -318,5 +318,21 @@ public class LogonConcurrencyTest {
 		complete(startTransaction(() -> FinderTestBase.getBean(ToolsServiceImpl.class).logon(auth, false, null)));
 		Assert.assertEquals(query("select count(*) from auth_token where last_used is not null and password_fk in (select id from password where user_fk = " + USER + ")"), 1);
 		Assert.assertEquals(getCount("successful_logons"), 2);
+	}
+
+	/**
+	 * The key pair is not sealed by the user: that is journaled for each logon, and none of them waits for another one that waits for it.
+	 */
+	@Test
+	public void testLogonsAtOnceWithWrongKeyPair() throws Exception {
+		try (Connection connection = FinderDatabase.openConnection()) {
+			FinderDatasetWriter db = new FinderDatasetWriter(connection);
+			db.insert("key_pair", USER, "algorithm", "RSA_3072", "owner_fk", USER, "created_timestamp", new Timestamp(0l));
+			db.flush(false);
+		}
+		assertOutcome(runAtOnce(true, RIGHT), null, CALLS, AuthenticationExceptionCodes.PASSWORD_CHECK_BUSY);
+		Assert.assertEquals(getCount("successful_logons"), CALLS);
+		// the logon itself is journaled as well
+		Assert.assertEquals(query("select count(*) from journal_entry where user_fk = " + USER), 2 * CALLS);
 	}
 }
