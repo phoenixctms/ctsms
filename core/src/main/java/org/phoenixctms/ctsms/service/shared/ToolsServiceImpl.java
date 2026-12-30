@@ -1234,17 +1234,30 @@ public class ToolsServiceImpl
 		UserOutVO userVO;
 		try {
 			Authenticator.Logon logon = authenticator.logon(auth, CoreUtil.getServiceMethodName(ToolsService.class, "logon"));
-			boolean keyPairCheckFailed = !authenticator.checkKeyPairs(logon.getPassword());
+			Password checkedPassword = logon.getPassword();
+			boolean keyPairCheckFailed = !authenticator.checkKeyPairs(checkedPassword);
+			lastPasswordVO = passwordDao.toPasswordOutVO(checkedPassword);
 			// other logins of the user wait from here on
 			lastPassword = logon.count();
 			user = lastPassword.getUser();
 			now = lastPassword.getLastSuccessfulLogonTimestamp();
 			UserContext userContext = CoreUtil.getUserContext();
 			// an old password without authenticator secret gets it now (saved below):
-			if (ServiceUtil.createMissingOtpSecret(lastPassword, userContext.getPlainPassword())) {
+			boolean otpSecretCreated = ServiceUtil.createMissingOtpSecret(lastPassword, userContext.getPlainPassword());
+			if (otpSecretCreated) {
 				logger.info("authenticator secret created for the password of user {} (it had none)", user.getName());
 			}
-			lastPasswordVO = passwordDao.toPasswordOutVO(lastPassword);
+			if (otpSecretCreated || !lastPassword.equals(checkedPassword)) {
+				lastPasswordVO = passwordDao.toPasswordOutVO(lastPassword);
+			} else {
+				// what the login has counted
+				lastPasswordVO.setSuccessfulLogons(lastPassword.getSuccessfulLogons());
+				lastPasswordVO.setWrongPasswordAttemptsSinceLastSuccessfulLogon(lastPassword.getWrongPasswordAttemptsSinceLastSuccessfulLogon());
+				lastPasswordVO.setLastLogonAttemptHost(lastPassword.getLastLogonAttemptHost());
+				lastPasswordVO.setLastLogonAttemptTimestamp(lastPassword.getLastLogonAttemptTimestamp());
+				lastPasswordVO.setLastSuccessfulLogonHost(lastPassword.getLastSuccessfulLogonHost());
+				lastPasswordVO.setLastSuccessfulLogonTimestamp(lastPassword.getLastSuccessfulLogonTimestamp());
+			}
 			// a remembered device of the user needs no 2FA:
 			boolean effectiveOtp = lastPassword.isEnable2fa() && auth.isOtpRequired() && !userContext.isTrustedDevice();
 			lastPasswordVO.setOtpRequired(effectiveOtp);
