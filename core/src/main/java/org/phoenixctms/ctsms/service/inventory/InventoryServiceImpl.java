@@ -425,7 +425,7 @@ public class InventoryServiceImpl
 				if (responsiblePersonProxy != null) {
 					logSystemMessage(responsiblePersonProxy, result, now, user, SystemMessageCodes.INVENTORY_DELETED_MAINTENANCE_ITEM_DELETED, maintenanceItemVO, null,
 							journalEntryDao);
-					responsiblePerson.removeResponsiblePersonProxyMaintenanceItems(maintenanceItem);
+					responsiblePersonProxy.removeResponsiblePersonProxyMaintenanceItems(maintenanceItem);
 					maintenanceItem.setResponsiblePersonProxy(null);
 				}
 				maintenanceItem.setInventory(null);
@@ -623,7 +623,7 @@ public class InventoryServiceImpl
 			logSystemMessage(responsiblePerson, result.getInventory(), now, user, SystemMessageCodes.MAINTENANCE_SCHEDULE_ITEM_CREATED, result, null, journalEntryDao);
 		}
 		Staff responsiblePersonProxy = maintenanceScheduleItem.getResponsiblePersonProxy();
-		if (responsiblePerson != null) {
+		if (responsiblePersonProxy != null) {
 			logSystemMessage(responsiblePersonProxy, result.getInventory(), now, user, SystemMessageCodes.MAINTENANCE_SCHEDULE_ITEM_CREATED, result, null, journalEntryDao);
 		}
 		return result;

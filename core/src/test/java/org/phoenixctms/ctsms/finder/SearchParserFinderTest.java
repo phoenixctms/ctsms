@@ -156,6 +156,7 @@ public class SearchParserFinderTest extends SearchTestBase {
 	// the names of the records in the text are read by the DAOs
 	@Test
 	public void text() throws Exception {
+		write("tie at the end", proband(PROBAND_ANNA), tie(AND));
 		write("ties", tie(LEFT_PARENTHESIS), where("trial.name", LIKE, "a\nb%"), or(where("trial.id", EQ, TRIAL_1)), tie(RIGHT_PARENTHESIS), and(where("trial.title", IS_NULL)), tie(UNION),
 				where("trial.modifiedTimestamp", GE, "2026-06-10 10:30:00"));
 		write("values", where("proband.person", EQ, true), and(where("proband.rating", EQ, 5l)), and(where("proband.autoDeleteDeadline", GE, "2026-06-10")),

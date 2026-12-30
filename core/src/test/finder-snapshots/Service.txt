@@ -1,0 +1,39 @@
+== addMaintenanceScheduleItem: nobody
+count: 1
+in any order: 'INVENTORY_JOURNAL'
+
+== addMaintenanceScheduleItem: responsible person
+count: 2
+in any order: 'INVENTORY_JOURNAL' 'staff 141'
+
+== addMaintenanceScheduleItem: proxy
+count: 2
+in any order: 'INVENTORY_JOURNAL' 'staff 142'
+
+== addMaintenanceScheduleItem: responsible person and proxy
+count: 3
+in any order: 'INVENTORY_JOURNAL' 'staff 141' 'staff 142'
+
+== addMaintenanceScheduleItem: company contact
+count: 2
+in any order: 'INVENTORY_JOURNAL' 'staff 6012'
+
+== deleteInventory: maintenance item with a proxy only
+value: ('staff 141', 0)
+
+== exportProbandList: log level null
+value: (10, true)
+
+== exportProbandList: log level ENROLLMENT
+value: (10, true)
+
+== searchProband: term
+count: 1
+in any order: 1001
+
+== searchProband: ends with a conjunction
+value: ('criterion_operator_at_end', 'conjunction at end', 2)
+
+== searchProband: ends with a set operation
+value: ('criterion_operator_at_end', 'conjunction at end', 2)
+

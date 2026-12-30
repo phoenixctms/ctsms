@@ -6613,7 +6613,7 @@ public class TrialServiceImpl
 				}
 			}
 			if (passDecryption) {
-				Collection statusEntries = probandListEntry.getStatusEntries();
+				Collection statusEntries = new ArrayList(probandListEntry.getStatusEntries()); // a copy, since it is converted in place
 				probandListStatusEntryDao.toProbandListStatusEntryOutVOCollection(statusEntries);
 				ArrayList<ProbandListStatusEntryOutVO> statusEntryVOs = new ArrayList<ProbandListStatusEntryOutVO>(statusEntries);
 				Collections.sort(statusEntryVOs, probandListStatusEntryOutVOComparator);

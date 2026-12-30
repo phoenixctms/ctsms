@@ -1,6 +1,5 @@
 package org.phoenixctms.ctsms.web.jersey.resource.proband;
 
-import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.util.Collection;
 
@@ -30,6 +29,7 @@ import org.phoenixctms.ctsms.exception.ServiceException;
 import org.phoenixctms.ctsms.service.proband.ProbandService;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.MethodTransfilter;
+import org.phoenixctms.ctsms.util.ServiceExceptionCodes;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
 import org.phoenixctms.ctsms.vo.FileOutVO;
 import org.phoenixctms.ctsms.vo.FilePDFVO;
@@ -53,6 +53,7 @@ import org.phoenixctms.ctsms.web.jersey.resource.ServiceResourceBase;
 import org.phoenixctms.ctsms.web.jersey.wrapper.JsValuesOutVOPage;
 import org.phoenixctms.ctsms.web.jersey.wrapper.SetProbandCategoryWrapper;
 import org.phoenixctms.ctsms.web.util.DefaultSettings;
+import org.phoenixctms.ctsms.web.util.MessageCodes;
 import org.phoenixctms.ctsms.web.util.SettingCodes;
 import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
@@ -224,9 +225,8 @@ public final class ProbandResource extends ServiceResourceBase {
 	@Path("{id}/image")
 	public Response getProbandImage(@PathParam("id") Long id) throws AuthenticationException, AuthorisationException, ServiceException {
 		ProbandImageOutVO out = WebUtil.getServiceLocator().getProbandService().getProbandImage(auth, id);
-		ResponseBuilder response = javax.ws.rs.core.Response.ok(new ByteArrayInputStream(out.getDatas()), out.getContentType().getMimeType());
-		response.header(HttpHeaders.CONTENT_LENGTH, out.getFileSize());
-		return response.build();
+		ResourceUtils.checkDecrypted(!out.isHasImage() || out.isDecrypted(), MessageCodes.ENCRYPTED_PROBAND_IMAGE, ServiceExceptionCodes.CANNOT_DECRYPT_PROBAND);
+		return ResourceUtils.getFileContentResponse(out.getDatas(), out.getContentType(), out.getFileSize());
 	}
 
 	@GET

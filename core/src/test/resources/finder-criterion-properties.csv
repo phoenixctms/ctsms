@@ -275,7 +275,7 @@ PROBAND_DB;proband.inquiryValues.value.timeValue;TIME;;;;proband.inquiryValues.v
 PROBAND_DB;proband.inquiryValues.value.timeValue;LONG;;;;proband.inquiryValues.value.timeValueByHourMinute;HOUR_EQ,HOUR_GE,HOUR_GT,HOUR_LE,HOUR_LT,HOUR_NE,MINUTE_EQ,MINUTE_GE,MINUTE_GT,MINUTE_LE,MINUTE_LT,MINUTE_NE
 PROBAND_DB;proband.inquiryValues.value.selectionValues.id;LONG;InputFieldSelectionSetValue;getUniqueName;;proband.inquiryValues.value.selectionValues.id;EQ,NE
 PROBAND_DB;proband.inquiryValues.value.selectionValues.value;STRING;;;;proband.inquiryValues.value.selectionValues.value;EQ,NE,GT,GE,LT,LE,LIKE,ILIKE,LENGTH_EQ,LENGTH_NE,LENGTH_GT,LENGTH_GE,LENGTH_LT,LENGTH_LE
-PROBAND_DB;proband.inquiryValues.value.selectionValues;LONG;;;;proband.inquiryValues.value.selectionValues;IS_NULL,IS_EMPTY,IS_NOT_EMPTY,SIZE_EQ,SIZE_NE,SIZE_GT,SIZE_GE,SIZE_LT,SIZE_LE
+PROBAND_DB;proband.inquiryValues.value.selectionValues;LONG;;;;proband.inquiryValues.value.selectionValues;IS_EMPTY,IS_NOT_EMPTY,SIZE_EQ,SIZE_NE,SIZE_GT,SIZE_GE,SIZE_LT,SIZE_LE
 PROBAND_DB;proband.inquiryValues.value.fileValue.id;LONG;;;;proband.inquiryValues.value.fileValue.id;IS_NULL,IS_NOT_NULL
 PROBAND_DB;proband.inquiryValues.value.fileValue.fileName;STRING;;;;proband.inquiryValues.value.fileValue.fileName;EQ,NE,IS_NULL,IS_NOT_NULL,LIKE,ILIKE,LENGTH_EQ,LENGTH_NE,LENGTH_GT,LENGTH_GE,LENGTH_LT,LENGTH_LE
 PROBAND_DB;proband.inquiryValues.value.fileValue.contentType.mimeType;STRING;;;;proband.inquiryValues.value.fileValue.contentType.mimeType;EQ,NE,LIKE,ILIKE,LENGTH_EQ,LENGTH_NE,LENGTH_GT,LENGTH_GE,LENGTH_LT,LENGTH_LE
