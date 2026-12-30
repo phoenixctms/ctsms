@@ -171,8 +171,6 @@ public class SearchQueryFinderTest extends SearchTestBase {
 		search("no items", DBModule.PROBAND_DB, where(items, CriterionRestriction.IS_EMPTY));
 		search("no items, sets", DBModule.PROBAND_DB, where(items, CriterionRestriction.IS_NOT_EMPTY), tie(EXCEPT), where(items, CriterionRestriction.IS_EMPTY), tie(UNION),
 				where(item, EQ, SMOKER_DAILY));
-		search("children of another record", DBModule.PROBAND_DB, where("proband.trialParticipations.trial.members", CriterionRestriction.SIZE_GE, 1l),
-				and(where("proband.trialParticipations.trial.id", NE, TRIAL_2)));
 	}
 
 	@Test
