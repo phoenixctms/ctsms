@@ -199,7 +199,7 @@ class Parser:
                 self.next()
                 if self.accept('any'):
                     self.expect('(')
-                    left = ('any', left, self.expression())
+                    left = ('any', token, left, self.expression())
                     self.expect(')')
                 else:
                     left = (token, left, self.sum())
@@ -580,9 +580,14 @@ def lengths(node):
     return ('function', 'length') + node[2:] if node[0] == 'function' and node[1] == 'character_length' else node
 
 
+def never_null(node):
+    """A condition that is true or false for every record."""
+    return node[0] in ('is null', 'is not null', 'exists') or node[0] == 'not' and never_null(node[1]) or node[0] in ('and', 'or') and all(map(never_null, node[1]))
+
+
 def flags(node):
     """case when a then 1 else 0 end, to sort by a condition"""
-    if node[0] == 'case' and node[1] is None and len(node[2]) == 1 and node[2][0][1] == ('literal', '1') and node[3] == ('literal', '0'):
+    if node[0] == 'case' and node[2] and never_null(node[2][0][0]) and node[1] is None and len(node[2]) == 1 and node[2][0][1] == ('literal', '1') and node[3] == ('literal', '0'):
         return node[2][0][0]
     return node
 
@@ -702,8 +707,8 @@ def exists(node):
 
 def arrays(node):
     """in (?, ?) and = any (?) with an array: one parameter for the list."""
-    if node[0] == 'any':
-        return ('in', node[1], [('list', node[2])])
+    if node[0] == 'any' and node[1] == '=':
+        return ('in', node[2], [('list', node[3])])
     if node[0] == 'in' and all(value[0] == 'parameter' for value in node[2]):
         return ('in', node[1], [('list',) + tuple(node[2])])
     return node
@@ -934,8 +939,22 @@ def read_changes(path):
     return changes
 
 
+def records(text):
+    """The records of a result: ids, texts in quotes, or several values in brackets."""
+    if text.lstrip().startswith("'"):
+        return re.findall(r"'.*?'(?= '|\s*$)", text)
+    result, depth = [''], 0
+    for character in text:
+        depth += (character in '({[') - (character in ')}]')
+        if character == ' ' and depth == 0:
+            result.append('')
+        else:
+            result[-1] += character
+    return result
+
+
 def in_any_order(result):
-    return re.sub(r'\n?(.*)in (?:any|this) order:(.*)', lambda match: '\n' + match.group(1) + ': ' + ' '.join(sorted(match.group(2).split(' '))), result)
+    return re.sub(r'\n?(.*)in (?:any|this) order:(.*)', lambda match: '\n' + match.group(1) + ': ' + ' '.join(sorted(records(match.group(2)))), result)
 
 
 class Result:
@@ -1022,6 +1041,8 @@ def compare_file(part, old_directory, new_directory, changes):
 def compare_call(result, where, old, new, changes, all_changes):
     (old_result, a), (new_result, b) = old, new
     result.statements += len(a)
+    if old == new:
+        return
     if 'in any order:' in old_result and in_any_order(old_result) == in_any_order(new_result):
         # an order where there was none
         old_result = new_result
@@ -1029,7 +1050,9 @@ def compare_call(result, where, old, new, changes, all_changes):
         if where in changes:
             result.used.add(where)
             result.changed.append('%s\n    - %s\n    + %s' % (where, old_result.replace('\n', ' '), new_result.replace('\n', ' ')))
-            return
+            if 'error:' in old_result or 'error:' in new_result:
+                # it ended at another place, with other statements
+                return
         elif all_changes in changes and in_any_order(old_result) == in_any_order(new_result):
             result.used.add(all_changes)
             result.counts['other order of the records, on purpose'] += 1
@@ -1062,12 +1085,21 @@ def compare_call(result, where, old, new, changes, all_changes):
             old_values = new_values = []
         elif old_head != new_head:
             result.serious.append('%s: "%s", now "%s" %s' % (where, old_head, new_head, new_sql.replace('\n', ' ')))
-        if OFFSET not in kinds and FIRST_PAGE not in kinds:
-            old_sorted, new_sorted = [parameters(old_query, line) for line in old_values], [parameters(new_query, line) for line in new_values]
-            if sorted(map(str, old_sorted)) != sorted(map(str, new_sorted)):
-                result.serious.append('%s: values %s, now %s' % (where, old_sorted, new_sorted))
-            elif old_values != new_values:
-                kinds.append(PARAMETERS)
+        added_offset = None
+        if OFFSET in kinds or FIRST_PAGE in kinds:
+            # a parameter only the new statement has
+            old_query, new_query, added_offset = copy(old_query), copy(new_query), new_query.offset
+            old_query.offset = new_query.offset = None
+        old_sorted, new_sorted = [parameters(old_query, line) for line in old_values], [parameters(new_query, line) for line in new_values]
+        if added_offset and not old_values:
+            # no parameter at all
+            old_sorted = [[]] * len(new_values)
+        if sorted(map(str, old_sorted)) != sorted(map(str, new_sorted)):
+            result.serious.append('%s: values %s, now %s' % (where, old_sorted, new_sorted))
+        elif FIRST_PAGE in kinds and any(values(line)[added_offset[1]] != '0' for line in new_values):
+            result.serious.append('%s: a first page with the offset of another one %s' % (where, new_values))
+        elif old_values != new_values and added_offset is None:
+            kinds.append(PARAMETERS)
         for kind in kinds:
             result.count(kind, where, old_sql, new_sql)
 

@@ -168,6 +168,13 @@ public class SearchQueryFinderTest extends SearchTestBase {
 		search("sorted set", DBModule.PROBAND_DB, psf(null, null, "rating", true), proband(PROBAND_ANNA), tie(UNION), where("proband.id", GE, PROBAND_CARL));
 		search("property of the other record", DBModule.TRIAL_DB, psf(null, null, "department.nameL10nKey", true));
 		callFails("unknown property", RuntimeException.class, () -> find(DBModule.TRIAL_DB, criteria(), psf(null, null, "unknown", true)));
+		callFails("unknown property of the other record", RuntimeException.class, () -> find(DBModule.TRIAL_DB, criteria(), psf(null, null, "department.unknown", true)));
+		callFails("property of a value", RuntimeException.class, () -> find(DBModule.TRIAL_DB, criteria(), psf(null, null, "title.length", true)));
+		callFails("collection", RuntimeException.class, () -> find(DBModule.TRIAL_DB, criteria(), psf(null, null, "members.staff", true)));
+		callFails("no property", RuntimeException.class,
+				() -> find(DBModule.TRIAL_DB, criteria(), psf(null, null, "id, (select count(u.id) from UserImpl u)", true)));
+		callFails("no property in a path", RuntimeException.class,
+				() -> find(DBModule.TRIAL_DB, criteria(), psf(null, null, "department where 1 = 1 or _root.title", true)));
 	}
 
 	private void sortByColumns(DBModule module, String key, long id, String... fields) throws Exception {

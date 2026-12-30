@@ -19,14 +19,20 @@ import java.util.TimeZone;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.hibernate.MappingException;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.boot.Metadata;
+import org.hibernate.engine.spi.SessionFactoryImplementor;
 import org.hibernate.mapping.Column;
 import org.hibernate.mapping.PersistentClass;
+import org.hibernate.metamodel.spi.MappingMetamodelImplementor;
+import org.hibernate.persister.entity.EntityPersister;
 import org.hibernate.query.Query;
 import org.hibernate.type.BasicTypeReference;
+import org.hibernate.type.EntityType;
 import org.hibernate.type.StandardBasicTypes;
+import org.hibernate.type.Type;
 import org.phoenixctms.ctsms.compare.JoinComparator;
 import org.phoenixctms.ctsms.compare.VOPositionComparator;
 import org.phoenixctms.ctsms.domain.Trial;
@@ -1042,6 +1048,26 @@ public final class QueryUtil {
 		return tieMap;
 	}
 
+	/**
+	 * The sort field can come from outside (REST) and becomes a part of the HQL. So it has to be a property of the mapping: of the record, or of one it refers to. A collection on
+	 * the way would list the record several times.
+	 */
+	private static void checkSortField(Class rootEntityClass, String sortField, SessionFactory sessionFactory) {
+		MappingMetamodelImplementor metamodel = sessionFactory.unwrap(SessionFactoryImplementor.class).getMappingMetamodel();
+		EntityPersister entity = metamodel.getEntityDescriptor(rootEntityClass);
+		for (String property : sortField.split(Pattern.quote(HQL_ASSOCIATION_PATH_SEPARATOR), -1)) {
+			Type type = null;
+			if (entity != null) {
+				int index = Arrays.asList(entity.getPropertyNames()).indexOf(property);
+				type = property.equals(entity.getIdentifierPropertyName()) ? entity.getIdentifierType() : index >= 0 ? entity.getPropertyTypes()[index] : null;
+			}
+			if (type == null || type.isCollectionType()) {
+				throw new MappingException("unknown property: " + sortField);
+			}
+			entity = type instanceof EntityType ? metamodel.getEntityDescriptor(((EntityType) type).getAssociatedEntityName()) : null;
+		}
+	}
+
 	public static Query createSearchQuery(CriteriaInstantVO criteriaInstantVO, DBModule module, PSFVO psf, SessionFactory sessionFactory,
 			CriterionTieDao criterionTieDao, CriterionPropertyDao criterionPropertyDao, CriterionRestrictionDao criterionRestrictionDao) throws Exception {
 		ArrayList<QueryParameterValue> queryValues = new ArrayList<QueryParameterValue>();
@@ -1064,6 +1090,9 @@ public final class QueryUtil {
 			String direction = psf.getSortOrder() ? " asc" : " desc";
 			// a computed property of the site (after the count, which has no parameter of the sort), then by ID (many rows have the same value):
 			String computedSortHql = getComputedDepartmentSortHql(rootEntityClass, sortField, "_root", queryValues);
+			if (computedSortHql == null) {
+				checkSortField(rootEntityClass, sortField, sessionFactory);
+			}
 			int path = sortField.lastIndexOf('.');
 			if (computedSortHql != null) {
 				orderBy = computedSortHql + direction + ", _root.id" + direction;
