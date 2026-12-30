@@ -10,336 +10,336 @@ in any order:
 count: 9
 ECRFFieldValue in this order: 2301 2302 2311 2312 2313 2315 2321 2324 2325
 sql, executed 1x:
-  select ecrffieldv0_.{12 columns}
-  from ecrf_field_value ecrffieldv0_
-  where ecrffieldv0_.LIST_ENTRY_FK=? and (ecrffieldv0_.ECRF_FIELD_FK in (? , ? , ?))
-  order by ecrffieldv0_.ID asc
+  select evi1_0.{12 columns}
+  from ecrf_field_value evi1_0
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.ECRF_FIELD_FK in (?,?,?)
+  order by evi1_0.ID
   -- 1301, 2201, 2211, 2221
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID in (?, ?, ?, ?, ?, ?, ?, ?, ?)
-  -- 3301, 3302, 3311, 3312, 3313, 3315, 3321, 3324, 3325
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID = any (?)
+  -- array[3313, 3301, 3302, 3311, 3312, 3315, 3321, 3324, 3325]
 
 == findByListEntryEcrfVisit: no visit
 count: 7
 ECRFFieldValue in any order: 2301 2302 2303 2304 2305 2306 2307
 sql, executed 1x:
-  select ecrffieldv0_.ID, ecrffieldi1_.ID, ecrffieldv0_.{11 columns}, ecrffieldi1_.{23 columns}
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldv0_.LIST_ENTRY_FK=? and ecrffieldi1_.ECRF_FK=? and (ecrffieldv0_.VISIT_FK is null) and (ecrffieldv0_.REPEAT_INDEX is null)
+  select evi1_0.{12 columns},ef1_0.{24 columns}
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.LIST_ENTRY_FK=? and ef1_0.ECRF_FK=? and evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null
   -- 1301, 2104
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID in (?, ?, ?, ?, ?, ?, ?)
-  -- 3301, 3302, 3303, 3304, 3305, 3306, 3307
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID = any (?)
+  -- array[3307, 3301, 3302, 3303, 3304, 3305, 3306]
 
 == findByListEntryEcrfVisit: no visit, sorted
 count: 7
 ECRFFieldValue in this order: 2303 2304 2307 2305 2306 2301 2302
 sql, executed 1x:
-  select ecrffieldv0_.ID, ecrffieldi1_.ID, ecrffieldv0_.{11 columns}, ecrffieldi1_.{23 columns}
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldv0_.LIST_ENTRY_FK=? and ecrffieldi1_.ECRF_FK=? and (ecrffieldv0_.VISIT_FK is null) and (ecrffieldv0_.REPEAT_INDEX is null)
-  order by ecrffieldi1_.TRIAL_FK asc, ecrffieldi1_.ECRF_FK asc, ecrffieldi1_.SECTION asc, ecrffieldv0_.INDEX asc, ecrffieldi1_.POSITION asc, ecrffieldv0_.ID asc
+  select evi1_0.{12 columns},ef1_0.{24 columns}
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.LIST_ENTRY_FK=? and ef1_0.ECRF_FK=? and evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null
+  order by ef1_0.TRIAL_FK,ef1_0.ECRF_FK,ef1_0.SECTION,evi1_0.INDEX,ef1_0.POSITION,evi1_0.ID
   -- 1301, 2104
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID in (?, ?, ?, ?, ?, ?, ?)
-  -- 3301, 3302, 3303, 3304, 3305, 3306, 3307
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID = any (?)
+  -- array[3307, 3303, 3304, 3305, 3306, 3301, 3302]
 
 == findByListEntryEcrfVisit: visit, second page by id
 count: 2
 ECRFFieldValue in this order: 2313 2312
 row count: 4
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldv0_.LIST_ENTRY_FK=? and ecrffieldi1_.ECRF_FK=? and ecrffieldv0_.VISIT_FK=? and (ecrffieldv0_.REPEAT_INDEX is null)
+  select count(*)
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.LIST_ENTRY_FK=? and ef1_0.ECRF_FK=? and evi1_0.VISIT_FK=? and evi1_0.REPEAT_INDEX is null
   -- 1301, 2101, 2011
 sql, executed 1x:
-  select ecrffieldv0_.ID, ecrffieldi1_.ID, ecrffieldv0_.{11 columns}, ecrffieldi1_.{23 columns}
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldv0_.LIST_ENTRY_FK=? and ecrffieldi1_.ECRF_FK=? and ecrffieldv0_.VISIT_FK=? and (ecrffieldv0_.REPEAT_INDEX is null)
-  order by ecrffieldv0_.ID desc
-  limit ?
-  offset ?
-  -- 1301, 2101, 2011, 2, 1
+  select evi1_0.{12 columns},ef1_0.{24 columns}
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.LIST_ENTRY_FK=? and ef1_0.ECRF_FK=? and evi1_0.VISIT_FK=? and evi1_0.REPEAT_INDEX is null
+  order by evi1_0.ID desc
+  offset ? rows
+  fetch first ? rows only
+  -- 1301, 2101, 2011, 1, 2
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID in (?, ?)
-  -- 3312, 3313
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID = any (?)
+  -- array[3313, 3312]
 
 == findByListEntryEcrfVisit: visit, repeat index
 count: 3
 ECRFFieldValue in this order: 2326 2324 2325
 sql, executed 1x:
-  select ecrffieldv0_.ID, ecrffieldi1_.ID, ecrffieldv0_.{11 columns}, ecrffieldi1_.{23 columns}
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldv0_.LIST_ENTRY_FK=? and ecrffieldi1_.ECRF_FK=? and ecrffieldv0_.VISIT_FK=? and ecrffieldv0_.REPEAT_INDEX=?
-  order by ecrffieldi1_.TRIAL_FK asc, ecrffieldi1_.ECRF_FK asc, ecrffieldi1_.SECTION asc, ecrffieldv0_.INDEX asc, ecrffieldi1_.POSITION asc, ecrffieldv0_.ID asc
+  select evi1_0.{12 columns},ef1_0.{24 columns}
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.LIST_ENTRY_FK=? and ef1_0.ECRF_FK=? and evi1_0.VISIT_FK=? and evi1_0.REPEAT_INDEX=?
+  order by ef1_0.TRIAL_FK,ef1_0.ECRF_FK,ef1_0.SECTION,evi1_0.INDEX,ef1_0.POSITION,evi1_0.ID
   -- 1301, 2102, 2011, 1
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID in (?, ?, ?)
-  -- 3324, 3325, 3326
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID = any (?)
+  -- array[3326, 3324, 3325]
 
 == findByListEntryEcrfVisit: filtered by section, sorted
 count: 4
 ECRFFieldValue in this order: 2304 2307 2305 2306
 row count: 4
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldv0_.LIST_ENTRY_FK=? and ecrffieldi1_.ECRF_FK=? and (ecrffieldv0_.VISIT_FK is null) and (ecrffieldv0_.REPEAT_INDEX is null) and (ecrffieldi1_.SECTION ilike ?)=true
+  select count(*)
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.LIST_ENTRY_FK=? and ef1_0.ECRF_FK=? and evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null and (ef1_0.SECTION ilike ?)=true
   -- 1301, 2104, '%lab%'
 sql, executed 1x:
-  select ecrffieldv0_.ID, ecrffieldi1_.ID, ecrffieldv0_.{11 columns}, ecrffieldi1_.{23 columns}
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldv0_.LIST_ENTRY_FK=? and ecrffieldi1_.ECRF_FK=? and (ecrffieldv0_.VISIT_FK is null) and (ecrffieldv0_.REPEAT_INDEX is null) and (ecrffieldi1_.SECTION ilike ?)=true
-  order by ecrffieldi1_.TRIAL_FK asc, ecrffieldi1_.ECRF_FK asc, ecrffieldi1_.SECTION asc, ecrffieldv0_.INDEX asc, ecrffieldi1_.POSITION asc, ecrffieldv0_.ID asc
+  select evi1_0.{12 columns},ef1_0.{24 columns}
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.LIST_ENTRY_FK=? and ef1_0.ECRF_FK=? and evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null and (ef1_0.SECTION ilike ?)=true
+  order by ef1_0.TRIAL_FK,ef1_0.ECRF_FK,ef1_0.SECTION,evi1_0.INDEX,ef1_0.POSITION,evi1_0.ID
   -- 1301, 2104, '%lab%'
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID in (?, ?, ?, ?)
-  -- 3304, 3305, 3306, 3307
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID = any (?)
+  -- array[3307, 3304, 3305, 3306]
 
 == findByListEntryEcrfVisitJsField: no visit
 count: 5
 in any order: {ecrfField0=ECRFField 2201, ecrfFieldValue0=ECRFFieldValue 2302} {ecrfField0=ECRFField 2202, ecrfFieldValue0=ECRFFieldValue 2303} {ecrfField0=ECRFField 2203, ecrfFieldValue0=ECRFFieldValue 2304} {ecrfField0=ECRFField 2203, ecrfFieldValue0=ECRFFieldValue 2306} {ecrfField0=ECRFField 2204, ecrfFieldValue0=ECRFFieldValue 2307}
 sql, executed 1x:
-  select ecrffieldi0_.ID, ecrffieldv1_.ID, ecrffieldi0_.{23 columns}, ecrffieldv1_.{11 columns}
-  from ecrf_field ecrffieldi0_
-  left outer join ecrf_field_value ecrffieldv1_ on (ecrffieldi0_.ID=ecrffieldv1_.ECRF_FIELD_FK and ecrffieldv1_.LIST_ENTRY_FK=? and (ecrffieldv1_.VISIT_FK is null) and (ecrffieldv1_.REPEAT_INDEX is null))
-  where ecrffieldi0_.ECRF_FK=? and (ecrffieldv1_.LIST_ENTRY_FK is null or ecrffieldv1_.LIST_ENTRY_FK=? and (ecrffieldv1_.ID in (select max(ecrffieldv2_.ID)
-  from ecrf_field_value ecrffieldv2_
-  where ecrffieldv2_.LIST_ENTRY_FK=? and ecrffieldv2_.ECRF_FIELD_FK=ecrffieldi0_.ID and (ecrffieldv2_.VISIT_FK is null) and (ecrffieldv2_.INDEX is null or ecrffieldv2_.INDEX=ecrffieldv1_.INDEX) and (ecrffieldv2_.REPEAT_INDEX is null or ecrffieldv2_.REPEAT_INDEX=ecrffieldv1_.REPEAT_INDEX))))
+  select ei1_0.{24 columns},evi1_0.{12 columns}
+  from ecrf_field ei1_0
+  left join ecrf_field_value evi1_0 on ei1_0.ID=evi1_0.ECRF_FIELD_FK and (evi1_0.LIST_ENTRY_FK=? and (evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null))
+  where ei1_0.ECRF_FK=? and (evi1_0.LIST_ENTRY_FK is null or (evi1_0.LIST_ENTRY_FK=? and evi1_0.ID in (select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ei1_0.ID and evi2_0.VISIT_FK is null and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX))))
   -- 1301, 2104, 1301, 1301
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID in (?, ?, ?, ?, ?)
-  -- 3302, 3303, 3304, 3306, 3307
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID = any (?)
+  -- array[3307, 3302, 3303, 3304, 3306]
 
 == findByListEntryEcrfVisitJsField: no visit, sorted
 count: 5
 in this order: {ecrfField0=ECRFField 2202, ecrfFieldValue0=ECRFFieldValue 2303} {ecrfField0=ECRFField 2203, ecrfFieldValue0=ECRFFieldValue 2304} {ecrfField0=ECRFField 2204, ecrfFieldValue0=ECRFFieldValue 2307} {ecrfField0=ECRFField 2203, ecrfFieldValue0=ECRFFieldValue 2306} {ecrfField0=ECRFField 2201, ecrfFieldValue0=ECRFFieldValue 2302}
 sql, executed 1x:
-  select ecrffieldi0_.ID, ecrffieldv1_.ID, ecrffieldi0_.{23 columns}, ecrffieldv1_.{11 columns}
-  from ecrf_field ecrffieldi0_
-  left outer join ecrf_field_value ecrffieldv1_ on (ecrffieldi0_.ID=ecrffieldv1_.ECRF_FIELD_FK and ecrffieldv1_.LIST_ENTRY_FK=? and (ecrffieldv1_.VISIT_FK is null) and (ecrffieldv1_.REPEAT_INDEX is null))
-  where ecrffieldi0_.ECRF_FK=? and (ecrffieldv1_.LIST_ENTRY_FK is null or ecrffieldv1_.LIST_ENTRY_FK=? and (ecrffieldv1_.ID in (select max(ecrffieldv2_.ID)
-  from ecrf_field_value ecrffieldv2_
-  where ecrffieldv2_.LIST_ENTRY_FK=? and ecrffieldv2_.ECRF_FIELD_FK=ecrffieldi0_.ID and (ecrffieldv2_.VISIT_FK is null) and (ecrffieldv2_.INDEX is null or ecrffieldv2_.INDEX=ecrffieldv1_.INDEX) and (ecrffieldv2_.REPEAT_INDEX is null or ecrffieldv2_.REPEAT_INDEX=ecrffieldv1_.REPEAT_INDEX))))
-  order by ecrffieldi0_.TRIAL_FK asc, ecrffieldi0_.ECRF_FK asc, ecrffieldi0_.SECTION asc, ecrffieldv1_.INDEX asc, ecrffieldi0_.POSITION asc, ecrffieldv1_.ID asc
+  select ei1_0.{24 columns},evi1_0.{12 columns}
+  from ecrf_field ei1_0
+  left join ecrf_field_value evi1_0 on ei1_0.ID=evi1_0.ECRF_FIELD_FK and (evi1_0.LIST_ENTRY_FK=? and (evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null))
+  where ei1_0.ECRF_FK=? and (evi1_0.LIST_ENTRY_FK is null or (evi1_0.LIST_ENTRY_FK=? and evi1_0.ID in (select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ei1_0.ID and evi2_0.VISIT_FK is null and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX))))
+  order by ei1_0.TRIAL_FK,ei1_0.ECRF_FK,ei1_0.SECTION,evi1_0.INDEX,ei1_0.POSITION,evi1_0.ID
   -- 1301, 2104, 1301, 1301
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID in (?, ?, ?, ?, ?)
-  -- 3302, 3303, 3304, 3306, 3307
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID = any (?)
+  -- array[3307, 3303, 3304, 3306, 3302]
 
 == findByListEntryEcrfVisitJsField: visit, sorted
 count: 4
 in this order: {ecrfField0=ECRFField 2211, ecrfFieldValue0=ECRFFieldValue 2312} {ecrfField0=ECRFField 2211, ecrfFieldValue0=ECRFFieldValue 2313} {ecrfField0=ECRFField 2212, ecrfFieldValue0=null} {ecrfField0=ECRFField 2213, ecrfFieldValue0=ECRFFieldValue 2314}
 sql, executed 1x:
-  select ecrffieldi0_.ID, ecrffieldv1_.ID, ecrffieldi0_.{23 columns}, ecrffieldv1_.{11 columns}
-  from ecrf_field ecrffieldi0_
-  left outer join ecrf_field_value ecrffieldv1_ on (ecrffieldi0_.ID=ecrffieldv1_.ECRF_FIELD_FK and ecrffieldv1_.LIST_ENTRY_FK=? and ecrffieldv1_.VISIT_FK=? and (ecrffieldv1_.REPEAT_INDEX is null))
-  where ecrffieldi0_.ECRF_FK=? and (ecrffieldv1_.LIST_ENTRY_FK is null or ecrffieldv1_.LIST_ENTRY_FK=? and (ecrffieldv1_.ID in (select max(ecrffieldv2_.ID)
-  from ecrf_field_value ecrffieldv2_
-  where ecrffieldv2_.LIST_ENTRY_FK=? and ecrffieldv2_.ECRF_FIELD_FK=ecrffieldi0_.ID and ecrffieldv2_.VISIT_FK=? and (ecrffieldv2_.INDEX is null or ecrffieldv2_.INDEX=ecrffieldv1_.INDEX) and (ecrffieldv2_.REPEAT_INDEX is null or ecrffieldv2_.REPEAT_INDEX=ecrffieldv1_.REPEAT_INDEX))))
-  order by ecrffieldi0_.TRIAL_FK asc, ecrffieldi0_.ECRF_FK asc, ecrffieldi0_.SECTION asc, ecrffieldv1_.INDEX asc, ecrffieldi0_.POSITION asc, ecrffieldv1_.ID asc
+  select ei1_0.{24 columns},evi1_0.{12 columns}
+  from ecrf_field ei1_0
+  left join ecrf_field_value evi1_0 on ei1_0.ID=evi1_0.ECRF_FIELD_FK and (evi1_0.LIST_ENTRY_FK=? and (evi1_0.VISIT_FK=? and evi1_0.REPEAT_INDEX is null))
+  where ei1_0.ECRF_FK=? and (evi1_0.LIST_ENTRY_FK is null or (evi1_0.LIST_ENTRY_FK=? and evi1_0.ID in (select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ei1_0.ID and evi2_0.VISIT_FK=? and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX))))
+  order by ei1_0.TRIAL_FK,ei1_0.ECRF_FK,ei1_0.SECTION,evi1_0.INDEX,ei1_0.POSITION,evi1_0.ID
   -- 1301, 2011, 2101, 1301, 1301, 2011
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID in (?, ?, ?)
-  -- 3312, 3313, 3314
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID = any (?)
+  -- array[3313, 3312, 3314]
 
 == findByListEntryEcrfVisitJsField: visit without values, sorted
 count: 2
 in this order: {ecrfField0=ECRFField 2221, ecrfFieldValue0=null} {ecrfField0=ECRFField 2222, ecrfFieldValue0=null}
 sql, executed 1x:
-  select ecrffieldi0_.ID, ecrffieldv1_.ID, ecrffieldi0_.{23 columns}, ecrffieldv1_.{11 columns}
-  from ecrf_field ecrffieldi0_
-  left outer join ecrf_field_value ecrffieldv1_ on (ecrffieldi0_.ID=ecrffieldv1_.ECRF_FIELD_FK and ecrffieldv1_.LIST_ENTRY_FK=? and ecrffieldv1_.VISIT_FK=? and ecrffieldv1_.REPEAT_INDEX=?)
-  where ecrffieldi0_.ECRF_FK=? and (ecrffieldv1_.LIST_ENTRY_FK is null or ecrffieldv1_.LIST_ENTRY_FK=? and (ecrffieldv1_.ID in (select max(ecrffieldv2_.ID)
-  from ecrf_field_value ecrffieldv2_
-  where ecrffieldv2_.LIST_ENTRY_FK=? and ecrffieldv2_.ECRF_FIELD_FK=ecrffieldi0_.ID and ecrffieldv2_.VISIT_FK=? and (ecrffieldv2_.INDEX is null or ecrffieldv2_.INDEX=ecrffieldv1_.INDEX) and (ecrffieldv2_.REPEAT_INDEX is null or ecrffieldv2_.REPEAT_INDEX=ecrffieldv1_.REPEAT_INDEX))))
-  order by ecrffieldi0_.TRIAL_FK asc, ecrffieldi0_.ECRF_FK asc, ecrffieldi0_.SECTION asc, ecrffieldv1_.INDEX asc, ecrffieldi0_.POSITION asc, ecrffieldv1_.ID asc
+  select ei1_0.{24 columns},evi1_0.{12 columns}
+  from ecrf_field ei1_0
+  left join ecrf_field_value evi1_0 on ei1_0.ID=evi1_0.ECRF_FIELD_FK and (evi1_0.LIST_ENTRY_FK=? and (evi1_0.VISIT_FK=? and evi1_0.REPEAT_INDEX=?))
+  where ei1_0.ECRF_FK=? and (evi1_0.LIST_ENTRY_FK is null or (evi1_0.LIST_ENTRY_FK=? and evi1_0.ID in (select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ei1_0.ID and evi2_0.VISIT_FK=? and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX))))
+  order by ei1_0.TRIAL_FK,ei1_0.ECRF_FK,ei1_0.SECTION,evi1_0.INDEX,ei1_0.POSITION,evi1_0.ID
   -- 1302, 2011, 0, 2102, 1302, 1302, 2011
 
 == findByListEntryEcrfVisitJsField: repeat index, with variable
 count: 1
 in this order: {ecrfField0=ECRFField 2221, ecrfFieldValue0=ECRFFieldValue 2325}
 sql, executed 1x:
-  select ecrffieldi0_.ID, ecrffieldv1_.ID, ecrffieldi0_.{23 columns}, ecrffieldv1_.{11 columns}
-  from ecrf_field ecrffieldi0_
-  left outer join ecrf_field_value ecrffieldv1_ on (ecrffieldi0_.ID=ecrffieldv1_.ECRF_FIELD_FK and ecrffieldv1_.LIST_ENTRY_FK=? and ecrffieldv1_.VISIT_FK=? and ecrffieldv1_.REPEAT_INDEX=?)
-  where ecrffieldi0_.ECRF_FK=? and (ecrffieldv1_.LIST_ENTRY_FK is null or ecrffieldv1_.LIST_ENTRY_FK=? and (ecrffieldv1_.ID in (select max(ecrffieldv2_.ID)
-  from ecrf_field_value ecrffieldv2_
-  where ecrffieldv2_.LIST_ENTRY_FK=? and ecrffieldv2_.ECRF_FIELD_FK=ecrffieldi0_.ID and ecrffieldv2_.VISIT_FK=? and (ecrffieldv2_.INDEX is null or ecrffieldv2_.INDEX=ecrffieldv1_.INDEX) and (ecrffieldv2_.REPEAT_INDEX is null or ecrffieldv2_.REPEAT_INDEX=ecrffieldv1_.REPEAT_INDEX)))) and ecrffieldi0_.JS_VARIABLE_NAME<>? and (ecrffieldi0_.JS_VARIABLE_NAME is not null)
-  order by ecrffieldi0_.TRIAL_FK asc, ecrffieldi0_.ECRF_FK asc, ecrffieldi0_.SECTION asc, ecrffieldv1_.INDEX asc, ecrffieldi0_.POSITION asc, ecrffieldv1_.ID asc
+  select ei1_0.{24 columns},evi1_0.{12 columns}
+  from ecrf_field ei1_0
+  left join ecrf_field_value evi1_0 on ei1_0.ID=evi1_0.ECRF_FIELD_FK and (evi1_0.LIST_ENTRY_FK=? and (evi1_0.VISIT_FK=? and evi1_0.REPEAT_INDEX=?))
+  where ei1_0.ECRF_FK=? and (evi1_0.LIST_ENTRY_FK is null or (evi1_0.LIST_ENTRY_FK=? and evi1_0.ID in (select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ei1_0.ID and evi2_0.VISIT_FK=? and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX)))) and (ei1_0.JS_VARIABLE_NAME<>? and ei1_0.JS_VARIABLE_NAME is not null)
+  order by ei1_0.TRIAL_FK,ei1_0.ECRF_FK,ei1_0.SECTION,evi1_0.INDEX,ei1_0.POSITION,evi1_0.ID
   -- 1301, 2011, 1, 2102, 1301, 1301, 2011, ''
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID=?
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID=?
   -- 3325
 
 == findByListEntryEcrfVisitJsField: without variable
 count: 3
 in this order: {ecrfField0=ECRFField 2202, ecrfFieldValue0=ECRFFieldValue 2303} {ecrfField0=ECRFField 2203, ecrfFieldValue0=ECRFFieldValue 2304} {ecrfField0=ECRFField 2203, ecrfFieldValue0=ECRFFieldValue 2306}
 sql, executed 1x:
-  select ecrffieldi0_.ID, ecrffieldv1_.ID, ecrffieldi0_.{23 columns}, ecrffieldv1_.{11 columns}
-  from ecrf_field ecrffieldi0_
-  left outer join ecrf_field_value ecrffieldv1_ on (ecrffieldi0_.ID=ecrffieldv1_.ECRF_FIELD_FK and ecrffieldv1_.LIST_ENTRY_FK=? and (ecrffieldv1_.VISIT_FK is null) and (ecrffieldv1_.REPEAT_INDEX is null))
-  where ecrffieldi0_.ECRF_FK=? and (ecrffieldv1_.LIST_ENTRY_FK is null or ecrffieldv1_.LIST_ENTRY_FK=? and (ecrffieldv1_.ID in (select max(ecrffieldv2_.ID)
-  from ecrf_field_value ecrffieldv2_
-  where ecrffieldv2_.LIST_ENTRY_FK=? and ecrffieldv2_.ECRF_FIELD_FK=ecrffieldi0_.ID and (ecrffieldv2_.VISIT_FK is null) and (ecrffieldv2_.INDEX is null or ecrffieldv2_.INDEX=ecrffieldv1_.INDEX) and (ecrffieldv2_.REPEAT_INDEX is null or ecrffieldv2_.REPEAT_INDEX=ecrffieldv1_.REPEAT_INDEX)))) and (ecrffieldi0_.JS_VARIABLE_NAME=? or ecrffieldi0_.JS_VARIABLE_NAME is null)
-  order by ecrffieldi0_.TRIAL_FK asc, ecrffieldi0_.ECRF_FK asc, ecrffieldi0_.SECTION asc, ecrffieldv1_.INDEX asc, ecrffieldi0_.POSITION asc, ecrffieldv1_.ID asc
+  select ei1_0.{24 columns},evi1_0.{12 columns}
+  from ecrf_field ei1_0
+  left join ecrf_field_value evi1_0 on ei1_0.ID=evi1_0.ECRF_FIELD_FK and (evi1_0.LIST_ENTRY_FK=? and (evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null))
+  where ei1_0.ECRF_FK=? and (evi1_0.LIST_ENTRY_FK is null or (evi1_0.LIST_ENTRY_FK=? and evi1_0.ID in (select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ei1_0.ID and evi2_0.VISIT_FK is null and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX)))) and (ei1_0.JS_VARIABLE_NAME=? or ei1_0.JS_VARIABLE_NAME is null)
+  order by ei1_0.TRIAL_FK,ei1_0.ECRF_FK,ei1_0.SECTION,evi1_0.INDEX,ei1_0.POSITION,evi1_0.ID
   -- 1301, 2104, 1301, 1301, ''
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID in (?, ?, ?)
-  -- 3303, 3304, 3306
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID = any (?)
+  -- array[3304, 3303, 3306]
 
 == findByListEntryEcrfVisitJsField: second page, sorted
 count: 2
 in this order: {ecrfField0=ECRFField 2203, ecrfFieldValue0=ECRFFieldValue 2304} {ecrfField0=ECRFField 2204, ecrfFieldValue0=ECRFFieldValue 2307}
 row count: 5
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from ecrf_field ecrffieldi0_
-  left outer join ecrf_field_value ecrffieldv1_ on (ecrffieldi0_.ID=ecrffieldv1_.ECRF_FIELD_FK and ecrffieldv1_.LIST_ENTRY_FK=? and (ecrffieldv1_.VISIT_FK is null) and (ecrffieldv1_.REPEAT_INDEX is null))
-  where ecrffieldi0_.ECRF_FK=? and (ecrffieldv1_.LIST_ENTRY_FK is null or ecrffieldv1_.LIST_ENTRY_FK=? and (ecrffieldv1_.ID in (select max(ecrffieldv2_.ID)
-  from ecrf_field_value ecrffieldv2_
-  where ecrffieldv2_.LIST_ENTRY_FK=? and ecrffieldv2_.ECRF_FIELD_FK=ecrffieldi0_.ID and (ecrffieldv2_.VISIT_FK is null) and (ecrffieldv2_.INDEX is null or ecrffieldv2_.INDEX=ecrffieldv1_.INDEX) and (ecrffieldv2_.REPEAT_INDEX is null or ecrffieldv2_.REPEAT_INDEX=ecrffieldv1_.REPEAT_INDEX))))
+  select count(*)
+  from ecrf_field ei1_0
+  left join ecrf_field_value evi1_0 on ei1_0.ID=evi1_0.ECRF_FIELD_FK and (evi1_0.LIST_ENTRY_FK=? and (evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null))
+  where ei1_0.ECRF_FK=? and (evi1_0.LIST_ENTRY_FK is null or (evi1_0.LIST_ENTRY_FK=? and evi1_0.ID in (select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ei1_0.ID and evi2_0.VISIT_FK is null and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX))))
   -- 1301, 2104, 1301, 1301
 sql, executed 1x:
-  select ecrffieldi0_.ID, ecrffieldv1_.ID, ecrffieldi0_.{23 columns}, ecrffieldv1_.{11 columns}
-  from ecrf_field ecrffieldi0_
-  left outer join ecrf_field_value ecrffieldv1_ on (ecrffieldi0_.ID=ecrffieldv1_.ECRF_FIELD_FK and ecrffieldv1_.LIST_ENTRY_FK=? and (ecrffieldv1_.VISIT_FK is null) and (ecrffieldv1_.REPEAT_INDEX is null))
-  where ecrffieldi0_.ECRF_FK=? and (ecrffieldv1_.LIST_ENTRY_FK is null or ecrffieldv1_.LIST_ENTRY_FK=? and (ecrffieldv1_.ID in (select max(ecrffieldv2_.ID)
-  from ecrf_field_value ecrffieldv2_
-  where ecrffieldv2_.LIST_ENTRY_FK=? and ecrffieldv2_.ECRF_FIELD_FK=ecrffieldi0_.ID and (ecrffieldv2_.VISIT_FK is null) and (ecrffieldv2_.INDEX is null or ecrffieldv2_.INDEX=ecrffieldv1_.INDEX) and (ecrffieldv2_.REPEAT_INDEX is null or ecrffieldv2_.REPEAT_INDEX=ecrffieldv1_.REPEAT_INDEX))))
-  order by ecrffieldi0_.TRIAL_FK asc, ecrffieldi0_.ECRF_FK asc, ecrffieldi0_.SECTION asc, ecrffieldv1_.INDEX asc, ecrffieldi0_.POSITION asc, ecrffieldv1_.ID asc
-  limit ?
-  offset ?
-  -- 1301, 2104, 1301, 1301, 2, 1
+  select ei1_0.{24 columns},evi1_0.{12 columns}
+  from ecrf_field ei1_0
+  left join ecrf_field_value evi1_0 on ei1_0.ID=evi1_0.ECRF_FIELD_FK and (evi1_0.LIST_ENTRY_FK=? and (evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null))
+  where ei1_0.ECRF_FK=? and (evi1_0.LIST_ENTRY_FK is null or (evi1_0.LIST_ENTRY_FK=? and evi1_0.ID in (select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ei1_0.ID and evi2_0.VISIT_FK is null and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX))))
+  order by ei1_0.TRIAL_FK,ei1_0.ECRF_FK,ei1_0.SECTION,evi1_0.INDEX,ei1_0.POSITION,evi1_0.ID
+  offset ? rows
+  fetch first ? rows only
+  -- 1301, 2104, 1301, 1301, 1, 2
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID in (?, ?)
-  -- 3304, 3307
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID = any (?)
+  -- array[3307, 3304]
 
 == findByListEntryEcrfVisitJsField: title
 count: 1
 in this order: {ecrfField0=ECRFField 2201, ecrfFieldValue0=ECRFFieldValue 2302, inputField0=InputField 611}
 sql, executed 1x:
-  select ecrffieldi0_.ID, ecrffieldv2_.ID, inputfield1_.ID, ecrffieldi0_.{23 columns}, ecrffieldv2_.{11 columns}, inputfield1_.{45 columns}
-  from ecrf_field ecrffieldi0_
-  inner join INPUT_FIELD inputfield1_ on ecrffieldi0_.FIELD_FK=inputfield1_.ID
-  left outer join ecrf_field_value ecrffieldv2_ on (ecrffieldi0_.ID=ecrffieldv2_.ECRF_FIELD_FK and ecrffieldv2_.LIST_ENTRY_FK=? and (ecrffieldv2_.VISIT_FK is null) and (ecrffieldv2_.REPEAT_INDEX is null))
-  where ecrffieldi0_.ECRF_FK=? and (ecrffieldv2_.LIST_ENTRY_FK is null or ecrffieldv2_.LIST_ENTRY_FK=? and (ecrffieldv2_.ID in (select max(ecrffieldv3_.ID)
-  from ecrf_field_value ecrffieldv3_
-  where ecrffieldv3_.LIST_ENTRY_FK=? and ecrffieldv3_.ECRF_FIELD_FK=ecrffieldi0_.ID and (ecrffieldv3_.VISIT_FK is null) and (ecrffieldv3_.INDEX is null or ecrffieldv3_.INDEX=ecrffieldv2_.INDEX) and (ecrffieldv3_.REPEAT_INDEX is null or ecrffieldv3_.REPEAT_INDEX=ecrffieldv2_.REPEAT_INDEX)))) and ((ecrffieldi0_.TITLE_L10N_KEY ilike ?)=true or (ecrffieldi0_.EXTERNAL_ID ilike ?)=true or (ecrffieldi0_.EXTERNAL_ID=? or ecrffieldi0_.EXTERNAL_ID is null) and (inputfield1_.EXTERNAL_ID=? or inputfield1_.EXTERNAL_ID is null) and (inputfield1_.NAME_L10N_KEY ilike ?)=true or (ecrffieldi0_.TITLE_L10N_KEY=? or ecrffieldi0_.TITLE_L10N_KEY is null) and (inputfield1_.TITLE_L10N_KEY ilike ?)=true or (ecrffieldi0_.EXTERNAL_ID=? or ecrffieldi0_.EXTERNAL_ID is null) and (inputfield1_.EXTERNAL_ID ilike ?)=true)
-  order by ecrffieldi0_.TRIAL_FK asc, ecrffieldi0_.ECRF_FK asc, ecrffieldi0_.SECTION asc, ecrffieldv2_.INDEX asc, ecrffieldi0_.POSITION asc, ecrffieldv2_.ID asc
+  select ei1_0.{24 columns},evi1_0.{12 columns},f1_0.{46 columns}
+  from ecrf_field ei1_0
+  join INPUT_FIELD f1_0 on f1_0.ID=ei1_0.FIELD_FK
+  left join ecrf_field_value evi1_0 on ei1_0.ID=evi1_0.ECRF_FIELD_FK and (evi1_0.LIST_ENTRY_FK=? and (evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null))
+  where ei1_0.ECRF_FK=? and (evi1_0.LIST_ENTRY_FK is null or (evi1_0.LIST_ENTRY_FK=? and evi1_0.ID in (select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ei1_0.ID and evi2_0.VISIT_FK is null and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX)))) and ((ei1_0.TITLE_L10N_KEY ilike ?)=true or (ei1_0.EXTERNAL_ID ilike ?)=true or (((ei1_0.EXTERNAL_ID=? or ei1_0.EXTERNAL_ID is null) and (f1_0.EXTERNAL_ID=? or f1_0.EXTERNAL_ID is null)) and (f1_0.NAME_L10N_KEY ilike ?)=true) or ((ei1_0.TITLE_L10N_KEY=? or ei1_0.TITLE_L10N_KEY is null) and (f1_0.TITLE_L10N_KEY ilike ?)=true) or ((ei1_0.EXTERNAL_ID=? or ei1_0.EXTERNAL_ID is null) and (f1_0.EXTERNAL_ID ilike ?)=true))
+  order by ei1_0.TRIAL_FK,ei1_0.ECRF_FK,ei1_0.SECTION,evi1_0.INDEX,ei1_0.POSITION,evi1_0.ID
   -- 1301, 2104, 1301, 1301, '%years%', '%years%', '', '', '%years%', '', '%years%', '', '%years%'
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID=?
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID=?
   -- 3302
 
 == findByListEntryEcrfVisitJsField: external id
 count: 1
 in this order: {ecrfField0=ECRFField 2201, ecrfFieldValue0=ECRFFieldValue 2302, inputField0=InputField 611}
 sql, executed 1x:
-  select ecrffieldi0_.ID, ecrffieldv2_.ID, inputfield1_.ID, ecrffieldi0_.{23 columns}, ecrffieldv2_.{11 columns}, inputfield1_.{45 columns}
-  from ecrf_field ecrffieldi0_
-  inner join INPUT_FIELD inputfield1_ on ecrffieldi0_.FIELD_FK=inputfield1_.ID
-  left outer join ecrf_field_value ecrffieldv2_ on (ecrffieldi0_.ID=ecrffieldv2_.ECRF_FIELD_FK and ecrffieldv2_.LIST_ENTRY_FK=? and (ecrffieldv2_.VISIT_FK is null) and (ecrffieldv2_.REPEAT_INDEX is null))
-  where ecrffieldi0_.ECRF_FK=? and (ecrffieldv2_.LIST_ENTRY_FK is null or ecrffieldv2_.LIST_ENTRY_FK=? and (ecrffieldv2_.ID in (select max(ecrffieldv3_.ID)
-  from ecrf_field_value ecrffieldv3_
-  where ecrffieldv3_.LIST_ENTRY_FK=? and ecrffieldv3_.ECRF_FIELD_FK=ecrffieldi0_.ID and (ecrffieldv3_.VISIT_FK is null) and (ecrffieldv3_.INDEX is null or ecrffieldv3_.INDEX=ecrffieldv2_.INDEX) and (ecrffieldv3_.REPEAT_INDEX is null or ecrffieldv3_.REPEAT_INDEX=ecrffieldv2_.REPEAT_INDEX)))) and ((ecrffieldi0_.TITLE_L10N_KEY ilike ?)=true or (ecrffieldi0_.EXTERNAL_ID ilike ?)=true or (ecrffieldi0_.EXTERNAL_ID=? or ecrffieldi0_.EXTERNAL_ID is null) and (inputfield1_.EXTERNAL_ID=? or inputfield1_.EXTERNAL_ID is null) and (inputfield1_.NAME_L10N_KEY ilike ?)=true or (ecrffieldi0_.TITLE_L10N_KEY=? or ecrffieldi0_.TITLE_L10N_KEY is null) and (inputfield1_.TITLE_L10N_KEY ilike ?)=true or (ecrffieldi0_.EXTERNAL_ID=? or ecrffieldi0_.EXTERNAL_ID is null) and (inputfield1_.EXTERNAL_ID ilike ?)=true)
-  order by ecrffieldi0_.TRIAL_FK asc, ecrffieldi0_.ECRF_FK asc, ecrffieldi0_.SECTION asc, ecrffieldv2_.INDEX asc, ecrffieldi0_.POSITION asc, ecrffieldv2_.ID asc
+  select ei1_0.{24 columns},evi1_0.{12 columns},f1_0.{46 columns}
+  from ecrf_field ei1_0
+  join INPUT_FIELD f1_0 on f1_0.ID=ei1_0.FIELD_FK
+  left join ecrf_field_value evi1_0 on ei1_0.ID=evi1_0.ECRF_FIELD_FK and (evi1_0.LIST_ENTRY_FK=? and (evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null))
+  where ei1_0.ECRF_FK=? and (evi1_0.LIST_ENTRY_FK is null or (evi1_0.LIST_ENTRY_FK=? and evi1_0.ID in (select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ei1_0.ID and evi2_0.VISIT_FK is null and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX)))) and ((ei1_0.TITLE_L10N_KEY ilike ?)=true or (ei1_0.EXTERNAL_ID ilike ?)=true or (((ei1_0.EXTERNAL_ID=? or ei1_0.EXTERNAL_ID is null) and (f1_0.EXTERNAL_ID=? or f1_0.EXTERNAL_ID is null)) and (f1_0.NAME_L10N_KEY ilike ?)=true) or ((ei1_0.TITLE_L10N_KEY=? or ei1_0.TITLE_L10N_KEY is null) and (f1_0.TITLE_L10N_KEY ilike ?)=true) or ((ei1_0.EXTERNAL_ID=? or ei1_0.EXTERNAL_ID is null) and (f1_0.EXTERNAL_ID ilike ?)=true))
+  order by ei1_0.TRIAL_FK,ei1_0.ECRF_FK,ei1_0.SECTION,evi1_0.INDEX,ei1_0.POSITION,evi1_0.ID
   -- 1301, 2104, 1301, 1301, '%age-1%', '%age-1%', '', '', '%age-1%', '', '%age-1%', '', '%age-1%'
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID=?
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID=?
   -- 3302
 
 == findByListEntryEcrfVisitJsField: name of the input field, not where an external id is shown
 count: 3
 in this order: {ecrfField0=ECRFField 2202, ecrfFieldValue0=ECRFFieldValue 2303, inputField0=InputField 612} {ecrfField0=ECRFField 2203, ecrfFieldValue0=ECRFFieldValue 2304, inputField0=InputField 2092} {ecrfField0=ECRFField 2203, ecrfFieldValue0=ECRFFieldValue 2306, inputField0=InputField 2092}
 sql, executed 1x:
-  select ecrffieldi0_.ID, ecrffieldv2_.ID, inputfield1_.ID, ecrffieldi0_.{23 columns}, ecrffieldv2_.{11 columns}, inputfield1_.{45 columns}
-  from ecrf_field ecrffieldi0_
-  inner join INPUT_FIELD inputfield1_ on ecrffieldi0_.FIELD_FK=inputfield1_.ID
-  left outer join ecrf_field_value ecrffieldv2_ on (ecrffieldi0_.ID=ecrffieldv2_.ECRF_FIELD_FK and ecrffieldv2_.LIST_ENTRY_FK=? and (ecrffieldv2_.VISIT_FK is null) and (ecrffieldv2_.REPEAT_INDEX is null))
-  where ecrffieldi0_.ECRF_FK=? and (ecrffieldv2_.LIST_ENTRY_FK is null or ecrffieldv2_.LIST_ENTRY_FK=? and (ecrffieldv2_.ID in (select max(ecrffieldv3_.ID)
-  from ecrf_field_value ecrffieldv3_
-  where ecrffieldv3_.LIST_ENTRY_FK=? and ecrffieldv3_.ECRF_FIELD_FK=ecrffieldi0_.ID and (ecrffieldv3_.VISIT_FK is null) and (ecrffieldv3_.INDEX is null or ecrffieldv3_.INDEX=ecrffieldv2_.INDEX) and (ecrffieldv3_.REPEAT_INDEX is null or ecrffieldv3_.REPEAT_INDEX=ecrffieldv2_.REPEAT_INDEX)))) and ((ecrffieldi0_.TITLE_L10N_KEY ilike ?)=true or (ecrffieldi0_.EXTERNAL_ID ilike ?)=true or (ecrffieldi0_.EXTERNAL_ID=? or ecrffieldi0_.EXTERNAL_ID is null) and (inputfield1_.EXTERNAL_ID=? or inputfield1_.EXTERNAL_ID is null) and (inputfield1_.NAME_L10N_KEY ilike ?)=true or (ecrffieldi0_.TITLE_L10N_KEY=? or ecrffieldi0_.TITLE_L10N_KEY is null) and (inputfield1_.TITLE_L10N_KEY ilike ?)=true or (ecrffieldi0_.EXTERNAL_ID=? or ecrffieldi0_.EXTERNAL_ID is null) and (inputfield1_.EXTERNAL_ID ilike ?)=true or inputfield1_.LOCALIZED=? and (ecrffieldi0_.TITLE_L10N_KEY in (?)) or (ecrffieldi0_.TITLE_L10N_KEY=? or ecrffieldi0_.TITLE_L10N_KEY is null) and inputfield1_.LOCALIZED=? and (inputfield1_.TITLE_L10N_KEY in (?)))
-  order by ecrffieldi0_.TRIAL_FK asc, ecrffieldi0_.ECRF_FK asc, ecrffieldi0_.SECTION asc, ecrffieldv2_.INDEX asc, ecrffieldi0_.POSITION asc, ecrffieldv2_.ID asc
+  select ei1_0.{24 columns},evi1_0.{12 columns},f1_0.{46 columns}
+  from ecrf_field ei1_0
+  join INPUT_FIELD f1_0 on f1_0.ID=ei1_0.FIELD_FK
+  left join ecrf_field_value evi1_0 on ei1_0.ID=evi1_0.ECRF_FIELD_FK and (evi1_0.LIST_ENTRY_FK=? and (evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null))
+  where ei1_0.ECRF_FK=? and (evi1_0.LIST_ENTRY_FK is null or (evi1_0.LIST_ENTRY_FK=? and evi1_0.ID in (select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ei1_0.ID and evi2_0.VISIT_FK is null and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX)))) and ((ei1_0.TITLE_L10N_KEY ilike ?)=true or (ei1_0.EXTERNAL_ID ilike ?)=true or (((ei1_0.EXTERNAL_ID=? or ei1_0.EXTERNAL_ID is null) and (f1_0.EXTERNAL_ID=? or f1_0.EXTERNAL_ID is null)) and (f1_0.NAME_L10N_KEY ilike ?)=true) or ((ei1_0.TITLE_L10N_KEY=? or ei1_0.TITLE_L10N_KEY is null) and (f1_0.TITLE_L10N_KEY ilike ?)=true) or ((ei1_0.EXTERNAL_ID=? or ei1_0.EXTERNAL_ID is null) and (f1_0.EXTERNAL_ID ilike ?)=true) or (f1_0.LOCALIZED=? and ei1_0.TITLE_L10N_KEY in (?)) or ((ei1_0.TITLE_L10N_KEY=? or ei1_0.TITLE_L10N_KEY is null) and (f1_0.LOCALIZED=? and f1_0.TITLE_L10N_KEY in (?))))
+  order by ei1_0.TRIAL_FK,ei1_0.ECRF_FK,ei1_0.SECTION,evi1_0.INDEX,ei1_0.POSITION,evi1_0.ID
   -- 1301, 2104, 1301, 1301, '%field%', '%field%', '', '', '%field%', '', '%field%', '', '%field%', true, 'title 891', '', true, 'title 891'
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID in (?, ?, ?)
-  -- 3303, 3304, 3306
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID = any (?)
+  -- array[3304, 3303, 3306]
 
 == findByListEntryEcrfVisitJsField: title of the input field
 count: 1
 in this order: {ecrfField0=ECRFField 2204, ecrfFieldValue0=ECRFFieldValue 2307, inputField0=InputField 2091}
 sql, executed 1x:
-  select ecrffieldi0_.ID, ecrffieldv2_.ID, inputfield1_.ID, ecrffieldi0_.{23 columns}, ecrffieldv2_.{11 columns}, inputfield1_.{45 columns}
-  from ecrf_field ecrffieldi0_
-  inner join INPUT_FIELD inputfield1_ on ecrffieldi0_.FIELD_FK=inputfield1_.ID
-  left outer join ecrf_field_value ecrffieldv2_ on (ecrffieldi0_.ID=ecrffieldv2_.ECRF_FIELD_FK and ecrffieldv2_.LIST_ENTRY_FK=? and (ecrffieldv2_.VISIT_FK is null) and (ecrffieldv2_.REPEAT_INDEX is null))
-  where ecrffieldi0_.ECRF_FK=? and (ecrffieldv2_.LIST_ENTRY_FK is null or ecrffieldv2_.LIST_ENTRY_FK=? and (ecrffieldv2_.ID in (select max(ecrffieldv3_.ID)
-  from ecrf_field_value ecrffieldv3_
-  where ecrffieldv3_.LIST_ENTRY_FK=? and ecrffieldv3_.ECRF_FIELD_FK=ecrffieldi0_.ID and (ecrffieldv3_.VISIT_FK is null) and (ecrffieldv3_.INDEX is null or ecrffieldv3_.INDEX=ecrffieldv2_.INDEX) and (ecrffieldv3_.REPEAT_INDEX is null or ecrffieldv3_.REPEAT_INDEX=ecrffieldv2_.REPEAT_INDEX)))) and ((ecrffieldi0_.TITLE_L10N_KEY ilike ?)=true or (ecrffieldi0_.EXTERNAL_ID ilike ?)=true or (ecrffieldi0_.EXTERNAL_ID=? or ecrffieldi0_.EXTERNAL_ID is null) and (inputfield1_.EXTERNAL_ID=? or inputfield1_.EXTERNAL_ID is null) and (inputfield1_.NAME_L10N_KEY ilike ?)=true or (ecrffieldi0_.TITLE_L10N_KEY=? or ecrffieldi0_.TITLE_L10N_KEY is null) and (inputfield1_.TITLE_L10N_KEY ilike ?)=true or (ecrffieldi0_.EXTERNAL_ID=? or ecrffieldi0_.EXTERNAL_ID is null) and (inputfield1_.EXTERNAL_ID ilike ?)=true)
-  order by ecrffieldi0_.TRIAL_FK asc, ecrffieldi0_.ECRF_FK asc, ecrffieldi0_.SECTION asc, ecrffieldv2_.INDEX asc, ecrffieldi0_.POSITION asc, ecrffieldv2_.ID asc
+  select ei1_0.{24 columns},evi1_0.{12 columns},f1_0.{46 columns}
+  from ecrf_field ei1_0
+  join INPUT_FIELD f1_0 on f1_0.ID=ei1_0.FIELD_FK
+  left join ecrf_field_value evi1_0 on ei1_0.ID=evi1_0.ECRF_FIELD_FK and (evi1_0.LIST_ENTRY_FK=? and (evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null))
+  where ei1_0.ECRF_FK=? and (evi1_0.LIST_ENTRY_FK is null or (evi1_0.LIST_ENTRY_FK=? and evi1_0.ID in (select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ei1_0.ID and evi2_0.VISIT_FK is null and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX)))) and ((ei1_0.TITLE_L10N_KEY ilike ?)=true or (ei1_0.EXTERNAL_ID ilike ?)=true or (((ei1_0.EXTERNAL_ID=? or ei1_0.EXTERNAL_ID is null) and (f1_0.EXTERNAL_ID=? or f1_0.EXTERNAL_ID is null)) and (f1_0.NAME_L10N_KEY ilike ?)=true) or ((ei1_0.TITLE_L10N_KEY=? or ei1_0.TITLE_L10N_KEY is null) and (f1_0.TITLE_L10N_KEY ilike ?)=true) or ((ei1_0.EXTERNAL_ID=? or ei1_0.EXTERNAL_ID is null) and (f1_0.EXTERNAL_ID ilike ?)=true))
+  order by ei1_0.TRIAL_FK,ei1_0.ECRF_FK,ei1_0.SECTION,evi1_0.INDEX,ei1_0.POSITION,evi1_0.ID
   -- 1301, 2104, 1301, 1301, '%haemo%', '%haemo%', '', '', '%haemo%', '', '%haemo%', '', '%haemo%'
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID=?
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID=?
   -- 3307
 
 == findByListEntryEcrfVisitJsField: external id of the input field
 count: 1
 in this order: {ecrfField0=ECRFField 2204, ecrfFieldValue0=ECRFFieldValue 2307, inputField0=InputField 2091}
 sql, executed 1x:
-  select ecrffieldi0_.ID, ecrffieldv2_.ID, inputfield1_.ID, ecrffieldi0_.{23 columns}, ecrffieldv2_.{11 columns}, inputfield1_.{45 columns}
-  from ecrf_field ecrffieldi0_
-  inner join INPUT_FIELD inputfield1_ on ecrffieldi0_.FIELD_FK=inputfield1_.ID
-  left outer join ecrf_field_value ecrffieldv2_ on (ecrffieldi0_.ID=ecrffieldv2_.ECRF_FIELD_FK and ecrffieldv2_.LIST_ENTRY_FK=? and (ecrffieldv2_.VISIT_FK is null) and (ecrffieldv2_.REPEAT_INDEX is null))
-  where ecrffieldi0_.ECRF_FK=? and (ecrffieldv2_.LIST_ENTRY_FK is null or ecrffieldv2_.LIST_ENTRY_FK=? and (ecrffieldv2_.ID in (select max(ecrffieldv3_.ID)
-  from ecrf_field_value ecrffieldv3_
-  where ecrffieldv3_.LIST_ENTRY_FK=? and ecrffieldv3_.ECRF_FIELD_FK=ecrffieldi0_.ID and (ecrffieldv3_.VISIT_FK is null) and (ecrffieldv3_.INDEX is null or ecrffieldv3_.INDEX=ecrffieldv2_.INDEX) and (ecrffieldv3_.REPEAT_INDEX is null or ecrffieldv3_.REPEAT_INDEX=ecrffieldv2_.REPEAT_INDEX)))) and ((ecrffieldi0_.TITLE_L10N_KEY ilike ?)=true or (ecrffieldi0_.EXTERNAL_ID ilike ?)=true or (ecrffieldi0_.EXTERNAL_ID=? or ecrffieldi0_.EXTERNAL_ID is null) and (inputfield1_.EXTERNAL_ID=? or inputfield1_.EXTERNAL_ID is null) and (inputfield1_.NAME_L10N_KEY ilike ?)=true or (ecrffieldi0_.TITLE_L10N_KEY=? or ecrffieldi0_.TITLE_L10N_KEY is null) and (inputfield1_.TITLE_L10N_KEY ilike ?)=true or (ecrffieldi0_.EXTERNAL_ID=? or ecrffieldi0_.EXTERNAL_ID is null) and (inputfield1_.EXTERNAL_ID ilike ?)=true)
-  order by ecrffieldi0_.TRIAL_FK asc, ecrffieldi0_.ECRF_FK asc, ecrffieldi0_.SECTION asc, ecrffieldv2_.INDEX asc, ecrffieldi0_.POSITION asc, ecrffieldv2_.ID asc
+  select ei1_0.{24 columns},evi1_0.{12 columns},f1_0.{46 columns}
+  from ecrf_field ei1_0
+  join INPUT_FIELD f1_0 on f1_0.ID=ei1_0.FIELD_FK
+  left join ecrf_field_value evi1_0 on ei1_0.ID=evi1_0.ECRF_FIELD_FK and (evi1_0.LIST_ENTRY_FK=? and (evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null))
+  where ei1_0.ECRF_FK=? and (evi1_0.LIST_ENTRY_FK is null or (evi1_0.LIST_ENTRY_FK=? and evi1_0.ID in (select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ei1_0.ID and evi2_0.VISIT_FK is null and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX)))) and ((ei1_0.TITLE_L10N_KEY ilike ?)=true or (ei1_0.EXTERNAL_ID ilike ?)=true or (((ei1_0.EXTERNAL_ID=? or ei1_0.EXTERNAL_ID is null) and (f1_0.EXTERNAL_ID=? or f1_0.EXTERNAL_ID is null)) and (f1_0.NAME_L10N_KEY ilike ?)=true) or ((ei1_0.TITLE_L10N_KEY=? or ei1_0.TITLE_L10N_KEY is null) and (f1_0.TITLE_L10N_KEY ilike ?)=true) or ((ei1_0.EXTERNAL_ID=? or ei1_0.EXTERNAL_ID is null) and (f1_0.EXTERNAL_ID ilike ?)=true))
+  order by ei1_0.TRIAL_FK,ei1_0.ECRF_FK,ei1_0.SECTION,evi1_0.INDEX,ei1_0.POSITION,evi1_0.ID
   -- 1301, 2104, 1301, 1301, '%loinc%', '%loinc%', '', '', '%loinc%', '', '%loinc%', '', '%loinc%'
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID=?
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID=?
   -- 3307
 
 == findByListEntryEcrfVisitJsField: translated name and title, filtered by name
@@ -347,200 +347,200 @@ count: 2
 in this order: {ecrfField0=ECRFField 2203, ecrfFieldValue0=ECRFFieldValue 2304, inputField0=InputField 2092} {ecrfField0=ECRFField 2203, ecrfFieldValue0=ECRFFieldValue 2306, inputField0=InputField 2092}
 row count: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from ecrf_field ecrffieldi0_
-  inner join INPUT_FIELD inputfield1_ on ecrffieldi0_.FIELD_FK=inputfield1_.ID
-  left outer join ecrf_field_value ecrffieldv2_ on (ecrffieldi0_.ID=ecrffieldv2_.ECRF_FIELD_FK and ecrffieldv2_.LIST_ENTRY_FK=? and (ecrffieldv2_.VISIT_FK is null) and (ecrffieldv2_.REPEAT_INDEX is null))
-  where ecrffieldi0_.ECRF_FK=? and (ecrffieldv2_.LIST_ENTRY_FK is null or ecrffieldv2_.LIST_ENTRY_FK=? and (ecrffieldv2_.ID in (select max(ecrffieldv3_.ID)
-  from ecrf_field_value ecrffieldv3_
-  where ecrffieldv3_.LIST_ENTRY_FK=? and ecrffieldv3_.ECRF_FIELD_FK=ecrffieldi0_.ID and (ecrffieldv3_.VISIT_FK is null) and (ecrffieldv3_.INDEX is null or ecrffieldv3_.INDEX=ecrffieldv2_.INDEX) and (ecrffieldv3_.REPEAT_INDEX is null or ecrffieldv3_.REPEAT_INDEX=ecrffieldv2_.REPEAT_INDEX)))) and ((ecrffieldi0_.TITLE_L10N_KEY ilike ?)=true or (ecrffieldi0_.EXTERNAL_ID ilike ?)=true or (ecrffieldi0_.EXTERNAL_ID=? or ecrffieldi0_.EXTERNAL_ID is null) and (inputfield1_.EXTERNAL_ID=? or inputfield1_.EXTERNAL_ID is null) and (inputfield1_.NAME_L10N_KEY ilike ?)=true or (ecrffieldi0_.TITLE_L10N_KEY=? or ecrffieldi0_.TITLE_L10N_KEY is null) and (inputfield1_.TITLE_L10N_KEY ilike ?)=true or (ecrffieldi0_.EXTERNAL_ID=? or ecrffieldi0_.EXTERNAL_ID is null) and (inputfield1_.EXTERNAL_ID ilike ?)=true or inputfield1_.LOCALIZED=? and (ecrffieldi0_.TITLE_L10N_KEY in (?)) or (ecrffieldi0_.EXTERNAL_ID=? or ecrffieldi0_.EXTERNAL_ID is null) and (inputfield1_.EXTERNAL_ID=? or inputfield1_.EXTERNAL_ID is null) and inputfield1_.LOCALIZED=? and (inputfield1_.NAME_L10N_KEY in (?)) or (ecrffieldi0_.TITLE_L10N_KEY=? or ecrffieldi0_.TITLE_L10N_KEY is null) and inputfield1_.LOCALIZED=? and (inputfield1_.TITLE_L10N_KEY in (?))) and ((inputfield1_.NAME_L10N_KEY ilike ?)=true or inputfield1_.LOCALIZED=? and (inputfield1_.NAME_L10N_KEY in (?)))
+  select count(*)
+  from ecrf_field ei1_0
+  join INPUT_FIELD f1_0 on f1_0.ID=ei1_0.FIELD_FK
+  left join ecrf_field_value evi1_0 on ei1_0.ID=evi1_0.ECRF_FIELD_FK and (evi1_0.LIST_ENTRY_FK=? and (evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null))
+  where ei1_0.ECRF_FK=? and (evi1_0.LIST_ENTRY_FK is null or (evi1_0.LIST_ENTRY_FK=? and evi1_0.ID in (select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ei1_0.ID and evi2_0.VISIT_FK is null and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX)))) and ((ei1_0.TITLE_L10N_KEY ilike ?)=true or (ei1_0.EXTERNAL_ID ilike ?)=true or (((ei1_0.EXTERNAL_ID=? or ei1_0.EXTERNAL_ID is null) and (f1_0.EXTERNAL_ID=? or f1_0.EXTERNAL_ID is null)) and (f1_0.NAME_L10N_KEY ilike ?)=true) or ((ei1_0.TITLE_L10N_KEY=? or ei1_0.TITLE_L10N_KEY is null) and (f1_0.TITLE_L10N_KEY ilike ?)=true) or ((ei1_0.EXTERNAL_ID=? or ei1_0.EXTERNAL_ID is null) and (f1_0.EXTERNAL_ID ilike ?)=true) or (f1_0.LOCALIZED=? and ei1_0.TITLE_L10N_KEY in (?)) or (((ei1_0.EXTERNAL_ID=? or ei1_0.EXTERNAL_ID is null) and (f1_0.EXTERNAL_ID=? or f1_0.EXTERNAL_ID is null)) and (f1_0.LOCALIZED=? and f1_0.NAME_L10N_KEY in (?))) or ((ei1_0.TITLE_L10N_KEY=? or ei1_0.TITLE_L10N_KEY is null) and (f1_0.LOCALIZED=? and f1_0.TITLE_L10N_KEY in (?)))) and ((f1_0.NAME_L10N_KEY ilike ?)=true or (f1_0.LOCALIZED=? and f1_0.NAME_L10N_KEY in (?)))
   -- 1301, 2104, 1301, 1301, '%laborat%', '%laborat%', '', '', '%laborat%', '', '%laborat%', '', '%laborat%', true, 'title lab', '', '', true, 'field lab', '', true, 'title lab', '%lab%', true, 'field lab'
 sql, executed 1x:
-  select ecrffieldi0_.ID, ecrffieldv2_.ID, inputfield1_.ID, ecrffieldi0_.{23 columns}, ecrffieldv2_.{11 columns}, inputfield1_.{45 columns}
-  from ecrf_field ecrffieldi0_
-  inner join INPUT_FIELD inputfield1_ on ecrffieldi0_.FIELD_FK=inputfield1_.ID
-  left outer join ecrf_field_value ecrffieldv2_ on (ecrffieldi0_.ID=ecrffieldv2_.ECRF_FIELD_FK and ecrffieldv2_.LIST_ENTRY_FK=? and (ecrffieldv2_.VISIT_FK is null) and (ecrffieldv2_.REPEAT_INDEX is null))
-  where ecrffieldi0_.ECRF_FK=? and (ecrffieldv2_.LIST_ENTRY_FK is null or ecrffieldv2_.LIST_ENTRY_FK=? and (ecrffieldv2_.ID in (select max(ecrffieldv3_.ID)
-  from ecrf_field_value ecrffieldv3_
-  where ecrffieldv3_.LIST_ENTRY_FK=? and ecrffieldv3_.ECRF_FIELD_FK=ecrffieldi0_.ID and (ecrffieldv3_.VISIT_FK is null) and (ecrffieldv3_.INDEX is null or ecrffieldv3_.INDEX=ecrffieldv2_.INDEX) and (ecrffieldv3_.REPEAT_INDEX is null or ecrffieldv3_.REPEAT_INDEX=ecrffieldv2_.REPEAT_INDEX)))) and ((ecrffieldi0_.TITLE_L10N_KEY ilike ?)=true or (ecrffieldi0_.EXTERNAL_ID ilike ?)=true or (ecrffieldi0_.EXTERNAL_ID=? or ecrffieldi0_.EXTERNAL_ID is null) and (inputfield1_.EXTERNAL_ID=? or inputfield1_.EXTERNAL_ID is null) and (inputfield1_.NAME_L10N_KEY ilike ?)=true or (ecrffieldi0_.TITLE_L10N_KEY=? or ecrffieldi0_.TITLE_L10N_KEY is null) and (inputfield1_.TITLE_L10N_KEY ilike ?)=true or (ecrffieldi0_.EXTERNAL_ID=? or ecrffieldi0_.EXTERNAL_ID is null) and (inputfield1_.EXTERNAL_ID ilike ?)=true or inputfield1_.LOCALIZED=? and (ecrffieldi0_.TITLE_L10N_KEY in (?)) or (ecrffieldi0_.EXTERNAL_ID=? or ecrffieldi0_.EXTERNAL_ID is null) and (inputfield1_.EXTERNAL_ID=? or inputfield1_.EXTERNAL_ID is null) and inputfield1_.LOCALIZED=? and (inputfield1_.NAME_L10N_KEY in (?)) or (ecrffieldi0_.TITLE_L10N_KEY=? or ecrffieldi0_.TITLE_L10N_KEY is null) and inputfield1_.LOCALIZED=? and (inputfield1_.TITLE_L10N_KEY in (?))) and ((inputfield1_.NAME_L10N_KEY ilike ?)=true or inputfield1_.LOCALIZED=? and (inputfield1_.NAME_L10N_KEY in (?)))
-  order by ecrffieldi0_.TRIAL_FK asc, ecrffieldi0_.ECRF_FK asc, ecrffieldi0_.SECTION asc, ecrffieldv2_.INDEX asc, ecrffieldi0_.POSITION asc, ecrffieldv2_.ID asc
+  select ei1_0.{24 columns},evi1_0.{12 columns},f1_0.{46 columns}
+  from ecrf_field ei1_0
+  join INPUT_FIELD f1_0 on f1_0.ID=ei1_0.FIELD_FK
+  left join ecrf_field_value evi1_0 on ei1_0.ID=evi1_0.ECRF_FIELD_FK and (evi1_0.LIST_ENTRY_FK=? and (evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null))
+  where ei1_0.ECRF_FK=? and (evi1_0.LIST_ENTRY_FK is null or (evi1_0.LIST_ENTRY_FK=? and evi1_0.ID in (select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ei1_0.ID and evi2_0.VISIT_FK is null and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX)))) and ((ei1_0.TITLE_L10N_KEY ilike ?)=true or (ei1_0.EXTERNAL_ID ilike ?)=true or (((ei1_0.EXTERNAL_ID=? or ei1_0.EXTERNAL_ID is null) and (f1_0.EXTERNAL_ID=? or f1_0.EXTERNAL_ID is null)) and (f1_0.NAME_L10N_KEY ilike ?)=true) or ((ei1_0.TITLE_L10N_KEY=? or ei1_0.TITLE_L10N_KEY is null) and (f1_0.TITLE_L10N_KEY ilike ?)=true) or ((ei1_0.EXTERNAL_ID=? or ei1_0.EXTERNAL_ID is null) and (f1_0.EXTERNAL_ID ilike ?)=true) or (f1_0.LOCALIZED=? and ei1_0.TITLE_L10N_KEY in (?)) or (((ei1_0.EXTERNAL_ID=? or ei1_0.EXTERNAL_ID is null) and (f1_0.EXTERNAL_ID=? or f1_0.EXTERNAL_ID is null)) and (f1_0.LOCALIZED=? and f1_0.NAME_L10N_KEY in (?))) or ((ei1_0.TITLE_L10N_KEY=? or ei1_0.TITLE_L10N_KEY is null) and (f1_0.LOCALIZED=? and f1_0.TITLE_L10N_KEY in (?)))) and ((f1_0.NAME_L10N_KEY ilike ?)=true or (f1_0.LOCALIZED=? and f1_0.NAME_L10N_KEY in (?)))
+  order by ei1_0.TRIAL_FK,ei1_0.ECRF_FK,ei1_0.SECTION,evi1_0.INDEX,ei1_0.POSITION,evi1_0.ID
   -- 1301, 2104, 1301, 1301, '%laborat%', '%laborat%', '', '', '%laborat%', '', '%laborat%', '', '%laborat%', true, 'title lab', '', '', true, 'field lab', '', true, 'title lab', '%lab%', true, 'field lab'
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID in (?, ?)
-  -- 3304, 3306
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID = any (?)
+  -- array[3304, 3306]
 
 == findByListEntryEcrfVisitSection: section
 count: 4
 ECRFFieldValue in any order: 2304 2305 2306 2307
 sql, executed 1x:
-  select ecrffieldv0_.ID, ecrffieldi1_.ID, ecrffieldv0_.{11 columns}, ecrffieldi1_.{23 columns}
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldv0_.LIST_ENTRY_FK=? and ecrffieldi1_.ECRF_FK=? and (ecrffieldv0_.VISIT_FK is null) and (ecrffieldv0_.REPEAT_INDEX is null) and ecrffieldi1_.SECTION=?
+  select evi1_0.{12 columns},ef1_0.{24 columns}
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.LIST_ENTRY_FK=? and ef1_0.ECRF_FK=? and evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null and ef1_0.SECTION=?
   -- 1301, 2104, 'labs'
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID in (?, ?, ?, ?)
-  -- 3304, 3305, 3306, 3307
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID = any (?)
+  -- array[3307, 3304, 3305, 3306]
 
 == findByListEntryEcrfVisitSection: no section, sorted
 count: 3
 ECRFFieldValue in this order: 2303 2301 2302
 sql, executed 1x:
-  select ecrffieldv0_.ID, ecrffieldi1_.ID, ecrffieldv0_.{11 columns}, ecrffieldi1_.{23 columns}
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldv0_.LIST_ENTRY_FK=? and ecrffieldi1_.ECRF_FK=? and (ecrffieldv0_.VISIT_FK is null) and (ecrffieldv0_.REPEAT_INDEX is null) and (ecrffieldi1_.SECTION=? or ecrffieldi1_.SECTION is null)
-  order by ecrffieldi1_.TRIAL_FK asc, ecrffieldi1_.ECRF_FK asc, ecrffieldi1_.SECTION asc, ecrffieldv0_.INDEX asc, ecrffieldi1_.POSITION asc, ecrffieldv0_.ID asc
+  select evi1_0.{12 columns},ef1_0.{24 columns}
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.LIST_ENTRY_FK=? and ef1_0.ECRF_FK=? and evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null and (ef1_0.SECTION=? or ef1_0.SECTION is null)
+  order by ef1_0.TRIAL_FK,ef1_0.ECRF_FK,ef1_0.SECTION,evi1_0.INDEX,ef1_0.POSITION,evi1_0.ID
   -- 1301, 2104, ''
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID in (?, ?, ?)
-  -- 3301, 3302, 3303
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID = any (?)
+  -- array[3301, 3303, 3302]
 
 == findByListEntryEcrfVisitSection: empty section, second page by id
 count: 1
 ECRFFieldValue in this order: 2302
 row count: 3
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldv0_.LIST_ENTRY_FK=? and ecrffieldi1_.ECRF_FK=? and (ecrffieldv0_.VISIT_FK is null) and (ecrffieldv0_.REPEAT_INDEX is null) and (ecrffieldi1_.SECTION=? or ecrffieldi1_.SECTION is null)
+  select count(*)
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.LIST_ENTRY_FK=? and ef1_0.ECRF_FK=? and evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null and (ef1_0.SECTION=? or ef1_0.SECTION is null)
   -- 1301, 2104, ''
 sql, executed 1x:
-  select ecrffieldv0_.ID, ecrffieldi1_.ID, ecrffieldv0_.{11 columns}, ecrffieldi1_.{23 columns}
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldv0_.LIST_ENTRY_FK=? and ecrffieldi1_.ECRF_FK=? and (ecrffieldv0_.VISIT_FK is null) and (ecrffieldv0_.REPEAT_INDEX is null) and (ecrffieldi1_.SECTION=? or ecrffieldi1_.SECTION is null)
-  order by ecrffieldv0_.ID asc
-  limit ?
-  offset ?
+  select evi1_0.{12 columns},ef1_0.{24 columns}
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.LIST_ENTRY_FK=? and ef1_0.ECRF_FK=? and evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null and (ef1_0.SECTION=? or ef1_0.SECTION is null)
+  order by evi1_0.ID
+  offset ? rows
+  fetch first ? rows only
   -- 1301, 2104, '', 1, 1
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID=?
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID=?
   -- 3302
 
 == findByListEntryEcrfVisitSection: visit, section
 count: 3
 ECRFFieldValue in this order: 2311 2312 2313
 sql, executed 1x:
-  select ecrffieldv0_.ID, ecrffieldi1_.ID, ecrffieldv0_.{11 columns}, ecrffieldi1_.{23 columns}
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldv0_.LIST_ENTRY_FK=? and ecrffieldi1_.ECRF_FK=? and ecrffieldv0_.VISIT_FK=? and (ecrffieldv0_.REPEAT_INDEX is null) and ecrffieldi1_.SECTION=?
-  order by ecrffieldi1_.TRIAL_FK asc, ecrffieldi1_.ECRF_FK asc, ecrffieldi1_.SECTION asc, ecrffieldv0_.INDEX asc, ecrffieldi1_.POSITION asc, ecrffieldv0_.ID asc
+  select evi1_0.{12 columns},ef1_0.{24 columns}
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.LIST_ENTRY_FK=? and ef1_0.ECRF_FK=? and evi1_0.VISIT_FK=? and evi1_0.REPEAT_INDEX is null and ef1_0.SECTION=?
+  order by ef1_0.TRIAL_FK,ef1_0.ECRF_FK,ef1_0.SECTION,evi1_0.INDEX,ef1_0.POSITION,evi1_0.ID
   -- 1301, 2101, 2011, 'events'
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID in (?, ?, ?)
-  -- 3311, 3312, 3313
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID = any (?)
+  -- array[3313, 3311, 3312]
 
 == findByListEntryEcrfVisitSection: visit, repeat index, section
 count: 3
 ECRFFieldValue in this order: 2322 2323 2321
 sql, executed 1x:
-  select ecrffieldv0_.ID, ecrffieldi1_.ID, ecrffieldv0_.{11 columns}, ecrffieldi1_.{23 columns}
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldv0_.LIST_ENTRY_FK=? and ecrffieldi1_.ECRF_FK=? and ecrffieldv0_.VISIT_FK=? and ecrffieldv0_.REPEAT_INDEX=? and ecrffieldi1_.SECTION=?
-  order by ecrffieldi1_.TRIAL_FK asc, ecrffieldi1_.ECRF_FK asc, ecrffieldi1_.SECTION asc, ecrffieldv0_.INDEX asc, ecrffieldi1_.POSITION asc, ecrffieldv0_.ID asc
+  select evi1_0.{12 columns},ef1_0.{24 columns}
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.LIST_ENTRY_FK=? and ef1_0.ECRF_FK=? and evi1_0.VISIT_FK=? and evi1_0.REPEAT_INDEX=? and ef1_0.SECTION=?
+  order by ef1_0.TRIAL_FK,ef1_0.ECRF_FK,ef1_0.SECTION,evi1_0.INDEX,ef1_0.POSITION,evi1_0.ID
   -- 1301, 2102, 2011, 0, 'drugs'
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID in (?, ?, ?)
-  -- 3321, 3322, 3323
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID = any (?)
+  -- array[3323, 3322, 3321]
 
 == findByListEntryEcrfVisitSectionIndexJsField: no section, sorted
 count: 2
 in this order: {ecrfField0=ECRFField 2202, ecrfFieldValue0=ECRFFieldValue 2303} {ecrfField0=ECRFField 2201, ecrfFieldValue0=ECRFFieldValue 2302}
 sql, executed 1x:
-  select ecrffieldi0_.ID, ecrffieldv1_.ID, ecrffieldi0_.{23 columns}, ecrffieldv1_.{11 columns}
-  from ecrf_field ecrffieldi0_
-  left outer join ecrf_field_value ecrffieldv1_ on (ecrffieldi0_.ID=ecrffieldv1_.ECRF_FIELD_FK and ecrffieldv1_.LIST_ENTRY_FK=? and (ecrffieldv1_.VISIT_FK is null) and (ecrffieldv1_.REPEAT_INDEX is null))
-  where ecrffieldi0_.ECRF_FK=? and (ecrffieldv1_.LIST_ENTRY_FK is null or ecrffieldv1_.LIST_ENTRY_FK=? and (ecrffieldv1_.ID in (select max(ecrffieldv2_.ID)
-  from ecrf_field_value ecrffieldv2_
-  where ecrffieldv2_.LIST_ENTRY_FK=? and ecrffieldv2_.ECRF_FIELD_FK=ecrffieldi0_.ID and (ecrffieldv2_.VISIT_FK is null) and (ecrffieldv2_.INDEX is null or ecrffieldv2_.INDEX=ecrffieldv1_.INDEX) and (ecrffieldv2_.REPEAT_INDEX is null or ecrffieldv2_.REPEAT_INDEX=ecrffieldv1_.REPEAT_INDEX)))) and (ecrffieldi0_.SECTION=? or ecrffieldi0_.SECTION is null)
-  order by ecrffieldi0_.TRIAL_FK asc, ecrffieldi0_.ECRF_FK asc, ecrffieldi0_.SECTION asc, ecrffieldv1_.INDEX asc, ecrffieldi0_.POSITION asc, ecrffieldv1_.ID asc
+  select ei1_0.{24 columns},evi1_0.{12 columns}
+  from ecrf_field ei1_0
+  left join ecrf_field_value evi1_0 on ei1_0.ID=evi1_0.ECRF_FIELD_FK and (evi1_0.LIST_ENTRY_FK=? and (evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null))
+  where ei1_0.ECRF_FK=? and (evi1_0.LIST_ENTRY_FK is null or (evi1_0.LIST_ENTRY_FK=? and evi1_0.ID in (select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ei1_0.ID and evi2_0.VISIT_FK is null and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX)))) and (ei1_0.SECTION=? or ei1_0.SECTION is null)
+  order by ei1_0.TRIAL_FK,ei1_0.ECRF_FK,ei1_0.SECTION,evi1_0.INDEX,ei1_0.POSITION,evi1_0.ID
   -- 1301, 2104, 1301, 1301, ''
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID in (?, ?)
-  -- 3302, 3303
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID = any (?)
+  -- array[3302, 3303]
 
 == findByListEntryEcrfVisitSectionIndexJsField: empty section, with variable
 count: 1
 in any order: {ecrfField0=ECRFField 2201, ecrfFieldValue0=ECRFFieldValue 2302}
 sql, executed 1x:
-  select ecrffieldi0_.ID, ecrffieldv1_.ID, ecrffieldi0_.{23 columns}, ecrffieldv1_.{11 columns}
-  from ecrf_field ecrffieldi0_
-  left outer join ecrf_field_value ecrffieldv1_ on (ecrffieldi0_.ID=ecrffieldv1_.ECRF_FIELD_FK and ecrffieldv1_.LIST_ENTRY_FK=? and (ecrffieldv1_.VISIT_FK is null) and (ecrffieldv1_.REPEAT_INDEX is null))
-  where ecrffieldi0_.ECRF_FK=? and (ecrffieldv1_.LIST_ENTRY_FK is null or ecrffieldv1_.LIST_ENTRY_FK=? and (ecrffieldv1_.ID in (select max(ecrffieldv2_.ID)
-  from ecrf_field_value ecrffieldv2_
-  where ecrffieldv2_.LIST_ENTRY_FK=? and ecrffieldv2_.ECRF_FIELD_FK=ecrffieldi0_.ID and (ecrffieldv2_.VISIT_FK is null) and (ecrffieldv2_.INDEX is null or ecrffieldv2_.INDEX=ecrffieldv1_.INDEX) and (ecrffieldv2_.REPEAT_INDEX is null or ecrffieldv2_.REPEAT_INDEX=ecrffieldv1_.REPEAT_INDEX)))) and (ecrffieldi0_.SECTION=? or ecrffieldi0_.SECTION is null) and ecrffieldi0_.JS_VARIABLE_NAME<>? and (ecrffieldi0_.JS_VARIABLE_NAME is not null)
+  select ei1_0.{24 columns},evi1_0.{12 columns}
+  from ecrf_field ei1_0
+  left join ecrf_field_value evi1_0 on ei1_0.ID=evi1_0.ECRF_FIELD_FK and (evi1_0.LIST_ENTRY_FK=? and (evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null))
+  where ei1_0.ECRF_FK=? and (evi1_0.LIST_ENTRY_FK is null or (evi1_0.LIST_ENTRY_FK=? and evi1_0.ID in (select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ei1_0.ID and evi2_0.VISIT_FK is null and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX)))) and (ei1_0.SECTION=? or ei1_0.SECTION is null) and (ei1_0.JS_VARIABLE_NAME<>? and ei1_0.JS_VARIABLE_NAME is not null)
   -- 1301, 2104, 1301, 1301, '', ''
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID=?
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID=?
   -- 3302
 
 == findByListEntryEcrfVisitSectionIndexJsField: section, index
 count: 2
 in this order: {ecrfField0=ECRFField 2203, ecrfFieldValue0=ECRFFieldValue 2304} {ecrfField0=ECRFField 2204, ecrfFieldValue0=ECRFFieldValue 2307}
 sql, executed 1x:
-  select ecrffieldi0_.ID, ecrffieldv1_.ID, ecrffieldi0_.{23 columns}, ecrffieldv1_.{11 columns}
-  from ecrf_field ecrffieldi0_
-  left outer join ecrf_field_value ecrffieldv1_ on (ecrffieldi0_.ID=ecrffieldv1_.ECRF_FIELD_FK and ecrffieldv1_.LIST_ENTRY_FK=? and (ecrffieldv1_.VISIT_FK is null) and (ecrffieldv1_.REPEAT_INDEX is null))
-  where ecrffieldi0_.ECRF_FK=? and (ecrffieldv1_.LIST_ENTRY_FK is null or ecrffieldv1_.LIST_ENTRY_FK=? and (ecrffieldv1_.ID in (select max(ecrffieldv2_.ID)
-  from ecrf_field_value ecrffieldv2_
-  where ecrffieldv2_.LIST_ENTRY_FK=? and ecrffieldv2_.ECRF_FIELD_FK=ecrffieldi0_.ID and (ecrffieldv2_.VISIT_FK is null) and (ecrffieldv2_.INDEX is null or ecrffieldv2_.INDEX=ecrffieldv1_.INDEX) and (ecrffieldv2_.REPEAT_INDEX is null or ecrffieldv2_.REPEAT_INDEX=ecrffieldv1_.REPEAT_INDEX)))) and ecrffieldi0_.SECTION=? and ecrffieldv1_.INDEX=?
-  order by ecrffieldi0_.TRIAL_FK asc, ecrffieldi0_.ECRF_FK asc, ecrffieldi0_.SECTION asc, ecrffieldv1_.INDEX asc, ecrffieldi0_.POSITION asc, ecrffieldv1_.ID asc
+  select ei1_0.{24 columns},evi1_0.{12 columns}
+  from ecrf_field ei1_0
+  left join ecrf_field_value evi1_0 on ei1_0.ID=evi1_0.ECRF_FIELD_FK and (evi1_0.LIST_ENTRY_FK=? and (evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null))
+  where ei1_0.ECRF_FK=? and (evi1_0.LIST_ENTRY_FK is null or (evi1_0.LIST_ENTRY_FK=? and evi1_0.ID in (select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ei1_0.ID and evi2_0.VISIT_FK is null and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX)))) and ei1_0.SECTION=? and evi1_0.INDEX=?
+  order by ei1_0.TRIAL_FK,ei1_0.ECRF_FK,ei1_0.SECTION,evi1_0.INDEX,ei1_0.POSITION,evi1_0.ID
   -- 1301, 2104, 1301, 1301, 'labs', 0
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID in (?, ?)
-  -- 3304, 3307
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID = any (?)
+  -- array[3307, 3304]
 
 == findByListEntryEcrfVisitSectionIndexJsField: section, index with a missing value
 count: 1
 in this order: {ecrfField0=ECRFField 2203, ecrfFieldValue0=ECRFFieldValue 2306}
 sql, executed 1x:
-  select ecrffieldi0_.ID, ecrffieldv1_.ID, ecrffieldi0_.{23 columns}, ecrffieldv1_.{11 columns}
-  from ecrf_field ecrffieldi0_
-  left outer join ecrf_field_value ecrffieldv1_ on (ecrffieldi0_.ID=ecrffieldv1_.ECRF_FIELD_FK and ecrffieldv1_.LIST_ENTRY_FK=? and (ecrffieldv1_.VISIT_FK is null) and (ecrffieldv1_.REPEAT_INDEX is null))
-  where ecrffieldi0_.ECRF_FK=? and (ecrffieldv1_.LIST_ENTRY_FK is null or ecrffieldv1_.LIST_ENTRY_FK=? and (ecrffieldv1_.ID in (select max(ecrffieldv2_.ID)
-  from ecrf_field_value ecrffieldv2_
-  where ecrffieldv2_.LIST_ENTRY_FK=? and ecrffieldv2_.ECRF_FIELD_FK=ecrffieldi0_.ID and (ecrffieldv2_.VISIT_FK is null) and (ecrffieldv2_.INDEX is null or ecrffieldv2_.INDEX=ecrffieldv1_.INDEX) and (ecrffieldv2_.REPEAT_INDEX is null or ecrffieldv2_.REPEAT_INDEX=ecrffieldv1_.REPEAT_INDEX)))) and ecrffieldi0_.SECTION=? and ecrffieldv1_.INDEX=?
-  order by ecrffieldi0_.TRIAL_FK asc, ecrffieldi0_.ECRF_FK asc, ecrffieldi0_.SECTION asc, ecrffieldv1_.INDEX asc, ecrffieldi0_.POSITION asc, ecrffieldv1_.ID asc
+  select ei1_0.{24 columns},evi1_0.{12 columns}
+  from ecrf_field ei1_0
+  left join ecrf_field_value evi1_0 on ei1_0.ID=evi1_0.ECRF_FIELD_FK and (evi1_0.LIST_ENTRY_FK=? and (evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null))
+  where ei1_0.ECRF_FK=? and (evi1_0.LIST_ENTRY_FK is null or (evi1_0.LIST_ENTRY_FK=? and evi1_0.ID in (select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ei1_0.ID and evi2_0.VISIT_FK is null and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX)))) and ei1_0.SECTION=? and evi1_0.INDEX=?
+  order by ei1_0.TRIAL_FK,ei1_0.ECRF_FK,ei1_0.SECTION,evi1_0.INDEX,ei1_0.POSITION,evi1_0.ID
   -- 1301, 2104, 1301, 1301, 'labs', 1
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID=?
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID=?
   -- 3306
 
 == findByListEntryEcrfVisitSectionIndexJsField: visit, section, without variable
 count: 1
 in this order: {ecrfField0=ECRFField 2212, ecrfFieldValue0=null}
 sql, executed 1x:
-  select ecrffieldi0_.ID, ecrffieldv1_.ID, ecrffieldi0_.{23 columns}, ecrffieldv1_.{11 columns}
-  from ecrf_field ecrffieldi0_
-  left outer join ecrf_field_value ecrffieldv1_ on (ecrffieldi0_.ID=ecrffieldv1_.ECRF_FIELD_FK and ecrffieldv1_.LIST_ENTRY_FK=? and ecrffieldv1_.VISIT_FK=? and (ecrffieldv1_.REPEAT_INDEX is null))
-  where ecrffieldi0_.ECRF_FK=? and (ecrffieldv1_.LIST_ENTRY_FK is null or ecrffieldv1_.LIST_ENTRY_FK=? and (ecrffieldv1_.ID in (select max(ecrffieldv2_.ID)
-  from ecrf_field_value ecrffieldv2_
-  where ecrffieldv2_.LIST_ENTRY_FK=? and ecrffieldv2_.ECRF_FIELD_FK=ecrffieldi0_.ID and ecrffieldv2_.VISIT_FK=? and (ecrffieldv2_.INDEX is null or ecrffieldv2_.INDEX=ecrffieldv1_.INDEX) and (ecrffieldv2_.REPEAT_INDEX is null or ecrffieldv2_.REPEAT_INDEX=ecrffieldv1_.REPEAT_INDEX)))) and ecrffieldi0_.SECTION=? and (ecrffieldi0_.JS_VARIABLE_NAME=? or ecrffieldi0_.JS_VARIABLE_NAME is null)
-  order by ecrffieldi0_.TRIAL_FK asc, ecrffieldi0_.ECRF_FK asc, ecrffieldi0_.SECTION asc, ecrffieldv1_.INDEX asc, ecrffieldi0_.POSITION asc, ecrffieldv1_.ID asc
+  select ei1_0.{24 columns},evi1_0.{12 columns}
+  from ecrf_field ei1_0
+  left join ecrf_field_value evi1_0 on ei1_0.ID=evi1_0.ECRF_FIELD_FK and (evi1_0.LIST_ENTRY_FK=? and (evi1_0.VISIT_FK=? and evi1_0.REPEAT_INDEX is null))
+  where ei1_0.ECRF_FK=? and (evi1_0.LIST_ENTRY_FK is null or (evi1_0.LIST_ENTRY_FK=? and evi1_0.ID in (select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ei1_0.ID and evi2_0.VISIT_FK=? and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX)))) and ei1_0.SECTION=? and (ei1_0.JS_VARIABLE_NAME=? or ei1_0.JS_VARIABLE_NAME is null)
+  order by ei1_0.TRIAL_FK,ei1_0.ECRF_FK,ei1_0.SECTION,evi1_0.INDEX,ei1_0.POSITION,evi1_0.ID
   -- 1301, 2011, 2101, 1301, 1301, 2011, 'events', ''
 
 == findByListEntryEcrfVisitSectionIndexJsField: visit, repeat index, section, first page
@@ -548,135 +548,135 @@ count: 2
 in this order: {ecrfField0=ECRFField 2222, ecrfFieldValue0=ECRFFieldValue 2322} {ecrfField0=ECRFField 2222, ecrfFieldValue0=ECRFFieldValue 2323}
 row count: 3
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from ecrf_field ecrffieldi0_
-  left outer join ecrf_field_value ecrffieldv1_ on (ecrffieldi0_.ID=ecrffieldv1_.ECRF_FIELD_FK and ecrffieldv1_.LIST_ENTRY_FK=? and ecrffieldv1_.VISIT_FK=? and ecrffieldv1_.REPEAT_INDEX=?)
-  where ecrffieldi0_.ECRF_FK=? and (ecrffieldv1_.LIST_ENTRY_FK is null or ecrffieldv1_.LIST_ENTRY_FK=? and (ecrffieldv1_.ID in (select max(ecrffieldv2_.ID)
-  from ecrf_field_value ecrffieldv2_
-  where ecrffieldv2_.LIST_ENTRY_FK=? and ecrffieldv2_.ECRF_FIELD_FK=ecrffieldi0_.ID and ecrffieldv2_.VISIT_FK=? and (ecrffieldv2_.INDEX is null or ecrffieldv2_.INDEX=ecrffieldv1_.INDEX) and (ecrffieldv2_.REPEAT_INDEX is null or ecrffieldv2_.REPEAT_INDEX=ecrffieldv1_.REPEAT_INDEX)))) and ecrffieldi0_.SECTION=?
+  select count(*)
+  from ecrf_field ei1_0
+  left join ecrf_field_value evi1_0 on ei1_0.ID=evi1_0.ECRF_FIELD_FK and (evi1_0.LIST_ENTRY_FK=? and (evi1_0.VISIT_FK=? and evi1_0.REPEAT_INDEX=?))
+  where ei1_0.ECRF_FK=? and (evi1_0.LIST_ENTRY_FK is null or (evi1_0.LIST_ENTRY_FK=? and evi1_0.ID in (select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ei1_0.ID and evi2_0.VISIT_FK=? and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX)))) and ei1_0.SECTION=?
   -- 1301, 2011, 0, 2102, 1301, 1301, 2011, 'drugs'
 sql, executed 1x:
-  select ecrffieldi0_.ID, ecrffieldv1_.ID, ecrffieldi0_.{23 columns}, ecrffieldv1_.{11 columns}
-  from ecrf_field ecrffieldi0_
-  left outer join ecrf_field_value ecrffieldv1_ on (ecrffieldi0_.ID=ecrffieldv1_.ECRF_FIELD_FK and ecrffieldv1_.LIST_ENTRY_FK=? and ecrffieldv1_.VISIT_FK=? and ecrffieldv1_.REPEAT_INDEX=?)
-  where ecrffieldi0_.ECRF_FK=? and (ecrffieldv1_.LIST_ENTRY_FK is null or ecrffieldv1_.LIST_ENTRY_FK=? and (ecrffieldv1_.ID in (select max(ecrffieldv2_.ID)
-  from ecrf_field_value ecrffieldv2_
-  where ecrffieldv2_.LIST_ENTRY_FK=? and ecrffieldv2_.ECRF_FIELD_FK=ecrffieldi0_.ID and ecrffieldv2_.VISIT_FK=? and (ecrffieldv2_.INDEX is null or ecrffieldv2_.INDEX=ecrffieldv1_.INDEX) and (ecrffieldv2_.REPEAT_INDEX is null or ecrffieldv2_.REPEAT_INDEX=ecrffieldv1_.REPEAT_INDEX)))) and ecrffieldi0_.SECTION=?
-  order by ecrffieldi0_.TRIAL_FK asc, ecrffieldi0_.ECRF_FK asc, ecrffieldi0_.SECTION asc, ecrffieldv1_.INDEX asc, ecrffieldi0_.POSITION asc, ecrffieldv1_.ID asc
-  limit ?
+  select ei1_0.{24 columns},evi1_0.{12 columns}
+  from ecrf_field ei1_0
+  left join ecrf_field_value evi1_0 on ei1_0.ID=evi1_0.ECRF_FIELD_FK and (evi1_0.LIST_ENTRY_FK=? and (evi1_0.VISIT_FK=? and evi1_0.REPEAT_INDEX=?))
+  where ei1_0.ECRF_FK=? and (evi1_0.LIST_ENTRY_FK is null or (evi1_0.LIST_ENTRY_FK=? and evi1_0.ID in (select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ei1_0.ID and evi2_0.VISIT_FK=? and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX)))) and ei1_0.SECTION=?
+  order by ei1_0.TRIAL_FK,ei1_0.ECRF_FK,ei1_0.SECTION,evi1_0.INDEX,ei1_0.POSITION,evi1_0.ID
+  fetch first ? rows only
   -- 1301, 2011, 0, 2102, 1301, 1301, 2011, 'drugs', 2
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID in (?, ?)
-  -- 3322, 3323
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID = any (?)
+  -- array[3323, 3322]
 
 == findByListEntryEcrfVisitSectionIndexJsField: section, field query, page
 count: 1
 in this order: {ecrfField0=ECRFField 2204, ecrfFieldValue0=ECRFFieldValue 2307, inputField0=InputField 2091}
 row count: 1
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from ecrf_field ecrffieldi0_
-  inner join INPUT_FIELD inputfield1_ on ecrffieldi0_.FIELD_FK=inputfield1_.ID
-  left outer join ecrf_field_value ecrffieldv2_ on (ecrffieldi0_.ID=ecrffieldv2_.ECRF_FIELD_FK and ecrffieldv2_.LIST_ENTRY_FK=? and (ecrffieldv2_.VISIT_FK is null) and (ecrffieldv2_.REPEAT_INDEX is null))
-  where ecrffieldi0_.ECRF_FK=? and (ecrffieldv2_.LIST_ENTRY_FK is null or ecrffieldv2_.LIST_ENTRY_FK=? and (ecrffieldv2_.ID in (select max(ecrffieldv3_.ID)
-  from ecrf_field_value ecrffieldv3_
-  where ecrffieldv3_.LIST_ENTRY_FK=? and ecrffieldv3_.ECRF_FIELD_FK=ecrffieldi0_.ID and (ecrffieldv3_.VISIT_FK is null) and (ecrffieldv3_.INDEX is null or ecrffieldv3_.INDEX=ecrffieldv2_.INDEX) and (ecrffieldv3_.REPEAT_INDEX is null or ecrffieldv3_.REPEAT_INDEX=ecrffieldv2_.REPEAT_INDEX)))) and ecrffieldi0_.SECTION=? and ((ecrffieldi0_.TITLE_L10N_KEY ilike ?)=true or (ecrffieldi0_.EXTERNAL_ID ilike ?)=true or (ecrffieldi0_.EXTERNAL_ID=? or ecrffieldi0_.EXTERNAL_ID is null) and (inputfield1_.EXTERNAL_ID=? or inputfield1_.EXTERNAL_ID is null) and (inputfield1_.NAME_L10N_KEY ilike ?)=true or (ecrffieldi0_.TITLE_L10N_KEY=? or ecrffieldi0_.TITLE_L10N_KEY is null) and (inputfield1_.TITLE_L10N_KEY ilike ?)=true or (ecrffieldi0_.EXTERNAL_ID=? or ecrffieldi0_.EXTERNAL_ID is null) and (inputfield1_.EXTERNAL_ID ilike ?)=true)
+  select count(*)
+  from ecrf_field ei1_0
+  join INPUT_FIELD f1_0 on f1_0.ID=ei1_0.FIELD_FK
+  left join ecrf_field_value evi1_0 on ei1_0.ID=evi1_0.ECRF_FIELD_FK and (evi1_0.LIST_ENTRY_FK=? and (evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null))
+  where ei1_0.ECRF_FK=? and (evi1_0.LIST_ENTRY_FK is null or (evi1_0.LIST_ENTRY_FK=? and evi1_0.ID in (select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ei1_0.ID and evi2_0.VISIT_FK is null and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX)))) and ei1_0.SECTION=? and ((ei1_0.TITLE_L10N_KEY ilike ?)=true or (ei1_0.EXTERNAL_ID ilike ?)=true or (((ei1_0.EXTERNAL_ID=? or ei1_0.EXTERNAL_ID is null) and (f1_0.EXTERNAL_ID=? or f1_0.EXTERNAL_ID is null)) and (f1_0.NAME_L10N_KEY ilike ?)=true) or ((ei1_0.TITLE_L10N_KEY=? or ei1_0.TITLE_L10N_KEY is null) and (f1_0.TITLE_L10N_KEY ilike ?)=true) or ((ei1_0.EXTERNAL_ID=? or ei1_0.EXTERNAL_ID is null) and (f1_0.EXTERNAL_ID ilike ?)=true))
   -- 1301, 2104, 1301, 1301, 'labs', '%globin%', '%globin%', '', '', '%globin%', '', '%globin%', '', '%globin%'
 sql, executed 1x:
-  select ecrffieldi0_.ID, ecrffieldv2_.ID, inputfield1_.ID, ecrffieldi0_.{23 columns}, ecrffieldv2_.{11 columns}, inputfield1_.{45 columns}
-  from ecrf_field ecrffieldi0_
-  inner join INPUT_FIELD inputfield1_ on ecrffieldi0_.FIELD_FK=inputfield1_.ID
-  left outer join ecrf_field_value ecrffieldv2_ on (ecrffieldi0_.ID=ecrffieldv2_.ECRF_FIELD_FK and ecrffieldv2_.LIST_ENTRY_FK=? and (ecrffieldv2_.VISIT_FK is null) and (ecrffieldv2_.REPEAT_INDEX is null))
-  where ecrffieldi0_.ECRF_FK=? and (ecrffieldv2_.LIST_ENTRY_FK is null or ecrffieldv2_.LIST_ENTRY_FK=? and (ecrffieldv2_.ID in (select max(ecrffieldv3_.ID)
-  from ecrf_field_value ecrffieldv3_
-  where ecrffieldv3_.LIST_ENTRY_FK=? and ecrffieldv3_.ECRF_FIELD_FK=ecrffieldi0_.ID and (ecrffieldv3_.VISIT_FK is null) and (ecrffieldv3_.INDEX is null or ecrffieldv3_.INDEX=ecrffieldv2_.INDEX) and (ecrffieldv3_.REPEAT_INDEX is null or ecrffieldv3_.REPEAT_INDEX=ecrffieldv2_.REPEAT_INDEX)))) and ecrffieldi0_.SECTION=? and ((ecrffieldi0_.TITLE_L10N_KEY ilike ?)=true or (ecrffieldi0_.EXTERNAL_ID ilike ?)=true or (ecrffieldi0_.EXTERNAL_ID=? or ecrffieldi0_.EXTERNAL_ID is null) and (inputfield1_.EXTERNAL_ID=? or inputfield1_.EXTERNAL_ID is null) and (inputfield1_.NAME_L10N_KEY ilike ?)=true or (ecrffieldi0_.TITLE_L10N_KEY=? or ecrffieldi0_.TITLE_L10N_KEY is null) and (inputfield1_.TITLE_L10N_KEY ilike ?)=true or (ecrffieldi0_.EXTERNAL_ID=? or ecrffieldi0_.EXTERNAL_ID is null) and (inputfield1_.EXTERNAL_ID ilike ?)=true)
-  order by ecrffieldi0_.TRIAL_FK asc, ecrffieldi0_.ECRF_FK asc, ecrffieldi0_.SECTION asc, ecrffieldv2_.INDEX asc, ecrffieldi0_.POSITION asc, ecrffieldv2_.ID asc
-  limit ?
+  select ei1_0.{24 columns},evi1_0.{12 columns},f1_0.{46 columns}
+  from ecrf_field ei1_0
+  join INPUT_FIELD f1_0 on f1_0.ID=ei1_0.FIELD_FK
+  left join ecrf_field_value evi1_0 on ei1_0.ID=evi1_0.ECRF_FIELD_FK and (evi1_0.LIST_ENTRY_FK=? and (evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null))
+  where ei1_0.ECRF_FK=? and (evi1_0.LIST_ENTRY_FK is null or (evi1_0.LIST_ENTRY_FK=? and evi1_0.ID in (select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ei1_0.ID and evi2_0.VISIT_FK is null and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX)))) and ei1_0.SECTION=? and ((ei1_0.TITLE_L10N_KEY ilike ?)=true or (ei1_0.EXTERNAL_ID ilike ?)=true or (((ei1_0.EXTERNAL_ID=? or ei1_0.EXTERNAL_ID is null) and (f1_0.EXTERNAL_ID=? or f1_0.EXTERNAL_ID is null)) and (f1_0.NAME_L10N_KEY ilike ?)=true) or ((ei1_0.TITLE_L10N_KEY=? or ei1_0.TITLE_L10N_KEY is null) and (f1_0.TITLE_L10N_KEY ilike ?)=true) or ((ei1_0.EXTERNAL_ID=? or ei1_0.EXTERNAL_ID is null) and (f1_0.EXTERNAL_ID ilike ?)=true))
+  order by ei1_0.TRIAL_FK,ei1_0.ECRF_FK,ei1_0.SECTION,evi1_0.INDEX,ei1_0.POSITION,evi1_0.ID
+  fetch first ? rows only
   -- 1301, 2104, 1301, 1301, 'labs', '%globin%', '%globin%', '', '', '%globin%', '', '%globin%', '', '%globin%', 10
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID=?
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID=?
   -- 3307
 
 == findByListEntryVisitEcrfFieldIndex: audit trail
 count: 2
 ECRFFieldValue in any order: 2301 2302
 sql, executed 1x:
-  select ecrffieldv0_.{12 columns}
-  from ecrf_field_value ecrffieldv0_
-  where ecrffieldv0_.LIST_ENTRY_FK=? and (ecrffieldv0_.VISIT_FK is null) and (ecrffieldv0_.REPEAT_INDEX is null) and ecrffieldv0_.ECRF_FIELD_FK=?
+  select evi1_0.{12 columns}
+  from ecrf_field_value evi1_0
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null and evi1_0.ECRF_FIELD_FK=?
   -- 1301, 2201
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID in (?, ?)
-  -- 3301, 3302
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID = any (?)
+  -- array[3301, 3302]
 
 == findByListEntryVisitEcrfFieldIndex: current value
 count: 1
 ECRFFieldValue in any order: 2302
 sql, executed 1x:
-  select ecrffieldv0_.{12 columns}
-  from ecrf_field_value ecrffieldv0_
-  where ecrffieldv0_.LIST_ENTRY_FK=? and (ecrffieldv0_.VISIT_FK is null) and (ecrffieldv0_.REPEAT_INDEX is null) and ecrffieldv0_.ECRF_FIELD_FK=? and ecrffieldv0_.ID=(select max(ecrffieldv1_.ID)
-  from ecrf_field_value ecrffieldv1_
-  where ecrffieldv1_.LIST_ENTRY_FK=? and ecrffieldv1_.ECRF_FIELD_FK=? and (ecrffieldv1_.VISIT_FK is null) and (ecrffieldv1_.INDEX is null or ecrffieldv1_.INDEX=ecrffieldv0_.INDEX) and (ecrffieldv1_.REPEAT_INDEX is null or ecrffieldv1_.REPEAT_INDEX=ecrffieldv0_.REPEAT_INDEX))
+  select evi1_0.{12 columns}
+  from ecrf_field_value evi1_0
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null and evi1_0.ECRF_FIELD_FK=? and evi1_0.ID=(select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=? and evi2_0.VISIT_FK is null and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX))
   -- 1301, 2201, 1301, 2201
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID=?
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID=?
   -- 3302
 
 == findByListEntryVisitEcrfFieldIndex: current values of all indexes, sorted
 count: 2
 ECRFFieldValue in this order: 2312 2313
 sql, executed 1x:
-  select ecrffieldv0_.{12 columns}
-  from ecrf_field_value ecrffieldv0_
-  where ecrffieldv0_.LIST_ENTRY_FK=? and ecrffieldv0_.VISIT_FK=? and (ecrffieldv0_.REPEAT_INDEX is null) and ecrffieldv0_.ECRF_FIELD_FK=? and ecrffieldv0_.ID=(select max(ecrffieldv1_.ID)
-  from ecrf_field_value ecrffieldv1_
-  where ecrffieldv1_.LIST_ENTRY_FK=? and ecrffieldv1_.ECRF_FIELD_FK=? and ecrffieldv1_.VISIT_FK=? and (ecrffieldv1_.INDEX is null or ecrffieldv1_.INDEX=ecrffieldv0_.INDEX) and (ecrffieldv1_.REPEAT_INDEX is null or ecrffieldv1_.REPEAT_INDEX=ecrffieldv0_.REPEAT_INDEX))
-  order by ecrffieldv0_.INDEX asc, ecrffieldv0_.ID desc
+  select evi1_0.{12 columns}
+  from ecrf_field_value evi1_0
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.VISIT_FK=? and evi1_0.REPEAT_INDEX is null and evi1_0.ECRF_FIELD_FK=? and evi1_0.ID=(select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=? and evi2_0.VISIT_FK=? and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX))
+  order by evi1_0.INDEX,evi1_0.ID desc
   -- 1301, 2011, 2211, 1301, 2211, 2011
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID in (?, ?)
-  -- 3312, 3313
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID = any (?)
+  -- array[3313, 3312]
 
 == findByListEntryVisitEcrfFieldIndex: audit trail of an index, sorted
 count: 2
 ECRFFieldValue in this order: 2312 2311
 sql, executed 1x:
-  select ecrffieldv0_.{12 columns}
-  from ecrf_field_value ecrffieldv0_
-  where ecrffieldv0_.LIST_ENTRY_FK=? and ecrffieldv0_.VISIT_FK=? and (ecrffieldv0_.REPEAT_INDEX is null) and ecrffieldv0_.ECRF_FIELD_FK=? and ecrffieldv0_.INDEX=?
-  order by ecrffieldv0_.INDEX asc, ecrffieldv0_.ID desc
+  select evi1_0.{12 columns}
+  from ecrf_field_value evi1_0
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.VISIT_FK=? and evi1_0.REPEAT_INDEX is null and evi1_0.ECRF_FIELD_FK=? and evi1_0.INDEX=?
+  order by evi1_0.INDEX,evi1_0.ID desc
   -- 1301, 2011, 2211, 0
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID in (?, ?)
-  -- 3311, 3312
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID = any (?)
+  -- array[3311, 3312]
 
 == findByListEntryVisitEcrfFieldIndex: current value of an index
 count: 1
 ECRFFieldValue in any order: 2312
 sql, executed 1x:
-  select ecrffieldv0_.{12 columns}
-  from ecrf_field_value ecrffieldv0_
-  where ecrffieldv0_.LIST_ENTRY_FK=? and ecrffieldv0_.VISIT_FK=? and (ecrffieldv0_.REPEAT_INDEX is null) and ecrffieldv0_.ECRF_FIELD_FK=? and ecrffieldv0_.INDEX=? and ecrffieldv0_.ID=(select max(ecrffieldv1_.ID)
-  from ecrf_field_value ecrffieldv1_
-  where ecrffieldv1_.LIST_ENTRY_FK=? and ecrffieldv1_.ECRF_FIELD_FK=? and ecrffieldv1_.VISIT_FK=? and (ecrffieldv1_.REPEAT_INDEX is null) and ecrffieldv1_.INDEX=?)
+  select evi1_0.{12 columns}
+  from ecrf_field_value evi1_0
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.VISIT_FK=? and evi1_0.REPEAT_INDEX is null and evi1_0.ECRF_FIELD_FK=? and evi1_0.INDEX=? and evi1_0.ID=(select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=? and evi2_0.VISIT_FK=? and evi2_0.REPEAT_INDEX is null and evi2_0.INDEX=?)
   -- 1301, 2011, 2211, 0, 1301, 2211, 2011, 0
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID=?
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID=?
   -- 3312
 
 == findByListEntryVisitEcrfFieldIndex: repeat index, audit trail, second page by id
@@ -684,487 +684,482 @@ count: 1
 ECRFFieldValue in this order: 2325
 row count: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from ecrf_field_value ecrffieldv0_
-  where ecrffieldv0_.LIST_ENTRY_FK=? and ecrffieldv0_.VISIT_FK=? and ecrffieldv0_.REPEAT_INDEX=? and ecrffieldv0_.ECRF_FIELD_FK=?
+  select count(*)
+  from ecrf_field_value evi1_0
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.VISIT_FK=? and evi1_0.REPEAT_INDEX=? and evi1_0.ECRF_FIELD_FK=?
   -- 1301, 2011, 1, 2221
 sql, executed 1x:
-  select ecrffieldv0_.{12 columns}
-  from ecrf_field_value ecrffieldv0_
-  where ecrffieldv0_.LIST_ENTRY_FK=? and ecrffieldv0_.VISIT_FK=? and ecrffieldv0_.REPEAT_INDEX=? and ecrffieldv0_.ECRF_FIELD_FK=?
-  order by ecrffieldv0_.ID asc
-  limit ?
-  offset ?
+  select evi1_0.{12 columns}
+  from ecrf_field_value evi1_0
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.VISIT_FK=? and evi1_0.REPEAT_INDEX=? and evi1_0.ECRF_FIELD_FK=?
+  order by evi1_0.ID
+  offset ? rows
+  fetch first ? rows only
   -- 1301, 2011, 1, 2221, 1, 1
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID=?
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID=?
   -- 3325
 
 == getByListEntryVisitEcrfFieldIndex: no visit
 ECRFFieldValue value: 2302
 sql, executed 1x:
-  select ecrffieldv0_.{12 columns}
-  from ecrf_field_value ecrffieldv0_
-  where ecrffieldv0_.LIST_ENTRY_FK=? and ecrffieldv0_.ECRF_FIELD_FK=? and (ecrffieldv0_.VISIT_FK is null) and (ecrffieldv0_.REPEAT_INDEX is null) and (ecrffieldv0_.INDEX is null) and ecrffieldv0_.ID=(select max(ecrffieldv1_.ID)
-  from ecrf_field_value ecrffieldv1_
-  where ecrffieldv1_.LIST_ENTRY_FK=? and ecrffieldv1_.ECRF_FIELD_FK=? and (ecrffieldv1_.VISIT_FK is null) and (ecrffieldv1_.REPEAT_INDEX is null) and (ecrffieldv1_.INDEX is null))
-  limit ?
+  select evi1_0.{12 columns}
+  from ecrf_field_value evi1_0
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.ECRF_FIELD_FK=? and evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null and evi1_0.INDEX is null and evi1_0.ID=(select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=? and evi2_0.VISIT_FK is null and evi2_0.REPEAT_INDEX is null and evi2_0.INDEX is null)
+  fetch first ? rows only
   -- 1301, 2201, 1301, 2201, 1
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID=?
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID=?
   -- 3302
 
 == getByListEntryVisitEcrfFieldIndex: visit, index
 ECRFFieldValue value: 2312
 sql, executed 1x:
-  select ecrffieldv0_.{12 columns}
-  from ecrf_field_value ecrffieldv0_
-  where ecrffieldv0_.LIST_ENTRY_FK=? and ecrffieldv0_.ECRF_FIELD_FK=? and ecrffieldv0_.VISIT_FK=? and (ecrffieldv0_.REPEAT_INDEX is null) and ecrffieldv0_.INDEX=? and ecrffieldv0_.ID=(select max(ecrffieldv1_.ID)
-  from ecrf_field_value ecrffieldv1_
-  where ecrffieldv1_.LIST_ENTRY_FK=? and ecrffieldv1_.ECRF_FIELD_FK=? and ecrffieldv1_.VISIT_FK=? and (ecrffieldv1_.REPEAT_INDEX is null) and ecrffieldv1_.INDEX=?)
-  limit ?
+  select evi1_0.{12 columns}
+  from ecrf_field_value evi1_0
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.ECRF_FIELD_FK=? and evi1_0.VISIT_FK=? and evi1_0.REPEAT_INDEX is null and evi1_0.INDEX=? and evi1_0.ID=(select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=? and evi2_0.VISIT_FK=? and evi2_0.REPEAT_INDEX is null and evi2_0.INDEX=?)
+  fetch first ? rows only
   -- 1301, 2211, 2011, 0, 1301, 2211, 2011, 0, 1
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID=?
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID=?
   -- 3312
 
 == getByListEntryVisitEcrfFieldIndex: visit, repeat index
 ECRFFieldValue value: 2325
 sql, executed 1x:
-  select ecrffieldv0_.{12 columns}
-  from ecrf_field_value ecrffieldv0_
-  where ecrffieldv0_.LIST_ENTRY_FK=? and ecrffieldv0_.ECRF_FIELD_FK=? and ecrffieldv0_.VISIT_FK=? and ecrffieldv0_.REPEAT_INDEX=? and (ecrffieldv0_.INDEX is null) and ecrffieldv0_.ID=(select max(ecrffieldv1_.ID)
-  from ecrf_field_value ecrffieldv1_
-  where ecrffieldv1_.LIST_ENTRY_FK=? and ecrffieldv1_.ECRF_FIELD_FK=? and ecrffieldv1_.VISIT_FK=? and ecrffieldv1_.REPEAT_INDEX=? and (ecrffieldv1_.INDEX is null))
-  limit ?
+  select evi1_0.{12 columns}
+  from ecrf_field_value evi1_0
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.ECRF_FIELD_FK=? and evi1_0.VISIT_FK=? and evi1_0.REPEAT_INDEX=? and evi1_0.INDEX is null and evi1_0.ID=(select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=? and evi2_0.VISIT_FK=? and evi2_0.REPEAT_INDEX=? and evi2_0.INDEX is null)
+  fetch first ? rows only
   -- 1301, 2221, 2011, 1, 1301, 2221, 2011, 1, 1
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID=?
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID=?
   -- 3325
 
 == getByListEntryVisitEcrfFieldIndex: none
 value: null
 sql, executed 1x:
-  select ecrffieldv0_.{12 columns}
-  from ecrf_field_value ecrffieldv0_
-  where ecrffieldv0_.LIST_ENTRY_FK=? and ecrffieldv0_.ECRF_FIELD_FK=? and ecrffieldv0_.VISIT_FK=? and (ecrffieldv0_.REPEAT_INDEX is null) and ecrffieldv0_.INDEX=? and ecrffieldv0_.ID=(select max(ecrffieldv1_.ID)
-  from ecrf_field_value ecrffieldv1_
-  where ecrffieldv1_.LIST_ENTRY_FK=? and ecrffieldv1_.ECRF_FIELD_FK=? and ecrffieldv1_.VISIT_FK=? and (ecrffieldv1_.REPEAT_INDEX is null) and ecrffieldv1_.INDEX=?)
-  limit ?
+  select evi1_0.{12 columns}
+  from ecrf_field_value evi1_0
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.ECRF_FIELD_FK=? and evi1_0.VISIT_FK=? and evi1_0.REPEAT_INDEX is null and evi1_0.INDEX=? and evi1_0.ID=(select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=? and evi2_0.VISIT_FK=? and evi2_0.REPEAT_INDEX is null and evi2_0.INDEX=?)
+  fetch first ? rows only
   -- 1301, 2211, 2011, 2, 1301, 2211, 2011, 2, 1
 
 == getCountByEcrfField: all
 value: 24
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from ecrf_field_value ecrffieldv0_
+  select count(*)
+  from ecrf_field_value evi1_0
 
 == getCountByEcrfField: all, current values
 value: 18
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from ecrf_field_value ecrffieldv0_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on ecrffieldv0_.LIST_ENTRY_FK=probandlis1_.ID
-  inner join ecrf_field ecrffieldi2_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi2_.ID
-  left outer join VISIT visitimpl3_ on ecrffieldv0_.VISIT_FK=visitimpl3_.ID
-  where ecrffieldv0_.ID=(select max(ecrffieldv4_.ID)
-  from ecrf_field_value ecrffieldv4_
-  where ecrffieldv4_.LIST_ENTRY_FK=probandlis1_.ID and ecrffieldv4_.ECRF_FIELD_FK=ecrffieldi2_.ID and ((ecrffieldv4_.VISIT_FK is null) and (visitimpl3_.ID is null) or ecrffieldv4_.VISIT_FK=visitimpl3_.ID) and (ecrffieldv4_.INDEX is null or ecrffieldv4_.INDEX=ecrffieldv0_.INDEX) and (ecrffieldv4_.REPEAT_INDEX is null or ecrffieldv4_.REPEAT_INDEX=ecrffieldv0_.REPEAT_INDEX))
+  select count(*)
+  from ecrf_field_value evi1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=evi1_0.LIST_ENTRY_FK
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  left join VISIT v1_0 on v1_0.ID=evi1_0.VISIT_FK
+  where evi1_0.ID=(select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=le1_0.ID and evi2_0.ECRF_FIELD_FK=ef1_0.ID and ((evi2_0.VISIT_FK is null and v1_0.ID is null) or evi2_0.VISIT_FK=v1_0.ID) and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX))
 
 == getCountByEcrfField: field, all visits
 value: 6
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from ecrf_field_value ecrffieldv0_
-  where ecrffieldv0_.ECRF_FIELD_FK=?
+  select count(*)
+  from ecrf_field_value evi1_0
+  where evi1_0.ECRF_FIELD_FK=?
   -- 2211
 
 == getCountByEcrfField: field, all visits, current values
 value: 4
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from ecrf_field_value ecrffieldv0_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on ecrffieldv0_.LIST_ENTRY_FK=probandlis1_.ID
-  left outer join VISIT visitimpl2_ on ecrffieldv0_.VISIT_FK=visitimpl2_.ID
-  where ecrffieldv0_.ECRF_FIELD_FK=? and ecrffieldv0_.ID=(select max(ecrffieldv3_.ID)
-  from ecrf_field_value ecrffieldv3_
-  where ecrffieldv3_.LIST_ENTRY_FK=probandlis1_.ID and ecrffieldv3_.ECRF_FIELD_FK=? and ((ecrffieldv3_.VISIT_FK is null) and (visitimpl2_.ID is null) or ecrffieldv3_.VISIT_FK=visitimpl2_.ID) and (ecrffieldv3_.INDEX is null or ecrffieldv3_.INDEX=ecrffieldv0_.INDEX) and (ecrffieldv3_.REPEAT_INDEX is null or ecrffieldv3_.REPEAT_INDEX=ecrffieldv0_.REPEAT_INDEX))
+  select count(*)
+  from ecrf_field_value evi1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=evi1_0.LIST_ENTRY_FK
+  left join VISIT v1_0 on v1_0.ID=evi1_0.VISIT_FK
+  where evi1_0.ECRF_FIELD_FK=? and evi1_0.ID=(select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=le1_0.ID and evi2_0.ECRF_FIELD_FK=? and ((evi2_0.VISIT_FK is null and v1_0.ID is null) or evi2_0.VISIT_FK=v1_0.ID) and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX))
   -- 2211, 2211
 
 == getCountByEcrfSection: no section
 value: 4
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldi1_.ECRF_FK=? and (ecrffieldi1_.SECTION=? or ecrffieldi1_.SECTION is null)
+  select count(*)
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where ef1_0.ECRF_FK=? and (ef1_0.SECTION=? or ef1_0.SECTION is null)
   -- 2104, ''
 
 == getCountByEcrfSection: empty section
 value: 4
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldi1_.ECRF_FK=? and (ecrffieldi1_.SECTION=? or ecrffieldi1_.SECTION is null)
+  select count(*)
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where ef1_0.ECRF_FK=? and (ef1_0.SECTION=? or ef1_0.SECTION is null)
   -- 2104, ''
 
 == getCountByEcrfSection: section, all visits
 value: 6
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldi1_.ECRF_FK=? and ecrffieldi1_.SECTION=?
+  select count(*)
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where ef1_0.ECRF_FK=? and ef1_0.SECTION=?
   -- 2101, 'events'
 
 == getCountByEcrfVisit: no visit
 value: 9
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where (ecrffieldv0_.VISIT_FK is null) and ecrffieldi1_.ECRF_FK=?
+  select count(*)
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.VISIT_FK is null and ef1_0.ECRF_FK=?
   -- 2104
 
 == getCountByEcrfVisit: visit
 value: 6
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldv0_.VISIT_FK=? and ecrffieldi1_.ECRF_FK=?
+  select count(*)
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.VISIT_FK=? and ef1_0.ECRF_FK=?
   -- 2011, 2101
 
 == getCountByEcrfVisitSection: no visit, no section
 value: 4
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where (ecrffieldv0_.VISIT_FK is null) and ecrffieldi1_.ECRF_FK=? and (ecrffieldi1_.SECTION=? or ecrffieldi1_.SECTION is null)
+  select count(*)
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.VISIT_FK is null and ef1_0.ECRF_FK=? and (ef1_0.SECTION=? or ef1_0.SECTION is null)
   -- 2104, ''
 
 == getCountByEcrfVisitSection: no visit, empty section
 value: 4
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where (ecrffieldv0_.VISIT_FK is null) and ecrffieldi1_.ECRF_FK=? and (ecrffieldi1_.SECTION=? or ecrffieldi1_.SECTION is null)
+  select count(*)
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.VISIT_FK is null and ef1_0.ECRF_FK=? and (ef1_0.SECTION=? or ef1_0.SECTION is null)
   -- 2104, ''
 
 == getCountByEcrfVisitSection: visit, section
 value: 5
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldv0_.VISIT_FK=? and ecrffieldi1_.ECRF_FK=? and ecrffieldi1_.SECTION=?
+  select count(*)
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.VISIT_FK=? and ef1_0.ECRF_FK=? and ef1_0.SECTION=?
   -- 2011, 2101, 'events'
 
 == getCountByField: all
 value: 24
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from ecrf_field_value ecrffieldv0_
+  select count(*)
+  from ecrf_field_value evi1_0
 
 == getCountByField: input field
 value: 12
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldi1_.FIELD_FK=?
+  select count(*)
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where ef1_0.FIELD_FK=?
   -- 612
 
 == getCountByListEntryEcrf: no visit
 value: 7
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldv0_.LIST_ENTRY_FK=? and (ecrffieldv0_.VISIT_FK is null) and (ecrffieldv0_.REPEAT_INDEX is null) and ecrffieldi1_.ECRF_FK=?
+  select count(*)
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null and ef1_0.ECRF_FK=?
   -- 1301, 2104
 
 == getCountByListEntryEcrf: no visit, current values
 value: 5
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldv0_.LIST_ENTRY_FK=? and (ecrffieldv0_.VISIT_FK is null) and (ecrffieldv0_.REPEAT_INDEX is null) and ecrffieldi1_.ECRF_FK=? and ecrffieldv0_.ID=(select max(ecrffieldv2_.ID)
-  from ecrf_field_value ecrffieldv2_
-  where ecrffieldv2_.LIST_ENTRY_FK=? and ecrffieldv2_.ECRF_FIELD_FK=ecrffieldi1_.ID and (ecrffieldv2_.VISIT_FK is null) and (ecrffieldv2_.INDEX is null or ecrffieldv2_.INDEX=ecrffieldv0_.INDEX) and (ecrffieldv2_.REPEAT_INDEX is null or ecrffieldv2_.REPEAT_INDEX=ecrffieldv0_.REPEAT_INDEX))
+  select count(*)
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null and ef1_0.ECRF_FK=? and evi1_0.ID=(select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ef1_0.ID and evi2_0.VISIT_FK is null and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX))
   -- 1301, 2104, 1301
 
 == getCountByListEntryEcrf: series, not optional, current values
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldv0_.LIST_ENTRY_FK=? and (ecrffieldv0_.VISIT_FK is null) and (ecrffieldv0_.REPEAT_INDEX is null) and ecrffieldi1_.ECRF_FK=? and ecrffieldi1_.SERIES=? and ecrffieldi1_.OPTIONAL=? and ecrffieldv0_.ID=(select max(ecrffieldv2_.ID)
-  from ecrf_field_value ecrffieldv2_
-  where ecrffieldv2_.LIST_ENTRY_FK=? and ecrffieldv2_.ECRF_FIELD_FK=ecrffieldi1_.ID and (ecrffieldv2_.VISIT_FK is null) and (ecrffieldv2_.INDEX is null or ecrffieldv2_.INDEX=ecrffieldv0_.INDEX) and (ecrffieldv2_.REPEAT_INDEX is null or ecrffieldv2_.REPEAT_INDEX=ecrffieldv0_.REPEAT_INDEX))
+  select count(*)
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null and ef1_0.ECRF_FK=? and ef1_0.SERIES=? and ef1_0.OPTIONAL=? and evi1_0.ID=(select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ef1_0.ID and evi2_0.VISIT_FK is null and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX))
   -- 1301, 2104, true, false, 1301
 
 == getCountByListEntryEcrf: visit
 value: 4
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldv0_.LIST_ENTRY_FK=? and ecrffieldv0_.VISIT_FK=? and (ecrffieldv0_.REPEAT_INDEX is null) and ecrffieldi1_.ECRF_FK=?
+  select count(*)
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.VISIT_FK=? and evi1_0.REPEAT_INDEX is null and ef1_0.ECRF_FK=?
   -- 1301, 2011, 2101
 
 == getCountByListEntryEcrf: visit, repeat index, current values
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldv0_.LIST_ENTRY_FK=? and ecrffieldv0_.VISIT_FK=? and ecrffieldv0_.REPEAT_INDEX=? and ecrffieldi1_.ECRF_FK=? and ecrffieldv0_.ID=(select max(ecrffieldv2_.ID)
-  from ecrf_field_value ecrffieldv2_
-  where ecrffieldv2_.LIST_ENTRY_FK=? and ecrffieldv2_.ECRF_FIELD_FK=ecrffieldi1_.ID and ecrffieldv2_.VISIT_FK=? and (ecrffieldv2_.INDEX is null or ecrffieldv2_.INDEX=ecrffieldv0_.INDEX) and (ecrffieldv2_.REPEAT_INDEX is null or ecrffieldv2_.REPEAT_INDEX=ecrffieldv0_.REPEAT_INDEX))
+  select count(*)
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.VISIT_FK=? and evi1_0.REPEAT_INDEX=? and ef1_0.ECRF_FK=? and evi1_0.ID=(select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ef1_0.ID and evi2_0.VISIT_FK=? and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX))
   -- 1301, 2011, 1, 2102, 1301, 2011
 
 == getCountByListEntryEcrfSection: no section
 value: 3
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldv0_.LIST_ENTRY_FK=? and (ecrffieldv0_.VISIT_FK is null) and (ecrffieldv0_.REPEAT_INDEX is null) and ecrffieldi1_.ECRF_FK=? and (ecrffieldi1_.SECTION=? or ecrffieldi1_.SECTION is null)
+  select count(*)
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null and ef1_0.ECRF_FK=? and (ef1_0.SECTION=? or ef1_0.SECTION is null)
   -- 1301, 2104, ''
 
 == getCountByListEntryEcrfSection: empty section, optional
 value: 1
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldv0_.LIST_ENTRY_FK=? and (ecrffieldv0_.VISIT_FK is null) and (ecrffieldv0_.REPEAT_INDEX is null) and ecrffieldi1_.ECRF_FK=? and ecrffieldi1_.OPTIONAL=? and (ecrffieldi1_.SECTION=? or ecrffieldi1_.SECTION is null)
+  select count(*)
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null and ef1_0.ECRF_FK=? and ef1_0.OPTIONAL=? and (ef1_0.SECTION=? or ef1_0.SECTION is null)
   -- 1301, 2104, true, ''
 
 == getCountByListEntryEcrfSection: visit, section, current values
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldv0_.LIST_ENTRY_FK=? and ecrffieldv0_.VISIT_FK=? and (ecrffieldv0_.REPEAT_INDEX is null) and ecrffieldi1_.ECRF_FK=? and ecrffieldi1_.SECTION=? and ecrffieldv0_.ID=(select max(ecrffieldv2_.ID)
-  from ecrf_field_value ecrffieldv2_
-  where ecrffieldv2_.LIST_ENTRY_FK=? and ecrffieldv2_.ECRF_FIELD_FK=ecrffieldi1_.ID and ecrffieldv2_.VISIT_FK=? and (ecrffieldv2_.INDEX is null or ecrffieldv2_.INDEX=ecrffieldv0_.INDEX) and (ecrffieldv2_.REPEAT_INDEX is null or ecrffieldv2_.REPEAT_INDEX=ecrffieldv0_.REPEAT_INDEX))
+  select count(*)
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.VISIT_FK=? and evi1_0.REPEAT_INDEX is null and ef1_0.ECRF_FK=? and ef1_0.SECTION=? and evi1_0.ID=(select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ef1_0.ID and evi2_0.VISIT_FK=? and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX))
   -- 1301, 2011, 2101, 'events', 1301, 2011
 
 == getCountByListEntryEcrfSection: visit, repeat index, section, current values
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldv0_.LIST_ENTRY_FK=? and ecrffieldv0_.VISIT_FK=? and ecrffieldv0_.REPEAT_INDEX=? and ecrffieldi1_.ECRF_FK=? and ecrffieldi1_.SECTION=? and ecrffieldv0_.ID=(select max(ecrffieldv2_.ID)
-  from ecrf_field_value ecrffieldv2_
-  where ecrffieldv2_.LIST_ENTRY_FK=? and ecrffieldv2_.ECRF_FIELD_FK=ecrffieldi1_.ID and ecrffieldv2_.VISIT_FK=? and (ecrffieldv2_.INDEX is null or ecrffieldv2_.INDEX=ecrffieldv0_.INDEX) and (ecrffieldv2_.REPEAT_INDEX is null or ecrffieldv2_.REPEAT_INDEX=ecrffieldv0_.REPEAT_INDEX))
+  select count(*)
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.VISIT_FK=? and evi1_0.REPEAT_INDEX=? and ef1_0.ECRF_FK=? and ef1_0.SECTION=? and evi1_0.ID=(select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ef1_0.ID and evi2_0.VISIT_FK=? and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX))
   -- 1301, 2011, 1, 2102, 'drugs', 1301, 2011
 
 == getCountFieldByListEntryEcrf: no visit
 value: 5
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from ecrf_field ecrffieldi0_
-  left outer join ecrf_field_value ecrffieldv1_ on (ecrffieldi0_.ID=ecrffieldv1_.ECRF_FIELD_FK and ecrffieldv1_.LIST_ENTRY_FK=? and (ecrffieldv1_.VISIT_FK is null) and (ecrffieldv1_.REPEAT_INDEX is null))
-  where ecrffieldi0_.ECRF_FK=? and (ecrffieldv1_.LIST_ENTRY_FK is null or ecrffieldv1_.LIST_ENTRY_FK=? and (ecrffieldv1_.ID in (select max(ecrffieldv2_.ID)
-  from ecrf_field_value ecrffieldv2_
-  where ecrffieldv2_.LIST_ENTRY_FK=? and ecrffieldv2_.ECRF_FIELD_FK=ecrffieldi0_.ID and (ecrffieldv2_.VISIT_FK is null) and (ecrffieldv2_.INDEX is null or ecrffieldv2_.INDEX=ecrffieldv1_.INDEX) and (ecrffieldv2_.REPEAT_INDEX is null or ecrffieldv2_.REPEAT_INDEX=ecrffieldv1_.REPEAT_INDEX))))
+  select count(*)
+  from ecrf_field ei1_0
+  left join ecrf_field_value evi1_0 on ei1_0.ID=evi1_0.ECRF_FIELD_FK and (evi1_0.LIST_ENTRY_FK=? and (evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null))
+  where ei1_0.ECRF_FK=? and (evi1_0.LIST_ENTRY_FK is null or (evi1_0.LIST_ENTRY_FK=? and evi1_0.ID in (select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ei1_0.ID and evi2_0.VISIT_FK is null and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX))))
   -- 1301, 2104, 1301, 1301
 
 == getCountFieldByListEntryEcrf: visit
 value: 4
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from ecrf_field ecrffieldi0_
-  left outer join ecrf_field_value ecrffieldv1_ on (ecrffieldi0_.ID=ecrffieldv1_.ECRF_FIELD_FK and ecrffieldv1_.LIST_ENTRY_FK=? and ecrffieldv1_.VISIT_FK=? and (ecrffieldv1_.REPEAT_INDEX is null))
-  where ecrffieldi0_.ECRF_FK=? and (ecrffieldv1_.LIST_ENTRY_FK is null or ecrffieldv1_.LIST_ENTRY_FK=? and (ecrffieldv1_.ID in (select max(ecrffieldv2_.ID)
-  from ecrf_field_value ecrffieldv2_
-  where ecrffieldv2_.LIST_ENTRY_FK=? and ecrffieldv2_.ECRF_FIELD_FK=ecrffieldi0_.ID and ecrffieldv2_.VISIT_FK=? and (ecrffieldv2_.INDEX is null or ecrffieldv2_.INDEX=ecrffieldv1_.INDEX) and (ecrffieldv2_.REPEAT_INDEX is null or ecrffieldv2_.REPEAT_INDEX=ecrffieldv1_.REPEAT_INDEX))))
+  select count(*)
+  from ecrf_field ei1_0
+  left join ecrf_field_value evi1_0 on ei1_0.ID=evi1_0.ECRF_FIELD_FK and (evi1_0.LIST_ENTRY_FK=? and (evi1_0.VISIT_FK=? and evi1_0.REPEAT_INDEX is null))
+  where ei1_0.ECRF_FK=? and (evi1_0.LIST_ENTRY_FK is null or (evi1_0.LIST_ENTRY_FK=? and evi1_0.ID in (select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ei1_0.ID and evi2_0.VISIT_FK=? and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX))))
   -- 1301, 2011, 2101, 1301, 1301, 2011
 
 == getCountFieldByListEntryEcrf: visit, repeat index, field query
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from ecrf_field ecrffieldi0_
-  inner join INPUT_FIELD inputfield1_ on ecrffieldi0_.FIELD_FK=inputfield1_.ID
-  left outer join ecrf_field_value ecrffieldv2_ on (ecrffieldi0_.ID=ecrffieldv2_.ECRF_FIELD_FK and ecrffieldv2_.LIST_ENTRY_FK=? and ecrffieldv2_.VISIT_FK=? and ecrffieldv2_.REPEAT_INDEX=?)
-  where ecrffieldi0_.ECRF_FK=? and (ecrffieldv2_.LIST_ENTRY_FK is null or ecrffieldv2_.LIST_ENTRY_FK=? and (ecrffieldv2_.ID in (select max(ecrffieldv3_.ID)
-  from ecrf_field_value ecrffieldv3_
-  where ecrffieldv3_.LIST_ENTRY_FK=? and ecrffieldv3_.ECRF_FIELD_FK=ecrffieldi0_.ID and ecrffieldv3_.VISIT_FK=? and (ecrffieldv3_.INDEX is null or ecrffieldv3_.INDEX=ecrffieldv2_.INDEX) and (ecrffieldv3_.REPEAT_INDEX is null or ecrffieldv3_.REPEAT_INDEX=ecrffieldv2_.REPEAT_INDEX)))) and ((ecrffieldi0_.TITLE_L10N_KEY ilike ?)=true or (ecrffieldi0_.EXTERNAL_ID ilike ?)=true or (ecrffieldi0_.EXTERNAL_ID=? or ecrffieldi0_.EXTERNAL_ID is null) and (inputfield1_.EXTERNAL_ID=? or inputfield1_.EXTERNAL_ID is null) and (inputfield1_.NAME_L10N_KEY ilike ?)=true or (ecrffieldi0_.TITLE_L10N_KEY=? or ecrffieldi0_.TITLE_L10N_KEY is null) and (inputfield1_.TITLE_L10N_KEY ilike ?)=true or (ecrffieldi0_.EXTERNAL_ID=? or ecrffieldi0_.EXTERNAL_ID is null) and (inputfield1_.EXTERNAL_ID ilike ?)=true)
+  select count(*)
+  from ecrf_field ei1_0
+  join INPUT_FIELD f1_0 on f1_0.ID=ei1_0.FIELD_FK
+  left join ecrf_field_value evi1_0 on ei1_0.ID=evi1_0.ECRF_FIELD_FK and (evi1_0.LIST_ENTRY_FK=? and (evi1_0.VISIT_FK=? and evi1_0.REPEAT_INDEX=?))
+  where ei1_0.ECRF_FK=? and (evi1_0.LIST_ENTRY_FK is null or (evi1_0.LIST_ENTRY_FK=? and evi1_0.ID in (select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ei1_0.ID and evi2_0.VISIT_FK=? and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX)))) and ((ei1_0.TITLE_L10N_KEY ilike ?)=true or (ei1_0.EXTERNAL_ID ilike ?)=true or (((ei1_0.EXTERNAL_ID=? or ei1_0.EXTERNAL_ID is null) and (f1_0.EXTERNAL_ID=? or f1_0.EXTERNAL_ID is null)) and (f1_0.NAME_L10N_KEY ilike ?)=true) or ((ei1_0.TITLE_L10N_KEY=? or ei1_0.TITLE_L10N_KEY is null) and (f1_0.TITLE_L10N_KEY ilike ?)=true) or ((ei1_0.EXTERNAL_ID=? or ei1_0.EXTERNAL_ID is null) and (f1_0.EXTERNAL_ID ilike ?)=true))
   -- 1301, 2011, 0, 2102, 1301, 1301, 2011, '%integer%', '%integer%', '', '', '%integer%', '', '%integer%', '', '%integer%'
 
 == getCountFieldByListEntryEcrfSection: no section
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from ecrf_field ecrffieldi0_
-  left outer join ecrf_field_value ecrffieldv1_ on (ecrffieldi0_.ID=ecrffieldv1_.ECRF_FIELD_FK and ecrffieldv1_.LIST_ENTRY_FK=? and (ecrffieldv1_.VISIT_FK is null) and (ecrffieldv1_.REPEAT_INDEX is null))
-  where ecrffieldi0_.ECRF_FK=? and (ecrffieldv1_.LIST_ENTRY_FK is null or ecrffieldv1_.LIST_ENTRY_FK=? and (ecrffieldv1_.ID in (select max(ecrffieldv2_.ID)
-  from ecrf_field_value ecrffieldv2_
-  where ecrffieldv2_.LIST_ENTRY_FK=? and ecrffieldv2_.ECRF_FIELD_FK=ecrffieldi0_.ID and (ecrffieldv2_.VISIT_FK is null) and (ecrffieldv2_.INDEX is null or ecrffieldv2_.INDEX=ecrffieldv1_.INDEX) and (ecrffieldv2_.REPEAT_INDEX is null or ecrffieldv2_.REPEAT_INDEX=ecrffieldv1_.REPEAT_INDEX)))) and (ecrffieldi0_.SECTION=? or ecrffieldi0_.SECTION is null)
+  select count(*)
+  from ecrf_field ei1_0
+  left join ecrf_field_value evi1_0 on ei1_0.ID=evi1_0.ECRF_FIELD_FK and (evi1_0.LIST_ENTRY_FK=? and (evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null))
+  where ei1_0.ECRF_FK=? and (evi1_0.LIST_ENTRY_FK is null or (evi1_0.LIST_ENTRY_FK=? and evi1_0.ID in (select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ei1_0.ID and evi2_0.VISIT_FK is null and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX)))) and (ei1_0.SECTION=? or ei1_0.SECTION is null)
   -- 1301, 2104, 1301, 1301, ''
 
 == getCountFieldByListEntryEcrfSection: empty section, field query
 value: 1
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from ecrf_field ecrffieldi0_
-  inner join INPUT_FIELD inputfield1_ on ecrffieldi0_.FIELD_FK=inputfield1_.ID
-  left outer join ecrf_field_value ecrffieldv2_ on (ecrffieldi0_.ID=ecrffieldv2_.ECRF_FIELD_FK and ecrffieldv2_.LIST_ENTRY_FK=? and (ecrffieldv2_.VISIT_FK is null) and (ecrffieldv2_.REPEAT_INDEX is null))
-  where ecrffieldi0_.ECRF_FK=? and (ecrffieldv2_.LIST_ENTRY_FK is null or ecrffieldv2_.LIST_ENTRY_FK=? and (ecrffieldv2_.ID in (select max(ecrffieldv3_.ID)
-  from ecrf_field_value ecrffieldv3_
-  where ecrffieldv3_.LIST_ENTRY_FK=? and ecrffieldv3_.ECRF_FIELD_FK=ecrffieldi0_.ID and (ecrffieldv3_.VISIT_FK is null) and (ecrffieldv3_.INDEX is null or ecrffieldv3_.INDEX=ecrffieldv2_.INDEX) and (ecrffieldv3_.REPEAT_INDEX is null or ecrffieldv3_.REPEAT_INDEX=ecrffieldv2_.REPEAT_INDEX)))) and (ecrffieldi0_.SECTION=? or ecrffieldi0_.SECTION is null) and ((ecrffieldi0_.TITLE_L10N_KEY ilike ?)=true or (ecrffieldi0_.EXTERNAL_ID ilike ?)=true or (ecrffieldi0_.EXTERNAL_ID=? or ecrffieldi0_.EXTERNAL_ID is null) and (inputfield1_.EXTERNAL_ID=? or inputfield1_.EXTERNAL_ID is null) and (inputfield1_.NAME_L10N_KEY ilike ?)=true or (ecrffieldi0_.TITLE_L10N_KEY=? or ecrffieldi0_.TITLE_L10N_KEY is null) and (inputfield1_.TITLE_L10N_KEY ilike ?)=true or (ecrffieldi0_.EXTERNAL_ID=? or ecrffieldi0_.EXTERNAL_ID is null) and (inputfield1_.EXTERNAL_ID ilike ?)=true)
+  select count(*)
+  from ecrf_field ei1_0
+  join INPUT_FIELD f1_0 on f1_0.ID=ei1_0.FIELD_FK
+  left join ecrf_field_value evi1_0 on ei1_0.ID=evi1_0.ECRF_FIELD_FK and (evi1_0.LIST_ENTRY_FK=? and (evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null))
+  where ei1_0.ECRF_FK=? and (evi1_0.LIST_ENTRY_FK is null or (evi1_0.LIST_ENTRY_FK=? and evi1_0.ID in (select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ei1_0.ID and evi2_0.VISIT_FK is null and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX)))) and (ei1_0.SECTION=? or ei1_0.SECTION is null) and ((ei1_0.TITLE_L10N_KEY ilike ?)=true or (ei1_0.EXTERNAL_ID ilike ?)=true or (((ei1_0.EXTERNAL_ID=? or ei1_0.EXTERNAL_ID is null) and (f1_0.EXTERNAL_ID=? or f1_0.EXTERNAL_ID is null)) and (f1_0.NAME_L10N_KEY ilike ?)=true) or ((ei1_0.TITLE_L10N_KEY=? or ei1_0.TITLE_L10N_KEY is null) and (f1_0.TITLE_L10N_KEY ilike ?)=true) or ((ei1_0.EXTERNAL_ID=? or ei1_0.EXTERNAL_ID is null) and (f1_0.EXTERNAL_ID ilike ?)=true))
   -- 1301, 2104, 1301, 1301, '', '%years%', '%years%', '', '', '%years%', '', '%years%', '', '%years%'
 
 == getCountFieldByListEntryEcrfSection: section, index
 value: 1
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from ecrf_field ecrffieldi0_
-  left outer join ecrf_field_value ecrffieldv1_ on (ecrffieldi0_.ID=ecrffieldv1_.ECRF_FIELD_FK and ecrffieldv1_.LIST_ENTRY_FK=? and (ecrffieldv1_.VISIT_FK is null) and (ecrffieldv1_.REPEAT_INDEX is null))
-  where ecrffieldi0_.ECRF_FK=? and (ecrffieldv1_.LIST_ENTRY_FK is null or ecrffieldv1_.LIST_ENTRY_FK=? and (ecrffieldv1_.ID in (select max(ecrffieldv2_.ID)
-  from ecrf_field_value ecrffieldv2_
-  where ecrffieldv2_.LIST_ENTRY_FK=? and ecrffieldv2_.ECRF_FIELD_FK=ecrffieldi0_.ID and (ecrffieldv2_.VISIT_FK is null) and (ecrffieldv2_.INDEX is null or ecrffieldv2_.INDEX=ecrffieldv1_.INDEX) and (ecrffieldv2_.REPEAT_INDEX is null or ecrffieldv2_.REPEAT_INDEX=ecrffieldv1_.REPEAT_INDEX)))) and ecrffieldi0_.SECTION=? and ecrffieldv1_.INDEX=?
+  select count(*)
+  from ecrf_field ei1_0
+  left join ecrf_field_value evi1_0 on ei1_0.ID=evi1_0.ECRF_FIELD_FK and (evi1_0.LIST_ENTRY_FK=? and (evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null))
+  where ei1_0.ECRF_FK=? and (evi1_0.LIST_ENTRY_FK is null or (evi1_0.LIST_ENTRY_FK=? and evi1_0.ID in (select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ei1_0.ID and evi2_0.VISIT_FK is null and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX)))) and ei1_0.SECTION=? and evi1_0.INDEX=?
   -- 1301, 2104, 1301, 1301, 'labs', 1
 
 == getIndexes: no visit
 count: 2
 in this order: 0 1
 sql, executed 1x:
-  select distinct ecrffieldv0_.INDEX as col_0_0_
-  from ecrf_field_value ecrffieldv0_
-  where ecrffieldv0_.LIST_ENTRY_FK=? and ecrffieldv0_.ECRF_FIELD_FK=? and (ecrffieldv0_.VISIT_FK is null) and (ecrffieldv0_.REPEAT_INDEX is null)
-  order by ecrffieldv0_.INDEX asc
+  select distinct evi1_0.INDEX
+  from ecrf_field_value evi1_0
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.ECRF_FIELD_FK=? and evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null
+  order by evi1_0.INDEX
   -- 1301, 2203
 
 == getIndexes: visit
 count: 2
 in this order: 0 1
 sql, executed 1x:
-  select distinct ecrffieldv0_.INDEX as col_0_0_
-  from ecrf_field_value ecrffieldv0_
-  where ecrffieldv0_.LIST_ENTRY_FK=? and ecrffieldv0_.ECRF_FIELD_FK=? and ecrffieldv0_.VISIT_FK=? and (ecrffieldv0_.REPEAT_INDEX is null)
-  order by ecrffieldv0_.INDEX asc
+  select distinct evi1_0.INDEX
+  from ecrf_field_value evi1_0
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.ECRF_FIELD_FK=? and evi1_0.VISIT_FK=? and evi1_0.REPEAT_INDEX is null
+  order by evi1_0.INDEX
   -- 1301, 2211, 2011
 
 == getIndexes: visit, repeat index
 count: 2
 in this order: 0 1
 sql, executed 1x:
-  select distinct ecrffieldv0_.INDEX as col_0_0_
-  from ecrf_field_value ecrffieldv0_
-  where ecrffieldv0_.LIST_ENTRY_FK=? and ecrffieldv0_.ECRF_FIELD_FK=? and ecrffieldv0_.VISIT_FK=? and ecrffieldv0_.REPEAT_INDEX=?
-  order by ecrffieldv0_.INDEX asc
+  select distinct evi1_0.INDEX
+  from ecrf_field_value evi1_0
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.ECRF_FIELD_FK=? and evi1_0.VISIT_FK=? and evi1_0.REPEAT_INDEX=?
+  order by evi1_0.INDEX
   -- 1301, 2222, 2011, 0
 
 == getLog: all
 count: 12
 ECRFFieldValue in any order: 2301 2302 2305 2306 2311 2312 2324 2325 2332 2333 2341 2342
 sql, executed 1x:
-  select ecrffieldv0_.ID, probandlis1_.ID, ecrffieldi2_.ID, visitimpl3_.ID, ecrffieldv0_.{11 columns}, probandlis1_.{12 columns}, ecrffieldi2_.{23 columns}, visitimpl3_.{9 columns}
-  from ecrf_field_value ecrffieldv0_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on ecrffieldv0_.LIST_ENTRY_FK=probandlis1_.ID
-  inner join ecrf_field ecrffieldi2_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi2_.ID
-  left outer join VISIT visitimpl3_ on ecrffieldv0_.VISIT_FK=visitimpl3_.ID
+  select evi1_0.{12 columns},le1_0.{13 columns},ef1_0.{24 columns},v1_0.{10 columns}
+  from ecrf_field_value evi1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=evi1_0.LIST_ENTRY_FK
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  left join VISIT v1_0 on v1_0.ID=evi1_0.VISIT_FK
   where ?<(select count(*)
-  from ecrf_field_value ecrffieldv4_
-  where ecrffieldv4_.LIST_ENTRY_FK=probandlis1_.ID and ecrffieldv4_.ECRF_FIELD_FK=ecrffieldi2_.ID and ((ecrffieldv4_.VISIT_FK is null) and (visitimpl3_.ID is null) or ecrffieldv4_.VISIT_FK=visitimpl3_.ID) and (ecrffieldv4_.INDEX is null or ecrffieldv4_.INDEX=ecrffieldv0_.INDEX) and (ecrffieldv4_.REPEAT_INDEX is null or ecrffieldv4_.REPEAT_INDEX=ecrffieldv0_.REPEAT_INDEX))
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=le1_0.ID and evi2_0.ECRF_FIELD_FK=ef1_0.ID and ((evi2_0.VISIT_FK is null and v1_0.ID is null) or evi2_0.VISIT_FK=v1_0.ID) and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX))
   -- 1
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  -- 3301, 3302, 3305, 3306, 3311, 3312, 3324, 3325, 3332, 3333
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID = any (?)
+  -- array[3342, 3301, 3302, 3305, 3306, 3311, 3312, 3324, 3325, 3332, 3333, 3341]
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID in (?, ?, ?)
-  -- 1401, 1402, 1407
-sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID in (?, ?)
-  -- 3341, 3342
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID = any (?)
+  -- array[1402, 1401, 1407]
 
 == getLog: trial, sorted
 count: 10
 ECRFFieldValue in this order: 2311 2312 2324 2325 2305 2306 2301 2302 2332 2333
 sql, executed 1x:
-  select ecrffieldv0_.ID, probandlis1_.ID, ecrffieldi2_.ID, visitimpl3_.ID, ecrffieldv0_.{11 columns}, probandlis1_.{12 columns}, ecrffieldi2_.{23 columns}, visitimpl3_.{9 columns}
-  from ecrf_field_value ecrffieldv0_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on ecrffieldv0_.LIST_ENTRY_FK=probandlis1_.ID
-  inner join ecrf_field ecrffieldi2_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi2_.ID
-  left outer join VISIT visitimpl3_ on ecrffieldv0_.VISIT_FK=visitimpl3_.ID
-  where probandlis1_.TRIAL_FK=? and ?<(select count(*)
-  from ecrf_field_value ecrffieldv4_
-  where ecrffieldv4_.LIST_ENTRY_FK=probandlis1_.ID and ecrffieldv4_.ECRF_FIELD_FK=ecrffieldi2_.ID and ((ecrffieldv4_.VISIT_FK is null) and (visitimpl3_.ID is null) or ecrffieldv4_.VISIT_FK=visitimpl3_.ID) and (ecrffieldv4_.INDEX is null or ecrffieldv4_.INDEX=ecrffieldv0_.INDEX) and (ecrffieldv4_.REPEAT_INDEX is null or ecrffieldv4_.REPEAT_INDEX=ecrffieldv0_.REPEAT_INDEX))
-  order by probandlis1_.TRIAL_FK asc, probandlis1_.POSITION asc, ecrffieldi2_.TRIAL_FK asc, ecrffieldi2_.ECRF_FK asc, ecrffieldv0_.VISIT_FK asc, ecrffieldv0_.REPEAT_INDEX asc, ecrffieldi2_.SECTION asc, ecrffieldv0_.INDEX asc, ecrffieldi2_.POSITION asc, ecrffieldv0_.ID asc
+  select evi1_0.{12 columns},le1_0.{13 columns},ef1_0.{24 columns},v1_0.{10 columns}
+  from ecrf_field_value evi1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=evi1_0.LIST_ENTRY_FK
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  left join VISIT v1_0 on v1_0.ID=evi1_0.VISIT_FK
+  where le1_0.TRIAL_FK=? and ?<(select count(*)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=le1_0.ID and evi2_0.ECRF_FIELD_FK=ef1_0.ID and ((evi2_0.VISIT_FK is null and v1_0.ID is null) or evi2_0.VISIT_FK=v1_0.ID) and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX))
+  order by le1_0.TRIAL_FK,le1_0.POSITION,ef1_0.TRIAL_FK,ef1_0.ECRF_FK,v1_0.ID,evi1_0.REPEAT_INDEX,ef1_0.SECTION,evi1_0.INDEX,ef1_0.POSITION,evi1_0.ID
   -- 321, 1
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  -- 3301, 3302, 3305, 3306, 3311, 3312, 3324, 3325, 3332, 3333
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID = any (?)
+  -- array[3332, 3311, 3312, 3324, 3325, 3305, 3306, 3301, 3302, 3333]
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID in (?, ?)
-  -- 1401, 1402
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID = any (?)
+  -- array[1402, 1401]
 
 == getLog: list entry, second page by id
 count: 2
 ECRFFieldValue in this order: 2305 2306
 row count: 8
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from ecrf_field_value ecrffieldv0_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on ecrffieldv0_.LIST_ENTRY_FK=probandlis1_.ID
-  inner join ecrf_field ecrffieldi2_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi2_.ID
-  left outer join VISIT visitimpl3_ on ecrffieldv0_.VISIT_FK=visitimpl3_.ID
-  where probandlis1_.ID=? and ?<(select count(*)
-  from ecrf_field_value ecrffieldv4_
-  where ecrffieldv4_.LIST_ENTRY_FK=? and ecrffieldv4_.ECRF_FIELD_FK=ecrffieldi2_.ID and ((ecrffieldv4_.VISIT_FK is null) and (visitimpl3_.ID is null) or ecrffieldv4_.VISIT_FK=visitimpl3_.ID) and (ecrffieldv4_.INDEX is null or ecrffieldv4_.INDEX=ecrffieldv0_.INDEX) and (ecrffieldv4_.REPEAT_INDEX is null or ecrffieldv4_.REPEAT_INDEX=ecrffieldv0_.REPEAT_INDEX))
+  select count(*)
+  from ecrf_field_value evi1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=evi1_0.LIST_ENTRY_FK
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  left join VISIT v1_0 on v1_0.ID=evi1_0.VISIT_FK
+  where le1_0.ID=? and ?<(select count(*)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ef1_0.ID and ((evi2_0.VISIT_FK is null and v1_0.ID is null) or evi2_0.VISIT_FK=v1_0.ID) and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX))
   -- 1301, 1, 1301
 sql, executed 1x:
-  select ecrffieldv0_.ID, probandlis1_.ID, ecrffieldi2_.ID, visitimpl3_.ID, ecrffieldv0_.{11 columns}, probandlis1_.{12 columns}, ecrffieldi2_.{23 columns}, visitimpl3_.{9 columns}
-  from ecrf_field_value ecrffieldv0_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on ecrffieldv0_.LIST_ENTRY_FK=probandlis1_.ID
-  inner join ecrf_field ecrffieldi2_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi2_.ID
-  left outer join VISIT visitimpl3_ on ecrffieldv0_.VISIT_FK=visitimpl3_.ID
-  where probandlis1_.ID=? and ?<(select count(*)
-  from ecrf_field_value ecrffieldv4_
-  where ecrffieldv4_.LIST_ENTRY_FK=? and ecrffieldv4_.ECRF_FIELD_FK=ecrffieldi2_.ID and ((ecrffieldv4_.VISIT_FK is null) and (visitimpl3_.ID is null) or ecrffieldv4_.VISIT_FK=visitimpl3_.ID) and (ecrffieldv4_.INDEX is null or ecrffieldv4_.INDEX=ecrffieldv0_.INDEX) and (ecrffieldv4_.REPEAT_INDEX is null or ecrffieldv4_.REPEAT_INDEX=ecrffieldv0_.REPEAT_INDEX))
-  order by ecrffieldv0_.ID asc
-  limit ?
-  offset ?
+  select evi1_0.{12 columns},le1_0.{13 columns},ef1_0.{24 columns},v1_0.{10 columns}
+  from ecrf_field_value evi1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=evi1_0.LIST_ENTRY_FK
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  left join VISIT v1_0 on v1_0.ID=evi1_0.VISIT_FK
+  where le1_0.ID=? and ?<(select count(*)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ef1_0.ID and ((evi2_0.VISIT_FK is null and v1_0.ID is null) or evi2_0.VISIT_FK=v1_0.ID) and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX))
+  order by evi1_0.ID
+  offset ? rows
+  fetch first ? rows only
   -- 1301, 1, 1301, 2, 2
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID in (?, ?)
-  -- 3305, 3306
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID = any (?)
+  -- array[3305, 3306]
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID=?
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID=?
   -- 1401
 
 == getLog: trial, filtered by visit
@@ -1172,218 +1167,213 @@ count: 6
 ECRFFieldValue in this order: 2333 2332 2325 2324 2312 2311
 row count: 6
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from ecrf_field_value ecrffieldv0_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on ecrffieldv0_.LIST_ENTRY_FK=probandlis1_.ID
-  inner join ecrf_field ecrffieldi2_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi2_.ID
-  left outer join VISIT visitimpl3_ on ecrffieldv0_.VISIT_FK=visitimpl3_.ID
-  where probandlis1_.TRIAL_FK=? and ?<(select count(*)
-  from ecrf_field_value ecrffieldv4_
-  where ecrffieldv4_.LIST_ENTRY_FK=probandlis1_.ID and ecrffieldv4_.ECRF_FIELD_FK=ecrffieldi2_.ID and ((ecrffieldv4_.VISIT_FK is null) and (visitimpl3_.ID is null) or ecrffieldv4_.VISIT_FK=visitimpl3_.ID) and (ecrffieldv4_.INDEX is null or ecrffieldv4_.INDEX=ecrffieldv0_.INDEX) and (ecrffieldv4_.REPEAT_INDEX is null or ecrffieldv4_.REPEAT_INDEX=ecrffieldv0_.REPEAT_INDEX)) and (visitimpl3_.TOKEN ilike ?)=true
+  select count(*)
+  from ecrf_field_value evi1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=evi1_0.LIST_ENTRY_FK
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  left join VISIT v1_0 on v1_0.ID=evi1_0.VISIT_FK
+  where le1_0.TRIAL_FK=? and ?<(select count(*)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=le1_0.ID and evi2_0.ECRF_FIELD_FK=ef1_0.ID and ((evi2_0.VISIT_FK is null and v1_0.ID is null) or evi2_0.VISIT_FK=v1_0.ID) and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX)) and (v1_0.TOKEN ilike ?)=true
   -- 321, 1, '%w%'
 sql, executed 1x:
-  select ecrffieldv0_.ID, probandlis1_.ID, ecrffieldi2_.ID, visitimpl3_.ID, ecrffieldv0_.{11 columns}, probandlis1_.{12 columns}, ecrffieldi2_.{23 columns}, visitimpl3_.{9 columns}
-  from ecrf_field_value ecrffieldv0_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on ecrffieldv0_.LIST_ENTRY_FK=probandlis1_.ID
-  inner join ecrf_field ecrffieldi2_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi2_.ID
-  left outer join VISIT visitimpl3_ on ecrffieldv0_.VISIT_FK=visitimpl3_.ID
-  where probandlis1_.TRIAL_FK=? and ?<(select count(*)
-  from ecrf_field_value ecrffieldv4_
-  where ecrffieldv4_.LIST_ENTRY_FK=probandlis1_.ID and ecrffieldv4_.ECRF_FIELD_FK=ecrffieldi2_.ID and ((ecrffieldv4_.VISIT_FK is null) and (visitimpl3_.ID is null) or ecrffieldv4_.VISIT_FK=visitimpl3_.ID) and (ecrffieldv4_.INDEX is null or ecrffieldv4_.INDEX=ecrffieldv0_.INDEX) and (ecrffieldv4_.REPEAT_INDEX is null or ecrffieldv4_.REPEAT_INDEX=ecrffieldv0_.REPEAT_INDEX)) and (visitimpl3_.TOKEN ilike ?)=true
-  order by ecrffieldv0_.ID desc
+  select evi1_0.{12 columns},le1_0.{13 columns},ef1_0.{24 columns},v1_0.{10 columns}
+  from ecrf_field_value evi1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=evi1_0.LIST_ENTRY_FK
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  left join VISIT v1_0 on v1_0.ID=evi1_0.VISIT_FK
+  where le1_0.TRIAL_FK=? and ?<(select count(*)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=le1_0.ID and evi2_0.ECRF_FIELD_FK=ef1_0.ID and ((evi2_0.VISIT_FK is null and v1_0.ID is null) or evi2_0.VISIT_FK=v1_0.ID) and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX)) and (v1_0.TOKEN ilike ?)=true
+  order by evi1_0.ID desc
   -- 321, 1, '%w%'
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID in (?, ?, ?, ?, ?, ?)
-  -- 3311, 3312, 3324, 3325, 3332, 3333
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID = any (?)
+  -- array[3332, 3333, 3325, 3324, 3312, 3311]
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID in (?, ?)
-  -- 1401, 1402
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID = any (?)
+  -- array[1402, 1401]
 
 == getLog: trial, eCRF without visit, sorted
 count: 4
 ECRFFieldValue in this order: 2305 2306 2301 2302
 sql, executed 1x:
-  select ecrffieldv0_.ID, probandlis1_.ID, ecrffieldi2_.ID, ecrffieldv0_.{11 columns}, probandlis1_.{12 columns}, ecrffieldi2_.{23 columns}
-  from ecrf_field_value ecrffieldv0_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on ecrffieldv0_.LIST_ENTRY_FK=probandlis1_.ID
-  inner join ecrf_field ecrffieldi2_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi2_.ID
-  where probandlis1_.TRIAL_FK=? and ecrffieldi2_.ECRF_FK=? and (ecrffieldv0_.VISIT_FK is null) and ?<(select count(*)
-  from ecrf_field_value ecrffieldv3_
-  where ecrffieldv3_.LIST_ENTRY_FK=probandlis1_.ID and ecrffieldv3_.ECRF_FIELD_FK=ecrffieldi2_.ID and (ecrffieldv3_.VISIT_FK is null) and (ecrffieldv3_.INDEX is null or ecrffieldv3_.INDEX=ecrffieldv0_.INDEX) and (ecrffieldv3_.REPEAT_INDEX is null or ecrffieldv3_.REPEAT_INDEX=ecrffieldv0_.REPEAT_INDEX))
-  order by probandlis1_.TRIAL_FK asc, probandlis1_.POSITION asc, ecrffieldi2_.TRIAL_FK asc, ecrffieldi2_.ECRF_FK asc, ecrffieldv0_.VISIT_FK asc, ecrffieldv0_.REPEAT_INDEX asc, ecrffieldi2_.SECTION asc, ecrffieldv0_.INDEX asc, ecrffieldi2_.POSITION asc, ecrffieldv0_.ID asc
+  select evi1_0.{12 columns},le1_0.{13 columns},ef1_0.{24 columns}
+  from ecrf_field_value evi1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=evi1_0.LIST_ENTRY_FK
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where le1_0.TRIAL_FK=? and ef1_0.ECRF_FK=? and evi1_0.VISIT_FK is null and ?<(select count(*)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=le1_0.ID and evi2_0.ECRF_FIELD_FK=ef1_0.ID and evi2_0.VISIT_FK is null and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX))
+  order by le1_0.TRIAL_FK,le1_0.POSITION,ef1_0.TRIAL_FK,ef1_0.ECRF_FK,evi1_0.VISIT_FK,evi1_0.REPEAT_INDEX,ef1_0.SECTION,evi1_0.INDEX,ef1_0.POSITION,evi1_0.ID
   -- 321, 2104, 1
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID in (?, ?, ?, ?)
-  -- 3301, 3302, 3305, 3306
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID = any (?)
+  -- array[3301, 3305, 3306, 3302]
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID=?
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID=?
   -- 1401
 
 == getLog: list entry, eCRF, visit
 count: 2
 ECRFFieldValue in any order: 2311 2312
 sql, executed 1x:
-  select ecrffieldv0_.ID, probandlis1_.ID, ecrffieldi2_.ID, ecrffieldv0_.{11 columns}, probandlis1_.{12 columns}, ecrffieldi2_.{23 columns}
-  from ecrf_field_value ecrffieldv0_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on ecrffieldv0_.LIST_ENTRY_FK=probandlis1_.ID
-  inner join ecrf_field ecrffieldi2_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi2_.ID
-  where probandlis1_.ID=? and ecrffieldi2_.ECRF_FK=? and ecrffieldv0_.VISIT_FK=? and ?<(select count(*)
-  from ecrf_field_value ecrffieldv3_
-  where ecrffieldv3_.LIST_ENTRY_FK=? and ecrffieldv3_.ECRF_FIELD_FK=ecrffieldi2_.ID and ecrffieldv3_.VISIT_FK=? and (ecrffieldv3_.INDEX is null or ecrffieldv3_.INDEX=ecrffieldv0_.INDEX) and (ecrffieldv3_.REPEAT_INDEX is null or ecrffieldv3_.REPEAT_INDEX=ecrffieldv0_.REPEAT_INDEX))
+  select evi1_0.{12 columns},le1_0.{13 columns},ef1_0.{24 columns}
+  from ecrf_field_value evi1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=evi1_0.LIST_ENTRY_FK
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where le1_0.ID=? and ef1_0.ECRF_FK=? and evi1_0.VISIT_FK=? and ?<(select count(*)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ef1_0.ID and evi2_0.VISIT_FK=? and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX))
   -- 1301, 2101, 2011, 1, 1301, 2011
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID in (?, ?)
-  -- 3311, 3312
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID = any (?)
+  -- array[3311, 3312]
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID=?
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID=?
   -- 1401
 
 == getLog: list entry, eCRF, visit, all repeat indexes
 count: 2
 ECRFFieldValue in any order: 2324 2325
 sql, executed 1x:
-  select ecrffieldv0_.ID, probandlis1_.ID, ecrffieldi2_.ID, ecrffieldv0_.{11 columns}, probandlis1_.{12 columns}, ecrffieldi2_.{23 columns}
-  from ecrf_field_value ecrffieldv0_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on ecrffieldv0_.LIST_ENTRY_FK=probandlis1_.ID
-  inner join ecrf_field ecrffieldi2_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi2_.ID
-  where probandlis1_.ID=? and ecrffieldi2_.ECRF_FK=? and ecrffieldv0_.VISIT_FK=? and ?<(select count(*)
-  from ecrf_field_value ecrffieldv3_
-  where ecrffieldv3_.LIST_ENTRY_FK=? and ecrffieldv3_.ECRF_FIELD_FK=ecrffieldi2_.ID and ecrffieldv3_.VISIT_FK=? and (ecrffieldv3_.INDEX is null or ecrffieldv3_.INDEX=ecrffieldv0_.INDEX) and (ecrffieldv3_.REPEAT_INDEX is null or ecrffieldv3_.REPEAT_INDEX=ecrffieldv0_.REPEAT_INDEX))
+  select evi1_0.{12 columns},le1_0.{13 columns},ef1_0.{24 columns}
+  from ecrf_field_value evi1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=evi1_0.LIST_ENTRY_FK
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where le1_0.ID=? and ef1_0.ECRF_FK=? and evi1_0.VISIT_FK=? and ?<(select count(*)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ef1_0.ID and evi2_0.VISIT_FK=? and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX))
   -- 1301, 2102, 2011, 1, 1301, 2011
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID in (?, ?)
-  -- 3324, 3325
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID = any (?)
+  -- array[3324, 3325]
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID=?
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID=?
   -- 1401
 
 == getLog: list entry, eCRF, visit, repeat index without changes
 count: 0
 in any order: 
 sql, executed 1x:
-  select ecrffieldv0_.ID, probandlis1_.ID, ecrffieldi2_.ID, ecrffieldv0_.{11 columns}, probandlis1_.{12 columns}, ecrffieldi2_.{23 columns}
-  from ecrf_field_value ecrffieldv0_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on ecrffieldv0_.LIST_ENTRY_FK=probandlis1_.ID
-  inner join ecrf_field ecrffieldi2_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi2_.ID
-  where probandlis1_.ID=? and ecrffieldi2_.ECRF_FK=? and ecrffieldv0_.VISIT_FK=? and ecrffieldv0_.REPEAT_INDEX=? and ?<(select count(*)
-  from ecrf_field_value ecrffieldv3_
-  where ecrffieldv3_.LIST_ENTRY_FK=? and ecrffieldv3_.ECRF_FIELD_FK=ecrffieldi2_.ID and ecrffieldv3_.VISIT_FK=? and (ecrffieldv3_.INDEX is null or ecrffieldv3_.INDEX=ecrffieldv0_.INDEX) and (ecrffieldv3_.REPEAT_INDEX is null or ecrffieldv3_.REPEAT_INDEX=ecrffieldv0_.REPEAT_INDEX))
+  select evi1_0.{12 columns},le1_0.{13 columns},ef1_0.{24 columns}
+  from ecrf_field_value evi1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=evi1_0.LIST_ENTRY_FK
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where le1_0.ID=? and ef1_0.ECRF_FK=? and evi1_0.VISIT_FK=? and evi1_0.REPEAT_INDEX=? and ?<(select count(*)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ef1_0.ID and evi2_0.VISIT_FK=? and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX))
   -- 1301, 2102, 2011, 0, 1, 1301, 2011
 
 == getLogSection: all, section without eCRF
 count: 12
 ECRFFieldValue in any order: 2301 2302 2305 2306 2311 2312 2324 2325 2332 2333 2341 2342
 sql, executed 1x:
-  select ecrffieldv0_.ID, probandlis1_.ID, ecrffieldi2_.ID, visitimpl3_.ID, ecrffieldv0_.{11 columns}, probandlis1_.{12 columns}, ecrffieldi2_.{23 columns}, visitimpl3_.{9 columns}
-  from ecrf_field_value ecrffieldv0_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on ecrffieldv0_.LIST_ENTRY_FK=probandlis1_.ID
-  inner join ecrf_field ecrffieldi2_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi2_.ID
-  left outer join VISIT visitimpl3_ on ecrffieldv0_.VISIT_FK=visitimpl3_.ID
+  select evi1_0.{12 columns},le1_0.{13 columns},ef1_0.{24 columns},v1_0.{10 columns}
+  from ecrf_field_value evi1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=evi1_0.LIST_ENTRY_FK
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  left join VISIT v1_0 on v1_0.ID=evi1_0.VISIT_FK
   where ?<(select count(*)
-  from ecrf_field_value ecrffieldv4_
-  where ecrffieldv4_.LIST_ENTRY_FK=probandlis1_.ID and ecrffieldv4_.ECRF_FIELD_FK=ecrffieldi2_.ID and ((ecrffieldv4_.VISIT_FK is null) and (visitimpl3_.ID is null) or ecrffieldv4_.VISIT_FK=visitimpl3_.ID) and (ecrffieldv4_.INDEX is null or ecrffieldv4_.INDEX=ecrffieldv0_.INDEX) and (ecrffieldv4_.REPEAT_INDEX is null or ecrffieldv4_.REPEAT_INDEX=ecrffieldv0_.REPEAT_INDEX))
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=le1_0.ID and evi2_0.ECRF_FIELD_FK=ef1_0.ID and ((evi2_0.VISIT_FK is null and v1_0.ID is null) or evi2_0.VISIT_FK=v1_0.ID) and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX))
   -- 1
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  -- 3301, 3302, 3305, 3306, 3311, 3312, 3324, 3325, 3332, 3333
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID = any (?)
+  -- array[3342, 3301, 3302, 3305, 3306, 3311, 3312, 3324, 3325, 3332, 3333, 3341]
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID in (?, ?, ?)
-  -- 1401, 1402, 1407
-sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID in (?, ?)
-  -- 3341, 3342
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID = any (?)
+  -- array[1402, 1401, 1407]
 
 == getLogSection: trial, list entry, sorted
 count: 8
 ECRFFieldValue in this order: 2311 2312 2324 2325 2305 2306 2301 2302
 sql, executed 1x:
-  select ecrffieldv0_.ID, probandlis1_.ID, ecrffieldi2_.ID, visitimpl3_.ID, ecrffieldv0_.{11 columns}, probandlis1_.{12 columns}, ecrffieldi2_.{23 columns}, visitimpl3_.{9 columns}
-  from ecrf_field_value ecrffieldv0_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on ecrffieldv0_.LIST_ENTRY_FK=probandlis1_.ID
-  inner join ecrf_field ecrffieldi2_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi2_.ID
-  left outer join VISIT visitimpl3_ on ecrffieldv0_.VISIT_FK=visitimpl3_.ID
-  where probandlis1_.TRIAL_FK=? and probandlis1_.ID=? and ?<(select count(*)
-  from ecrf_field_value ecrffieldv4_
-  where ecrffieldv4_.LIST_ENTRY_FK=? and ecrffieldv4_.ECRF_FIELD_FK=ecrffieldi2_.ID and ((ecrffieldv4_.VISIT_FK is null) and (visitimpl3_.ID is null) or ecrffieldv4_.VISIT_FK=visitimpl3_.ID) and (ecrffieldv4_.INDEX is null or ecrffieldv4_.INDEX=ecrffieldv0_.INDEX) and (ecrffieldv4_.REPEAT_INDEX is null or ecrffieldv4_.REPEAT_INDEX=ecrffieldv0_.REPEAT_INDEX))
-  order by probandlis1_.TRIAL_FK asc, probandlis1_.POSITION asc, ecrffieldi2_.TRIAL_FK asc, ecrffieldi2_.ECRF_FK asc, ecrffieldv0_.VISIT_FK asc, ecrffieldv0_.REPEAT_INDEX asc, ecrffieldi2_.SECTION asc, ecrffieldv0_.INDEX asc, ecrffieldi2_.POSITION asc, ecrffieldv0_.ID asc
+  select evi1_0.{12 columns},le1_0.{13 columns},ef1_0.{24 columns},v1_0.{10 columns}
+  from ecrf_field_value evi1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=evi1_0.LIST_ENTRY_FK
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  left join VISIT v1_0 on v1_0.ID=evi1_0.VISIT_FK
+  where le1_0.TRIAL_FK=? and le1_0.ID=? and ?<(select count(*)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ef1_0.ID and ((evi2_0.VISIT_FK is null and v1_0.ID is null) or evi2_0.VISIT_FK=v1_0.ID) and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX))
+  order by le1_0.TRIAL_FK,le1_0.POSITION,ef1_0.TRIAL_FK,ef1_0.ECRF_FK,v1_0.ID,evi1_0.REPEAT_INDEX,ef1_0.SECTION,evi1_0.INDEX,ef1_0.POSITION,evi1_0.ID
   -- 321, 1301, 1, 1301
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID in (?, ?, ?, ?, ?, ?, ?, ?)
-  -- 3301, 3302, 3305, 3306, 3311, 3312, 3324, 3325
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID = any (?)
+  -- array[3311, 3312, 3324, 3325, 3305, 3306, 3301, 3302]
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID=?
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID=?
   -- 1401
 
 == getLogSection: list entry, eCRF, no section
 count: 2
 ECRFFieldValue in any order: 2301 2302
 sql, executed 1x:
-  select ecrffieldv0_.ID, probandlis1_.ID, ecrffieldi2_.ID, ecrffieldv0_.{11 columns}, probandlis1_.{12 columns}, ecrffieldi2_.{23 columns}
-  from ecrf_field_value ecrffieldv0_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on ecrffieldv0_.LIST_ENTRY_FK=probandlis1_.ID
-  inner join ecrf_field ecrffieldi2_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi2_.ID
-  where probandlis1_.ID=? and ecrffieldi2_.ECRF_FK=? and (ecrffieldi2_.SECTION=? or ecrffieldi2_.SECTION is null) and (ecrffieldv0_.VISIT_FK is null) and ?<(select count(*)
-  from ecrf_field_value ecrffieldv3_
-  where ecrffieldv3_.LIST_ENTRY_FK=? and ecrffieldv3_.ECRF_FIELD_FK=ecrffieldi2_.ID and (ecrffieldv3_.VISIT_FK is null) and (ecrffieldv3_.INDEX is null or ecrffieldv3_.INDEX=ecrffieldv0_.INDEX) and (ecrffieldv3_.REPEAT_INDEX is null or ecrffieldv3_.REPEAT_INDEX=ecrffieldv0_.REPEAT_INDEX))
+  select evi1_0.{12 columns},le1_0.{13 columns},ef1_0.{24 columns}
+  from ecrf_field_value evi1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=evi1_0.LIST_ENTRY_FK
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where le1_0.ID=? and ef1_0.ECRF_FK=? and (ef1_0.SECTION=? or ef1_0.SECTION is null) and evi1_0.VISIT_FK is null and ?<(select count(*)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ef1_0.ID and evi2_0.VISIT_FK is null and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX))
   -- 1301, 2104, '', 1, 1301
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID in (?, ?)
-  -- 3301, 3302
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID = any (?)
+  -- array[3301, 3302]
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID=?
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID=?
   -- 1401
 
 == getLogSection: trial, eCRF, empty section
 count: 2
 ECRFFieldValue in any order: 2301 2302
 sql, executed 1x:
-  select ecrffieldv0_.ID, probandlis1_.ID, ecrffieldi2_.ID, ecrffieldv0_.{11 columns}, probandlis1_.{12 columns}, ecrffieldi2_.{23 columns}
-  from ecrf_field_value ecrffieldv0_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on ecrffieldv0_.LIST_ENTRY_FK=probandlis1_.ID
-  inner join ecrf_field ecrffieldi2_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi2_.ID
-  where probandlis1_.TRIAL_FK=? and ecrffieldi2_.ECRF_FK=? and (ecrffieldi2_.SECTION=? or ecrffieldi2_.SECTION is null) and (ecrffieldv0_.VISIT_FK is null) and ?<(select count(*)
-  from ecrf_field_value ecrffieldv3_
-  where ecrffieldv3_.LIST_ENTRY_FK=probandlis1_.ID and ecrffieldv3_.ECRF_FIELD_FK=ecrffieldi2_.ID and (ecrffieldv3_.VISIT_FK is null) and (ecrffieldv3_.INDEX is null or ecrffieldv3_.INDEX=ecrffieldv0_.INDEX) and (ecrffieldv3_.REPEAT_INDEX is null or ecrffieldv3_.REPEAT_INDEX=ecrffieldv0_.REPEAT_INDEX))
+  select evi1_0.{12 columns},le1_0.{13 columns},ef1_0.{24 columns}
+  from ecrf_field_value evi1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=evi1_0.LIST_ENTRY_FK
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where le1_0.TRIAL_FK=? and ef1_0.ECRF_FK=? and (ef1_0.SECTION=? or ef1_0.SECTION is null) and evi1_0.VISIT_FK is null and ?<(select count(*)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=le1_0.ID and evi2_0.ECRF_FIELD_FK=ef1_0.ID and evi2_0.VISIT_FK is null and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX))
   -- 321, 2104, '', 1
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID in (?, ?)
-  -- 3301, 3302
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID = any (?)
+  -- array[3301, 3302]
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID=?
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID=?
   -- 1401
 
 == getLogSection: trial, eCRF, visit, section, second page by id
@@ -1391,386 +1381,386 @@ count: 2
 ECRFFieldValue in this order: 2332 2312
 row count: 4
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from ecrf_field_value ecrffieldv0_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on ecrffieldv0_.LIST_ENTRY_FK=probandlis1_.ID
-  inner join ecrf_field ecrffieldi2_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi2_.ID
-  where probandlis1_.TRIAL_FK=? and ecrffieldi2_.ECRF_FK=? and ecrffieldi2_.SECTION=? and ecrffieldv0_.VISIT_FK=? and ?<(select count(*)
-  from ecrf_field_value ecrffieldv3_
-  where ecrffieldv3_.LIST_ENTRY_FK=probandlis1_.ID and ecrffieldv3_.ECRF_FIELD_FK=ecrffieldi2_.ID and ecrffieldv3_.VISIT_FK=? and (ecrffieldv3_.INDEX is null or ecrffieldv3_.INDEX=ecrffieldv0_.INDEX) and (ecrffieldv3_.REPEAT_INDEX is null or ecrffieldv3_.REPEAT_INDEX=ecrffieldv0_.REPEAT_INDEX))
+  select count(*)
+  from ecrf_field_value evi1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=evi1_0.LIST_ENTRY_FK
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where le1_0.TRIAL_FK=? and ef1_0.ECRF_FK=? and ef1_0.SECTION=? and evi1_0.VISIT_FK=? and ?<(select count(*)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=le1_0.ID and evi2_0.ECRF_FIELD_FK=ef1_0.ID and evi2_0.VISIT_FK=? and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX))
   -- 321, 2101, 'events', 2011, 1, 2011
 sql, executed 1x:
-  select ecrffieldv0_.ID, probandlis1_.ID, ecrffieldi2_.ID, ecrffieldv0_.{11 columns}, probandlis1_.{12 columns}, ecrffieldi2_.{23 columns}
-  from ecrf_field_value ecrffieldv0_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on ecrffieldv0_.LIST_ENTRY_FK=probandlis1_.ID
-  inner join ecrf_field ecrffieldi2_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi2_.ID
-  where probandlis1_.TRIAL_FK=? and ecrffieldi2_.ECRF_FK=? and ecrffieldi2_.SECTION=? and ecrffieldv0_.VISIT_FK=? and ?<(select count(*)
-  from ecrf_field_value ecrffieldv3_
-  where ecrffieldv3_.LIST_ENTRY_FK=probandlis1_.ID and ecrffieldv3_.ECRF_FIELD_FK=ecrffieldi2_.ID and ecrffieldv3_.VISIT_FK=? and (ecrffieldv3_.INDEX is null or ecrffieldv3_.INDEX=ecrffieldv0_.INDEX) and (ecrffieldv3_.REPEAT_INDEX is null or ecrffieldv3_.REPEAT_INDEX=ecrffieldv0_.REPEAT_INDEX))
-  order by ecrffieldv0_.ID desc
-  limit ?
-  offset ?
-  -- 321, 2101, 'events', 2011, 1, 2011, 2, 1
+  select evi1_0.{12 columns},le1_0.{13 columns},ef1_0.{24 columns}
+  from ecrf_field_value evi1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=evi1_0.LIST_ENTRY_FK
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where le1_0.TRIAL_FK=? and ef1_0.ECRF_FK=? and ef1_0.SECTION=? and evi1_0.VISIT_FK=? and ?<(select count(*)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=le1_0.ID and evi2_0.ECRF_FIELD_FK=ef1_0.ID and evi2_0.VISIT_FK=? and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX))
+  order by evi1_0.ID desc
+  offset ? rows
+  fetch first ? rows only
+  -- 321, 2101, 'events', 2011, 1, 2011, 1, 2
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID in (?, ?)
-  -- 3312, 3332
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID = any (?)
+  -- array[3332, 3312]
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID in (?, ?)
-  -- 1401, 1402
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID = any (?)
+  -- array[1402, 1401]
 
 == getLogSection: list entry, eCRF, visit, repeat index, section, sorted
 count: 2
 ECRFFieldValue in this order: 2324 2325
 sql, executed 1x:
-  select ecrffieldv0_.ID, probandlis1_.ID, ecrffieldi2_.ID, ecrffieldv0_.{11 columns}, probandlis1_.{12 columns}, ecrffieldi2_.{23 columns}
-  from ecrf_field_value ecrffieldv0_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on ecrffieldv0_.LIST_ENTRY_FK=probandlis1_.ID
-  inner join ecrf_field ecrffieldi2_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi2_.ID
-  where probandlis1_.ID=? and ecrffieldi2_.ECRF_FK=? and ecrffieldi2_.SECTION=? and ecrffieldv0_.VISIT_FK=? and ecrffieldv0_.REPEAT_INDEX=? and ?<(select count(*)
-  from ecrf_field_value ecrffieldv3_
-  where ecrffieldv3_.LIST_ENTRY_FK=? and ecrffieldv3_.ECRF_FIELD_FK=ecrffieldi2_.ID and ecrffieldv3_.VISIT_FK=? and (ecrffieldv3_.INDEX is null or ecrffieldv3_.INDEX=ecrffieldv0_.INDEX) and (ecrffieldv3_.REPEAT_INDEX is null or ecrffieldv3_.REPEAT_INDEX=ecrffieldv0_.REPEAT_INDEX))
-  order by probandlis1_.TRIAL_FK asc, probandlis1_.POSITION asc, ecrffieldi2_.TRIAL_FK asc, ecrffieldi2_.ECRF_FK asc, ecrffieldv0_.VISIT_FK asc, ecrffieldv0_.REPEAT_INDEX asc, ecrffieldi2_.SECTION asc, ecrffieldv0_.INDEX asc, ecrffieldi2_.POSITION asc, ecrffieldv0_.ID asc
+  select evi1_0.{12 columns},le1_0.{13 columns},ef1_0.{24 columns}
+  from ecrf_field_value evi1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=evi1_0.LIST_ENTRY_FK
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where le1_0.ID=? and ef1_0.ECRF_FK=? and ef1_0.SECTION=? and evi1_0.VISIT_FK=? and evi1_0.REPEAT_INDEX=? and ?<(select count(*)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ef1_0.ID and evi2_0.VISIT_FK=? and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX))
+  order by le1_0.TRIAL_FK,le1_0.POSITION,ef1_0.TRIAL_FK,ef1_0.ECRF_FK,evi1_0.VISIT_FK,evi1_0.REPEAT_INDEX,ef1_0.SECTION,evi1_0.INDEX,ef1_0.POSITION,evi1_0.ID
   -- 1301, 2102, 'drugs', 2011, 1, 1, 1301, 2011
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID in (?, ?)
-  -- 3324, 3325
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID = any (?)
+  -- array[3324, 3325]
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID=?
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID=?
   -- 1401
 
 == getMaxIndexByEcrfField: no visit
 value: 1
 sql, executed 1x:
-  select max(ecrffieldv0_.INDEX) as col_0_0_
-  from ecrf_field_value ecrffieldv0_
-  where ecrffieldv0_.LIST_ENTRY_FK=? and ecrffieldv0_.ECRF_FIELD_FK=? and (ecrffieldv0_.VISIT_FK is null) and (ecrffieldv0_.REPEAT_INDEX is null) and (ecrffieldv0_.INDEX is not null)
+  select max(evi1_0.INDEX)
+  from ecrf_field_value evi1_0
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.ECRF_FIELD_FK=? and evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null and evi1_0.INDEX is not null
   -- 1301, 2203
 
 == getMaxIndexByEcrfField: visit
 value: 1
 sql, executed 1x:
-  select max(ecrffieldv0_.INDEX) as col_0_0_
-  from ecrf_field_value ecrffieldv0_
-  where ecrffieldv0_.LIST_ENTRY_FK=? and ecrffieldv0_.ECRF_FIELD_FK=? and ecrffieldv0_.VISIT_FK=? and (ecrffieldv0_.REPEAT_INDEX is null) and (ecrffieldv0_.INDEX is not null)
+  select max(evi1_0.INDEX)
+  from ecrf_field_value evi1_0
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.ECRF_FIELD_FK=? and evi1_0.VISIT_FK=? and evi1_0.REPEAT_INDEX is null and evi1_0.INDEX is not null
   -- 1301, 2211, 2011
 
 == getMaxIndexByEcrfField: visit, repeat index
 value: 1
 sql, executed 1x:
-  select max(ecrffieldv0_.INDEX) as col_0_0_
-  from ecrf_field_value ecrffieldv0_
-  where ecrffieldv0_.LIST_ENTRY_FK=? and ecrffieldv0_.ECRF_FIELD_FK=? and ecrffieldv0_.VISIT_FK=? and ecrffieldv0_.REPEAT_INDEX=? and (ecrffieldv0_.INDEX is not null)
+  select max(evi1_0.INDEX)
+  from ecrf_field_value evi1_0
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.ECRF_FIELD_FK=? and evi1_0.VISIT_FK=? and evi1_0.REPEAT_INDEX=? and evi1_0.INDEX is not null
   -- 1301, 2222, 2011, 0
 
 == getMaxIndexByEcrfField: no series
 value: null
 sql, executed 1x:
-  select max(ecrffieldv0_.INDEX) as col_0_0_
-  from ecrf_field_value ecrffieldv0_
-  where ecrffieldv0_.LIST_ENTRY_FK=? and ecrffieldv0_.ECRF_FIELD_FK=? and (ecrffieldv0_.VISIT_FK is null) and (ecrffieldv0_.REPEAT_INDEX is null) and (ecrffieldv0_.INDEX is not null)
+  select max(evi1_0.INDEX)
+  from ecrf_field_value evi1_0
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.ECRF_FIELD_FK=? and evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null and evi1_0.INDEX is not null
   -- 1301, 2201
 
 == getMaxIndexBySection: section
 value: 2
 sql, executed 1x:
-  select max(ecrffieldv0_.INDEX) as col_0_0_
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where (ecrffieldv0_.INDEX is not null) and (ecrffieldv0_.VISIT_FK is null) and ecrffieldi1_.ECRF_FK=? and ecrffieldi1_.SERIES=? and ecrffieldi1_.SECTION=?
+  select max(evi1_0.INDEX)
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.INDEX is not null and evi1_0.VISIT_FK is null and ef1_0.ECRF_FK=? and ef1_0.SERIES=? and ef1_0.SECTION=?
   -- 2104, true, 'labs'
 
 == getMaxIndexBySection: list entry, section
 value: 1
 sql, executed 1x:
-  select max(ecrffieldv0_.INDEX) as col_0_0_
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldv0_.LIST_ENTRY_FK=? and (ecrffieldv0_.INDEX is not null) and (ecrffieldv0_.VISIT_FK is null) and ecrffieldi1_.ECRF_FK=? and ecrffieldi1_.SERIES=? and ecrffieldi1_.SECTION=?
+  select max(evi1_0.INDEX)
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.INDEX is not null and evi1_0.VISIT_FK is null and ef1_0.ECRF_FK=? and ef1_0.SERIES=? and ef1_0.SECTION=?
   -- 1301, 2104, true, 'labs'
 
 == getMaxIndexBySection: list entry, no section
 value: null
 sql, executed 1x:
-  select max(ecrffieldv0_.INDEX) as col_0_0_
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldv0_.LIST_ENTRY_FK=? and (ecrffieldv0_.INDEX is not null) and (ecrffieldv0_.VISIT_FK is null) and ecrffieldi1_.ECRF_FK=? and ecrffieldi1_.SERIES=? and (ecrffieldi1_.SECTION=? or ecrffieldi1_.SECTION is null)
+  select max(evi1_0.INDEX)
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.INDEX is not null and evi1_0.VISIT_FK is null and ef1_0.ECRF_FK=? and ef1_0.SERIES=? and (ef1_0.SECTION=? or ef1_0.SECTION is null)
   -- 1301, 2104, true, ''
 
 == getMaxIndexBySection: list entry, empty section
 value: null
 sql, executed 1x:
-  select max(ecrffieldv0_.INDEX) as col_0_0_
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldv0_.LIST_ENTRY_FK=? and (ecrffieldv0_.INDEX is not null) and (ecrffieldv0_.VISIT_FK is null) and ecrffieldi1_.ECRF_FK=? and ecrffieldi1_.SERIES=? and (ecrffieldi1_.SECTION=? or ecrffieldi1_.SECTION is null)
+  select max(evi1_0.INDEX)
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.INDEX is not null and evi1_0.VISIT_FK is null and ef1_0.ECRF_FK=? and ef1_0.SERIES=? and (ef1_0.SECTION=? or ef1_0.SECTION is null)
   -- 1301, 2104, true, ''
 
 == getMaxIndexBySection: visit, section, all repeat indexes
 value: 1
 sql, executed 1x:
-  select max(ecrffieldv0_.INDEX) as col_0_0_
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldv0_.LIST_ENTRY_FK=? and (ecrffieldv0_.INDEX is not null) and ecrffieldv0_.VISIT_FK=? and ecrffieldi1_.ECRF_FK=? and ecrffieldi1_.SERIES=? and ecrffieldi1_.SECTION=?
+  select max(evi1_0.INDEX)
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.INDEX is not null and evi1_0.VISIT_FK=? and ef1_0.ECRF_FK=? and ef1_0.SERIES=? and ef1_0.SECTION=?
   -- 1301, 2011, 2102, true, 'drugs'
 
 == getMaxIndexBySection: visit, section, repeat index
 value: 0
 sql, executed 1x:
-  select max(ecrffieldv0_.INDEX) as col_0_0_
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldv0_.LIST_ENTRY_FK=? and (ecrffieldv0_.INDEX is not null) and ecrffieldv0_.VISIT_FK=? and ecrffieldv0_.REPEAT_INDEX=? and ecrffieldi1_.ECRF_FK=? and ecrffieldi1_.SERIES=? and ecrffieldi1_.SECTION=?
+  select max(evi1_0.INDEX)
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.INDEX is not null and evi1_0.VISIT_FK=? and evi1_0.REPEAT_INDEX=? and ef1_0.ECRF_FK=? and ef1_0.SERIES=? and ef1_0.SECTION=?
   -- 1301, 2011, 1, 2102, true, 'drugs'
 
 == getSavedValueCountByIndex: section
 value: {0=2, 1=1}
 sql, executed 1x:
-  select ecrffieldv0_.INDEX as col_0_0_, count(*) as col_1_0_
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldv0_.LIST_ENTRY_FK=? and (ecrffieldv0_.VISIT_FK is null) and (ecrffieldv0_.REPEAT_INDEX is null) and ecrffieldi1_.ECRF_FK=? and ecrffieldi1_.SECTION=? and ecrffieldv0_.ID=(select max(ecrffieldv2_.ID)
-  from ecrf_field_value ecrffieldv2_
-  where ecrffieldv2_.LIST_ENTRY_FK=? and ecrffieldv2_.ECRF_FIELD_FK=ecrffieldi1_.ID and (ecrffieldv2_.VISIT_FK is null) and (ecrffieldv2_.INDEX is null or ecrffieldv2_.INDEX=ecrffieldv0_.INDEX) and (ecrffieldv2_.REPEAT_INDEX is null or ecrffieldv2_.REPEAT_INDEX=ecrffieldv0_.REPEAT_INDEX))
-  group by ecrffieldv0_.INDEX
+  select evi1_0.INDEX,count(*)
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null and ef1_0.ECRF_FK=? and ef1_0.SECTION=? and evi1_0.ID=(select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ef1_0.ID and evi2_0.VISIT_FK is null and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX))
+  group by evi1_0.INDEX
   -- 1301, 2104, 'labs', 1301
 
 == getSavedValueCountByIndex: no section
 value: {}
 sql, executed 1x:
-  select ecrffieldv0_.INDEX as col_0_0_, count(*) as col_1_0_
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldv0_.LIST_ENTRY_FK=? and (ecrffieldv0_.VISIT_FK is null) and (ecrffieldv0_.REPEAT_INDEX is null) and ecrffieldi1_.ECRF_FK=? and (ecrffieldi1_.SECTION=? or ecrffieldi1_.SECTION is null) and ecrffieldv0_.ID=(select max(ecrffieldv2_.ID)
-  from ecrf_field_value ecrffieldv2_
-  where ecrffieldv2_.LIST_ENTRY_FK=? and ecrffieldv2_.ECRF_FIELD_FK=ecrffieldi1_.ID and (ecrffieldv2_.VISIT_FK is null) and (ecrffieldv2_.INDEX is null or ecrffieldv2_.INDEX=ecrffieldv0_.INDEX) and (ecrffieldv2_.REPEAT_INDEX is null or ecrffieldv2_.REPEAT_INDEX=ecrffieldv0_.REPEAT_INDEX))
-  group by ecrffieldv0_.INDEX
+  select evi1_0.INDEX,count(*)
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null and ef1_0.ECRF_FK=? and (ef1_0.SECTION=? or ef1_0.SECTION is null) and evi1_0.ID=(select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ef1_0.ID and evi2_0.VISIT_FK is null and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX))
+  group by evi1_0.INDEX
   -- 1301, 2104, '', 1301
 
 == getSavedValueCountByIndex: empty section
 value: {}
 sql, executed 1x:
-  select ecrffieldv0_.INDEX as col_0_0_, count(*) as col_1_0_
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldv0_.LIST_ENTRY_FK=? and (ecrffieldv0_.VISIT_FK is null) and (ecrffieldv0_.REPEAT_INDEX is null) and ecrffieldi1_.ECRF_FK=? and (ecrffieldi1_.SECTION=? or ecrffieldi1_.SECTION is null) and ecrffieldv0_.ID=(select max(ecrffieldv2_.ID)
-  from ecrf_field_value ecrffieldv2_
-  where ecrffieldv2_.LIST_ENTRY_FK=? and ecrffieldv2_.ECRF_FIELD_FK=ecrffieldi1_.ID and (ecrffieldv2_.VISIT_FK is null) and (ecrffieldv2_.INDEX is null or ecrffieldv2_.INDEX=ecrffieldv0_.INDEX) and (ecrffieldv2_.REPEAT_INDEX is null or ecrffieldv2_.REPEAT_INDEX=ecrffieldv0_.REPEAT_INDEX))
-  group by ecrffieldv0_.INDEX
+  select evi1_0.INDEX,count(*)
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null and ef1_0.ECRF_FK=? and (ef1_0.SECTION=? or ef1_0.SECTION is null) and evi1_0.ID=(select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ef1_0.ID and evi2_0.VISIT_FK is null and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX))
+  group by evi1_0.INDEX
   -- 1301, 2104, '', 1301
 
 == getSavedValueCountByIndex: visit, section
 value: {0=1, 1=1}
 sql, executed 1x:
-  select ecrffieldv0_.INDEX as col_0_0_, count(*) as col_1_0_
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldv0_.LIST_ENTRY_FK=? and ecrffieldv0_.VISIT_FK=? and (ecrffieldv0_.REPEAT_INDEX is null) and ecrffieldi1_.ECRF_FK=? and ecrffieldi1_.SECTION=? and ecrffieldv0_.ID=(select max(ecrffieldv2_.ID)
-  from ecrf_field_value ecrffieldv2_
-  where ecrffieldv2_.LIST_ENTRY_FK=? and ecrffieldv2_.ECRF_FIELD_FK=ecrffieldi1_.ID and ecrffieldv2_.VISIT_FK=? and (ecrffieldv2_.INDEX is null or ecrffieldv2_.INDEX=ecrffieldv0_.INDEX) and (ecrffieldv2_.REPEAT_INDEX is null or ecrffieldv2_.REPEAT_INDEX=ecrffieldv0_.REPEAT_INDEX))
-  group by ecrffieldv0_.INDEX
+  select evi1_0.INDEX,count(*)
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.VISIT_FK=? and evi1_0.REPEAT_INDEX is null and ef1_0.ECRF_FK=? and ef1_0.SECTION=? and evi1_0.ID=(select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ef1_0.ID and evi2_0.VISIT_FK=? and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX))
+  group by evi1_0.INDEX
   -- 1301, 2011, 2101, 'events', 1301, 2011
 
 == getSavedValueCountByIndex: visit, repeat index, section
 value: {0=1, 1=1}
 sql, executed 1x:
-  select ecrffieldv0_.INDEX as col_0_0_, count(*) as col_1_0_
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldv0_.LIST_ENTRY_FK=? and ecrffieldv0_.VISIT_FK=? and ecrffieldv0_.REPEAT_INDEX=? and ecrffieldi1_.ECRF_FK=? and ecrffieldi1_.SECTION=? and ecrffieldv0_.ID=(select max(ecrffieldv2_.ID)
-  from ecrf_field_value ecrffieldv2_
-  where ecrffieldv2_.LIST_ENTRY_FK=? and ecrffieldv2_.ECRF_FIELD_FK=ecrffieldi1_.ID and ecrffieldv2_.VISIT_FK=? and (ecrffieldv2_.INDEX is null or ecrffieldv2_.INDEX=ecrffieldv0_.INDEX) and (ecrffieldv2_.REPEAT_INDEX is null or ecrffieldv2_.REPEAT_INDEX=ecrffieldv0_.REPEAT_INDEX))
-  group by ecrffieldv0_.INDEX
+  select evi1_0.INDEX,count(*)
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.VISIT_FK=? and evi1_0.REPEAT_INDEX=? and ef1_0.ECRF_FK=? and ef1_0.SECTION=? and evi1_0.ID=(select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ef1_0.ID and evi2_0.VISIT_FK=? and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX))
+  group by evi1_0.INDEX
   -- 1301, 2011, 0, 2102, 'drugs', 1301, 2011
 
 == getSavedValueCountByIndex: other list entry
 value: {0=1}
 sql, executed 1x:
-  select ecrffieldv0_.INDEX as col_0_0_, count(*) as col_1_0_
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldv0_.LIST_ENTRY_FK=? and ecrffieldv0_.VISIT_FK=? and (ecrffieldv0_.REPEAT_INDEX is null) and ecrffieldi1_.ECRF_FK=? and ecrffieldi1_.SECTION=? and ecrffieldv0_.ID=(select max(ecrffieldv2_.ID)
-  from ecrf_field_value ecrffieldv2_
-  where ecrffieldv2_.LIST_ENTRY_FK=? and ecrffieldv2_.ECRF_FIELD_FK=ecrffieldi1_.ID and ecrffieldv2_.VISIT_FK=? and (ecrffieldv2_.INDEX is null or ecrffieldv2_.INDEX=ecrffieldv0_.INDEX) and (ecrffieldv2_.REPEAT_INDEX is null or ecrffieldv2_.REPEAT_INDEX=ecrffieldv0_.REPEAT_INDEX))
-  group by ecrffieldv0_.INDEX
+  select evi1_0.INDEX,count(*)
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.VISIT_FK=? and evi1_0.REPEAT_INDEX is null and ef1_0.ECRF_FK=? and ef1_0.SECTION=? and evi1_0.ID=(select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ef1_0.ID and evi2_0.VISIT_FK=? and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX))
+  group by evi1_0.INDEX
   -- 1302, 2011, 2101, 'events', 1302, 2011
 
 == getSavedValueCountByIndex: section, mandatory
 value: {0=1, 1=1}
 sql, executed 1x:
-  select ecrffieldv0_.INDEX as col_0_0_, count(*) as col_1_0_
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldv0_.LIST_ENTRY_FK=? and (ecrffieldv0_.VISIT_FK is null) and (ecrffieldv0_.REPEAT_INDEX is null) and ecrffieldi1_.ECRF_FK=? and ecrffieldi1_.OPTIONAL=? and ecrffieldi1_.SECTION=? and ecrffieldv0_.ID=(select max(ecrffieldv2_.ID)
-  from ecrf_field_value ecrffieldv2_
-  where ecrffieldv2_.LIST_ENTRY_FK=? and ecrffieldv2_.ECRF_FIELD_FK=ecrffieldi1_.ID and (ecrffieldv2_.VISIT_FK is null) and (ecrffieldv2_.INDEX is null or ecrffieldv2_.INDEX=ecrffieldv0_.INDEX) and (ecrffieldv2_.REPEAT_INDEX is null or ecrffieldv2_.REPEAT_INDEX=ecrffieldv0_.REPEAT_INDEX))
-  group by ecrffieldv0_.INDEX
+  select evi1_0.INDEX,count(*)
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null and ef1_0.ECRF_FK=? and ef1_0.OPTIONAL=? and ef1_0.SECTION=? and evi1_0.ID=(select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ef1_0.ID and evi2_0.VISIT_FK is null and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX))
+  group by evi1_0.INDEX
   -- 1301, 2104, false, 'labs', 1301
 
 == getSavedValueCountByIndex: section, optional
 value: {0=1}
 sql, executed 1x:
-  select ecrffieldv0_.INDEX as col_0_0_, count(*) as col_1_0_
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldv0_.LIST_ENTRY_FK=? and (ecrffieldv0_.VISIT_FK is null) and (ecrffieldv0_.REPEAT_INDEX is null) and ecrffieldi1_.ECRF_FK=? and ecrffieldi1_.OPTIONAL=? and ecrffieldi1_.SECTION=? and ecrffieldv0_.ID=(select max(ecrffieldv2_.ID)
-  from ecrf_field_value ecrffieldv2_
-  where ecrffieldv2_.LIST_ENTRY_FK=? and ecrffieldv2_.ECRF_FIELD_FK=ecrffieldi1_.ID and (ecrffieldv2_.VISIT_FK is null) and (ecrffieldv2_.INDEX is null or ecrffieldv2_.INDEX=ecrffieldv0_.INDEX) and (ecrffieldv2_.REPEAT_INDEX is null or ecrffieldv2_.REPEAT_INDEX=ecrffieldv0_.REPEAT_INDEX))
-  group by ecrffieldv0_.INDEX
+  select evi1_0.INDEX,count(*)
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null and ef1_0.ECRF_FK=? and ef1_0.OPTIONAL=? and ef1_0.SECTION=? and evi1_0.ID=(select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ef1_0.ID and evi2_0.VISIT_FK is null and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX))
+  group by evi1_0.INDEX
   -- 1301, 2104, true, 'labs', 1301
 
 == getSeriesIndexValueSummaries: section
 value: {0='value 2307'}
 sql, executed 1x:
-  select ecrffieldv0_.ID, ecrffieldi1_.ID, ecrffieldv0_.{11 columns}, ecrffieldi1_.{23 columns}
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldv0_.LIST_ENTRY_FK=? and (ecrffieldv0_.VISIT_FK is null) and (ecrffieldv0_.REPEAT_INDEX is null) and ecrffieldi1_.ECRF_FK=? and ecrffieldi1_.SECTION=? and ecrffieldv0_.ID=(select max(ecrffieldv2_.ID)
-  from ecrf_field_value ecrffieldv2_
-  where ecrffieldv2_.LIST_ENTRY_FK=? and ecrffieldv2_.ECRF_FIELD_FK=ecrffieldi1_.ID and (ecrffieldv2_.VISIT_FK is null) and (ecrffieldv2_.INDEX is null or ecrffieldv2_.INDEX=ecrffieldv0_.INDEX) and (ecrffieldv2_.REPEAT_INDEX is null or ecrffieldv2_.REPEAT_INDEX=ecrffieldv0_.REPEAT_INDEX))
-  order by ecrffieldv0_.INDEX asc, ecrffieldi1_.POSITION asc
+  select evi1_0.{12 columns},ef1_0.{24 columns}
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null and ef1_0.ECRF_FK=? and ef1_0.SECTION=? and evi1_0.ID=(select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ef1_0.ID and evi2_0.VISIT_FK is null and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX))
+  order by evi1_0.INDEX,ef1_0.POSITION
   -- 1301, 2104, 'labs', 1301
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID in (?, ?, ?)
-  -- 3304, 3306, 3307
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID = any (?)
+  -- array[3307, 3304, 3306]
 sql, executed 1x:
-  select inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where inputfield0_.ID in (?, ?)
-  -- 2091, 2092
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID = any (?)
+  -- array[2092, 2091]
 sql, executed 1x:
-  select selectionv0_.INPUT_FIELD_VALUES_FK, selectionv0_.SELECTION_VALUES_FK, inputfield1_.{15 columns}
-  from input_field_value_selection selectionv0_
-  inner join INPUT_FIELD_SELECTION_SET_VALUE inputfield1_ on selectionv0_.SELECTION_VALUES_FK=inputfield1_.ID
-  where selectionv0_.INPUT_FIELD_VALUES_FK in (?, ?, ?)
-  -- 3304, 3306, 3307
+  select sv1_0.INPUT_FIELD_VALUES_FK,sv1_1.{15 columns}
+  from input_field_value_selection sv1_0
+  join INPUT_FIELD_SELECTION_SET_VALUE sv1_1 on sv1_1.ID=sv1_0.SELECTION_VALUES_FK
+  where sv1_0.INPUT_FIELD_VALUES_FK = any (?)
+  -- array[3304, 3306, 3307]
 
 == getSeriesIndexValueSummaries: no section
 value: {}
 sql, executed 1x:
-  select ecrffieldv0_.ID, ecrffieldi1_.ID, ecrffieldv0_.{11 columns}, ecrffieldi1_.{23 columns}
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldv0_.LIST_ENTRY_FK=? and (ecrffieldv0_.VISIT_FK is null) and (ecrffieldv0_.REPEAT_INDEX is null) and ecrffieldi1_.ECRF_FK=? and (ecrffieldi1_.SECTION=? or ecrffieldi1_.SECTION is null) and ecrffieldv0_.ID=(select max(ecrffieldv2_.ID)
-  from ecrf_field_value ecrffieldv2_
-  where ecrffieldv2_.LIST_ENTRY_FK=? and ecrffieldv2_.ECRF_FIELD_FK=ecrffieldi1_.ID and (ecrffieldv2_.VISIT_FK is null) and (ecrffieldv2_.INDEX is null or ecrffieldv2_.INDEX=ecrffieldv0_.INDEX) and (ecrffieldv2_.REPEAT_INDEX is null or ecrffieldv2_.REPEAT_INDEX=ecrffieldv0_.REPEAT_INDEX))
-  order by ecrffieldv0_.INDEX asc, ecrffieldi1_.POSITION asc
+  select evi1_0.{12 columns},ef1_0.{24 columns}
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null and ef1_0.ECRF_FK=? and (ef1_0.SECTION=? or ef1_0.SECTION is null) and evi1_0.ID=(select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ef1_0.ID and evi2_0.VISIT_FK is null and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX))
+  order by evi1_0.INDEX,ef1_0.POSITION
   -- 1301, 2104, '', 1301
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID in (?, ?)
-  -- 3302, 3303
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID = any (?)
+  -- array[3302, 3303]
 
 == getSeriesIndexValueSummaries: empty section
 value: {}
 sql, executed 1x:
-  select ecrffieldv0_.ID, ecrffieldi1_.ID, ecrffieldv0_.{11 columns}, ecrffieldi1_.{23 columns}
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldv0_.LIST_ENTRY_FK=? and (ecrffieldv0_.VISIT_FK is null) and (ecrffieldv0_.REPEAT_INDEX is null) and ecrffieldi1_.ECRF_FK=? and (ecrffieldi1_.SECTION=? or ecrffieldi1_.SECTION is null) and ecrffieldv0_.ID=(select max(ecrffieldv2_.ID)
-  from ecrf_field_value ecrffieldv2_
-  where ecrffieldv2_.LIST_ENTRY_FK=? and ecrffieldv2_.ECRF_FIELD_FK=ecrffieldi1_.ID and (ecrffieldv2_.VISIT_FK is null) and (ecrffieldv2_.INDEX is null or ecrffieldv2_.INDEX=ecrffieldv0_.INDEX) and (ecrffieldv2_.REPEAT_INDEX is null or ecrffieldv2_.REPEAT_INDEX=ecrffieldv0_.REPEAT_INDEX))
-  order by ecrffieldv0_.INDEX asc, ecrffieldi1_.POSITION asc
+  select evi1_0.{12 columns},ef1_0.{24 columns}
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.VISIT_FK is null and evi1_0.REPEAT_INDEX is null and ef1_0.ECRF_FK=? and (ef1_0.SECTION=? or ef1_0.SECTION is null) and evi1_0.ID=(select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ef1_0.ID and evi2_0.VISIT_FK is null and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX))
+  order by evi1_0.INDEX,ef1_0.POSITION
   -- 1301, 2104, '', 1301
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID in (?, ?)
-  -- 3302, 3303
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID = any (?)
+  -- array[3302, 3303]
 
 == getSeriesIndexValueSummaries: visit, section
 value: {0='value 2312', 1='value 2313'}
 sql, executed 1x:
-  select ecrffieldv0_.ID, ecrffieldi1_.ID, ecrffieldv0_.{11 columns}, ecrffieldi1_.{23 columns}
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldv0_.LIST_ENTRY_FK=? and ecrffieldv0_.VISIT_FK=? and (ecrffieldv0_.REPEAT_INDEX is null) and ecrffieldi1_.ECRF_FK=? and ecrffieldi1_.SECTION=? and ecrffieldv0_.ID=(select max(ecrffieldv2_.ID)
-  from ecrf_field_value ecrffieldv2_
-  where ecrffieldv2_.LIST_ENTRY_FK=? and ecrffieldv2_.ECRF_FIELD_FK=ecrffieldi1_.ID and ecrffieldv2_.VISIT_FK=? and (ecrffieldv2_.INDEX is null or ecrffieldv2_.INDEX=ecrffieldv0_.INDEX) and (ecrffieldv2_.REPEAT_INDEX is null or ecrffieldv2_.REPEAT_INDEX=ecrffieldv0_.REPEAT_INDEX))
-  order by ecrffieldv0_.INDEX asc, ecrffieldi1_.POSITION asc
+  select evi1_0.{12 columns},ef1_0.{24 columns}
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.VISIT_FK=? and evi1_0.REPEAT_INDEX is null and ef1_0.ECRF_FK=? and ef1_0.SECTION=? and evi1_0.ID=(select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ef1_0.ID and evi2_0.VISIT_FK=? and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX))
+  order by evi1_0.INDEX,ef1_0.POSITION
   -- 1301, 2011, 2101, 'events', 1301, 2011
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID in (?, ?)
-  -- 3312, 3313
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID = any (?)
+  -- array[3313, 3312]
 sql, executed 1x:
-  select inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where inputfield0_.ID=?
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID=?
   -- 612
 sql, executed 1x:
-  select selectionv0_.INPUT_FIELD_VALUES_FK, selectionv0_.SELECTION_VALUES_FK, inputfield1_.{15 columns}
-  from input_field_value_selection selectionv0_
-  inner join INPUT_FIELD_SELECTION_SET_VALUE inputfield1_ on selectionv0_.SELECTION_VALUES_FK=inputfield1_.ID
-  where selectionv0_.INPUT_FIELD_VALUES_FK in (?, ?)
-  -- 3312, 3313
+  select sv1_0.INPUT_FIELD_VALUES_FK,sv1_1.{15 columns}
+  from input_field_value_selection sv1_0
+  join INPUT_FIELD_SELECTION_SET_VALUE sv1_1 on sv1_1.ID=sv1_0.SELECTION_VALUES_FK
+  where sv1_0.INPUT_FIELD_VALUES_FK = any (?)
+  -- array[3312, 3313]
 
 == getSeriesIndexValueSummaries: visit, repeat index, section
 value: {}
 sql, executed 1x:
-  select ecrffieldv0_.ID, ecrffieldi1_.ID, ecrffieldv0_.{11 columns}, ecrffieldi1_.{23 columns}
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldv0_.LIST_ENTRY_FK=? and ecrffieldv0_.VISIT_FK=? and ecrffieldv0_.REPEAT_INDEX=? and ecrffieldi1_.ECRF_FK=? and ecrffieldi1_.SECTION=? and ecrffieldv0_.ID=(select max(ecrffieldv2_.ID)
-  from ecrf_field_value ecrffieldv2_
-  where ecrffieldv2_.LIST_ENTRY_FK=? and ecrffieldv2_.ECRF_FIELD_FK=ecrffieldi1_.ID and ecrffieldv2_.VISIT_FK=? and (ecrffieldv2_.INDEX is null or ecrffieldv2_.INDEX=ecrffieldv0_.INDEX) and (ecrffieldv2_.REPEAT_INDEX is null or ecrffieldv2_.REPEAT_INDEX=ecrffieldv0_.REPEAT_INDEX))
-  order by ecrffieldv0_.INDEX asc, ecrffieldi1_.POSITION asc
+  select evi1_0.{12 columns},ef1_0.{24 columns}
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.VISIT_FK=? and evi1_0.REPEAT_INDEX=? and ef1_0.ECRF_FK=? and ef1_0.SECTION=? and evi1_0.ID=(select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ef1_0.ID and evi2_0.VISIT_FK=? and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX))
+  order by evi1_0.INDEX,ef1_0.POSITION
   -- 1301, 2011, 0, 2102, 'drugs', 1301, 2011
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID in (?, ?, ?)
-  -- 3321, 3322, 3323
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID = any (?)
+  -- array[3323, 3322, 3321]
 sql, executed 1x:
-  select inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where inputfield0_.ID in (?, ?)
-  -- 611, 612
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID = any (?)
+  -- array[611, 612]
 sql, executed 1x:
-  select selectionv0_.INPUT_FIELD_VALUES_FK, selectionv0_.SELECTION_VALUES_FK, inputfield1_.{15 columns}
-  from input_field_value_selection selectionv0_
-  inner join INPUT_FIELD_SELECTION_SET_VALUE inputfield1_ on selectionv0_.SELECTION_VALUES_FK=inputfield1_.ID
-  where selectionv0_.INPUT_FIELD_VALUES_FK in (?, ?, ?)
-  -- 3321, 3322, 3323
+  select sv1_0.INPUT_FIELD_VALUES_FK,sv1_1.{15 columns}
+  from input_field_value_selection sv1_0
+  join INPUT_FIELD_SELECTION_SET_VALUE sv1_1 on sv1_1.ID=sv1_0.SELECTION_VALUES_FK
+  where sv1_0.INPUT_FIELD_VALUES_FK = any (?)
+  -- array[3322, 3321, 3323]
 
 == getSeriesIndexValueSummaries: other list entry
 value: {0='value 2333'}
 sql, executed 1x:
-  select ecrffieldv0_.ID, ecrffieldi1_.ID, ecrffieldv0_.{11 columns}, ecrffieldi1_.{23 columns}
-  from ecrf_field_value ecrffieldv0_
-  inner join ecrf_field ecrffieldi1_ on ecrffieldv0_.ECRF_FIELD_FK=ecrffieldi1_.ID
-  where ecrffieldv0_.LIST_ENTRY_FK=? and ecrffieldv0_.VISIT_FK=? and (ecrffieldv0_.REPEAT_INDEX is null) and ecrffieldi1_.ECRF_FK=? and ecrffieldi1_.SECTION=? and ecrffieldv0_.ID=(select max(ecrffieldv2_.ID)
-  from ecrf_field_value ecrffieldv2_
-  where ecrffieldv2_.LIST_ENTRY_FK=? and ecrffieldv2_.ECRF_FIELD_FK=ecrffieldi1_.ID and ecrffieldv2_.VISIT_FK=? and (ecrffieldv2_.INDEX is null or ecrffieldv2_.INDEX=ecrffieldv0_.INDEX) and (ecrffieldv2_.REPEAT_INDEX is null or ecrffieldv2_.REPEAT_INDEX=ecrffieldv0_.REPEAT_INDEX))
-  order by ecrffieldv0_.INDEX asc, ecrffieldi1_.POSITION asc
+  select evi1_0.{12 columns},ef1_0.{24 columns}
+  from ecrf_field_value evi1_0
+  join ecrf_field ef1_0 on ef1_0.ID=evi1_0.ECRF_FIELD_FK
+  where evi1_0.LIST_ENTRY_FK=? and evi1_0.VISIT_FK=? and evi1_0.REPEAT_INDEX is null and ef1_0.ECRF_FK=? and ef1_0.SECTION=? and evi1_0.ID=(select max(evi2_0.ID)
+  from ecrf_field_value evi2_0
+  where evi2_0.LIST_ENTRY_FK=? and evi2_0.ECRF_FIELD_FK=ef1_0.ID and evi2_0.VISIT_FK=? and (evi2_0.INDEX is null or evi2_0.INDEX=evi1_0.INDEX) and (evi2_0.REPEAT_INDEX is null or evi2_0.REPEAT_INDEX=evi1_0.REPEAT_INDEX))
+  order by evi1_0.INDEX,ef1_0.POSITION
   -- 1302, 2011, 2101, 'events', 1302, 2011
 sql, executed 1x:
-  select inputfield0_.{12 columns}
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.ID=?
+  select ifvi1_0.{12 columns}
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.ID=?
   -- 3333
 sql, executed 1x:
-  select inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where inputfield0_.ID=?
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID=?
   -- 612
 sql, executed 1x:
-  select selectionv0_.INPUT_FIELD_VALUES_FK, selectionv0_.SELECTION_VALUES_FK, inputfield1_.{15 columns}
-  from input_field_value_selection selectionv0_
-  inner join INPUT_FIELD_SELECTION_SET_VALUE inputfield1_ on selectionv0_.SELECTION_VALUES_FK=inputfield1_.ID
-  where selectionv0_.INPUT_FIELD_VALUES_FK=?
+  select sv1_0.INPUT_FIELD_VALUES_FK,sv1_1.{15 columns}
+  from input_field_value_selection sv1_0
+  join INPUT_FIELD_SELECTION_SET_VALUE sv1_1 on sv1_1.ID=sv1_0.SELECTION_VALUES_FK
+  where sv1_0.INPUT_FIELD_VALUES_FK=?
   -- 3333
 

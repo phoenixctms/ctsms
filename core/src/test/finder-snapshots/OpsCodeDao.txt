@@ -2,158 +2,158 @@
 count: 2
 in this order: '5-470.0' '5-470.1'
 sql, executed 1x:
-  select distinct opscodeimp0_.FIRST_CODE as col_0_0_
-  from OPS_CODE opscodeimp0_
-  where (opscodeimp0_.FIRST_CODE ilike ?)=true and opscodeimp0_.REVISION=? and opscodeimp0_.FIRST_CODE<>? and (opscodeimp0_.FIRST_CODE is not null) and opscodeimp0_.FIRST_CODE<>? and (opscodeimp0_.FIRST_CODE is not null)
-  order by opscodeimp0_.FIRST_CODE asc
-  limit ?
+  select distinct oci1_0.FIRST_CODE
+  from OPS_CODE oci1_0
+  where (oci1_0.FIRST_CODE ilike ?)=true and oci1_0.REVISION=? and (oci1_0.FIRST_CODE<>? and oci1_0.FIRST_CODE is not null) and not(((oci1_0.FIRST_CODE=? or oci1_0.FIRST_CODE is null)))
+  order by oci1_0.FIRST_CODE
+  fetch first ? rows only
   -- '5-4%', 'ops2011alpha_edv_ascii_20111031', '', '', 100
 
 == findOpsCodeCodes: no prefix
 count: 3
 in this order: '1-632' '5-470.0' '5-470.1'
 sql, executed 1x:
-  select distinct opscodeimp0_.FIRST_CODE as col_0_0_
-  from OPS_CODE opscodeimp0_
-  where opscodeimp0_.FIRST_CODE<>? and (opscodeimp0_.FIRST_CODE is not null) and opscodeimp0_.REVISION=? and opscodeimp0_.FIRST_CODE<>? and (opscodeimp0_.FIRST_CODE is not null) and opscodeimp0_.FIRST_CODE<>? and (opscodeimp0_.FIRST_CODE is not null)
-  order by opscodeimp0_.FIRST_CODE asc
-  limit ?
+  select distinct oci1_0.FIRST_CODE
+  from OPS_CODE oci1_0
+  where not(((oci1_0.FIRST_CODE=? or oci1_0.FIRST_CODE is null))) and oci1_0.REVISION=? and (oci1_0.FIRST_CODE<>? and oci1_0.FIRST_CODE is not null) and not(((oci1_0.FIRST_CODE=? or oci1_0.FIRST_CODE is null)))
+  order by oci1_0.FIRST_CODE
+  fetch first ? rows only
   -- '', 'ops2011alpha_edv_ascii_20111031', '', '', 100
 
 == findOpsCodeCodes: no prefix, limit 1
 count: 1
 in this order: '1-632'
 sql, executed 1x:
-  select distinct opscodeimp0_.FIRST_CODE as col_0_0_
-  from OPS_CODE opscodeimp0_
-  where opscodeimp0_.FIRST_CODE<>? and (opscodeimp0_.FIRST_CODE is not null) and opscodeimp0_.REVISION=? and opscodeimp0_.FIRST_CODE<>? and (opscodeimp0_.FIRST_CODE is not null) and opscodeimp0_.FIRST_CODE<>? and (opscodeimp0_.FIRST_CODE is not null)
-  order by opscodeimp0_.FIRST_CODE asc
-  limit ?
+  select distinct oci1_0.FIRST_CODE
+  from OPS_CODE oci1_0
+  where not(((oci1_0.FIRST_CODE=? or oci1_0.FIRST_CODE is null))) and oci1_0.REVISION=? and (oci1_0.FIRST_CODE<>? and oci1_0.FIRST_CODE is not null) and not(((oci1_0.FIRST_CODE=? or oci1_0.FIRST_CODE is null)))
+  order by oci1_0.FIRST_CODE
+  fetch first ? rows only
   -- '', 'ops2011alpha_edv_ascii_20111031', '', '', 1
 
 == findOpsCodeTexts: text
 count: 2
 in this order: 'Laparoscopic appendectomy' 'Open appendectomy'
 sql, executed 1x:
-  select distinct opscodeimp0_.TEXT as col_0_0_
-  from OPS_CODE opscodeimp0_
-  where ((opscodeimp0_.TEXT ilike ?)=true or (opscodeimp0_.FIRST_CODE ilike ?)=true) and opscodeimp0_.REVISION=? and opscodeimp0_.FIRST_CODE<>? and (opscodeimp0_.FIRST_CODE is not null) and opscodeimp0_.TEXT<>? and (opscodeimp0_.TEXT is not null)
-  order by opscodeimp0_.TEXT asc
-  limit ?
+  select distinct oci1_0.TEXT
+  from OPS_CODE oci1_0
+  where (((oci1_0.TEXT ilike ?)=true or (oci1_0.FIRST_CODE ilike ?)=true)) and oci1_0.REVISION=? and (oci1_0.FIRST_CODE<>? and oci1_0.FIRST_CODE is not null) and not(((oci1_0.TEXT=? or oci1_0.TEXT is null)))
+  order by oci1_0.TEXT
+  fetch first ? rows only
   -- '%append%', 'append', 'ops2011alpha_edv_ascii_20111031', '', '', 100
 
 == findOpsCodeTexts: code of two with the same text
 count: 1
 in this order: 'Gastroscopy'
 sql, executed 1x:
-  select distinct opscodeimp0_.TEXT as col_0_0_
-  from OPS_CODE opscodeimp0_
-  where ((opscodeimp0_.TEXT ilike ?)=true or (opscodeimp0_.FIRST_CODE ilike ?)=true) and opscodeimp0_.REVISION=? and opscodeimp0_.FIRST_CODE<>? and (opscodeimp0_.FIRST_CODE is not null) and opscodeimp0_.TEXT<>? and (opscodeimp0_.TEXT is not null)
-  order by opscodeimp0_.TEXT asc
-  limit ?
+  select distinct oci1_0.TEXT
+  from OPS_CODE oci1_0
+  where (((oci1_0.TEXT ilike ?)=true or (oci1_0.FIRST_CODE ilike ?)=true)) and oci1_0.REVISION=? and (oci1_0.FIRST_CODE<>? and oci1_0.FIRST_CODE is not null) and not(((oci1_0.TEXT=? or oci1_0.TEXT is null)))
+  order by oci1_0.TEXT
+  fetch first ? rows only
   -- '%1-632%', '1-632', 'ops2011alpha_edv_ascii_20111031', '', '', 100
 
 == findOpsCodeTexts: no text, limit 2
 count: 2
 in this order: 'Gastroscopy' 'Laparoscopic appendectomy'
 sql, executed 1x:
-  select distinct opscodeimp0_.TEXT as col_0_0_
-  from OPS_CODE opscodeimp0_
-  where (opscodeimp0_.TEXT<>? and (opscodeimp0_.TEXT is not null) or opscodeimp0_.FIRST_CODE<>? and (opscodeimp0_.FIRST_CODE is not null)) and opscodeimp0_.REVISION=? and opscodeimp0_.FIRST_CODE<>? and (opscodeimp0_.FIRST_CODE is not null) and opscodeimp0_.TEXT<>? and (opscodeimp0_.TEXT is not null)
-  order by opscodeimp0_.TEXT asc
-  limit ?
+  select distinct oci1_0.TEXT
+  from OPS_CODE oci1_0
+  where ((not(((oci1_0.TEXT=? or oci1_0.TEXT is null))) or not(((oci1_0.FIRST_CODE=? or oci1_0.FIRST_CODE is null))))) and oci1_0.REVISION=? and (oci1_0.FIRST_CODE<>? and oci1_0.FIRST_CODE is not null) and not(((oci1_0.TEXT=? or oci1_0.TEXT is null)))
+  order by oci1_0.TEXT
+  fetch first ? rows only
   -- '', '', 'ops2011alpha_edv_ascii_20111031', '', '', 2
 
 == findOpsCodes: text
 count: 2
 OpsCode in this order: 8072 8071
 sql, executed 1x:
-  select opscodeimp0_.{9 columns}
-  from OPS_CODE opscodeimp0_
-  where ((opscodeimp0_.TEXT ilike ?)=true or (opscodeimp0_.FIRST_CODE ilike ?)=true) and opscodeimp0_.REVISION=? and opscodeimp0_.FIRST_CODE<>? and (opscodeimp0_.FIRST_CODE is not null)
-  order by opscodeimp0_.TEXT asc, opscodeimp0_.ID asc
-  limit ?
+  select oci1_0.{9 columns}
+  from OPS_CODE oci1_0
+  where (((oci1_0.TEXT ilike ?)=true or (oci1_0.FIRST_CODE ilike ?)=true)) and oci1_0.REVISION=? and (oci1_0.FIRST_CODE<>? and oci1_0.FIRST_CODE is not null)
+  order by oci1_0.TEXT,oci1_0.ID
+  fetch first ? rows only
   -- '%append%', 'append', 'ops2011alpha_edv_ascii_20111031', '', 100
 
 == findOpsCodes: first code
 count: 1
 OpsCode in this order: 8072
 sql, executed 1x:
-  select opscodeimp0_.{9 columns}
-  from OPS_CODE opscodeimp0_
-  where ((opscodeimp0_.TEXT ilike ?)=true or (opscodeimp0_.FIRST_CODE ilike ?)=true) and opscodeimp0_.REVISION=? and opscodeimp0_.FIRST_CODE<>? and (opscodeimp0_.FIRST_CODE is not null)
-  order by opscodeimp0_.TEXT asc, opscodeimp0_.ID asc
-  limit ?
+  select oci1_0.{9 columns}
+  from OPS_CODE oci1_0
+  where (((oci1_0.TEXT ilike ?)=true or (oci1_0.FIRST_CODE ilike ?)=true)) and oci1_0.REVISION=? and (oci1_0.FIRST_CODE<>? and oci1_0.FIRST_CODE is not null)
+  order by oci1_0.TEXT,oci1_0.ID
+  fetch first ? rows only
   -- '%5-470.1%', '5-470.1', 'ops2011alpha_edv_ascii_20111031', '', 100
 
 == findOpsCodes: part of a code
 count: 0
 in this order: 
 sql, executed 1x:
-  select opscodeimp0_.{9 columns}
-  from OPS_CODE opscodeimp0_
-  where ((opscodeimp0_.TEXT ilike ?)=true or (opscodeimp0_.FIRST_CODE ilike ?)=true) and opscodeimp0_.REVISION=? and opscodeimp0_.FIRST_CODE<>? and (opscodeimp0_.FIRST_CODE is not null)
-  order by opscodeimp0_.TEXT asc, opscodeimp0_.ID asc
-  limit ?
+  select oci1_0.{9 columns}
+  from OPS_CODE oci1_0
+  where (((oci1_0.TEXT ilike ?)=true or (oci1_0.FIRST_CODE ilike ?)=true)) and oci1_0.REVISION=? and (oci1_0.FIRST_CODE<>? and oci1_0.FIRST_CODE is not null)
+  order by oci1_0.TEXT,oci1_0.ID
+  fetch first ? rows only
   -- '%5-470%', '5-470', 'ops2011alpha_edv_ascii_20111031', '', 100
 
 == findOpsCodes: text, limit 1
 count: 1
 OpsCode in this order: 8072
 sql, executed 1x:
-  select opscodeimp0_.{9 columns}
-  from OPS_CODE opscodeimp0_
-  where ((opscodeimp0_.TEXT ilike ?)=true or (opscodeimp0_.FIRST_CODE ilike ?)=true) and opscodeimp0_.REVISION=? and opscodeimp0_.FIRST_CODE<>? and (opscodeimp0_.FIRST_CODE is not null)
-  order by opscodeimp0_.TEXT asc, opscodeimp0_.ID asc
-  limit ?
+  select oci1_0.{9 columns}
+  from OPS_CODE oci1_0
+  where (((oci1_0.TEXT ilike ?)=true or (oci1_0.FIRST_CODE ilike ?)=true)) and oci1_0.REVISION=? and (oci1_0.FIRST_CODE<>? and oci1_0.FIRST_CODE is not null)
+  order by oci1_0.TEXT,oci1_0.ID
+  fetch first ? rows only
   -- '%append%', 'append', 'ops2011alpha_edv_ascii_20111031', '', 1
 
 == findOpsCodes: same text
 count: 2
 OpsCode in this order: 8073 8074
 sql, executed 1x:
-  select opscodeimp0_.{9 columns}
-  from OPS_CODE opscodeimp0_
-  where ((opscodeimp0_.TEXT ilike ?)=true or (opscodeimp0_.FIRST_CODE ilike ?)=true) and opscodeimp0_.REVISION=? and opscodeimp0_.FIRST_CODE<>? and (opscodeimp0_.FIRST_CODE is not null)
-  order by opscodeimp0_.TEXT asc, opscodeimp0_.ID asc
-  limit ?
+  select oci1_0.{9 columns}
+  from OPS_CODE oci1_0
+  where (((oci1_0.TEXT ilike ?)=true or (oci1_0.FIRST_CODE ilike ?)=true)) and oci1_0.REVISION=? and (oci1_0.FIRST_CODE<>? and oci1_0.FIRST_CODE is not null)
+  order by oci1_0.TEXT,oci1_0.ID
+  fetch first ? rows only
   -- '%gastro%', 'gastro', 'ops2011alpha_edv_ascii_20111031', '', 100
 
 == findOpsCodes: same text, limit 1
 count: 1
 OpsCode in this order: 8073
 sql, executed 1x:
-  select opscodeimp0_.{9 columns}
-  from OPS_CODE opscodeimp0_
-  where ((opscodeimp0_.TEXT ilike ?)=true or (opscodeimp0_.FIRST_CODE ilike ?)=true) and opscodeimp0_.REVISION=? and opscodeimp0_.FIRST_CODE<>? and (opscodeimp0_.FIRST_CODE is not null)
-  order by opscodeimp0_.TEXT asc, opscodeimp0_.ID asc
-  limit ?
+  select oci1_0.{9 columns}
+  from OPS_CODE oci1_0
+  where (((oci1_0.TEXT ilike ?)=true or (oci1_0.FIRST_CODE ilike ?)=true)) and oci1_0.REVISION=? and (oci1_0.FIRST_CODE<>? and oci1_0.FIRST_CODE is not null)
+  order by oci1_0.TEXT,oci1_0.ID
+  fetch first ? rows only
   -- '%gastro%', 'gastro', 'ops2011alpha_edv_ascii_20111031', '', 1
 
 == getProcedureCount: revision
 value: 3
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from OPS_CODE opscodeimp0_
-  inner join PROCEDURE procedures1_ on opscodeimp0_.ID=procedures1_.CODE_FK
-  where opscodeimp0_.REVISION=?
+  select count(*)
+  from OPS_CODE oci1_0
+  join PROCEDURE p1_0 on oci1_0.ID=p1_0.CODE_FK
+  where oci1_0.REVISION=?
   -- 'ops2011alpha_edv_ascii_20111031'
 
 == getProcedureCount: old revision
 value: 1
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from OPS_CODE opscodeimp0_
-  inner join PROCEDURE procedures1_ on opscodeimp0_.ID=procedures1_.CODE_FK
-  where opscodeimp0_.REVISION=?
+  select count(*)
+  from OPS_CODE oci1_0
+  join PROCEDURE p1_0 on oci1_0.ID=p1_0.CODE_FK
+  where oci1_0.REVISION=?
   -- 'ops2010alpha_edv_ascii_20101031'
 
 == getProcedureCount: no revision
 value: 0
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from OPS_CODE opscodeimp0_
-  inner join PROCEDURE procedures1_ on opscodeimp0_.ID=procedures1_.CODE_FK
-  where opscodeimp0_.REVISION=?
+  select count(*)
+  from OPS_CODE oci1_0
+  join PROCEDURE p1_0 on oci1_0.ID=p1_0.CODE_FK
+  where oci1_0.REVISION=?
   -- null
 

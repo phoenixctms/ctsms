@@ -2,355 +2,355 @@
 count: 10
 Inquiry in this order: 602 603 601 7025 7026 604 7024 7022 7021 7023
 sql, executed 1x:
-  select inquiryimp0_.{23 columns}
-  from INQUIRY inquiryimp0_
-  order by inquiryimp0_.TRIAL_FK asc, inquiryimp0_.CATEGORY asc, inquiryimp0_.POSITION asc
+  select ii1_0.{23 columns}
+  from INQUIRY ii1_0
+  order by ii1_0.TRIAL_FK,ii1_0.CATEGORY,ii1_0.POSITION
 
 == findAllSortedByName: empty infix, limit 3
 count: 3
 Inquiry in this order: 602 603 601
 sql, executed 1x:
-  select inquiryimp0_.{23 columns}
-  from INQUIRY inquiryimp0_
-  order by inquiryimp0_.TRIAL_FK asc, inquiryimp0_.CATEGORY asc, inquiryimp0_.POSITION asc
-  limit ?
+  select ii1_0.{23 columns}
+  from INQUIRY ii1_0
+  order by ii1_0.TRIAL_FK,ii1_0.CATEGORY,ii1_0.POSITION
+  fetch first ? rows only
   -- 3
 
 == findAllSortedByName: category
 count: 4
 Inquiry in this order: 7025 7026 7022 7021
 sql, executed 1x:
-  select inquiryimp0_.ID, trialimpl2_.ID, inputfield1_.ID, inquiryimp0_.{22 columns}, trialimpl2_.{31 columns}, inputfield1_.{45 columns}
-  from INQUIRY inquiryimp0_
-  inner join INPUT_FIELD inputfield1_ on inquiryimp0_.FIELD_FK=inputfield1_.ID
-  inner join TRIAL trialimpl2_ on inquiryimp0_.TRIAL_FK=trialimpl2_.ID
-  where (inquiryimp0_.CATEGORY ilike ?)=true or (inputfield1_.NAME_L10N_KEY ilike ?)=true or (inputfield1_.TITLE_L10N_KEY ilike ?)=true or (trialimpl2_.NAME ilike ?)=true or (inquiryimp0_.TITLE_L10N_KEY ilike ?)=true or (lower(case when (inquiryimp0_.CATEGORY is not null and length(inquiryimp0_.CATEGORY) > 0) then concat((select t.name
+  select ii1_0.{23 columns},t1_0.{32 columns},f1_0.{46 columns}
+  from INQUIRY ii1_0
+  join INPUT_FIELD f1_0 on f1_0.ID=ii1_0.FIELD_FK
+  join TRIAL t1_0 on t1_0.ID=ii1_0.TRIAL_FK
+  where ((ii1_0.CATEGORY ilike ?)=true or (f1_0.NAME_L10N_KEY ilike ?)=true or (f1_0.TITLE_L10N_KEY ilike ?)=true or (t1_0.NAME ilike ?)=true or (ii1_0.TITLE_L10N_KEY ilike ?)=true or (lower(case when (ii1_0.CATEGORY is not null and length(ii1_0.CATEGORY) > 0) then concat((select t.name
   from trial t
-  where t.id = inquiryimp0_.TRIAL_FK), ' - ', inquiryimp0_.CATEGORY, ' - ', cast(inquiryimp0_.POSITION as varchar), '. ', (select f.name_l10n_key
+  where t.id = ii1_0.TRIAL_FK), ' - ', ii1_0.CATEGORY, ' - ', cast(ii1_0.POSITION as varchar), '. ', (select f.name_l10n_key
   from input_field f
-  where f.id = inquiryimp0_.FIELD_FK)) else concat((select t.name
+  where f.id = ii1_0.FIELD_FK)) else concat((select t.name
   from trial t
-  where t.id = inquiryimp0_.TRIAL_FK), ' - ', cast(inquiryimp0_.POSITION as varchar), '. ', (select f.name_l10n_key
+  where t.id = ii1_0.TRIAL_FK), ' - ', cast(ii1_0.POSITION as varchar), '. ', (select f.name_l10n_key
   from input_field f
-  where f.id = inquiryimp0_.FIELD_FK)) end) like ?)=true
-  order by inquiryimp0_.TRIAL_FK asc, inquiryimp0_.CATEGORY asc, inquiryimp0_.POSITION asc
-  limit ?
+  where f.id = ii1_0.FIELD_FK)) end) like ?)=true)
+  order by t1_0.ID,ii1_0.CATEGORY,ii1_0.POSITION
+  fetch first ? rows only
   -- '%body%', '%body%', '%body%', '%body%', '%body%', '%body%', 100
 
 == findAllSortedByName: field name
 count: 1
 Inquiry in this order: 7024
 sql, executed 1x:
-  select inquiryimp0_.ID, trialimpl2_.ID, inputfield1_.ID, inquiryimp0_.{22 columns}, trialimpl2_.{31 columns}, inputfield1_.{45 columns}
-  from INQUIRY inquiryimp0_
-  inner join INPUT_FIELD inputfield1_ on inquiryimp0_.FIELD_FK=inputfield1_.ID
-  inner join TRIAL trialimpl2_ on inquiryimp0_.TRIAL_FK=trialimpl2_.ID
-  where (inquiryimp0_.CATEGORY ilike ?)=true or (inputfield1_.NAME_L10N_KEY ilike ?)=true or (inputfield1_.TITLE_L10N_KEY ilike ?)=true or (trialimpl2_.NAME ilike ?)=true or (inquiryimp0_.TITLE_L10N_KEY ilike ?)=true or (lower(case when (inquiryimp0_.CATEGORY is not null and length(inquiryimp0_.CATEGORY) > 0) then concat((select t.name
+  select ii1_0.{23 columns},t1_0.{32 columns},f1_0.{46 columns}
+  from INQUIRY ii1_0
+  join INPUT_FIELD f1_0 on f1_0.ID=ii1_0.FIELD_FK
+  join TRIAL t1_0 on t1_0.ID=ii1_0.TRIAL_FK
+  where ((ii1_0.CATEGORY ilike ?)=true or (f1_0.NAME_L10N_KEY ilike ?)=true or (f1_0.TITLE_L10N_KEY ilike ?)=true or (t1_0.NAME ilike ?)=true or (ii1_0.TITLE_L10N_KEY ilike ?)=true or (lower(case when (ii1_0.CATEGORY is not null and length(ii1_0.CATEGORY) > 0) then concat((select t.name
   from trial t
-  where t.id = inquiryimp0_.TRIAL_FK), ' - ', inquiryimp0_.CATEGORY, ' - ', cast(inquiryimp0_.POSITION as varchar), '. ', (select f.name_l10n_key
+  where t.id = ii1_0.TRIAL_FK), ' - ', ii1_0.CATEGORY, ' - ', cast(ii1_0.POSITION as varchar), '. ', (select f.name_l10n_key
   from input_field f
-  where f.id = inquiryimp0_.FIELD_FK)) else concat((select t.name
+  where f.id = ii1_0.FIELD_FK)) else concat((select t.name
   from trial t
-  where t.id = inquiryimp0_.TRIAL_FK), ' - ', cast(inquiryimp0_.POSITION as varchar), '. ', (select f.name_l10n_key
+  where t.id = ii1_0.TRIAL_FK), ' - ', cast(ii1_0.POSITION as varchar), '. ', (select f.name_l10n_key
   from input_field f
-  where f.id = inquiryimp0_.FIELD_FK)) end) like ?)=true
-  order by inquiryimp0_.TRIAL_FK asc, inquiryimp0_.CATEGORY asc, inquiryimp0_.POSITION asc
-  limit ?
+  where f.id = ii1_0.FIELD_FK)) end) like ?)=true)
+  order by t1_0.ID,ii1_0.CATEGORY,ii1_0.POSITION
+  fetch first ? rows only
   -- '%sketch%', '%sketch%', '%sketch%', '%sketch%', '%sketch%', '%sketch%', 100
 
 == findAllSortedByName: field title
 count: 2
 Inquiry in this order: 7026 7021
 sql, executed 1x:
-  select inquiryimp0_.ID, trialimpl2_.ID, inputfield1_.ID, inquiryimp0_.{22 columns}, trialimpl2_.{31 columns}, inputfield1_.{45 columns}
-  from INQUIRY inquiryimp0_
-  inner join INPUT_FIELD inputfield1_ on inquiryimp0_.FIELD_FK=inputfield1_.ID
-  inner join TRIAL trialimpl2_ on inquiryimp0_.TRIAL_FK=trialimpl2_.ID
-  where (inquiryimp0_.CATEGORY ilike ?)=true or (inputfield1_.NAME_L10N_KEY ilike ?)=true or (inputfield1_.TITLE_L10N_KEY ilike ?)=true or (trialimpl2_.NAME ilike ?)=true or (inquiryimp0_.TITLE_L10N_KEY ilike ?)=true or (lower(case when (inquiryimp0_.CATEGORY is not null and length(inquiryimp0_.CATEGORY) > 0) then concat((select t.name
+  select ii1_0.{23 columns},t1_0.{32 columns},f1_0.{46 columns}
+  from INQUIRY ii1_0
+  join INPUT_FIELD f1_0 on f1_0.ID=ii1_0.FIELD_FK
+  join TRIAL t1_0 on t1_0.ID=ii1_0.TRIAL_FK
+  where ((ii1_0.CATEGORY ilike ?)=true or (f1_0.NAME_L10N_KEY ilike ?)=true or (f1_0.TITLE_L10N_KEY ilike ?)=true or (t1_0.NAME ilike ?)=true or (ii1_0.TITLE_L10N_KEY ilike ?)=true or (lower(case when (ii1_0.CATEGORY is not null and length(ii1_0.CATEGORY) > 0) then concat((select t.name
   from trial t
-  where t.id = inquiryimp0_.TRIAL_FK), ' - ', inquiryimp0_.CATEGORY, ' - ', cast(inquiryimp0_.POSITION as varchar), '. ', (select f.name_l10n_key
+  where t.id = ii1_0.TRIAL_FK), ' - ', ii1_0.CATEGORY, ' - ', cast(ii1_0.POSITION as varchar), '. ', (select f.name_l10n_key
   from input_field f
-  where f.id = inquiryimp0_.FIELD_FK)) else concat((select t.name
+  where f.id = ii1_0.FIELD_FK)) else concat((select t.name
   from trial t
-  where t.id = inquiryimp0_.TRIAL_FK), ' - ', cast(inquiryimp0_.POSITION as varchar), '. ', (select f.name_l10n_key
+  where t.id = ii1_0.TRIAL_FK), ' - ', cast(ii1_0.POSITION as varchar), '. ', (select f.name_l10n_key
   from input_field f
-  where f.id = inquiryimp0_.FIELD_FK)) end) like ?)=true
-  order by inquiryimp0_.TRIAL_FK asc, inquiryimp0_.CATEGORY asc, inquiryimp0_.POSITION asc
-  limit ?
+  where f.id = ii1_0.FIELD_FK)) end) like ?)=true)
+  order by t1_0.ID,ii1_0.CATEGORY,ii1_0.POSITION
+  fetch first ? rows only
   -- '%in kg%', '%in kg%', '%in kg%', '%in kg%', '%in kg%', '%in kg%', 100
 
 == findAllSortedByName: trial name
 count: 4
 Inquiry in this order: 7024 7022 7021 7023
 sql, executed 1x:
-  select inquiryimp0_.ID, trialimpl2_.ID, inputfield1_.ID, inquiryimp0_.{22 columns}, trialimpl2_.{31 columns}, inputfield1_.{45 columns}
-  from INQUIRY inquiryimp0_
-  inner join INPUT_FIELD inputfield1_ on inquiryimp0_.FIELD_FK=inputfield1_.ID
-  inner join TRIAL trialimpl2_ on inquiryimp0_.TRIAL_FK=trialimpl2_.ID
-  where (inquiryimp0_.CATEGORY ilike ?)=true or (inputfield1_.NAME_L10N_KEY ilike ?)=true or (inputfield1_.TITLE_L10N_KEY ilike ?)=true or (trialimpl2_.NAME ilike ?)=true or (inquiryimp0_.TITLE_L10N_KEY ilike ?)=true or (lower(case when (inquiryimp0_.CATEGORY is not null and length(inquiryimp0_.CATEGORY) > 0) then concat((select t.name
+  select ii1_0.{23 columns},t1_0.{32 columns},f1_0.{46 columns}
+  from INQUIRY ii1_0
+  join INPUT_FIELD f1_0 on f1_0.ID=ii1_0.FIELD_FK
+  join TRIAL t1_0 on t1_0.ID=ii1_0.TRIAL_FK
+  where ((ii1_0.CATEGORY ilike ?)=true or (f1_0.NAME_L10N_KEY ilike ?)=true or (f1_0.TITLE_L10N_KEY ilike ?)=true or (t1_0.NAME ilike ?)=true or (ii1_0.TITLE_L10N_KEY ilike ?)=true or (lower(case when (ii1_0.CATEGORY is not null and length(ii1_0.CATEGORY) > 0) then concat((select t.name
   from trial t
-  where t.id = inquiryimp0_.TRIAL_FK), ' - ', inquiryimp0_.CATEGORY, ' - ', cast(inquiryimp0_.POSITION as varchar), '. ', (select f.name_l10n_key
+  where t.id = ii1_0.TRIAL_FK), ' - ', ii1_0.CATEGORY, ' - ', cast(ii1_0.POSITION as varchar), '. ', (select f.name_l10n_key
   from input_field f
-  where f.id = inquiryimp0_.FIELD_FK)) else concat((select t.name
+  where f.id = ii1_0.FIELD_FK)) else concat((select t.name
   from trial t
-  where t.id = inquiryimp0_.TRIAL_FK), ' - ', cast(inquiryimp0_.POSITION as varchar), '. ', (select f.name_l10n_key
+  where t.id = ii1_0.TRIAL_FK), ' - ', cast(ii1_0.POSITION as varchar), '. ', (select f.name_l10n_key
   from input_field f
-  where f.id = inquiryimp0_.FIELD_FK)) end) like ?)=true
-  order by inquiryimp0_.TRIAL_FK asc, inquiryimp0_.CATEGORY asc, inquiryimp0_.POSITION asc
-  limit ?
+  where f.id = ii1_0.FIELD_FK)) end) like ?)=true)
+  order by t1_0.ID,ii1_0.CATEGORY,ii1_0.POSITION
+  fetch first ? rows only
   -- '%three%', '%three%', '%three%', '%three%', '%three%', '%three%', 100
 
 == findAllSortedByName: title
 count: 1
 Inquiry in this order: 7024
 sql, executed 1x:
-  select inquiryimp0_.ID, trialimpl2_.ID, inputfield1_.ID, inquiryimp0_.{22 columns}, trialimpl2_.{31 columns}, inputfield1_.{45 columns}
-  from INQUIRY inquiryimp0_
-  inner join INPUT_FIELD inputfield1_ on inquiryimp0_.FIELD_FK=inputfield1_.ID
-  inner join TRIAL trialimpl2_ on inquiryimp0_.TRIAL_FK=trialimpl2_.ID
-  where (inquiryimp0_.CATEGORY ilike ?)=true or (inputfield1_.NAME_L10N_KEY ilike ?)=true or (inputfield1_.TITLE_L10N_KEY ilike ?)=true or (trialimpl2_.NAME ilike ?)=true or (inquiryimp0_.TITLE_L10N_KEY ilike ?)=true or (lower(case when (inquiryimp0_.CATEGORY is not null and length(inquiryimp0_.CATEGORY) > 0) then concat((select t.name
+  select ii1_0.{23 columns},t1_0.{32 columns},f1_0.{46 columns}
+  from INQUIRY ii1_0
+  join INPUT_FIELD f1_0 on f1_0.ID=ii1_0.FIELD_FK
+  join TRIAL t1_0 on t1_0.ID=ii1_0.TRIAL_FK
+  where ((ii1_0.CATEGORY ilike ?)=true or (f1_0.NAME_L10N_KEY ilike ?)=true or (f1_0.TITLE_L10N_KEY ilike ?)=true or (t1_0.NAME ilike ?)=true or (ii1_0.TITLE_L10N_KEY ilike ?)=true or (lower(case when (ii1_0.CATEGORY is not null and length(ii1_0.CATEGORY) > 0) then concat((select t.name
   from trial t
-  where t.id = inquiryimp0_.TRIAL_FK), ' - ', inquiryimp0_.CATEGORY, ' - ', cast(inquiryimp0_.POSITION as varchar), '. ', (select f.name_l10n_key
+  where t.id = ii1_0.TRIAL_FK), ' - ', ii1_0.CATEGORY, ' - ', cast(ii1_0.POSITION as varchar), '. ', (select f.name_l10n_key
   from input_field f
-  where f.id = inquiryimp0_.FIELD_FK)) else concat((select t.name
+  where f.id = ii1_0.FIELD_FK)) else concat((select t.name
   from trial t
-  where t.id = inquiryimp0_.TRIAL_FK), ' - ', cast(inquiryimp0_.POSITION as varchar), '. ', (select f.name_l10n_key
+  where t.id = ii1_0.TRIAL_FK), ' - ', cast(ii1_0.POSITION as varchar), '. ', (select f.name_l10n_key
   from input_field f
-  where f.id = inquiryimp0_.FIELD_FK)) end) like ?)=true
-  order by inquiryimp0_.TRIAL_FK asc, inquiryimp0_.CATEGORY asc, inquiryimp0_.POSITION asc
-  limit ?
+  where f.id = ii1_0.FIELD_FK)) end) like ?)=true)
+  order by t1_0.ID,ii1_0.CATEGORY,ii1_0.POSITION
+  fetch first ? rows only
   -- '%draw%', '%draw%', '%draw%', '%draw%', '%draw%', '%draw%', 100
 
 == findAllSortedByName: translated category
 count: 1
 Inquiry in this order: 601
 sql, executed 1x:
-  select inquiryimp0_.ID, trialimpl2_.ID, inputfield1_.ID, inquiryimp0_.{22 columns}, trialimpl2_.{31 columns}, inputfield1_.{45 columns}
-  from INQUIRY inquiryimp0_
-  inner join INPUT_FIELD inputfield1_ on inquiryimp0_.FIELD_FK=inputfield1_.ID
-  inner join TRIAL trialimpl2_ on inquiryimp0_.TRIAL_FK=trialimpl2_.ID
-  where (inquiryimp0_.CATEGORY ilike ?)=true or (inputfield1_.NAME_L10N_KEY ilike ?)=true or (inputfield1_.TITLE_L10N_KEY ilike ?)=true or (trialimpl2_.NAME ilike ?)=true or (inquiryimp0_.TITLE_L10N_KEY ilike ?)=true or inquiryimp0_.CATEGORY in (?) or (lower(case when (inquiryimp0_.CATEGORY is not null and length(inquiryimp0_.CATEGORY) > 0) then concat((select t.name
+  select ii1_0.{23 columns},t1_0.{32 columns},f1_0.{46 columns}
+  from INQUIRY ii1_0
+  join INPUT_FIELD f1_0 on f1_0.ID=ii1_0.FIELD_FK
+  join TRIAL t1_0 on t1_0.ID=ii1_0.TRIAL_FK
+  where ((ii1_0.CATEGORY ilike ?)=true or (f1_0.NAME_L10N_KEY ilike ?)=true or (f1_0.TITLE_L10N_KEY ilike ?)=true or (t1_0.NAME ilike ?)=true or (ii1_0.TITLE_L10N_KEY ilike ?)=true or ii1_0.CATEGORY in (?) or (lower(case when (ii1_0.CATEGORY is not null and length(ii1_0.CATEGORY) > 0) then concat((select t.name
   from trial t
-  where t.id = inquiryimp0_.TRIAL_FK), ' - ', inquiryimp0_.CATEGORY, ' - ', cast(inquiryimp0_.POSITION as varchar), '. ', (select f.name_l10n_key
+  where t.id = ii1_0.TRIAL_FK), ' - ', ii1_0.CATEGORY, ' - ', cast(ii1_0.POSITION as varchar), '. ', (select f.name_l10n_key
   from input_field f
-  where f.id = inquiryimp0_.FIELD_FK)) else concat((select t.name
+  where f.id = ii1_0.FIELD_FK)) else concat((select t.name
   from trial t
-  where t.id = inquiryimp0_.TRIAL_FK), ' - ', cast(inquiryimp0_.POSITION as varchar), '. ', (select f.name_l10n_key
+  where t.id = ii1_0.TRIAL_FK), ' - ', cast(ii1_0.POSITION as varchar), '. ', (select f.name_l10n_key
   from input_field f
-  where f.id = inquiryimp0_.FIELD_FK)) end) like ?)=true
-  order by inquiryimp0_.TRIAL_FK asc, inquiryimp0_.CATEGORY asc, inquiryimp0_.POSITION asc
-  limit ?
+  where f.id = ii1_0.FIELD_FK)) end) like ?)=true)
+  order by t1_0.ID,ii1_0.CATEGORY,ii1_0.POSITION
+  fetch first ? rows only
   -- '%anamnesis%', '%anamnesis%', '%anamnesis%', '%anamnesis%', '%anamnesis%', 'category 2', '%anamnesis%', 100
 
 == findAllSortedByName: translated title
 count: 1
 Inquiry in this order: 7023
 sql, executed 1x:
-  select inquiryimp0_.ID, trialimpl2_.ID, inputfield1_.ID, inquiryimp0_.{22 columns}, trialimpl2_.{31 columns}, inputfield1_.{45 columns}
-  from INQUIRY inquiryimp0_
-  inner join INPUT_FIELD inputfield1_ on inquiryimp0_.FIELD_FK=inputfield1_.ID
-  inner join TRIAL trialimpl2_ on inquiryimp0_.TRIAL_FK=trialimpl2_.ID
-  where (inquiryimp0_.CATEGORY ilike ?)=true or (inputfield1_.NAME_L10N_KEY ilike ?)=true or (inputfield1_.TITLE_L10N_KEY ilike ?)=true or (trialimpl2_.NAME ilike ?)=true or (inquiryimp0_.TITLE_L10N_KEY ilike ?)=true or inputfield1_.LOCALIZED=? and (inquiryimp0_.TITLE_L10N_KEY in (?)) or inputfield1_.LOCALIZED=? and (inputfield1_.TITLE_L10N_KEY in (?)) or (lower(case when (inquiryimp0_.CATEGORY is not null and length(inquiryimp0_.CATEGORY) > 0) then concat((select t.name
+  select ii1_0.{23 columns},t1_0.{32 columns},f1_0.{46 columns}
+  from INQUIRY ii1_0
+  join INPUT_FIELD f1_0 on f1_0.ID=ii1_0.FIELD_FK
+  join TRIAL t1_0 on t1_0.ID=ii1_0.TRIAL_FK
+  where ((ii1_0.CATEGORY ilike ?)=true or (f1_0.NAME_L10N_KEY ilike ?)=true or (f1_0.TITLE_L10N_KEY ilike ?)=true or (t1_0.NAME ilike ?)=true or (ii1_0.TITLE_L10N_KEY ilike ?)=true or (f1_0.LOCALIZED=? and ii1_0.TITLE_L10N_KEY in (?)) or (f1_0.LOCALIZED=? and f1_0.TITLE_L10N_KEY in (?)) or (lower(case when (ii1_0.CATEGORY is not null and length(ii1_0.CATEGORY) > 0) then concat((select t.name
   from trial t
-  where t.id = inquiryimp0_.TRIAL_FK), ' - ', inquiryimp0_.CATEGORY, ' - ', cast(inquiryimp0_.POSITION as varchar), '. ', (select f.name_l10n_key
+  where t.id = ii1_0.TRIAL_FK), ' - ', ii1_0.CATEGORY, ' - ', cast(ii1_0.POSITION as varchar), '. ', (select f.name_l10n_key
   from input_field f
-  where f.id = inquiryimp0_.FIELD_FK)) else concat((select t.name
+  where f.id = ii1_0.FIELD_FK)) else concat((select t.name
   from trial t
-  where t.id = inquiryimp0_.TRIAL_FK), ' - ', cast(inquiryimp0_.POSITION as varchar), '. ', (select f.name_l10n_key
+  where t.id = ii1_0.TRIAL_FK), ' - ', cast(ii1_0.POSITION as varchar), '. ', (select f.name_l10n_key
   from input_field f
-  where f.id = inquiryimp0_.FIELD_FK)) end) like ?)=true
-  order by inquiryimp0_.TRIAL_FK asc, inquiryimp0_.CATEGORY asc, inquiryimp0_.POSITION asc
-  limit ?
+  where f.id = ii1_0.FIELD_FK)) end) like ?)=true)
+  order by t1_0.ID,ii1_0.CATEGORY,ii1_0.POSITION
+  fetch first ? rows only
   -- '%meal%', '%meal%', '%meal%', '%meal%', '%meal%', true, 'title 7023', true, 'title 7023', '%meal%', 100
 
 == findAllSortedByName: translated field name
 count: 1
 Inquiry in this order: 7023
 sql, executed 1x:
-  select inquiryimp0_.ID, trialimpl2_.ID, inputfield1_.ID, inquiryimp0_.{22 columns}, trialimpl2_.{31 columns}, inputfield1_.{45 columns}
-  from INQUIRY inquiryimp0_
-  inner join INPUT_FIELD inputfield1_ on inquiryimp0_.FIELD_FK=inputfield1_.ID
-  inner join TRIAL trialimpl2_ on inquiryimp0_.TRIAL_FK=trialimpl2_.ID
-  where (inquiryimp0_.CATEGORY ilike ?)=true or (inputfield1_.NAME_L10N_KEY ilike ?)=true or (inputfield1_.TITLE_L10N_KEY ilike ?)=true or (trialimpl2_.NAME ilike ?)=true or (inquiryimp0_.TITLE_L10N_KEY ilike ?)=true or inputfield1_.LOCALIZED=? and (inputfield1_.NAME_L10N_KEY in (?)) or (lower(case when (inquiryimp0_.CATEGORY is not null and length(inquiryimp0_.CATEGORY) > 0) then concat((select t.name
+  select ii1_0.{23 columns},t1_0.{32 columns},f1_0.{46 columns}
+  from INQUIRY ii1_0
+  join INPUT_FIELD f1_0 on f1_0.ID=ii1_0.FIELD_FK
+  join TRIAL t1_0 on t1_0.ID=ii1_0.TRIAL_FK
+  where ((ii1_0.CATEGORY ilike ?)=true or (f1_0.NAME_L10N_KEY ilike ?)=true or (f1_0.TITLE_L10N_KEY ilike ?)=true or (t1_0.NAME ilike ?)=true or (ii1_0.TITLE_L10N_KEY ilike ?)=true or (f1_0.LOCALIZED=? and f1_0.NAME_L10N_KEY in (?)) or (lower(case when (ii1_0.CATEGORY is not null and length(ii1_0.CATEGORY) > 0) then concat((select t.name
   from trial t
-  where t.id = inquiryimp0_.TRIAL_FK), ' - ', inquiryimp0_.CATEGORY, ' - ', cast(inquiryimp0_.POSITION as varchar), '. ', (select f.name_l10n_key
+  where t.id = ii1_0.TRIAL_FK), ' - ', ii1_0.CATEGORY, ' - ', cast(ii1_0.POSITION as varchar), '. ', (select f.name_l10n_key
   from input_field f
-  where f.id = inquiryimp0_.FIELD_FK)) else concat((select t.name
+  where f.id = ii1_0.FIELD_FK)) else concat((select t.name
   from trial t
-  where t.id = inquiryimp0_.TRIAL_FK), ' - ', cast(inquiryimp0_.POSITION as varchar), '. ', (select f.name_l10n_key
+  where t.id = ii1_0.TRIAL_FK), ' - ', cast(ii1_0.POSITION as varchar), '. ', (select f.name_l10n_key
   from input_field f
-  where f.id = inquiryimp0_.FIELD_FK)) end) like ?)=true
-  order by inquiryimp0_.TRIAL_FK asc, inquiryimp0_.CATEGORY asc, inquiryimp0_.POSITION asc
-  limit ?
+  where f.id = ii1_0.FIELD_FK)) end) like ?)=true)
+  order by t1_0.ID,ii1_0.CATEGORY,ii1_0.POSITION
+  fetch first ? rows only
   -- '%food%', '%food%', '%food%', '%food%', '%food%', true, 'inquiry nutrition', '%food%', 100
 
 == findAllSortedByName: unique name with category
 count: 1
 Inquiry in this order: 7021
 sql, executed 1x:
-  select inquiryimp0_.ID, trialimpl2_.ID, inputfield1_.ID, inquiryimp0_.{22 columns}, trialimpl2_.{31 columns}, inputfield1_.{45 columns}
-  from INQUIRY inquiryimp0_
-  inner join INPUT_FIELD inputfield1_ on inquiryimp0_.FIELD_FK=inputfield1_.ID
-  inner join TRIAL trialimpl2_ on inquiryimp0_.TRIAL_FK=trialimpl2_.ID
-  where (inquiryimp0_.CATEGORY ilike ?)=true or (inputfield1_.NAME_L10N_KEY ilike ?)=true or (inputfield1_.TITLE_L10N_KEY ilike ?)=true or (trialimpl2_.NAME ilike ?)=true or (inquiryimp0_.TITLE_L10N_KEY ilike ?)=true or (lower(case when (inquiryimp0_.CATEGORY is not null and length(inquiryimp0_.CATEGORY) > 0) then concat((select t.name
+  select ii1_0.{23 columns},t1_0.{32 columns},f1_0.{46 columns}
+  from INQUIRY ii1_0
+  join INPUT_FIELD f1_0 on f1_0.ID=ii1_0.FIELD_FK
+  join TRIAL t1_0 on t1_0.ID=ii1_0.TRIAL_FK
+  where ((ii1_0.CATEGORY ilike ?)=true or (f1_0.NAME_L10N_KEY ilike ?)=true or (f1_0.TITLE_L10N_KEY ilike ?)=true or (t1_0.NAME ilike ?)=true or (ii1_0.TITLE_L10N_KEY ilike ?)=true or (lower(case when (ii1_0.CATEGORY is not null and length(ii1_0.CATEGORY) > 0) then concat((select t.name
   from trial t
-  where t.id = inquiryimp0_.TRIAL_FK), ' - ', inquiryimp0_.CATEGORY, ' - ', cast(inquiryimp0_.POSITION as varchar), '. ', (select f.name_l10n_key
+  where t.id = ii1_0.TRIAL_FK), ' - ', ii1_0.CATEGORY, ' - ', cast(ii1_0.POSITION as varchar), '. ', (select f.name_l10n_key
   from input_field f
-  where f.id = inquiryimp0_.FIELD_FK)) else concat((select t.name
+  where f.id = ii1_0.FIELD_FK)) else concat((select t.name
   from trial t
-  where t.id = inquiryimp0_.TRIAL_FK), ' - ', cast(inquiryimp0_.POSITION as varchar), '. ', (select f.name_l10n_key
+  where t.id = ii1_0.TRIAL_FK), ' - ', cast(ii1_0.POSITION as varchar), '. ', (select f.name_l10n_key
   from input_field f
-  where f.id = inquiryimp0_.FIELD_FK)) end) like ?)=true
-  order by inquiryimp0_.TRIAL_FK asc, inquiryimp0_.CATEGORY asc, inquiryimp0_.POSITION asc
-  limit ?
+  where f.id = ii1_0.FIELD_FK)) end) like ?)=true)
+  order by t1_0.ID,ii1_0.CATEGORY,ii1_0.POSITION
+  fetch first ? rows only
   -- '%trial-three - body - 2. inquiry%', '%trial-three - body - 2. inquiry%', '%trial-three - body - 2. inquiry%', '%trial-three - body - 2. inquiry%', '%trial-three - body - 2. inquiry%', '%trial-three - body - 2. inquiry%', 100
 
 == findAllSortedByName: unique name without category
 count: 1
 Inquiry in this order: 7024
 sql, executed 1x:
-  select inquiryimp0_.ID, trialimpl2_.ID, inputfield1_.ID, inquiryimp0_.{22 columns}, trialimpl2_.{31 columns}, inputfield1_.{45 columns}
-  from INQUIRY inquiryimp0_
-  inner join INPUT_FIELD inputfield1_ on inquiryimp0_.FIELD_FK=inputfield1_.ID
-  inner join TRIAL trialimpl2_ on inquiryimp0_.TRIAL_FK=trialimpl2_.ID
-  where (inquiryimp0_.CATEGORY ilike ?)=true or (inputfield1_.NAME_L10N_KEY ilike ?)=true or (inputfield1_.TITLE_L10N_KEY ilike ?)=true or (trialimpl2_.NAME ilike ?)=true or (inquiryimp0_.TITLE_L10N_KEY ilike ?)=true or (lower(case when (inquiryimp0_.CATEGORY is not null and length(inquiryimp0_.CATEGORY) > 0) then concat((select t.name
+  select ii1_0.{23 columns},t1_0.{32 columns},f1_0.{46 columns}
+  from INQUIRY ii1_0
+  join INPUT_FIELD f1_0 on f1_0.ID=ii1_0.FIELD_FK
+  join TRIAL t1_0 on t1_0.ID=ii1_0.TRIAL_FK
+  where ((ii1_0.CATEGORY ilike ?)=true or (f1_0.NAME_L10N_KEY ilike ?)=true or (f1_0.TITLE_L10N_KEY ilike ?)=true or (t1_0.NAME ilike ?)=true or (ii1_0.TITLE_L10N_KEY ilike ?)=true or (lower(case when (ii1_0.CATEGORY is not null and length(ii1_0.CATEGORY) > 0) then concat((select t.name
   from trial t
-  where t.id = inquiryimp0_.TRIAL_FK), ' - ', inquiryimp0_.CATEGORY, ' - ', cast(inquiryimp0_.POSITION as varchar), '. ', (select f.name_l10n_key
+  where t.id = ii1_0.TRIAL_FK), ' - ', ii1_0.CATEGORY, ' - ', cast(ii1_0.POSITION as varchar), '. ', (select f.name_l10n_key
   from input_field f
-  where f.id = inquiryimp0_.FIELD_FK)) else concat((select t.name
+  where f.id = ii1_0.FIELD_FK)) else concat((select t.name
   from trial t
-  where t.id = inquiryimp0_.TRIAL_FK), ' - ', cast(inquiryimp0_.POSITION as varchar), '. ', (select f.name_l10n_key
+  where t.id = ii1_0.TRIAL_FK), ' - ', cast(ii1_0.POSITION as varchar), '. ', (select f.name_l10n_key
   from input_field f
-  where f.id = inquiryimp0_.FIELD_FK)) end) like ?)=true
-  order by inquiryimp0_.TRIAL_FK asc, inquiryimp0_.CATEGORY asc, inquiryimp0_.POSITION asc
-  limit ?
+  where f.id = ii1_0.FIELD_FK)) end) like ?)=true)
+  order by t1_0.ID,ii1_0.CATEGORY,ii1_0.POSITION
+  fetch first ? rows only
   -- '%trial-three - 4. inquiry sk%', '%trial-three - 4. inquiry sk%', '%trial-three - 4. inquiry sk%', '%trial-three - 4. inquiry sk%', '%trial-three - 4. inquiry sk%', '%trial-three - 4. inquiry sk%', 100
 
 == findByDepartmentActiveExcelSorted: all
 count: 10
 Inquiry in this order: 602 603 601 7025 7026 604 7024 7022 7021 7023
 sql, executed 1x:
-  select inquiryimp0_.{23 columns}
-  from INQUIRY inquiryimp0_
-  order by inquiryimp0_.TRIAL_FK asc, inquiryimp0_.CATEGORY asc, inquiryimp0_.POSITION asc
+  select ii1_0.{23 columns}
+  from INQUIRY ii1_0
+  order by ii1_0.TRIAL_FK,ii1_0.CATEGORY,ii1_0.POSITION
 
 == findByDepartmentActiveExcelSorted: department, active
 count: 5
 Inquiry in this order: 602 601 7024 7022 7021
 sql, executed 1x:
-  select inquiryimp0_.ID, trialimpl1_.ID, inquiryimp0_.{22 columns}, trialimpl1_.{31 columns}
-  from INQUIRY inquiryimp0_
-  inner join TRIAL trialimpl1_ on inquiryimp0_.TRIAL_FK=trialimpl1_.ID
-  where trialimpl1_.DEPARTMENT_FK=? and inquiryimp0_.ACTIVE=?
-  order by inquiryimp0_.TRIAL_FK asc, inquiryimp0_.CATEGORY asc, inquiryimp0_.POSITION asc
+  select ii1_0.{23 columns},t1_0.{32 columns}
+  from INQUIRY ii1_0
+  join TRIAL t1_0 on t1_0.ID=ii1_0.TRIAL_FK
+  where t1_0.DEPARTMENT_FK=? and ii1_0.ACTIVE=?
+  order by t1_0.ID,ii1_0.CATEGORY,ii1_0.POSITION
   -- 101, true
 
 == findByDepartmentActiveExcelSorted: inactive, not on signup
 count: 2
 Inquiry in this order: 603 7023
 sql, executed 1x:
-  select inquiryimp0_.{23 columns}
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.ACTIVE=? and inquiryimp0_.ACTIVE_SIGNUP=?
-  order by inquiryimp0_.TRIAL_FK asc, inquiryimp0_.CATEGORY asc, inquiryimp0_.POSITION asc
+  select ii1_0.{23 columns}
+  from INQUIRY ii1_0
+  where ii1_0.ACTIVE=? and ii1_0.ACTIVE_SIGNUP=?
+  order by ii1_0.TRIAL_FK,ii1_0.CATEGORY,ii1_0.POSITION
   -- false, false
 
 == findByDepartmentActiveExcelSorted: Excel
 count: 3
 Inquiry in this order: 7025 7024 7021
 sql, executed 1x:
-  select inquiryimp0_.{23 columns}
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.EXCEL_VALUE=? or inquiryimp0_.EXCEL_DATE=?
-  order by inquiryimp0_.TRIAL_FK asc, inquiryimp0_.CATEGORY asc, inquiryimp0_.POSITION asc
+  select ii1_0.{23 columns}
+  from INQUIRY ii1_0
+  where (ii1_0.EXCEL_VALUE=? or ii1_0.EXCEL_DATE=?)
+  order by ii1_0.TRIAL_FK,ii1_0.CATEGORY,ii1_0.POSITION
   -- true, true
 
 == findByDepartmentActiveExcelSorted: not in Excel
 count: 7
 Inquiry in this order: 602 603 601 7026 604 7022 7023
 sql, executed 1x:
-  select inquiryimp0_.{23 columns}
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.EXCEL_VALUE=? and inquiryimp0_.EXCEL_DATE=?
-  order by inquiryimp0_.TRIAL_FK asc, inquiryimp0_.CATEGORY asc, inquiryimp0_.POSITION asc
+  select ii1_0.{23 columns}
+  from INQUIRY ii1_0
+  where (ii1_0.EXCEL_VALUE=? and ii1_0.EXCEL_DATE=?)
+  order by ii1_0.TRIAL_FK,ii1_0.CATEGORY,ii1_0.POSITION
   -- false, false
 
 == findByDepartmentActiveExcelSorted: with values
 count: 2
 Inquiry in this order: 7025 604
 sql, executed 1x:
-  select inquiryimp0_.ID, trialimpl1_.ID, inquiryimp0_.{22 columns}, trialimpl1_.{31 columns}
-  from INQUIRY inquiryimp0_
-  inner join TRIAL trialimpl1_ on inquiryimp0_.TRIAL_FK=trialimpl1_.ID
-  where trialimpl1_.DEPARTMENT_FK=? and (select count(inquiryval2_.INQUIRY_FK)
-  from INQUIRY_VALUE inquiryval2_
-  where inquiryimp0_.ID = inquiryval2_.INQUIRY_FK)>?
-  order by inquiryimp0_.TRIAL_FK asc, inquiryimp0_.CATEGORY asc, inquiryimp0_.POSITION asc
+  select ii1_0.{23 columns},t1_0.{32 columns}
+  from INQUIRY ii1_0
+  join TRIAL t1_0 on t1_0.ID=ii1_0.TRIAL_FK
+  where t1_0.DEPARTMENT_FK=? and (select count(*)
+  from INQUIRY_VALUE iv1_0
+  where ii1_0.ID=iv1_0.INQUIRY_FK)>?
+  order by t1_0.ID,ii1_0.CATEGORY,ii1_0.POSITION
   -- 102, 0
 
 == findByDepartmentActiveExcelSorted: without values
 count: 1
 Inquiry in this order: 7026
 sql, executed 1x:
-  select inquiryimp0_.{23 columns}
-  from INQUIRY inquiryimp0_
-  where (select count(inquiryval1_.INQUIRY_FK)
-  from INQUIRY_VALUE inquiryval1_
-  where inquiryimp0_.ID = inquiryval1_.INQUIRY_FK)=?
-  order by inquiryimp0_.TRIAL_FK asc, inquiryimp0_.CATEGORY asc, inquiryimp0_.POSITION asc
+  select ii1_0.{23 columns}
+  from INQUIRY ii1_0
+  where (select count(*)
+  from INQUIRY_VALUE iv1_0
+  where ii1_0.ID=iv1_0.INQUIRY_FK)=?
+  order by ii1_0.TRIAL_FK,ii1_0.CATEGORY,ii1_0.POSITION
   -- 0
 
 == findByL10nKeys: title
 count: 1
 Inquiry in any order: 7023
 sql, executed 1x:
-  select inquiryimp0_.ID, inputfield1_.ID, inquiryimp0_.{22 columns}, inputfield1_.{45 columns}
-  from INQUIRY inquiryimp0_
-  inner join INPUT_FIELD inputfield1_ on inquiryimp0_.FIELD_FK=inputfield1_.ID
-  where inputfield1_.LOCALIZED=? and (inquiryimp0_.TITLE_L10N_KEY in (? , ?) or inquiryimp0_.COMMENT_L10N_KEY in (? , ?))
+  select ii1_0.{23 columns},f1_0.{46 columns}
+  from INQUIRY ii1_0
+  join INPUT_FIELD f1_0 on f1_0.ID=ii1_0.FIELD_FK
+  where f1_0.LOCALIZED=? and (ii1_0.TITLE_L10N_KEY in (?,?) or ii1_0.COMMENT_L10N_KEY in (?,?))
   -- true, 'Drawing', 'title 7023', 'Drawing', 'title 7023'
 
 == findByL10nKeys: comment
 count: 1
 Inquiry in any order: 7023
 sql, executed 1x:
-  select inquiryimp0_.ID, inputfield1_.ID, inquiryimp0_.{22 columns}, inputfield1_.{45 columns}
-  from INQUIRY inquiryimp0_
-  inner join INPUT_FIELD inputfield1_ on inquiryimp0_.FIELD_FK=inputfield1_.ID
-  where inputfield1_.LOCALIZED=? and (inquiryimp0_.TITLE_L10N_KEY in (?) or inquiryimp0_.COMMENT_L10N_KEY in (?))
+  select ii1_0.{23 columns},f1_0.{46 columns}
+  from INQUIRY ii1_0
+  join INPUT_FIELD f1_0 on f1_0.ID=ii1_0.FIELD_FK
+  where f1_0.LOCALIZED=? and (ii1_0.TITLE_L10N_KEY in (?) or ii1_0.COMMENT_L10N_KEY in (?))
   -- true, 'comment 7023', 'comment 7023'
 
 == findByL10nKeys: no keys
 count: 0
 in any order: 
 sql, executed 1x:
-  select inquiryimp0_.ID, inputfield1_.ID, inquiryimp0_.{22 columns}, inputfield1_.{45 columns}
-  from INQUIRY inquiryimp0_
-  inner join INPUT_FIELD inputfield1_ on inquiryimp0_.FIELD_FK=inputfield1_.ID
-  where inputfield1_.LOCALIZED=? and (1=0)=true
+  select ii1_0.{23 columns},f1_0.{46 columns}
+  from INQUIRY ii1_0
+  join INPUT_FIELD f1_0 on f1_0.ID=ii1_0.FIELD_FK
+  where f1_0.LOCALIZED=? and (1=0)=true
   -- true
 
 == findByL10nKeys: null
 count: 0
 in any order: 
 sql, executed 1x:
-  select inquiryimp0_.ID, inputfield1_.ID, inquiryimp0_.{22 columns}, inputfield1_.{45 columns}
-  from INQUIRY inquiryimp0_
-  inner join INPUT_FIELD inputfield1_ on inquiryimp0_.FIELD_FK=inputfield1_.ID
-  where inputfield1_.LOCALIZED=? and (1=0)=true
+  select ii1_0.{23 columns},f1_0.{46 columns}
+  from INQUIRY ii1_0
+  join INPUT_FIELD f1_0 on f1_0.ID=ii1_0.FIELD_FK
+  where f1_0.LOCALIZED=? and (1=0)=true
   -- true
 
 == findByParticipantsActiveSorted: all
 count: 10
 Inquiry in this order: 602 603 601 7025 7026 604 7024 7022 7021 7023
 sql, executed 1x:
-  select distinct inquiryimp0_.ID as col_0_0_, inquiryimp0_.TRIAL_FK as col_1_0_, inquiryimp0_.CATEGORY as col_2_0_, inquiryimp0_.POSITION as col_3_0_
-  from INQUIRY inquiryimp0_
-  order by inquiryimp0_.TRIAL_FK asc, inquiryimp0_.CATEGORY asc, inquiryimp0_.POSITION asc
+  select distinct ii1_0.{4 columns}
+  from INQUIRY ii1_0
+  order by ii1_0.TRIAL_FK,ii1_0.CATEGORY,ii1_0.POSITION
 sql, executed 10x:
-  select inquiryimp0_.{23 columns}
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.ID=?
+  select ii1_0.{23 columns}
+  from INQUIRY ii1_0
+  where ii1_0.ID=?
   -- 602
   -- 603
   -- 601
@@ -366,18 +366,18 @@ sql, executed 10x:
 count: 7
 Inquiry in this order: 602 603 601 7025 7022 7021 7023
 sql, executed 1x:
-  select distinct inquiryimp0_.ID as col_0_0_, inquiryimp0_.TRIAL_FK as col_1_0_, inquiryimp0_.CATEGORY as col_2_0_, inquiryimp0_.POSITION as col_3_0_
-  from INQUIRY inquiryimp0_
-  inner join INQUIRY_VALUE inquiryval1_ on inquiryimp0_.ID=inquiryval1_.INQUIRY_FK
-  inner join PROBAND probandimp2_ on inquiryval1_.PROBAND_FK=probandimp2_.ID
-  inner join PROBAND_LIST_ENTRY trialparti3_ on probandimp2_.ID=trialparti3_.PROBAND_FK
-  where trialparti3_.TRIAL_FK=?
-  order by inquiryimp0_.TRIAL_FK asc, inquiryimp0_.CATEGORY asc, inquiryimp0_.POSITION asc
+  select distinct ii1_0.{4 columns}
+  from INQUIRY ii1_0
+  join INQUIRY_VALUE iv1_0 on ii1_0.ID=iv1_0.INQUIRY_FK
+  join PROBAND p1_0 on p1_0.ID=iv1_0.PROBAND_FK
+  join PROBAND_LIST_ENTRY tp1_0 on p1_0.ID=tp1_0.PROBAND_FK
+  where tp1_0.TRIAL_FK=?
+  order by ii1_0.TRIAL_FK,ii1_0.CATEGORY,ii1_0.POSITION
   -- 321
 sql, executed 7x:
-  select inquiryimp0_.{23 columns}
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.ID=?
+  select ii1_0.{23 columns}
+  from INQUIRY ii1_0
+  where ii1_0.ID=?
   -- 602
   -- 603
   -- 601
@@ -390,18 +390,18 @@ sql, executed 7x:
 count: 3
 Inquiry in this order: 601 604 7021
 sql, executed 1x:
-  select distinct inquiryimp0_.ID as col_0_0_, inquiryimp0_.TRIAL_FK as col_1_0_, inquiryimp0_.CATEGORY as col_2_0_, inquiryimp0_.POSITION as col_3_0_
-  from INQUIRY inquiryimp0_
-  inner join INQUIRY_VALUE inquiryval1_ on inquiryimp0_.ID=inquiryval1_.INQUIRY_FK
-  inner join PROBAND probandimp2_ on inquiryval1_.PROBAND_FK=probandimp2_.ID
-  inner join PROBAND_LIST_ENTRY trialparti3_ on probandimp2_.ID=trialparti3_.PROBAND_FK
-  where inquiryimp0_.ACTIVE=? and inquiryimp0_.ACTIVE_SIGNUP=? and trialparti3_.TRIAL_FK=?
-  order by inquiryimp0_.TRIAL_FK asc, inquiryimp0_.CATEGORY asc, inquiryimp0_.POSITION asc
+  select distinct ii1_0.{4 columns}
+  from INQUIRY ii1_0
+  join INQUIRY_VALUE iv1_0 on ii1_0.ID=iv1_0.INQUIRY_FK
+  join PROBAND p1_0 on p1_0.ID=iv1_0.PROBAND_FK
+  join PROBAND_LIST_ENTRY tp1_0 on p1_0.ID=tp1_0.PROBAND_FK
+  where ii1_0.ACTIVE=? and ii1_0.ACTIVE_SIGNUP=? and tp1_0.TRIAL_FK=?
+  order by ii1_0.TRIAL_FK,ii1_0.CATEGORY,ii1_0.POSITION
   -- true, true, 322
 sql, executed 3x:
-  select inquiryimp0_.{23 columns}
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.ID=?
+  select ii1_0.{23 columns}
+  from INQUIRY ii1_0
+  where ii1_0.ID=?
   -- 601
   -- 604
   -- 7021
@@ -410,15 +410,15 @@ sql, executed 3x:
 count: 2
 Inquiry in this order: 603 7023
 sql, executed 1x:
-  select distinct inquiryimp0_.ID as col_0_0_, inquiryimp0_.TRIAL_FK as col_1_0_, inquiryimp0_.CATEGORY as col_2_0_, inquiryimp0_.POSITION as col_3_0_
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.ACTIVE=?
-  order by inquiryimp0_.TRIAL_FK asc, inquiryimp0_.CATEGORY asc, inquiryimp0_.POSITION asc
+  select distinct ii1_0.{4 columns}
+  from INQUIRY ii1_0
+  where ii1_0.ACTIVE=?
+  order by ii1_0.TRIAL_FK,ii1_0.CATEGORY,ii1_0.POSITION
   -- false
 sql, executed 2x:
-  select inquiryimp0_.{23 columns}
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.ID=?
+  select ii1_0.{23 columns}
+  from INQUIRY ii1_0
+  where ii1_0.ID=?
   -- 603
   -- 7023
 
@@ -426,13 +426,13 @@ sql, executed 2x:
 count: 10
 Inquiry in this order: 602 603 601 7025 7026 604 7024 7022 7021 7023
 sql, executed 1x:
-  select distinct inquiryimp0_.ID as col_0_0_, inquiryimp0_.TRIAL_FK as col_1_0_, inquiryimp0_.CATEGORY as col_2_0_, inquiryimp0_.POSITION as col_3_0_
-  from INQUIRY inquiryimp0_
-  order by inquiryimp0_.TRIAL_FK asc, inquiryimp0_.CATEGORY asc, inquiryimp0_.POSITION asc
+  select distinct ii1_0.{4 columns}
+  from INQUIRY ii1_0
+  order by ii1_0.TRIAL_FK,ii1_0.CATEGORY,ii1_0.POSITION
 sql, executed 10x:
-  select inquiryimp0_.{23 columns}
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.ID=?
+  select ii1_0.{23 columns}
+  from INQUIRY ii1_0
+  where ii1_0.ID=?
   -- 602
   -- 603
   -- 601
@@ -448,30 +448,30 @@ sql, executed 10x:
 count: 1
 Inquiry in this order: 7022
 sql, executed 1x:
-  select distinct inquiryimp0_.ID as col_0_0_, inquiryimp0_.TRIAL_FK as col_1_0_, inquiryimp0_.CATEGORY as col_2_0_, inquiryimp0_.POSITION as col_3_0_
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.TRIAL_FK=? and inquiryimp0_.ACTIVE=? and inquiryimp0_.ACTIVE_SIGNUP=?
-  order by inquiryimp0_.TRIAL_FK asc, inquiryimp0_.CATEGORY asc, inquiryimp0_.POSITION asc
+  select distinct ii1_0.{4 columns}
+  from INQUIRY ii1_0
+  where ii1_0.TRIAL_FK=? and ii1_0.ACTIVE=? and ii1_0.ACTIVE_SIGNUP=?
+  order by ii1_0.TRIAL_FK,ii1_0.CATEGORY,ii1_0.POSITION
   -- 5001, true, false
 sql, executed 1x:
-  select inquiryimp0_.{23 columns}
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.ID=?
+  select ii1_0.{23 columns}
+  from INQUIRY ii1_0
+  where ii1_0.ID=?
   -- 7022
 
 == findByTrialActiveExcelProbandSorted: trial, Excel
 count: 2
 Inquiry in this order: 7024 7021
 sql, executed 1x:
-  select distinct inquiryimp0_.ID as col_0_0_, inquiryimp0_.TRIAL_FK as col_1_0_, inquiryimp0_.CATEGORY as col_2_0_, inquiryimp0_.POSITION as col_3_0_
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.TRIAL_FK=? and (inquiryimp0_.EXCEL_VALUE=? or inquiryimp0_.EXCEL_DATE=?)
-  order by inquiryimp0_.TRIAL_FK asc, inquiryimp0_.CATEGORY asc, inquiryimp0_.POSITION asc
+  select distinct ii1_0.{4 columns}
+  from INQUIRY ii1_0
+  where ii1_0.TRIAL_FK=? and (ii1_0.EXCEL_VALUE=? or ii1_0.EXCEL_DATE=?)
+  order by ii1_0.TRIAL_FK,ii1_0.CATEGORY,ii1_0.POSITION
   -- 5001, true, true
 sql, executed 2x:
-  select inquiryimp0_.{23 columns}
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.ID=?
+  select ii1_0.{23 columns}
+  from INQUIRY ii1_0
+  where ii1_0.ID=?
   -- 7024
   -- 7021
 
@@ -479,15 +479,15 @@ sql, executed 2x:
 count: 2
 Inquiry in this order: 7022 7023
 sql, executed 1x:
-  select distinct inquiryimp0_.ID as col_0_0_, inquiryimp0_.TRIAL_FK as col_1_0_, inquiryimp0_.CATEGORY as col_2_0_, inquiryimp0_.POSITION as col_3_0_
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.TRIAL_FK=? and inquiryimp0_.EXCEL_VALUE=? and inquiryimp0_.EXCEL_DATE=?
-  order by inquiryimp0_.TRIAL_FK asc, inquiryimp0_.CATEGORY asc, inquiryimp0_.POSITION asc
+  select distinct ii1_0.{4 columns}
+  from INQUIRY ii1_0
+  where ii1_0.TRIAL_FK=? and (ii1_0.EXCEL_VALUE=? and ii1_0.EXCEL_DATE=?)
+  order by ii1_0.TRIAL_FK,ii1_0.CATEGORY,ii1_0.POSITION
   -- 5001, false, false
 sql, executed 2x:
-  select inquiryimp0_.{23 columns}
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.ID=?
+  select ii1_0.{23 columns}
+  from INQUIRY ii1_0
+  where ii1_0.ID=?
   -- 7022
   -- 7023
 
@@ -495,16 +495,16 @@ sql, executed 2x:
 count: 6
 Inquiry in this order: 602 601 7025 7022 7021 7023
 sql, executed 1x:
-  select distinct inquiryimp0_.ID as col_0_0_, inquiryimp0_.TRIAL_FK as col_1_0_, inquiryimp0_.CATEGORY as col_2_0_, inquiryimp0_.POSITION as col_3_0_
-  from INQUIRY inquiryimp0_
-  inner join INQUIRY_VALUE inquiryval1_ on inquiryimp0_.ID=inquiryval1_.INQUIRY_FK
-  where inquiryval1_.PROBAND_FK=?
-  order by inquiryimp0_.TRIAL_FK asc, inquiryimp0_.CATEGORY asc, inquiryimp0_.POSITION asc
+  select distinct ii1_0.{4 columns}
+  from INQUIRY ii1_0
+  join INQUIRY_VALUE iv1_0 on ii1_0.ID=iv1_0.INQUIRY_FK
+  where iv1_0.PROBAND_FK=?
+  order by ii1_0.TRIAL_FK,ii1_0.CATEGORY,ii1_0.POSITION
   -- 1001
 sql, executed 6x:
-  select inquiryimp0_.{23 columns}
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.ID=?
+  select ii1_0.{23 columns}
+  from INQUIRY ii1_0
+  where ii1_0.ID=?
   -- 602
   -- 601
   -- 7025
@@ -516,38 +516,38 @@ sql, executed 6x:
 count: 10
 Inquiry in this order: 602 603 601 7025 7026 604 7024 7022 7021 7023
 sql, executed 1x:
-  select inquiryimp0_.{23 columns}
-  from INQUIRY inquiryimp0_
-  order by inquiryimp0_.TRIAL_FK asc, inquiryimp0_.CATEGORY asc, inquiryimp0_.POSITION asc
+  select ii1_0.{23 columns}
+  from INQUIRY ii1_0
+  order by ii1_0.TRIAL_FK,ii1_0.CATEGORY,ii1_0.POSITION
 
 == findByTrialActiveJs: trial, active, on signup, sorted
 count: 2
 Inquiry in this order: 7024 7021
 sql, executed 1x:
-  select inquiryimp0_.{23 columns}
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.TRIAL_FK=? and inquiryimp0_.ACTIVE=? and inquiryimp0_.ACTIVE_SIGNUP=?
-  order by inquiryimp0_.TRIAL_FK asc, inquiryimp0_.CATEGORY asc, inquiryimp0_.POSITION asc
+  select ii1_0.{23 columns}
+  from INQUIRY ii1_0
+  where ii1_0.TRIAL_FK=? and ii1_0.ACTIVE=? and ii1_0.ACTIVE_SIGNUP=?
+  order by ii1_0.TRIAL_FK,ii1_0.CATEGORY,ii1_0.POSITION
   -- 5001, true, true
 
 == findByTrialActiveJs: with variable, sorted
 count: 4
 Inquiry in this order: 7025 7026 7024 7021
 sql, executed 1x:
-  select inquiryimp0_.{23 columns}
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.JS_VARIABLE_NAME<>? and (inquiryimp0_.JS_VARIABLE_NAME is not null)
-  order by inquiryimp0_.TRIAL_FK asc, inquiryimp0_.CATEGORY asc, inquiryimp0_.POSITION asc
+  select ii1_0.{23 columns}
+  from INQUIRY ii1_0
+  where (ii1_0.JS_VARIABLE_NAME<>? and ii1_0.JS_VARIABLE_NAME is not null)
+  order by ii1_0.TRIAL_FK,ii1_0.CATEGORY,ii1_0.POSITION
   -- ''
 
 == findByTrialActiveJs: without variable, sorted
 count: 2
 Inquiry in this order: 7022 7023
 sql, executed 1x:
-  select inquiryimp0_.{23 columns}
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.TRIAL_FK=? and (inquiryimp0_.JS_VARIABLE_NAME=? or inquiryimp0_.JS_VARIABLE_NAME is null)
-  order by inquiryimp0_.TRIAL_FK asc, inquiryimp0_.CATEGORY asc, inquiryimp0_.POSITION asc
+  select ii1_0.{23 columns}
+  from INQUIRY ii1_0
+  where ii1_0.TRIAL_FK=? and (ii1_0.JS_VARIABLE_NAME=? or ii1_0.JS_VARIABLE_NAME is null)
+  order by ii1_0.TRIAL_FK,ii1_0.CATEGORY,ii1_0.POSITION
   -- 5001, ''
 
 == findByTrialActiveJs: trial, second page, sorted
@@ -555,40 +555,40 @@ count: 2
 Inquiry in this order: 7022 7021
 row count: 4
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.TRIAL_FK=?
+  select count(*)
+  from INQUIRY ii1_0
+  where ii1_0.TRIAL_FK=?
   -- 5001
 sql, executed 1x:
-  select inquiryimp0_.{23 columns}
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.TRIAL_FK=?
-  order by inquiryimp0_.TRIAL_FK asc, inquiryimp0_.CATEGORY asc, inquiryimp0_.POSITION asc
-  limit ?
-  offset ?
-  -- 5001, 2, 1
+  select ii1_0.{23 columns}
+  from INQUIRY ii1_0
+  where ii1_0.TRIAL_FK=?
+  order by ii1_0.TRIAL_FK,ii1_0.CATEGORY,ii1_0.POSITION
+  offset ? rows
+  fetch first ? rows only
+  -- 5001, 1, 2
 
 == findByTrialActiveJs: trial, first page by field name
 count: 3
 Inquiry in this order: 7023 7024 7022
 row count: 4
 sql, executed 1x:
-  select count(distinct inquiryimp0_.ID) as col_0_0_
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.TRIAL_FK=?
+  select count(distinct ii1_0.ID)
+  from INQUIRY ii1_0
+  where ii1_0.TRIAL_FK=?
   -- 5001
 sql, executed 1x:
-  select distinct inquiryimp0_.ID as col_0_0_, inputfield1_.NAME_L10N_KEY as col_1_0_
-  from INQUIRY inquiryimp0_
-  left outer join INPUT_FIELD inputfield1_ on inquiryimp0_.FIELD_FK=inputfield1_.ID
-  where inquiryimp0_.TRIAL_FK=?
-  order by inputfield1_.NAME_L10N_KEY asc
-  limit ?
+  select distinct ii1_0.ID,f1_0.NAME_L10N_KEY
+  from INQUIRY ii1_0
+  left join INPUT_FIELD f1_0 on f1_0.ID=ii1_0.FIELD_FK
+  where ii1_0.TRIAL_FK=?
+  order by f1_0.NAME_L10N_KEY
+  fetch first ? rows only
   -- 5001, 3
 sql, executed 3x:
-  select inquiryimp0_.{23 columns}
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.ID=?
+  select ii1_0.{23 columns}
+  from INQUIRY ii1_0
+  where ii1_0.ID=?
   -- 7023
   -- 7024
   -- 7022
@@ -598,24 +598,24 @@ count: 2
 Inquiry in this order: 601 602
 row count: 2
 sql, executed 1x:
-  select count(distinct inquiryimp0_.ID) as col_0_0_
-  from INQUIRY inquiryimp0_
-  inner join inquiry_visit visits1_ on inquiryimp0_.ID=visits1_.INQUIRIES_FK
-  inner join VISIT visitimpl2_ on visits1_.VISITS_FK=visitimpl2_.ID
-  where inquiryimp0_.TRIAL_FK=? and (visitimpl2_.TOKEN ilike ?)=true
+  select count(distinct ii1_0.ID)
+  from INQUIRY ii1_0
+  join inquiry_visit v1_0 on ii1_0.ID=v1_0.INQUIRIES_FK
+  join VISIT v1_1 on v1_1.ID=v1_0.VISITS_FK
+  where ii1_0.TRIAL_FK=? and (v1_1.TOKEN ilike ?)=true
   -- 321, '%x3%'
 sql, executed 1x:
-  select distinct inquiryimp0_.ID as col_0_0_, inquiryimp0_.ID as col_1_0_
-  from INQUIRY inquiryimp0_
-  inner join inquiry_visit visits1_ on inquiryimp0_.ID=visits1_.INQUIRIES_FK
-  inner join VISIT visitimpl2_ on visits1_.VISITS_FK=visitimpl2_.ID
-  where inquiryimp0_.TRIAL_FK=? and (visitimpl2_.TOKEN ilike ?)=true
-  order by inquiryimp0_.ID asc
+  select distinct ii1_0.ID
+  from INQUIRY ii1_0
+  join inquiry_visit v1_0 on ii1_0.ID=v1_0.INQUIRIES_FK
+  join VISIT v1_1 on v1_1.ID=v1_0.VISITS_FK
+  where ii1_0.TRIAL_FK=? and (v1_1.TOKEN ilike ?)=true
+  order by ii1_0.ID
   -- 321, '%x3%'
 sql, executed 2x:
-  select inquiryimp0_.{23 columns}
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.ID=?
+  select ii1_0.{23 columns}
+  from INQUIRY ii1_0
+  where ii1_0.ID=?
   -- 601
   -- 602
 
@@ -623,58 +623,58 @@ sql, executed 2x:
 count: 2
 Inquiry in any order: 7023 7024
 sql, executed 1x:
-  select inquiryimp0_.{23 columns}
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.CATEGORY=? or inquiryimp0_.CATEGORY is null
+  select ii1_0.{23 columns}
+  from INQUIRY ii1_0
+  where (ii1_0.CATEGORY=? or ii1_0.CATEGORY is null)
   -- ''
 
 == findByTrialCategoryActiveJs: trial, empty category, sorted
 count: 2
 Inquiry in this order: 7024 7023
 sql, executed 1x:
-  select inquiryimp0_.{23 columns}
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.TRIAL_FK=? and (inquiryimp0_.CATEGORY=? or inquiryimp0_.CATEGORY is null)
-  order by inquiryimp0_.TRIAL_FK asc, inquiryimp0_.CATEGORY asc, inquiryimp0_.POSITION asc
+  select ii1_0.{23 columns}
+  from INQUIRY ii1_0
+  where ii1_0.TRIAL_FK=? and (ii1_0.CATEGORY=? or ii1_0.CATEGORY is null)
+  order by ii1_0.TRIAL_FK,ii1_0.CATEGORY,ii1_0.POSITION
   -- 5001, ''
 
 == findByTrialCategoryActiveJs: category, sorted
 count: 4
 Inquiry in this order: 7025 7026 7022 7021
 sql, executed 1x:
-  select inquiryimp0_.{23 columns}
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.CATEGORY=?
-  order by inquiryimp0_.TRIAL_FK asc, inquiryimp0_.CATEGORY asc, inquiryimp0_.POSITION asc
+  select ii1_0.{23 columns}
+  from INQUIRY ii1_0
+  where ii1_0.CATEGORY=?
+  order by ii1_0.TRIAL_FK,ii1_0.CATEGORY,ii1_0.POSITION
   -- 'body'
 
 == findByTrialCategoryActiveJs: trial, category, active, not on signup
 count: 1
 Inquiry in any order: 7022
 sql, executed 1x:
-  select inquiryimp0_.{23 columns}
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.TRIAL_FK=? and inquiryimp0_.ACTIVE=? and inquiryimp0_.ACTIVE_SIGNUP=? and inquiryimp0_.CATEGORY=?
+  select ii1_0.{23 columns}
+  from INQUIRY ii1_0
+  where ii1_0.TRIAL_FK=? and ii1_0.ACTIVE=? and ii1_0.ACTIVE_SIGNUP=? and ii1_0.CATEGORY=?
   -- 5001, true, false, 'body'
 
 == findByTrialCategoryActiveJs: category, with variable, sorted
 count: 3
 Inquiry in this order: 7025 7026 7021
 sql, executed 1x:
-  select inquiryimp0_.{23 columns}
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.CATEGORY=? and inquiryimp0_.JS_VARIABLE_NAME<>? and (inquiryimp0_.JS_VARIABLE_NAME is not null)
-  order by inquiryimp0_.TRIAL_FK asc, inquiryimp0_.CATEGORY asc, inquiryimp0_.POSITION asc
+  select ii1_0.{23 columns}
+  from INQUIRY ii1_0
+  where ii1_0.CATEGORY=? and (ii1_0.JS_VARIABLE_NAME<>? and ii1_0.JS_VARIABLE_NAME is not null)
+  order by ii1_0.TRIAL_FK,ii1_0.CATEGORY,ii1_0.POSITION
   -- 'body', ''
 
 == findByTrialCategoryActiveJs: category, without variable, sorted
 count: 1
 Inquiry in this order: 7022
 sql, executed 1x:
-  select inquiryimp0_.{23 columns}
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.CATEGORY=? and (inquiryimp0_.JS_VARIABLE_NAME=? or inquiryimp0_.JS_VARIABLE_NAME is null)
-  order by inquiryimp0_.TRIAL_FK asc, inquiryimp0_.CATEGORY asc, inquiryimp0_.POSITION asc
+  select ii1_0.{23 columns}
+  from INQUIRY ii1_0
+  where ii1_0.CATEGORY=? and (ii1_0.JS_VARIABLE_NAME=? or ii1_0.JS_VARIABLE_NAME is null)
+  order by ii1_0.TRIAL_FK,ii1_0.CATEGORY,ii1_0.POSITION
   -- 'body', ''
 
 == findByTrialCategoryActiveJs: category, second page by id
@@ -682,44 +682,44 @@ count: 2
 Inquiry in this order: 7025 7022
 row count: 4
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.CATEGORY=?
+  select count(*)
+  from INQUIRY ii1_0
+  where ii1_0.CATEGORY=?
   -- 'body'
 sql, executed 1x:
-  select inquiryimp0_.{23 columns}
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.CATEGORY=?
-  order by inquiryimp0_.ID desc
-  limit ?
-  offset ?
-  -- 'body', 2, 1
+  select ii1_0.{23 columns}
+  from INQUIRY ii1_0
+  where ii1_0.CATEGORY=?
+  order by ii1_0.ID desc
+  offset ? rows
+  fetch first ? rows only
+  -- 'body', 1, 2
 
 == findByTrialCategoryPosition: no category
 count: 2
 Inquiry in any order: 7023 7024
 sql, executed 1x:
-  select inquiryimp0_.{23 columns}
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.CATEGORY=? or inquiryimp0_.CATEGORY is null
+  select ii1_0.{23 columns}
+  from INQUIRY ii1_0
+  where (ii1_0.CATEGORY=? or ii1_0.CATEGORY is null)
   -- ''
 
 == findByTrialCategoryPosition: trial, category, position
 count: 1
 Inquiry in any order: 7021
 sql, executed 1x:
-  select inquiryimp0_.{23 columns}
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.TRIAL_FK=? and inquiryimp0_.CATEGORY=? and inquiryimp0_.POSITION=?
+  select ii1_0.{23 columns}
+  from INQUIRY ii1_0
+  where ii1_0.TRIAL_FK=? and ii1_0.CATEGORY=? and ii1_0.POSITION=?
   -- 5001, 'body', 2
 
 == findByTrialCategoryPosition: empty category, position
 count: 1
 Inquiry in any order: 7024
 sql, executed 1x:
-  select inquiryimp0_.{23 columns}
-  from INQUIRY inquiryimp0_
-  where (inquiryimp0_.CATEGORY=? or inquiryimp0_.CATEGORY is null) and inquiryimp0_.POSITION=?
+  select ii1_0.{23 columns}
+  from INQUIRY ii1_0
+  where (ii1_0.CATEGORY=? or ii1_0.CATEGORY is null) and ii1_0.POSITION=?
   -- '', 4
 
 == findByTrialField: all, first page by id
@@ -727,31 +727,31 @@ count: 4
 Inquiry in this order: 7026 7025 7024 7023
 row count: 10
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from INQUIRY inquiryimp0_
+  select count(*)
+  from INQUIRY ii1_0
 sql, executed 1x:
-  select inquiryimp0_.{23 columns}
-  from INQUIRY inquiryimp0_
-  order by inquiryimp0_.ID desc
-  limit ?
+  select ii1_0.{23 columns}
+  from INQUIRY ii1_0
+  order by ii1_0.ID desc
+  fetch first ? rows only
   -- 4
 
 == findByTrialField: trial, field
 count: 2
 Inquiry in any order: 601 603
 sql, executed 1x:
-  select inquiryimp0_.{23 columns}
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.TRIAL_FK=? and inquiryimp0_.FIELD_FK=?
+  select ii1_0.{23 columns}
+  from INQUIRY ii1_0
+  where ii1_0.TRIAL_FK=? and ii1_0.FIELD_FK=?
   -- 321, 611
 
 == findByTrialField: field
 count: 2
 Inquiry in any order: 7022 7025
 sql, executed 1x:
-  select inquiryimp0_.{23 columns}
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.FIELD_FK=?
+  select ii1_0.{23 columns}
+  from INQUIRY ii1_0
+  where ii1_0.FIELD_FK=?
   -- 7002
 
 == findByTrialField: trial, filtered by title
@@ -759,313 +759,306 @@ count: 1
 Inquiry in this order: 7023
 row count: 1
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.TRIAL_FK=? and ((inquiryimp0_.TITLE_L10N_KEY ilike ?)=true or (inquiryimp0_.FIELD_FK in (select inputfield1_.ID
-  from INPUT_FIELD inputfield1_
-  where inputfield1_.LOCALIZED=?)) and (inquiryimp0_.TITLE_L10N_KEY in (?)))
+  select count(*)
+  from INQUIRY ii1_0
+  where ii1_0.TRIAL_FK=? and ((ii1_0.TITLE_L10N_KEY ilike ?)=true or (ii1_0.FIELD_FK in (select ifi1_0.ID
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.LOCALIZED=?) and ii1_0.TITLE_L10N_KEY in (?)))
   -- 5001, '%meal%', true, 'title 7023'
 sql, executed 1x:
-  select inquiryimp0_.{23 columns}
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.TRIAL_FK=? and ((inquiryimp0_.TITLE_L10N_KEY ilike ?)=true or (inquiryimp0_.FIELD_FK in (select inputfield1_.ID
-  from INPUT_FIELD inputfield1_
-  where inputfield1_.LOCALIZED=?)) and (inquiryimp0_.TITLE_L10N_KEY in (?)))
-  order by inquiryimp0_.ID asc
+  select ii1_0.{23 columns}
+  from INQUIRY ii1_0
+  where ii1_0.TRIAL_FK=? and ((ii1_0.TITLE_L10N_KEY ilike ?)=true or (ii1_0.FIELD_FK in (select ifi1_0.ID
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.LOCALIZED=?) and ii1_0.TITLE_L10N_KEY in (?)))
+  order by ii1_0.ID
   -- 5001, '%meal%', true, 'title 7023'
 
 == findByTrialJsVariableName: trial, variable
 count: 1
 Inquiry in any order: 7021
 sql, executed 1x:
-  select inquiryimp0_.{23 columns}
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.TRIAL_FK=? and inquiryimp0_.JS_VARIABLE_NAME=?
+  select ii1_0.{23 columns}
+  from INQUIRY ii1_0
+  where ii1_0.TRIAL_FK=? and ii1_0.JS_VARIABLE_NAME=?
   -- 5001, 'weight'
 
 == findByTrialJsVariableName: variable
 count: 2
 Inquiry in any order: 7021 7026
 sql, executed 1x:
-  select inquiryimp0_.{23 columns}
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.JS_VARIABLE_NAME=?
+  select ii1_0.{23 columns}
+  from INQUIRY ii1_0
+  where ii1_0.JS_VARIABLE_NAME=?
   -- 'weight'
 
 == findByTrialJsVariableName: no variable
 count: 0
 in any order: 
 sql, executed 1x:
-  select inquiryimp0_.{23 columns}
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.JS_VARIABLE_NAME=?
+  select ii1_0.{23 columns}
+  from INQUIRY ii1_0
+  where ii1_0.JS_VARIABLE_NAME=?
   -- null
 
 == findByTrialRef: all
 count: 10
 Inquiry in any order: 601 602 603 604 7021 7022 7023 7024 7025 7026
 sql, executed 1x:
-  select inquiryimp0_.{23 columns}
-  from INQUIRY inquiryimp0_
+  select ii1_0.{23 columns}
+  from INQUIRY ii1_0
 
 == findByTrialRef: trial, reference
 count: 1
 Inquiry in any order: 7021
 sql, executed 1x:
-  select inquiryimp0_.{23 columns}
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.TRIAL_FK=? and inquiryimp0_.REF=?
+  select ii1_0.{23 columns}
+  from INQUIRY ii1_0
+  where ii1_0.TRIAL_FK=? and ii1_0.REF=?
   -- 5001, 'ref weight'
 
 == findByTrialRef: reference of another trial
 count: 0
 in any order: 
 sql, executed 1x:
-  select inquiryimp0_.{23 columns}
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.TRIAL_FK=? and inquiryimp0_.REF=?
+  select ii1_0.{23 columns}
+  from INQUIRY ii1_0
+  where ii1_0.TRIAL_FK=? and ii1_0.REF=?
   -- 322, 'ref weight'
 
 == findCategories: no prefix
 count: 3
 in this order: 'body' 'category 1' 'category 2'
 sql, executed 1x:
-  select distinct inquiryimp0_.CATEGORY as col_0_0_
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.CATEGORY<>? and (inquiryimp0_.CATEGORY is not null)
-  order by inquiryimp0_.CATEGORY asc
-  limit ?
+  select distinct ii1_0.CATEGORY
+  from INQUIRY ii1_0
+  where not(((ii1_0.CATEGORY=? or ii1_0.CATEGORY is null)))
+  order by ii1_0.CATEGORY
+  fetch first ? rows only
   -- '', 100
 
 == findCategories: trial, active, prefix
 count: 2
 in this order: 'category 1' 'category 2'
 sql, executed 1x:
-  select distinct inquiryimp0_.CATEGORY as col_0_0_
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.TRIAL_FK=? and inquiryimp0_.ACTIVE=? and (inquiryimp0_.CATEGORY ilike ?)=true
-  order by inquiryimp0_.CATEGORY asc
-  limit ?
+  select distinct ii1_0.CATEGORY
+  from INQUIRY ii1_0
+  where ii1_0.TRIAL_FK=? and ii1_0.ACTIVE=? and (ii1_0.CATEGORY ilike ?)=true
+  order by ii1_0.CATEGORY
+  fetch first ? rows only
   -- 321, true, 'cat%', 100
 
 == findCategories: on signup, limit 1
 count: 1
 in this order: 'body'
 sql, executed 1x:
-  select distinct inquiryimp0_.CATEGORY as col_0_0_
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.ACTIVE_SIGNUP=? and inquiryimp0_.CATEGORY<>? and (inquiryimp0_.CATEGORY is not null)
-  order by inquiryimp0_.CATEGORY asc
-  limit ?
+  select distinct ii1_0.CATEGORY
+  from INQUIRY ii1_0
+  where ii1_0.ACTIVE_SIGNUP=? and not(((ii1_0.CATEGORY=? or ii1_0.CATEGORY is null)))
+  order by ii1_0.CATEGORY
+  fetch first ? rows only
   -- true, '', 1
 
 == findCategories: none
 count: 0
 in this order: 
 sql, executed 1x:
-  select distinct inquiryimp0_.CATEGORY as col_0_0_
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.TRIAL_FK=? and (inquiryimp0_.CATEGORY ilike ?)=true
-  order by inquiryimp0_.CATEGORY asc
-  limit ?
+  select distinct ii1_0.CATEGORY
+  from INQUIRY ii1_0
+  where ii1_0.TRIAL_FK=? and (ii1_0.CATEGORY ilike ?)=true
+  order by ii1_0.CATEGORY
+  fetch first ? rows only
   -- 321, 'ategory%', 100
 
 == findMaxPosition: no category
 value: 4
 sql, executed 1x:
-  select max(inquiryimp0_.POSITION) as col_0_0_
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.CATEGORY=? or inquiryimp0_.CATEGORY is null
+  select max(ii1_0.POSITION)
+  from INQUIRY ii1_0
+  where (ii1_0.CATEGORY=? or ii1_0.CATEGORY is null)
   -- ''
 
 == findMaxPosition: trial, empty category
 value: 4
 sql, executed 1x:
-  select max(inquiryimp0_.POSITION) as col_0_0_
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.TRIAL_FK=? and (inquiryimp0_.CATEGORY=? or inquiryimp0_.CATEGORY is null)
+  select max(ii1_0.POSITION)
+  from INQUIRY ii1_0
+  where ii1_0.TRIAL_FK=? and (ii1_0.CATEGORY=? or ii1_0.CATEGORY is null)
   -- 5001, ''
 
 == findMaxPosition: trial, category
 value: 2
 sql, executed 1x:
-  select max(inquiryimp0_.POSITION) as col_0_0_
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.TRIAL_FK=? and inquiryimp0_.CATEGORY=?
+  select max(ii1_0.POSITION)
+  from INQUIRY ii1_0
+  where ii1_0.TRIAL_FK=? and ii1_0.CATEGORY=?
   -- 5001, 'body'
 
 == findMaxPosition: none
 value: null
 sql, executed 1x:
-  select max(inquiryimp0_.POSITION) as col_0_0_
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.TRIAL_FK=? and inquiryimp0_.CATEGORY=?
+  select max(ii1_0.POSITION)
+  from INQUIRY ii1_0
+  where ii1_0.TRIAL_FK=? and ii1_0.CATEGORY=?
   -- 321, 'body'
 
 == getCount: all
 value: 10
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from INQUIRY inquiryimp0_
+  select count(*)
+  from INQUIRY ii1_0
 
 == getCount: trial, active
 value: 3
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.TRIAL_FK=? and inquiryimp0_.ACTIVE=?
+  select count(*)
+  from INQUIRY ii1_0
+  where ii1_0.TRIAL_FK=? and ii1_0.ACTIVE=?
   -- 5001, true
 
 == getCount: not on signup
 value: 6
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.ACTIVE_SIGNUP=?
+  select count(*)
+  from INQUIRY ii1_0
+  where ii1_0.ACTIVE_SIGNUP=?
   -- false
 
 == getCountByCategory: no category
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.CATEGORY=? or inquiryimp0_.CATEGORY is null
+  select count(*)
+  from INQUIRY ii1_0
+  where (ii1_0.CATEGORY=? or ii1_0.CATEGORY is null)
   -- ''
 
 == getCountByCategory: trial, category, active, on signup
 value: 1
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.TRIAL_FK=? and inquiryimp0_.ACTIVE=? and inquiryimp0_.ACTIVE_SIGNUP=? and inquiryimp0_.CATEGORY=?
+  select count(*)
+  from INQUIRY ii1_0
+  where ii1_0.TRIAL_FK=? and ii1_0.ACTIVE=? and ii1_0.ACTIVE_SIGNUP=? and ii1_0.CATEGORY=?
   -- 5001, true, true, 'body'
 
 == getCountByCategory: empty category
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.TRIAL_FK=? and (inquiryimp0_.CATEGORY=? or inquiryimp0_.CATEGORY is null)
+  select count(*)
+  from INQUIRY ii1_0
+  where ii1_0.TRIAL_FK=? and (ii1_0.CATEGORY=? or ii1_0.CATEGORY is null)
   -- 5001, ''
 
 == getCountByCategoryVisit: no category, without visits
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from INQUIRY inquiryimp0_
-  where not (exists (select visits1_.VISITS_FK
-  from inquiry_visit visits1_
-  where inquiryimp0_.ID=visits1_.INQUIRIES_FK)) and (inquiryimp0_.CATEGORY=? or inquiryimp0_.CATEGORY is null)
+  select count(*)
+  from INQUIRY ii1_0
+  where not exists(select 1
+  from inquiry_visit v1_0
+  where ii1_0.ID=v1_0.INQUIRIES_FK) and (ii1_0.CATEGORY=? or ii1_0.CATEGORY is null)
   -- ''
 
 == getCountByCategoryVisit: trial, category, visit
 value: 1
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from INQUIRY inquiryimp0_
-  inner join inquiry_visit visits1_ on inquiryimp0_.ID=visits1_.INQUIRIES_FK
-  inner join VISIT visitimpl2_ on visits1_.VISITS_FK=visitimpl2_.ID
-  where inquiryimp0_.TRIAL_FK=? and visitimpl2_.ID=? and inquiryimp0_.CATEGORY=?
+  select count(*)
+  from INQUIRY ii1_0
+  join inquiry_visit v1_0 on ii1_0.ID=v1_0.INQUIRIES_FK
+  where ii1_0.TRIAL_FK=? and v1_0.VISITS_FK=? and ii1_0.CATEGORY=?
   -- 322, 2013, 'body'
 
 == getCountByCategoryVisit: trial, category, without visits, active, on signup
 value: 1
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.TRIAL_FK=? and not (exists (select visits1_.VISITS_FK
-  from inquiry_visit visits1_
-  where inquiryimp0_.ID=visits1_.INQUIRIES_FK)) and inquiryimp0_.ACTIVE=? and inquiryimp0_.ACTIVE_SIGNUP=? and inquiryimp0_.CATEGORY=?
+  select count(*)
+  from INQUIRY ii1_0
+  where ii1_0.TRIAL_FK=? and not exists(select 1
+  from inquiry_visit v1_0
+  where ii1_0.ID=v1_0.INQUIRIES_FK) and ii1_0.ACTIVE=? and ii1_0.ACTIVE_SIGNUP=? and ii1_0.CATEGORY=?
   -- 5001, true, true, 'body'
 
 == getCountByCategoryVisit: empty category
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.TRIAL_FK=? and not (exists (select visits1_.VISITS_FK
-  from inquiry_visit visits1_
-  where inquiryimp0_.ID=visits1_.INQUIRIES_FK)) and (inquiryimp0_.CATEGORY=? or inquiryimp0_.CATEGORY is null)
+  select count(*)
+  from INQUIRY ii1_0
+  where ii1_0.TRIAL_FK=? and not exists(select 1
+  from inquiry_visit v1_0
+  where ii1_0.ID=v1_0.INQUIRIES_FK) and (ii1_0.CATEGORY=? or ii1_0.CATEGORY is null)
   -- 5001, ''
 
 == getCountByField: all
 value: 10
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from INQUIRY inquiryimp0_
+  select count(*)
+  from INQUIRY ii1_0
 
 == getCountByField: field
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from INQUIRY inquiryimp0_
-  where inquiryimp0_.FIELD_FK=?
+  select count(*)
+  from INQUIRY ii1_0
+  where ii1_0.FIELD_FK=?
   -- 7002
 
 == getCountByVisit: without visits
 value: 5
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from INQUIRY inquiryimp0_
-  where not (exists (select visits1_.VISITS_FK
-  from inquiry_visit visits1_
-  where inquiryimp0_.ID=visits1_.INQUIRIES_FK))
+  select count(*)
+  from INQUIRY ii1_0
+  where not exists(select 1
+  from inquiry_visit v1_0
+  where ii1_0.ID=v1_0.INQUIRIES_FK)
 
 == getCountByVisit: trial, visit
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from INQUIRY inquiryimp0_
-  inner join inquiry_visit visits1_ on inquiryimp0_.ID=visits1_.INQUIRIES_FK
-  inner join VISIT visitimpl2_ on visits1_.VISITS_FK=visitimpl2_.ID
-  where inquiryimp0_.TRIAL_FK=? and visitimpl2_.ID=?
+  select count(*)
+  from INQUIRY ii1_0
+  join inquiry_visit v1_0 on ii1_0.ID=v1_0.INQUIRIES_FK
+  where ii1_0.TRIAL_FK=? and v1_0.VISITS_FK=?
   -- 321, 4011
 
 == getCountByVisit: trial, visit, active, on signup
 value: 1
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from INQUIRY inquiryimp0_
-  inner join inquiry_visit visits1_ on inquiryimp0_.ID=visits1_.INQUIRIES_FK
-  inner join VISIT visitimpl2_ on visits1_.VISITS_FK=visitimpl2_.ID
-  where inquiryimp0_.TRIAL_FK=? and visitimpl2_.ID=? and inquiryimp0_.ACTIVE=? and inquiryimp0_.ACTIVE_SIGNUP=?
+  select count(*)
+  from INQUIRY ii1_0
+  join inquiry_visit v1_0 on ii1_0.ID=v1_0.INQUIRIES_FK
+  where ii1_0.TRIAL_FK=? and v1_0.VISITS_FK=? and ii1_0.ACTIVE=? and ii1_0.ACTIVE_SIGNUP=?
   -- 321, 4011, true, true
 
 == getCountByVisit: visit, inactive
 value: 1
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from INQUIRY inquiryimp0_
-  inner join inquiry_visit visits1_ on inquiryimp0_.ID=visits1_.INQUIRIES_FK
-  inner join VISIT visitimpl2_ on visits1_.VISITS_FK=visitimpl2_.ID
-  where visitimpl2_.ID=? and inquiryimp0_.ACTIVE=?
+  select count(*)
+  from INQUIRY ii1_0
+  join inquiry_visit v1_0 on ii1_0.ID=v1_0.INQUIRIES_FK
+  where v1_0.VISITS_FK=? and ii1_0.ACTIVE=?
   -- 2011, false
 
 == getVisitSlotCount: all
 value: 11
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from INQUIRY inquiryimp0_
-  left outer join inquiry_visit visits1_ on inquiryimp0_.ID=visits1_.INQUIRIES_FK
-  left outer join VISIT visitimpl2_ on visits1_.VISITS_FK=visitimpl2_.ID
+  select count(*)
+  from INQUIRY ii1_0
+  left join inquiry_visit v1_0 on ii1_0.ID=v1_0.INQUIRIES_FK
 
 == getVisitSlotCount: trial, active, on signup, two visits
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from INQUIRY inquiryimp0_
-  left outer join inquiry_visit visits1_ on inquiryimp0_.ID=visits1_.INQUIRIES_FK
-  left outer join VISIT visitimpl2_ on visits1_.VISITS_FK=visitimpl2_.ID
-  where inquiryimp0_.TRIAL_FK=? and inquiryimp0_.ACTIVE=? and inquiryimp0_.ACTIVE_SIGNUP=?
+  select count(*)
+  from INQUIRY ii1_0
+  left join inquiry_visit v1_0 on ii1_0.ID=v1_0.INQUIRIES_FK
+  where ii1_0.TRIAL_FK=? and ii1_0.ACTIVE=? and ii1_0.ACTIVE_SIGNUP=?
   -- 321, true, true
 
 == getVisitSlotCount: trial, without visits
 value: 4
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from INQUIRY inquiryimp0_
-  left outer join inquiry_visit visits1_ on inquiryimp0_.ID=visits1_.INQUIRIES_FK
-  left outer join VISIT visitimpl2_ on visits1_.VISITS_FK=visitimpl2_.ID
-  where inquiryimp0_.TRIAL_FK=?
+  select count(*)
+  from INQUIRY ii1_0
+  left join inquiry_visit v1_0 on ii1_0.ID=v1_0.INQUIRIES_FK
+  where ii1_0.TRIAL_FK=?
   -- 5001
 

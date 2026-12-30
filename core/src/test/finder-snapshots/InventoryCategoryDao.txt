@@ -2,42 +2,42 @@
 count: 3
 InventoryCategory in any order: 5004 6001 6002
 sql, executed 1x:
-  select inventoryc0_.{8 columns}
-  from INVENTORY_CATEGORY inventoryc0_
+  select ici1_0.{8 columns}
+  from INVENTORY_CATEGORY ici1_0
 
 == findByVisibleId: visible
 count: 1
 InventoryCategory in any order: 6001
 sql, executed 1x:
-  select inventoryc0_.{8 columns}
-  from INVENTORY_CATEGORY inventoryc0_
-  where inventoryc0_.VISIBLE=?
+  select ici1_0.{8 columns}
+  from INVENTORY_CATEGORY ici1_0
+  where ici1_0.VISIBLE=?
   -- true
 
 == findByVisibleId: not visible
 count: 2
 InventoryCategory in any order: 5004 6002
 sql, executed 1x:
-  select inventoryc0_.{8 columns}
-  from INVENTORY_CATEGORY inventoryc0_
-  where inventoryc0_.VISIBLE=?
+  select ici1_0.{8 columns}
+  from INVENTORY_CATEGORY ici1_0
+  where ici1_0.VISIBLE=?
   -- false
 
 == findByVisibleId: visible, or the id of a hidden one
 count: 2
 InventoryCategory in any order: 6001 6002
 sql, executed 1x:
-  select inventoryc0_.{8 columns}
-  from INVENTORY_CATEGORY inventoryc0_
-  where inventoryc0_.VISIBLE=? or inventoryc0_.ID=?
+  select ici1_0.{8 columns}
+  from INVENTORY_CATEGORY ici1_0
+  where (ici1_0.VISIBLE=? or ici1_0.ID=?)
   -- true, 6002
 
 == findByVisibleId: id only
 count: 3
 InventoryCategory in any order: 5004 6001 6002
 sql, executed 1x:
-  select inventoryc0_.{8 columns}
-  from INVENTORY_CATEGORY inventoryc0_
-  where inventoryc0_.VISIBLE=? or inventoryc0_.VISIBLE=? or inventoryc0_.ID=?
+  select ici1_0.{8 columns}
+  from INVENTORY_CATEGORY ici1_0
+  where ((ici1_0.VISIBLE=? or ici1_0.VISIBLE=?) or ici1_0.ID=?)
   -- true, false, 6002
 

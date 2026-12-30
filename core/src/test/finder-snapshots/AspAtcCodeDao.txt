@@ -2,32 +2,32 @@
 count: 2
 in this order: 'N02BA01' 'N02BA51'
 sql, executed 1x:
-  select distinct aspatccode0_.CODE as col_0_0_
-  from ASP_ATC_CODE aspatccode0_
-  where (aspatccode0_.CODE ilike ?)=true and aspatccode0_.CODE<>? and (aspatccode0_.CODE is not null) and aspatccode0_.REVISION=?
-  order by aspatccode0_.CODE asc
-  limit ?
+  select distinct aaci1_0.CODE
+  from ASP_ATC_CODE aaci1_0
+  where (aaci1_0.CODE ilike ?)=true and not(((aaci1_0.CODE=? or aaci1_0.CODE is null))) and aaci1_0.REVISION=?
+  order by aaci1_0.CODE
+  fetch first ? rows only
   -- 'n02ba%', '', 'asp_register_20181005', 100
 
 == findAspAtcCodeCodes: no prefix
 count: 4
 in this order: 'B01AC06' 'N02BA01' 'N02BA51' 'N02BE01'
 sql, executed 1x:
-  select distinct aspatccode0_.CODE as col_0_0_
-  from ASP_ATC_CODE aspatccode0_
-  where aspatccode0_.CODE<>? and (aspatccode0_.CODE is not null) and aspatccode0_.CODE<>? and (aspatccode0_.CODE is not null) and aspatccode0_.REVISION=?
-  order by aspatccode0_.CODE asc
-  limit ?
+  select distinct aaci1_0.CODE
+  from ASP_ATC_CODE aaci1_0
+  where not(((aaci1_0.CODE=? or aaci1_0.CODE is null))) and not(((aaci1_0.CODE=? or aaci1_0.CODE is null))) and aaci1_0.REVISION=?
+  order by aaci1_0.CODE
+  fetch first ? rows only
   -- '', '', 'asp_register_20181005', 100
 
 == findAspAtcCodeCodes: no prefix, limit 1
 count: 1
 in this order: 'B01AC06'
 sql, executed 1x:
-  select distinct aspatccode0_.CODE as col_0_0_
-  from ASP_ATC_CODE aspatccode0_
-  where aspatccode0_.CODE<>? and (aspatccode0_.CODE is not null) and aspatccode0_.CODE<>? and (aspatccode0_.CODE is not null) and aspatccode0_.REVISION=?
-  order by aspatccode0_.CODE asc
-  limit ?
+  select distinct aaci1_0.CODE
+  from ASP_ATC_CODE aaci1_0
+  where not(((aaci1_0.CODE=? or aaci1_0.CODE is null))) and not(((aaci1_0.CODE=? or aaci1_0.CODE is null))) and aaci1_0.REVISION=?
+  order by aaci1_0.CODE
+  fetch first ? rows only
   -- '', '', 'asp_register_20181005', 1
 

@@ -1,24 +1,27 @@
 == findByCriteria: two criterions, no page
 count: 2
-InputField in any order: 7001 7003
+InputField in this order: 7001 7003
 sql, executed 2x:
-  select criteriont0_.ID, criteriont0_.TIE, criteriont0_.NAME_L10N_KEY
-  from CRITERION_TIE criteriont0_
-  order by criteriont0_.ID asc
+  select cti1_0.ID,cti1_0.NAME_L10N_KEY,cti1_0.TIE
+  from CRITERION_TIE cti1_0
+  order by cti1_0.ID
 sql, executed 1x:
-  select criterionp0_.{15 columns}
-  from CRITERION_PROPERTY criterionp0_
-  where criterionp0_.MODULE=?
-  order by criterionp0_.ID asc
+  select cpi1_0.{15 columns}
+  from CRITERION_PROPERTY cpi1_0
+  where cpi1_0.MODULE=?
+  order by cpi1_0.ID
   -- 'INPUT_FIELD_DB'
 sql, executed 1x:
-  select criterionr0_.ID, criterionr0_.RESTRICTION, criterionr0_.NAME_L10N_KEY
-  from CRITERION_RESTRICTION criterionr0_
-  order by criterionr0_.ID asc
+  select cri1_0.ID,cri1_0.NAME_L10N_KEY,cri1_0.RESTRICTION
+  from CRITERION_RESTRICTION cri1_0
+  order by cri1_0.ID
 sql, executed 1x:
-  select distinct inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where inputfield0_.ID=? or inputfield0_.ID=?
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (ifi2_0.ID=? or ifi2_0.ID=?))
+  order by ifi1_0.ID
   -- 7001, 7003
 
 == findByCriteria: two criterions, second page by name
@@ -26,32 +29,34 @@ count: 1
 InputField in this order: 7001
 row count: 2
 sql, executed 2x:
-  select criteriont0_.ID, criteriont0_.TIE, criteriont0_.NAME_L10N_KEY
-  from CRITERION_TIE criteriont0_
-  order by criteriont0_.ID asc
+  select cti1_0.ID,cti1_0.NAME_L10N_KEY,cti1_0.TIE
+  from CRITERION_TIE cti1_0
+  order by cti1_0.ID
 sql, executed 1x:
-  select criterionp0_.{15 columns}
-  from CRITERION_PROPERTY criterionp0_
-  where criterionp0_.MODULE=?
-  order by criterionp0_.ID asc
+  select cpi1_0.{15 columns}
+  from CRITERION_PROPERTY cpi1_0
+  where cpi1_0.MODULE=?
+  order by cpi1_0.ID
   -- 'INPUT_FIELD_DB'
 sql, executed 1x:
-  select criterionr0_.ID, criterionr0_.RESTRICTION, criterionr0_.NAME_L10N_KEY
-  from CRITERION_RESTRICTION criterionr0_
-  order by criterionr0_.ID asc
+  select cri1_0.ID,cri1_0.NAME_L10N_KEY,cri1_0.RESTRICTION
+  from CRITERION_RESTRICTION cri1_0
+  order by cri1_0.ID
 sql, executed 1x:
   select count(*)
-  from (select distinct inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where inputfield0_.ID=? or inputfield0_.ID=?)
+  from (select distinct ifi1_0.ID
+  from INPUT_FIELD ifi1_0
+  where (ifi1_0.ID=? or ifi1_0.ID=?)) resultset1_0(c0)
   -- 7001, 7003
 sql, executed 1x:
-  select distinct inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where inputfield0_.ID=? or inputfield0_.ID=?
-  order by NAME_L10N_KEY asc
-  limit ?
-  offset ?
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (ifi2_0.ID=? or ifi2_0.ID=?))
+  order by ifi1_0.NAME_L10N_KEY,ifi1_0.ID
+  offset ? rows
+  fetch first ? rows only
   -- 7001, 7003, 1, 1
 
 == findById: all, second page by name
@@ -59,411 +64,411 @@ count: 3
 InputField in this order: 613 612 7004
 row count: 15
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from INPUT_FIELD inputfield0_
+  select count(*)
+  from INPUT_FIELD ifi1_0
 sql, executed 1x:
-  select inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  order by inputfield0_.NAME_L10N_KEY asc
-  limit ?
-  offset ?
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  order by ifi1_0.NAME_L10N_KEY
+  offset ? rows
+  fetch first ? rows only
   -- 3, 3
 
 == findById: id
 count: 1
 InputField in any order: 7001
 sql, executed 1x:
-  select inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where inputfield0_.ID=?
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID=?
   -- 7001
 
 == findByL10nKeys: name, title
 count: 2
 InputField in any order: 2092 7004
 sql, executed 1x:
-  select inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where inputfield0_.LOCALIZED=? and (inputfield0_.NAME_L10N_KEY in (? , ?) or inputfield0_.TITLE_L10N_KEY in (? , ?) or inputfield0_.TOP_COMMENT_L10N_KEY in (? , ?) or inputfield0_.BOTTOM_COMMENT_L10N_KEY in (? , ?) or inputfield0_.TEXT_PRESET_L10N_KEY in (? , ?) or inputfield0_.VALIDATION_ERROR_MSG_L10N_KEY in (? , ?))
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.LOCALIZED=? and (ifi1_0.NAME_L10N_KEY in (?,?) or ifi1_0.TITLE_L10N_KEY in (?,?) or ifi1_0.TOP_COMMENT_L10N_KEY in (?,?) or ifi1_0.BOTTOM_COMMENT_L10N_KEY in (?,?) or ifi1_0.TEXT_PRESET_L10N_KEY in (?,?) or ifi1_0.VALIDATION_ERROR_MSG_L10N_KEY in (?,?))
   -- true, 'inquiry nutrition', 'title lab', 'inquiry nutrition', 'title lab', 'inquiry nutrition', 'title lab', 'inquiry nutrition', 'title lab', 'inquiry nutrition', 'title lab', 'inquiry nutrition', 'title lab'
 
 == findByL10nKeys: comments
 count: 1
 InputField in any order: 7004
 sql, executed 1x:
-  select inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where inputfield0_.LOCALIZED=? and (inputfield0_.NAME_L10N_KEY in (? , ?) or inputfield0_.TITLE_L10N_KEY in (? , ?) or inputfield0_.TOP_COMMENT_L10N_KEY in (? , ?) or inputfield0_.BOTTOM_COMMENT_L10N_KEY in (? , ?) or inputfield0_.TEXT_PRESET_L10N_KEY in (? , ?) or inputfield0_.VALIDATION_ERROR_MSG_L10N_KEY in (? , ?))
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.LOCALIZED=? and (ifi1_0.NAME_L10N_KEY in (?,?) or ifi1_0.TITLE_L10N_KEY in (?,?) or ifi1_0.TOP_COMMENT_L10N_KEY in (?,?) or ifi1_0.BOTTOM_COMMENT_L10N_KEY in (?,?) or ifi1_0.TEXT_PRESET_L10N_KEY in (?,?) or ifi1_0.VALIDATION_ERROR_MSG_L10N_KEY in (?,?))
   -- true, 'bottom comment', 'top comment', 'bottom comment', 'top comment', 'bottom comment', 'top comment', 'bottom comment', 'top comment', 'bottom comment', 'top comment', 'bottom comment', 'top comment'
 
 == findByL10nKeys: text preset, error message
 count: 1
 InputField in any order: 7004
 sql, executed 1x:
-  select inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where inputfield0_.LOCALIZED=? and (inputfield0_.NAME_L10N_KEY in (? , ?) or inputfield0_.TITLE_L10N_KEY in (? , ?) or inputfield0_.TOP_COMMENT_L10N_KEY in (? , ?) or inputfield0_.BOTTOM_COMMENT_L10N_KEY in (? , ?) or inputfield0_.TEXT_PRESET_L10N_KEY in (? , ?) or inputfield0_.VALIDATION_ERROR_MSG_L10N_KEY in (? , ?))
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.LOCALIZED=? and (ifi1_0.NAME_L10N_KEY in (?,?) or ifi1_0.TITLE_L10N_KEY in (?,?) or ifi1_0.TOP_COMMENT_L10N_KEY in (?,?) or ifi1_0.BOTTOM_COMMENT_L10N_KEY in (?,?) or ifi1_0.TEXT_PRESET_L10N_KEY in (?,?) or ifi1_0.VALIDATION_ERROR_MSG_L10N_KEY in (?,?))
   -- true, 'error message', 'preset text', 'error message', 'preset text', 'error message', 'preset text', 'error message', 'preset text', 'error message', 'preset text', 'error message', 'preset text'
 
 == findByL10nKeys: key of a field that is not localized
 count: 0
 in any order: 
 sql, executed 1x:
-  select inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where inputfield0_.LOCALIZED=? and (inputfield0_.NAME_L10N_KEY in (?) or inputfield0_.TITLE_L10N_KEY in (?) or inputfield0_.TOP_COMMENT_L10N_KEY in (?) or inputfield0_.BOTTOM_COMMENT_L10N_KEY in (?) or inputfield0_.TEXT_PRESET_L10N_KEY in (?) or inputfield0_.VALIDATION_ERROR_MSG_L10N_KEY in (?))
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.LOCALIZED=? and (ifi1_0.NAME_L10N_KEY in (?) or ifi1_0.TITLE_L10N_KEY in (?) or ifi1_0.TOP_COMMENT_L10N_KEY in (?) or ifi1_0.BOTTOM_COMMENT_L10N_KEY in (?) or ifi1_0.TEXT_PRESET_L10N_KEY in (?) or ifi1_0.VALIDATION_ERROR_MSG_L10N_KEY in (?))
   -- true, 'inquiry weight', 'inquiry weight', 'inquiry weight', 'inquiry weight', 'inquiry weight', 'inquiry weight'
 
 == findByL10nKeys: no keys
 count: 0
 in any order: 
 sql, executed 1x:
-  select inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where inputfield0_.LOCALIZED=? and (1=0)=true
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.LOCALIZED=? and (1=0)=true
   -- true
 
 == findByL10nKeys: null
 count: 0
 in any order: 
 sql, executed 1x:
-  select inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where inputfield0_.LOCALIZED=? and (1=0)=true
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.LOCALIZED=? and (1=0)=true
   -- true
 
 == findByNameL10nKeyLocalized: name
 count: 1
 InputField in any order: 7004
 sql, executed 1x:
-  select inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where inputfield0_.NAME_L10N_KEY=?
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.NAME_L10N_KEY=?
   -- 'inquiry nutrition'
 
 == findByNameL10nKeyLocalized: name, localized
 count: 1
 InputField in any order: 7004
 sql, executed 1x:
-  select inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where inputfield0_.NAME_L10N_KEY=? and inputfield0_.LOCALIZED=?
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.NAME_L10N_KEY=? and ifi1_0.LOCALIZED=?
   -- 'inquiry nutrition', true
 
 == findByNameL10nKeyLocalized: name, not localized
 count: 0
 in any order: 
 sql, executed 1x:
-  select inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where inputfield0_.NAME_L10N_KEY=? and inputfield0_.LOCALIZED=?
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.NAME_L10N_KEY=? and ifi1_0.LOCALIZED=?
   -- 'inquiry nutrition', false
 
 == findCategories: no prefix
 count: 3
 in this order: 'Habits 2' 'habits' 'vitals'
 sql, executed 1x:
-  select distinct inputfield0_.CATEGORY as col_0_0_
-  from INPUT_FIELD inputfield0_
-  where inputfield0_.CATEGORY<>? and (inputfield0_.CATEGORY is not null)
-  order by inputfield0_.CATEGORY asc
-  limit ?
+  select distinct ifi1_0.CATEGORY
+  from INPUT_FIELD ifi1_0
+  where not(((ifi1_0.CATEGORY=? or ifi1_0.CATEGORY is null)))
+  order by ifi1_0.CATEGORY
+  fetch first ? rows only
   -- '', 100
 
 == findCategories: prefix, limit 1
 count: 1
 in this order: 'Habits 2'
 sql, executed 1x:
-  select distinct inputfield0_.CATEGORY as col_0_0_
-  from INPUT_FIELD inputfield0_
-  where (inputfield0_.CATEGORY ilike ?)=true
-  order by inputfield0_.CATEGORY asc
-  limit ?
+  select distinct ifi1_0.CATEGORY
+  from INPUT_FIELD ifi1_0
+  where (ifi1_0.CATEGORY ilike ?)=true
+  order by ifi1_0.CATEGORY
+  fetch first ? rows only
   -- 'hab%', 1
 
 == findCategories: type
 count: 1
 in this order: 'vitals'
 sql, executed 1x:
-  select distinct inputfield0_.CATEGORY as col_0_0_
-  from INPUT_FIELD inputfield0_
-  where inputfield0_.FIELD_TYPE=? and inputfield0_.CATEGORY<>? and (inputfield0_.CATEGORY is not null)
-  order by inputfield0_.CATEGORY asc
-  limit ?
+  select distinct ifi1_0.CATEGORY
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.FIELD_TYPE=? and not(((ifi1_0.CATEGORY=? or ifi1_0.CATEGORY is null)))
+  order by ifi1_0.CATEGORY
+  fetch first ? rows only
   -- 'FLOAT', '', 100
 
 == findCategories: type, prefix, none
 count: 0
 in this order: 
 sql, executed 1x:
-  select distinct inputfield0_.CATEGORY as col_0_0_
-  from INPUT_FIELD inputfield0_
-  where inputfield0_.FIELD_TYPE=? and (inputfield0_.CATEGORY ilike ?)=true
-  order by inputfield0_.CATEGORY asc
-  limit ?
+  select distinct ifi1_0.CATEGORY
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.FIELD_TYPE=? and (ifi1_0.CATEGORY ilike ?)=true
+  order by ifi1_0.CATEGORY
+  fetch first ? rows only
   -- 'FLOAT', 'hab%', 100
 
 == findUsedByEcrfFieldsSorted: all
 count: 5
 InputField in this order: 2091 611 612 2092 613
 sql, executed 1x:
-  select inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where not ( not (exists (select ecrffields1_.ID
-  from ecrf_field ecrffields1_
-  where inputfield0_.ID=ecrffields1_.FIELD_FK)))
-  order by inputfield0_.LOCALIZED asc, inputfield0_.NAME_L10N_KEY asc
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where not((not exists(select 1
+  from ecrf_field ef1_0
+  where ifi1_0.ID=ef1_0.FIELD_FK)))
+  order by ifi1_0.LOCALIZED,ifi1_0.NAME_L10N_KEY
 
 == findUsedByEcrfFieldsSortedByName: infix
 count: 1
 InputField in this order: 613
 sql, executed 1x:
-  select inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where not ( not (exists (select ecrffields1_.ID
-  from ecrf_field ecrffields1_
-  where inputfield0_.ID=ecrffields1_.FIELD_FK))) and (inputfield0_.NAME_L10N_KEY ilike ?)=true
-  order by inputfield0_.LOCALIZED asc, inputfield0_.NAME_L10N_KEY asc
-  limit ?
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where not((not exists(select 1
+  from ecrf_field ef1_0
+  where ifi1_0.ID=ef1_0.FIELD_FK))) and (ifi1_0.NAME_L10N_KEY ilike ?)=true
+  order by ifi1_0.LOCALIZED,ifi1_0.NAME_L10N_KEY
+  fetch first ? rows only
   -- '%local%', 100
 
 == findUsedByEcrfFieldsSortedByName: empty infix
 count: 5
 InputField in this order: 2091 611 612 2092 613
 sql, executed 1x:
-  select inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where not ( not (exists (select ecrffields1_.ID
-  from ecrf_field ecrffields1_
-  where inputfield0_.ID=ecrffields1_.FIELD_FK)))
-  order by inputfield0_.LOCALIZED asc, inputfield0_.NAME_L10N_KEY asc
-  limit ?
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where not((not exists(select 1
+  from ecrf_field ef1_0
+  where ifi1_0.ID=ef1_0.FIELD_FK)))
+  order by ifi1_0.LOCALIZED,ifi1_0.NAME_L10N_KEY
+  fetch first ? rows only
   -- 100
 
 == findUsedByEcrfFieldsSortedByName: limit 1
 count: 1
 InputField in this order: 2091
 sql, executed 1x:
-  select inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where not ( not (exists (select ecrffields1_.ID
-  from ecrf_field ecrffields1_
-  where inputfield0_.ID=ecrffields1_.FIELD_FK)))
-  order by inputfield0_.LOCALIZED asc, inputfield0_.NAME_L10N_KEY asc
-  limit ?
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where not((not exists(select 1
+  from ecrf_field ef1_0
+  where ifi1_0.ID=ef1_0.FIELD_FK)))
+  order by ifi1_0.LOCALIZED,ifi1_0.NAME_L10N_KEY
+  fetch first ? rows only
   -- 1
 
 == findUsedByEcrfFieldsSortedByName: used elsewhere
 count: 0
 in this order: 
 sql, executed 1x:
-  select inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where not ( not (exists (select ecrffields1_.ID
-  from ecrf_field ecrffields1_
-  where inputfield0_.ID=ecrffields1_.FIELD_FK))) and (inputfield0_.NAME_L10N_KEY ilike ?)=true
-  order by inputfield0_.LOCALIZED asc, inputfield0_.NAME_L10N_KEY asc
-  limit ?
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where not((not exists(select 1
+  from ecrf_field ef1_0
+  where ifi1_0.ID=ef1_0.FIELD_FK))) and (ifi1_0.NAME_L10N_KEY ilike ?)=true
+  order by ifi1_0.LOCALIZED,ifi1_0.NAME_L10N_KEY
+  fetch first ? rows only
   -- '%tag sex%', 100
 
 == findUsedByInquiriesSorted: all
 count: 6
 InputField in this order: 611 612 7003 7002 7001 7004
 sql, executed 1x:
-  select inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where not ( not (exists (select inquiries1_.ID
-  from INQUIRY inquiries1_
-  where inputfield0_.ID=inquiries1_.FIELD_FK)))
-  order by inputfield0_.LOCALIZED asc, inputfield0_.NAME_L10N_KEY asc
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where not((not exists(select 1
+  from INQUIRY i1_0
+  where ifi1_0.ID=i1_0.FIELD_FK)))
+  order by ifi1_0.LOCALIZED,ifi1_0.NAME_L10N_KEY
 
 == findUsedByInquiriesSortedByName: infix
 count: 1
 InputField in this order: 7002
 sql, executed 1x:
-  select inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where not ( not (exists (select inquiries1_.ID
-  from INQUIRY inquiries1_
-  where inputfield0_.ID=inquiries1_.FIELD_FK))) and (inputfield0_.NAME_L10N_KEY ilike ?)=true
-  order by inputfield0_.LOCALIZED asc, inputfield0_.NAME_L10N_KEY asc
-  limit ?
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where not((not exists(select 1
+  from INQUIRY i1_0
+  where ifi1_0.ID=i1_0.FIELD_FK))) and (ifi1_0.NAME_L10N_KEY ilike ?)=true
+  order by ifi1_0.LOCALIZED,ifi1_0.NAME_L10N_KEY
+  fetch first ? rows only
   -- '%smo%', 100
 
 == findUsedByInquiriesSortedByName: empty infix
 count: 6
 InputField in this order: 611 612 7003 7002 7001 7004
 sql, executed 1x:
-  select inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where not ( not (exists (select inquiries1_.ID
-  from INQUIRY inquiries1_
-  where inputfield0_.ID=inquiries1_.FIELD_FK)))
-  order by inputfield0_.LOCALIZED asc, inputfield0_.NAME_L10N_KEY asc
-  limit ?
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where not((not exists(select 1
+  from INQUIRY i1_0
+  where ifi1_0.ID=i1_0.FIELD_FK)))
+  order by ifi1_0.LOCALIZED,ifi1_0.NAME_L10N_KEY
+  fetch first ? rows only
   -- 100
 
 == findUsedByInquiriesSortedByName: limit 1
 count: 1
 InputField in this order: 611
 sql, executed 1x:
-  select inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where not ( not (exists (select inquiries1_.ID
-  from INQUIRY inquiries1_
-  where inputfield0_.ID=inquiries1_.FIELD_FK)))
-  order by inputfield0_.LOCALIZED asc, inputfield0_.NAME_L10N_KEY asc
-  limit ?
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where not((not exists(select 1
+  from INQUIRY i1_0
+  where ifi1_0.ID=i1_0.FIELD_FK)))
+  order by ifi1_0.LOCALIZED,ifi1_0.NAME_L10N_KEY
+  fetch first ? rows only
   -- 1
 
 == findUsedByInquiriesSortedByName: used elsewhere
 count: 0
 in this order: 
 sql, executed 1x:
-  select inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where not ( not (exists (select inquiries1_.ID
-  from INQUIRY inquiries1_
-  where inputfield0_.ID=inquiries1_.FIELD_FK))) and (inputfield0_.NAME_L10N_KEY ilike ?)=true
-  order by inputfield0_.LOCALIZED asc, inputfield0_.NAME_L10N_KEY asc
-  limit ?
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where not((not exists(select 1
+  from INQUIRY i1_0
+  where ifi1_0.ID=i1_0.FIELD_FK))) and (ifi1_0.NAME_L10N_KEY ilike ?)=true
+  order by ifi1_0.LOCALIZED,ifi1_0.NAME_L10N_KEY
+  fetch first ? rows only
   -- '%tag sex%', 100
 
 == findUsedByListEntryTagsSorted: all
 count: 6
 InputField in this order: 4023 4024 4021 4022 4025 4026
 sql, executed 1x:
-  select inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where not ( not (exists (select listentryt1_.ID
-  from PROBAND_LIST_ENTRY_TAG listentryt1_
-  where inputfield0_.ID=listentryt1_.FIELD_FK)))
-  order by inputfield0_.LOCALIZED asc, inputfield0_.NAME_L10N_KEY asc
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where not((not exists(select 1
+  from PROBAND_LIST_ENTRY_TAG let1_0
+  where ifi1_0.ID=let1_0.FIELD_FK)))
+  order by ifi1_0.LOCALIZED,ifi1_0.NAME_L10N_KEY
 
 == findUsedByListEntryTagsSortedByName: infix
 count: 1
 InputField in this order: 4021
 sql, executed 1x:
-  select inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where not ( not (exists (select listentryt1_.ID
-  from PROBAND_LIST_ENTRY_TAG listentryt1_
-  where inputfield0_.ID=listentryt1_.FIELD_FK))) and (inputfield0_.NAME_L10N_KEY ilike ?)=true
-  order by inputfield0_.LOCALIZED asc, inputfield0_.NAME_L10N_KEY asc
-  limit ?
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where not((not exists(select 1
+  from PROBAND_LIST_ENTRY_TAG let1_0
+  where ifi1_0.ID=let1_0.FIELD_FK))) and (ifi1_0.NAME_L10N_KEY ilike ?)=true
+  order by ifi1_0.LOCALIZED,ifi1_0.NAME_L10N_KEY
+  fetch first ? rows only
   -- '%sex%', 100
 
 == findUsedByListEntryTagsSortedByName: empty infix
 count: 6
 InputField in this order: 4023 4024 4021 4022 4025 4026
 sql, executed 1x:
-  select inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where not ( not (exists (select listentryt1_.ID
-  from PROBAND_LIST_ENTRY_TAG listentryt1_
-  where inputfield0_.ID=listentryt1_.FIELD_FK)))
-  order by inputfield0_.LOCALIZED asc, inputfield0_.NAME_L10N_KEY asc
-  limit ?
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where not((not exists(select 1
+  from PROBAND_LIST_ENTRY_TAG let1_0
+  where ifi1_0.ID=let1_0.FIELD_FK)))
+  order by ifi1_0.LOCALIZED,ifi1_0.NAME_L10N_KEY
+  fetch first ? rows only
   -- 100
 
 == findUsedByListEntryTagsSortedByName: limit 1
 count: 1
 InputField in this order: 4023
 sql, executed 1x:
-  select inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where not ( not (exists (select listentryt1_.ID
-  from PROBAND_LIST_ENTRY_TAG listentryt1_
-  where inputfield0_.ID=listentryt1_.FIELD_FK)))
-  order by inputfield0_.LOCALIZED asc, inputfield0_.NAME_L10N_KEY asc
-  limit ?
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where not((not exists(select 1
+  from PROBAND_LIST_ENTRY_TAG let1_0
+  where ifi1_0.ID=let1_0.FIELD_FK)))
+  order by ifi1_0.LOCALIZED,ifi1_0.NAME_L10N_KEY
+  fetch first ? rows only
   -- 1
 
 == findUsedByListEntryTagsSortedByName: used elsewhere
 count: 0
 in this order: 
 sql, executed 1x:
-  select inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where not ( not (exists (select listentryt1_.ID
-  from PROBAND_LIST_ENTRY_TAG listentryt1_
-  where inputfield0_.ID=listentryt1_.FIELD_FK))) and (inputfield0_.NAME_L10N_KEY ilike ?)=true
-  order by inputfield0_.LOCALIZED asc, inputfield0_.NAME_L10N_KEY asc
-  limit ?
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where not((not exists(select 1
+  from PROBAND_LIST_ENTRY_TAG let1_0
+  where ifi1_0.ID=let1_0.FIELD_FK))) and (ifi1_0.NAME_L10N_KEY ilike ?)=true
+  order by ifi1_0.LOCALIZED,ifi1_0.NAME_L10N_KEY
+  fetch first ? rows only
   -- '%inquiry%', 100
 
 == getCountByCriteria: two criterions
 value: 2
 sql, executed 2x:
-  select criteriont0_.ID, criteriont0_.TIE, criteriont0_.NAME_L10N_KEY
-  from CRITERION_TIE criteriont0_
-  order by criteriont0_.ID asc
+  select cti1_0.ID,cti1_0.NAME_L10N_KEY,cti1_0.TIE
+  from CRITERION_TIE cti1_0
+  order by cti1_0.ID
 sql, executed 1x:
-  select criterionp0_.{15 columns}
-  from CRITERION_PROPERTY criterionp0_
-  where criterionp0_.MODULE=?
-  order by criterionp0_.ID asc
+  select cpi1_0.{15 columns}
+  from CRITERION_PROPERTY cpi1_0
+  where cpi1_0.MODULE=?
+  order by cpi1_0.ID
   -- 'INPUT_FIELD_DB'
 sql, executed 1x:
-  select criterionr0_.ID, criterionr0_.RESTRICTION, criterionr0_.NAME_L10N_KEY
-  from CRITERION_RESTRICTION criterionr0_
-  order by criterionr0_.ID asc
+  select cri1_0.ID,cri1_0.NAME_L10N_KEY,cri1_0.RESTRICTION
+  from CRITERION_RESTRICTION cri1_0
+  order by cri1_0.ID
 sql, executed 1x:
   select count(*)
-  from (select distinct inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where inputfield0_.ID=? or inputfield0_.ID=?)
+  from (select distinct ifi1_0.ID
+  from INPUT_FIELD ifi1_0
+  where (ifi1_0.ID=? or ifi1_0.ID=?)) resultset1_0(c0)
   -- 7001, 7003
 
 == getEcrfFieldMaxSelectionSetValueCount: trial
 value: 2
 sql, executed 1x:
-  select ecrffields2_.ID as col_0_0_, count(selections1_.ID) as col_1_0_
-  from INPUT_FIELD inputfield0_
-  inner join INPUT_FIELD_SELECTION_SET_VALUE selections1_ on inputfield0_.ID=selections1_.FIELD_FK
-  inner join ecrf_field ecrffields2_ on inputfield0_.ID=ecrffields2_.FIELD_FK
-  where (inputfield0_.FIELD_TYPE in (? , ? , ? , ? , ? , ? , ? , ?)) and ecrffields2_.TRIAL_FK=?
-  group by ecrffields2_.ID
-  order by col_1_0_ desc
-  limit ?
+  select ef1_0.ID,count(ssv1_0.ID)
+  from INPUT_FIELD ifi1_0
+  join INPUT_FIELD_SELECTION_SET_VALUE ssv1_0 on ifi1_0.ID=ssv1_0.FIELD_FK
+  join ecrf_field ef1_0 on ifi1_0.ID=ef1_0.FIELD_FK
+  where ifi1_0.FIELD_TYPE in (?,?,?,?,?,?,?,?) and ef1_0.TRIAL_FK=?
+  group by ef1_0.ID
+  order by 2 desc
+  fetch first ? rows only
   -- 'SELECT_MANY_H', 'SELECT_MANY_V', 'SELECT_MATRIX_MANY', 'SELECT_MATRIX_ONE', 'SELECT_ONE_DROPDOWN', 'SELECT_ONE_RADIO_H', 'SELECT_ONE_RADIO_V', 'SKETCH', 321, 1
 
 == getEcrfFieldMaxSelectionSetValueCount: trial without such fields
 value: 0
 sql, executed 1x:
-  select ecrffields2_.ID as col_0_0_, count(selections1_.ID) as col_1_0_
-  from INPUT_FIELD inputfield0_
-  inner join INPUT_FIELD_SELECTION_SET_VALUE selections1_ on inputfield0_.ID=selections1_.FIELD_FK
-  inner join ecrf_field ecrffields2_ on inputfield0_.ID=ecrffields2_.FIELD_FK
-  where (inputfield0_.FIELD_TYPE in (? , ? , ? , ? , ? , ? , ? , ?)) and ecrffields2_.TRIAL_FK=?
-  group by ecrffields2_.ID
-  order by col_1_0_ desc
-  limit ?
+  select ef1_0.ID,count(ssv1_0.ID)
+  from INPUT_FIELD ifi1_0
+  join INPUT_FIELD_SELECTION_SET_VALUE ssv1_0 on ifi1_0.ID=ssv1_0.FIELD_FK
+  join ecrf_field ef1_0 on ifi1_0.ID=ef1_0.FIELD_FK
+  where ifi1_0.FIELD_TYPE in (?,?,?,?,?,?,?,?) and ef1_0.TRIAL_FK=?
+  group by ef1_0.ID
+  order by 2 desc
+  fetch first ? rows only
   -- 'SELECT_MANY_H', 'SELECT_MANY_V', 'SELECT_MATRIX_MANY', 'SELECT_MATRIX_ONE', 'SELECT_ONE_DROPDOWN', 'SELECT_ONE_RADIO_H', 'SELECT_ONE_RADIO_V', 'SKETCH', 322, 1
 
 == getInquiryMaxSelectionSetValueCount: trial
 value: 3
 sql, executed 1x:
-  select inquiries1_.ID as col_0_0_, count(selections2_.ID) as col_1_0_
-  from INPUT_FIELD inputfield0_
-  inner join INQUIRY inquiries1_ on inputfield0_.ID=inquiries1_.FIELD_FK
-  inner join INPUT_FIELD_SELECTION_SET_VALUE selections2_ on inputfield0_.ID=selections2_.FIELD_FK
-  where (inputfield0_.FIELD_TYPE in (? , ? , ? , ? , ? , ? , ? , ?)) and inquiries1_.TRIAL_FK=?
-  group by inquiries1_.ID
-  order by col_1_0_ desc
-  limit ?
+  select i1_0.ID,count(ssv1_0.ID)
+  from INPUT_FIELD ifi1_0
+  join INQUIRY i1_0 on ifi1_0.ID=i1_0.FIELD_FK
+  join INPUT_FIELD_SELECTION_SET_VALUE ssv1_0 on ifi1_0.ID=ssv1_0.FIELD_FK
+  where ifi1_0.FIELD_TYPE in (?,?,?,?,?,?,?,?) and i1_0.TRIAL_FK=?
+  group by i1_0.ID
+  order by 2 desc
+  fetch first ? rows only
   -- 'SELECT_MANY_H', 'SELECT_MANY_V', 'SELECT_MATRIX_MANY', 'SELECT_MATRIX_ONE', 'SELECT_ONE_DROPDOWN', 'SELECT_ONE_RADIO_H', 'SELECT_ONE_RADIO_V', 'SKETCH', 5001, 1
 
 == getInquiryMaxSelectionSetValueCount: trial without such fields
 value: 0
 sql, executed 1x:
-  select inquiries1_.ID as col_0_0_, count(selections2_.ID) as col_1_0_
-  from INPUT_FIELD inputfield0_
-  inner join INQUIRY inquiries1_ on inputfield0_.ID=inquiries1_.FIELD_FK
-  inner join INPUT_FIELD_SELECTION_SET_VALUE selections2_ on inputfield0_.ID=selections2_.FIELD_FK
-  where (inputfield0_.FIELD_TYPE in (? , ? , ? , ? , ? , ? , ? , ?)) and inquiries1_.TRIAL_FK=?
-  group by inquiries1_.ID
-  order by col_1_0_ desc
-  limit ?
+  select i1_0.ID,count(ssv1_0.ID)
+  from INPUT_FIELD ifi1_0
+  join INQUIRY i1_0 on ifi1_0.ID=i1_0.FIELD_FK
+  join INPUT_FIELD_SELECTION_SET_VALUE ssv1_0 on ifi1_0.ID=ssv1_0.FIELD_FK
+  where ifi1_0.FIELD_TYPE in (?,?,?,?,?,?,?,?) and i1_0.TRIAL_FK=?
+  group by i1_0.ID
+  order by 2 desc
+  fetch first ? rows only
   -- 'SELECT_MANY_H', 'SELECT_MANY_V', 'SELECT_MATRIX_MANY', 'SELECT_MATRIX_ONE', 'SELECT_ONE_DROPDOWN', 'SELECT_ONE_RADIO_H', 'SELECT_ONE_RADIO_V', 'SKETCH', 321, 1
 

@@ -2,32 +2,32 @@
 count: 1
 in this order: 'Open appendectomy'
 sql, executed 1x:
-  select distinct opssystcat0_.PREFERRED_RUBRIC_LABEL as col_0_0_
-  from OPS_SYST_CATEGORY opssystcat0_
-  where (opssystcat0_.PREFERRED_RUBRIC_LABEL ilike ?)=true and opssystcat0_.PREFERRED_RUBRIC_LABEL<>? and (opssystcat0_.PREFERRED_RUBRIC_LABEL is not null)
-  order by opssystcat0_.PREFERRED_RUBRIC_LABEL asc
-  limit ?
+  select distinct osci1_0.PREFERRED_RUBRIC_LABEL
+  from OPS_SYST_CATEGORY osci1_0
+  where (osci1_0.PREFERRED_RUBRIC_LABEL ilike ?)=true and not(((osci1_0.PREFERRED_RUBRIC_LABEL=? or osci1_0.PREFERRED_RUBRIC_LABEL is null)))
+  order by osci1_0.PREFERRED_RUBRIC_LABEL
+  fetch first ? rows only
   -- '%open%', '', 100
 
 == findCategoryPreferredRubricLabels: no label
 count: 2
 in this order: 'Appendectomy' 'Open appendectomy'
 sql, executed 1x:
-  select distinct opssystcat0_.PREFERRED_RUBRIC_LABEL as col_0_0_
-  from OPS_SYST_CATEGORY opssystcat0_
-  where opssystcat0_.PREFERRED_RUBRIC_LABEL<>? and (opssystcat0_.PREFERRED_RUBRIC_LABEL is not null) and opssystcat0_.PREFERRED_RUBRIC_LABEL<>? and (opssystcat0_.PREFERRED_RUBRIC_LABEL is not null)
-  order by opssystcat0_.PREFERRED_RUBRIC_LABEL asc
-  limit ?
+  select distinct osci1_0.PREFERRED_RUBRIC_LABEL
+  from OPS_SYST_CATEGORY osci1_0
+  where not(((osci1_0.PREFERRED_RUBRIC_LABEL=? or osci1_0.PREFERRED_RUBRIC_LABEL is null))) and not(((osci1_0.PREFERRED_RUBRIC_LABEL=? or osci1_0.PREFERRED_RUBRIC_LABEL is null)))
+  order by osci1_0.PREFERRED_RUBRIC_LABEL
+  fetch first ? rows only
   -- '', '', 100
 
 == findCategoryPreferredRubricLabels: no label, limit 1
 count: 1
 in this order: 'Appendectomy'
 sql, executed 1x:
-  select distinct opssystcat0_.PREFERRED_RUBRIC_LABEL as col_0_0_
-  from OPS_SYST_CATEGORY opssystcat0_
-  where opssystcat0_.PREFERRED_RUBRIC_LABEL<>? and (opssystcat0_.PREFERRED_RUBRIC_LABEL is not null) and opssystcat0_.PREFERRED_RUBRIC_LABEL<>? and (opssystcat0_.PREFERRED_RUBRIC_LABEL is not null)
-  order by opssystcat0_.PREFERRED_RUBRIC_LABEL asc
-  limit ?
+  select distinct osci1_0.PREFERRED_RUBRIC_LABEL
+  from OPS_SYST_CATEGORY osci1_0
+  where not(((osci1_0.PREFERRED_RUBRIC_LABEL=? or osci1_0.PREFERRED_RUBRIC_LABEL is null))) and not(((osci1_0.PREFERRED_RUBRIC_LABEL=? or osci1_0.PREFERRED_RUBRIC_LABEL is null)))
+  order by osci1_0.PREFERRED_RUBRIC_LABEL
+  fetch first ? rows only
   -- '', '', 1
 

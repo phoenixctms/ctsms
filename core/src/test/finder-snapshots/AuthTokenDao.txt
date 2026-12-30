@@ -2,9 +2,9 @@
 count: 3
 AuthToken in this order: 8303 8301 8302
 sql, executed 1x:
-  select authtokeni0_.{8 columns}
-  from AUTH_TOKEN authtokeni0_
-  where authtokeni0_.PASSWORD_FK=?
-  order by authtokeni0_.CREATED desc, authtokeni0_.ID desc
+  select ati1_0.{8 columns}
+  from AUTH_TOKEN ati1_0
+  where ati1_0.PASSWORD_FK=?
+  order by ati1_0.CREATED desc,ati1_0.ID desc
   -- 162
 

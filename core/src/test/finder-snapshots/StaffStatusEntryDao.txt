@@ -2,85 +2,85 @@
 count: 13
 StaffStatusEntry in any order: 6031 6032 6033 6034 811 812 813 814 815 816 817 818 819
 sql, executed 1x:
-  select staffstatu0_.{9 columns}
-  from STAFF_STATUS_ENTRY staffstatu0_
+  select ssei1_0.{9 columns}
+  from STAFF_STATUS_ENTRY ssei1_0
 
 == findByDepartmentCategoryInterval: department, interval
 count: 3
 StaffStatusEntry in any order: 6031 6033 6034
 sql, executed 1x:
-  select staffstatu0_.ID, staffimpl1_.ID, staffstatu0_.{8 columns}, staffimpl1_.{15 columns}
-  from STAFF_STATUS_ENTRY staffstatu0_
-  inner join STAFF staffimpl1_ on staffstatu0_.STAFF_FK=staffimpl1_.ID
-  where (staffstatu0_.START>=? and staffstatu0_.START<? or staffstatu0_.STOP>? and staffstatu0_.STOP<=? or staffstatu0_.START<=? and staffstatu0_.STOP>=? or staffstatu0_.START<=? and (staffstatu0_.STOP is null)) and staffimpl1_.DEPARTMENT_FK=?
+  select ssei1_0.{9 columns},s1_0.{16 columns}
+  from STAFF_STATUS_ENTRY ssei1_0
+  join STAFF s1_0 on s1_0.ID=ssei1_0.STAFF_FK
+  where (((ssei1_0.START>=? and ssei1_0.START<?) or (ssei1_0.STOP>? and ssei1_0.STOP<=?)) or ((ssei1_0.START<=? and ssei1_0.STOP>=?) or (ssei1_0.START<=? and ssei1_0.STOP is null))) and s1_0.DEPARTMENT_FK=?
   -- 2026-06-12 12:00:00.000, 2026-06-14 12:00:00.000, 2026-06-12 12:00:00.000, 2026-06-14 12:00:00.000, 2026-06-12 12:00:00.000, 2026-06-14 12:00:00.000, 2026-06-12 12:00:00.000, 102
 sql, executed 1x:
-  select personcont0_.{22 columns}
-  from PERSON_CONTACT_PARTICULARS personcont0_
-  where personcont0_.ID in (?, ?)
-  -- 152, 6013
+  select pcpi1_0.{22 columns}
+  from PERSON_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[6013, 152]
 
 == findByDepartmentCategoryInterval: category
 count: 2
 StaffStatusEntry in any order: 6033 6034
 sql, executed 1x:
-  select staffstatu0_.ID, staffimpl1_.ID, staffstatu0_.{8 columns}, staffimpl1_.{15 columns}
-  from STAFF_STATUS_ENTRY staffstatu0_
-  inner join STAFF staffimpl1_ on staffstatu0_.STAFF_FK=staffimpl1_.ID
-  where staffimpl1_.CATEGORY_FK=?
+  select ssei1_0.{9 columns},s1_0.{16 columns}
+  from STAFF_STATUS_ENTRY ssei1_0
+  join STAFF s1_0 on s1_0.ID=ssei1_0.STAFF_FK
+  where s1_0.CATEGORY_FK=?
   -- 6004
 sql, executed 1x:
-  select personcont0_.{22 columns}
-  from PERSON_CONTACT_PARTICULARS personcont0_
-  where personcont0_.ID=?
+  select pcpi1_0.{22 columns}
+  from PERSON_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 6013
 
 == findByDepartmentCategoryInterval: allocatable, active
 count: 3
 StaffStatusEntry in any order: 813 816 819
 sql, executed 1x:
-  select staffstatu0_.ID, staffstatu1_.ID, staffimpl2_.ID, staffstatu0_.{8 columns}, staffstatu1_.{4 columns}, staffimpl2_.{15 columns}
-  from STAFF_STATUS_ENTRY staffstatu0_
-  inner join STAFF_STATUS_TYPE staffstatu1_ on staffstatu0_.TYPE_FK=staffstatu1_.ID
-  inner join STAFF staffimpl2_ on staffstatu0_.STAFF_FK=staffimpl2_.ID
-  where (staffstatu0_.START>=? and staffstatu0_.START<? or staffstatu0_.STOP>? and staffstatu0_.STOP<=? or staffstatu0_.START<=? and staffstatu0_.STOP>=? or staffstatu0_.START<=? and (staffstatu0_.STOP is null)) and staffstatu1_.STAFF_ACTIVE=? and staffimpl2_.ALLOCATABLE=?
+  select ssei1_0.{9 columns},t1_0.{5 columns},s1_0.{16 columns}
+  from STAFF_STATUS_ENTRY ssei1_0
+  join STAFF_STATUS_TYPE t1_0 on t1_0.ID=ssei1_0.TYPE_FK
+  join STAFF s1_0 on s1_0.ID=ssei1_0.STAFF_FK
+  where (((ssei1_0.START>=? and ssei1_0.START<?) or (ssei1_0.STOP>? and ssei1_0.STOP<=?)) or ((ssei1_0.START<=? and ssei1_0.STOP>=?) or (ssei1_0.START<=? and ssei1_0.STOP is null))) and t1_0.STAFF_ACTIVE=? and s1_0.ALLOCATABLE=?
   -- 2026-06-12 12:00:00.000, 2026-06-14 12:00:00.000, 2026-06-12 12:00:00.000, 2026-06-14 12:00:00.000, 2026-06-12 12:00:00.000, 2026-06-14 12:00:00.000, 2026-06-12 12:00:00.000, true, true
 sql, executed 1x:
-  select personcont0_.{22 columns}
-  from PERSON_CONTACT_PARTICULARS personcont0_
-  where personcont0_.ID=?
+  select pcpi1_0.{22 columns}
+  from PERSON_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 151
 
 == findByDepartmentCategoryInterval: employee, availability hidden
 count: 1
 StaffStatusEntry in any order: 6032
 sql, executed 1x:
-  select staffstatu0_.ID, staffstatu1_.ID, staffimpl2_.ID, staffstatu0_.{8 columns}, staffstatu1_.{4 columns}, staffimpl2_.{15 columns}
-  from STAFF_STATUS_ENTRY staffstatu0_
-  inner join STAFF_STATUS_TYPE staffstatu1_ on staffstatu0_.TYPE_FK=staffstatu1_.ID
-  inner join STAFF staffimpl2_ on staffstatu0_.STAFF_FK=staffimpl2_.ID
-  where staffstatu1_.HIDE_AVAILABILITY=? and staffimpl2_.EMPLOYEE=?
+  select ssei1_0.{9 columns},t1_0.{5 columns},s1_0.{16 columns}
+  from STAFF_STATUS_ENTRY ssei1_0
+  join STAFF_STATUS_TYPE t1_0 on t1_0.ID=ssei1_0.TYPE_FK
+  join STAFF s1_0 on s1_0.ID=ssei1_0.STAFF_FK
+  where t1_0.HIDE_AVAILABILITY=? and s1_0.EMPLOYEE=?
   -- true, true
 sql, executed 1x:
-  select personcont0_.{22 columns}
-  from PERSON_CONTACT_PARTICULARS personcont0_
-  where personcont0_.ID=?
+  select pcpi1_0.{22 columns}
+  from PERSON_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 152
 
 == findByDepartmentCategoryInterval: department, category, no employee, not allocatable, not active, availability not hidden
 count: 1
 StaffStatusEntry in any order: 6034
 sql, executed 1x:
-  select staffstatu0_.ID, staffstatu1_.ID, staffimpl2_.ID, staffstatu0_.{8 columns}, staffstatu1_.{4 columns}, staffimpl2_.{15 columns}
-  from STAFF_STATUS_ENTRY staffstatu0_
-  inner join STAFF_STATUS_TYPE staffstatu1_ on staffstatu0_.TYPE_FK=staffstatu1_.ID
-  inner join STAFF staffimpl2_ on staffstatu0_.STAFF_FK=staffimpl2_.ID
-  where (staffstatu0_.START>=? or staffstatu0_.STOP>? or staffstatu0_.START<=? and (staffstatu0_.STOP is null)) and staffstatu1_.STAFF_ACTIVE=? and staffstatu1_.HIDE_AVAILABILITY=? and staffimpl2_.DEPARTMENT_FK=? and staffimpl2_.CATEGORY_FK=? and staffimpl2_.ALLOCATABLE=? and staffimpl2_.EMPLOYEE=?
+  select ssei1_0.{9 columns},t1_0.{5 columns},s1_0.{16 columns}
+  from STAFF_STATUS_ENTRY ssei1_0
+  join STAFF_STATUS_TYPE t1_0 on t1_0.ID=ssei1_0.TYPE_FK
+  join STAFF s1_0 on s1_0.ID=ssei1_0.STAFF_FK
+  where ((ssei1_0.START>=? or ssei1_0.STOP>?) or (ssei1_0.START<=? and ssei1_0.STOP is null)) and t1_0.STAFF_ACTIVE=? and t1_0.HIDE_AVAILABILITY=? and s1_0.DEPARTMENT_FK=? and s1_0.CATEGORY_FK=? and s1_0.ALLOCATABLE=? and s1_0.EMPLOYEE=?
   -- 2026-06-12 12:00:00.000, 2026-06-12 12:00:00.000, 2026-06-12 12:00:00.000, false, false, 102, 6004, false, false
 sql, executed 1x:
-  select personcont0_.{22 columns}
-  from PERSON_CONTACT_PARTICULARS personcont0_
-  where personcont0_.ID=?
+  select pcpi1_0.{22 columns}
+  from PERSON_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 6013
 
 == findByStaff: all, first page by id
@@ -88,13 +88,13 @@ count: 3
 StaffStatusEntry in this order: 6034 6033 6032
 row count: 13
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from STAFF_STATUS_ENTRY staffstatu0_
+  select count(*)
+  from STAFF_STATUS_ENTRY ssei1_0
 sql, executed 1x:
-  select staffstatu0_.{9 columns}
-  from STAFF_STATUS_ENTRY staffstatu0_
-  order by staffstatu0_.ID desc
-  limit ?
+  select ssei1_0.{9 columns}
+  from STAFF_STATUS_ENTRY ssei1_0
+  order by ssei1_0.ID desc
+  fetch first ? rows only
   -- 3
 
 == findByStaff: person, second page by start
@@ -102,121 +102,121 @@ count: 1
 StaffStatusEntry in this order: 6032
 row count: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from STAFF_STATUS_ENTRY staffstatu0_
-  where staffstatu0_.STAFF_FK=?
+  select count(*)
+  from STAFF_STATUS_ENTRY ssei1_0
+  where ssei1_0.STAFF_FK=?
   -- 142
 sql, executed 1x:
-  select staffstatu0_.{9 columns}
-  from STAFF_STATUS_ENTRY staffstatu0_
-  where staffstatu0_.STAFF_FK=?
-  order by staffstatu0_.START asc
-  limit ?
-  offset ?
+  select ssei1_0.{9 columns}
+  from STAFF_STATUS_ENTRY ssei1_0
+  where ssei1_0.STAFF_FK=?
+  order by ssei1_0.START
+  offset ? rows
+  fetch first ? rows only
   -- 142, 1, 1
 
 == findByStaffInterval: all
 count: 13
 StaffStatusEntry in any order: 6031 6032 6033 6034 811 812 813 814 815 816 817 818 819
 sql, executed 1x:
-  select staffstatu0_.{9 columns}
-  from STAFF_STATUS_ENTRY staffstatu0_
+  select ssei1_0.{9 columns}
+  from STAFF_STATUS_ENTRY ssei1_0
 
 == findByStaffInterval: person, interval, not active
 count: 1
 StaffStatusEntry in any order: 6031
 sql, executed 1x:
-  select staffstatu0_.ID, staffstatu1_.ID, staffstatu0_.{8 columns}, staffstatu1_.{4 columns}
-  from STAFF_STATUS_ENTRY staffstatu0_
-  inner join STAFF_STATUS_TYPE staffstatu1_ on staffstatu0_.TYPE_FK=staffstatu1_.ID
-  where (staffstatu0_.START>=? and staffstatu0_.START<? or staffstatu0_.STOP>? and staffstatu0_.STOP<=? or staffstatu0_.START<=? and staffstatu0_.STOP>=? or staffstatu0_.START<=? and (staffstatu0_.STOP is null)) and staffstatu1_.STAFF_ACTIVE=? and staffstatu0_.STAFF_FK=?
+  select ssei1_0.{9 columns},t1_0.{5 columns}
+  from STAFF_STATUS_ENTRY ssei1_0
+  join STAFF_STATUS_TYPE t1_0 on t1_0.ID=ssei1_0.TYPE_FK
+  where (((ssei1_0.START>=? and ssei1_0.START<?) or (ssei1_0.STOP>? and ssei1_0.STOP<=?)) or ((ssei1_0.START<=? and ssei1_0.STOP>=?) or (ssei1_0.START<=? and ssei1_0.STOP is null))) and t1_0.STAFF_ACTIVE=? and ssei1_0.STAFF_FK=?
   -- 2026-06-12 12:00:00.000, 2026-06-14 12:00:00.000, 2026-06-12 12:00:00.000, 2026-06-14 12:00:00.000, 2026-06-12 12:00:00.000, 2026-06-14 12:00:00.000, 2026-06-12 12:00:00.000, false, 142
 
 == findByStaffInterval: availability hidden, employee
 count: 1
 StaffStatusEntry in any order: 6032
 sql, executed 1x:
-  select staffstatu0_.ID, staffstatu1_.ID, staffimpl2_.ID, staffstatu0_.{8 columns}, staffstatu1_.{4 columns}, staffimpl2_.{15 columns}
-  from STAFF_STATUS_ENTRY staffstatu0_
-  inner join STAFF_STATUS_TYPE staffstatu1_ on staffstatu0_.TYPE_FK=staffstatu1_.ID
-  inner join STAFF staffimpl2_ on staffstatu0_.STAFF_FK=staffimpl2_.ID
-  where staffstatu1_.HIDE_AVAILABILITY=? and staffimpl2_.EMPLOYEE=?
+  select ssei1_0.{9 columns},t1_0.{5 columns},s1_0.{16 columns}
+  from STAFF_STATUS_ENTRY ssei1_0
+  join STAFF_STATUS_TYPE t1_0 on t1_0.ID=ssei1_0.TYPE_FK
+  join STAFF s1_0 on s1_0.ID=ssei1_0.STAFF_FK
+  where t1_0.HIDE_AVAILABILITY=? and s1_0.EMPLOYEE=?
   -- true, true
 sql, executed 1x:
-  select personcont0_.{22 columns}
-  from PERSON_CONTACT_PARTICULARS personcont0_
-  where personcont0_.ID=?
+  select pcpi1_0.{22 columns}
+  from PERSON_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 152
 
 == findByStaffInterval: allocatable
 count: 3
 StaffStatusEntry in any order: 813 816 819
 sql, executed 1x:
-  select staffstatu0_.ID, staffimpl1_.ID, staffstatu0_.{8 columns}, staffimpl1_.{15 columns}
-  from STAFF_STATUS_ENTRY staffstatu0_
-  inner join STAFF staffimpl1_ on staffstatu0_.STAFF_FK=staffimpl1_.ID
-  where (staffstatu0_.START>=? and staffstatu0_.START<? or staffstatu0_.STOP>? and staffstatu0_.STOP<=? or staffstatu0_.START<=? and staffstatu0_.STOP>=? or staffstatu0_.START<=? and (staffstatu0_.STOP is null)) and staffimpl1_.ALLOCATABLE=?
+  select ssei1_0.{9 columns},s1_0.{16 columns}
+  from STAFF_STATUS_ENTRY ssei1_0
+  join STAFF s1_0 on s1_0.ID=ssei1_0.STAFF_FK
+  where (((ssei1_0.START>=? and ssei1_0.START<?) or (ssei1_0.STOP>? and ssei1_0.STOP<=?)) or ((ssei1_0.START<=? and ssei1_0.STOP>=?) or (ssei1_0.START<=? and ssei1_0.STOP is null))) and s1_0.ALLOCATABLE=?
   -- 2026-06-12 12:00:00.000, 2026-06-14 12:00:00.000, 2026-06-12 12:00:00.000, 2026-06-14 12:00:00.000, 2026-06-12 12:00:00.000, 2026-06-14 12:00:00.000, 2026-06-12 12:00:00.000, true
 sql, executed 1x:
-  select personcont0_.{22 columns}
-  from PERSON_CONTACT_PARTICULARS personcont0_
-  where personcont0_.ID=?
+  select pcpi1_0.{22 columns}
+  from PERSON_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 151
 
 == findByStaffInterval: active, availability not hidden, no employee, not allocatable
 count: 1
 StaffStatusEntry in any order: 6033
 sql, executed 1x:
-  select staffstatu0_.ID, staffstatu1_.ID, staffimpl2_.ID, staffstatu0_.{8 columns}, staffstatu1_.{4 columns}, staffimpl2_.{15 columns}
-  from STAFF_STATUS_ENTRY staffstatu0_
-  inner join STAFF_STATUS_TYPE staffstatu1_ on staffstatu0_.TYPE_FK=staffstatu1_.ID
-  inner join STAFF staffimpl2_ on staffstatu0_.STAFF_FK=staffimpl2_.ID
-  where staffstatu1_.STAFF_ACTIVE=? and staffstatu1_.HIDE_AVAILABILITY=? and staffimpl2_.ALLOCATABLE=? and staffimpl2_.EMPLOYEE=?
+  select ssei1_0.{9 columns},t1_0.{5 columns},s1_0.{16 columns}
+  from STAFF_STATUS_ENTRY ssei1_0
+  join STAFF_STATUS_TYPE t1_0 on t1_0.ID=ssei1_0.TYPE_FK
+  join STAFF s1_0 on s1_0.ID=ssei1_0.STAFF_FK
+  where t1_0.STAFF_ACTIVE=? and t1_0.HIDE_AVAILABILITY=? and s1_0.ALLOCATABLE=? and s1_0.EMPLOYEE=?
   -- true, false, false, false
 sql, executed 1x:
-  select personcont0_.{22 columns}
-  from PERSON_CONTACT_PARTICULARS personcont0_
-  where personcont0_.ID=?
+  select pcpi1_0.{22 columns}
+  from PERSON_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 6013
 
 == findStaffStatus: all
 count: 6
 StaffStatusEntry in any order: 6031 6033 6034 813 816 819
 sql, executed 1x:
-  select staffstatu0_.{9 columns}
-  from STAFF_STATUS_ENTRY staffstatu0_
-  where (staffstatu0_.START is not null) and staffstatu0_.START<=? and (staffstatu0_.STOP>? or staffstatu0_.STOP is null) or (staffstatu0_.STOP is not null) and (staffstatu0_.START<=? or staffstatu0_.START is null) and staffstatu0_.STOP>?
+  select ssei1_0.{9 columns}
+  from STAFF_STATUS_ENTRY ssei1_0
+  where ((ssei1_0.START is not null and (ssei1_0.START<=? and (ssei1_0.STOP>? or ssei1_0.STOP is null))) or (ssei1_0.STOP is not null and ((ssei1_0.START<=? or ssei1_0.START is null) and ssei1_0.STOP>?)))
   -- 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000
 
 == findStaffStatus: person, department
 count: 1
 StaffStatusEntry in any order: 6031
 sql, executed 1x:
-  select staffstatu0_.ID, staffimpl1_.ID, staffstatu0_.{8 columns}, staffimpl1_.{15 columns}
-  from STAFF_STATUS_ENTRY staffstatu0_
-  inner join STAFF staffimpl1_ on staffstatu0_.STAFF_FK=staffimpl1_.ID
-  where staffstatu0_.STAFF_FK=? and staffimpl1_.DEPARTMENT_FK=? and ((staffstatu0_.START is not null) and staffstatu0_.START<=? and (staffstatu0_.STOP>? or staffstatu0_.STOP is null) or (staffstatu0_.STOP is not null) and (staffstatu0_.START<=? or staffstatu0_.START is null) and staffstatu0_.STOP>?)
+  select ssei1_0.{9 columns},s1_0.{16 columns}
+  from STAFF_STATUS_ENTRY ssei1_0
+  join STAFF s1_0 on s1_0.ID=ssei1_0.STAFF_FK
+  where ssei1_0.STAFF_FK=? and s1_0.DEPARTMENT_FK=? and ((ssei1_0.START is not null and (ssei1_0.START<=? and (ssei1_0.STOP>? or ssei1_0.STOP is null))) or (ssei1_0.STOP is not null and ((ssei1_0.START<=? or ssei1_0.START is null) and ssei1_0.STOP>?)))
   -- 142, 102, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000
 sql, executed 1x:
-  select personcont0_.{22 columns}
-  from PERSON_CONTACT_PARTICULARS personcont0_
-  where personcont0_.ID=?
+  select pcpi1_0.{22 columns}
+  from PERSON_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 152
 
 == findStaffStatus: category, no employee, active
 count: 1
 StaffStatusEntry in any order: 6033
 sql, executed 1x:
-  select staffstatu0_.ID, staffimpl2_.ID, staffstatu1_.ID, staffstatu0_.{8 columns}, staffimpl2_.{15 columns}, staffstatu1_.{4 columns}
-  from STAFF_STATUS_ENTRY staffstatu0_
-  inner join STAFF_STATUS_TYPE staffstatu1_ on staffstatu0_.TYPE_FK=staffstatu1_.ID
-  inner join STAFF staffimpl2_ on staffstatu0_.STAFF_FK=staffimpl2_.ID
-  where staffimpl2_.CATEGORY_FK=? and staffimpl2_.EMPLOYEE=? and staffstatu1_.STAFF_ACTIVE=? and ((staffstatu0_.START is not null) and staffstatu0_.START<=? and (staffstatu0_.STOP>? or staffstatu0_.STOP is null) or (staffstatu0_.STOP is not null) and (staffstatu0_.START<=? or staffstatu0_.START is null) and staffstatu0_.STOP>?)
+  select ssei1_0.{9 columns},s1_0.{16 columns},t1_0.{5 columns}
+  from STAFF_STATUS_ENTRY ssei1_0
+  join STAFF_STATUS_TYPE t1_0 on t1_0.ID=ssei1_0.TYPE_FK
+  join STAFF s1_0 on s1_0.ID=ssei1_0.STAFF_FK
+  where s1_0.CATEGORY_FK=? and s1_0.EMPLOYEE=? and t1_0.STAFF_ACTIVE=? and ((ssei1_0.START is not null and (ssei1_0.START<=? and (ssei1_0.STOP>? or ssei1_0.STOP is null))) or (ssei1_0.STOP is not null and ((ssei1_0.START<=? or ssei1_0.START is null) and ssei1_0.STOP>?)))
   -- 6004, false, true, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000
 sql, executed 1x:
-  select personcont0_.{22 columns}
-  from PERSON_CONTACT_PARTICULARS personcont0_
-  where personcont0_.ID=?
+  select pcpi1_0.{22 columns}
+  from PERSON_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 6013
 
 == findStaffStatus: availability not hidden, second page by id
@@ -224,26 +224,26 @@ count: 1
 StaffStatusEntry in this order: 6033
 row count: 3
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from STAFF_STATUS_ENTRY staffstatu0_
-  inner join STAFF_STATUS_TYPE staffstatu1_ on staffstatu0_.TYPE_FK=staffstatu1_.ID
-  inner join STAFF staffimpl2_ on staffstatu0_.STAFF_FK=staffimpl2_.ID
-  where staffimpl2_.DEPARTMENT_FK=? and staffstatu1_.HIDE_AVAILABILITY=? and ((staffstatu0_.START is not null) and staffstatu0_.START<=? and (staffstatu0_.STOP>? or staffstatu0_.STOP is null) or (staffstatu0_.STOP is not null) and (staffstatu0_.START<=? or staffstatu0_.START is null) and staffstatu0_.STOP>?)
+  select count(*)
+  from STAFF_STATUS_ENTRY ssei1_0
+  join STAFF_STATUS_TYPE t1_0 on t1_0.ID=ssei1_0.TYPE_FK
+  join STAFF s1_0 on s1_0.ID=ssei1_0.STAFF_FK
+  where s1_0.DEPARTMENT_FK=? and t1_0.HIDE_AVAILABILITY=? and ((ssei1_0.START is not null and (ssei1_0.START<=? and (ssei1_0.STOP>? or ssei1_0.STOP is null))) or (ssei1_0.STOP is not null and ((ssei1_0.START<=? or ssei1_0.START is null) and ssei1_0.STOP>?)))
   -- 102, false, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000
 sql, executed 1x:
-  select staffstatu0_.ID, staffimpl2_.ID, staffstatu1_.ID, staffstatu0_.{8 columns}, staffimpl2_.{15 columns}, staffstatu1_.{4 columns}
-  from STAFF_STATUS_ENTRY staffstatu0_
-  inner join STAFF_STATUS_TYPE staffstatu1_ on staffstatu0_.TYPE_FK=staffstatu1_.ID
-  inner join STAFF staffimpl2_ on staffstatu0_.STAFF_FK=staffimpl2_.ID
-  where staffimpl2_.DEPARTMENT_FK=? and staffstatu1_.HIDE_AVAILABILITY=? and ((staffstatu0_.START is not null) and staffstatu0_.START<=? and (staffstatu0_.STOP>? or staffstatu0_.STOP is null) or (staffstatu0_.STOP is not null) and (staffstatu0_.START<=? or staffstatu0_.START is null) and staffstatu0_.STOP>?)
-  order by staffstatu0_.ID desc
-  limit ?
-  offset ?
+  select ssei1_0.{9 columns},s1_0.{16 columns},t1_0.{5 columns}
+  from STAFF_STATUS_ENTRY ssei1_0
+  join STAFF_STATUS_TYPE t1_0 on t1_0.ID=ssei1_0.TYPE_FK
+  join STAFF s1_0 on s1_0.ID=ssei1_0.STAFF_FK
+  where s1_0.DEPARTMENT_FK=? and t1_0.HIDE_AVAILABILITY=? and ((ssei1_0.START is not null and (ssei1_0.START<=? and (ssei1_0.STOP>? or ssei1_0.STOP is null))) or (ssei1_0.STOP is not null and ((ssei1_0.START<=? or ssei1_0.START is null) and ssei1_0.STOP>?)))
+  order by ssei1_0.ID desc
+  offset ? rows
+  fetch first ? rows only
   -- 102, false, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, 1, 1
 sql, executed 1x:
-  select personcont0_.{22 columns}
-  from PERSON_CONTACT_PARTICULARS personcont0_
-  where personcont0_.ID=?
+  select pcpi1_0.{22 columns}
+  from PERSON_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 6013
 
 == findStaffStatus: department, sorted by category, filtered by type
@@ -251,38 +251,38 @@ count: 2
 StaffStatusEntry in this order: 6031 6034
 row count: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from STAFF_STATUS_ENTRY staffstatu0_
-  inner join STAFF_STATUS_TYPE staffstatu1_ on staffstatu0_.TYPE_FK=staffstatu1_.ID
-  inner join STAFF staffimpl2_ on staffstatu0_.STAFF_FK=staffimpl2_.ID
-  where staffimpl2_.DEPARTMENT_FK=? and staffstatu1_.STAFF_ACTIVE=? and ((staffstatu0_.START is not null) and staffstatu0_.START<=? and (staffstatu0_.STOP>? or staffstatu0_.STOP is null) or (staffstatu0_.STOP is not null) and (staffstatu0_.START<=? or staffstatu0_.START is null) and staffstatu0_.STOP>?) and staffstatu1_.STAFF_ACTIVE=?
+  select count(*)
+  from STAFF_STATUS_ENTRY ssei1_0
+  join STAFF_STATUS_TYPE t1_0 on t1_0.ID=ssei1_0.TYPE_FK
+  join STAFF s1_0 on s1_0.ID=ssei1_0.STAFF_FK
+  where s1_0.DEPARTMENT_FK=? and t1_0.STAFF_ACTIVE=? and ((ssei1_0.START is not null and (ssei1_0.START<=? and (ssei1_0.STOP>? or ssei1_0.STOP is null))) or (ssei1_0.STOP is not null and ((ssei1_0.START<=? or ssei1_0.START is null) and ssei1_0.STOP>?))) and t1_0.STAFF_ACTIVE=?
   -- 102, false, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, false
 sql, executed 1x:
-  select staffstatu0_.ID, staffimpl2_.ID, staffstatu1_.ID, staffcateg3_.ID, staffstatu0_.{8 columns}, staffimpl2_.{15 columns}, staffstatu1_.{4 columns}, staffcateg3_.{5 columns}
-  from STAFF_STATUS_ENTRY staffstatu0_
-  inner join STAFF_STATUS_TYPE staffstatu1_ on staffstatu0_.TYPE_FK=staffstatu1_.ID
-  inner join STAFF staffimpl2_ on staffstatu0_.STAFF_FK=staffimpl2_.ID
-  left outer join STAFF_CATEGORY staffcateg3_ on staffimpl2_.CATEGORY_FK=staffcateg3_.ID
-  where staffimpl2_.DEPARTMENT_FK=? and staffstatu1_.STAFF_ACTIVE=? and ((staffstatu0_.START is not null) and staffstatu0_.START<=? and (staffstatu0_.STOP>? or staffstatu0_.STOP is null) or (staffstatu0_.STOP is not null) and (staffstatu0_.START<=? or staffstatu0_.START is null) and staffstatu0_.STOP>?) and staffstatu1_.STAFF_ACTIVE=?
-  order by staffcateg3_.ID asc
+  select ssei1_0.{9 columns},s1_0.{16 columns},t1_0.{5 columns},c1_0.{6 columns}
+  from STAFF_STATUS_ENTRY ssei1_0
+  join STAFF_STATUS_TYPE t1_0 on t1_0.ID=ssei1_0.TYPE_FK
+  join STAFF s1_0 on s1_0.ID=ssei1_0.STAFF_FK
+  left join STAFF_CATEGORY c1_0 on c1_0.ID=s1_0.CATEGORY_FK
+  where s1_0.DEPARTMENT_FK=? and t1_0.STAFF_ACTIVE=? and ((ssei1_0.START is not null and (ssei1_0.START<=? and (ssei1_0.STOP>? or ssei1_0.STOP is null))) or (ssei1_0.STOP is not null and ((ssei1_0.START<=? or ssei1_0.START is null) and ssei1_0.STOP>?))) and t1_0.STAFF_ACTIVE=?
+  order by c1_0.ID
   -- 102, false, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, false
 sql, executed 1x:
-  select personcont0_.{22 columns}
-  from PERSON_CONTACT_PARTICULARS personcont0_
-  where personcont0_.ID in (?, ?)
-  -- 152, 6013
+  select pcpi1_0.{22 columns}
+  from PERSON_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[6013, 152]
 
 == getCount: all
 value: 13
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from STAFF_STATUS_ENTRY staffstatu0_
+  select count(*)
+  from STAFF_STATUS_ENTRY ssei1_0
 
 == getCount: person
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from STAFF_STATUS_ENTRY staffstatu0_
-  where staffstatu0_.STAFF_FK=?
+  select count(*)
+  from STAFF_STATUS_ENTRY ssei1_0
+  where ssei1_0.STAFF_FK=?
   -- 142
 

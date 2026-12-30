@@ -3,132 +3,132 @@ count: 3
 Medication in this order: 8133 8134 8135
 row count: 6
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from MEDICATION medication0_
+  select count(*)
+  from MEDICATION mi1_0
 sql, executed 1x:
-  select medication0_.{15 columns}
-  from MEDICATION medication0_
-  order by medication0_.ID asc
-  limit ?
-  offset ?
-  -- 3, 2
+  select mi1_0.{15 columns}
+  from MEDICATION mi1_0
+  order by mi1_0.ID
+  offset ? rows
+  fetch first ? rows only
+  -- 2, 3
 
 == findByProband: proband
 count: 5
 Medication in any order: 8131 8132 8133 8134 8135
 sql, executed 1x:
-  select medication0_.{15 columns}
-  from MEDICATION medication0_
-  where medication0_.PROBAND_FK=?
+  select mi1_0.{15 columns}
+  from MEDICATION mi1_0
+  where mi1_0.PROBAND_FK=?
   -- 1002
 
 == findCollidingProbandDiagnosisProcedureAspSubstancesInterval: no start
 count: 1
 Medication in any order: 8135
 sql, executed 1x:
-  select medication0_.{15 columns}
-  from MEDICATION medication0_
-  where (medication0_.START is null) and medication0_.PROBAND_FK=? and (medication0_.DIAGNOSIS_FK is null) and (medication0_.PROCEDURE_FK is null)
+  select mi1_0.{15 columns}
+  from MEDICATION mi1_0
+  where mi1_0.START is null and mi1_0.PROBAND_FK=? and mi1_0.DIAGNOSIS_FK is null and mi1_0.PROCEDURE_FK is null
   -- 1002
 
 == findCollidingProbandDiagnosisProcedureAspSubstancesInterval: interval, substances
 count: 3
 Medication in any order: 8131 8132 8132
 sql, executed 1x:
-  select medication0_.ID, aspsubstan2_.ID, medication0_.{14 columns}, aspsubstan2_.NAME, aspsubstan2_.REVISION
-  from MEDICATION medication0_
-  inner join medication_ingredient substances1_ on medication0_.ID=substances1_.MEDICATIONS_FK
-  inner join ASP_SUBSTANCE aspsubstan2_ on substances1_.SUBSTANCES_FK=aspsubstan2_.ID
-  where (medication0_.START is not null) and ((medication0_.STOP is null) and medication0_.START>=? and medication0_.START<=? or (medication0_.STOP is not null) and (medication0_.START>=? and medication0_.START<=? or medication0_.STOP>=? and medication0_.STOP<=? or medication0_.START<=? and medication0_.STOP>=?)) and medication0_.PROBAND_FK=? and (medication0_.DIAGNOSIS_FK is null) and (medication0_.PROCEDURE_FK is null) and (aspsubstan2_.ID in (? , ?))
+  select mi1_0.{15 columns},s1_1.ID,s1_1.NAME,s1_1.REVISION
+  from MEDICATION mi1_0
+  join medication_ingredient s1_0 on mi1_0.ID=s1_0.MEDICATIONS_FK
+  join ASP_SUBSTANCE s1_1 on s1_1.ID=s1_0.SUBSTANCES_FK
+  where mi1_0.START is not null and ((mi1_0.STOP is null and (mi1_0.START>=? and mi1_0.START<=?)) or (mi1_0.STOP is not null and (((mi1_0.START>=? and mi1_0.START<=?) or (mi1_0.STOP>=? and mi1_0.STOP<=?)) or (mi1_0.START<=? and mi1_0.STOP>=?)))) and mi1_0.PROBAND_FK=? and mi1_0.DIAGNOSIS_FK is null and mi1_0.PROCEDURE_FK is null and s1_0.SUBSTANCES_FK in (?,?)
   -- 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 1002, 8031, 8032
 
 == findCollidingProbandDiagnosisProcedureAspSubstancesInterval: interval, product, no substances
 count: 1
 Medication in any order: 8131
 sql, executed 1x:
-  select medication0_.{15 columns}
-  from MEDICATION medication0_
-  where (medication0_.START is not null) and ((medication0_.STOP is null) and medication0_.START>=? and medication0_.START<=? or (medication0_.STOP is not null) and (medication0_.START>=? and medication0_.START<=? or medication0_.STOP>=? and medication0_.STOP<=? or medication0_.START<=? and medication0_.STOP>=?)) and medication0_.PROBAND_FK=? and (medication0_.DIAGNOSIS_FK is null) and (medication0_.PROCEDURE_FK is null) and medication0_.ASP_FK=?
+  select mi1_0.{15 columns}
+  from MEDICATION mi1_0
+  where mi1_0.START is not null and ((mi1_0.STOP is null and (mi1_0.START>=? and mi1_0.START<=?)) or (mi1_0.STOP is not null and (((mi1_0.START>=? and mi1_0.START<=?) or (mi1_0.STOP>=? and mi1_0.STOP<=?)) or (mi1_0.START<=? and mi1_0.STOP>=?)))) and mi1_0.PROBAND_FK=? and mi1_0.DIAGNOSIS_FK is null and mi1_0.PROCEDURE_FK is null and mi1_0.ASP_FK=?
   -- 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 1002, 8021
 
 == findCollidingProbandDiagnosisProcedureAspSubstancesInterval: diagnosis, no end
 count: 1
 Medication in any order: 8133
 sql, executed 1x:
-  select medication0_.{15 columns}
-  from MEDICATION medication0_
-  where (medication0_.START is not null) and ((medication0_.STOP is null) and medication0_.START>=? or (medication0_.STOP is not null) and (medication0_.START>=? or medication0_.STOP>=?)) and medication0_.PROBAND_FK=? and medication0_.DIAGNOSIS_FK=? and (medication0_.PROCEDURE_FK is null)
+  select mi1_0.{15 columns}
+  from MEDICATION mi1_0
+  where mi1_0.START is not null and ((mi1_0.STOP is null and mi1_0.START>=?) or (mi1_0.STOP is not null and (mi1_0.START>=? or mi1_0.STOP>=?))) and mi1_0.PROBAND_FK=? and mi1_0.DIAGNOSIS_FK=? and mi1_0.PROCEDURE_FK is null
   -- 2026-06-10 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-10 00:00:00.000, 1002, 8111
 
 == findCollidingProbandDiagnosisProcedureAspSubstancesInterval: procedure, interval
 count: 1
 Medication in any order: 8134
 sql, executed 1x:
-  select medication0_.{15 columns}
-  from MEDICATION medication0_
-  where (medication0_.START is not null) and ((medication0_.STOP is null) and medication0_.START>=? and medication0_.START<=? or (medication0_.STOP is not null) and (medication0_.START>=? and medication0_.START<=? or medication0_.STOP>=? and medication0_.STOP<=? or medication0_.START<=? and medication0_.STOP>=?)) and medication0_.PROBAND_FK=? and (medication0_.DIAGNOSIS_FK is null) and medication0_.PROCEDURE_FK=?
+  select mi1_0.{15 columns}
+  from MEDICATION mi1_0
+  where mi1_0.START is not null and ((mi1_0.STOP is null and (mi1_0.START>=? and mi1_0.START<=?)) or (mi1_0.STOP is not null and (((mi1_0.START>=? and mi1_0.START<=?) or (mi1_0.STOP>=? and mi1_0.STOP<=?)) or (mi1_0.START<=? and mi1_0.STOP>=?)))) and mi1_0.PROBAND_FK=? and mi1_0.DIAGNOSIS_FK is null and mi1_0.PROCEDURE_FK=?
   -- 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 1002, 8121
 
 == findDoseUnits: prefix
 count: 2
 in this order: 'Mg/ml' 'mg'
 sql, executed 1x:
-  select distinct medication0_.DOSE_UNIT as col_0_0_
-  from MEDICATION medication0_
-  where (medication0_.DOSE_UNIT ilike ?)=true and medication0_.DOSE_UNIT<>? and (medication0_.DOSE_UNIT is not null)
-  order by medication0_.DOSE_UNIT asc
-  limit ?
+  select distinct mi1_0.DOSE_UNIT
+  from MEDICATION mi1_0
+  where (mi1_0.DOSE_UNIT ilike ?)=true and not(((mi1_0.DOSE_UNIT=? or mi1_0.DOSE_UNIT is null)))
+  order by mi1_0.DOSE_UNIT
+  fetch first ? rows only
   -- 'm%', '', 100
 
 == findDoseUnits: no prefix
 count: 3
 in this order: 'Mg/ml' 'drops' 'mg'
 sql, executed 1x:
-  select distinct medication0_.DOSE_UNIT as col_0_0_
-  from MEDICATION medication0_
-  where medication0_.DOSE_UNIT<>? and (medication0_.DOSE_UNIT is not null) and medication0_.DOSE_UNIT<>? and (medication0_.DOSE_UNIT is not null)
-  order by medication0_.DOSE_UNIT asc
-  limit ?
+  select distinct mi1_0.DOSE_UNIT
+  from MEDICATION mi1_0
+  where not(((mi1_0.DOSE_UNIT=? or mi1_0.DOSE_UNIT is null))) and not(((mi1_0.DOSE_UNIT=? or mi1_0.DOSE_UNIT is null)))
+  order by mi1_0.DOSE_UNIT
+  fetch first ? rows only
   -- '', '', 100
 
 == findDoseUnits: no prefix, limit 1
 count: 1
 in this order: 'Mg/ml'
 sql, executed 1x:
-  select distinct medication0_.DOSE_UNIT as col_0_0_
-  from MEDICATION medication0_
-  where medication0_.DOSE_UNIT<>? and (medication0_.DOSE_UNIT is not null) and medication0_.DOSE_UNIT<>? and (medication0_.DOSE_UNIT is not null)
-  order by medication0_.DOSE_UNIT asc
-  limit ?
+  select distinct mi1_0.DOSE_UNIT
+  from MEDICATION mi1_0
+  where not(((mi1_0.DOSE_UNIT=? or mi1_0.DOSE_UNIT is null))) and not(((mi1_0.DOSE_UNIT=? or mi1_0.DOSE_UNIT is null)))
+  order by mi1_0.DOSE_UNIT
+  fetch first ? rows only
   -- '', '', 1
 
 == getCount: all
 value: 6
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from MEDICATION medication0_
+  select count(*)
+  from MEDICATION mi1_0
 
 == getCount: proband
 value: 5
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from MEDICATION medication0_
-  where medication0_.PROBAND_FK=?
+  select count(*)
+  from MEDICATION mi1_0
+  where mi1_0.PROBAND_FK=?
   -- 1002
 
 == getCount: diagnosis
 value: 1
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from MEDICATION medication0_
-  where medication0_.DIAGNOSIS_FK=?
+  select count(*)
+  from MEDICATION mi1_0
+  where mi1_0.DIAGNOSIS_FK=?
   -- 8111
 
 == getCount: procedure
 value: 1
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from MEDICATION medication0_
-  where medication0_.PROCEDURE_FK=?
+  select count(*)
+  from MEDICATION mi1_0
+  where mi1_0.PROCEDURE_FK=?
   -- 8121
 

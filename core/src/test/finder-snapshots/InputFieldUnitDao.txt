@@ -2,47 +2,47 @@
 count: 1
 InputFieldUnit in any order: 7064
 sql, executed 1x:
-  select inputfield0_.{17 columns}
-  from INPUT_FIELD_UNIT inputfield0_
-  where inputfield0_.NAME_L10N_KEY=? and inputfield0_.LOCALIZED=?
+  select ifui1_0.{17 columns}
+  from INPUT_FIELD_UNIT ifui1_0
+  where ifui1_0.NAME_L10N_KEY=? and ifui1_0.LOCALIZED=?
   -- 'unit lab', true
 
 == findByFieldNameL10nKeyLocalized: field, name
 count: 1
 InputFieldUnit in any order: 7062
 sql, executed 1x:
-  select inputfield0_.{17 columns}
-  from INPUT_FIELD_UNIT inputfield0_
-  where inputfield0_.FIELD_FK=? and inputfield0_.NAME_L10N_KEY=? and inputfield0_.LOCALIZED=?
+  select ifui1_0.{17 columns}
+  from INPUT_FIELD_UNIT ifui1_0
+  where ifui1_0.FIELD_FK=? and ifui1_0.NAME_L10N_KEY=? and ifui1_0.LOCALIZED=?
   -- 7001, 'gram', false
 
 == findByFieldNameL10nKeyLocalized: localized, none
 count: 0
 in any order: 
 sql, executed 1x:
-  select inputfield0_.{17 columns}
-  from INPUT_FIELD_UNIT inputfield0_
-  where inputfield0_.FIELD_FK=? and inputfield0_.NAME_L10N_KEY=? and inputfield0_.LOCALIZED=?
+  select ifui1_0.{17 columns}
+  from INPUT_FIELD_UNIT ifui1_0
+  where ifui1_0.FIELD_FK=? and ifui1_0.NAME_L10N_KEY=? and ifui1_0.LOCALIZED=?
   -- 7001, 'gram', true
 
 == findByFieldPreset: field, by position
 count: 3
 InputFieldUnit in this order: 7062 7061 7063
 sql, executed 1x:
-  select inputfield0_.{17 columns}
-  from INPUT_FIELD_UNIT inputfield0_
-  where inputfield0_.FIELD_FK=?
-  order by inputfield0_.POSITION asc, inputfield0_.ID asc
+  select ifui1_0.{17 columns}
+  from INPUT_FIELD_UNIT ifui1_0
+  where ifui1_0.FIELD_FK=?
+  order by ifui1_0.POSITION,ifui1_0.ID
   -- 7001
 
 == findByFieldPreset: preset
 count: 1
 InputFieldUnit in this order: 7061
 sql, executed 1x:
-  select inputfield0_.{17 columns}
-  from INPUT_FIELD_UNIT inputfield0_
-  where inputfield0_.PRESET=?
-  order by inputfield0_.POSITION asc, inputfield0_.ID asc
+  select ifui1_0.{17 columns}
+  from INPUT_FIELD_UNIT ifui1_0
+  where ifui1_0.PRESET=?
+  order by ifui1_0.POSITION,ifui1_0.ID
   -- true
 
 == findByFieldPreset: field, not preset, second page
@@ -50,17 +50,17 @@ count: 1
 InputFieldUnit in this order: 7063
 row count: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from INPUT_FIELD_UNIT inputfield0_
-  where inputfield0_.FIELD_FK=? and inputfield0_.PRESET=?
+  select count(*)
+  from INPUT_FIELD_UNIT ifui1_0
+  where ifui1_0.FIELD_FK=? and ifui1_0.PRESET=?
   -- 7001, false
 sql, executed 1x:
-  select inputfield0_.{17 columns}
-  from INPUT_FIELD_UNIT inputfield0_
-  where inputfield0_.FIELD_FK=? and inputfield0_.PRESET=?
-  order by inputfield0_.POSITION asc, inputfield0_.ID asc
-  limit ?
-  offset ?
+  select ifui1_0.{17 columns}
+  from INPUT_FIELD_UNIT ifui1_0
+  where ifui1_0.FIELD_FK=? and ifui1_0.PRESET=?
+  order by ifui1_0.POSITION,ifui1_0.ID
+  offset ? rows
+  fetch first ? rows only
   -- 7001, false, 1, 1
 
 == findByFieldPreset: empty sort field
@@ -68,15 +68,15 @@ count: 3
 InputFieldUnit in this order: 7062 7061 7063
 row count: 3
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from INPUT_FIELD_UNIT inputfield0_
-  where inputfield0_.FIELD_FK=?
+  select count(*)
+  from INPUT_FIELD_UNIT ifui1_0
+  where ifui1_0.FIELD_FK=?
   -- 7001
 sql, executed 1x:
-  select inputfield0_.{17 columns}
-  from INPUT_FIELD_UNIT inputfield0_
-  where inputfield0_.FIELD_FK=?
-  order by inputfield0_.POSITION asc, inputfield0_.ID asc
+  select ifui1_0.{17 columns}
+  from INPUT_FIELD_UNIT ifui1_0
+  where ifui1_0.FIELD_FK=?
+  order by ifui1_0.POSITION,ifui1_0.ID
   -- 7001
 
 == findByFieldPreset: all by name, descending
@@ -84,80 +84,80 @@ count: 3
 InputFieldUnit in this order: 7064 7063 7061
 row count: 4
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from INPUT_FIELD_UNIT inputfield0_
+  select count(*)
+  from INPUT_FIELD_UNIT ifui1_0
 sql, executed 1x:
-  select inputfield0_.{17 columns}
-  from INPUT_FIELD_UNIT inputfield0_
-  order by inputfield0_.NAME_L10N_KEY desc
-  limit ?
+  select ifui1_0.{17 columns}
+  from INPUT_FIELD_UNIT ifui1_0
+  order by ifui1_0.NAME_L10N_KEY desc
+  fetch first ? rows only
   -- 3
 
 == findByFieldValue: value
 count: 1
 InputFieldUnit in any order: 7064
 sql, executed 1x:
-  select inputfield0_.{17 columns}
-  from INPUT_FIELD_UNIT inputfield0_
-  where inputfield0_.VALUE=?
+  select ifui1_0.{17 columns}
+  from INPUT_FIELD_UNIT ifui1_0
+  where ifui1_0.VALUE=?
   -- 'mg'
 
 == findByFieldValue: field, value
 count: 1
 InputFieldUnit in any order: 7061
 sql, executed 1x:
-  select inputfield0_.{17 columns}
-  from INPUT_FIELD_UNIT inputfield0_
-  where inputfield0_.FIELD_FK=? and inputfield0_.VALUE=?
+  select ifui1_0.{17 columns}
+  from INPUT_FIELD_UNIT ifui1_0
+  where ifui1_0.FIELD_FK=? and ifui1_0.VALUE=?
   -- 7001, 'kg'
 
 == findByL10nKeys: name
 count: 1
 InputFieldUnit in any order: 7064
 sql, executed 1x:
-  select inputfield0_.{17 columns}
-  from INPUT_FIELD_UNIT inputfield0_
-  where inputfield0_.LOCALIZED=? and (inputfield0_.NAME_L10N_KEY in (?) or inputfield0_.VALIDATION_ERROR_MSG_L10N_KEY in (?))
+  select ifui1_0.{17 columns}
+  from INPUT_FIELD_UNIT ifui1_0
+  where ifui1_0.LOCALIZED=? and (ifui1_0.NAME_L10N_KEY in (?) or ifui1_0.VALIDATION_ERROR_MSG_L10N_KEY in (?))
   -- true, 'unit lab', 'unit lab'
 
 == findByL10nKeys: error message
 count: 1
 InputFieldUnit in any order: 7064
 sql, executed 1x:
-  select inputfield0_.{17 columns}
-  from INPUT_FIELD_UNIT inputfield0_
-  where inputfield0_.LOCALIZED=? and (inputfield0_.NAME_L10N_KEY in (? , ?) or inputfield0_.VALIDATION_ERROR_MSG_L10N_KEY in (? , ?))
+  select ifui1_0.{17 columns}
+  from INPUT_FIELD_UNIT ifui1_0
+  where ifui1_0.LOCALIZED=? and (ifui1_0.NAME_L10N_KEY in (?,?) or ifui1_0.VALIDATION_ERROR_MSG_L10N_KEY in (?,?))
   -- true, 'kilogram', 'unit error', 'kilogram', 'unit error'
 
 == findByL10nKeys: no keys
 count: 0
 in any order: 
 sql, executed 1x:
-  select inputfield0_.{17 columns}
-  from INPUT_FIELD_UNIT inputfield0_
-  where inputfield0_.LOCALIZED=? and (1=0)=true
+  select ifui1_0.{17 columns}
+  from INPUT_FIELD_UNIT ifui1_0
+  where ifui1_0.LOCALIZED=? and (1=0)=true
   -- true
 
 == findByL10nKeys: null
 count: 0
 in any order: 
 sql, executed 1x:
-  select inputfield0_.{17 columns}
-  from INPUT_FIELD_UNIT inputfield0_
-  where inputfield0_.LOCALIZED=? and (1=0)=true
+  select ifui1_0.{17 columns}
+  from INPUT_FIELD_UNIT ifui1_0
+  where ifui1_0.LOCALIZED=? and (1=0)=true
   -- true
 
 == getCount: all
 value: 4
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from INPUT_FIELD_UNIT inputfield0_
+  select count(*)
+  from INPUT_FIELD_UNIT ifui1_0
 
 == getCount: field
 value: 3
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from INPUT_FIELD_UNIT inputfield0_
-  where inputfield0_.FIELD_FK=?
+  select count(*)
+  from INPUT_FIELD_UNIT ifui1_0
+  where ifui1_0.FIELD_FK=?
   -- 7001
 

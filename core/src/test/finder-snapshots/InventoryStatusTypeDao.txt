@@ -2,42 +2,42 @@
 count: 3
 InventoryStatusType in any order: 6051 6052 6053
 sql, executed 1x:
-  select inventorys0_.{7 columns}
-  from INVENTORY_STATUS_TYPE inventorys0_
+  select isti1_0.{7 columns}
+  from INVENTORY_STATUS_TYPE isti1_0
 
 == findByVisibleId: visible
 count: 1
 InventoryStatusType in any order: 6051
 sql, executed 1x:
-  select inventorys0_.{7 columns}
-  from INVENTORY_STATUS_TYPE inventorys0_
-  where inventorys0_.VISIBLE=?
+  select isti1_0.{7 columns}
+  from INVENTORY_STATUS_TYPE isti1_0
+  where isti1_0.VISIBLE=?
   -- true
 
 == findByVisibleId: not visible
 count: 2
 InventoryStatusType in any order: 6052 6053
 sql, executed 1x:
-  select inventorys0_.{7 columns}
-  from INVENTORY_STATUS_TYPE inventorys0_
-  where inventorys0_.VISIBLE=?
+  select isti1_0.{7 columns}
+  from INVENTORY_STATUS_TYPE isti1_0
+  where isti1_0.VISIBLE=?
   -- false
 
 == findByVisibleId: visible, or the id of a hidden one
 count: 2
 InventoryStatusType in any order: 6051 6052
 sql, executed 1x:
-  select inventorys0_.{7 columns}
-  from INVENTORY_STATUS_TYPE inventorys0_
-  where inventorys0_.VISIBLE=? or inventorys0_.ID=?
+  select isti1_0.{7 columns}
+  from INVENTORY_STATUS_TYPE isti1_0
+  where (isti1_0.VISIBLE=? or isti1_0.ID=?)
   -- true, 6052
 
 == findByVisibleId: id only
 count: 3
 InventoryStatusType in any order: 6051 6052 6053
 sql, executed 1x:
-  select inventorys0_.{7 columns}
-  from INVENTORY_STATUS_TYPE inventorys0_
-  where inventorys0_.VISIBLE=? or inventorys0_.VISIBLE=? or inventorys0_.ID=?
+  select isti1_0.{7 columns}
+  from INVENTORY_STATUS_TYPE isti1_0
+  where ((isti1_0.VISIBLE=? or isti1_0.VISIBLE=?) or isti1_0.ID=?)
   -- true, false, 6052
 

@@ -3,62 +3,62 @@ count: 1
 Lecturer in this order: 8245
 row count: 3
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from LECTURER lecturerim0_
+  select count(*)
+  from LECTURER li1_0
 sql, executed 1x:
-  select lecturerim0_.{7 columns}
-  from LECTURER lecturerim0_
-  order by lecturerim0_.ID asc
-  limit ?
-  offset ?
+  select li1_0.{7 columns}
+  from LECTURER li1_0
+  order by li1_0.ID
+  offset ? rows
+  fetch first ? rows only
   -- 1, 1
 
 == findByCourseStaffCompetence: course
 count: 2
 Lecturer in any order: 8245 8246
 sql, executed 1x:
-  select lecturerim0_.{7 columns}
-  from LECTURER lecturerim0_
-  where lecturerim0_.COURSE_FK=?
+  select li1_0.{7 columns}
+  from LECTURER li1_0
+  where li1_0.COURSE_FK=?
   -- 5003
 
 == findByCourseStaffCompetence: person
 count: 1
 Lecturer in any order: 862
 sql, executed 1x:
-  select lecturerim0_.{7 columns}
-  from LECTURER lecturerim0_
-  where lecturerim0_.STAFF_FK=?
+  select li1_0.{7 columns}
+  from LECTURER li1_0
+  where li1_0.STAFF_FK=?
   -- 142
 
 == findByCourseStaffCompetence: course, competence
 count: 1
 Lecturer in any order: 8246
 sql, executed 1x:
-  select lecturerim0_.{7 columns}
-  from LECTURER lecturerim0_
-  where lecturerim0_.COURSE_FK=? and lecturerim0_.COMPETENCE_FK=?
+  select li1_0.{7 columns}
+  from LECTURER li1_0
+  where li1_0.COURSE_FK=? and li1_0.COMPETENCE_FK=?
   -- 5003, 804
 
 == getCount: all
 value: 3
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from LECTURER lecturerim0_
+  select count(*)
+  from LECTURER li1_0
 
 == getCount: course
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from LECTURER lecturerim0_
-  where lecturerim0_.COURSE_FK=?
+  select count(*)
+  from LECTURER li1_0
+  where li1_0.COURSE_FK=?
   -- 5003
 
 == getCount: person, competence
 value: 1
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from LECTURER lecturerim0_
-  where lecturerim0_.STAFF_FK=? and lecturerim0_.COMPETENCE_FK=?
+  select count(*)
+  from LECTURER li1_0
+  where li1_0.STAFF_FK=? and li1_0.COMPETENCE_FK=?
   -- 142, 804
 

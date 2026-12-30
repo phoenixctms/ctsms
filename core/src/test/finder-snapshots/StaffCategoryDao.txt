@@ -2,58 +2,58 @@
 count: 3
 StaffCategory in any order: 131 6004 9136
 sql, executed 1x:
-  select staffcateg0_.{6 columns}
-  from STAFF_CATEGORY staffcateg0_
+  select sci1_0.{6 columns}
+  from STAFF_CATEGORY sci1_0
 
 == findByPersonOrganisationId: person
 count: 2
 StaffCategory in any order: 131 6004
 sql, executed 1x:
-  select staffcateg0_.{6 columns}
-  from STAFF_CATEGORY staffcateg0_
-  where staffcateg0_.PERSON=?
+  select sci1_0.{6 columns}
+  from STAFF_CATEGORY sci1_0
+  where sci1_0.PERSON=?
   -- true
 
 == findByPersonOrganisationId: person, or the id of another one
 count: 3
 StaffCategory in any order: 131 6004 9136
 sql, executed 1x:
-  select staffcateg0_.{6 columns}
-  from STAFF_CATEGORY staffcateg0_
-  where staffcateg0_.PERSON=? or staffcateg0_.ID=?
+  select sci1_0.{6 columns}
+  from STAFF_CATEGORY sci1_0
+  where (sci1_0.PERSON=? or sci1_0.ID=?)
   -- true, 9136
 
 == findByPersonOrganisationId: organisation
 count: 2
 StaffCategory in any order: 6004 9136
 sql, executed 1x:
-  select staffcateg0_.{6 columns}
-  from STAFF_CATEGORY staffcateg0_
-  where staffcateg0_.ORGANISATION=?
+  select sci1_0.{6 columns}
+  from STAFF_CATEGORY sci1_0
+  where sci1_0.ORGANISATION=?
   -- true
 
 == findByPersonOrganisationId: organisation, or the id of another one
 count: 3
 StaffCategory in any order: 131 6004 9136
 sql, executed 1x:
-  select staffcateg0_.{6 columns}
-  from STAFF_CATEGORY staffcateg0_
-  where staffcateg0_.ORGANISATION=? or staffcateg0_.ID=?
+  select sci1_0.{6 columns}
+  from STAFF_CATEGORY sci1_0
+  where (sci1_0.ORGANISATION=? or sci1_0.ID=?)
   -- true, 131
 
 == findByPersonOrganisationId: person and organisation
 count: 1
 StaffCategory in any order: 6004
 sql, executed 1x:
-  select staffcateg0_.{6 columns}
-  from STAFF_CATEGORY staffcateg0_
-  where staffcateg0_.PERSON=? and staffcateg0_.ORGANISATION=?
+  select sci1_0.{6 columns}
+  from STAFF_CATEGORY sci1_0
+  where sci1_0.PERSON=? and sci1_0.ORGANISATION=?
   -- true, true
 
 == findByPersonOrganisationId: id only
 count: 3
 StaffCategory in any order: 131 6004 9136
 sql, executed 1x:
-  select staffcateg0_.{6 columns}
-  from STAFF_CATEGORY staffcateg0_
+  select sci1_0.{6 columns}
+  from STAFF_CATEGORY sci1_0
 

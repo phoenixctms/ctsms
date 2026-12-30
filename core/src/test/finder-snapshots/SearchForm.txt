@@ -1,0 +1,3807 @@
+== defaultOrder: page of all
+count: 4
+Proband in this order: 1003 1004 1005 1006
+row count: 10
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0) resultset1_0(c0)
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0)
+  order by pi1_0.ID
+  offset ? rows
+  fetch first ? rows only
+  -- 2, 4
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1103, 1104, 1105]
+
+== defaultOrder: page of a set
+count: 3
+Proband in this order: 1002 1006 1007
+row count: 7
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID>=?) union select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID<=?)) resultset1_0(c0)
+  -- 1006, 1002
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?) union select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<=?))
+  order by pi1_0.ID
+  offset ? rows
+  fetch first ? rows only
+  -- 1006, 1002, 1, 3
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1102, 1107]
+
+== encryptedTexts: part, in a set
+count: 2
+Proband in this order: 1001 1005
+row count: 2
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  left join PROBAND_CONTACT_PARTICULARS pp1_0 on pp1_0.ID=pi1_0.PERSON_PARTICULARS_FK
+  where (position(case when octet_length(pp1_0.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in pp1_0.FIRST_NAME_HASH)>0) except select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join PROBAND_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=pi2_0.PERSON_PARTICULARS_FK
+  where (position(case when octet_length(pp2_0.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in pp2_0.FIRST_NAME_HASH)>0)) resultset1_0(c0)
+  -- x'bc387ba0ade73ab6623a13b08605b61e', x'ed683d6a690e6d0af0e2bd78f27c9fc8', x'0baacc588cb666879d8c5303af69f8ac', x'f2e66e20c98432d7d9d9749523479681'
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join PROBAND_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=pi2_0.PERSON_PARTICULARS_FK
+  where (position(case when octet_length(pp2_0.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in pp2_0.FIRST_NAME_HASH)>0) except select distinct pi3_0.ID
+  from PROBAND pi3_0
+  left join PROBAND_CONTACT_PARTICULARS pp3_0 on pp3_0.ID=pi3_0.PERSON_PARTICULARS_FK
+  where (position(case when octet_length(pp3_0.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in pp3_0.FIRST_NAME_HASH)>0))
+  order by pi1_0.ID
+  -- x'bc387ba0ade73ab6623a13b08605b61e', x'ed683d6a690e6d0af0e2bd78f27c9fc8', x'0baacc588cb666879d8c5303af69f8ac', x'f2e66e20c98432d7d9d9749523479681'
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1105, 1101]
+
+== encryptedTexts: part, in a set, count
+value: 2
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  left join PROBAND_CONTACT_PARTICULARS pp1_0 on pp1_0.ID=pi1_0.PERSON_PARTICULARS_FK
+  where (position(case when octet_length(pp1_0.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in pp1_0.FIRST_NAME_HASH)>0) except select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join PROBAND_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=pi2_0.PERSON_PARTICULARS_FK
+  where (position(case when octet_length(pp2_0.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in pp2_0.FIRST_NAME_HASH)>0)) resultset1_0(c0)
+  -- x'bc387ba0ade73ab6623a13b08605b61e', x'ed683d6a690e6d0af0e2bd78f27c9fc8', x'0baacc588cb666879d8c5303af69f8ac', x'f2e66e20c98432d7d9d9749523479681'
+
+== encryptedTexts: part or part
+count: 3
+Proband in this order: 1001 1002 1005
+row count: 3
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  left join PROBAND_CONTACT_PARTICULARS pp1_0 on pp1_0.ID=pi1_0.PERSON_PARTICULARS_FK
+  where (position(case when octet_length(pp1_0.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in pp1_0.FIRST_NAME_HASH)>0 or position(case when octet_length(pp1_0.LAST_NAME_HASH) % 16 = 0 then ? else ? end in pp1_0.LAST_NAME_HASH)>0)) resultset1_0(c0)
+  -- x'0baacc588cb666879d8c5303af69f8ac', x'f2e66e20c98432d7d9d9749523479681', x'ff613987d0c75efac9d16b250c7253c8', x'760ab9f5b19e59740a9ad6915229478d'
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join PROBAND_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=pi2_0.PERSON_PARTICULARS_FK
+  where (position(case when octet_length(pp2_0.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in pp2_0.FIRST_NAME_HASH)>0 or position(case when octet_length(pp2_0.LAST_NAME_HASH) % 16 = 0 then ? else ? end in pp2_0.LAST_NAME_HASH)>0))
+  order by pi1_0.ID
+  -- x'0baacc588cb666879d8c5303af69f8ac', x'f2e66e20c98432d7d9d9749523479681', x'ff613987d0c75efac9d16b250c7253c8', x'760ab9f5b19e59740a9ad6915229478d'
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1102, 1101, 1105]
+
+== encryptedTexts: part or part, count
+value: 3
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  left join PROBAND_CONTACT_PARTICULARS pp1_0 on pp1_0.ID=pi1_0.PERSON_PARTICULARS_FK
+  where (position(case when octet_length(pp1_0.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in pp1_0.FIRST_NAME_HASH)>0 or position(case when octet_length(pp1_0.LAST_NAME_HASH) % 16 = 0 then ? else ? end in pp1_0.LAST_NAME_HASH)>0)) resultset1_0(c0)
+  -- x'0baacc588cb666879d8c5303af69f8ac', x'f2e66e20c98432d7d9d9749523479681', x'ff613987d0c75efac9d16b250c7253c8', x'760ab9f5b19e59740a9ad6915229478d'
+
+== encryptedTexts: not a part, page
+count: 2
+Proband in this order: 1004 1003
+row count: 5
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  left join PROBAND_CONTACT_PARTICULARS pp1_0 on pp1_0.ID=pi1_0.PERSON_PARTICULARS_FK
+  where (not((position(case when octet_length(pp1_0.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in pp1_0.FIRST_NAME_HASH)>0)) and pi1_0.PERSON=?)) resultset1_0(c0)
+  -- x'0baacc588cb666879d8c5303af69f8ac', x'f2e66e20c98432d7d9d9749523479681', true
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join PROBAND_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=pi2_0.PERSON_PARTICULARS_FK
+  where (not((position(case when octet_length(pp2_0.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in pp2_0.FIRST_NAME_HASH)>0)) and pi2_0.PERSON=?))
+  order by pi1_0.ID desc
+  offset ? rows
+  fetch first ? rows only
+  -- x'0baacc588cb666879d8c5303af69f8ac', x'f2e66e20c98432d7d9d9749523479681', true, 1, 2
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1103, 1104]
+
+== encryptedTexts: not a part, page, count
+value: 5
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  left join PROBAND_CONTACT_PARTICULARS pp1_0 on pp1_0.ID=pi1_0.PERSON_PARTICULARS_FK
+  where (not((position(case when octet_length(pp1_0.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in pp1_0.FIRST_NAME_HASH)>0)) and pi1_0.PERSON=?)) resultset1_0(c0)
+  -- x'0baacc588cb666879d8c5303af69f8ac', x'f2e66e20c98432d7d9d9749523479681', true
+
+== enumerations: EQ INTEGER
+value: '611'
+sql, executed 1x:
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (cast(ifi2_0.FIELD_TYPE as varchar)=?))
+  order by ifi1_0.ID
+  -- 'INTEGER'
+
+== enumerations: EQ integer
+value: ''
+sql, executed 1x:
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (cast(ifi2_0.FIELD_TYPE as varchar)=?))
+  order by ifi1_0.ID
+  -- 'integer'
+
+== enumerations: EQ %TE%
+value: ''
+sql, executed 1x:
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (cast(ifi2_0.FIELD_TYPE as varchar)=?))
+  order by ifi1_0.ID
+  -- '%TE%'
+
+== enumerations: EQ unknown
+value: ''
+sql, executed 1x:
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (cast(ifi2_0.FIELD_TYPE as varchar)=?))
+  order by ifi1_0.ID
+  -- 'unknown'
+
+== enumerations: NE INTEGER
+value: '612 613 2091 2092 4021 4022 4023 4024 4025 4026 7001 7002 7003 7004'
+sql, executed 1x:
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (cast(ifi2_0.FIELD_TYPE as varchar)<>?))
+  order by ifi1_0.ID
+  -- 'INTEGER'
+
+== enumerations: NE integer
+value: '611 612 613 2091 2092 4021 4022 4023 4024 4025 4026 7001 7002 7003 7004'
+sql, executed 1x:
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (cast(ifi2_0.FIELD_TYPE as varchar)<>?))
+  order by ifi1_0.ID
+  -- 'integer'
+
+== enumerations: NE %TE%
+value: '611 612 613 2091 2092 4021 4022 4023 4024 4025 4026 7001 7002 7003 7004'
+sql, executed 1x:
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (cast(ifi2_0.FIELD_TYPE as varchar)<>?))
+  order by ifi1_0.ID
+  -- '%TE%'
+
+== enumerations: NE unknown
+value: '611 612 613 2091 2092 4021 4022 4023 4024 4025 4026 7001 7002 7003 7004'
+sql, executed 1x:
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (cast(ifi2_0.FIELD_TYPE as varchar)<>?))
+  order by ifi1_0.ID
+  -- 'unknown'
+
+== enumerations: LIKE INTEGER
+value: '611'
+sql, executed 1x:
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (cast(ifi2_0.FIELD_TYPE as varchar) like ? escape '\'))
+  order by ifi1_0.ID
+  -- 'INTEGER'
+
+== enumerations: LIKE integer
+value: ''
+sql, executed 1x:
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (cast(ifi2_0.FIELD_TYPE as varchar) like ? escape '\'))
+  order by ifi1_0.ID
+  -- 'integer'
+
+== enumerations: LIKE %TE%
+value: '611 612 2091 4024 4026 7004'
+sql, executed 1x:
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (cast(ifi2_0.FIELD_TYPE as varchar) like ? escape '\'))
+  order by ifi1_0.ID
+  -- '%TE%'
+
+== enumerations: LIKE unknown
+value: ''
+sql, executed 1x:
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (cast(ifi2_0.FIELD_TYPE as varchar) like ? escape '\'))
+  order by ifi1_0.ID
+  -- 'unknown'
+
+== enumerations: NOT_LIKE INTEGER
+value: '612 613 2091 2092 4021 4022 4023 4024 4025 4026 7001 7002 7003 7004'
+sql, executed 1x:
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (cast(ifi2_0.FIELD_TYPE as varchar) not like ? escape '\'))
+  order by ifi1_0.ID
+  -- 'INTEGER'
+
+== enumerations: NOT_LIKE integer
+value: '611 612 613 2091 2092 4021 4022 4023 4024 4025 4026 7001 7002 7003 7004'
+sql, executed 1x:
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (cast(ifi2_0.FIELD_TYPE as varchar) not like ? escape '\'))
+  order by ifi1_0.ID
+  -- 'integer'
+
+== enumerations: NOT_LIKE %TE%
+value: '613 2092 4021 4022 4023 4025 7001 7002 7003'
+sql, executed 1x:
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (cast(ifi2_0.FIELD_TYPE as varchar) not like ? escape '\'))
+  order by ifi1_0.ID
+  -- '%TE%'
+
+== enumerations: NOT_LIKE unknown
+value: '611 612 613 2091 2092 4021 4022 4023 4024 4025 4026 7001 7002 7003 7004'
+sql, executed 1x:
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (cast(ifi2_0.FIELD_TYPE as varchar) not like ? escape '\'))
+  order by ifi1_0.ID
+  -- 'unknown'
+
+== enumerations: ILIKE INTEGER
+value: '611'
+sql, executed 1x:
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (lower(cast(ifi2_0.FIELD_TYPE as varchar)) like lower(?) escape '\'))
+  order by ifi1_0.ID
+  -- 'INTEGER'
+
+== enumerations: ILIKE integer
+value: '611'
+sql, executed 1x:
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (lower(cast(ifi2_0.FIELD_TYPE as varchar)) like lower(?) escape '\'))
+  order by ifi1_0.ID
+  -- 'integer'
+
+== enumerations: ILIKE %TE%
+value: '611 612 2091 4024 4026 7004'
+sql, executed 1x:
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (lower(cast(ifi2_0.FIELD_TYPE as varchar)) like lower(?) escape '\'))
+  order by ifi1_0.ID
+  -- '%TE%'
+
+== enumerations: ILIKE unknown
+value: ''
+sql, executed 1x:
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (lower(cast(ifi2_0.FIELD_TYPE as varchar)) like lower(?) escape '\'))
+  order by ifi1_0.ID
+  -- 'unknown'
+
+== enumerations: NOT_ILIKE INTEGER
+value: '612 613 2091 2092 4021 4022 4023 4024 4025 4026 7001 7002 7003 7004'
+sql, executed 1x:
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (lower(cast(ifi2_0.FIELD_TYPE as varchar)) not like lower(?) escape '\'))
+  order by ifi1_0.ID
+  -- 'INTEGER'
+
+== enumerations: NOT_ILIKE integer
+value: '612 613 2091 2092 4021 4022 4023 4024 4025 4026 7001 7002 7003 7004'
+sql, executed 1x:
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (lower(cast(ifi2_0.FIELD_TYPE as varchar)) not like lower(?) escape '\'))
+  order by ifi1_0.ID
+  -- 'integer'
+
+== enumerations: NOT_ILIKE %TE%
+value: '613 2092 4021 4022 4023 4025 7001 7002 7003'
+sql, executed 1x:
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (lower(cast(ifi2_0.FIELD_TYPE as varchar)) not like lower(?) escape '\'))
+  order by ifi1_0.ID
+  -- '%TE%'
+
+== enumerations: NOT_ILIKE unknown
+value: '611 612 613 2091 2092 4021 4022 4023 4024 4025 4026 7001 7002 7003 7004'
+sql, executed 1x:
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (lower(cast(ifi2_0.FIELD_TYPE as varchar)) not like lower(?) escape '\'))
+  order by ifi1_0.ID
+  -- 'unknown'
+
+== enumerations: IS_NULL
+value: '322 5001 9011 9012'
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (ti2_0.RANDOMIZATION is null))
+  order by ti1_0.ID
+
+== enumerations: IS_NOT_NULL
+value: '321'
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (ti2_0.RANDOMIZATION is not null))
+  order by ti1_0.ID
+
+== largeNumbers: inputField.minSelections EQ
+value: ''
+sql, executed 1x:
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (cast(ifi2_0.MIN_SELECTIONS as bigint)=?))
+  order by ifi1_0.ID
+  -- 2147483648
+
+== largeNumbers: inputField.minSelections NE
+value: '611'
+sql, executed 1x:
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (cast(ifi2_0.MIN_SELECTIONS as bigint)<>?))
+  order by ifi1_0.ID
+  -- 2147483648
+
+== largeNumbers: inputField.minSelections LT
+value: '611'
+sql, executed 1x:
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (cast(ifi2_0.MIN_SELECTIONS as bigint)<?))
+  order by ifi1_0.ID
+  -- 2147483648
+
+== largeNumbers: inputField.minSelections GT
+value: ''
+sql, executed 1x:
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (cast(ifi2_0.MIN_SELECTIONS as bigint)>?))
+  order by ifi1_0.ID
+  -- 2147483648
+
+== largeNumbers: inputField.longPreset EQ
+value: ''
+sql, executed 1x:
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (ifi2_0.LONG_PRESET=?))
+  order by ifi1_0.ID
+  -- 2147483648
+
+== largeNumbers: inputField.longPreset NE
+value: ''
+sql, executed 1x:
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (ifi2_0.LONG_PRESET<>?))
+  order by ifi1_0.ID
+  -- 2147483648
+
+== largeNumbers: inputField.longPreset LT
+value: ''
+sql, executed 1x:
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (ifi2_0.LONG_PRESET<?))
+  order by ifi1_0.ID
+  -- 2147483648
+
+== largeNumbers: inputField.longPreset GT
+value: ''
+sql, executed 1x:
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (ifi2_0.LONG_PRESET>?))
+  order by ifi1_0.ID
+  -- 2147483648
+
+== largeNumbers: inputField.longLowerLimit EQ
+value: ''
+sql, executed 1x:
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (ifi2_0.LONG_LOWER_LIMIT=?))
+  order by ifi1_0.ID
+  -- 2147483648
+
+== largeNumbers: inputField.longLowerLimit NE
+value: ''
+sql, executed 1x:
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (ifi2_0.LONG_LOWER_LIMIT<>?))
+  order by ifi1_0.ID
+  -- 2147483648
+
+== largeNumbers: inputField.longLowerLimit LT
+value: ''
+sql, executed 1x:
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (ifi2_0.LONG_LOWER_LIMIT<?))
+  order by ifi1_0.ID
+  -- 2147483648
+
+== largeNumbers: inputField.longLowerLimit GT
+value: ''
+sql, executed 1x:
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (ifi2_0.LONG_LOWER_LIMIT>?))
+  order by ifi1_0.ID
+  -- 2147483648
+
+== pagesOfSets: page from 0
+count: 3
+Proband in this order: 1010 1009 1008
+row count: 7
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) union select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?)) resultset1_0(c0)
+  -- 1002, 1006
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID<=?) union select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID>=?))
+  order by pi1_0.ID desc
+  offset ? rows
+  fetch first ? rows only
+  -- 1002, 1006, 0, 3
+sql, executed 1x:
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID = any (?)
+  -- array[1110, 1109]
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
+  -- 1108
+
+== pagesOfSets: page from 0, count
+value: 7
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) union select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?)) resultset1_0(c0)
+  -- 1002, 1006
+
+== pagesOfSets: page from 3
+count: 3
+Proband in this order: 1007 1006 1002
+row count: 7
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) union select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?)) resultset1_0(c0)
+  -- 1002, 1006
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID<=?) union select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID>=?))
+  order by pi1_0.ID desc
+  offset ? rows
+  fetch first ? rows only
+  -- 1002, 1006, 3, 3
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1107, 1102]
+
+== pagesOfSets: page from 3, count
+value: 7
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) union select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?)) resultset1_0(c0)
+  -- 1002, 1006
+
+== pagesOfSets: page from 6
+count: 1
+Proband in this order: 1001
+row count: 7
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) union select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?)) resultset1_0(c0)
+  -- 1002, 1006
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID<=?) union select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID>=?))
+  order by pi1_0.ID desc
+  offset ? rows
+  fetch first ? rows only
+  -- 1002, 1006, 6, 3
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
+  -- 1101
+
+== pagesOfSets: page from 6, count
+value: 7
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) union select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?)) resultset1_0(c0)
+  -- 1002, 1006
+
+== pagesOfSets: page by a value
+count: 2
+Proband in this order: 1009 1008
+row count: 7
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) union select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?)) resultset1_0(c0)
+  -- 1002, 1006
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID<=?) union select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID>=?))
+  order by pi1_0.RATING,pi1_0.ID
+  offset ? rows
+  fetch first ? rows only
+  -- 1002, 1006, 1, 2
+sql, executed 1x:
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID=?
+  -- 1109
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
+  -- 1108
+
+== pagesOfSets: page by a value, count
+value: 7
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) union select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?)) resultset1_0(c0)
+  -- 1002, 1006
+
+== patterns: LIKE TRIAL%
+value: '321 322 5001 9011 9012'
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (ti2_0.NAME like ? escape '\'))
+  order by ti1_0.ID
+  -- 'TRIAL%'
+
+== patterns: ILIKE TRIAL%
+value: '321 322 5001 9011 9012'
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (lower(ti2_0.NAME) like lower(?) escape '\'))
+  order by ti1_0.ID
+  -- 'TRIAL%'
+
+== patterns: NOT_LIKE TRIAL%
+value: ''
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (ti2_0.NAME not like ? escape '\'))
+  order by ti1_0.ID
+  -- 'TRIAL%'
+
+== patterns: NOT_ILIKE TRIAL%
+value: ''
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (lower(ti2_0.NAME) not like lower(?) escape '\'))
+  order by ti1_0.ID
+  -- 'TRIAL%'
+
+== patterns: LIKE %
+value: '321 322 5001 9011 9012'
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (ti2_0.NAME like ? escape '\'))
+  order by ti1_0.ID
+  -- '%'
+
+== patterns: ILIKE %
+value: '321 322 5001 9011 9012'
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (lower(ti2_0.NAME) like lower(?) escape '\'))
+  order by ti1_0.ID
+  -- '%'
+
+== patterns: NOT_LIKE %
+value: ''
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (ti2_0.NAME not like ? escape '\'))
+  order by ti1_0.ID
+  -- '%'
+
+== patterns: NOT_ILIKE %
+value: ''
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (lower(ti2_0.NAME) not like lower(?) escape '\'))
+  order by ti1_0.ID
+  -- '%'
+
+== patterns: LIKE TRIAL_ONE
+value: '321'
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (ti2_0.NAME like ? escape '\'))
+  order by ti1_0.ID
+  -- 'TRIAL_ONE'
+
+== patterns: ILIKE TRIAL_ONE
+value: '321'
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (lower(ti2_0.NAME) like lower(?) escape '\'))
+  order by ti1_0.ID
+  -- 'TRIAL_ONE'
+
+== patterns: NOT_LIKE TRIAL_ONE
+value: '322 5001 9011 9012'
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (ti2_0.NAME not like ? escape '\'))
+  order by ti1_0.ID
+  -- 'TRIAL_ONE'
+
+== patterns: NOT_ILIKE TRIAL_ONE
+value: '322 5001 9011 9012'
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (lower(ti2_0.NAME) not like lower(?) escape '\'))
+  order by ti1_0.ID
+  -- 'TRIAL_ONE'
+
+== patterns: LIKE TRIAL\-ONE
+value: '321'
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (ti2_0.NAME like ? escape '\'))
+  order by ti1_0.ID
+  -- 'TRIAL\-ONE'
+
+== patterns: ILIKE TRIAL\-ONE
+value: '321'
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (lower(ti2_0.NAME) like lower(?) escape '\'))
+  order by ti1_0.ID
+  -- 'TRIAL\-ONE'
+
+== patterns: NOT_LIKE TRIAL\-ONE
+value: '322 5001 9011 9012'
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (ti2_0.NAME not like ? escape '\'))
+  order by ti1_0.ID
+  -- 'TRIAL\-ONE'
+
+== patterns: NOT_ILIKE TRIAL\-ONE
+value: '322 5001 9011 9012'
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (lower(ti2_0.NAME) not like lower(?) escape '\'))
+  order by ti1_0.ID
+  -- 'TRIAL\-ONE'
+
+== patterns: LIKE TRIAL\_ONE
+value: ''
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (ti2_0.NAME like ? escape '\'))
+  order by ti1_0.ID
+  -- 'TRIAL\_ONE'
+
+== patterns: ILIKE TRIAL\_ONE
+value: ''
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (lower(ti2_0.NAME) like lower(?) escape '\'))
+  order by ti1_0.ID
+  -- 'TRIAL\_ONE'
+
+== patterns: NOT_LIKE TRIAL\_ONE
+value: '321 322 5001 9011 9012'
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (ti2_0.NAME not like ? escape '\'))
+  order by ti1_0.ID
+  -- 'TRIAL\_ONE'
+
+== patterns: NOT_ILIKE TRIAL\_ONE
+value: '321 322 5001 9011 9012'
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (lower(ti2_0.NAME) not like lower(?) escape '\'))
+  order by ti1_0.ID
+  -- 'TRIAL\_ONE'
+
+== patterns: LIKE %\%%
+value: ''
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (ti2_0.NAME like ? escape '\'))
+  order by ti1_0.ID
+  -- '%\%%'
+
+== patterns: ILIKE %\%%
+value: ''
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (lower(ti2_0.NAME) like lower(?) escape '\'))
+  order by ti1_0.ID
+  -- '%\%%'
+
+== patterns: NOT_LIKE %\%%
+value: '321 322 5001 9011 9012'
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (ti2_0.NAME not like ? escape '\'))
+  order by ti1_0.ID
+  -- '%\%%'
+
+== patterns: NOT_ILIKE %\%%
+value: '321 322 5001 9011 9012'
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (lower(ti2_0.NAME) not like lower(?) escape '\'))
+  order by ti1_0.ID
+  -- '%\%%'
+
+== patterns: LIKE %\\%
+value: ''
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (ti2_0.NAME like ? escape '\'))
+  order by ti1_0.ID
+  -- '%\\%'
+
+== patterns: ILIKE %\\%
+value: ''
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (lower(ti2_0.NAME) like lower(?) escape '\'))
+  order by ti1_0.ID
+  -- '%\\%'
+
+== patterns: NOT_LIKE %\\%
+value: '321 322 5001 9011 9012'
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (ti2_0.NAME not like ? escape '\'))
+  order by ti1_0.ID
+  -- '%\\%'
+
+== patterns: NOT_ILIKE %\\%
+value: '321 322 5001 9011 9012'
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (lower(ti2_0.NAME) not like lower(?) escape '\'))
+  order by ti1_0.ID
+  -- '%\\%'
+
+== patterns: LIKE trial%
+value: ''
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (ti2_0.NAME like ? escape '\'))
+  order by ti1_0.ID
+  -- 'trial%'
+
+== patterns: ILIKE trial%
+value: '321 322 5001 9011 9012'
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (lower(ti2_0.NAME) like lower(?) escape '\'))
+  order by ti1_0.ID
+  -- 'trial%'
+
+== patterns: NOT_LIKE trial%
+value: '321 322 5001 9011 9012'
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (ti2_0.NAME not like ? escape '\'))
+  order by ti1_0.ID
+  -- 'trial%'
+
+== patterns: NOT_ILIKE trial%
+value: ''
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (lower(ti2_0.NAME) not like lower(?) escape '\'))
+  order by ti1_0.ID
+  -- 'trial%'
+
+== patterns: LIKE 
+value: ''
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (ti2_0.NAME like ? escape '\'))
+  order by ti1_0.ID
+  -- ''
+
+== patterns: ILIKE 
+value: ''
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (lower(ti2_0.NAME) like lower(?) escape '\'))
+  order by ti1_0.ID
+  -- ''
+
+== patterns: NOT_LIKE 
+value: '321 322 5001 9011 9012'
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (ti2_0.NAME not like ? escape '\'))
+  order by ti1_0.ID
+  -- ''
+
+== patterns: NOT_ILIKE 
+value: '321 322 5001 9011 9012'
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (lower(ti2_0.NAME) not like lower(?) escape '\'))
+  order by ti1_0.ID
+  -- ''
+
+== patterns: LIKE TRIAL-ONE\
+value: ''
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (ti2_0.NAME like ? escape '\'))
+  order by ti1_0.ID
+  -- 'TRIAL-ONE\'
+
+== patterns: ILIKE TRIAL-ONE\
+value: ''
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (lower(ti2_0.NAME) like lower(?) escape '\'))
+  order by ti1_0.ID
+  -- 'TRIAL-ONE\'
+
+== patterns: NOT_LIKE TRIAL-ONE\
+value: '321 322 5001 9011 9012'
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (ti2_0.NAME not like ? escape '\'))
+  order by ti1_0.ID
+  -- 'TRIAL-ONE\'
+
+== patterns: NOT_ILIKE TRIAL-ONE\
+value: '321 322 5001 9011 9012'
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (lower(ti2_0.NAME) not like lower(?) escape '\'))
+  order by ti1_0.ID
+  -- 'TRIAL-ONE\'
+
+== patterns: filter %
+value: '321 322 5001 9011 9012'
+sql, executed 1x:
+  select count(*)
+  from (select distinct ti1_0.ID
+  from TRIAL ti1_0
+  where (lower(ti1_0.NAME) like (('%'||lower(?))||'%') escape '\')) resultset1_0(c0)
+  -- '%'
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (lower(ti2_0.NAME) like (('%'||lower(?))||'%') escape '\'))
+  order by ti1_0.ID
+  -- '%'
+
+== patterns: filter _
+value: '321 322 5001 9011 9012'
+sql, executed 1x:
+  select count(*)
+  from (select distinct ti1_0.ID
+  from TRIAL ti1_0
+  where (lower(ti1_0.NAME) like (('%'||lower(?))||'%') escape '\')) resultset1_0(c0)
+  -- '_'
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (lower(ti2_0.NAME) like (('%'||lower(?))||'%') escape '\'))
+  order by ti1_0.ID
+  -- '_'
+
+== patterns: filter L-O
+value: '321'
+sql, executed 1x:
+  select count(*)
+  from (select distinct ti1_0.ID
+  from TRIAL ti1_0
+  where (lower(ti1_0.NAME) like (('%'||lower(?))||'%') escape '\')) resultset1_0(c0)
+  -- 'L-O'
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (lower(ti2_0.NAME) like (('%'||lower(?))||'%') escape '\'))
+  order by ti1_0.ID
+  -- 'L-O'
+
+== patterns: filter l_o
+value: '321'
+sql, executed 1x:
+  select count(*)
+  from (select distinct ti1_0.ID
+  from TRIAL ti1_0
+  where (lower(ti1_0.NAME) like (('%'||lower(?))||'%') escape '\')) resultset1_0(c0)
+  -- 'l_o'
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (lower(ti2_0.NAME) like (('%'||lower(?))||'%') escape '\'))
+  order by ti1_0.ID
+  -- 'l_o'
+
+== patterns: filter \
+value: ''
+sql, executed 1x:
+  select count(*)
+  from (select distinct ti1_0.ID
+  from TRIAL ti1_0
+  where (lower(ti1_0.NAME) like (('%'||lower(?))||'%') escape '\')) resultset1_0(c0)
+  -- '\'
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (lower(ti2_0.NAME) like (('%'||lower(?))||'%') escape '\'))
+  order by ti1_0.ID
+  -- '\'
+
+== patterns: filter \-
+value: '321 322 5001 9011 9012'
+sql, executed 1x:
+  select count(*)
+  from (select distinct ti1_0.ID
+  from TRIAL ti1_0
+  where (lower(ti1_0.NAME) like (('%'||lower(?))||'%') escape '\')) resultset1_0(c0)
+  -- '\-'
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (lower(ti2_0.NAME) like (('%'||lower(?))||'%') escape '\'))
+  order by ti1_0.ID
+  -- '\-'
+
+== patterns: filter \\
+value: ''
+sql, executed 1x:
+  select count(*)
+  from (select distinct ti1_0.ID
+  from TRIAL ti1_0
+  where (lower(ti1_0.NAME) like (('%'||lower(?))||'%') escape '\')) resultset1_0(c0)
+  -- '\\'
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (lower(ti2_0.NAME) like (('%'||lower(?))||'%') escape '\'))
+  order by ti1_0.ID
+  -- '\\'
+
+== patterns: filter %\%
+value: ''
+sql, executed 1x:
+  select count(*)
+  from (select distinct ti1_0.ID
+  from TRIAL ti1_0
+  where (lower(ti1_0.NAME) like (('%'||lower(?))||'%') escape '\')) resultset1_0(c0)
+  -- '%\%'
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (lower(ti2_0.NAME) like (('%'||lower(?))||'%') escape '\'))
+  order by ti1_0.ID
+  -- '%\%'
+
+== sameValues: person
+count: 10
+Proband in this order: 1009 1010 1001 1002 1003 1004 1005 1006 1007 1008
+row count: 10
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0) resultset1_0(c0)
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0)
+  order by pi1_0.PERSON,pi1_0.ID
+sql, executed 1x:
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID = any (?)
+  -- array[1110, 1109]
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1101, 1102, 1103, 1104, 1105, 1107, 1108]
+
+== sameValues: person, second page
+count: 4
+Proband in this order: 1003 1004 1005 1006
+row count: 10
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0) resultset1_0(c0)
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0)
+  order by pi1_0.PERSON,pi1_0.ID
+  offset ? rows
+  fetch first ? rows only
+  -- 4, 4
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1103, 1104, 1105]
+
+== sameValues: person, descending
+count: 10
+Proband in this order: 1001 1002 1003 1004 1005 1006 1007 1008 1009 1010
+row count: 10
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0) resultset1_0(c0)
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0)
+  order by pi1_0.PERSON desc,pi1_0.ID
+sql, executed 1x:
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID = any (?)
+  -- array[1110, 1109]
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1101, 1102, 1103, 1104, 1105, 1107, 1108]
+
+== sameValues: person, descending, second page
+count: 4
+Proband in this order: 1005 1006 1007 1008
+row count: 10
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0) resultset1_0(c0)
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0)
+  order by pi1_0.PERSON desc,pi1_0.ID
+  offset ? rows
+  fetch first ? rows only
+  -- 4, 4
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1105, 1107, 1108]
+
+== sameValues: department
+count: 10
+Proband in this order: 1001 1002 1003 1004 1006 1007 1009 1005 1008 1010
+row count: 10
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0) resultset1_0(c0)
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0)
+  order by pi1_0.DEPARTMENT_FK,pi1_0.ID
+sql, executed 1x:
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID = any (?)
+  -- array[1110, 1109]
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1101, 1102, 1103, 1104, 1107, 1105, 1108]
+
+== sameValues: department, second page
+count: 4
+Proband in this order: 1006 1007 1009 1005
+row count: 10
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0) resultset1_0(c0)
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0)
+  order by pi1_0.DEPARTMENT_FK,pi1_0.ID
+  offset ? rows
+  fetch first ? rows only
+  -- 4, 4
+sql, executed 1x:
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID=?
+  -- 1109
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1107, 1105]
+
+== sameValues: department, descending
+count: 10
+Proband in this order: 1005 1008 1010 1001 1002 1003 1004 1006 1007 1009
+row count: 10
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0) resultset1_0(c0)
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0)
+  order by pi1_0.DEPARTMENT_FK desc,pi1_0.ID
+sql, executed 1x:
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID = any (?)
+  -- array[1110, 1109]
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1105, 1108, 1101, 1102, 1103, 1104, 1107]
+
+== sameValues: department, descending, second page
+count: 4
+Proband in this order: 1002 1003 1004 1006
+row count: 10
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0) resultset1_0(c0)
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0)
+  order by pi1_0.DEPARTMENT_FK desc,pi1_0.ID
+  offset ? rows
+  fetch first ? rows only
+  -- 4, 4
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1102, 1103, 1104]
+
+== sameValues: category
+count: 10
+Proband in this order: 1001 1002 1004 1005 1006 1007 1008 1003 1009 1010
+row count: 10
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0) resultset1_0(c0)
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0)
+  order by pi1_0.CATEGORY_FK,pi1_0.ID
+sql, executed 1x:
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID = any (?)
+  -- array[1110, 1109]
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1101, 1102, 1104, 1105, 1107, 1108, 1103]
+
+== sameValues: category, second page
+count: 4
+Proband in this order: 1006 1007 1008 1003
+row count: 10
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0) resultset1_0(c0)
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0)
+  order by pi1_0.CATEGORY_FK,pi1_0.ID
+  offset ? rows
+  fetch first ? rows only
+  -- 4, 4
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1107, 1108, 1103]
+
+== sameValues: category, descending
+count: 10
+Proband in this order: 1009 1010 1003 1001 1002 1004 1005 1006 1007 1008
+row count: 10
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0) resultset1_0(c0)
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0)
+  order by pi1_0.CATEGORY_FK desc,pi1_0.ID
+sql, executed 1x:
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID = any (?)
+  -- array[1110, 1109]
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1103, 1101, 1102, 1104, 1105, 1107, 1108]
+
+== sameValues: category, descending, second page
+count: 4
+Proband in this order: 1002 1004 1005 1006
+row count: 10
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0) resultset1_0(c0)
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0)
+  order by pi1_0.CATEGORY_FK desc,pi1_0.ID
+  offset ? rows
+  fetch first ? rows only
+  -- 4, 4
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1102, 1104, 1105]
+
+== setsInBrackets: (UNION), UNION
+count: 10
+Proband in this order: 1001 1002 1003 1004 1005 1006 1007 1008 1009 1010
+row count: 10
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) union select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?) union select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?)) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID<=?) union select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID>=?) union select distinct pi4_0.ID
+  from PROBAND pi4_0
+  where (pi4_0.ID<>? and pi4_0.ID<=?))
+  order by pi1_0.ID
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID = any (?)
+  -- array[1110, 1109]
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1101, 1102, 1103, 1104, 1105, 1107, 1108]
+
+== setsInBrackets: (UNION), UNION, count
+value: 10
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) union select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?) union select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?)) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+
+== setsInBrackets: UNION, (UNION)
+count: 10
+Proband in this order: 1001 1002 1003 1004 1005 1006 1007 1008 1009 1010
+row count: 10
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) union (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?) union select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?))) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID<=?) union (select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID>=?) union select distinct pi4_0.ID
+  from PROBAND pi4_0
+  where (pi4_0.ID<>? and pi4_0.ID<=?)))
+  order by pi1_0.ID
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID = any (?)
+  -- array[1110, 1109]
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1101, 1102, 1103, 1104, 1105, 1107, 1108]
+
+== setsInBrackets: UNION, (UNION), count
+value: 10
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) union (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?) union select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?))) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+
+== setsInBrackets: (UNION), INTERSECT
+count: 5
+Proband in this order: 1001 1002 1004 1005 1006
+row count: 5
+sql, executed 1x:
+  select count(*)
+  from ((select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) union select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?)) intersect select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?)) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in ((select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID<=?) union select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID>=?)) intersect select distinct pi4_0.ID
+  from PROBAND pi4_0
+  where (pi4_0.ID<>? and pi4_0.ID<=?))
+  order by pi1_0.ID
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1101, 1102, 1104, 1105]
+
+== setsInBrackets: (UNION), INTERSECT, count
+value: 5
+sql, executed 1x:
+  select count(*)
+  from ((select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) union select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?)) intersect select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?)) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+
+== setsInBrackets: UNION, (INTERSECT)
+count: 6
+Proband in this order: 1001 1002 1003 1004 1005 1006
+row count: 6
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) union (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?) intersect select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?))) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID<=?) union (select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID>=?) intersect select distinct pi4_0.ID
+  from PROBAND pi4_0
+  where (pi4_0.ID<>? and pi4_0.ID<=?)))
+  order by pi1_0.ID
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1101, 1102, 1103, 1104, 1105]
+
+== setsInBrackets: UNION, (INTERSECT), count
+value: 6
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) union (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?) intersect select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?))) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+
+== setsInBrackets: (UNION), EXCEPT
+count: 5
+Proband in this order: 1003 1007 1008 1009 1010
+row count: 5
+sql, executed 1x:
+  select count(*)
+  from ((select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) union select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?)) except select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?)) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in ((select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID<=?) union select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID>=?)) except select distinct pi4_0.ID
+  from PROBAND pi4_0
+  where (pi4_0.ID<>? and pi4_0.ID<=?))
+  order by pi1_0.ID
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID = any (?)
+  -- array[1110, 1109]
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1103, 1107, 1108]
+
+== setsInBrackets: (UNION), EXCEPT, count
+value: 5
+sql, executed 1x:
+  select count(*)
+  from ((select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) union select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?)) except select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?)) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+
+== setsInBrackets: UNION, (EXCEPT)
+count: 7
+Proband in this order: 1001 1002 1003 1007 1008 1009 1010
+row count: 7
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) union (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?) except select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?))) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID<=?) union (select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID>=?) except select distinct pi4_0.ID
+  from PROBAND pi4_0
+  where (pi4_0.ID<>? and pi4_0.ID<=?)))
+  order by pi1_0.ID
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID = any (?)
+  -- array[1110, 1109]
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1103, 1101, 1102, 1107, 1108]
+
+== setsInBrackets: UNION, (EXCEPT), count
+value: 7
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) union (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?) except select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?))) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+
+== setsInBrackets: (INTERSECT), UNION
+count: 6
+Proband in this order: 1001 1002 1003 1004 1005 1006
+row count: 6
+sql, executed 1x:
+  select count(*)
+  from ((select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) intersect select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?)) union select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?)) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in ((select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID<=?) intersect select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID>=?)) union select distinct pi4_0.ID
+  from PROBAND pi4_0
+  where (pi4_0.ID<>? and pi4_0.ID<=?))
+  order by pi1_0.ID
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1101, 1102, 1103, 1104, 1105]
+
+== setsInBrackets: (INTERSECT), UNION, count
+value: 6
+sql, executed 1x:
+  select count(*)
+  from ((select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) intersect select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?)) union select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?)) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+
+== setsInBrackets: INTERSECT, (UNION)
+count: 3
+Proband in this order: 1001 1002 1003
+row count: 3
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) intersect (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?) union select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?))) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID<=?) intersect (select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID>=?) union select distinct pi4_0.ID
+  from PROBAND pi4_0
+  where (pi4_0.ID<>? and pi4_0.ID<=?)))
+  order by pi1_0.ID
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1103, 1101, 1102]
+
+== setsInBrackets: INTERSECT, (UNION), count
+value: 3
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) intersect (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?) union select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?))) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+
+== setsInBrackets: (INTERSECT), INTERSECT
+count: 1
+Proband in this order: 1002
+row count: 1
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) intersect select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?) intersect select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?)) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID<=?) intersect select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID>=?) intersect select distinct pi4_0.ID
+  from PROBAND pi4_0
+  where (pi4_0.ID<>? and pi4_0.ID<=?))
+  order by pi1_0.ID
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
+  -- 1102
+
+== setsInBrackets: (INTERSECT), INTERSECT, count
+value: 1
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) intersect select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?) intersect select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?)) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+
+== setsInBrackets: INTERSECT, (INTERSECT)
+count: 1
+Proband in this order: 1002
+row count: 1
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) intersect (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?) intersect select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?))) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID<=?) intersect (select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID>=?) intersect select distinct pi4_0.ID
+  from PROBAND pi4_0
+  where (pi4_0.ID<>? and pi4_0.ID<=?)))
+  order by pi1_0.ID
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
+  -- 1102
+
+== setsInBrackets: INTERSECT, (INTERSECT), count
+value: 1
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) intersect (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?) intersect select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?))) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+
+== setsInBrackets: (INTERSECT), EXCEPT
+count: 1
+Proband in this order: 1003
+row count: 1
+sql, executed 1x:
+  select count(*)
+  from ((select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) intersect select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?)) except select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?)) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in ((select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID<=?) intersect select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID>=?)) except select distinct pi4_0.ID
+  from PROBAND pi4_0
+  where (pi4_0.ID<>? and pi4_0.ID<=?))
+  order by pi1_0.ID
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
+  -- 1103
+
+== setsInBrackets: (INTERSECT), EXCEPT, count
+value: 1
+sql, executed 1x:
+  select count(*)
+  from ((select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) intersect select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?)) except select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?)) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+
+== setsInBrackets: INTERSECT, (EXCEPT)
+count: 1
+Proband in this order: 1003
+row count: 1
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) intersect (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?) except select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?))) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID<=?) intersect (select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID>=?) except select distinct pi4_0.ID
+  from PROBAND pi4_0
+  where (pi4_0.ID<>? and pi4_0.ID<=?)))
+  order by pi1_0.ID
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
+  -- 1103
+
+== setsInBrackets: INTERSECT, (EXCEPT), count
+value: 1
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) intersect (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?) except select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?))) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+
+== setsInBrackets: (EXCEPT), UNION
+count: 5
+Proband in this order: 1001 1002 1004 1005 1006
+row count: 5
+sql, executed 1x:
+  select count(*)
+  from ((select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) except select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?)) union select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?)) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in ((select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID<=?) except select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID>=?)) union select distinct pi4_0.ID
+  from PROBAND pi4_0
+  where (pi4_0.ID<>? and pi4_0.ID<=?))
+  order by pi1_0.ID
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1101, 1102, 1104, 1105]
+
+== setsInBrackets: (EXCEPT), UNION, count
+value: 5
+sql, executed 1x:
+  select count(*)
+  from ((select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) except select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?)) union select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?)) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+
+== setsInBrackets: EXCEPT, (UNION)
+count: 0
+in this order: 
+row count: 0
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) except (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?) union select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?))) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID<=?) except (select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID>=?) union select distinct pi4_0.ID
+  from PROBAND pi4_0
+  where (pi4_0.ID<>? and pi4_0.ID<=?)))
+  order by pi1_0.ID
+  -- 1003, 1002, 1003, 1006
+
+== setsInBrackets: EXCEPT, (UNION), count
+value: 0
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) except (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?) union select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?))) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+
+== setsInBrackets: (EXCEPT), INTERSECT
+count: 1
+Proband in this order: 1001
+row count: 1
+sql, executed 1x:
+  select count(*)
+  from ((select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) except select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?)) intersect select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?)) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in ((select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID<=?) except select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID>=?)) intersect select distinct pi4_0.ID
+  from PROBAND pi4_0
+  where (pi4_0.ID<>? and pi4_0.ID<=?))
+  order by pi1_0.ID
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
+  -- 1101
+
+== setsInBrackets: (EXCEPT), INTERSECT, count
+value: 1
+sql, executed 1x:
+  select count(*)
+  from ((select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) except select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?)) intersect select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?)) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+
+== setsInBrackets: EXCEPT, (INTERSECT)
+count: 2
+Proband in this order: 1001 1003
+row count: 2
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) except (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?) intersect select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?))) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID<=?) except (select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID>=?) intersect select distinct pi4_0.ID
+  from PROBAND pi4_0
+  where (pi4_0.ID<>? and pi4_0.ID<=?)))
+  order by pi1_0.ID
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1103, 1101]
+
+== setsInBrackets: EXCEPT, (INTERSECT), count
+value: 2
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) except (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?) intersect select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?))) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+
+== setsInBrackets: (EXCEPT), EXCEPT
+count: 0
+in this order: 
+row count: 0
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) except select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?) except select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?)) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID<=?) except select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID>=?) except select distinct pi4_0.ID
+  from PROBAND pi4_0
+  where (pi4_0.ID<>? and pi4_0.ID<=?))
+  order by pi1_0.ID
+  -- 1003, 1002, 1003, 1006
+
+== setsInBrackets: (EXCEPT), EXCEPT, count
+value: 0
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) except select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?) except select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?)) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+
+== setsInBrackets: EXCEPT, (EXCEPT)
+count: 2
+Proband in this order: 1001 1002
+row count: 2
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) except (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?) except select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?))) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID<=?) except (select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID>=?) except select distinct pi4_0.ID
+  from PROBAND pi4_0
+  where (pi4_0.ID<>? and pi4_0.ID<=?)))
+  order by pi1_0.ID
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1102, 1101]
+
+== setsInBrackets: EXCEPT, (EXCEPT), count
+value: 2
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) except (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?) except select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?))) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+
+== setsInBrackets: two pairs
+count: 5
+Proband in this order: 1001 1003 1006 1007 1008
+row count: 5
+sql, executed 1x:
+  select count(*)
+  from ((select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) except select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID=?)) union (select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID>=?) intersect select distinct pi4_0.ID
+  from PROBAND pi4_0
+  where (pi4_0.PERSON=?))) resultset1_0(c0)
+  -- 1003, 1002, 1006, true
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in ((select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID<=?) except select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID=?)) union (select distinct pi4_0.ID
+  from PROBAND pi4_0
+  where (pi4_0.ID>=?) intersect select distinct pi5_0.ID
+  from PROBAND pi5_0
+  where (pi5_0.PERSON=?)))
+  order by pi1_0.ID
+  -- 1003, 1002, 1006, true
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1101, 1103, 1107, 1108]
+
+== setsInBrackets: two pairs, count
+value: 5
+sql, executed 1x:
+  select count(*)
+  from ((select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) except select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID=?)) union (select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID>=?) intersect select distinct pi4_0.ID
+  from PROBAND pi4_0
+  where (pi4_0.PERSON=?))) resultset1_0(c0)
+  -- 1003, 1002, 1006, true
+
+== setsInBrackets: brackets twice
+count: 3
+Proband in this order: 1002 1003 1006
+row count: 3
+sql, executed 1x:
+  select count(*)
+  from (((select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) union select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID=?)) except select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID=?)) intersect select distinct pi4_0.ID
+  from PROBAND pi4_0
+  where (pi4_0.PERSON=?)) resultset1_0(c0)
+  -- 1003, 1006, 1001, true
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (((select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID<=?) union select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID=?)) except select distinct pi4_0.ID
+  from PROBAND pi4_0
+  where (pi4_0.ID=?)) intersect select distinct pi5_0.ID
+  from PROBAND pi5_0
+  where (pi5_0.PERSON=?))
+  order by pi1_0.ID
+  -- 1003, 1006, 1001, true
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1102, 1103]
+
+== setsInBrackets: brackets twice, count
+value: 3
+sql, executed 1x:
+  select count(*)
+  from (((select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) union select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID=?)) except select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID=?)) intersect select distinct pi4_0.ID
+  from PROBAND pi4_0
+  where (pi4_0.PERSON=?)) resultset1_0(c0)
+  -- 1003, 1006, 1001, true
+
+== setsWithoutBrackets: UNION, UNION
+count: 10
+Proband in this order: 1001 1002 1003 1004 1005 1006 1007 1008 1009 1010
+row count: 10
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) union select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?) union select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?)) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID<=?) union select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID>=?) union select distinct pi4_0.ID
+  from PROBAND pi4_0
+  where (pi4_0.ID<>? and pi4_0.ID<=?))
+  order by pi1_0.ID
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID = any (?)
+  -- array[1110, 1109]
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1101, 1102, 1103, 1104, 1105, 1107, 1108]
+
+== setsWithoutBrackets: UNION, UNION, count
+value: 10
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) union select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?) union select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?)) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+
+== setsWithoutBrackets: UNION, INTERSECT
+count: 6
+Proband in this order: 1001 1002 1003 1004 1005 1006
+row count: 6
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) union (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?) intersect select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?))) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID<=?) union (select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID>=?) intersect select distinct pi4_0.ID
+  from PROBAND pi4_0
+  where (pi4_0.ID<>? and pi4_0.ID<=?)))
+  order by pi1_0.ID
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1101, 1102, 1103, 1104, 1105]
+
+== setsWithoutBrackets: UNION, INTERSECT, count
+value: 6
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) union (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?) intersect select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?))) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+
+== setsWithoutBrackets: UNION, EXCEPT
+count: 5
+Proband in this order: 1003 1007 1008 1009 1010
+row count: 5
+sql, executed 1x:
+  select count(*)
+  from ((select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) union select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?)) except select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?)) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in ((select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID<=?) union select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID>=?)) except select distinct pi4_0.ID
+  from PROBAND pi4_0
+  where (pi4_0.ID<>? and pi4_0.ID<=?))
+  order by pi1_0.ID
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID = any (?)
+  -- array[1110, 1109]
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1103, 1107, 1108]
+
+== setsWithoutBrackets: UNION, EXCEPT, count
+value: 5
+sql, executed 1x:
+  select count(*)
+  from ((select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) union select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?)) except select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?)) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+
+== setsWithoutBrackets: INTERSECT, UNION
+count: 6
+Proband in this order: 1001 1002 1003 1004 1005 1006
+row count: 6
+sql, executed 1x:
+  select count(*)
+  from ((select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) intersect select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?)) union select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?)) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in ((select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID<=?) intersect select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID>=?)) union select distinct pi4_0.ID
+  from PROBAND pi4_0
+  where (pi4_0.ID<>? and pi4_0.ID<=?))
+  order by pi1_0.ID
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1101, 1102, 1103, 1104, 1105]
+
+== setsWithoutBrackets: INTERSECT, UNION, count
+value: 6
+sql, executed 1x:
+  select count(*)
+  from ((select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) intersect select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?)) union select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?)) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+
+== setsWithoutBrackets: INTERSECT, INTERSECT
+count: 1
+Proband in this order: 1002
+row count: 1
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) intersect select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?) intersect select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?)) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID<=?) intersect select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID>=?) intersect select distinct pi4_0.ID
+  from PROBAND pi4_0
+  where (pi4_0.ID<>? and pi4_0.ID<=?))
+  order by pi1_0.ID
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
+  -- 1102
+
+== setsWithoutBrackets: INTERSECT, INTERSECT, count
+value: 1
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) intersect select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?) intersect select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?)) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+
+== setsWithoutBrackets: INTERSECT, EXCEPT
+count: 1
+Proband in this order: 1003
+row count: 1
+sql, executed 1x:
+  select count(*)
+  from ((select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) intersect select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?)) except select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?)) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in ((select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID<=?) intersect select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID>=?)) except select distinct pi4_0.ID
+  from PROBAND pi4_0
+  where (pi4_0.ID<>? and pi4_0.ID<=?))
+  order by pi1_0.ID
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
+  -- 1103
+
+== setsWithoutBrackets: INTERSECT, EXCEPT, count
+value: 1
+sql, executed 1x:
+  select count(*)
+  from ((select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) intersect select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?)) except select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?)) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+
+== setsWithoutBrackets: EXCEPT, UNION
+count: 5
+Proband in this order: 1001 1002 1004 1005 1006
+row count: 5
+sql, executed 1x:
+  select count(*)
+  from ((select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) except select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?)) union select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?)) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in ((select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID<=?) except select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID>=?)) union select distinct pi4_0.ID
+  from PROBAND pi4_0
+  where (pi4_0.ID<>? and pi4_0.ID<=?))
+  order by pi1_0.ID
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1101, 1102, 1104, 1105]
+
+== setsWithoutBrackets: EXCEPT, UNION, count
+value: 5
+sql, executed 1x:
+  select count(*)
+  from ((select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) except select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?)) union select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?)) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+
+== setsWithoutBrackets: EXCEPT, INTERSECT
+count: 2
+Proband in this order: 1001 1003
+row count: 2
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) except (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?) intersect select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?))) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID<=?) except (select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID>=?) intersect select distinct pi4_0.ID
+  from PROBAND pi4_0
+  where (pi4_0.ID<>? and pi4_0.ID<=?)))
+  order by pi1_0.ID
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1103, 1101]
+
+== setsWithoutBrackets: EXCEPT, INTERSECT, count
+value: 2
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) except (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?) intersect select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?))) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+
+== setsWithoutBrackets: EXCEPT, EXCEPT
+count: 0
+in this order: 
+row count: 0
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) except select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?) except select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?)) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID<=?) except select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID>=?) except select distinct pi4_0.ID
+  from PROBAND pi4_0
+  where (pi4_0.ID<>? and pi4_0.ID<=?))
+  order by pi1_0.ID
+  -- 1003, 1002, 1003, 1006
+
+== setsWithoutBrackets: EXCEPT, EXCEPT, count
+value: 0
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) except select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?) except select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<>? and pi3_0.ID<=?)) resultset1_0(c0)
+  -- 1003, 1002, 1003, 1006
+
+== setsWithoutBrackets: four
+count: 4
+Proband in this order: 1001 1004 1005 1006
+row count: 4
+sql, executed 1x:
+  select count(*)
+  from ((select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID=?) union (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?) intersect select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<=?))) except (select distinct pi4_0.ID
+  from PROBAND pi4_0
+  where (pi4_0.ID=?) intersect select distinct pi5_0.ID
+  from PROBAND pi5_0
+  where (pi5_0.PERSON=?))) resultset1_0(c0)
+  -- 1001, 1003, 1006, 1003, true
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in ((select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID=?) union (select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID>=?) intersect select distinct pi4_0.ID
+  from PROBAND pi4_0
+  where (pi4_0.ID<=?))) except (select distinct pi5_0.ID
+  from PROBAND pi5_0
+  where (pi5_0.ID=?) intersect select distinct pi6_0.ID
+  from PROBAND pi6_0
+  where (pi6_0.PERSON=?)))
+  order by pi1_0.ID
+  -- 1001, 1003, 1006, 1003, true
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1101, 1104, 1105]
+
+== setsWithoutBrackets: four, count
+value: 4
+sql, executed 1x:
+  select count(*)
+  from ((select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID=?) union (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?) intersect select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID<=?))) except (select distinct pi4_0.ID
+  from PROBAND pi4_0
+  where (pi4_0.ID=?) intersect select distinct pi5_0.ID
+  from PROBAND pi5_0
+  where (pi5_0.PERSON=?))) resultset1_0(c0)
+  -- 1001, 1003, 1006, 1003, true
+
+== sortByOtherRecord: personParticulars.yearOfBirth
+count: 10
+Proband in this order: 1001 1002 1003 1004 1005 1006 1007 1008 1009 1010
+row count: 10
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0) resultset1_0(c0)
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  left join PROBAND_CONTACT_PARTICULARS pp1_0 on pp1_0.ID=pi1_0.PERSON_PARTICULARS_FK
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0)
+  order by pp1_0.YEAR_OF_BIRTH,pi1_0.ID
+sql, executed 1x:
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID = any (?)
+  -- array[1110, 1109]
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1101, 1102, 1103, 1104, 1105, 1107, 1108]
+
+== sortByOtherRecord: personParticulars.yearOfBirth, page of a set
+count: 3
+Proband in this order: 1002 1006 1007
+row count: 7
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) union select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?)) resultset1_0(c0)
+  -- 1002, 1006
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  left join PROBAND_CONTACT_PARTICULARS pp1_0 on pp1_0.ID=pi1_0.PERSON_PARTICULARS_FK
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID<=?) union select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID>=?))
+  order by pp1_0.YEAR_OF_BIRTH,pi1_0.ID
+  offset ? rows
+  fetch first ? rows only
+  -- 1002, 1006, 1, 3
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1102, 1107]
+
+== sortByOtherRecord: personParticulars.yearOfBirth, descending
+count: 10
+Proband in this order: 1001 1002 1003 1004 1005 1006 1007 1008 1009 1010
+row count: 10
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0) resultset1_0(c0)
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  left join PROBAND_CONTACT_PARTICULARS pp1_0 on pp1_0.ID=pi1_0.PERSON_PARTICULARS_FK
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0)
+  order by pp1_0.YEAR_OF_BIRTH desc,pi1_0.ID
+sql, executed 1x:
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID = any (?)
+  -- array[1110, 1109]
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1101, 1102, 1103, 1104, 1105, 1107, 1108]
+
+== sortByOtherRecord: personParticulars.yearOfBirth, descending, page of a set
+count: 3
+Proband in this order: 1002 1006 1007
+row count: 7
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) union select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?)) resultset1_0(c0)
+  -- 1002, 1006
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  left join PROBAND_CONTACT_PARTICULARS pp1_0 on pp1_0.ID=pi1_0.PERSON_PARTICULARS_FK
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID<=?) union select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID>=?))
+  order by pp1_0.YEAR_OF_BIRTH desc,pi1_0.ID
+  offset ? rows
+  fetch first ? rows only
+  -- 1002, 1006, 1, 3
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1102, 1107]
+
+== sortByOtherRecord: animalParticulars.animalName
+count: 10
+Proband in this order: 1010 1009 1001 1002 1003 1004 1005 1006 1007 1008
+row count: 10
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0) resultset1_0(c0)
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  left join ANIMAL_CONTACT_PARTICULARS ap1_0 on ap1_0.ID=pi1_0.ANIMAL_PARTICULARS_FK
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0)
+  order by ap1_0.ANIMAL_NAME,pi1_0.ID
+sql, executed 1x:
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID = any (?)
+  -- array[1110, 1109]
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1101, 1102, 1103, 1104, 1105, 1107, 1108]
+
+== sortByOtherRecord: animalParticulars.animalName, page of a set
+count: 3
+Proband in this order: 1009 1001 1002
+row count: 7
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) union select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?)) resultset1_0(c0)
+  -- 1002, 1006
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  left join ANIMAL_CONTACT_PARTICULARS ap1_0 on ap1_0.ID=pi1_0.ANIMAL_PARTICULARS_FK
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID<=?) union select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID>=?))
+  order by ap1_0.ANIMAL_NAME,pi1_0.ID
+  offset ? rows
+  fetch first ? rows only
+  -- 1002, 1006, 1, 3
+sql, executed 1x:
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID=?
+  -- 1109
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1102, 1101]
+
+== sortByOtherRecord: animalParticulars.animalName, descending
+count: 10
+Proband in this order: 1001 1002 1003 1004 1005 1006 1007 1008 1009 1010
+row count: 10
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0) resultset1_0(c0)
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  left join ANIMAL_CONTACT_PARTICULARS ap1_0 on ap1_0.ID=pi1_0.ANIMAL_PARTICULARS_FK
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0)
+  order by ap1_0.ANIMAL_NAME desc,pi1_0.ID
+sql, executed 1x:
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID = any (?)
+  -- array[1110, 1109]
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1101, 1102, 1103, 1104, 1105, 1107, 1108]
+
+== sortByOtherRecord: animalParticulars.animalName, descending, page of a set
+count: 3
+Proband in this order: 1002 1006 1007
+row count: 7
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) union select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?)) resultset1_0(c0)
+  -- 1002, 1006
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  left join ANIMAL_CONTACT_PARTICULARS ap1_0 on ap1_0.ID=pi1_0.ANIMAL_PARTICULARS_FK
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID<=?) union select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID>=?))
+  order by ap1_0.ANIMAL_NAME desc,pi1_0.ID
+  offset ? rows
+  fetch first ? rows only
+  -- 1002, 1006, 1, 3
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1102, 1107]
+
+== sortByOtherRecord: category.nameL10nKey
+count: 10
+Proband in this order: 1001 1002 1004 1005 1006 1007 1008 1003 1009 1010
+row count: 10
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0) resultset1_0(c0)
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  left join PROBAND_CATEGORY c1_0 on c1_0.ID=pi1_0.CATEGORY_FK
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0)
+  order by c1_0.NAME_L10N_KEY,pi1_0.ID
+sql, executed 1x:
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID = any (?)
+  -- array[1110, 1109]
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1101, 1102, 1104, 1105, 1107, 1108, 1103]
+
+== sortByOtherRecord: category.nameL10nKey, page of a set
+count: 3
+Proband in this order: 1002 1006 1007
+row count: 7
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) union select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?)) resultset1_0(c0)
+  -- 1002, 1006
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  left join PROBAND_CATEGORY c1_0 on c1_0.ID=pi1_0.CATEGORY_FK
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID<=?) union select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID>=?))
+  order by c1_0.NAME_L10N_KEY,pi1_0.ID
+  offset ? rows
+  fetch first ? rows only
+  -- 1002, 1006, 1, 3
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1102, 1107]
+
+== sortByOtherRecord: category.nameL10nKey, descending
+count: 10
+Proband in this order: 1009 1010 1003 1001 1002 1004 1005 1006 1007 1008
+row count: 10
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0) resultset1_0(c0)
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  left join PROBAND_CATEGORY c1_0 on c1_0.ID=pi1_0.CATEGORY_FK
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0)
+  order by c1_0.NAME_L10N_KEY desc,pi1_0.ID
+sql, executed 1x:
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID = any (?)
+  -- array[1110, 1109]
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1103, 1101, 1102, 1104, 1105, 1107, 1108]
+
+== sortByOtherRecord: category.nameL10nKey, descending, page of a set
+count: 3
+Proband in this order: 1010 1001 1002
+row count: 7
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) union select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?)) resultset1_0(c0)
+  -- 1002, 1006
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  left join PROBAND_CATEGORY c1_0 on c1_0.ID=pi1_0.CATEGORY_FK
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID<=?) union select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID>=?))
+  order by c1_0.NAME_L10N_KEY desc,pi1_0.ID
+  offset ? rows
+  fetch first ? rows only
+  -- 1002, 1006, 1, 3
+sql, executed 1x:
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID=?
+  -- 1110
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1102, 1101]
+
+== sortByOtherRecord: physician.id
+count: 10
+Proband in this order: 1001 1002 1005 1003 1004 1006 1007 1008 1009 1010
+row count: 10
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0) resultset1_0(c0)
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0)
+  order by pi1_0.PHYSICIAN_FK,pi1_0.ID
+sql, executed 1x:
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID = any (?)
+  -- array[1110, 1109]
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1101, 1102, 1105, 1103, 1104, 1107, 1108]
+
+== sortByOtherRecord: physician.id, page of a set
+count: 3
+Proband in this order: 1002 1006 1007
+row count: 7
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) union select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?)) resultset1_0(c0)
+  -- 1002, 1006
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID<=?) union select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID>=?))
+  order by pi1_0.PHYSICIAN_FK,pi1_0.ID
+  offset ? rows
+  fetch first ? rows only
+  -- 1002, 1006, 1, 3
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1102, 1107]
+
+== sortByOtherRecord: physician.id, descending
+count: 10
+Proband in this order: 1004 1006 1007 1008 1009 1010 1003 1001 1002 1005
+row count: 10
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0) resultset1_0(c0)
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0)
+  order by pi1_0.PHYSICIAN_FK desc,pi1_0.ID
+sql, executed 1x:
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID = any (?)
+  -- array[1110, 1109]
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1104, 1107, 1108, 1103, 1101, 1102, 1105]
+
+== sortByOtherRecord: physician.id, descending, page of a set
+count: 3
+Proband in this order: 1007 1008 1009
+row count: 7
+sql, executed 1x:
+  select count(*)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID<=?) union select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID>=?)) resultset1_0(c0)
+  -- 1002, 1006
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID<=?) union select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID>=?))
+  order by pi1_0.PHYSICIAN_FK desc,pi1_0.ID
+  offset ? rows
+  fetch first ? rows only
+  -- 1002, 1006, 1, 3
+sql, executed 1x:
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID=?
+  -- 1109
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1108, 1107]
+
+== withoutValue: trial.name EQ
+value: ''
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (ti2_0.NAME=?))
+  order by ti1_0.ID
+  -- null
+
+== withoutValue: trial.name NE
+value: ''
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (ti2_0.NAME<>?))
+  order by ti1_0.ID
+  -- null
+
+== withoutValue: trial.name GT
+value: ''
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (ti2_0.NAME>?))
+  order by ti1_0.ID
+  -- null
+
+== withoutValue: trial.name LIKE
+value: ''
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (ti2_0.NAME like ? escape '\'))
+  order by ti1_0.ID
+  -- null
+
+== withoutValue: trial.name ILIKE
+value: ''
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (lower(ti2_0.NAME) like lower(?) escape '\'))
+  order by ti1_0.ID
+  -- null
+
+== withoutValue: trial.name NOT_LIKE
+value: ''
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (ti2_0.NAME not like ? escape '\'))
+  order by ti1_0.ID
+  -- null
+
+== withoutValue: trial.randomization EQ
+value: ''
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (cast(ti2_0.RANDOMIZATION as varchar)=?))
+  order by ti1_0.ID
+  -- null
+
+== withoutValue: trial.randomization NE
+value: ''
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (cast(ti2_0.RANDOMIZATION as varchar)<>?))
+  order by ti1_0.ID
+  -- null
+
+== withoutValue: trial.randomization GT
+value: ''
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (cast(ti2_0.RANDOMIZATION as varchar)>?))
+  order by ti1_0.ID
+  -- null
+
+== withoutValue: trial.randomization LIKE
+value: ''
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (cast(ti2_0.RANDOMIZATION as varchar) like ? escape '\'))
+  order by ti1_0.ID
+  -- null
+
+== withoutValue: trial.randomization ILIKE
+value: ''
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (lower(cast(ti2_0.RANDOMIZATION as varchar)) like lower(?) escape '\'))
+  order by ti1_0.ID
+  -- null
+
+== withoutValue: trial.randomization NOT_LIKE
+value: ''
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (cast(ti2_0.RANDOMIZATION as varchar) not like ? escape '\'))
+  order by ti1_0.ID
+  -- null
+
+== withoutValue: trial.dutySelfAllocationLocked EQ
+value: '321 322 5001 9011 9012'
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (ti2_0.DUTY_SELF_ALLOCATION_LOCKED=?))
+  order by ti1_0.ID
+  -- false
+
+== withoutValue: trial.dutySelfAllocationLocked NE
+value: ''
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (ti2_0.DUTY_SELF_ALLOCATION_LOCKED<>?))
+  order by ti1_0.ID
+  -- false
+
+== withoutValue: trial.dutySelfAllocationLocked GT
+value: ''
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (ti2_0.DUTY_SELF_ALLOCATION_LOCKED>?))
+  order by ti1_0.ID
+  -- false
+
+== withoutValue: trial.dutySelfAllocationLocked LIKE
+value: 'SemanticException'
+
+== withoutValue: trial.dutySelfAllocationLocked ILIKE
+value: 'FunctionArgumentException'
+
+== withoutValue: trial.dutySelfAllocationLocked NOT_LIKE
+value: 'SemanticException'
+
+== withoutValue: trial.dutySelfAllocationLockedUntil EQ
+value: ''
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (ti2_0.DUTY_SELF_ALLOCATION_LOCKED_UNTIL=?))
+  order by ti1_0.ID
+  -- null
+
+== withoutValue: trial.dutySelfAllocationLockedUntil NE
+value: ''
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (ti2_0.DUTY_SELF_ALLOCATION_LOCKED_UNTIL<>?))
+  order by ti1_0.ID
+  -- null
+
+== withoutValue: trial.dutySelfAllocationLockedUntil GT
+value: ''
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (ti2_0.DUTY_SELF_ALLOCATION_LOCKED_UNTIL>?))
+  order by ti1_0.ID
+  -- null
+
+== withoutValue: trial.dutySelfAllocationLockedUntil LIKE
+value: 'SemanticException'
+
+== withoutValue: trial.dutySelfAllocationLockedUntil ILIKE
+value: 'FunctionArgumentException'
+
+== withoutValue: trial.dutySelfAllocationLockedUntil NOT_LIKE
+value: 'SemanticException'
+
+== withoutValue: trial.department.id EQ
+value: 'NullPointerException'
+
+== withoutValue: trial.department.id NE
+value: 'NullPointerException'
+
+== withoutValue: trial.department.id GT
+value: 'NullPointerException'
+
+== withoutValue: trial.department.id LIKE
+value: 'SemanticException'
+
+== withoutValue: trial.department.id ILIKE
+value: 'FunctionArgumentException'
+
+== withoutValue: trial.department.id NOT_LIKE
+value: 'SemanticException'
+
+== withoutValue: trial.blockingPeriod EQ
+value: ''
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (cast(ti2_0.BLOCKING_PERIOD as varchar)=?))
+  order by ti1_0.ID
+  -- null
+
+== withoutValue: trial.blockingPeriod NE
+value: ''
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (cast(ti2_0.BLOCKING_PERIOD as varchar)<>?))
+  order by ti1_0.ID
+  -- null
+
+== withoutValue: trial.blockingPeriod GT
+value: ''
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (cast(ti2_0.BLOCKING_PERIOD as varchar)>?))
+  order by ti1_0.ID
+  -- null
+
+== withoutValue: trial.blockingPeriod LIKE
+value: ''
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (cast(ti2_0.BLOCKING_PERIOD as varchar) like ? escape '\'))
+  order by ti1_0.ID
+  -- null
+
+== withoutValue: trial.blockingPeriod ILIKE
+value: ''
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (lower(cast(ti2_0.BLOCKING_PERIOD as varchar)) like lower(?) escape '\'))
+  order by ti1_0.ID
+  -- null
+
+== withoutValue: trial.blockingPeriod NOT_LIKE
+value: ''
+sql, executed 1x:
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (cast(ti2_0.BLOCKING_PERIOD as varchar) not like ? escape '\'))
+  order by ti1_0.ID
+  -- null
+
+== withoutValue: inputField.floatPreset
+value: 'NullPointerException'
+
+== withoutValue: inputField.datePreset
+value: ''
+sql, executed 1x:
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (ifi2_0.DATE_PRESET=?))
+  order by ifi1_0.ID
+  -- null
+
+== withoutValue: inputField.timePreset
+value: 'IllegalArgumentException'
+
+== withoutValue: inputField.longPreset
+value: 'NullPointerException'
+

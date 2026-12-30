@@ -1,24 +1,27 @@
 == findByCriteria: two criterions, no page
 count: 2
-Inventory in any order: 5005 6041
+Inventory in this order: 5005 6041
 sql, executed 2x:
-  select criteriont0_.ID, criteriont0_.TIE, criteriont0_.NAME_L10N_KEY
-  from CRITERION_TIE criteriont0_
-  order by criteriont0_.ID asc
+  select cti1_0.ID,cti1_0.NAME_L10N_KEY,cti1_0.TIE
+  from CRITERION_TIE cti1_0
+  order by cti1_0.ID
 sql, executed 1x:
-  select criterionp0_.{15 columns}
-  from CRITERION_PROPERTY criterionp0_
-  where criterionp0_.MODULE=?
-  order by criterionp0_.ID asc
+  select cpi1_0.{15 columns}
+  from CRITERION_PROPERTY cpi1_0
+  where cpi1_0.MODULE=?
+  order by cpi1_0.ID
   -- 'INVENTORY_DB'
 sql, executed 1x:
-  select criterionr0_.ID, criterionr0_.RESTRICTION, criterionr0_.NAME_L10N_KEY
-  from CRITERION_RESTRICTION criterionr0_
-  order by criterionr0_.ID asc
+  select cri1_0.ID,cri1_0.NAME_L10N_KEY,cri1_0.RESTRICTION
+  from CRITERION_RESTRICTION cri1_0
+  order by cri1_0.ID
 sql, executed 1x:
-  select distinct inventoryi0_.{14 columns}
-  from INVENTORY inventoryi0_
-  where inventoryi0_.ID=? or inventoryi0_.ID=?
+  select ii1_0.{14 columns}
+  from INVENTORY ii1_0
+  where ii1_0.ID in (select distinct ii2_0.ID
+  from INVENTORY ii2_0
+  where (ii2_0.ID=? or ii2_0.ID=?))
+  order by ii1_0.ID
   -- 5005, 6041
 
 == findByCriteria: two criterions, second page by name
@@ -26,32 +29,34 @@ count: 1
 Inventory in this order: 6041
 row count: 2
 sql, executed 2x:
-  select criteriont0_.ID, criteriont0_.TIE, criteriont0_.NAME_L10N_KEY
-  from CRITERION_TIE criteriont0_
-  order by criteriont0_.ID asc
+  select cti1_0.ID,cti1_0.NAME_L10N_KEY,cti1_0.TIE
+  from CRITERION_TIE cti1_0
+  order by cti1_0.ID
 sql, executed 1x:
-  select criterionp0_.{15 columns}
-  from CRITERION_PROPERTY criterionp0_
-  where criterionp0_.MODULE=?
-  order by criterionp0_.ID asc
+  select cpi1_0.{15 columns}
+  from CRITERION_PROPERTY cpi1_0
+  where cpi1_0.MODULE=?
+  order by cpi1_0.ID
   -- 'INVENTORY_DB'
 sql, executed 1x:
-  select criterionr0_.ID, criterionr0_.RESTRICTION, criterionr0_.NAME_L10N_KEY
-  from CRITERION_RESTRICTION criterionr0_
-  order by criterionr0_.ID asc
+  select cri1_0.ID,cri1_0.NAME_L10N_KEY,cri1_0.RESTRICTION
+  from CRITERION_RESTRICTION cri1_0
+  order by cri1_0.ID
 sql, executed 1x:
   select count(*)
-  from (select distinct inventoryi0_.{14 columns}
-  from INVENTORY inventoryi0_
-  where inventoryi0_.ID=? or inventoryi0_.ID=?)
+  from (select distinct ii1_0.ID
+  from INVENTORY ii1_0
+  where (ii1_0.ID=? or ii1_0.ID=?)) resultset1_0(c0)
   -- 5005, 6041
 sql, executed 1x:
-  select distinct inventoryi0_.{14 columns}
-  from INVENTORY inventoryi0_
-  where inventoryi0_.ID=? or inventoryi0_.ID=?
-  order by NAME asc
-  limit ?
-  offset ?
+  select ii1_0.{14 columns}
+  from INVENTORY ii1_0
+  where ii1_0.ID in (select distinct ii2_0.ID
+  from INVENTORY ii2_0
+  where (ii2_0.ID=? or ii2_0.ID=?))
+  order by ii1_0.NAME,ii1_0.ID
+  offset ? rows
+  fetch first ? rows only
   -- 5005, 6041, 1, 1
 
 == findByIdDepartment: all, second page by name
@@ -59,23 +64,23 @@ count: 2
 Inventory in this order: 6041 6042
 row count: 4
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from INVENTORY inventoryi0_
+  select count(*)
+  from INVENTORY ii1_0
 sql, executed 1x:
-  select inventoryi0_.{14 columns}
-  from INVENTORY inventoryi0_
-  order by inventoryi0_.NAME asc
-  limit ?
-  offset ?
+  select ii1_0.{14 columns}
+  from INVENTORY ii1_0
+  order by ii1_0.NAME
+  offset ? rows
+  fetch first ? rows only
   -- 2, 2
 
 == findByIdDepartment: id or department
 count: 3
 Inventory in any order: 5005 6041 6042
 sql, executed 1x:
-  select inventoryi0_.{14 columns}
-  from INVENTORY inventoryi0_
-  where inventoryi0_.ID=? or inventoryi0_.DEPARTMENT_FK=?
+  select ii1_0.{14 columns}
+  from INVENTORY ii1_0
+  where (ii1_0.ID=? or ii1_0.DEPARTMENT_FK=?)
   -- 6042, 101
 
 == findByOwner: all, first page by name
@@ -83,68 +88,68 @@ count: 3
 Inventory in this order: 6042 6041 5006
 row count: 4
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from INVENTORY inventoryi0_
+  select count(*)
+  from INVENTORY ii1_0
 sql, executed 1x:
-  select inventoryi0_.{14 columns}
-  from INVENTORY inventoryi0_
-  order by inventoryi0_.NAME desc
-  limit ?
+  select ii1_0.{14 columns}
+  from INVENTORY ii1_0
+  order by ii1_0.NAME desc
+  fetch first ? rows only
   -- 3
 
 == findByOwner: owner
 count: 1
 Inventory in any order: 6042
 sql, executed 1x:
-  select inventoryi0_.{14 columns}
-  from INVENTORY inventoryi0_
-  where inventoryi0_.OWNER_FK=?
+  select ii1_0.{14 columns}
+  from INVENTORY ii1_0
+  where ii1_0.OWNER_FK=?
   -- 6012
 
 == getChildrenCount: two
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from INVENTORY inventoryi0_
-  where inventoryi0_.PARENT_FK=?
+  select count(*)
+  from INVENTORY ii1_0
+  where ii1_0.PARENT_FK=?
   -- 6041
 
 == getChildrenCount: none
 value: 0
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from INVENTORY inventoryi0_
-  where inventoryi0_.PARENT_FK=?
+  select count(*)
+  from INVENTORY ii1_0
+  where ii1_0.PARENT_FK=?
   -- 5005
 
 == getCount: department
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from INVENTORY inventoryi0_
-  where inventoryi0_.DEPARTMENT_FK=?
+  select count(*)
+  from INVENTORY ii1_0
+  where ii1_0.DEPARTMENT_FK=?
   -- 101
 
 == getCountByCriteria: two criterions
 value: 2
 sql, executed 2x:
-  select criteriont0_.ID, criteriont0_.TIE, criteriont0_.NAME_L10N_KEY
-  from CRITERION_TIE criteriont0_
-  order by criteriont0_.ID asc
+  select cti1_0.ID,cti1_0.NAME_L10N_KEY,cti1_0.TIE
+  from CRITERION_TIE cti1_0
+  order by cti1_0.ID
 sql, executed 1x:
-  select criterionp0_.{15 columns}
-  from CRITERION_PROPERTY criterionp0_
-  where criterionp0_.MODULE=?
-  order by criterionp0_.ID asc
+  select cpi1_0.{15 columns}
+  from CRITERION_PROPERTY cpi1_0
+  where cpi1_0.MODULE=?
+  order by cpi1_0.ID
   -- 'INVENTORY_DB'
 sql, executed 1x:
-  select criterionr0_.ID, criterionr0_.RESTRICTION, criterionr0_.NAME_L10N_KEY
-  from CRITERION_RESTRICTION criterionr0_
-  order by criterionr0_.ID asc
+  select cri1_0.ID,cri1_0.NAME_L10N_KEY,cri1_0.RESTRICTION
+  from CRITERION_RESTRICTION cri1_0
+  order by cri1_0.ID
 sql, executed 1x:
   select count(*)
-  from (select distinct inventoryi0_.{14 columns}
-  from INVENTORY inventoryi0_
-  where inventoryi0_.ID=? or inventoryi0_.ID=?)
+  from (select distinct ii1_0.ID
+  from INVENTORY ii1_0
+  where (ii1_0.ID=? or ii1_0.ID=?)) resultset1_0(c0)
   -- 5005, 6041
 

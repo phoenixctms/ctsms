@@ -3,89 +3,89 @@ count: 1
 ProbandAddress in this order: 8452
 row count: 3
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from PROBAND_ADDRESS probandadd0_
+  select count(*)
+  from PROBAND_ADDRESS pai1_0
 sql, executed 1x:
-  select probandadd0_.{36 columns}
-  from PROBAND_ADDRESS probandadd0_
-  order by probandadd0_.ID desc
-  limit ?
-  offset ?
+  select pai1_0.{36 columns}
+  from PROBAND_ADDRESS pai1_0
+  order by pai1_0.ID desc
+  offset ? rows
+  fetch first ? rows only
   -- 1, 1
 
 == findByProband: proband
 count: 2
 ProbandAddress in any order: 8451 8452
 sql, executed 1x:
-  select probandadd0_.{36 columns}
-  from PROBAND_ADDRESS probandadd0_
-  where probandadd0_.PROBAND_FK=?
+  select pai1_0.{36 columns}
+  from PROBAND_ADDRESS pai1_0
+  where pai1_0.PROBAND_FK=?
   -- 1002
 
 == findByProband: delivery
 count: 2
 ProbandAddress in any order: 8451 8452
 sql, executed 1x:
-  select probandadd0_.{36 columns}
-  from PROBAND_ADDRESS probandadd0_
-  where probandadd0_.DELIVER=?
+  select pai1_0.{36 columns}
+  from PROBAND_ADDRESS pai1_0
+  where pai1_0.DELIVER=?
   -- true
 
 == findByProband: proband, delivery, not afnus
 count: 1
 ProbandAddress in any order: 8451
 sql, executed 1x:
-  select probandadd0_.{36 columns}
-  from PROBAND_ADDRESS probandadd0_
-  where probandadd0_.PROBAND_FK=? and probandadd0_.DELIVER=? and probandadd0_.AFNUS=?
+  select pai1_0.{36 columns}
+  from PROBAND_ADDRESS pai1_0
+  where pai1_0.PROBAND_FK=? and pai1_0.DELIVER=? and pai1_0.AFNUS=?
   -- 1002, true, false
 
 == findByProband: wire transfer
 count: 1
 ProbandAddress in any order: 8451
 sql, executed 1x:
-  select probandadd0_.{36 columns}
-  from PROBAND_ADDRESS probandadd0_
-  where probandadd0_.WIRE_TRANSFER=?
+  select pai1_0.{36 columns}
+  from PROBAND_ADDRESS pai1_0
+  where pai1_0.WIRE_TRANSFER=?
   -- true
 
 == findByProbandWireTransfer: proband
 ProbandAddress value: 8451
 sql, executed 1x:
-  select probandadd0_.{36 columns}
-  from PROBAND_ADDRESS probandadd0_
-  where probandadd0_.PROBAND_FK=? and probandadd0_.WIRE_TRANSFER=?
-  limit ?
+  select pai1_0.{36 columns}
+  from PROBAND_ADDRESS pai1_0
+  where pai1_0.PROBAND_FK=? and pai1_0.WIRE_TRANSFER=?
+  fetch first ? rows only
   -- 1002, true, 1
 
 == findByProbandWireTransfer: proband without one
 value: null
 sql, executed 1x:
-  select probandadd0_.{36 columns}
-  from PROBAND_ADDRESS probandadd0_
-  where probandadd0_.PROBAND_FK=? and probandadd0_.WIRE_TRANSFER=?
-  limit ?
+  select pai1_0.{36 columns}
+  from PROBAND_ADDRESS pai1_0
+  where pai1_0.PROBAND_FK=? and pai1_0.WIRE_TRANSFER=?
+  fetch first ? rows only
   -- 1004, true, 1
 
 == getCount: all
 value: 3
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from PROBAND_ADDRESS probandadd0_
+  select count(*)
+  from PROBAND_ADDRESS pai1_0
 
 == getCount: proband, delivery
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from PROBAND_ADDRESS probandadd0_
-  where probandadd0_.PROBAND_FK=? and probandadd0_.DELIVER=?
+  select count(*)
+  from PROBAND_ADDRESS pai1_0
+  where pai1_0.PROBAND_FK=? and pai1_0.DELIVER=?
   -- 1002, true
 
 == getCount: afnus, no wire transfer
 value: 1
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from PROBAND_ADDRESS probandadd0_
-  where probandadd0_.AFNUS=? and probandadd0_.WIRE_TRANSFER=?
+  select count(*)
+  from PROBAND_ADDRESS pai1_0
+  where pai1_0.AFNUS=? and pai1_0.WIRE_TRANSFER=?
   -- true, false
 

@@ -3,19 +3,19 @@ count: 2
 RandomizationListCode in this order: 4502 4503
 row count: 6
 sql, executed 1x:
-  select count(distinct randomizat0_.ID) as col_0_0_
-  from RANDOMIZATION_LIST_CODE randomizat0_
+  select count(distinct rlci1_0.ID)
+  from RANDOMIZATION_LIST_CODE rlci1_0
 sql, executed 1x:
-  select distinct randomizat0_.ID as col_0_0_, randomizat0_.ID as col_1_0_
-  from RANDOMIZATION_LIST_CODE randomizat0_
-  order by randomizat0_.ID asc
-  limit ?
-  offset ?
-  -- 2, 1
+  select distinct rlci1_0.ID
+  from RANDOMIZATION_LIST_CODE rlci1_0
+  order by rlci1_0.ID
+  offset ? rows
+  fetch first ? rows only
+  -- 1, 2
 sql, executed 2x:
-  select randomizat0_.{11 columns}
-  from RANDOMIZATION_LIST_CODE randomizat0_
-  where randomizat0_.ID=?
+  select rlci1_0.{11 columns}
+  from RANDOMIZATION_LIST_CODE rlci1_0
+  where rlci1_0.ID=?
   -- 4502
   -- 4503
 
@@ -23,15 +23,15 @@ sql, executed 2x:
 count: 6
 RandomizationListCode in any order: 4501 4502 4503 4504 8481 8482
 sql, executed 1x:
-  select distinct randomizat0_.ID as col_0_0_
-  from RANDOMIZATION_LIST_CODE randomizat0_
-  left outer join STRATIFICATION_RANDOMIZATION_LIST stratifica1_ on randomizat0_.RANDOMIZATION_LIST_FK=stratifica1_.ID
-  where stratifica1_.TRIAL_FK=? or randomizat0_.TRIAL_FK=?
+  select distinct rlci1_0.ID
+  from RANDOMIZATION_LIST_CODE rlci1_0
+  left join STRATIFICATION_RANDOMIZATION_LIST rl1_0 on rl1_0.ID=rlci1_0.RANDOMIZATION_LIST_FK
+  where (rl1_0.TRIAL_FK=? or rlci1_0.TRIAL_FK=?)
   -- 322, 322
 sql, executed 6x:
-  select randomizat0_.{11 columns}
-  from RANDOMIZATION_LIST_CODE randomizat0_
-  where randomizat0_.ID=?
+  select rlci1_0.{11 columns}
+  from RANDOMIZATION_LIST_CODE rlci1_0
+  where rlci1_0.ID=?
   -- 4501
   -- 4502
   -- 4503
@@ -43,10 +43,10 @@ sql, executed 6x:
 count: 0
 in any order: 
 sql, executed 1x:
-  select distinct randomizat0_.ID as col_0_0_
-  from RANDOMIZATION_LIST_CODE randomizat0_
-  left outer join STRATIFICATION_RANDOMIZATION_LIST stratifica1_ on randomizat0_.RANDOMIZATION_LIST_FK=stratifica1_.ID
-  where stratifica1_.TRIAL_FK=? or randomizat0_.TRIAL_FK=?
+  select distinct rlci1_0.ID
+  from RANDOMIZATION_LIST_CODE rlci1_0
+  left join STRATIFICATION_RANDOMIZATION_LIST rl1_0 on rl1_0.ID=rlci1_0.RANDOMIZATION_LIST_FK
+  where (rl1_0.TRIAL_FK=? or rlci1_0.TRIAL_FK=?)
   -- 321, 321
 
 == findByTrialBroken: trial, broken, first page by id
@@ -54,80 +54,80 @@ count: 1
 RandomizationListCode in this order: 8482
 row count: 2
 sql, executed 1x:
-  select count(distinct randomizat0_.ID) as col_0_0_
-  from RANDOMIZATION_LIST_CODE randomizat0_
-  left outer join STRATIFICATION_RANDOMIZATION_LIST stratifica1_ on randomizat0_.RANDOMIZATION_LIST_FK=stratifica1_.ID
-  where (stratifica1_.TRIAL_FK=? or randomizat0_.TRIAL_FK=?) and randomizat0_.BROKEN=?
+  select count(distinct rlci1_0.ID)
+  from RANDOMIZATION_LIST_CODE rlci1_0
+  left join STRATIFICATION_RANDOMIZATION_LIST rl1_0 on rl1_0.ID=rlci1_0.RANDOMIZATION_LIST_FK
+  where (rl1_0.TRIAL_FK=? or rlci1_0.TRIAL_FK=?) and rlci1_0.BROKEN=?
   -- 322, 322, true
 sql, executed 1x:
-  select distinct randomizat0_.ID as col_0_0_, randomizat0_.ID as col_1_0_
-  from RANDOMIZATION_LIST_CODE randomizat0_
-  left outer join STRATIFICATION_RANDOMIZATION_LIST stratifica1_ on randomizat0_.RANDOMIZATION_LIST_FK=stratifica1_.ID
-  where (stratifica1_.TRIAL_FK=? or randomizat0_.TRIAL_FK=?) and randomizat0_.BROKEN=?
-  order by randomizat0_.ID desc
-  limit ?
+  select distinct rlci1_0.ID
+  from RANDOMIZATION_LIST_CODE rlci1_0
+  left join STRATIFICATION_RANDOMIZATION_LIST rl1_0 on rl1_0.ID=rlci1_0.RANDOMIZATION_LIST_FK
+  where (rl1_0.TRIAL_FK=? or rlci1_0.TRIAL_FK=?) and rlci1_0.BROKEN=?
+  order by rlci1_0.ID desc
+  fetch first ? rows only
   -- 322, 322, true, 1
 sql, executed 1x:
-  select randomizat0_.{11 columns}
-  from RANDOMIZATION_LIST_CODE randomizat0_
-  where randomizat0_.ID=?
+  select rlci1_0.{11 columns}
+  from RANDOMIZATION_LIST_CODE rlci1_0
+  where rlci1_0.ID=?
   -- 8482
 
 == findByTrialRandomizationListCode: code
 count: 3
 RandomizationListCode in any order: 4501 4503 4504
 sql, executed 1x:
-  select randomizat0_.{11 columns}
-  from RANDOMIZATION_LIST_CODE randomizat0_
-  where randomizat0_.CODE=?
+  select rlci1_0.{11 columns}
+  from RANDOMIZATION_LIST_CODE rlci1_0
+  where rlci1_0.CODE=?
   -- 'R-001'
 
 == findByTrialRandomizationListCode: trial
 count: 1
 RandomizationListCode in any order: 4501
 sql, executed 1x:
-  select randomizat0_.{11 columns}
-  from RANDOMIZATION_LIST_CODE randomizat0_
-  where randomizat0_.TRIAL_FK=? and randomizat0_.CODE=?
+  select rlci1_0.{11 columns}
+  from RANDOMIZATION_LIST_CODE rlci1_0
+  where rlci1_0.TRIAL_FK=? and rlci1_0.CODE=?
   -- 322, 'R-001'
 
 == findByTrialRandomizationListCode: randomization list
 count: 1
 RandomizationListCode in any order: 4503
 sql, executed 1x:
-  select randomizat0_.{11 columns}
-  from RANDOMIZATION_LIST_CODE randomizat0_
-  where randomizat0_.RANDOMIZATION_LIST_FK=? and randomizat0_.CODE=?
+  select rlci1_0.{11 columns}
+  from RANDOMIZATION_LIST_CODE rlci1_0
+  where rlci1_0.RANDOMIZATION_LIST_FK=? and rlci1_0.CODE=?
   -- 4511, 'R-001'
 
 == findByTrialRandomizationListCode: unknown code
 count: 0
 in any order: 
 sql, executed 1x:
-  select randomizat0_.{11 columns}
-  from RANDOMIZATION_LIST_CODE randomizat0_
-  where randomizat0_.TRIAL_FK=? and randomizat0_.CODE=?
+  select rlci1_0.{11 columns}
+  from RANDOMIZATION_LIST_CODE rlci1_0
+  where rlci1_0.TRIAL_FK=? and rlci1_0.CODE=?
   -- 322, 'R'
 
 == getCount: all
 value: 6
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from RANDOMIZATION_LIST_CODE randomizat0_
+  select count(*)
+  from RANDOMIZATION_LIST_CODE rlci1_0
 
 == getCount: trial
 value: 3
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from RANDOMIZATION_LIST_CODE randomizat0_
-  where randomizat0_.TRIAL_FK=?
+  select count(*)
+  from RANDOMIZATION_LIST_CODE rlci1_0
+  where rlci1_0.TRIAL_FK=?
   -- 322
 
 == getCount: randomization list, not broken
 value: 1
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from RANDOMIZATION_LIST_CODE randomizat0_
-  where randomizat0_.RANDOMIZATION_LIST_FK=? and randomizat0_.BROKEN=?
+  select count(*)
+  from RANDOMIZATION_LIST_CODE rlci1_0
+  where rlci1_0.RANDOMIZATION_LIST_FK=? and rlci1_0.BROKEN=?
   -- 4511, false
 

@@ -2,42 +2,42 @@
 count: 2
 MaintenanceType in any order: 6141 8242
 sql, executed 1x:
-  select maintenanc0_.{4 columns}
-  from MAINTENANCE_TYPE maintenanc0_
+  select mti1_0.{4 columns}
+  from MAINTENANCE_TYPE mti1_0
 
 == findByVisibleId: visible
 count: 1
 MaintenanceType in any order: 8242
 sql, executed 1x:
-  select maintenanc0_.{4 columns}
-  from MAINTENANCE_TYPE maintenanc0_
-  where maintenanc0_.VISIBLE=?
+  select mti1_0.{4 columns}
+  from MAINTENANCE_TYPE mti1_0
+  where mti1_0.VISIBLE=?
   -- true
 
 == findByVisibleId: not visible
 count: 1
 MaintenanceType in any order: 6141
 sql, executed 1x:
-  select maintenanc0_.{4 columns}
-  from MAINTENANCE_TYPE maintenanc0_
-  where maintenanc0_.VISIBLE=?
+  select mti1_0.{4 columns}
+  from MAINTENANCE_TYPE mti1_0
+  where mti1_0.VISIBLE=?
   -- false
 
 == findByVisibleId: visible, or the id of a hidden one
 count: 2
 MaintenanceType in any order: 6141 8242
 sql, executed 1x:
-  select maintenanc0_.{4 columns}
-  from MAINTENANCE_TYPE maintenanc0_
-  where maintenanc0_.VISIBLE=? or maintenanc0_.ID=?
+  select mti1_0.{4 columns}
+  from MAINTENANCE_TYPE mti1_0
+  where (mti1_0.VISIBLE=? or mti1_0.ID=?)
   -- true, 6141
 
 == findByVisibleId: id only
 count: 2
 MaintenanceType in any order: 6141 8242
 sql, executed 1x:
-  select maintenanc0_.{4 columns}
-  from MAINTENANCE_TYPE maintenanc0_
-  where maintenanc0_.VISIBLE=? or maintenanc0_.VISIBLE=? or maintenanc0_.ID=?
+  select mti1_0.{4 columns}
+  from MAINTENANCE_TYPE mti1_0
+  where ((mti1_0.VISIBLE=? or mti1_0.VISIBLE=?) or mti1_0.ID=?)
   -- true, false, 6141
 

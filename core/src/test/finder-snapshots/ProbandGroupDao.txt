@@ -2,13 +2,13 @@
 count: 4
 ProbandGroup in this order: 401 402 403 404
 sql, executed 1x:
-  select distinct probandgro0_.ID as col_0_0_, probandgro0_.TRIAL_FK as col_1_0_, probandgro0_.TITLE as col_2_0_
-  from PROBAND_GROUP probandgro0_
-  order by probandgro0_.TRIAL_FK asc, probandgro0_.TITLE asc
+  select distinct pgi1_0.ID,pgi1_0.TRIAL_FK,pgi1_0.TITLE
+  from PROBAND_GROUP pgi1_0
+  order by pgi1_0.TRIAL_FK,pgi1_0.TITLE
 sql, executed 4x:
-  select probandgro0_.{9 columns}
-  from PROBAND_GROUP probandgro0_
-  where probandgro0_.ID=?
+  select pgi1_0.{9 columns}
+  from PROBAND_GROUP pgi1_0
+  where pgi1_0.ID=?
   -- 401
   -- 402
   -- 403
@@ -18,16 +18,16 @@ sql, executed 4x:
 count: 2
 ProbandGroup in this order: 401 404
 sql, executed 1x:
-  select distinct probandgro0_.ID as col_0_0_, probandgro0_.TRIAL_FK as col_1_0_, probandgro0_.TITLE as col_2_0_
-  from PROBAND_GROUP probandgro0_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on probandgro0_.ID=probandlis1_.GROUP_FK
-  where probandlis1_.PROBAND_FK=?
-  order by probandgro0_.TRIAL_FK asc, probandgro0_.TITLE asc
+  select distinct pgi1_0.ID,pgi1_0.TRIAL_FK,pgi1_0.TITLE
+  from PROBAND_GROUP pgi1_0
+  join PROBAND_LIST_ENTRY ple1_0 on pgi1_0.ID=ple1_0.GROUP_FK
+  where ple1_0.PROBAND_FK=?
+  order by pgi1_0.TRIAL_FK,pgi1_0.TITLE
   -- 1001
 sql, executed 2x:
-  select probandgro0_.{9 columns}
-  from PROBAND_GROUP probandgro0_
-  where probandgro0_.ID=?
+  select pgi1_0.{9 columns}
+  from PROBAND_GROUP pgi1_0
+  where pgi1_0.ID=?
   -- 401
   -- 404
 
@@ -35,12 +35,12 @@ sql, executed 2x:
 count: 4
 ProbandGroup in any order: 401 402 403 404
 sql, executed 1x:
-  select distinct probandgro0_.ID as col_0_0_
-  from PROBAND_GROUP probandgro0_
+  select distinct pgi1_0.ID
+  from PROBAND_GROUP pgi1_0
 sql, executed 4x:
-  select probandgro0_.{9 columns}
-  from PROBAND_GROUP probandgro0_
-  where probandgro0_.ID=?
+  select pgi1_0.{9 columns}
+  from PROBAND_GROUP pgi1_0
+  where pgi1_0.ID=?
   -- 401
   -- 402
   -- 403
@@ -50,14 +50,14 @@ sql, executed 4x:
 count: 3
 ProbandGroup in any order: 401 402 403
 sql, executed 1x:
-  select distinct probandgro0_.ID as col_0_0_
-  from PROBAND_GROUP probandgro0_
-  where probandgro0_.TRIAL_FK=?
+  select distinct pgi1_0.ID
+  from PROBAND_GROUP pgi1_0
+  where pgi1_0.TRIAL_FK=?
   -- 321
 sql, executed 3x:
-  select probandgro0_.{9 columns}
-  from PROBAND_GROUP probandgro0_
-  where probandgro0_.ID=?
+  select pgi1_0.{9 columns}
+  from PROBAND_GROUP pgi1_0
+  where pgi1_0.ID=?
   -- 401
   -- 402
   -- 403
@@ -67,22 +67,22 @@ count: 1
 ProbandGroup in this order: 402
 row count: 3
 sql, executed 1x:
-  select count(distinct probandgro0_.ID) as col_0_0_
-  from PROBAND_GROUP probandgro0_
-  where probandgro0_.TRIAL_FK=?
+  select count(distinct pgi1_0.ID)
+  from PROBAND_GROUP pgi1_0
+  where pgi1_0.TRIAL_FK=?
   -- 321
 sql, executed 1x:
-  select distinct probandgro0_.ID as col_0_0_, probandgro0_.TITLE as col_1_0_
-  from PROBAND_GROUP probandgro0_
-  where probandgro0_.TRIAL_FK=?
-  order by probandgro0_.TITLE asc
-  limit ?
-  offset ?
+  select distinct pgi1_0.ID,pgi1_0.TITLE
+  from PROBAND_GROUP pgi1_0
+  where pgi1_0.TRIAL_FK=?
+  order by pgi1_0.TITLE
+  offset ? rows
+  fetch first ? rows only
   -- 321, 1, 1
 sql, executed 1x:
-  select probandgro0_.{9 columns}
-  from PROBAND_GROUP probandgro0_
-  where probandgro0_.ID=?
+  select pgi1_0.{9 columns}
+  from PROBAND_GROUP pgi1_0
+  where pgi1_0.ID=?
   -- 402
 
 == findByTrial: trial, filtered by proband alias
@@ -90,222 +90,222 @@ count: 0
 in this order: 
 row count: 0
 sql, executed 1x:
-  select count(distinct probandgro0_.ID) as col_0_0_
-  from PROBAND_GROUP probandgro0_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on probandgro0_.ID=probandlis1_.GROUP_FK
-  inner join PROBAND probandimp2_ on probandlis1_.PROBAND_FK=probandimp2_.ID
-  inner join PROBAND_CONTACT_PARTICULARS probandcon3_ on probandimp2_.PERSON_PARTICULARS_FK=probandcon3_.ID
-  where probandgro0_.TRIAL_FK=? and (probandcon3_.ALIAS ilike ?)=true
+  select count(distinct pgi1_0.ID)
+  from PROBAND_GROUP pgi1_0
+  join PROBAND_LIST_ENTRY ple1_0 on pgi1_0.ID=ple1_0.GROUP_FK
+  join PROBAND p1_0 on p1_0.ID=ple1_0.PROBAND_FK
+  join PROBAND_CONTACT_PARTICULARS pp1_0 on pp1_0.ID=p1_0.PERSON_PARTICULARS_FK
+  where pgi1_0.TRIAL_FK=? and (pp1_0.ALIAS ilike ?)=true
   -- 321, '%p-%'
 sql, executed 1x:
-  select distinct probandgro0_.ID as col_0_0_, probandgro0_.ID as col_1_0_
-  from PROBAND_GROUP probandgro0_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on probandgro0_.ID=probandlis1_.GROUP_FK
-  inner join PROBAND probandimp2_ on probandlis1_.PROBAND_FK=probandimp2_.ID
-  inner join PROBAND_CONTACT_PARTICULARS probandcon3_ on probandimp2_.PERSON_PARTICULARS_FK=probandcon3_.ID
-  where probandgro0_.TRIAL_FK=? and (probandcon3_.ALIAS ilike ?)=true
-  order by probandgro0_.ID desc
+  select distinct pgi1_0.ID
+  from PROBAND_GROUP pgi1_0
+  join PROBAND_LIST_ENTRY ple1_0 on pgi1_0.ID=ple1_0.GROUP_FK
+  join PROBAND p1_0 on p1_0.ID=ple1_0.PROBAND_FK
+  join PROBAND_CONTACT_PARTICULARS pp1_0 on pp1_0.ID=p1_0.PERSON_PARTICULARS_FK
+  where pgi1_0.TRIAL_FK=? and (pp1_0.ALIAS ilike ?)=true
+  order by pgi1_0.ID desc
   -- 321, '%p-%'
 
 == findByTrialRandomize: all
 count: 4
 ProbandGroup in any order: 401 402 403 404
 sql, executed 1x:
-  select probandgro0_.{9 columns}
-  from PROBAND_GROUP probandgro0_
+  select pgi1_0.{9 columns}
+  from PROBAND_GROUP pgi1_0
 
 == findByTrialRandomize: trial, randomize
 count: 2
 ProbandGroup in any order: 401 402
 sql, executed 1x:
-  select probandgro0_.{9 columns}
-  from PROBAND_GROUP probandgro0_
-  where probandgro0_.TRIAL_FK=? and probandgro0_.RANDOMIZE=?
+  select pgi1_0.{9 columns}
+  from PROBAND_GROUP pgi1_0
+  where pgi1_0.TRIAL_FK=? and pgi1_0.RANDOMIZE=?
   -- 321, true
 
 == findByTrialRandomize: no randomize
 count: 2
 ProbandGroup in any order: 403 404
 sql, executed 1x:
-  select probandgro0_.{9 columns}
-  from PROBAND_GROUP probandgro0_
-  where probandgro0_.RANDOMIZE=?
+  select pgi1_0.{9 columns}
+  from PROBAND_GROUP pgi1_0
+  where pgi1_0.RANDOMIZE=?
   -- false
 
 == findByTrialTitleToken: all
 count: 4
 ProbandGroup in any order: 401 402 403 404
 sql, executed 1x:
-  select probandgro0_.{9 columns}
-  from PROBAND_GROUP probandgro0_
+  select pgi1_0.{9 columns}
+  from PROBAND_GROUP pgi1_0
 
 == findByTrialTitleToken: trial, title, token
 count: 1
 ProbandGroup in any order: 401
 sql, executed 1x:
-  select probandgro0_.{9 columns}
-  from PROBAND_GROUP probandgro0_
-  where probandgro0_.TRIAL_FK=? and probandgro0_.TITLE=? and probandgro0_.TOKEN=?
+  select pgi1_0.{9 columns}
+  from PROBAND_GROUP pgi1_0
+  where pgi1_0.TRIAL_FK=? and pgi1_0.TITLE=? and pgi1_0.TOKEN=?
   -- 321, 'Arm A', 'A'
 
 == findByTrialTitleToken: title
 count: 2
 ProbandGroup in any order: 401 404
 sql, executed 1x:
-  select probandgro0_.{9 columns}
-  from PROBAND_GROUP probandgro0_
-  where probandgro0_.TITLE=?
+  select pgi1_0.{9 columns}
+  from PROBAND_GROUP pgi1_0
+  where pgi1_0.TITLE=?
   -- 'Arm A'
 
 == findByTrialTitleToken: token
 count: 1
 ProbandGroup in any order: 402
 sql, executed 1x:
-  select probandgro0_.{9 columns}
-  from PROBAND_GROUP probandgro0_
-  where probandgro0_.TOKEN=?
+  select pgi1_0.{9 columns}
+  from PROBAND_GROUP pgi1_0
+  where pgi1_0.TOKEN=?
   -- 'B'
 
 == findProbandGroupsByName: no infix
 count: 4
 ProbandGroup in this order: 401 402 403 404
 sql, executed 1x:
-  select probandgro0_.ID, trialimpl1_.ID, probandgro0_.{8 columns}, trialimpl1_.{31 columns}
-  from PROBAND_GROUP probandgro0_
-  inner join TRIAL trialimpl1_ on probandgro0_.TRIAL_FK=trialimpl1_.ID
-  order by trialimpl1_.NAME asc, probandgro0_.TOKEN asc
-  limit ?
+  select pgi1_0.{9 columns},t1_0.{32 columns}
+  from PROBAND_GROUP pgi1_0
+  join TRIAL t1_0 on t1_0.ID=pgi1_0.TRIAL_FK
+  order by t1_0.NAME,pgi1_0.TOKEN
+  fetch first ? rows only
   -- 100
 
 == findProbandGroupsByName: empty infix, limit 2
 count: 2
 ProbandGroup in this order: 401 402
 sql, executed 1x:
-  select probandgro0_.ID, trialimpl1_.ID, probandgro0_.{8 columns}, trialimpl1_.{31 columns}
-  from PROBAND_GROUP probandgro0_
-  inner join TRIAL trialimpl1_ on probandgro0_.TRIAL_FK=trialimpl1_.ID
-  order by trialimpl1_.NAME asc, probandgro0_.TOKEN asc
-  limit ?
+  select pgi1_0.{9 columns},t1_0.{32 columns}
+  from PROBAND_GROUP pgi1_0
+  join TRIAL t1_0 on t1_0.ID=pgi1_0.TRIAL_FK
+  order by t1_0.NAME,pgi1_0.TOKEN
+  fetch first ? rows only
   -- 2
 
 == findProbandGroupsByName: title
 count: 2
 ProbandGroup in this order: 401 404
 sql, executed 1x:
-  select probandgro0_.ID, trialimpl1_.ID, probandgro0_.{8 columns}, trialimpl1_.{31 columns}
-  from PROBAND_GROUP probandgro0_
-  inner join TRIAL trialimpl1_ on probandgro0_.TRIAL_FK=trialimpl1_.ID
-  where (probandgro0_.TOKEN ilike ?)=true or (probandgro0_.TITLE ilike ?)=true or (trialimpl1_.NAME ilike ?)=true or (lower(concat((select t.name
+  select pgi1_0.{9 columns},t1_0.{32 columns}
+  from PROBAND_GROUP pgi1_0
+  join TRIAL t1_0 on t1_0.ID=pgi1_0.TRIAL_FK
+  where ((pgi1_0.TOKEN ilike ?)=true or (pgi1_0.TITLE ilike ?)=true or (t1_0.NAME ilike ?)=true or (lower(concat((select t.name
   from trial t
-  where t.id = probandgro0_.TRIAL_FK), ' - ', probandgro0_.TITLE)) like ?)=true
-  order by trialimpl1_.NAME asc, probandgro0_.TOKEN asc
-  limit ?
+  where t.id = pgi1_0.TRIAL_FK), ' - ', pgi1_0.TITLE)) like ?)=true)
+  order by t1_0.NAME,pgi1_0.TOKEN
+  fetch first ? rows only
   -- '%arm a%', '%arm a%', '%arm a%', '%arm a%', 100
 
 == findProbandGroupsByName: trial name
 count: 1
 ProbandGroup in this order: 404
 sql, executed 1x:
-  select probandgro0_.ID, trialimpl1_.ID, probandgro0_.{8 columns}, trialimpl1_.{31 columns}
-  from PROBAND_GROUP probandgro0_
-  inner join TRIAL trialimpl1_ on probandgro0_.TRIAL_FK=trialimpl1_.ID
-  where (probandgro0_.TOKEN ilike ?)=true or (probandgro0_.TITLE ilike ?)=true or (trialimpl1_.NAME ilike ?)=true or (lower(concat((select t.name
+  select pgi1_0.{9 columns},t1_0.{32 columns}
+  from PROBAND_GROUP pgi1_0
+  join TRIAL t1_0 on t1_0.ID=pgi1_0.TRIAL_FK
+  where ((pgi1_0.TOKEN ilike ?)=true or (pgi1_0.TITLE ilike ?)=true or (t1_0.NAME ilike ?)=true or (lower(concat((select t.name
   from trial t
-  where t.id = probandgro0_.TRIAL_FK), ' - ', probandgro0_.TITLE)) like ?)=true
-  order by trialimpl1_.NAME asc, probandgro0_.TOKEN asc
-  limit ?
+  where t.id = pgi1_0.TRIAL_FK), ' - ', pgi1_0.TITLE)) like ?)=true)
+  order by t1_0.NAME,pgi1_0.TOKEN
+  fetch first ? rows only
   -- '%two%', '%two%', '%two%', '%two%', 100
 
 == findProbandGroupsByName: trial name and title
 count: 2
 ProbandGroup in this order: 401 402
 sql, executed 1x:
-  select probandgro0_.ID, trialimpl1_.ID, probandgro0_.{8 columns}, trialimpl1_.{31 columns}
-  from PROBAND_GROUP probandgro0_
-  inner join TRIAL trialimpl1_ on probandgro0_.TRIAL_FK=trialimpl1_.ID
-  where (probandgro0_.TOKEN ilike ?)=true or (probandgro0_.TITLE ilike ?)=true or (trialimpl1_.NAME ilike ?)=true or (lower(concat((select t.name
+  select pgi1_0.{9 columns},t1_0.{32 columns}
+  from PROBAND_GROUP pgi1_0
+  join TRIAL t1_0 on t1_0.ID=pgi1_0.TRIAL_FK
+  where ((pgi1_0.TOKEN ilike ?)=true or (pgi1_0.TITLE ilike ?)=true or (t1_0.NAME ilike ?)=true or (lower(concat((select t.name
   from trial t
-  where t.id = probandgro0_.TRIAL_FK), ' - ', probandgro0_.TITLE)) like ?)=true
-  order by trialimpl1_.NAME asc, probandgro0_.TOKEN asc
-  limit ?
+  where t.id = pgi1_0.TRIAL_FK), ' - ', pgi1_0.TITLE)) like ?)=true)
+  order by t1_0.NAME,pgi1_0.TOKEN
+  fetch first ? rows only
   -- '%trial-one - arm%', '%trial-one - arm%', '%trial-one - arm%', '%trial-one - arm%', 100
 
 == findProbandGroupsByName: no limit
 count: 4
 ProbandGroup in this order: 401 402 403 404
 sql, executed 1x:
-  select probandgro0_.ID, trialimpl1_.ID, probandgro0_.{8 columns}, trialimpl1_.{31 columns}
-  from PROBAND_GROUP probandgro0_
-  inner join TRIAL trialimpl1_ on probandgro0_.TRIAL_FK=trialimpl1_.ID
-  where (probandgro0_.TOKEN ilike ?)=true or (probandgro0_.TITLE ilike ?)=true or (trialimpl1_.NAME ilike ?)=true or (lower(concat((select t.name
+  select pgi1_0.{9 columns},t1_0.{32 columns}
+  from PROBAND_GROUP pgi1_0
+  join TRIAL t1_0 on t1_0.ID=pgi1_0.TRIAL_FK
+  where ((pgi1_0.TOKEN ilike ?)=true or (pgi1_0.TITLE ilike ?)=true or (t1_0.NAME ilike ?)=true or (lower(concat((select t.name
   from trial t
-  where t.id = probandgro0_.TRIAL_FK), ' - ', probandgro0_.TITLE)) like ?)=true
-  order by trialimpl1_.NAME asc, probandgro0_.TOKEN asc
+  where t.id = pgi1_0.TRIAL_FK), ' - ', pgi1_0.TITLE)) like ?)=true)
+  order by t1_0.NAME,pgi1_0.TOKEN
   -- '%a%', '%a%', '%a%', '%a%'
 
 == findProbandGroupsByTrial: all
 count: 4
 ProbandGroup in this order: 401 402 403 404
 sql, executed 1x:
-  select probandgro0_.{9 columns}
-  from PROBAND_GROUP probandgro0_
-  where probandgro0_.TOKEN<>? and (probandgro0_.TOKEN is not null) or probandgro0_.TITLE<>? and (probandgro0_.TITLE is not null)
-  order by probandgro0_.TOKEN asc
-  limit ?
+  select pgi1_0.{9 columns}
+  from PROBAND_GROUP pgi1_0
+  where (not(((pgi1_0.TOKEN=? or pgi1_0.TOKEN is null))) or not(((pgi1_0.TITLE=? or pgi1_0.TITLE is null))))
+  order by pgi1_0.TOKEN
+  fetch first ? rows only
   -- '', '', 100
 
 == findProbandGroupsByTrial: trial, token infix
 count: 3
 ProbandGroup in this order: 401 402 403
 sql, executed 1x:
-  select probandgro0_.{9 columns}
-  from PROBAND_GROUP probandgro0_
-  where probandgro0_.TRIAL_FK=? and ((probandgro0_.TOKEN ilike ?)=true or probandgro0_.TITLE<>? and (probandgro0_.TITLE is not null))
-  order by probandgro0_.TOKEN asc
-  limit ?
+  select pgi1_0.{9 columns}
+  from PROBAND_GROUP pgi1_0
+  where pgi1_0.TRIAL_FK=? and ((pgi1_0.TOKEN ilike ?)=true or not(((pgi1_0.TITLE=? or pgi1_0.TITLE is null))))
+  order by pgi1_0.TOKEN
+  fetch first ? rows only
   -- 321, '%a%', '', 100
 
 == findProbandGroupsByTrial: trial, title infix, limit 1
 count: 1
 ProbandGroup in this order: 401
 sql, executed 1x:
-  select probandgro0_.{9 columns}
-  from PROBAND_GROUP probandgro0_
-  where probandgro0_.TRIAL_FK=? and (probandgro0_.TOKEN<>? and (probandgro0_.TOKEN is not null) or (probandgro0_.TITLE ilike ?)=true)
-  order by probandgro0_.TOKEN asc
-  limit ?
+  select pgi1_0.{9 columns}
+  from PROBAND_GROUP pgi1_0
+  where pgi1_0.TRIAL_FK=? and (not(((pgi1_0.TOKEN=? or pgi1_0.TOKEN is null))) or (pgi1_0.TITLE ilike ?)=true)
+  order by pgi1_0.TOKEN
+  fetch first ? rows only
   -- 321, '', '%arm%', 1
 
 == findProbandGroupsByTrial: token or title infix
 count: 4
 ProbandGroup in this order: 401 402 403 404
 sql, executed 1x:
-  select probandgro0_.{9 columns}
-  from PROBAND_GROUP probandgro0_
-  where (probandgro0_.TOKEN ilike ?)=true or (probandgro0_.TITLE ilike ?)=true
-  order by probandgro0_.TOKEN asc
-  limit ?
+  select pgi1_0.{9 columns}
+  from PROBAND_GROUP pgi1_0
+  where ((pgi1_0.TOKEN ilike ?)=true or (pgi1_0.TITLE ilike ?)=true)
+  order by pgi1_0.TOKEN
+  fetch first ? rows only
   -- '%c%', '%arm%', 100
 
 == getCount: all
 value: 4
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from PROBAND_GROUP probandgro0_
+  select count(*)
+  from PROBAND_GROUP pgi1_0
 
 == getCount: trial
 value: 3
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from PROBAND_GROUP probandgro0_
-  where probandgro0_.TRIAL_FK=?
+  select count(*)
+  from PROBAND_GROUP pgi1_0
+  where pgi1_0.TRIAL_FK=?
   -- 321
 
 == load: group
 ProbandGroup value: 401
 sql, executed 1x:
-  select probandgro0_.{9 columns}
-  from PROBAND_GROUP probandgro0_
-  where probandgro0_.ID=?
+  select pgi1_0.{9 columns}
+  from PROBAND_GROUP pgi1_0
+  where pgi1_0.ID=?
   -- 401
 

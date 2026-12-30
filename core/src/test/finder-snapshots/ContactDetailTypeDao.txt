@@ -2,76 +2,76 @@
 count: 3
 ContactDetailType in any order: 8211 8212 8213
 sql, executed 1x:
-  select contactdet0_.{13 columns}
-  from CONTACT_DETAIL_TYPE contactdet0_
+  select cdti1_0.{13 columns}
+  from CONTACT_DETAIL_TYPE cdti1_0
 
 == findByStaffProbandAnimalId: staff
 count: 2
 ContactDetailType in any order: 8211 8212
 sql, executed 1x:
-  select contactdet0_.{13 columns}
-  from CONTACT_DETAIL_TYPE contactdet0_
-  where contactdet0_.STAFF=?
+  select cdti1_0.{13 columns}
+  from CONTACT_DETAIL_TYPE cdti1_0
+  where cdti1_0.STAFF=?
   -- true
 
 == findByStaffProbandAnimalId: staff, or the id of one for animals
 count: 3
 ContactDetailType in any order: 8211 8212 8213
 sql, executed 1x:
-  select contactdet0_.{13 columns}
-  from CONTACT_DETAIL_TYPE contactdet0_
-  where contactdet0_.STAFF=? or contactdet0_.ID=?
+  select cdti1_0.{13 columns}
+  from CONTACT_DETAIL_TYPE cdti1_0
+  where (cdti1_0.STAFF=? or cdti1_0.ID=?)
   -- true, 8213
 
 == findByStaffProbandAnimalId: proband
 count: 1
 ContactDetailType in any order: 8211
 sql, executed 1x:
-  select contactdet0_.{13 columns}
-  from CONTACT_DETAIL_TYPE contactdet0_
-  where contactdet0_.PROBAND=?
+  select cdti1_0.{13 columns}
+  from CONTACT_DETAIL_TYPE cdti1_0
+  where cdti1_0.PROBAND=?
   -- true
 
 == findByStaffProbandAnimalId: proband, or the id of one for animals
 count: 2
 ContactDetailType in any order: 8211 8213
 sql, executed 1x:
-  select contactdet0_.{13 columns}
-  from CONTACT_DETAIL_TYPE contactdet0_
-  where contactdet0_.PROBAND=? or contactdet0_.ID=?
+  select cdti1_0.{13 columns}
+  from CONTACT_DETAIL_TYPE cdti1_0
+  where (cdti1_0.PROBAND=? or cdti1_0.ID=?)
   -- true, 8213
 
 == findByStaffProbandAnimalId: animal
 count: 1
 ContactDetailType in any order: 8213
 sql, executed 1x:
-  select contactdet0_.{13 columns}
-  from CONTACT_DETAIL_TYPE contactdet0_
-  where contactdet0_.ANIMAL=?
+  select cdti1_0.{13 columns}
+  from CONTACT_DETAIL_TYPE cdti1_0
+  where cdti1_0.ANIMAL=?
   -- true
 
 == findByStaffProbandAnimalId: animal, or the id of one for staff
 count: 2
 ContactDetailType in any order: 8212 8213
 sql, executed 1x:
-  select contactdet0_.{13 columns}
-  from CONTACT_DETAIL_TYPE contactdet0_
-  where contactdet0_.ANIMAL=? or contactdet0_.ID=?
+  select cdti1_0.{13 columns}
+  from CONTACT_DETAIL_TYPE cdti1_0
+  where (cdti1_0.ANIMAL=? or cdti1_0.ID=?)
   -- true, 8212
 
 == findByStaffProbandAnimalId: staff, not proband
 count: 1
 ContactDetailType in any order: 8212
 sql, executed 1x:
-  select contactdet0_.{13 columns}
-  from CONTACT_DETAIL_TYPE contactdet0_
-  where contactdet0_.STAFF=? and contactdet0_.PROBAND=?
+  select cdti1_0.{13 columns}
+  from CONTACT_DETAIL_TYPE cdti1_0
+  where cdti1_0.STAFF=? and cdti1_0.PROBAND=?
   -- true, false
 
 == findByStaffProbandAnimalId: id only, ignored
 count: 3
 ContactDetailType in any order: 8211 8212 8213
 sql, executed 1x:
-  select contactdet0_.{13 columns}
-  from CONTACT_DETAIL_TYPE contactdet0_
+  select cdti1_0.{13 columns}
+  from CONTACT_DETAIL_TYPE cdti1_0
 

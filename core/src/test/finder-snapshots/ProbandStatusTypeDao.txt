@@ -2,58 +2,58 @@
 count: 4
 ProbandStatusType in any order: 6071 6072 6073 8421
 sql, executed 1x:
-  select probandsta0_.{6 columns}
-  from PROBAND_STATUS_TYPE probandsta0_
+  select psti1_0.{6 columns}
+  from PROBAND_STATUS_TYPE psti1_0
 
 == findByPersonAnimalId: person
 count: 3
 ProbandStatusType in any order: 6071 6072 6073
 sql, executed 1x:
-  select probandsta0_.{6 columns}
-  from PROBAND_STATUS_TYPE probandsta0_
-  where probandsta0_.PERSON=?
+  select psti1_0.{6 columns}
+  from PROBAND_STATUS_TYPE psti1_0
+  where psti1_0.PERSON=?
   -- true
 
 == findByPersonAnimalId: person, or the id of one for animals
 count: 4
 ProbandStatusType in any order: 6071 6072 6073 8421
 sql, executed 1x:
-  select probandsta0_.{6 columns}
-  from PROBAND_STATUS_TYPE probandsta0_
-  where probandsta0_.PERSON=? or probandsta0_.ID=?
+  select psti1_0.{6 columns}
+  from PROBAND_STATUS_TYPE psti1_0
+  where (psti1_0.PERSON=? or psti1_0.ID=?)
   -- true, 8421
 
 == findByPersonAnimalId: animal
 count: 1
 ProbandStatusType in any order: 8421
 sql, executed 1x:
-  select probandsta0_.{6 columns}
-  from PROBAND_STATUS_TYPE probandsta0_
-  where probandsta0_.ANIMAL=?
+  select psti1_0.{6 columns}
+  from PROBAND_STATUS_TYPE psti1_0
+  where psti1_0.ANIMAL=?
   -- true
 
 == findByPersonAnimalId: animal, or the id of one for persons
 count: 2
 ProbandStatusType in any order: 6071 8421
 sql, executed 1x:
-  select probandsta0_.{6 columns}
-  from PROBAND_STATUS_TYPE probandsta0_
-  where probandsta0_.ANIMAL=? or probandsta0_.ID=?
+  select psti1_0.{6 columns}
+  from PROBAND_STATUS_TYPE psti1_0
+  where (psti1_0.ANIMAL=? or psti1_0.ID=?)
   -- true, 6071
 
 == findByPersonAnimalId: person, not animal
 count: 3
 ProbandStatusType in any order: 6071 6072 6073
 sql, executed 1x:
-  select probandsta0_.{6 columns}
-  from PROBAND_STATUS_TYPE probandsta0_
-  where probandsta0_.PERSON=? and probandsta0_.ANIMAL=?
+  select psti1_0.{6 columns}
+  from PROBAND_STATUS_TYPE psti1_0
+  where psti1_0.PERSON=? and psti1_0.ANIMAL=?
   -- true, false
 
 == findByPersonAnimalId: id only, ignored
 count: 4
 ProbandStatusType in any order: 6071 6072 6073 8421
 sql, executed 1x:
-  select probandsta0_.{6 columns}
-  from PROBAND_STATUS_TYPE probandsta0_
+  select psti1_0.{6 columns}
+  from PROBAND_STATUS_TYPE psti1_0
 

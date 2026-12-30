@@ -1,34 +1,37 @@
 == findByCriteria: two criterions, no page
 count: 2
-User in any order: 121 122
+User in this order: 121 122
 sql, executed 2x:
-  select criteriont0_.ID, criteriont0_.TIE, criteriont0_.NAME_L10N_KEY
-  from CRITERION_TIE criteriont0_
-  order by criteriont0_.ID asc
+  select cti1_0.ID,cti1_0.NAME_L10N_KEY,cti1_0.TIE
+  from CRITERION_TIE cti1_0
+  order by cti1_0.ID
 sql, executed 1x:
-  select criterionp0_.{15 columns}
-  from CRITERION_PROPERTY criterionp0_
-  where criterionp0_.MODULE=?
-  order by criterionp0_.ID asc
+  select cpi1_0.{15 columns}
+  from CRITERION_PROPERTY cpi1_0
+  where cpi1_0.MODULE=?
+  order by cpi1_0.ID
   -- 'USER_DB'
 sql, executed 1x:
-  select criterionr0_.ID, criterionr0_.RESTRICTION, criterionr0_.NAME_L10N_KEY
-  from CRITERION_RESTRICTION criterionr0_
-  order by criterionr0_.ID asc
+  select cri1_0.ID,cri1_0.NAME_L10N_KEY,cri1_0.RESTRICTION
+  from CRITERION_RESTRICTION cri1_0
+  order by cri1_0.ID
 sql, executed 1x:
-  select distinct userimpl0_.{45 columns}
-  from users userimpl0_
-  where userimpl0_.ID=? or userimpl0_.ID=?
+  select ui1_0.{45 columns}
+  from users ui1_0
+  where ui1_0.ID in (select distinct ui2_0.ID
+  from users ui2_0
+  where (ui2_0.ID=? or ui2_0.ID=?))
+  order by ui1_0.ID
   -- 121, 122
 sql, executed 1x:
-  select keypairimp0_.{10 columns}
-  from KEY_PAIR keypairimp0_
-  where keypairimp0_.ID in (?, ?)
-  -- 111, 112
+  select kpi1_0.{10 columns}
+  from KEY_PAIR kpi1_0
+  where kpi1_0.ID = any (?)
+  -- array[111, 112]
 sql, executed 2x:
-  select userimpl0_.{45 columns}
-  from users userimpl0_
-  where userimpl0_.KEY_PAIR_FK=?
+  select ui1_0.{45 columns}
+  from users ui1_0
+  where ui1_0.KEY_PAIR_FK=?
   -- 111
   -- 112
 
@@ -37,42 +40,44 @@ count: 1
 User in this order: 121
 row count: 2
 sql, executed 2x:
-  select criteriont0_.ID, criteriont0_.TIE, criteriont0_.NAME_L10N_KEY
-  from CRITERION_TIE criteriont0_
-  order by criteriont0_.ID asc
+  select cti1_0.ID,cti1_0.NAME_L10N_KEY,cti1_0.TIE
+  from CRITERION_TIE cti1_0
+  order by cti1_0.ID
 sql, executed 1x:
-  select criterionp0_.{15 columns}
-  from CRITERION_PROPERTY criterionp0_
-  where criterionp0_.MODULE=?
-  order by criterionp0_.ID asc
+  select cpi1_0.{15 columns}
+  from CRITERION_PROPERTY cpi1_0
+  where cpi1_0.MODULE=?
+  order by cpi1_0.ID
   -- 'USER_DB'
 sql, executed 1x:
-  select criterionr0_.ID, criterionr0_.RESTRICTION, criterionr0_.NAME_L10N_KEY
-  from CRITERION_RESTRICTION criterionr0_
-  order by criterionr0_.ID asc
+  select cri1_0.ID,cri1_0.NAME_L10N_KEY,cri1_0.RESTRICTION
+  from CRITERION_RESTRICTION cri1_0
+  order by cri1_0.ID
 sql, executed 1x:
   select count(*)
-  from (select distinct userimpl0_.{45 columns}
-  from users userimpl0_
-  where userimpl0_.ID=? or userimpl0_.ID=?)
+  from (select distinct ui1_0.ID
+  from users ui1_0
+  where (ui1_0.ID=? or ui1_0.ID=?)) resultset1_0(c0)
   -- 121, 122
 sql, executed 1x:
-  select distinct userimpl0_.{45 columns}
-  from users userimpl0_
-  where userimpl0_.ID=? or userimpl0_.ID=?
-  order by ID desc
-  limit ?
-  offset ?
+  select ui1_0.{45 columns}
+  from users ui1_0
+  where ui1_0.ID in (select distinct ui2_0.ID
+  from users ui2_0
+  where (ui2_0.ID=? or ui2_0.ID=?))
+  order by ui1_0.ID desc
+  offset ? rows
+  fetch first ? rows only
   -- 121, 122, 1, 1
 sql, executed 1x:
-  select keypairimp0_.{10 columns}
-  from KEY_PAIR keypairimp0_
-  where keypairimp0_.ID=?
+  select kpi1_0.{10 columns}
+  from KEY_PAIR kpi1_0
+  where kpi1_0.ID=?
   -- 111
 sql, executed 1x:
-  select userimpl0_.{45 columns}
-  from users userimpl0_
-  where userimpl0_.KEY_PAIR_FK=?
+  select ui1_0.{45 columns}
+  from users ui1_0
+  where ui1_0.KEY_PAIR_FK=?
   -- 111
 
 == findByIdDepartment: all, second page by name
@@ -80,24 +85,24 @@ count: 2
 User in this order: 122 9171
 row count: 4
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from users userimpl0_
+  select count(*)
+  from users ui1_0
 sql, executed 1x:
-  select userimpl0_.{45 columns}
-  from users userimpl0_
-  order by userimpl0_.NAME asc
-  limit ?
-  offset ?
-  -- 2, 1
+  select ui1_0.{45 columns}
+  from users ui1_0
+  order by ui1_0.NAME
+  offset ? rows
+  fetch first ? rows only
+  -- 1, 2
 sql, executed 1x:
-  select keypairimp0_.{10 columns}
-  from KEY_PAIR keypairimp0_
-  where keypairimp0_.ID in (?, ?)
-  -- 112, 9173
+  select kpi1_0.{10 columns}
+  from KEY_PAIR kpi1_0
+  where kpi1_0.ID = any (?)
+  -- array[9173, 112]
 sql, executed 2x:
-  select userimpl0_.{45 columns}
-  from users userimpl0_
-  where userimpl0_.KEY_PAIR_FK=?
+  select ui1_0.{45 columns}
+  from users ui1_0
+  where ui1_0.KEY_PAIR_FK=?
   -- 112
   -- 9173
 
@@ -105,19 +110,19 @@ sql, executed 2x:
 count: 3
 User in any order: 121 122 9171
 sql, executed 1x:
-  select userimpl0_.{45 columns}
-  from users userimpl0_
-  where userimpl0_.ID=? or userimpl0_.DEPARTMENT_FK=?
+  select ui1_0.{45 columns}
+  from users ui1_0
+  where (ui1_0.ID=? or ui1_0.DEPARTMENT_FK=?)
   -- 122, 101
 sql, executed 1x:
-  select keypairimp0_.{10 columns}
-  from KEY_PAIR keypairimp0_
-  where keypairimp0_.ID in (?, ?, ?)
-  -- 111, 112, 9173
+  select kpi1_0.{10 columns}
+  from KEY_PAIR kpi1_0
+  where kpi1_0.ID = any (?)
+  -- array[9173, 111, 112]
 sql, executed 3x:
-  select userimpl0_.{45 columns}
-  from users userimpl0_
-  where userimpl0_.KEY_PAIR_FK=?
+  select ui1_0.{45 columns}
+  from users ui1_0
+  where ui1_0.KEY_PAIR_FK=?
   -- 111
   -- 112
   -- 9173
@@ -127,24 +132,24 @@ count: 2
 User in this order: 9171 122
 row count: 4
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from users userimpl0_
+  select count(*)
+  from users ui1_0
 sql, executed 1x:
-  select userimpl0_.{45 columns}
-  from users userimpl0_
-  order by userimpl0_.NAME desc
-  limit ?
-  offset ?
-  -- 2, 1
+  select ui1_0.{45 columns}
+  from users ui1_0
+  order by ui1_0.NAME desc
+  offset ? rows
+  fetch first ? rows only
+  -- 1, 2
 sql, executed 1x:
-  select keypairimp0_.{10 columns}
-  from KEY_PAIR keypairimp0_
-  where keypairimp0_.ID in (?, ?)
-  -- 112, 9173
+  select kpi1_0.{10 columns}
+  from KEY_PAIR kpi1_0
+  where kpi1_0.ID = any (?)
+  -- array[9173, 112]
 sql, executed 2x:
-  select userimpl0_.{45 columns}
-  from users userimpl0_
-  where userimpl0_.KEY_PAIR_FK=?
+  select ui1_0.{45 columns}
+  from users ui1_0
+  where ui1_0.KEY_PAIR_FK=?
   -- 112
   -- 9173
 
@@ -152,66 +157,66 @@ sql, executed 2x:
 count: 2
 User in any order: 9171 9172
 sql, executed 1x:
-  select userimpl0_.{45 columns}
-  from users userimpl0_
-  where userimpl0_.IDENTITY_FK=?
+  select ui1_0.{45 columns}
+  from users ui1_0
+  where ui1_0.IDENTITY_FK=?
   -- 141
 sql, executed 1x:
-  select keypairimp0_.{10 columns}
-  from KEY_PAIR keypairimp0_
-  where keypairimp0_.ID in (?, ?)
-  -- 9173, 9174
+  select kpi1_0.{10 columns}
+  from KEY_PAIR kpi1_0
+  where kpi1_0.ID = any (?)
+  -- array[9173, 9174]
 sql, executed 2x:
-  select userimpl0_.{45 columns}
-  from users userimpl0_
-  where userimpl0_.KEY_PAIR_FK=?
+  select ui1_0.{45 columns}
+  from users ui1_0
+  where ui1_0.KEY_PAIR_FK=?
   -- 9173
   -- 9174
 
 == getChildrenCount: two
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from users userimpl0_
-  where userimpl0_.PARENT_FK=?
+  select count(*)
+  from users ui1_0
+  where ui1_0.PARENT_FK=?
   -- 121
 
 == getChildrenCount: none
 value: 0
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from users userimpl0_
-  where userimpl0_.PARENT_FK=?
+  select count(*)
+  from users ui1_0
+  where ui1_0.PARENT_FK=?
   -- 122
 
 == getCount: department
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from users userimpl0_
-  where userimpl0_.DEPARTMENT_FK=?
+  select count(*)
+  from users ui1_0
+  where ui1_0.DEPARTMENT_FK=?
   -- 102
 
 == getCountByCriteria: two criterions
 value: 2
 sql, executed 2x:
-  select criteriont0_.ID, criteriont0_.TIE, criteriont0_.NAME_L10N_KEY
-  from CRITERION_TIE criteriont0_
-  order by criteriont0_.ID asc
+  select cti1_0.ID,cti1_0.NAME_L10N_KEY,cti1_0.TIE
+  from CRITERION_TIE cti1_0
+  order by cti1_0.ID
 sql, executed 1x:
-  select criterionp0_.{15 columns}
-  from CRITERION_PROPERTY criterionp0_
-  where criterionp0_.MODULE=?
-  order by criterionp0_.ID asc
+  select cpi1_0.{15 columns}
+  from CRITERION_PROPERTY cpi1_0
+  where cpi1_0.MODULE=?
+  order by cpi1_0.ID
   -- 'USER_DB'
 sql, executed 1x:
-  select criterionr0_.ID, criterionr0_.RESTRICTION, criterionr0_.NAME_L10N_KEY
-  from CRITERION_RESTRICTION criterionr0_
-  order by criterionr0_.ID asc
+  select cri1_0.ID,cri1_0.NAME_L10N_KEY,cri1_0.RESTRICTION
+  from CRITERION_RESTRICTION cri1_0
+  order by cri1_0.ID
 sql, executed 1x:
   select count(*)
-  from (select distinct userimpl0_.{45 columns}
-  from users userimpl0_
-  where userimpl0_.ID=? or userimpl0_.ID=?)
+  from (select distinct ui1_0.ID
+  from users ui1_0
+  where (ui1_0.ID=? or ui1_0.ID=?)) resultset1_0(c0)
   -- 121, 122
 

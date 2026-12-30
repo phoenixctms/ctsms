@@ -2,42 +2,42 @@
 count: 2
 LecturerCompetence in any order: 804 8241
 sql, executed 1x:
-  select lecturerco0_.{4 columns}
-  from LECTURER_COMPETENCE lecturerco0_
+  select lci1_0.{4 columns}
+  from LECTURER_COMPETENCE lci1_0
 
 == findByVisibleId: visible
 count: 1
 LecturerCompetence in any order: 804
 sql, executed 1x:
-  select lecturerco0_.{4 columns}
-  from LECTURER_COMPETENCE lecturerco0_
-  where lecturerco0_.VISIBLE=?
+  select lci1_0.{4 columns}
+  from LECTURER_COMPETENCE lci1_0
+  where lci1_0.VISIBLE=?
   -- true
 
 == findByVisibleId: not visible
 count: 1
 LecturerCompetence in any order: 8241
 sql, executed 1x:
-  select lecturerco0_.{4 columns}
-  from LECTURER_COMPETENCE lecturerco0_
-  where lecturerco0_.VISIBLE=?
+  select lci1_0.{4 columns}
+  from LECTURER_COMPETENCE lci1_0
+  where lci1_0.VISIBLE=?
   -- false
 
 == findByVisibleId: visible, or the id of a hidden one
 count: 2
 LecturerCompetence in any order: 804 8241
 sql, executed 1x:
-  select lecturerco0_.{4 columns}
-  from LECTURER_COMPETENCE lecturerco0_
-  where lecturerco0_.VISIBLE=? or lecturerco0_.ID=?
+  select lci1_0.{4 columns}
+  from LECTURER_COMPETENCE lci1_0
+  where (lci1_0.VISIBLE=? or lci1_0.ID=?)
   -- true, 8241
 
 == findByVisibleId: id only
 count: 2
 LecturerCompetence in any order: 804 8241
 sql, executed 1x:
-  select lecturerco0_.{4 columns}
-  from LECTURER_COMPETENCE lecturerco0_
-  where lecturerco0_.VISIBLE=? or lecturerco0_.VISIBLE=? or lecturerco0_.ID=?
+  select lci1_0.{4 columns}
+  from LECTURER_COMPETENCE lci1_0
+  where ((lci1_0.VISIBLE=? or lci1_0.VISIBLE=?) or lci1_0.ID=?)
   -- true, false, 8241
 
