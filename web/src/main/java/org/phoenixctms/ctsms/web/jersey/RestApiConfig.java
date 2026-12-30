@@ -21,6 +21,7 @@ import io.swagger.jaxrs.config.BeanConfig;
 import io.swagger.models.Model;
 import io.swagger.models.Operation;
 import io.swagger.models.Swagger;
+import io.swagger.models.properties.Property;
 import io.swagger.util.PathUtils;
 
 /**
@@ -109,6 +110,20 @@ public class RestApiConfig extends BeanConfig {
 		swagger.setPaths(new TreeMap<String, io.swagger.models.Path>(swagger.getPaths()));
 		if (swagger.getDefinitions() != null) {
 			swagger.setDefinitions(new TreeMap<String, Model>(swagger.getDefinitions()));
+			for (Model definition : swagger.getDefinitions().values()) {
+				sort(definition.getProperties());
+			}
+		}
+	}
+
+	/**
+	 * The map keeps the order in which the properties are added.
+	 */
+	private static void sort(Map<String, Property> properties) {
+		if (properties != null) {
+			TreeMap<String, Property> sorted = new TreeMap<String, Property>(properties);
+			properties.clear();
+			properties.putAll(sorted);
 		}
 	}
 
