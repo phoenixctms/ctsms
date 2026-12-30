@@ -27,6 +27,7 @@ import org.hibernate.engine.spi.SessionFactoryImplementor;
 import org.hibernate.mapping.Column;
 import org.hibernate.mapping.PersistentClass;
 import org.hibernate.metamodel.spi.MappingMetamodelImplementor;
+import org.hibernate.persister.collection.AbstractCollectionPersister;
 import org.hibernate.persister.entity.EntityPersister;
 import org.hibernate.query.Query;
 import org.hibernate.type.BasicTypeReference;
@@ -180,6 +181,7 @@ public final class QueryUtil {
 		ENTITY_NAMES.put(DBModule.DEPARTMENT_DB, "department");
 	}
 	private final static String HQL_ALIAS_PREFIX = "_";
+	private final static String ITEM_ID_REGEXP = "\\.id (!?=) \\?";
 	private final static String HQL_ALIAS_START = "(?<![\\w.])";
 	private final static String HQL_ASSOCIATION_PATH_SEPARATOR = ".";
 	private final static String ID_PROPERTY_NAME = "id";
@@ -318,41 +320,55 @@ public final class QueryUtil {
 
 	/**
 	 * Leaves out the joins of a record which are needed for its ID only, as the record that refers to it has the ID already. This also counts for a record that is only the way to
-	 * its collection, for example the value of an inquiry with its selected items: the items are counted by a subquery then. PostgreSQL joins in the order of the statement, and
-	 * reads all of the values if there are many inquiry values to find.
+	 * its collection, for example the value of an inquiry with its selected items: a subquery finds the items then. PostgreSQL joins in the order of the statement, and reads all of
+	 * the values if there are many inquiry values to find.
 	 */
 	private static StringBuilder leaveOutJoins(StringBuilder hqlWhereClause, HashMap<String, AssociationPath> explicitJoinsMap, Class rootEntityClass, SessionFactory sessionFactory) {
 		ArrayList<AssociationPath> joins = new ArrayList<AssociationPath>(explicitJoinsMap.values());
-		// a record that is left out does not need the one before for more than its ID any more:
+		// the last one first, as it can be all that needs the one before:
 		Collections.sort(joins, new JoinComparator().reversed());
 		for (AssociationPath join : joins) {
-			Type type = getPropertyType(rootEntityClass, join.dropFirst(), sessionFactory);
-			if (type instanceof ManyToOneType) {
-				String foreignKey = "fk(" + join.getAliasedPathString() + ")";
-				String alias = Pattern.quote(join.getJoinAlias());
-				String itemsHql = "(select count(*) from " + ((ManyToOneType) type).getAssociatedEntityName() + " _r join _r.$1 _i where _r.id = "
-						+ Matcher.quoteReplacement(foreignKey);
-				String whereClause = hqlWhereClause.toString();
-				ArrayList<AssociationPath> itemJoins = getItemJoins(whereClause, join, explicitJoinsMap, rootEntityClass, sessionFactory);
-				if (itemJoins == null) {
-					continue;
-				}
-				for (AssociationPath itemJoin : itemJoins) {
-					whereClause = whereClause.replaceAll(HQL_ALIAS_START + Pattern.quote(itemJoin.getJoinAlias()) + "\\.id (!?=) \\?",
-							itemsHql.replace("$1", itemJoin.getPropertyName()) + " and _i.id $1 ?) > 0");
-				}
-				whereClause = whereClause.replaceAll("\\bsize\\(" + alias + "\\.(\\w+)\\)", itemsHql + ")");
-				whereClause = whereClause.replaceAll(HQL_ALIAS_START + alias + "\\.(\\w+) is empty\\b", itemsHql + ") = 0");
-				whereClause = whereClause.replaceAll(HQL_ALIAS_START + alias + "\\.(\\w+) is not empty\\b", itemsHql + ") > 0");
-				whereClause = whereClause.replaceAll(HQL_ALIAS_START + alias + "\\.id\\b(?!\\.)", Matcher.quoteReplacement(foreignKey));
-				if (countAlias(whereClause, join) == 0) {
-					hqlWhereClause = new StringBuilder(whereClause);
-					explicitJoinsMap.values().remove(join);
-					explicitJoinsMap.values().removeAll(itemJoins);
-				}
+			if (!(getPropertyType(rootEntityClass, join.dropFirst(), sessionFactory) instanceof ManyToOneType)) {
+				continue;
+			}
+			String whereClause = hqlWhereClause.toString();
+			ArrayList<AssociationPath> itemJoins = getItemJoins(whereClause, join, explicitJoinsMap, rootEntityClass, sessionFactory);
+			if (itemJoins == null) {
+				continue;
+			}
+			String foreignKey = "fk(" + join.getAliasedPathString() + ")";
+			String alias = HQL_ALIAS_START + Pattern.quote(join.getJoinAlias());
+			for (AssociationPath itemJoin : itemJoins) {
+				whereClause = whereClause.replaceAll(HQL_ALIAS_START + Pattern.quote(itemJoin.getJoinAlias()) + ITEM_ID_REGEXP,
+						Matcher.quoteReplacement(getItemsHql("exists (select 1", rootEntityClass, itemJoin.dropFirst(), foreignKey, true, sessionFactory)).replace("\\$1", "$1"));
+			}
+			Matcher collectionMatcher = Pattern.compile("\\bsize\\(" + alias + "\\.(\\w+)\\)|" + alias + "\\.(\\w+) is (not )?empty\\b").matcher(whereClause);
+			whereClause = collectionMatcher.replaceAll(collection -> {
+				boolean size = collection.group(1) != null;
+				String itemsHql = getItemsHql(size ? "(select count(*)" : collection.group(3) != null ? "exists (select 1" : "not exists (select 1", rootEntityClass,
+						join.dropFirst().append(collection.group(size ? 1 : 2)), foreignKey, false, sessionFactory);
+				return Matcher.quoteReplacement(size ? "cast(" + itemsHql + " as Long)" : itemsHql);
+			});
+			whereClause = whereClause.replaceAll(alias + "\\.id\\b(?!\\.)", Matcher.quoteReplacement(foreignKey));
+			if (countAlias(whereClause, join) == 0) {
+				hqlWhereClause = new StringBuilder(whereClause);
+				explicitJoinsMap.values().remove(join);
+				explicitJoinsMap.values().removeAll(itemJoins);
 			}
 		}
 		return hqlWhereClause;
+	}
+
+	/**
+	 * The items of a collection by the ID of its owner. HQL has only the way over the record of the owner, so this is SQL, with the names of the mapping.
+	 * @param byItemId with the condition on the ID of the item, whose operator is $1
+	 */
+	private static String getItemsHql(String select, Class rootEntityClass, AssociationPath collectionPath, String ownerId, boolean byItemId, SessionFactory sessionFactory) {
+		String role = ((CollectionType) getPropertyType(rootEntityClass, collectionPath, sessionFactory)).getRole();
+		AbstractCollectionPersister collection = (AbstractCollectionPersister) sessionFactory.unwrap(SessionFactoryImplementor.class).getMappingMetamodel()
+				.getCollectionDescriptor(role);
+		return "sql('" + select + " from " + collection.getTableName() + " _i where _i." + collection.getKeyColumnNames()[0] + " = ?"
+				+ (byItemId ? " and _i." + collection.getElementColumnNames()[0] + " $1 ?" : "") + ")', " + ownerId + (byItemId ? ", ?" : "") + ")";
 	}
 
 	/**
@@ -365,7 +381,7 @@ public final class QueryUtil {
 		for (AssociationPath itemJoin : itemJoins) {
 			if (!getPropertyType(rootEntityClass, itemJoin.dropFirst(), sessionFactory).isCollectionType() || !getJoinsOf(itemJoin, explicitJoinsMap).isEmpty()
 					|| countAlias(whereClause, itemJoin) != 1
-					|| !Pattern.compile(HQL_ALIAS_START + Pattern.quote(itemJoin.getJoinAlias()) + "\\.id !?= \\?").matcher(whereClause).find()) {
+					|| !Pattern.compile(HQL_ALIAS_START + Pattern.quote(itemJoin.getJoinAlias()) + ITEM_ID_REGEXP).matcher(whereClause).find()) {
 				return null;
 			}
 		}
