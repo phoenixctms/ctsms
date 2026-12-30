@@ -293,7 +293,8 @@ public abstract class DutyRosterTurnBeanBase extends ManagedBeanBase {
 	protected ArrayList<SelectItem> getVisitScheduleItems(Long departmentId) {
 		ArrayList<SelectItem> visitScheduleItems;
 		Collection<VisitScheduleItemOutVO> visitScheduleItemVOs = null;
-		if (in.getStart() != null && in.getStop() != null) {
+		// a stop before the start gives no interval to look up visits for:
+		if (in.getStart() != null && in.getStop() != null && !in.getStop().before(in.getStart())) {
 			try {
 				visitScheduleItemVOs = WebUtil
 						.getServiceLocator()
