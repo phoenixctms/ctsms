@@ -553,7 +553,7 @@ public class CriteriaRenderingTest {
 		String sql = check(criteria.addOrder(Order.desc("entryCount")).addOrder(Order.asc("trial.id")),
 				"select this_.trial.id, count(entries_.id) as entryCount_" + GROUP
 						+ " inner join this_.probandListEntries entries_ group by this_.trial.id order by entryCount_ desc, this_.trial.id asc");
-		assertTrue(sql.matches("select .* count\\(\\w+\\.ID\\) from .* order by 2 desc,\\w+\\.TRIAL_FK"), sql);
+		assertTrue(sql.matches("select .*,count\\(\\w+\\.ID\\) from .* order by 2 desc,\\w+\\.TRIAL_FK"), sql);
 		// before a property of the same name, and beside a join of the same name:
 		criteria = groups();
 		criteria.createCriteria("trial", "title");

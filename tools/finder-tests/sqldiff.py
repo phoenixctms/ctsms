@@ -556,8 +556,13 @@ def types(node):
 
 
 def texts(node):
-    """An enumeration is a text already, wherever it is compared with one."""
-    if node[0] in COMPARISONS and node[1][0] == 'cast' and node[1][1][0] == 'column' and node[1][2] in ('varchar', 'text'):
+    """An enumeration is a text already, wherever it is used as one."""
+    return node[1] if node[0] == 'cast' and node[1][0] == 'column' and node[2] in ('varchar', 'text') else node
+
+
+def numbers(node):
+    """PostgreSQL compares numbers of any size, Hibernate wants to have the same type on both sides."""
+    if node[0] in COMPARISONS and node[1][0] == 'cast' and node[1][1][0] == 'column' and node[1][2] == 'int8':
         return (node[0], node[1][1]) + node[2:]
     return node
 
@@ -769,6 +774,7 @@ KINDS = [
     ('list as an array', expressions(arrays)),
     ('what the size of a collection counts', expressions(counts)),
     ('enumeration cast to a text', expressions(texts)),
+    ('integer cast for a value beyond its limits', expressions(numbers)),
     ('escape character given', expressions(escapes)),
     ('name of the function length', expressions(lengths)),
     ('condition to sort by as a number', expressions(flags)),
