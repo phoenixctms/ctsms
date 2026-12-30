@@ -401,7 +401,7 @@ public final class SearchResource {
 	 * The same text for a client that only accepts JSON, as {"text": ...}, instead of failing with 406.
 	 */
 	@GET
-	@Produces({ MediaType.APPLICATION_JSON })
+	@Produces({ MediaType.APPLICATION_JSON + ";qs=0.5" }) // text, if the client accepts both
 	@Path("{module}/facet")
 	public Map<String, String> collectFacetJson(@PathParam("module") String module, @QueryParam("name") String name, @QueryParam("term") List<String> terms,
 			@QueryParam("json") boolean json)

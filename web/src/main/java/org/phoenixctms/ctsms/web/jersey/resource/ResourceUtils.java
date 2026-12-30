@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.text.MessageFormat;
 import java.util.Date;
 import java.util.List;
+import java.util.regex.Pattern;
 
 import javax.ws.rs.Path;
 import javax.ws.rs.core.HttpHeaders;
@@ -40,6 +41,7 @@ public final class ResourceUtils {
 	private static final MethodTransfilter RESOURCE_METHOD_TRANSFILTER = MethodTransfilter.DEFAULT_TRANSFILTER;
 	private static final String CONTENT_DISPOSITION = "Content-Disposition";
 	private static final String X_CONTENT_TYPE_OPTIONS = "X-Content-Type-Options";
+	private static final Pattern ESCAPED_FILE_NAME_CHAR_REGEXP = Pattern.compile("\\\\([\"\\\\])");
 
 	// an image or file that is stored with its record:
 	public static Response getFileContentResponse(byte[] datas, MimeTypeVO contentType, Long fileSize) {
@@ -95,6 +97,10 @@ public final class ResourceUtils {
 
 	public static String getUploadFileName(ContentDisposition contentDisposition) {
 		String fileName = contentDisposition != null ? contentDisposition.getFileName() : null;
+		if (fileName != null) {
+			// ContentDisposition returns quotes and backslashes escaped:
+			fileName = ESCAPED_FILE_NAME_CHAR_REGEXP.matcher(fileName).replaceAll("$1");
+		}
 		if (fileName == null || !StandardCharsets.ISO_8859_1.newEncoder().canEncode(fileName)) {
 			return fileName;
 		}
