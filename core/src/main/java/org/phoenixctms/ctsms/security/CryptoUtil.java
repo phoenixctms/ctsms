@@ -28,6 +28,7 @@ import java.util.List;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Supplier;
 
 import javax.crypto.BadPaddingException;
 import javax.crypto.Cipher;
@@ -325,6 +326,28 @@ public final class CryptoUtil {
 			} finally {
 				permits.release();
 			}
+		} finally {
+			MASTER_KEY_DERIVATIONS_PENDING.decrementAndGet();
+		}
+	}
+
+	/**
+	 * Waits for the lock on the password of a user (see Authenticator). A waiting call holds its database connection like one
+	 * that waits for a derivation, so it is counted with those. A logon is refused earlier than a derivation, as many as
+	 * may run remain for other users.
+	 *
+	 * @param refuse false to wait in any case
+	 * @throws PasswordCheckBusyException too many calls are waiting
+	 */
+	static <T> T waitForPasswordLock(Supplier<T> lock, boolean refuse) {
+		getMasterKeyDerivationPermits();
+		int maxPending = masterKeyDerivationMaxPending;
+		int maxWaiting = maxPending - masterKeyDerivationMaxParallel;
+		try {
+			if (MASTER_KEY_DERIVATIONS_PENDING.incrementAndGet() > maxWaiting && maxPending > 0 && refuse) {
+				throw new PasswordCheckBusyException(L10nUtil.getMessage(MessageCodes.PASSWORD_CHECK_BUSY, DefaultMessages.PASSWORD_CHECK_BUSY));
+			}
+			return lock.get();
 		} finally {
 			MASTER_KEY_DERIVATIONS_PENDING.decrementAndGet();
 		}
