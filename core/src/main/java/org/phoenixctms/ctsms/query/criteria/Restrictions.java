@@ -27,7 +27,7 @@ public final class Restrictions {
 	}
 
 	private static Criterion property(String propertyName, String condition) {
-		return (criteria, renderer) -> renderer.getPath(criteria, propertyName) + condition;
+		return (criteria, renderer) -> renderer.getColumnValue(criteria, propertyName) + condition;
 	}
 
 	private static Criterion match(String propertyName, String operator, String pattern) {

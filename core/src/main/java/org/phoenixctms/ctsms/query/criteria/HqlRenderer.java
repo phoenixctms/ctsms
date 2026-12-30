@@ -241,10 +241,33 @@ public class HqlRenderer {
 	}
 
 	/**
-	 * The path of a property in HQL. A name with an alias in front is one of that criteria. Names that are not found in a subquery are those of the query around it.
+	 * A property in HQL. A name with an alias in front is one of that criteria. Names that are not found in a subquery are those of the query around it.
 	 * Associations are not followed, except for their id: HQL would join them without being told so.
 	 */
 	String getPath(AbstractCriteria<?> criteria, String propertyName) {
+		return getForeignKeyPath(findPath(criteria, propertyName));
+	}
+
+	/**
+	 * A property in HQL, for an association the id of the other record.
+	 */
+	String getColumnValue(AbstractCriteria<?> criteria, String propertyName) {
+		return getAssociatedEntity(criteria, propertyName) != null ? getForeignKey(findPath(criteria, propertyName)) : getPath(criteria, propertyName);
+	}
+
+	/**
+	 * The id of an association as the foreign key. HQL takes the id of the other record if the association is joined, so its table would have to be read for the condition.
+	 */
+	private static String getForeignKeyPath(String path) {
+		int i = path.lastIndexOf('.');
+		return path.indexOf('.') < i ? getForeignKey(path.substring(0, i)) : path;
+	}
+
+	private static String getForeignKey(String association) {
+		return "fk(" + association + ")";
+	}
+
+	private String findPath(AbstractCriteria<?> criteria, String propertyName) {
 		String path = findPath(criteria, propertyName, false);
 		if (path == null) {
 			throw new QueryException("no property of " + getEntity(criteria).getEntityName() + ", or its association is not joined: " + propertyName);
@@ -266,7 +289,7 @@ public class HqlRenderer {
 	 * @return null if the property is no association
 	 */
 	EntityMetadata getAssociatedEntity(AbstractCriteria<?> criteria, String propertyName) {
-		String path = getPath(criteria, propertyName);
+		String path = findPath(criteria, propertyName);
 		int i = path.indexOf('.');
 		String name = path.substring(i + 1);
 		return name.indexOf('.') < 0 ? getAssociatedEntity(path.substring(0, i), name) : null;
@@ -353,7 +376,7 @@ public class HqlRenderer {
 	}
 
 	String getColumnPath(AbstractCriteria<?> criteria, String column) {
-		return getHqlAlias(criteria) + "." + getEntity(criteria).getColumnPath(column);
+		return getForeignKeyPath(getHqlAlias(criteria) + "." + getEntity(criteria).getColumnPath(column));
 	}
 
 	/**
