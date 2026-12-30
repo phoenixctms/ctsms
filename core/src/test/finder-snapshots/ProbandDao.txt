@@ -21,7 +21,7 @@ sql, executed 1x:
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   where (pi2_0.PERSON=? and pi2_0.DEPARTMENT_FK=?))
-  order by (pi1_0.ID+0)
+  order by pi1_0.ID
   -- true, 101
 sql, executed 1x:
   select pcpi1_0.{45 columns}
@@ -59,7 +59,7 @@ sql, executed 1x:
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   where (pi2_0.PERSON=? and pi2_0.DEPARTMENT_FK=?))
-  order by (pi1_0.ID+0)
+  order by pi1_0.ID
   offset ? rows
   fetch first ? rows only
   -- true, 101, 2, 2

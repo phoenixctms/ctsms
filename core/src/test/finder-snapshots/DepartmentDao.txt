@@ -21,7 +21,7 @@ sql, executed 1x:
   where di1_0.ID in (select distinct di2_0.ID
   from DEPARTMENT di2_0
   where (di2_0.ID=? or di2_0.ID=?))
-  order by (di1_0.ID+0)
+  order by di1_0.ID
   -- 101, 102
 
 == findByCriteria: two criterions, second page by id
@@ -54,7 +54,7 @@ sql, executed 1x:
   where di1_0.ID in (select distinct di2_0.ID
   from DEPARTMENT di2_0
   where (di2_0.ID=? or di2_0.ID=?))
-  order by (di1_0.ID+0)
+  order by di1_0.ID
   offset ? rows
   fetch first ? rows only
   -- 101, 102, 1, 1

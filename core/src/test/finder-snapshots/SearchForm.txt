@@ -11,7 +11,7 @@ sql, executed 1x:
   from PROBAND pi1_0
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0)
-  order by (pi1_0.ID+0)
+  order by pi1_0.ID
   offset ? rows
   fetch first ? rows only
   -- 2, 4
@@ -114,7 +114,7 @@ sql, executed 1x:
   from PROBAND pi2_0
   left join PROBAND_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=pi2_0.PERSON_PARTICULARS_FK
   where (position(case when octet_length(pp2_0.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in pp2_0.FIRST_NAME_HASH)>0 or position(case when octet_length(pp2_0.LAST_NAME_HASH) % 16 = 0 then ? else ? end in pp2_0.LAST_NAME_HASH)>0))
-  order by (pi1_0.ID+0)
+  order by pi1_0.ID
   -- x'0baacc588cb666879d8c5303af69f8ac', x'f2e66e20c98432d7d9d9749523479681', x'ff613987d0c75efac9d16b250c7253c8', x'760ab9f5b19e59740a9ad6915229478d'
 sql, executed 1x:
   select pcpi1_0.{45 columns}
@@ -150,7 +150,7 @@ sql, executed 1x:
   from PROBAND pi2_0
   left join PROBAND_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=pi2_0.PERSON_PARTICULARS_FK
   where (not((position(case when octet_length(pp2_0.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in pp2_0.FIRST_NAME_HASH)>0)) and pi2_0.PERSON=?))
-  order by (pi1_0.ID+0) desc
+  order by pi1_0.ID desc
   offset ? rows
   fetch first ? rows only
   -- x'0baacc588cb666879d8c5303af69f8ac', x'f2e66e20c98432d7d9d9749523479681', true, 1, 2
@@ -178,7 +178,7 @@ sql, executed 1x:
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
   where (cast(ifi2_0.FIELD_TYPE as varchar)=?))
-  order by (ifi1_0.ID+0)
+  order by ifi1_0.ID
   -- 'INTEGER'
 
 == enumerations: EQ integer
@@ -189,7 +189,7 @@ sql, executed 1x:
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
   where (cast(ifi2_0.FIELD_TYPE as varchar)=?))
-  order by (ifi1_0.ID+0)
+  order by ifi1_0.ID
   -- 'integer'
 
 == enumerations: EQ %TE%
@@ -200,7 +200,7 @@ sql, executed 1x:
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
   where (cast(ifi2_0.FIELD_TYPE as varchar)=?))
-  order by (ifi1_0.ID+0)
+  order by ifi1_0.ID
   -- '%TE%'
 
 == enumerations: EQ unknown
@@ -211,7 +211,7 @@ sql, executed 1x:
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
   where (cast(ifi2_0.FIELD_TYPE as varchar)=?))
-  order by (ifi1_0.ID+0)
+  order by ifi1_0.ID
   -- 'unknown'
 
 == enumerations: NE INTEGER
@@ -222,7 +222,7 @@ sql, executed 1x:
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
   where (cast(ifi2_0.FIELD_TYPE as varchar)<>?))
-  order by (ifi1_0.ID+0)
+  order by ifi1_0.ID
   -- 'INTEGER'
 
 == enumerations: NE integer
@@ -233,7 +233,7 @@ sql, executed 1x:
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
   where (cast(ifi2_0.FIELD_TYPE as varchar)<>?))
-  order by (ifi1_0.ID+0)
+  order by ifi1_0.ID
   -- 'integer'
 
 == enumerations: NE %TE%
@@ -244,7 +244,7 @@ sql, executed 1x:
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
   where (cast(ifi2_0.FIELD_TYPE as varchar)<>?))
-  order by (ifi1_0.ID+0)
+  order by ifi1_0.ID
   -- '%TE%'
 
 == enumerations: NE unknown
@@ -255,7 +255,7 @@ sql, executed 1x:
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
   where (cast(ifi2_0.FIELD_TYPE as varchar)<>?))
-  order by (ifi1_0.ID+0)
+  order by ifi1_0.ID
   -- 'unknown'
 
 == enumerations: LIKE INTEGER
@@ -266,7 +266,7 @@ sql, executed 1x:
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
   where (cast(ifi2_0.FIELD_TYPE as varchar) like ? escape '\'))
-  order by (ifi1_0.ID+0)
+  order by ifi1_0.ID
   -- 'INTEGER'
 
 == enumerations: LIKE integer
@@ -277,7 +277,7 @@ sql, executed 1x:
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
   where (cast(ifi2_0.FIELD_TYPE as varchar) like ? escape '\'))
-  order by (ifi1_0.ID+0)
+  order by ifi1_0.ID
   -- 'integer'
 
 == enumerations: LIKE %TE%
@@ -288,7 +288,7 @@ sql, executed 1x:
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
   where (cast(ifi2_0.FIELD_TYPE as varchar) like ? escape '\'))
-  order by (ifi1_0.ID+0)
+  order by ifi1_0.ID
   -- '%TE%'
 
 == enumerations: LIKE unknown
@@ -299,7 +299,7 @@ sql, executed 1x:
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
   where (cast(ifi2_0.FIELD_TYPE as varchar) like ? escape '\'))
-  order by (ifi1_0.ID+0)
+  order by ifi1_0.ID
   -- 'unknown'
 
 == enumerations: NOT_LIKE INTEGER
@@ -310,7 +310,7 @@ sql, executed 1x:
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
   where (cast(ifi2_0.FIELD_TYPE as varchar) not like ? escape '\'))
-  order by (ifi1_0.ID+0)
+  order by ifi1_0.ID
   -- 'INTEGER'
 
 == enumerations: NOT_LIKE integer
@@ -321,7 +321,7 @@ sql, executed 1x:
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
   where (cast(ifi2_0.FIELD_TYPE as varchar) not like ? escape '\'))
-  order by (ifi1_0.ID+0)
+  order by ifi1_0.ID
   -- 'integer'
 
 == enumerations: NOT_LIKE %TE%
@@ -332,7 +332,7 @@ sql, executed 1x:
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
   where (cast(ifi2_0.FIELD_TYPE as varchar) not like ? escape '\'))
-  order by (ifi1_0.ID+0)
+  order by ifi1_0.ID
   -- '%TE%'
 
 == enumerations: NOT_LIKE unknown
@@ -343,7 +343,7 @@ sql, executed 1x:
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
   where (cast(ifi2_0.FIELD_TYPE as varchar) not like ? escape '\'))
-  order by (ifi1_0.ID+0)
+  order by ifi1_0.ID
   -- 'unknown'
 
 == enumerations: ILIKE INTEGER
@@ -354,7 +354,7 @@ sql, executed 1x:
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
   where (lower(cast(ifi2_0.FIELD_TYPE as varchar)) like lower(?) escape '\'))
-  order by (ifi1_0.ID+0)
+  order by ifi1_0.ID
   -- 'INTEGER'
 
 == enumerations: ILIKE integer
@@ -365,7 +365,7 @@ sql, executed 1x:
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
   where (lower(cast(ifi2_0.FIELD_TYPE as varchar)) like lower(?) escape '\'))
-  order by (ifi1_0.ID+0)
+  order by ifi1_0.ID
   -- 'integer'
 
 == enumerations: ILIKE %TE%
@@ -376,7 +376,7 @@ sql, executed 1x:
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
   where (lower(cast(ifi2_0.FIELD_TYPE as varchar)) like lower(?) escape '\'))
-  order by (ifi1_0.ID+0)
+  order by ifi1_0.ID
   -- '%TE%'
 
 == enumerations: ILIKE unknown
@@ -387,7 +387,7 @@ sql, executed 1x:
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
   where (lower(cast(ifi2_0.FIELD_TYPE as varchar)) like lower(?) escape '\'))
-  order by (ifi1_0.ID+0)
+  order by ifi1_0.ID
   -- 'unknown'
 
 == enumerations: NOT_ILIKE INTEGER
@@ -398,7 +398,7 @@ sql, executed 1x:
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
   where (lower(cast(ifi2_0.FIELD_TYPE as varchar)) not like lower(?) escape '\'))
-  order by (ifi1_0.ID+0)
+  order by ifi1_0.ID
   -- 'INTEGER'
 
 == enumerations: NOT_ILIKE integer
@@ -409,7 +409,7 @@ sql, executed 1x:
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
   where (lower(cast(ifi2_0.FIELD_TYPE as varchar)) not like lower(?) escape '\'))
-  order by (ifi1_0.ID+0)
+  order by ifi1_0.ID
   -- 'integer'
 
 == enumerations: NOT_ILIKE %TE%
@@ -420,7 +420,7 @@ sql, executed 1x:
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
   where (lower(cast(ifi2_0.FIELD_TYPE as varchar)) not like lower(?) escape '\'))
-  order by (ifi1_0.ID+0)
+  order by ifi1_0.ID
   -- '%TE%'
 
 == enumerations: NOT_ILIKE unknown
@@ -431,7 +431,7 @@ sql, executed 1x:
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
   where (lower(cast(ifi2_0.FIELD_TYPE as varchar)) not like lower(?) escape '\'))
-  order by (ifi1_0.ID+0)
+  order by ifi1_0.ID
   -- 'unknown'
 
 == enumerations: IS_NULL
@@ -442,7 +442,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (ti2_0.RANDOMIZATION is null))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
 
 == enumerations: IS_NOT_NULL
 value: '321'
@@ -452,7 +452,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (ti2_0.RANDOMIZATION is not null))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
 
 == largeNumbers: inputField.minSelections EQ
 value: ''
@@ -462,7 +462,7 @@ sql, executed 1x:
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
   where (cast(ifi2_0.MIN_SELECTIONS as bigint)=?))
-  order by (ifi1_0.ID+0)
+  order by ifi1_0.ID
   -- 2147483648
 
 == largeNumbers: inputField.minSelections NE
@@ -473,7 +473,7 @@ sql, executed 1x:
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
   where (cast(ifi2_0.MIN_SELECTIONS as bigint)<>?))
-  order by (ifi1_0.ID+0)
+  order by ifi1_0.ID
   -- 2147483648
 
 == largeNumbers: inputField.minSelections LT
@@ -484,7 +484,7 @@ sql, executed 1x:
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
   where (cast(ifi2_0.MIN_SELECTIONS as bigint)<?))
-  order by (ifi1_0.ID+0)
+  order by ifi1_0.ID
   -- 2147483648
 
 == largeNumbers: inputField.minSelections GT
@@ -495,7 +495,7 @@ sql, executed 1x:
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
   where (cast(ifi2_0.MIN_SELECTIONS as bigint)>?))
-  order by (ifi1_0.ID+0)
+  order by ifi1_0.ID
   -- 2147483648
 
 == largeNumbers: inputField.longPreset EQ
@@ -506,7 +506,7 @@ sql, executed 1x:
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
   where (ifi2_0.LONG_PRESET=?))
-  order by (ifi1_0.ID+0)
+  order by ifi1_0.ID
   -- 2147483648
 
 == largeNumbers: inputField.longPreset NE
@@ -517,7 +517,7 @@ sql, executed 1x:
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
   where (ifi2_0.LONG_PRESET<>?))
-  order by (ifi1_0.ID+0)
+  order by ifi1_0.ID
   -- 2147483648
 
 == largeNumbers: inputField.longPreset LT
@@ -528,7 +528,7 @@ sql, executed 1x:
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
   where (ifi2_0.LONG_PRESET<?))
-  order by (ifi1_0.ID+0)
+  order by ifi1_0.ID
   -- 2147483648
 
 == largeNumbers: inputField.longPreset GT
@@ -539,7 +539,7 @@ sql, executed 1x:
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
   where (ifi2_0.LONG_PRESET>?))
-  order by (ifi1_0.ID+0)
+  order by ifi1_0.ID
   -- 2147483648
 
 == largeNumbers: inputField.longLowerLimit EQ
@@ -550,7 +550,7 @@ sql, executed 1x:
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
   where (ifi2_0.LONG_LOWER_LIMIT=?))
-  order by (ifi1_0.ID+0)
+  order by ifi1_0.ID
   -- 2147483648
 
 == largeNumbers: inputField.longLowerLimit NE
@@ -561,7 +561,7 @@ sql, executed 1x:
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
   where (ifi2_0.LONG_LOWER_LIMIT<>?))
-  order by (ifi1_0.ID+0)
+  order by ifi1_0.ID
   -- 2147483648
 
 == largeNumbers: inputField.longLowerLimit LT
@@ -572,7 +572,7 @@ sql, executed 1x:
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
   where (ifi2_0.LONG_LOWER_LIMIT<?))
-  order by (ifi1_0.ID+0)
+  order by ifi1_0.ID
   -- 2147483648
 
 == largeNumbers: inputField.longLowerLimit GT
@@ -583,7 +583,7 @@ sql, executed 1x:
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
   where (ifi2_0.LONG_LOWER_LIMIT>?))
-  order by (ifi1_0.ID+0)
+  order by ifi1_0.ID
   -- 2147483648
 
 == pagesOfSets: page from 0
@@ -768,7 +768,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (ti2_0.NAME like ? escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- 'TRIAL%'
 
 == patterns: ILIKE TRIAL%
@@ -779,7 +779,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (lower(ti2_0.NAME) like lower(?) escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- 'TRIAL%'
 
 == patterns: NOT_LIKE TRIAL%
@@ -790,7 +790,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (ti2_0.NAME not like ? escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- 'TRIAL%'
 
 == patterns: NOT_ILIKE TRIAL%
@@ -801,7 +801,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (lower(ti2_0.NAME) not like lower(?) escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- 'TRIAL%'
 
 == patterns: LIKE %
@@ -812,7 +812,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (ti2_0.NAME like ? escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- '%'
 
 == patterns: ILIKE %
@@ -823,7 +823,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (lower(ti2_0.NAME) like lower(?) escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- '%'
 
 == patterns: NOT_LIKE %
@@ -834,7 +834,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (ti2_0.NAME not like ? escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- '%'
 
 == patterns: NOT_ILIKE %
@@ -845,7 +845,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (lower(ti2_0.NAME) not like lower(?) escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- '%'
 
 == patterns: LIKE TRIAL_ONE
@@ -856,7 +856,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (ti2_0.NAME like ? escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- 'TRIAL_ONE'
 
 == patterns: ILIKE TRIAL_ONE
@@ -867,7 +867,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (lower(ti2_0.NAME) like lower(?) escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- 'TRIAL_ONE'
 
 == patterns: NOT_LIKE TRIAL_ONE
@@ -878,7 +878,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (ti2_0.NAME not like ? escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- 'TRIAL_ONE'
 
 == patterns: NOT_ILIKE TRIAL_ONE
@@ -889,7 +889,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (lower(ti2_0.NAME) not like lower(?) escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- 'TRIAL_ONE'
 
 == patterns: LIKE TRIAL\-ONE
@@ -900,7 +900,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (ti2_0.NAME like ? escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- 'TRIAL\-ONE'
 
 == patterns: ILIKE TRIAL\-ONE
@@ -911,7 +911,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (lower(ti2_0.NAME) like lower(?) escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- 'TRIAL\-ONE'
 
 == patterns: NOT_LIKE TRIAL\-ONE
@@ -922,7 +922,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (ti2_0.NAME not like ? escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- 'TRIAL\-ONE'
 
 == patterns: NOT_ILIKE TRIAL\-ONE
@@ -933,7 +933,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (lower(ti2_0.NAME) not like lower(?) escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- 'TRIAL\-ONE'
 
 == patterns: LIKE TRIAL\_ONE
@@ -944,7 +944,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (ti2_0.NAME like ? escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- 'TRIAL\_ONE'
 
 == patterns: ILIKE TRIAL\_ONE
@@ -955,7 +955,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (lower(ti2_0.NAME) like lower(?) escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- 'TRIAL\_ONE'
 
 == patterns: NOT_LIKE TRIAL\_ONE
@@ -966,7 +966,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (ti2_0.NAME not like ? escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- 'TRIAL\_ONE'
 
 == patterns: NOT_ILIKE TRIAL\_ONE
@@ -977,7 +977,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (lower(ti2_0.NAME) not like lower(?) escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- 'TRIAL\_ONE'
 
 == patterns: LIKE %\%%
@@ -988,7 +988,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (ti2_0.NAME like ? escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- '%\%%'
 
 == patterns: ILIKE %\%%
@@ -999,7 +999,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (lower(ti2_0.NAME) like lower(?) escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- '%\%%'
 
 == patterns: NOT_LIKE %\%%
@@ -1010,7 +1010,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (ti2_0.NAME not like ? escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- '%\%%'
 
 == patterns: NOT_ILIKE %\%%
@@ -1021,7 +1021,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (lower(ti2_0.NAME) not like lower(?) escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- '%\%%'
 
 == patterns: LIKE %\\%
@@ -1032,7 +1032,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (ti2_0.NAME like ? escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- '%\\%'
 
 == patterns: ILIKE %\\%
@@ -1043,7 +1043,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (lower(ti2_0.NAME) like lower(?) escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- '%\\%'
 
 == patterns: NOT_LIKE %\\%
@@ -1054,7 +1054,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (ti2_0.NAME not like ? escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- '%\\%'
 
 == patterns: NOT_ILIKE %\\%
@@ -1065,7 +1065,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (lower(ti2_0.NAME) not like lower(?) escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- '%\\%'
 
 == patterns: LIKE trial%
@@ -1076,7 +1076,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (ti2_0.NAME like ? escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- 'trial%'
 
 == patterns: ILIKE trial%
@@ -1087,7 +1087,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (lower(ti2_0.NAME) like lower(?) escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- 'trial%'
 
 == patterns: NOT_LIKE trial%
@@ -1098,7 +1098,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (ti2_0.NAME not like ? escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- 'trial%'
 
 == patterns: NOT_ILIKE trial%
@@ -1109,7 +1109,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (lower(ti2_0.NAME) not like lower(?) escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- 'trial%'
 
 == patterns: LIKE 
@@ -1120,7 +1120,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (ti2_0.NAME like ? escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- ''
 
 == patterns: ILIKE 
@@ -1131,7 +1131,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (lower(ti2_0.NAME) like lower(?) escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- ''
 
 == patterns: NOT_LIKE 
@@ -1142,7 +1142,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (ti2_0.NAME not like ? escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- ''
 
 == patterns: NOT_ILIKE 
@@ -1153,7 +1153,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (lower(ti2_0.NAME) not like lower(?) escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- ''
 
 == patterns: LIKE TRIAL-ONE\
@@ -1164,7 +1164,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (ti2_0.NAME like ? escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- 'TRIAL-ONE\'
 
 == patterns: ILIKE TRIAL-ONE\
@@ -1175,7 +1175,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (lower(ti2_0.NAME) like lower(?) escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- 'TRIAL-ONE\'
 
 == patterns: NOT_LIKE TRIAL-ONE\
@@ -1186,7 +1186,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (ti2_0.NAME not like ? escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- 'TRIAL-ONE\'
 
 == patterns: NOT_ILIKE TRIAL-ONE\
@@ -1197,7 +1197,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (lower(ti2_0.NAME) not like lower(?) escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- 'TRIAL-ONE\'
 
 == patterns: filter %
@@ -1214,7 +1214,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (lower(ti2_0.NAME) like (('%'||lower(?))||'%') escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- '%'
 
 == patterns: filter _
@@ -1231,7 +1231,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (lower(ti2_0.NAME) like (('%'||lower(?))||'%') escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- '_'
 
 == patterns: filter L-O
@@ -1248,7 +1248,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (lower(ti2_0.NAME) like (('%'||lower(?))||'%') escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- 'L-O'
 
 == patterns: filter l_o
@@ -1265,7 +1265,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (lower(ti2_0.NAME) like (('%'||lower(?))||'%') escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- 'l_o'
 
 == patterns: filter \
@@ -1282,7 +1282,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (lower(ti2_0.NAME) like (('%'||lower(?))||'%') escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- '\'
 
 == patterns: filter \-
@@ -1299,7 +1299,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (lower(ti2_0.NAME) like (('%'||lower(?))||'%') escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- '\-'
 
 == patterns: filter \\
@@ -1316,7 +1316,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (lower(ti2_0.NAME) like (('%'||lower(?))||'%') escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- '\\'
 
 == patterns: filter %\%
@@ -1333,7 +1333,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (lower(ti2_0.NAME) like (('%'||lower(?))||'%') escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- '%\%'
 
 == sameValues: person
@@ -3029,10 +3029,11 @@ sql, executed 1x:
 sql, executed 1x:
   select pi1_0.{18 columns}
   from PROBAND pi1_0
-  left join PROBAND_CONTACT_PARTICULARS pp1_0 on pp1_0.ID=pi1_0.PERSON_PARTICULARS_FK
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0)
-  order by pp1_0.YEAR_OF_BIRTH,pi1_0.ID
+  order by (select pcpi1_0.YEAR_OF_BIRTH
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=pi1_0.PERSON_PARTICULARS_FK),pi1_0.ID
 sql, executed 1x:
   select acpi1_0.{12 columns}
   from ANIMAL_CONTACT_PARTICULARS acpi1_0
@@ -3059,13 +3060,14 @@ sql, executed 1x:
 sql, executed 1x:
   select pi1_0.{18 columns}
   from PROBAND pi1_0
-  left join PROBAND_CONTACT_PARTICULARS pp1_0 on pp1_0.ID=pi1_0.PERSON_PARTICULARS_FK
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   where (pi2_0.ID<=?) union select distinct pi3_0.ID
   from PROBAND pi3_0
   where (pi3_0.ID>=?))
-  order by pp1_0.YEAR_OF_BIRTH,pi1_0.ID
+  order by (select pcpi1_0.YEAR_OF_BIRTH
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=pi1_0.PERSON_PARTICULARS_FK),pi1_0.ID
   offset ? rows
   fetch first ? rows only
   -- 1002, 1006, 1, 3
@@ -3086,10 +3088,11 @@ sql, executed 1x:
 sql, executed 1x:
   select pi1_0.{18 columns}
   from PROBAND pi1_0
-  left join PROBAND_CONTACT_PARTICULARS pp1_0 on pp1_0.ID=pi1_0.PERSON_PARTICULARS_FK
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0)
-  order by pp1_0.YEAR_OF_BIRTH desc,pi1_0.ID
+  order by (select pcpi1_0.YEAR_OF_BIRTH
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=pi1_0.PERSON_PARTICULARS_FK) desc,pi1_0.ID
 sql, executed 1x:
   select acpi1_0.{12 columns}
   from ANIMAL_CONTACT_PARTICULARS acpi1_0
@@ -3116,13 +3119,14 @@ sql, executed 1x:
 sql, executed 1x:
   select pi1_0.{18 columns}
   from PROBAND pi1_0
-  left join PROBAND_CONTACT_PARTICULARS pp1_0 on pp1_0.ID=pi1_0.PERSON_PARTICULARS_FK
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   where (pi2_0.ID<=?) union select distinct pi3_0.ID
   from PROBAND pi3_0
   where (pi3_0.ID>=?))
-  order by pp1_0.YEAR_OF_BIRTH desc,pi1_0.ID
+  order by (select pcpi1_0.YEAR_OF_BIRTH
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=pi1_0.PERSON_PARTICULARS_FK) desc,pi1_0.ID
   offset ? rows
   fetch first ? rows only
   -- 1002, 1006, 1, 3
@@ -3143,10 +3147,11 @@ sql, executed 1x:
 sql, executed 1x:
   select pi1_0.{18 columns}
   from PROBAND pi1_0
-  left join ANIMAL_CONTACT_PARTICULARS ap1_0 on ap1_0.ID=pi1_0.ANIMAL_PARTICULARS_FK
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0)
-  order by ap1_0.ANIMAL_NAME,pi1_0.ID
+  order by (select acpi1_0.ANIMAL_NAME
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID=pi1_0.ANIMAL_PARTICULARS_FK),pi1_0.ID
 sql, executed 1x:
   select acpi1_0.{12 columns}
   from ANIMAL_CONTACT_PARTICULARS acpi1_0
@@ -3173,13 +3178,14 @@ sql, executed 1x:
 sql, executed 1x:
   select pi1_0.{18 columns}
   from PROBAND pi1_0
-  left join ANIMAL_CONTACT_PARTICULARS ap1_0 on ap1_0.ID=pi1_0.ANIMAL_PARTICULARS_FK
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   where (pi2_0.ID<=?) union select distinct pi3_0.ID
   from PROBAND pi3_0
   where (pi3_0.ID>=?))
-  order by ap1_0.ANIMAL_NAME,pi1_0.ID
+  order by (select acpi1_0.ANIMAL_NAME
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID=pi1_0.ANIMAL_PARTICULARS_FK),pi1_0.ID
   offset ? rows
   fetch first ? rows only
   -- 1002, 1006, 1, 3
@@ -3205,10 +3211,11 @@ sql, executed 1x:
 sql, executed 1x:
   select pi1_0.{18 columns}
   from PROBAND pi1_0
-  left join ANIMAL_CONTACT_PARTICULARS ap1_0 on ap1_0.ID=pi1_0.ANIMAL_PARTICULARS_FK
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0)
-  order by ap1_0.ANIMAL_NAME desc,pi1_0.ID
+  order by (select acpi1_0.ANIMAL_NAME
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID=pi1_0.ANIMAL_PARTICULARS_FK) desc,pi1_0.ID
 sql, executed 1x:
   select acpi1_0.{12 columns}
   from ANIMAL_CONTACT_PARTICULARS acpi1_0
@@ -3235,13 +3242,14 @@ sql, executed 1x:
 sql, executed 1x:
   select pi1_0.{18 columns}
   from PROBAND pi1_0
-  left join ANIMAL_CONTACT_PARTICULARS ap1_0 on ap1_0.ID=pi1_0.ANIMAL_PARTICULARS_FK
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   where (pi2_0.ID<=?) union select distinct pi3_0.ID
   from PROBAND pi3_0
   where (pi3_0.ID>=?))
-  order by ap1_0.ANIMAL_NAME desc,pi1_0.ID
+  order by (select acpi1_0.ANIMAL_NAME
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID=pi1_0.ANIMAL_PARTICULARS_FK) desc,pi1_0.ID
   offset ? rows
   fetch first ? rows only
   -- 1002, 1006, 1, 3
@@ -3262,10 +3270,11 @@ sql, executed 1x:
 sql, executed 1x:
   select pi1_0.{18 columns}
   from PROBAND pi1_0
-  left join PROBAND_CATEGORY c1_0 on c1_0.ID=pi1_0.CATEGORY_FK
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0)
-  order by c1_0.NAME_L10N_KEY,pi1_0.ID
+  order by (select pci1_0.NAME_L10N_KEY
+  from PROBAND_CATEGORY pci1_0
+  where pci1_0.ID=pi1_0.CATEGORY_FK),pi1_0.ID
 sql, executed 1x:
   select acpi1_0.{12 columns}
   from ANIMAL_CONTACT_PARTICULARS acpi1_0
@@ -3292,13 +3301,14 @@ sql, executed 1x:
 sql, executed 1x:
   select pi1_0.{18 columns}
   from PROBAND pi1_0
-  left join PROBAND_CATEGORY c1_0 on c1_0.ID=pi1_0.CATEGORY_FK
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   where (pi2_0.ID<=?) union select distinct pi3_0.ID
   from PROBAND pi3_0
   where (pi3_0.ID>=?))
-  order by c1_0.NAME_L10N_KEY,pi1_0.ID
+  order by (select pci1_0.NAME_L10N_KEY
+  from PROBAND_CATEGORY pci1_0
+  where pci1_0.ID=pi1_0.CATEGORY_FK),pi1_0.ID
   offset ? rows
   fetch first ? rows only
   -- 1002, 1006, 1, 3
@@ -3319,10 +3329,11 @@ sql, executed 1x:
 sql, executed 1x:
   select pi1_0.{18 columns}
   from PROBAND pi1_0
-  left join PROBAND_CATEGORY c1_0 on c1_0.ID=pi1_0.CATEGORY_FK
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0)
-  order by c1_0.NAME_L10N_KEY desc,pi1_0.ID
+  order by (select pci1_0.NAME_L10N_KEY
+  from PROBAND_CATEGORY pci1_0
+  where pci1_0.ID=pi1_0.CATEGORY_FK) desc,pi1_0.ID
 sql, executed 1x:
   select acpi1_0.{12 columns}
   from ANIMAL_CONTACT_PARTICULARS acpi1_0
@@ -3349,13 +3360,14 @@ sql, executed 1x:
 sql, executed 1x:
   select pi1_0.{18 columns}
   from PROBAND pi1_0
-  left join PROBAND_CATEGORY c1_0 on c1_0.ID=pi1_0.CATEGORY_FK
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   where (pi2_0.ID<=?) union select distinct pi3_0.ID
   from PROBAND pi3_0
   where (pi3_0.ID>=?))
-  order by c1_0.NAME_L10N_KEY desc,pi1_0.ID
+  order by (select pci1_0.NAME_L10N_KEY
+  from PROBAND_CATEGORY pci1_0
+  where pci1_0.ID=pi1_0.CATEGORY_FK) desc,pi1_0.ID
   offset ? rows
   fetch first ? rows only
   -- 1002, 1006, 1, 3
@@ -3493,7 +3505,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (ti2_0.NAME=?))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- null
 
 == withoutValue: trial.name NE
@@ -3504,7 +3516,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (ti2_0.NAME<>?))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- null
 
 == withoutValue: trial.name GT
@@ -3515,7 +3527,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (ti2_0.NAME>?))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- null
 
 == withoutValue: trial.name LIKE
@@ -3526,7 +3538,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (ti2_0.NAME like ? escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- null
 
 == withoutValue: trial.name ILIKE
@@ -3537,7 +3549,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (lower(ti2_0.NAME) like lower(?) escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- null
 
 == withoutValue: trial.name NOT_LIKE
@@ -3548,7 +3560,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (ti2_0.NAME not like ? escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- null
 
 == withoutValue: trial.randomization EQ
@@ -3559,7 +3571,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (cast(ti2_0.RANDOMIZATION as varchar)=?))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- null
 
 == withoutValue: trial.randomization NE
@@ -3570,7 +3582,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (cast(ti2_0.RANDOMIZATION as varchar)<>?))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- null
 
 == withoutValue: trial.randomization GT
@@ -3581,7 +3593,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (cast(ti2_0.RANDOMIZATION as varchar)>?))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- null
 
 == withoutValue: trial.randomization LIKE
@@ -3592,7 +3604,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (cast(ti2_0.RANDOMIZATION as varchar) like ? escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- null
 
 == withoutValue: trial.randomization ILIKE
@@ -3603,7 +3615,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (lower(cast(ti2_0.RANDOMIZATION as varchar)) like lower(?) escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- null
 
 == withoutValue: trial.randomization NOT_LIKE
@@ -3614,7 +3626,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (cast(ti2_0.RANDOMIZATION as varchar) not like ? escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- null
 
 == withoutValue: trial.dutySelfAllocationLocked EQ
@@ -3625,7 +3637,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (ti2_0.DUTY_SELF_ALLOCATION_LOCKED=?))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- false
 
 == withoutValue: trial.dutySelfAllocationLocked NE
@@ -3636,7 +3648,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (ti2_0.DUTY_SELF_ALLOCATION_LOCKED<>?))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- false
 
 == withoutValue: trial.dutySelfAllocationLocked GT
@@ -3647,7 +3659,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (ti2_0.DUTY_SELF_ALLOCATION_LOCKED>?))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- false
 
 == withoutValue: trial.dutySelfAllocationLocked LIKE
@@ -3667,7 +3679,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (ti2_0.DUTY_SELF_ALLOCATION_LOCKED_UNTIL=?))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- null
 
 == withoutValue: trial.dutySelfAllocationLockedUntil NE
@@ -3678,7 +3690,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (ti2_0.DUTY_SELF_ALLOCATION_LOCKED_UNTIL<>?))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- null
 
 == withoutValue: trial.dutySelfAllocationLockedUntil GT
@@ -3689,7 +3701,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (ti2_0.DUTY_SELF_ALLOCATION_LOCKED_UNTIL>?))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- null
 
 == withoutValue: trial.dutySelfAllocationLockedUntil LIKE
@@ -3727,7 +3739,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (cast(ti2_0.BLOCKING_PERIOD as varchar)=?))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- null
 
 == withoutValue: trial.blockingPeriod NE
@@ -3738,7 +3750,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (cast(ti2_0.BLOCKING_PERIOD as varchar)<>?))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- null
 
 == withoutValue: trial.blockingPeriod GT
@@ -3749,7 +3761,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (cast(ti2_0.BLOCKING_PERIOD as varchar)>?))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- null
 
 == withoutValue: trial.blockingPeriod LIKE
@@ -3760,7 +3772,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (cast(ti2_0.BLOCKING_PERIOD as varchar) like ? escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- null
 
 == withoutValue: trial.blockingPeriod ILIKE
@@ -3771,7 +3783,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (lower(cast(ti2_0.BLOCKING_PERIOD as varchar)) like lower(?) escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- null
 
 == withoutValue: trial.blockingPeriod NOT_LIKE
@@ -3782,7 +3794,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (cast(ti2_0.BLOCKING_PERIOD as varchar) not like ? escape '\'))
-  order by (ti1_0.ID+0)
+  order by ti1_0.ID
   -- null
 
 == withoutValue: inputField.floatPreset
@@ -3796,7 +3808,7 @@ sql, executed 1x:
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
   where (ifi2_0.DATE_PRESET=?))
-  order by (ifi1_0.ID+0)
+  order by ifi1_0.ID
   -- null
 
 == withoutValue: inputField.timePreset

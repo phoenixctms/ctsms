@@ -21,7 +21,7 @@ sql, executed 1x:
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
   where (ifi2_0.ID=? or ifi2_0.ID=?))
-  order by (ifi1_0.ID+0)
+  order by ifi1_0.ID
   -- 7001, 7003
 
 == findByCriteria: two criterions, second page by name

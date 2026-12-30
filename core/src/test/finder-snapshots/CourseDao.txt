@@ -21,7 +21,7 @@ sql, executed 1x:
   where ci1_0.ID in (select distinct ci2_0.ID
   from COURSE ci2_0
   where (ci2_0.CATEGORY_FK=? or ci2_0.ID=?))
-  order by (ci1_0.ID+0)
+  order by ci1_0.ID
   -- 6003, 5003
 
 == findByCriteria: two criterions, second page by name

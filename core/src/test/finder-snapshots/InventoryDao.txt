@@ -21,7 +21,7 @@ sql, executed 1x:
   where ii1_0.ID in (select distinct ii2_0.ID
   from INVENTORY ii2_0
   where (ii2_0.ID=? or ii2_0.ID=?))
-  order by (ii1_0.ID+0)
+  order by ii1_0.ID
   -- 5005, 6041
 
 == findByCriteria: two criterions, second page by name
