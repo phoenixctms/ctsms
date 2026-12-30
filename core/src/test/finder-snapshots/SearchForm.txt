@@ -3497,6 +3497,128 @@ sql, executed 1x:
   where pcpi1_0.ID = any (?)
   -- array[1108, 1107]
 
+== sortByRecordOfOtherRecord: keyPair.user
+count: 4
+User in this order: 121 122 9171 9172
+row count: 4
+sql, executed 1x:
+  select count(*)
+  from (select distinct ui1_0.ID
+  from users ui1_0) resultset1_0(c0)
+sql, executed 1x:
+  select ui1_0.{45 columns}
+  from users ui1_0
+  where ui1_0.ID in (select distinct ui2_0.ID
+  from users ui2_0)
+  order by (select u1_0.ID
+  from KEY_PAIR kpi1_0
+  join users u1_0 on kpi1_0.ID=u1_0.KEY_PAIR_FK
+  where kpi1_0.ID=ui1_0.KEY_PAIR_FK),ui1_0.ID
+sql, executed 1x:
+  select kpi1_0.{10 columns}
+  from KEY_PAIR kpi1_0
+  where kpi1_0.ID = any (?)
+  -- array[9173, 111, 112, 9174]
+sql, executed 4x:
+  select ui1_0.{45 columns}
+  from users ui1_0
+  where ui1_0.KEY_PAIR_FK=?
+  -- 111
+  -- 112
+  -- 9173
+  -- 9174
+
+== sortByRecordOfOtherRecord: keyPair.user, descending
+count: 4
+User in this order: 9172 9171 122 121
+row count: 4
+sql, executed 1x:
+  select count(*)
+  from (select distinct ui1_0.ID
+  from users ui1_0) resultset1_0(c0)
+sql, executed 1x:
+  select ui1_0.{45 columns}
+  from users ui1_0
+  where ui1_0.ID in (select distinct ui2_0.ID
+  from users ui2_0)
+  order by (select u1_0.ID
+  from KEY_PAIR kpi1_0
+  join users u1_0 on kpi1_0.ID=u1_0.KEY_PAIR_FK
+  where kpi1_0.ID=ui1_0.KEY_PAIR_FK) desc,ui1_0.ID
+sql, executed 1x:
+  select kpi1_0.{10 columns}
+  from KEY_PAIR kpi1_0
+  where kpi1_0.ID = any (?)
+  -- array[9173, 9174, 112, 111]
+sql, executed 4x:
+  select ui1_0.{45 columns}
+  from users ui1_0
+  where ui1_0.KEY_PAIR_FK=?
+  -- 111
+  -- 112
+  -- 9173
+  -- 9174
+
+== sortByRecordOfOtherRecord: identity.department
+count: 4
+User in this order: 9171 9172 121 122
+row count: 4
+sql, executed 1x:
+  select count(*)
+  from (select distinct ui1_0.ID
+  from users ui1_0) resultset1_0(c0)
+sql, executed 1x:
+  select ui1_0.{45 columns}
+  from users ui1_0
+  where ui1_0.ID in (select distinct ui2_0.ID
+  from users ui2_0)
+  order by (select si1_0.DEPARTMENT_FK
+  from STAFF si1_0
+  where si1_0.ID=ui1_0.IDENTITY_FK),ui1_0.ID
+sql, executed 1x:
+  select kpi1_0.{10 columns}
+  from KEY_PAIR kpi1_0
+  where kpi1_0.ID = any (?)
+  -- array[9173, 9174, 111, 112]
+sql, executed 4x:
+  select ui1_0.{45 columns}
+  from users ui1_0
+  where ui1_0.KEY_PAIR_FK=?
+  -- 111
+  -- 112
+  -- 9173
+  -- 9174
+
+== sortByRecordOfOtherRecord: identity.department, descending
+count: 4
+User in this order: 121 122 9171 9172
+row count: 4
+sql, executed 1x:
+  select count(*)
+  from (select distinct ui1_0.ID
+  from users ui1_0) resultset1_0(c0)
+sql, executed 1x:
+  select ui1_0.{45 columns}
+  from users ui1_0
+  where ui1_0.ID in (select distinct ui2_0.ID
+  from users ui2_0)
+  order by (select si1_0.DEPARTMENT_FK
+  from STAFF si1_0
+  where si1_0.ID=ui1_0.IDENTITY_FK) desc,ui1_0.ID
+sql, executed 1x:
+  select kpi1_0.{10 columns}
+  from KEY_PAIR kpi1_0
+  where kpi1_0.ID = any (?)
+  -- array[9173, 111, 112, 9174]
+sql, executed 4x:
+  select ui1_0.{45 columns}
+  from users ui1_0
+  where ui1_0.KEY_PAIR_FK=?
+  -- 111
+  -- 112
+  -- 9173
+  -- 9174
+
 == withoutValue: trial.name EQ
 value: ''
 sql, executed 1x:
