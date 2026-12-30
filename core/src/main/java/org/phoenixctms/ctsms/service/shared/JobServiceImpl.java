@@ -499,21 +499,21 @@ public class JobServiceImpl extends JobServiceBase {
 		switch (job.getType().getModule()) {
 			case TRIAL_JOB:
 				Trial trial = job.getTrial();
-				trial.removeJobs(job);
+				ServiceUtil.removeFromInverseCollection(trial.getJobs(), job);
 				job.setTrial(null);
 				jobDao.remove(job);
 				logSystemMessage(trial, result.getTrial(), now, user, SystemMessageCodes.JOB_DELETED, journalJob, null, journalEntryDao);
 				break;
 			case PROBAND_JOB:
 				Proband proband = job.getProband();
-				proband.removeJobs(job);
+				ServiceUtil.removeFromInverseCollection(proband.getJobs(), job);
 				job.setProband(null);
 				jobDao.remove(job);
 				logSystemMessage(proband, result.getProband(), now, user, SystemMessageCodes.JOB_DELETED, journalJob, null, journalEntryDao);
 				break;
 			case INPUT_FIELD_JOB:
 				InputField inputField = job.getInputField();
-				inputField.removeJobs(job);
+				ServiceUtil.removeFromInverseCollection(inputField.getJobs(), job);
 				job.setInputField(null);
 				jobDao.remove(job);
 				logSystemMessage(inputField, result.getInputField(), now, user, SystemMessageCodes.JOB_DELETED, journalJob, null, journalEntryDao);
@@ -534,7 +534,7 @@ public class JobServiceImpl extends JobServiceBase {
 			case MASS_MAIL_CRITERIA_JOB:
 			case DEPARTMENT_CRITERIA_JOB:
 				Criteria criteria = job.getCriteria();
-				criteria.removeJobs(job);
+				ServiceUtil.removeFromInverseCollection(criteria.getJobs(), job);
 				job.setCriteria(null);
 				jobDao.remove(job);
 				logSystemMessage(criteria, result.getCriteria(), now, user, SystemMessageCodes.JOB_DELETED, journalJob, null, journalEntryDao);

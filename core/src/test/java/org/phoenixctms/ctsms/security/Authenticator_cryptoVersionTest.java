@@ -72,6 +72,7 @@ public class Authenticator_cryptoVersionTest {
 				case "load":
 					return user;
 				case "refresh":
+				case "lock":
 					return null;
 				case "toUserInheritedVO":
 					UserInheritedVO inheritedUser = new UserInheritedVO();
@@ -180,7 +181,11 @@ public class Authenticator_cryptoVersionTest {
 	private String authenticationError(AuthenticationVO auth, boolean logon) throws Exception {
 		CoreUtil.clearUserContext();
 		try {
-			authenticator.authenticate(auth, logon, METHOD);
+			if (logon) {
+				authenticator.logon(auth, METHOD).count(); // countOnly: see LogonConcurrencyTest
+			} else {
+				authenticator.authenticate(auth, METHOD);
+			}
 		} catch (AuthenticationException e) {
 			return e.getErrorCode();
 		}

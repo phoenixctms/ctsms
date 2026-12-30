@@ -69,7 +69,7 @@ public class JobRunner {
 	private void authenticate(AuthenticationVO auth) {
 		try {
 			// the credentials of a JWT are resolved into auth on the first authentication:
-			authenticator.authenticate(auth, false);
+			authenticator.authenticate(auth);
 		} catch (Exception e) {
 			throw new IllegalArgumentException(e.getMessage(), e);
 		}

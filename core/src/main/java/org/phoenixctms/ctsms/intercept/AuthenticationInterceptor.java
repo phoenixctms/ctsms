@@ -34,7 +34,7 @@ public class AuthenticationInterceptor implements MethodBeforeAdvice, AfterRetur
 
 	@Override
 	public void before(Method method, Object[] args, Object object) throws Throwable {
-		authenticator.authenticate(getAuthentication(args), false, CoreUtil.getServiceMethodName(method));
+		authenticator.authenticate(getAuthentication(args), CoreUtil.getServiceMethodName(method));
 	}
 
 	public void setAuthenticator(Authenticator authenticator) {

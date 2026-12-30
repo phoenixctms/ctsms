@@ -324,6 +324,9 @@
 		id="authenticator"
 		class="org.phoenixctms.ctsms.security.Authenticator">
 		<property
+			name="sessionFactory"
+			ref="sessionFactory" />
+		<property
 			name="signatureDao"
 			ref="signatureDao" />
 		<property

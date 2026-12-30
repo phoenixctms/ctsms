@@ -1691,7 +1691,7 @@ public class ProbandServiceImpl
 		Timestamp now = new Timestamp(System.currentTimeMillis());
 		User user = CoreUtil.getUser();
 		JournalEntryDao journalEntryDao = this.getJournalEntryDao();
-		proband.removeBankAccounts(bankAccount);
+		ServiceUtil.removeFromInverseCollection(proband.getBankAccounts(), bankAccount);
 		bankAccount.setProband(null);
 		MoneyTransferDao moneyTransferDao = this.getMoneyTransferDao();
 		Iterator<MoneyTransfer> moneyTransfersIt = bankAccount.getMoneyTransfers().iterator();
@@ -1702,12 +1702,12 @@ public class ProbandServiceImpl
 			if (trial != null) {
 				ServiceUtil.checkTrialLocked(trial);
 				logSystemMessage(trial, result.getProband(), now, user, SystemMessageCodes.BANK_ACCOUNT_DELETED_MONEY_TRANSFER_DELETED, moneyTransferVO, null, journalEntryDao);
-				trial.removePayoffs(moneyTransfer);
+				ServiceUtil.removeFromInverseCollection(trial.getPayoffs(), moneyTransfer);
 			}
 			moneyTransfer.setBankAccount(null);
 			moneyTransferDao.remove(moneyTransfer);
 			moneyTransfer.setProband(null);
-			proband.removeMoneyTransfers(moneyTransfer);
+			ServiceUtil.removeFromInverseCollection(proband.getMoneyTransfers(), moneyTransfer);
 			ServiceUtil.logSystemMessage(proband, result.getProband(), now, user, SystemMessageCodes.BANK_ACCOUNT_DELETED_MONEY_TRANSFER_DELETED, moneyTransferVO, null,
 					journalEntryDao);
 		}
@@ -1735,9 +1735,9 @@ public class ProbandServiceImpl
 		User user = CoreUtil.getUser();
 		JournalEntryDao journalEntryDao = this.getJournalEntryDao();
 		AlphaId alphaId = diagnosis.getCode();
-		alphaId.removeDiagnoses(diagnosis);
+		ServiceUtil.removeFromInverseCollection(alphaId.getDiagnoses(), diagnosis);
 		diagnosis.setCode(null);
-		proband.removeDiagnoses(diagnosis);
+		ServiceUtil.removeFromInverseCollection(proband.getDiagnoses(), diagnosis);
 		diagnosis.setProband(null);
 		MedicationDao medicationDao = this.getMedicationDao();
 		Iterator<Medication> medicationsIt = diagnosis.getMedications().iterator();
@@ -1770,14 +1770,14 @@ public class ProbandServiceImpl
 		User user = CoreUtil.getUser();
 		Diagnosis diagnosis = medication.getDiagnosis();
 		Procedure procedure = medication.getProcedure();
-		proband.removeMedications(medication);
+		ServiceUtil.removeFromInverseCollection(proband.getMedications(), medication);
 		medication.setProband(null);
 		if (diagnosis != null) {
-			diagnosis.removeMedications(medication);
+			ServiceUtil.removeFromInverseCollection(diagnosis.getMedications(), medication);
 			medication.setDiagnosis(null);
 		}
 		if (procedure != null) {
-			procedure.removeMedications(medication);
+			ServiceUtil.removeFromInverseCollection(procedure.getMedications(), medication);
 			medication.setProcedure(null);
 		}
 		medicationDao.remove(medication);
@@ -1801,13 +1801,13 @@ public class ProbandServiceImpl
 		Trial trial = moneyTransfer.getTrial();
 		if (trial != null) {
 			ServiceUtil.checkTrialLocked(trial);
-			trial.removePayoffs(moneyTransfer);
+			ServiceUtil.removeFromInverseCollection(trial.getPayoffs(), moneyTransfer);
 			moneyTransfer.setTrial(null);
 		}
-		proband.removeMoneyTransfers(moneyTransfer);
+		ServiceUtil.removeFromInverseCollection(proband.getMoneyTransfers(), moneyTransfer);
 		moneyTransfer.setProband(null);
 		if (bankAccount != null) {
-			bankAccount.removeMoneyTransfers(moneyTransfer);
+			ServiceUtil.removeFromInverseCollection(bankAccount.getMoneyTransfers(), moneyTransfer);
 			moneyTransfer.setBankAccount(null);
 		}
 		moneyTransferDao.remove(moneyTransfer);
@@ -1923,7 +1923,7 @@ public class ProbandServiceImpl
 		if (address.isWireTransfer() && addressDao.getCount(address.getProband().getId(), null, null, false) > 0) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.CANNOT_DELETE_WIRE_TRANSFER_PROBAND_ADDRESS);
 		}
-		proband.removeAddresses(address);
+		ServiceUtil.removeFromInverseCollection(proband.getAddresses(), address);
 		address.setProband(null);
 		addressDao.remove(address);
 		Timestamp now = new Timestamp(System.currentTimeMillis());
@@ -1943,7 +1943,7 @@ public class ProbandServiceImpl
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.CANNOT_DECRYPT_PROBAND_CONTACT_DETAIL_VALUE);
 		}
 		ServiceUtil.checkProbandLocked(proband);
-		proband.removeContactDetailValues(contactValue);
+		ServiceUtil.removeFromInverseCollection(proband.getContactDetailValues(), contactValue);
 		contactValue.setProband(null);
 		contactValueDao.remove(contactValue);
 		Timestamp now = new Timestamp(System.currentTimeMillis());
@@ -1963,7 +1963,7 @@ public class ProbandServiceImpl
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.CANNOT_DECRYPT_PROBAND_STATUS_ENTRY);
 		}
 		ServiceUtil.checkProbandLocked(proband);
-		proband.removeStatusEntries(statusEntry);
+		ServiceUtil.removeFromInverseCollection(proband.getStatusEntries(), statusEntry);
 		statusEntry.setProband(null);
 		ServiceUtil.removeNotifications(statusEntry.getNotifications(), this.getNotificationDao(), this.getNotificationRecipientDao());
 		statusEntryDao.remove(statusEntry);
@@ -1984,7 +1984,7 @@ public class ProbandServiceImpl
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.CANNOT_DECRYPT_PROBAND_TAG_VALUE);
 		}
 		ServiceUtil.checkProbandLocked(proband);
-		proband.removeTagValues(tagValue);
+		ServiceUtil.removeFromInverseCollection(proband.getTagValues(), tagValue);
 		tagValue.setProband(null);
 		tagValueDao.remove(tagValue);
 		Timestamp now = new Timestamp(System.currentTimeMillis());
@@ -2011,9 +2011,9 @@ public class ProbandServiceImpl
 		User user = CoreUtil.getUser();
 		JournalEntryDao journalEntryDao = this.getJournalEntryDao();
 		OpsCode opsCode = procedure.getCode();
-		opsCode.removeProcedures(procedure);
+		ServiceUtil.removeFromInverseCollection(opsCode.getProcedures(), procedure);
 		procedure.setCode(null);
-		proband.removeProcedures(procedure);
+		ServiceUtil.removeFromInverseCollection(proband.getProcedures(), procedure);
 		procedure.setProband(null);
 		MedicationDao medicationDao = this.getMedicationDao();
 		Iterator<Medication> medicationsIt = procedure.getMedications().iterator();

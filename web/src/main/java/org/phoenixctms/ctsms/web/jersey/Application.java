@@ -16,7 +16,7 @@ public class Application extends PackagesResourceConfig {
 
 	public Application() {
 		super(Settings.WEB_ROOT_PACKAGE_NAME + ".jersey"); //Jersey 1.19 class bytecode reader is hardcoded for 1.8 .class files
-		BeanConfig beanConfig = new BeanConfig();
+		BeanConfig beanConfig = new RestApiConfig();
 		beanConfig.setSchemes(new String[] { WebUtil.getHttpScheme() });
 		beanConfig.setHost(WebUtil.getHttpHost());
 		beanConfig.setBasePath("/" + WebUtil.REST_API_PATH);
