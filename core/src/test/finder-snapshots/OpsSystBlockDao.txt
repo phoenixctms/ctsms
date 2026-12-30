@@ -2,32 +2,32 @@
 count: 1
 in this order: 'Endoscopy'
 sql, executed 1x:
-  select distinct opssystblo0_.PREFERRED_RUBRIC_LABEL as col_0_0_
-  from OPS_SYST_BLOCK opssystblo0_
-  where (opssystblo0_.PREFERRED_RUBRIC_LABEL ilike ?)=true and opssystblo0_.PREFERRED_RUBRIC_LABEL<>? and (opssystblo0_.PREFERRED_RUBRIC_LABEL is not null)
-  order by opssystblo0_.PREFERRED_RUBRIC_LABEL asc
-  limit ?
+  select distinct osbi1_0.PREFERRED_RUBRIC_LABEL
+  from OPS_SYST_BLOCK osbi1_0
+  where (osbi1_0.PREFERRED_RUBRIC_LABEL ilike ?)=true and not(((osbi1_0.PREFERRED_RUBRIC_LABEL=? or osbi1_0.PREFERRED_RUBRIC_LABEL is null)))
+  order by osbi1_0.PREFERRED_RUBRIC_LABEL
+  fetch first ? rows only
   -- '%endo%', '', 100
 
 == findBlockPreferredRubricLabels: no label
 count: 2
 in this order: 'Endoscopy' 'Surgery of the digestive tract'
 sql, executed 1x:
-  select distinct opssystblo0_.PREFERRED_RUBRIC_LABEL as col_0_0_
-  from OPS_SYST_BLOCK opssystblo0_
-  where opssystblo0_.PREFERRED_RUBRIC_LABEL<>? and (opssystblo0_.PREFERRED_RUBRIC_LABEL is not null) and opssystblo0_.PREFERRED_RUBRIC_LABEL<>? and (opssystblo0_.PREFERRED_RUBRIC_LABEL is not null)
-  order by opssystblo0_.PREFERRED_RUBRIC_LABEL asc
-  limit ?
+  select distinct osbi1_0.PREFERRED_RUBRIC_LABEL
+  from OPS_SYST_BLOCK osbi1_0
+  where not(((osbi1_0.PREFERRED_RUBRIC_LABEL=? or osbi1_0.PREFERRED_RUBRIC_LABEL is null))) and not(((osbi1_0.PREFERRED_RUBRIC_LABEL=? or osbi1_0.PREFERRED_RUBRIC_LABEL is null)))
+  order by osbi1_0.PREFERRED_RUBRIC_LABEL
+  fetch first ? rows only
   -- '', '', 100
 
 == findBlockPreferredRubricLabels: no label, limit 1
 count: 1
 in this order: 'Endoscopy'
 sql, executed 1x:
-  select distinct opssystblo0_.PREFERRED_RUBRIC_LABEL as col_0_0_
-  from OPS_SYST_BLOCK opssystblo0_
-  where opssystblo0_.PREFERRED_RUBRIC_LABEL<>? and (opssystblo0_.PREFERRED_RUBRIC_LABEL is not null) and opssystblo0_.PREFERRED_RUBRIC_LABEL<>? and (opssystblo0_.PREFERRED_RUBRIC_LABEL is not null)
-  order by opssystblo0_.PREFERRED_RUBRIC_LABEL asc
-  limit ?
+  select distinct osbi1_0.PREFERRED_RUBRIC_LABEL
+  from OPS_SYST_BLOCK osbi1_0
+  where not(((osbi1_0.PREFERRED_RUBRIC_LABEL=? or osbi1_0.PREFERRED_RUBRIC_LABEL is null))) and not(((osbi1_0.PREFERRED_RUBRIC_LABEL=? or osbi1_0.PREFERRED_RUBRIC_LABEL is null)))
+  order by osbi1_0.PREFERRED_RUBRIC_LABEL
+  fetch first ? rows only
   -- '', '', 1
 

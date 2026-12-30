@@ -1,10 +1,10 @@
 == findByRestriction: restriction
 CriterionRestriction value: 729
 sql, executed 1x:
-  select criterionr0_.ID, criterionr0_.RESTRICTION, criterionr0_.NAME_L10N_KEY
-  from CRITERION_RESTRICTION criterionr0_
-  where criterionr0_.RESTRICTION=?
-  limit ?
+  select cri1_0.ID,cri1_0.NAME_L10N_KEY,cri1_0.RESTRICTION
+  from CRITERION_RESTRICTION cri1_0
+  where cri1_0.RESTRICTION=?
+  fetch first ? rows only
   -- 'ILIKE', 1
 
 == findByRestriction: null

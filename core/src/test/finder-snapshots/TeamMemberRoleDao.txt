@@ -2,33 +2,33 @@
 count: 2
 TeamMemberRole in any order: 803 9021
 sql, executed 1x:
-  select teammember0_.{4 columns}
-  from TEAM_MEMBER_ROLE teammember0_
+  select tmri1_0.{4 columns}
+  from TEAM_MEMBER_ROLE tmri1_0
 
 == findByVisibleId: visible
 count: 1
 TeamMemberRole in any order: 803
 sql, executed 1x:
-  select teammember0_.{4 columns}
-  from TEAM_MEMBER_ROLE teammember0_
-  where teammember0_.VISIBLE=?
+  select tmri1_0.{4 columns}
+  from TEAM_MEMBER_ROLE tmri1_0
+  where tmri1_0.VISIBLE=?
   -- true
 
 == findByVisibleId: visible, or the id of a hidden one
 count: 2
 TeamMemberRole in any order: 803 9021
 sql, executed 1x:
-  select teammember0_.{4 columns}
-  from TEAM_MEMBER_ROLE teammember0_
-  where teammember0_.VISIBLE=? or teammember0_.ID=?
+  select tmri1_0.{4 columns}
+  from TEAM_MEMBER_ROLE tmri1_0
+  where (tmri1_0.VISIBLE=? or tmri1_0.ID=?)
   -- true, 9021
 
 == findByVisibleId: id only
 count: 2
 TeamMemberRole in any order: 803 9021
 sql, executed 1x:
-  select teammember0_.{4 columns}
-  from TEAM_MEMBER_ROLE teammember0_
-  where teammember0_.VISIBLE=? or teammember0_.VISIBLE=? or teammember0_.ID=?
+  select tmri1_0.{4 columns}
+  from TEAM_MEMBER_ROLE tmri1_0
+  where ((tmri1_0.VISIBLE=? or tmri1_0.VISIBLE=?) or tmri1_0.ID=?)
   -- true, false, 9021
 

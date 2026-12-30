@@ -2,78 +2,78 @@
 count: 3
 MimeType in any order: 5201 5202 8361
 sql, executed 1x:
-  select mimetypeim0_.{6 columns}
-  from MIME_TYPE mimetypeim0_
+  select mti1_0.{6 columns}
+  from MIME_TYPE mti1_0
 
 == findByMimeTypeModule: type
 count: 2
 MimeType in any order: 5202 8361
 sql, executed 1x:
-  select mimetypeim0_.{6 columns}
-  from MIME_TYPE mimetypeim0_
-  where mimetypeim0_.MIME_TYPE=?
+  select mti1_0.{6 columns}
+  from MIME_TYPE mti1_0
+  where mti1_0.MIME_TYPE=?
   -- 'image/png'
 
 == findByMimeTypeModule: type, module
 count: 1
 MimeType in any order: 8361
 sql, executed 1x:
-  select mimetypeim0_.{6 columns}
-  from MIME_TYPE mimetypeim0_
-  where mimetypeim0_.MIME_TYPE=? and mimetypeim0_.MODULE=?
+  select mti1_0.{6 columns}
+  from MIME_TYPE mti1_0
+  where mti1_0.MIME_TYPE=? and mti1_0.MODULE=?
   -- 'image/png', 'STAFF_IMAGE'
 
 == findByMimeTypeModule: empty type, module
 count: 2
 MimeType in any order: 5201 5202
 sql, executed 1x:
-  select mimetypeim0_.{6 columns}
-  from MIME_TYPE mimetypeim0_
-  where mimetypeim0_.MODULE=?
+  select mti1_0.{6 columns}
+  from MIME_TYPE mti1_0
+  where mti1_0.MODULE=?
   -- 'TRIAL_DOCUMENT'
 
 == findFileNameExtensions: all
 count: 2
 in any order: '*.pdf' '*.png'
 sql, executed 1x:
-  select distinct mimetypeim0_.FILE_NAME_EXTENSIONS as col_0_0_
-  from MIME_TYPE mimetypeim0_
+  select distinct mti1_0.FILE_NAME_EXTENSIONS
+  from MIME_TYPE mti1_0
 
 == findFileNameExtensions: module
 count: 2
 in any order: '*.pdf' '*.png'
 sql, executed 1x:
-  select distinct mimetypeim0_.FILE_NAME_EXTENSIONS as col_0_0_
-  from MIME_TYPE mimetypeim0_
-  where mimetypeim0_.MODULE=?
+  select distinct mti1_0.FILE_NAME_EXTENSIONS
+  from MIME_TYPE mti1_0
+  where mti1_0.MODULE=?
   -- 'TRIAL_DOCUMENT'
 
 == findFileNameExtensions: module, no images
 count: 1
 in any order: '*.pdf'
 sql, executed 1x:
-  select distinct mimetypeim0_.FILE_NAME_EXTENSIONS as col_0_0_
-  from MIME_TYPE mimetypeim0_
-  where mimetypeim0_.MODULE=? and mimetypeim0_.IMAGE=?
+  select distinct mti1_0.FILE_NAME_EXTENSIONS
+  from MIME_TYPE mti1_0
+  where mti1_0.MODULE=? and mti1_0.IMAGE=?
   -- 'TRIAL_DOCUMENT', false
 
 == getCount: all
 value: 3
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from MIME_TYPE mimetypeim0_
+  select count(*)
+  from MIME_TYPE mti1_0
 
 == getCount: type, module
 value: 1
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from MIME_TYPE mimetypeim0_
-  where mimetypeim0_.MIME_TYPE=? and mimetypeim0_.MODULE=?
+  select count(*)
+  from MIME_TYPE mti1_0
+  where mti1_0.MIME_TYPE=? and mti1_0.MODULE=?
   -- 'image/png', 'TRIAL_DOCUMENT'
 
 == getCount: empty type
 value: 3
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from MIME_TYPE mimetypeim0_
+  select count(*)
+  from MIME_TYPE mti1_0
 

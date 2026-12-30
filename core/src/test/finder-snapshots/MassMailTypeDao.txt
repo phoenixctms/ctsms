@@ -2,42 +2,42 @@
 count: 2
 MassMailType in any order: 4702 5401
 sql, executed 1x:
-  select massmailty0_.{8 columns}
-  from MASS_MAIL_TYPE massmailty0_
+  select mmti1_0.{8 columns}
+  from MASS_MAIL_TYPE mmti1_0
 
 == findByVisibleId: visible
 count: 1
 MassMailType in any order: 4702
 sql, executed 1x:
-  select massmailty0_.{8 columns}
-  from MASS_MAIL_TYPE massmailty0_
-  where massmailty0_.VISIBLE=?
+  select mmti1_0.{8 columns}
+  from MASS_MAIL_TYPE mmti1_0
+  where mmti1_0.VISIBLE=?
   -- true
 
 == findByVisibleId: not visible
 count: 1
 MassMailType in any order: 5401
 sql, executed 1x:
-  select massmailty0_.{8 columns}
-  from MASS_MAIL_TYPE massmailty0_
-  where massmailty0_.VISIBLE=?
+  select mmti1_0.{8 columns}
+  from MASS_MAIL_TYPE mmti1_0
+  where mmti1_0.VISIBLE=?
   -- false
 
 == findByVisibleId: visible, or the id of a hidden one
 count: 2
 MassMailType in any order: 4702 5401
 sql, executed 1x:
-  select massmailty0_.{8 columns}
-  from MASS_MAIL_TYPE massmailty0_
-  where massmailty0_.VISIBLE=? or massmailty0_.ID=?
+  select mmti1_0.{8 columns}
+  from MASS_MAIL_TYPE mmti1_0
+  where (mmti1_0.VISIBLE=? or mmti1_0.ID=?)
   -- true, 5401
 
 == findByVisibleId: id only
 count: 2
 MassMailType in any order: 4702 5401
 sql, executed 1x:
-  select massmailty0_.{8 columns}
-  from MASS_MAIL_TYPE massmailty0_
-  where massmailty0_.VISIBLE=? or massmailty0_.VISIBLE=? or massmailty0_.ID=?
+  select mmti1_0.{8 columns}
+  from MASS_MAIL_TYPE mmti1_0
+  where ((mmti1_0.VISIBLE=? or mmti1_0.VISIBLE=?) or mmti1_0.ID=?)
   -- true, false, 5401
 

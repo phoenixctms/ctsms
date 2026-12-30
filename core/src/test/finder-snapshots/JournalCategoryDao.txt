@@ -2,51 +2,51 @@
 count: 3
 JournalCategory in any order: 5011 5012 807
 sql, executed 1x:
-  select journalcat0_.{8 columns}
-  from JOURNAL_CATEGORY journalcat0_
+  select jci1_0.{8 columns}
+  from JOURNAL_CATEGORY jci1_0
 
 == findByModuleVisibleId: module
 count: 1
 JournalCategory in any order: 5011
 sql, executed 1x:
-  select journalcat0_.{8 columns}
-  from JOURNAL_CATEGORY journalcat0_
-  where journalcat0_.MODULE=?
+  select jci1_0.{8 columns}
+  from JOURNAL_CATEGORY jci1_0
+  where jci1_0.MODULE=?
   -- 'PROBAND_JOURNAL'
 
 == findByModuleVisibleId: visible, or the id of a hidden one
 count: 3
 JournalCategory in any order: 5011 5012 807
 sql, executed 1x:
-  select journalcat0_.{8 columns}
-  from JOURNAL_CATEGORY journalcat0_
-  where journalcat0_.VISIBLE=? or journalcat0_.ID=?
+  select jci1_0.{8 columns}
+  from JOURNAL_CATEGORY jci1_0
+  where (jci1_0.VISIBLE=? or jci1_0.ID=?)
   -- true, 5012
 
 == findPreset: all
 JournalCategory value: 807
 sql, executed 1x:
-  select journalcat0_.{8 columns}
-  from JOURNAL_CATEGORY journalcat0_
-  where journalcat0_.VISIBLE=? and journalcat0_.PRESET=?
-  limit ?
+  select jci1_0.{8 columns}
+  from JOURNAL_CATEGORY jci1_0
+  where jci1_0.VISIBLE=? and jci1_0.PRESET=?
+  fetch first ? rows only
   -- true, true, 1
 
 == findPreset: module
 JournalCategory value: 807
 sql, executed 1x:
-  select journalcat0_.{8 columns}
-  from JOURNAL_CATEGORY journalcat0_
-  where journalcat0_.MODULE=? and journalcat0_.VISIBLE=? and journalcat0_.PRESET=?
-  limit ?
+  select jci1_0.{8 columns}
+  from JOURNAL_CATEGORY jci1_0
+  where jci1_0.MODULE=? and jci1_0.VISIBLE=? and jci1_0.PRESET=?
+  fetch first ? rows only
   -- 'TRIAL_JOURNAL', true, true, 1
 
 == findPreset: module without a preset
 value: null
 sql, executed 1x:
-  select journalcat0_.{8 columns}
-  from JOURNAL_CATEGORY journalcat0_
-  where journalcat0_.MODULE=? and journalcat0_.VISIBLE=? and journalcat0_.PRESET=?
-  limit ?
+  select jci1_0.{8 columns}
+  from JOURNAL_CATEGORY jci1_0
+  where jci1_0.MODULE=? and jci1_0.VISIBLE=? and jci1_0.PRESET=?
+  fetch first ? rows only
   -- 'PROBAND_JOURNAL', true, true, 1
 

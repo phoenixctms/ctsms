@@ -2,104 +2,104 @@
 count: 4
 Permission in any order: 8292 8293 8294 8295
 sql, executed 1x:
-  select permission0_.{9 columns}
-  from PERMISSION permission0_
+  select pi1_0.{9 columns}
+  from PERMISSION pi1_0
 
 == findByServiceMethodUser: method
 count: 2
 Permission in any order: 8292 8293
 sql, executed 1x:
-  select permission0_.{9 columns}
-  from PERMISSION permission0_
-  where permission0_.SERVICE_METHOD=?
+  select pi1_0.{9 columns}
+  from PERMISSION pi1_0
+  where pi1_0.SERVICE_METHOD=?
   -- 'TrialService.getTrial'
 
 == findByServiceMethodUser: active permissions
 count: 4
 Permission in any order: 8292 8292 8293 8294
 sql, executed 1x:
-  select permission0_.ID, profileper1_.ID, permission0_.{8 columns}, profileper1_.PROFILE, profileper1_.ACTIVE, profileper1_.PERMISSION_FK
-  from PERMISSION permission0_
-  left outer join PROFILE_PERMISSION profileper1_ on permission0_.ID=profileper1_.PERMISSION_FK
-  where profileper1_.ACTIVE=?
+  select pi1_0.{9 columns},pp1_0.{4 columns}
+  from PERMISSION pi1_0
+  left join PROFILE_PERMISSION pp1_0 on pi1_0.ID=pp1_0.PERMISSION_FK
+  where pp1_0.ACTIVE=?
   -- true
 
 == findByServiceMethodUser: method, user
 count: 3
 Permission in any order: 8292 8292 8293
 sql, executed 1x:
-  select permission0_.ID, profileper1_.ID, permission0_.{8 columns}, profileper1_.PROFILE, profileper1_.ACTIVE, profileper1_.PERMISSION_FK
-  from PERMISSION permission0_
-  left outer join PROFILE_PERMISSION profileper1_ on permission0_.ID=profileper1_.PERMISSION_FK
-  where permission0_.SERVICE_METHOD=? and (profileper1_.PROFILE in (select userpermis2_.PROFILE
-  from USER_PERMISSION_PROFILE userpermis2_
-  where userpermis2_.USER_FK=?))
+  select pi1_0.{9 columns},pp1_0.{4 columns}
+  from PERMISSION pi1_0
+  left join PROFILE_PERMISSION pp1_0 on pi1_0.ID=pp1_0.PERMISSION_FK
+  where pi1_0.SERVICE_METHOD=? and pp1_0.PROFILE in (select uppi1_0.PROFILE
+  from USER_PERMISSION_PROFILE uppi1_0
+  where uppi1_0.USER_FK=?)
   -- 'TrialService.getTrial', 122
 
 == findByServiceMethodUser: user, all active
 count: 2
 Permission in any order: 8292 8292
 sql, executed 1x:
-  select permission0_.ID, profileper1_.ID, permission0_.{8 columns}, profileper1_.PROFILE, profileper1_.ACTIVE, profileper1_.PERMISSION_FK
-  from PERMISSION permission0_
-  left outer join PROFILE_PERMISSION profileper1_ on permission0_.ID=profileper1_.PERMISSION_FK
-  where profileper1_.ACTIVE=? and (profileper1_.PROFILE in (select userpermis2_.PROFILE
-  from USER_PERMISSION_PROFILE userpermis2_
-  where userpermis2_.USER_FK=? and userpermis2_.ACTIVE=?))
+  select pi1_0.{9 columns},pp1_0.{4 columns}
+  from PERMISSION pi1_0
+  left join PROFILE_PERMISSION pp1_0 on pi1_0.ID=pp1_0.PERMISSION_FK
+  where pp1_0.ACTIVE=? and pp1_0.PROFILE in (select uppi1_0.PROFILE
+  from USER_PERMISSION_PROFILE uppi1_0
+  where uppi1_0.USER_FK=? and uppi1_0.ACTIVE=?)
   -- true, 122, true
 
 == findByServiceMethodUser: inactive profiles of the user
 count: 1
 Permission in any order: 8294
 sql, executed 1x:
-  select permission0_.ID, profileper1_.ID, permission0_.{8 columns}, profileper1_.PROFILE, profileper1_.ACTIVE, profileper1_.PERMISSION_FK
-  from PERMISSION permission0_
-  left outer join PROFILE_PERMISSION profileper1_ on permission0_.ID=profileper1_.PERMISSION_FK
-  where profileper1_.PROFILE in (select userpermis2_.PROFILE
-  from USER_PERMISSION_PROFILE userpermis2_
-  where userpermis2_.USER_FK=? and userpermis2_.ACTIVE=?)
+  select pi1_0.{9 columns},pp1_0.{4 columns}
+  from PERMISSION pi1_0
+  left join PROFILE_PERMISSION pp1_0 on pi1_0.ID=pp1_0.PERMISSION_FK
+  where pp1_0.PROFILE in (select uppi1_0.PROFILE
+  from USER_PERMISSION_PROFILE uppi1_0
+  where uppi1_0.USER_FK=? and uppi1_0.ACTIVE=?)
   -- 122, false
 
 == findByServiceMethodUser: active profiles of all users
 count: 3
 Permission in any order: 8292 8292 8293
 sql, executed 1x:
-  select permission0_.ID, profileper1_.ID, permission0_.{8 columns}, profileper1_.PROFILE, profileper1_.ACTIVE, profileper1_.PERMISSION_FK
-  from PERMISSION permission0_
-  left outer join PROFILE_PERMISSION profileper1_ on permission0_.ID=profileper1_.PERMISSION_FK
-  where profileper1_.PROFILE in (select userpermis2_.PROFILE
-  from USER_PERMISSION_PROFILE userpermis2_
-  where userpermis2_.ACTIVE=?)
+  select pi1_0.{9 columns},pp1_0.{4 columns}
+  from PERMISSION pi1_0
+  left join PROFILE_PERMISSION pp1_0 on pi1_0.ID=pp1_0.PERMISSION_FK
+  where pp1_0.PROFILE in (select uppi1_0.PROFILE
+  from USER_PERMISSION_PROFILE uppi1_0
+  where uppi1_0.ACTIVE=?)
   -- true
 
 == findByServiceMethodUser: profiles, active permissions
 count: 2
 Permission in any order: 8292 8293
 sql, executed 1x:
-  select permission0_.ID, profileper1_.ID, permission0_.{8 columns}, profileper1_.PROFILE, profileper1_.ACTIVE, profileper1_.PERMISSION_FK
-  from PERMISSION permission0_
-  left outer join PROFILE_PERMISSION profileper1_ on permission0_.ID=profileper1_.PERMISSION_FK
-  where profileper1_.ACTIVE=? and (profileper1_.PROFILE in (? , ?))
+  select pi1_0.{9 columns},pp1_0.{4 columns}
+  from PERMISSION pi1_0
+  left join PROFILE_PERMISSION pp1_0 on pi1_0.ID=pp1_0.PERMISSION_FK
+  where pp1_0.ACTIVE=? and pp1_0.PROFILE in (?,?)
   -- true, 'TRIAL_MASTER_ALL_DEPARTMENTS', 'TRIAL_MASTER_TEAM_MEMBER'
 
 == findByServiceMethodUser: no profiles
 count: 0
 in any order: 
 sql, executed 1x:
-  select permission0_.ID, profileper1_.ID, permission0_.{8 columns}, profileper1_.PROFILE, profileper1_.ACTIVE, profileper1_.PERMISSION_FK
-  from PERMISSION permission0_
-  left outer join PROFILE_PERMISSION profileper1_ on permission0_.ID=profileper1_.PERMISSION_FK
+  select pi1_0.{9 columns},pp1_0.{4 columns}
+  from PERMISSION pi1_0
+  left join PROFILE_PERMISSION pp1_0 on pi1_0.ID=pp1_0.PERMISSION_FK
   where (1 <> 1)=true
 
 == findByServiceMethodUser: user, profiles ignored
 count: 4
 Permission in any order: 8292 8292 8293 8294
 sql, executed 1x:
-  select permission0_.ID, profileper1_.ID, permission0_.{8 columns}, profileper1_.PROFILE, profileper1_.ACTIVE, profileper1_.PERMISSION_FK
-  from PERMISSION permission0_
-  left outer join PROFILE_PERMISSION profileper1_ on permission0_.ID=profileper1_.PERMISSION_FK
-  where profileper1_.PROFILE in (select userpermis2_.PROFILE
-  from USER_PERMISSION_PROFILE userpermis2_
-  where userpermis2_.USER_FK=?)
+  select pi1_0.{9 columns},pp1_0.{4 columns}
+  from PERMISSION pi1_0
+  left join PROFILE_PERMISSION pp1_0 on pi1_0.ID=pp1_0.PERMISSION_FK
+  where pp1_0.PROFILE in (select uppi1_0.PROFILE
+  from USER_PERMISSION_PROFILE uppi1_0
+  where uppi1_0.USER_FK=?)
   -- 122
 

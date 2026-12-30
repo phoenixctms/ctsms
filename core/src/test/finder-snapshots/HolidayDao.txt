@@ -2,33 +2,33 @@
 count: 4
 Holiday in any order: 8281 8282 8283 8284
 sql, executed 1x:
-  select holidayimp0_.{10 columns}
-  from HOLIDAY holidayimp0_
+  select hi1_0.{10 columns}
+  from HOLIDAY hi1_0
 
 == findByBaseHolidayActive: base
 count: 2
 Holiday in any order: 8282 8283
 sql, executed 1x:
-  select holidayimp0_.{10 columns}
-  from HOLIDAY holidayimp0_
-  where holidayimp0_.BASE=?
+  select hi1_0.{10 columns}
+  from HOLIDAY hi1_0
+  where hi1_0.BASE=?
   -- 'EASTER_DATE'
 
 == findByBaseHolidayActive: no holiday
 count: 1
 Holiday in any order: 8284
 sql, executed 1x:
-  select holidayimp0_.{10 columns}
-  from HOLIDAY holidayimp0_
-  where holidayimp0_.HOLIDAY=?
+  select hi1_0.{10 columns}
+  from HOLIDAY hi1_0
+  where hi1_0.HOLIDAY=?
   -- false
 
 == findByBaseHolidayActive: base, holiday, active
 count: 1
 Holiday in any order: 8282
 sql, executed 1x:
-  select holidayimp0_.{10 columns}
-  from HOLIDAY holidayimp0_
-  where holidayimp0_.BASE=? and holidayimp0_.HOLIDAY=? and holidayimp0_.ACTIVE=?
+  select hi1_0.{10 columns}
+  from HOLIDAY hi1_0
+  where hi1_0.BASE=? and hi1_0.HOLIDAY=? and hi1_0.ACTIVE=?
   -- 'EASTER_DATE', true, true
 

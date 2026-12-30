@@ -2,32 +2,32 @@
 count: 2
 in this order: 'Intestinal infections' 'Viral infections'
 sql, executed 1x:
-  select distinct icdsystblo0_.PREFERRED_RUBRIC_LABEL as col_0_0_
-  from ICD_SYST_BLOCK icdsystblo0_
-  where (icdsystblo0_.PREFERRED_RUBRIC_LABEL ilike ?)=true and icdsystblo0_.PREFERRED_RUBRIC_LABEL<>? and (icdsystblo0_.PREFERRED_RUBRIC_LABEL is not null)
-  order by icdsystblo0_.PREFERRED_RUBRIC_LABEL asc
-  limit ?
+  select distinct isbi1_0.PREFERRED_RUBRIC_LABEL
+  from ICD_SYST_BLOCK isbi1_0
+  where (isbi1_0.PREFERRED_RUBRIC_LABEL ilike ?)=true and not(((isbi1_0.PREFERRED_RUBRIC_LABEL=? or isbi1_0.PREFERRED_RUBRIC_LABEL is null)))
+  order by isbi1_0.PREFERRED_RUBRIC_LABEL
+  fetch first ? rows only
   -- '%infect%', '', 100
 
 == findBlockPreferredRubricLabels: no label
 count: 2
 in this order: 'Intestinal infections' 'Viral infections'
 sql, executed 1x:
-  select distinct icdsystblo0_.PREFERRED_RUBRIC_LABEL as col_0_0_
-  from ICD_SYST_BLOCK icdsystblo0_
-  where icdsystblo0_.PREFERRED_RUBRIC_LABEL<>? and (icdsystblo0_.PREFERRED_RUBRIC_LABEL is not null) and icdsystblo0_.PREFERRED_RUBRIC_LABEL<>? and (icdsystblo0_.PREFERRED_RUBRIC_LABEL is not null)
-  order by icdsystblo0_.PREFERRED_RUBRIC_LABEL asc
-  limit ?
+  select distinct isbi1_0.PREFERRED_RUBRIC_LABEL
+  from ICD_SYST_BLOCK isbi1_0
+  where not(((isbi1_0.PREFERRED_RUBRIC_LABEL=? or isbi1_0.PREFERRED_RUBRIC_LABEL is null))) and not(((isbi1_0.PREFERRED_RUBRIC_LABEL=? or isbi1_0.PREFERRED_RUBRIC_LABEL is null)))
+  order by isbi1_0.PREFERRED_RUBRIC_LABEL
+  fetch first ? rows only
   -- '', '', 100
 
 == findBlockPreferredRubricLabels: no label, limit 1
 count: 1
 in this order: 'Intestinal infections'
 sql, executed 1x:
-  select distinct icdsystblo0_.PREFERRED_RUBRIC_LABEL as col_0_0_
-  from ICD_SYST_BLOCK icdsystblo0_
-  where icdsystblo0_.PREFERRED_RUBRIC_LABEL<>? and (icdsystblo0_.PREFERRED_RUBRIC_LABEL is not null) and icdsystblo0_.PREFERRED_RUBRIC_LABEL<>? and (icdsystblo0_.PREFERRED_RUBRIC_LABEL is not null)
-  order by icdsystblo0_.PREFERRED_RUBRIC_LABEL asc
-  limit ?
+  select distinct isbi1_0.PREFERRED_RUBRIC_LABEL
+  from ICD_SYST_BLOCK isbi1_0
+  where not(((isbi1_0.PREFERRED_RUBRIC_LABEL=? or isbi1_0.PREFERRED_RUBRIC_LABEL is null))) and not(((isbi1_0.PREFERRED_RUBRIC_LABEL=? or isbi1_0.PREFERRED_RUBRIC_LABEL is null)))
+  order by isbi1_0.PREFERRED_RUBRIC_LABEL
+  fetch first ? rows only
   -- '', '', 1
 

@@ -2,76 +2,76 @@
 count: 3
 AddressType in any order: 8201 8202 8203
 sql, executed 1x:
-  select addresstyp0_.{7 columns}
-  from ADDRESS_TYPE addresstyp0_
+  select ati1_0.{7 columns}
+  from ADDRESS_TYPE ati1_0
 
 == findByStaffProbandAnimalId: staff
 count: 2
 AddressType in any order: 8201 8202
 sql, executed 1x:
-  select addresstyp0_.{7 columns}
-  from ADDRESS_TYPE addresstyp0_
-  where addresstyp0_.STAFF=?
+  select ati1_0.{7 columns}
+  from ADDRESS_TYPE ati1_0
+  where ati1_0.STAFF=?
   -- true
 
 == findByStaffProbandAnimalId: staff, or the id of one for animals
 count: 3
 AddressType in any order: 8201 8202 8203
 sql, executed 1x:
-  select addresstyp0_.{7 columns}
-  from ADDRESS_TYPE addresstyp0_
-  where addresstyp0_.STAFF=? or addresstyp0_.ID=?
+  select ati1_0.{7 columns}
+  from ADDRESS_TYPE ati1_0
+  where (ati1_0.STAFF=? or ati1_0.ID=?)
   -- true, 8203
 
 == findByStaffProbandAnimalId: proband
 count: 1
 AddressType in any order: 8201
 sql, executed 1x:
-  select addresstyp0_.{7 columns}
-  from ADDRESS_TYPE addresstyp0_
-  where addresstyp0_.PROBAND=?
+  select ati1_0.{7 columns}
+  from ADDRESS_TYPE ati1_0
+  where ati1_0.PROBAND=?
   -- true
 
 == findByStaffProbandAnimalId: proband, or the id of one for animals
 count: 2
 AddressType in any order: 8201 8203
 sql, executed 1x:
-  select addresstyp0_.{7 columns}
-  from ADDRESS_TYPE addresstyp0_
-  where addresstyp0_.PROBAND=? or addresstyp0_.ID=?
+  select ati1_0.{7 columns}
+  from ADDRESS_TYPE ati1_0
+  where (ati1_0.PROBAND=? or ati1_0.ID=?)
   -- true, 8203
 
 == findByStaffProbandAnimalId: animal
 count: 1
 AddressType in any order: 8203
 sql, executed 1x:
-  select addresstyp0_.{7 columns}
-  from ADDRESS_TYPE addresstyp0_
-  where addresstyp0_.ANIMAL=?
+  select ati1_0.{7 columns}
+  from ADDRESS_TYPE ati1_0
+  where ati1_0.ANIMAL=?
   -- true
 
 == findByStaffProbandAnimalId: animal, or the id of one for staff
 count: 2
 AddressType in any order: 8201 8203
 sql, executed 1x:
-  select addresstyp0_.{7 columns}
-  from ADDRESS_TYPE addresstyp0_
-  where addresstyp0_.ANIMAL=? or addresstyp0_.ID=?
+  select ati1_0.{7 columns}
+  from ADDRESS_TYPE ati1_0
+  where (ati1_0.ANIMAL=? or ati1_0.ID=?)
   -- true, 8201
 
 == findByStaffProbandAnimalId: staff, not proband
 count: 1
 AddressType in any order: 8202
 sql, executed 1x:
-  select addresstyp0_.{7 columns}
-  from ADDRESS_TYPE addresstyp0_
-  where addresstyp0_.STAFF=? and addresstyp0_.PROBAND=?
+  select ati1_0.{7 columns}
+  from ADDRESS_TYPE ati1_0
+  where ati1_0.STAFF=? and ati1_0.PROBAND=?
   -- true, false
 
 == findByStaffProbandAnimalId: id only, ignored
 count: 3
 AddressType in any order: 8201 8202 8203
 sql, executed 1x:
-  select addresstyp0_.{7 columns}
-  from ADDRESS_TYPE addresstyp0_
+  select ati1_0.{7 columns}
+  from ADDRESS_TYPE ati1_0
 

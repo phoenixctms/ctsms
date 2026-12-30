@@ -1,10 +1,10 @@
 == getAnnouncement: last visible
 Announcement value: 8333
 sql, executed 1x:
-  select announceme0_.{4 columns}
-  from ANNOUNCEMENT announceme0_
-  where announceme0_.VISIBLE=?
-  order by announceme0_.TIMESTAMP desc, announceme0_.ID desc
-  limit ?
+  select ai1_0.{4 columns}
+  from ANNOUNCEMENT ai1_0
+  where ai1_0.VISIBLE=?
+  order by ai1_0.TIMESTAMP desc,ai1_0.ID desc
+  fetch first ? rows only
   -- true, 1
 

@@ -3,254 +3,254 @@ count: 5
 JournalEntry in this order: 5145 5146 5147 5148 5149
 row count: 49
 sql, executed 1x:
-  select journalent0_.ID as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  limit ?
+  select jei1_0.ID
+  from JOURNAL_ENTRY jei1_0
+  fetch first ? rows only
   -- 1001
 sql, executed 1x:
-  select journalent0_.{27 columns}
-  from JOURNAL_ENTRY journalent0_
-  order by journalent0_.ID asc
-  limit ?
-  offset ?
-  -- 10, 44
+  select jei1_0.{27 columns}
+  from JOURNAL_ENTRY jei1_0
+  order by jei1_0.ID
+  offset ? rows
+  fetch first ? rows only
+  -- 44, 10
 
 == findActivity: user, recent
 count: 13
 JournalEntry in any order: 5102 5105 5108 5111 5114 5117 5120 5123 5126 5129 5131 5133 5134
 sql, executed 1x:
-  select journalent0_.{27 columns}
-  from JOURNAL_ENTRY journalent0_
-  where journalent0_.MODIFIED_USER_FK=? and journalent0_.MODIFIED_TIMESTAMP>?
+  select jei1_0.{27 columns}
+  from JOURNAL_ENTRY jei1_0
+  where jei1_0.MODIFIED_USER_FK=? and jei1_0.MODIFIED_TIMESTAMP>?
   -- 122, <a day ago>
 
 == findActivity: inventory, department
 count: 1
 JournalEntry in any order: 5103
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, inventoryi2_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}, inventoryi2_.{13 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join INVENTORY inventoryi2_ on journalent0_.INVENTORY_FK=inventoryi2_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and inventoryi2_.DEPARTMENT_FK=?
+  select jei1_0.{27 columns},c1_0.{8 columns},i1_0.{14 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join INVENTORY i1_0 on i1_0.ID=jei1_0.INVENTORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and i1_0.DEPARTMENT_FK=?
   -- false, true, 'INVENTORY_JOURNAL', 'INVENTORY_JOURNAL', 102
 
 == findActivity: inventory, no department
 count: 2
 JournalEntry in any order: 5102 5103
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where journalent0_.MODIFIED_TIMESTAMP>? and (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null)
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where jei1_0.MODIFIED_TIMESTAMP>? and (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null)
   -- <a day ago>, false, true, 'INVENTORY_JOURNAL', 'INVENTORY_JOURNAL'
 
 == findActivity: staff, department
 count: 1
 JournalEntry in any order: 5106
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, staffimpl2_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}, staffimpl2_.{15 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join STAFF staffimpl2_ on journalent0_.STAFF_FK=staffimpl2_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and staffimpl2_.DEPARTMENT_FK=?
+  select jei1_0.{27 columns},c1_0.{8 columns},s1_0.{16 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join STAFF s1_0 on s1_0.ID=jei1_0.STAFF_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and s1_0.DEPARTMENT_FK=?
   -- false, true, 'STAFF_JOURNAL', 'STAFF_JOURNAL', 102
 sql, executed 1x:
-  select personcont0_.{22 columns}
-  from PERSON_CONTACT_PARTICULARS personcont0_
-  where personcont0_.ID=?
+  select pcpi1_0.{22 columns}
+  from PERSON_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 152
 
 == findActivity: staff, no department
 count: 2
 JournalEntry in any order: 5105 5106
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where journalent0_.MODIFIED_TIMESTAMP>? and (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null)
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where jei1_0.MODIFIED_TIMESTAMP>? and (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null)
   -- <a day ago>, false, true, 'STAFF_JOURNAL', 'STAFF_JOURNAL'
 
 == findActivity: course, department
 count: 1
 JournalEntry in any order: 5109
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, courseimpl2_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}, courseimpl2_.{28 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join COURSE courseimpl2_ on journalent0_.COURSE_FK=courseimpl2_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and courseimpl2_.DEPARTMENT_FK=?
+  select jei1_0.{27 columns},c1_0.{8 columns},c2_0.{29 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join COURSE c2_0 on c2_0.ID=jei1_0.COURSE_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and c2_0.DEPARTMENT_FK=?
   -- false, true, 'COURSE_JOURNAL', 'COURSE_JOURNAL', 102
 
 == findActivity: course, no department
 count: 2
 JournalEntry in any order: 5108 5109
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where journalent0_.MODIFIED_TIMESTAMP>? and (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null)
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where jei1_0.MODIFIED_TIMESTAMP>? and (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null)
   -- <a day ago>, false, true, 'COURSE_JOURNAL', 'COURSE_JOURNAL'
 
 == findActivity: user, department
 count: 1
 JournalEntry in any order: 5112
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, userimpl2_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}, userimpl2_.{44 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join users userimpl2_ on journalent0_.USER_FK=userimpl2_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and userimpl2_.DEPARTMENT_FK=?
+  select jei1_0.{27 columns},c1_0.{8 columns},u1_0.{45 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join users u1_0 on u1_0.ID=jei1_0.USER_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and u1_0.DEPARTMENT_FK=?
   -- false, true, 'USER_JOURNAL', 'USER_JOURNAL', 102
 sql, executed 1x:
-  select keypairimp0_.{10 columns}
-  from KEY_PAIR keypairimp0_
-  where keypairimp0_.ID=?
+  select kpi1_0.{10 columns}
+  from KEY_PAIR kpi1_0
+  where kpi1_0.ID=?
   -- 112
 sql, executed 1x:
-  select userimpl0_.{45 columns}
-  from users userimpl0_
-  where userimpl0_.KEY_PAIR_FK=?
+  select ui1_0.{45 columns}
+  from users ui1_0
+  where ui1_0.KEY_PAIR_FK=?
   -- 112
 
 == findActivity: user, no department
 count: 3
 JournalEntry in any order: 5111 5112 5135
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where journalent0_.MODIFIED_TIMESTAMP>? and (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null)
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where jei1_0.MODIFIED_TIMESTAMP>? and (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null)
   -- <a day ago>, false, true, 'USER_JOURNAL', 'USER_JOURNAL'
 
 == findActivity: trial, department
 count: 1
 JournalEntry in any order: 5115
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, trialimpl2_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}, trialimpl2_.{31 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join TRIAL trialimpl2_ on journalent0_.TRIAL_FK=trialimpl2_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and trialimpl2_.DEPARTMENT_FK=?
+  select jei1_0.{27 columns},c1_0.{8 columns},t1_0.{32 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join TRIAL t1_0 on t1_0.ID=jei1_0.TRIAL_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and t1_0.DEPARTMENT_FK=?
   -- false, true, 'TRIAL_JOURNAL', 'TRIAL_JOURNAL', 102
 
 == findActivity: trial, no department
 count: 2
 JournalEntry in any order: 5114 5115
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where journalent0_.MODIFIED_TIMESTAMP>? and (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null)
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where jei1_0.MODIFIED_TIMESTAMP>? and (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null)
   -- <a day ago>, false, true, 'TRIAL_JOURNAL', 'TRIAL_JOURNAL'
 
 == findActivity: proband, department
 count: 1
 JournalEntry in any order: 5118
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, probandimp2_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}, probandimp2_.{17 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join PROBAND probandimp2_ on journalent0_.PROBAND_FK=probandimp2_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and probandimp2_.DEPARTMENT_FK=?
+  select jei1_0.{27 columns},c1_0.{8 columns},p1_0.{18 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join PROBAND p1_0 on p1_0.ID=jei1_0.PROBAND_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and p1_0.DEPARTMENT_FK=?
   -- false, true, 'PROBAND_JOURNAL', 'PROBAND_JOURNAL', 102
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1105
 
 == findActivity: proband, no department
 count: 4
 JournalEntry in any order: 5117 5118 5131 5132
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where journalent0_.MODIFIED_TIMESTAMP>? and (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null)
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where jei1_0.MODIFIED_TIMESTAMP>? and (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null)
   -- <a day ago>, false, true, 'PROBAND_JOURNAL', 'PROBAND_JOURNAL'
 
 == findActivity: criteria, department
 count: 3
 JournalEntry in any order: 5119 5120 5145
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, criteriaim2_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}, criteriaim2_.{10 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join CRITERIA criteriaim2_ on journalent0_.CRITERIA_FK=criteriaim2_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and criteriaim2_.MODULE=?
+  select jei1_0.{27 columns},c1_0.{8 columns},c2_0.{11 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join CRITERIA c2_0 on c2_0.ID=jei1_0.CRITERIA_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and c2_0.MODULE=?
   -- false, true, 'CRITERIA_JOURNAL', 'CRITERIA_JOURNAL', 'TRIAL_DB'
 
 == findActivity: criteria, no department
 count: 2
 JournalEntry in any order: 5120 5121
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where journalent0_.MODIFIED_TIMESTAMP>? and (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null)
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where jei1_0.MODIFIED_TIMESTAMP>? and (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null)
   -- <a day ago>, false, true, 'CRITERIA_JOURNAL', 'CRITERIA_JOURNAL'
 
 == findActivity: input field, department
 count: 3
 JournalEntry in any order: 5122 5123 5124
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null)
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null)
   -- false, true, 'INPUT_FIELD_JOURNAL', 'INPUT_FIELD_JOURNAL'
 
 == findActivity: input field, no department
 count: 2
 JournalEntry in any order: 5123 5124
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where journalent0_.MODIFIED_TIMESTAMP>? and (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null)
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where jei1_0.MODIFIED_TIMESTAMP>? and (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null)
   -- <a day ago>, false, true, 'INPUT_FIELD_JOURNAL', 'INPUT_FIELD_JOURNAL'
 
 == findActivity: mass mail, department
 count: 1
 JournalEntry in any order: 5127
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, massmailim2_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}, massmailim2_.{57 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join MASS_MAIL massmailim2_ on journalent0_.MASS_MAIL_FK=massmailim2_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and massmailim2_.DEPARTMENT_FK=?
+  select jei1_0.{27 columns},c1_0.{8 columns},mm1_0.{58 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join MASS_MAIL mm1_0 on mm1_0.ID=jei1_0.MASS_MAIL_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and mm1_0.DEPARTMENT_FK=?
   -- false, true, 'MASS_MAIL_JOURNAL', 'MASS_MAIL_JOURNAL', 102
 
 == findActivity: mass mail, no department
 count: 2
 JournalEntry in any order: 5126 5127
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where journalent0_.MODIFIED_TIMESTAMP>? and (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null)
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where jei1_0.MODIFIED_TIMESTAMP>? and (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null)
   -- <a day ago>, false, true, 'MASS_MAIL_JOURNAL', 'MASS_MAIL_JOURNAL'
 
 == findActivity: department, department
 count: 1
 JournalEntry in any order: 5130
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, department2_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}, department2_.{11 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join DEPARTMENT department2_ on journalent0_.DEPARTMENT_FK=department2_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and department2_.ID=?
+  select jei1_0.{27 columns},c1_0.{8 columns},d1_0.{12 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join DEPARTMENT d1_0 on d1_0.ID=jei1_0.DEPARTMENT_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and d1_0.ID=?
   -- false, true, 'DEPARTMENT_JOURNAL', 'DEPARTMENT_JOURNAL', 102
 
 == findActivity: department, no department
 count: 2
 JournalEntry in any order: 5129 5130
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where journalent0_.MODIFIED_TIMESTAMP>? and (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null)
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where jei1_0.MODIFIED_TIMESTAMP>? and (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null)
   -- <a day ago>, false, true, 'DEPARTMENT_JOURNAL', 'DEPARTMENT_JOURNAL'
 
 == findActivity: trial, second page by id, filtered by code
@@ -258,48 +258,48 @@ count: 1
 JournalEntry in this order: 5114
 row count: 3
 sql, executed 1x:
-  select journalent0_.ID as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and (journalent0_.SYSTEM_MESSAGE_CODE ilike ?)=true
-  limit ?
+  select jei1_0.ID
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and (jei1_0.SYSTEM_MESSAGE_CODE ilike ?)=true
+  fetch first ? rows only
   -- false, true, 'TRIAL_JOURNAL', 'TRIAL_JOURNAL', '%record%', 1001
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and (journalent0_.SYSTEM_MESSAGE_CODE ilike ?)=true
-  order by journalent0_.ID desc
-  limit ?
-  offset ?
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and (jei1_0.SYSTEM_MESSAGE_CODE ilike ?)=true
+  order by jei1_0.ID desc
+  offset ? rows
+  fetch first ? rows only
   -- false, true, 'TRIAL_JOURNAL', 'TRIAL_JOURNAL', '%record%', 1, 1
 
 == findActivity: module without records
 count: 1
 JournalEntry in any order: 5134
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null)
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null)
   -- false, true, 'ECRF_JOURNAL', 'ECRF_JOURNAL'
 
 == findEcrfJournal: trial
 count: 8
 JournalEntry in this order: 871 872 873 874 875 5122 5123 5124
 sql, executed 1x:
-  select distinct journalent0_.ID as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  left outer join INPUT_FIELD inputfield2_ on journalent0_.INPUT_FIELD_FK=inputfield2_.ID
-  left outer join ecrf_field ecrffields3_ on inputfield2_.ID=ecrffields3_.FIELD_FK
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE=? or journalcat1_.MODULE is null) and (journalent0_.TRIAL_FK=? or ecrffields3_.TRIAL_FK=?)
-  order by journalent0_.ID asc
+  select distinct jei1_0.ID
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  left join INPUT_FIELD if1_0 on if1_0.ID=jei1_0.INPUT_FIELD_FK
+  left join ecrf_field ef1_0 on if1_0.ID=ef1_0.FIELD_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or ((jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?) or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?))) and ((c1_0.MODULE=? or c1_0.MODULE=?) or c1_0.MODULE is null) and (jei1_0.TRIAL_FK=? or ef1_0.TRIAL_FK=?)
+  order by jei1_0.ID
   -- false, true, 'TRIAL_JOURNAL', true, 'INPUT_FIELD_JOURNAL', 'TRIAL_JOURNAL', 'INPUT_FIELD_JOURNAL', 321, 321
 sql, executed 8x:
-  select journalent0_.{27 columns}
-  from JOURNAL_ENTRY journalent0_
-  where journalent0_.ID=?
+  select jei1_0.{27 columns}
+  from JOURNAL_ENTRY jei1_0
+  where jei1_0.ID=?
   -- 871
   -- 872
   -- 873
@@ -313,18 +313,18 @@ sql, executed 8x:
 count: 3
 JournalEntry in this order: 5122 5123 5124
 sql, executed 1x:
-  select distinct journalent0_.ID as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  left outer join INPUT_FIELD inputfield2_ on journalent0_.INPUT_FIELD_FK=inputfield2_.ID
-  left outer join ecrf_field ecrffields3_ on inputfield2_.ID=ecrffields3_.FIELD_FK
-  where journalent0_.SYSTEM_MESSAGE=? and (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE=? or journalcat1_.MODULE is null) and (journalent0_.TRIAL_FK=? or ecrffields3_.TRIAL_FK=?)
-  order by journalent0_.ID asc
+  select distinct jei1_0.ID
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  left join INPUT_FIELD if1_0 on if1_0.ID=jei1_0.INPUT_FIELD_FK
+  left join ecrf_field ef1_0 on if1_0.ID=ef1_0.FIELD_FK
+  where jei1_0.SYSTEM_MESSAGE=? and (jei1_0.SYSTEM_MESSAGE=? or ((jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?) or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?))) and ((c1_0.MODULE=? or c1_0.MODULE=?) or c1_0.MODULE is null) and (jei1_0.TRIAL_FK=? or ef1_0.TRIAL_FK=?)
+  order by jei1_0.ID
   -- true, false, true, 'TRIAL_JOURNAL', true, 'INPUT_FIELD_JOURNAL', 'TRIAL_JOURNAL', 'INPUT_FIELD_JOURNAL', 321, 321
 sql, executed 3x:
-  select journalent0_.{27 columns}
-  from JOURNAL_ENTRY journalent0_
-  where journalent0_.ID=?
+  select jei1_0.{27 columns}
+  from JOURNAL_ENTRY jei1_0
+  where jei1_0.ID=?
   -- 5122
   -- 5123
   -- 5124
@@ -333,18 +333,18 @@ sql, executed 3x:
 count: 5
 JournalEntry in this order: 871 872 873 874 875
 sql, executed 1x:
-  select distinct journalent0_.ID as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  left outer join INPUT_FIELD inputfield2_ on journalent0_.INPUT_FIELD_FK=inputfield2_.ID
-  left outer join ecrf_field ecrffields3_ on inputfield2_.ID=ecrffields3_.FIELD_FK
-  where journalent0_.SYSTEM_MESSAGE=? and (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE=? or journalcat1_.MODULE is null) and (journalent0_.TRIAL_FK=? or ecrffields3_.TRIAL_FK=?)
-  order by journalent0_.ID asc
+  select distinct jei1_0.ID
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  left join INPUT_FIELD if1_0 on if1_0.ID=jei1_0.INPUT_FIELD_FK
+  left join ecrf_field ef1_0 on if1_0.ID=ef1_0.FIELD_FK
+  where jei1_0.SYSTEM_MESSAGE=? and (jei1_0.SYSTEM_MESSAGE=? or ((jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?) or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?))) and ((c1_0.MODULE=? or c1_0.MODULE=?) or c1_0.MODULE is null) and (jei1_0.TRIAL_FK=? or ef1_0.TRIAL_FK=?)
+  order by jei1_0.ID
   -- false, false, true, 'TRIAL_JOURNAL', true, 'INPUT_FIELD_JOURNAL', 'TRIAL_JOURNAL', 'INPUT_FIELD_JOURNAL', 321, 321
 sql, executed 5x:
-  select journalent0_.{27 columns}
-  from JOURNAL_ENTRY journalent0_
-  where journalent0_.ID=?
+  select jei1_0.{27 columns}
+  from JOURNAL_ENTRY jei1_0
+  where jei1_0.ID=?
   -- 871
   -- 872
   -- 873
@@ -355,18 +355,18 @@ sql, executed 5x:
 count: 2
 JournalEntry in this order: 5113 5114
 sql, executed 1x:
-  select distinct journalent0_.ID as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  left outer join INPUT_FIELD inputfield2_ on journalent0_.INPUT_FIELD_FK=inputfield2_.ID
-  left outer join ecrf_field ecrffields3_ on inputfield2_.ID=ecrffields3_.FIELD_FK
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE=? or journalcat1_.MODULE is null) and (journalent0_.TRIAL_FK=? or ecrffields3_.TRIAL_FK=?)
-  order by journalent0_.ID asc
+  select distinct jei1_0.ID
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  left join INPUT_FIELD if1_0 on if1_0.ID=jei1_0.INPUT_FIELD_FK
+  left join ecrf_field ef1_0 on if1_0.ID=ef1_0.FIELD_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or ((jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?) or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?))) and ((c1_0.MODULE=? or c1_0.MODULE=?) or c1_0.MODULE is null) and (jei1_0.TRIAL_FK=? or ef1_0.TRIAL_FK=?)
+  order by jei1_0.ID
   -- false, true, 'TRIAL_JOURNAL', true, 'INPUT_FIELD_JOURNAL', 'TRIAL_JOURNAL', 'INPUT_FIELD_JOURNAL', 5001, 5001
 sql, executed 2x:
-  select journalent0_.{27 columns}
-  from JOURNAL_ENTRY journalent0_
-  where journalent0_.ID=?
+  select jei1_0.{27 columns}
+  from JOURNAL_ENTRY jei1_0
+  where jei1_0.ID=?
   -- 5113
   -- 5114
 
@@ -375,224 +375,224 @@ count: 10
 JournalEntry in this order: 5106 5107 5108 5109 5110 5111 5112 5113 5114 5115
 row count: 49
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
 sql, executed 1x:
-  select journalent0_.{27 columns}
-  from JOURNAL_ENTRY journalent0_
-  order by journalent0_.ID asc
-  limit ?
-  offset ?
+  select jei1_0.{27 columns}
+  from JOURNAL_ENTRY jei1_0
+  order by jei1_0.ID
+  offset ? rows
+  fetch first ? rows only
   -- 10, 10
 
 == findJournal: inventory
 count: 2
 JournalEntry in any order: 5101 5102
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and journalent0_.INVENTORY_FK=?
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.INVENTORY_FK=?
   -- false, true, 'INVENTORY_JOURNAL', 'INVENTORY_JOURNAL', 5005
 
 == findJournal: inventory, all records
 count: 3
 JournalEntry in any order: 5101 5102 5103
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null)
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null)
   -- false, true, 'INVENTORY_JOURNAL', 'INVENTORY_JOURNAL'
 
 == findJournal: staff
 count: 2
 JournalEntry in any order: 5104 5105
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and journalent0_.STAFF_FK=?
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.STAFF_FK=?
   -- false, true, 'STAFF_JOURNAL', 'STAFF_JOURNAL', 141
 
 == findJournal: staff, all records
 count: 3
 JournalEntry in any order: 5104 5105 5106
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null)
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null)
   -- false, true, 'STAFF_JOURNAL', 'STAFF_JOURNAL'
 
 == findJournal: course
 count: 2
 JournalEntry in any order: 5107 5108
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and journalent0_.COURSE_FK=?
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.COURSE_FK=?
   -- false, true, 'COURSE_JOURNAL', 'COURSE_JOURNAL', 831
 
 == findJournal: course, all records
 count: 3
 JournalEntry in any order: 5107 5108 5109
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null)
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null)
   -- false, true, 'COURSE_JOURNAL', 'COURSE_JOURNAL'
 
 == findJournal: user
 count: 3
 JournalEntry in any order: 5110 5111 5135
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and journalent0_.USER_FK=?
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.USER_FK=?
   -- false, true, 'USER_JOURNAL', 'USER_JOURNAL', 121
 
 == findJournal: user, all records
 count: 4
 JournalEntry in any order: 5110 5111 5112 5135
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null)
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null)
   -- false, true, 'USER_JOURNAL', 'USER_JOURNAL'
 
 == findJournal: trial
 count: 2
 JournalEntry in any order: 5113 5114
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and journalent0_.TRIAL_FK=?
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.TRIAL_FK=?
   -- false, true, 'TRIAL_JOURNAL', 'TRIAL_JOURNAL', 5001
 
 == findJournal: trial, all records
 count: 8
 JournalEntry in any order: 5113 5114 5115 871 872 873 874 875
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null)
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null)
   -- false, true, 'TRIAL_JOURNAL', 'TRIAL_JOURNAL'
 
 == findJournal: proband
 count: 3
 JournalEntry in any order: 5116 5117 5131
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and journalent0_.PROBAND_FK=?
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.PROBAND_FK=?
   -- false, true, 'PROBAND_JOURNAL', 'PROBAND_JOURNAL', 1001
 
 == findJournal: proband, all records
 count: 5
 JournalEntry in any order: 5116 5117 5118 5131 5132
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null)
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null)
   -- false, true, 'PROBAND_JOURNAL', 'PROBAND_JOURNAL'
 
 == findJournal: criteria
 count: 3
 JournalEntry in any order: 5119 5120 5145
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and journalent0_.CRITERIA_FK=?
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.CRITERIA_FK=?
   -- false, true, 'CRITERIA_JOURNAL', 'CRITERIA_JOURNAL', 5024
 
 == findJournal: criteria, all records
 count: 12
 JournalEntry in any order: 5119 5120 5121 5141 5142 5143 5144 5145 5146 5147 5148 5149
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null)
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null)
   -- false, true, 'CRITERIA_JOURNAL', 'CRITERIA_JOURNAL'
 
 == findJournal: input field
 count: 2
 JournalEntry in any order: 5122 5123
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and journalent0_.INPUT_FIELD_FK=?
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.INPUT_FIELD_FK=?
   -- false, true, 'INPUT_FIELD_JOURNAL', 'INPUT_FIELD_JOURNAL', 611
 
 == findJournal: input field, all records
 count: 3
 JournalEntry in any order: 5122 5123 5124
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null)
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null)
   -- false, true, 'INPUT_FIELD_JOURNAL', 'INPUT_FIELD_JOURNAL'
 
 == findJournal: mass mail
 count: 2
 JournalEntry in any order: 5125 5126
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and journalent0_.MASS_MAIL_FK=?
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.MASS_MAIL_FK=?
   -- false, true, 'MASS_MAIL_JOURNAL', 'MASS_MAIL_JOURNAL', 4701
 
 == findJournal: mass mail, all records
 count: 3
 JournalEntry in any order: 5125 5126 5127
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null)
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null)
   -- false, true, 'MASS_MAIL_JOURNAL', 'MASS_MAIL_JOURNAL'
 
 == findJournal: department
 count: 2
 JournalEntry in any order: 5128 5129
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and journalent0_.DEPARTMENT_FK=?
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.DEPARTMENT_FK=?
   -- false, true, 'DEPARTMENT_JOURNAL', 'DEPARTMENT_JOURNAL', 101
 
 == findJournal: department, all records
 count: 3
 JournalEntry in any order: 5128 5129 5130
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null)
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null)
   -- false, true, 'DEPARTMENT_JOURNAL', 'DEPARTMENT_JOURNAL'
 
 == findJournal: module without records
 count: 1
 JournalEntry in any order: 5134
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null)
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null)
   -- false, true, 'ECRF_JOURNAL', 'ECRF_JOURNAL'
 
 == findJournal: trial, sorted by category
@@ -600,536 +600,536 @@ count: 1
 JournalEntry in this order: 872
 row count: 1
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and journalent0_.TRIAL_FK=? and (journalent0_.TITLE ilike ?)=true
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.TRIAL_FK=? and (jei1_0.TITLE ilike ?)=true
   -- false, true, 'TRIAL_JOURNAL', 'TRIAL_JOURNAL', 321, '%entry 1%'
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and journalent0_.TRIAL_FK=? and (journalent0_.TITLE ilike ?)=true
-  order by journalcat1_.ID asc
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.TRIAL_FK=? and (jei1_0.TITLE ilike ?)=true
+  order by c1_0.ID
   -- false, true, 'TRIAL_JOURNAL', 'TRIAL_JOURNAL', 321, '%entry 1%'
 
 == findJournalUsers: all
 count: 3
 User in any order: 121 122 null
 sql, executed 1x:
-  select distinct journalent0_.MODIFIED_USER_FK as col_0_0_
-  from JOURNAL_ENTRY journalent0_
+  select distinct jei1_0.MODIFIED_USER_FK
+  from JOURNAL_ENTRY jei1_0
 
 == findJournalUsers: trial
 count: 2
 User in any order: 121 122
 sql, executed 1x:
-  select distinct journalent0_.MODIFIED_USER_FK as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and journalent0_.TRIAL_FK=?
+  select distinct jei1_0.MODIFIED_USER_FK
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.TRIAL_FK=?
   -- false, true, 'TRIAL_JOURNAL', 'TRIAL_JOURNAL', 5001
 
 == findJournalUsers: trial, recent
 count: 1
 User in any order: 122
 sql, executed 1x:
-  select distinct journalent0_.MODIFIED_USER_FK as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where journalent0_.MODIFIED_TIMESTAMP>? and (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and journalent0_.TRIAL_FK=?
+  select distinct jei1_0.MODIFIED_USER_FK
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where jei1_0.MODIFIED_TIMESTAMP>? and (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.TRIAL_FK=?
   -- <a day ago>, false, true, 'TRIAL_JOURNAL', 'TRIAL_JOURNAL', 5001
 
 == findJournalUsers: entry without user
 count: 1
 in any order: null
 sql, executed 1x:
-  select distinct journalent0_.MODIFIED_USER_FK as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and journalent0_.PROBAND_FK=?
+  select distinct jei1_0.MODIFIED_USER_FK
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.PROBAND_FK=?
   -- false, true, 'PROBAND_JOURNAL', 'PROBAND_JOURNAL', 1002
 
 == findRecentMax: inventory, department, no maximum
 count: 1
 JournalEntry in this order: 5102
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, inventoryi2_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}, inventoryi2_.{13 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join INVENTORY inventoryi2_ on journalent0_.INVENTORY_FK=inventoryi2_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and inventoryi2_.DEPARTMENT_FK=? and (journalent0_.INVENTORY_FK is not null)
-  order by journalent0_.ID desc
-  limit ?
+  select jei1_0.{27 columns},c1_0.{8 columns},i1_0.{14 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join INVENTORY i1_0 on i1_0.ID=jei1_0.INVENTORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and i1_0.DEPARTMENT_FK=? and jei1_0.INVENTORY_FK is not null
+  order by jei1_0.ID desc
+  fetch first ? rows only
   -- false, true, 'INVENTORY_JOURNAL', 'INVENTORY_JOURNAL', 101, 10
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, inventoryi2_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}, inventoryi2_.{13 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join INVENTORY inventoryi2_ on journalent0_.INVENTORY_FK=inventoryi2_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and inventoryi2_.DEPARTMENT_FK=? and (journalent0_.INVENTORY_FK is not null) and inventoryi2_.ID<>?
-  order by journalent0_.ID desc
-  limit ?
+  select jei1_0.{27 columns},c1_0.{8 columns},i1_0.{14 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join INVENTORY i1_0 on i1_0.ID=jei1_0.INVENTORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and i1_0.DEPARTMENT_FK=? and jei1_0.INVENTORY_FK is not null and i1_0.ID<>?
+  order by jei1_0.ID desc
+  fetch first ? rows only
   -- false, true, 'INVENTORY_JOURNAL', 'INVENTORY_JOURNAL', 101, 5005, 100
 
 == findRecentMax: inventory, user, recent, maximum 2
 count: 1
 JournalEntry in this order: 5102
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where journalent0_.MODIFIED_USER_FK=? and journalent0_.MODIFIED_TIMESTAMP>? and (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and (journalent0_.INVENTORY_FK is not null)
-  order by journalent0_.ID desc
-  limit ?
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where jei1_0.MODIFIED_USER_FK=? and jei1_0.MODIFIED_TIMESTAMP>? and (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.INVENTORY_FK is not null
+  order by jei1_0.ID desc
+  fetch first ? rows only
   -- 122, <a day ago>, false, true, 'INVENTORY_JOURNAL', 'INVENTORY_JOURNAL', 2
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, inventoryi2_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}, inventoryi2_.{13 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join INVENTORY inventoryi2_ on journalent0_.INVENTORY_FK=inventoryi2_.ID
-  where journalent0_.MODIFIED_USER_FK=? and journalent0_.MODIFIED_TIMESTAMP>? and (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and (journalent0_.INVENTORY_FK is not null) and inventoryi2_.ID<>?
-  order by journalent0_.ID desc
-  limit ?
+  select jei1_0.{27 columns},c1_0.{8 columns},i1_0.{14 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join INVENTORY i1_0 on i1_0.ID=jei1_0.INVENTORY_FK
+  where jei1_0.MODIFIED_USER_FK=? and jei1_0.MODIFIED_TIMESTAMP>? and (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.INVENTORY_FK is not null and i1_0.ID<>?
+  order by jei1_0.ID desc
+  fetch first ? rows only
   -- 122, <a day ago>, false, true, 'INVENTORY_JOURNAL', 'INVENTORY_JOURNAL', 5005, 20
 
 == findRecentMax: staff, department, no maximum
 count: 1
 JournalEntry in this order: 5105
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, staffimpl2_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}, staffimpl2_.{15 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join STAFF staffimpl2_ on journalent0_.STAFF_FK=staffimpl2_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and staffimpl2_.DEPARTMENT_FK=? and (journalent0_.STAFF_FK is not null)
-  order by journalent0_.ID desc
-  limit ?
+  select jei1_0.{27 columns},c1_0.{8 columns},s1_0.{16 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join STAFF s1_0 on s1_0.ID=jei1_0.STAFF_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and s1_0.DEPARTMENT_FK=? and jei1_0.STAFF_FK is not null
+  order by jei1_0.ID desc
+  fetch first ? rows only
   -- false, true, 'STAFF_JOURNAL', 'STAFF_JOURNAL', 101, 10
 sql, executed 1x:
-  select personcont0_.{22 columns}
-  from PERSON_CONTACT_PARTICULARS personcont0_
-  where personcont0_.ID=?
+  select pcpi1_0.{22 columns}
+  from PERSON_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 151
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, staffimpl2_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}, staffimpl2_.{15 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join STAFF staffimpl2_ on journalent0_.STAFF_FK=staffimpl2_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and staffimpl2_.DEPARTMENT_FK=? and (journalent0_.STAFF_FK is not null) and staffimpl2_.ID<>?
-  order by journalent0_.ID desc
-  limit ?
+  select jei1_0.{27 columns},c1_0.{8 columns},s1_0.{16 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join STAFF s1_0 on s1_0.ID=jei1_0.STAFF_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and s1_0.DEPARTMENT_FK=? and jei1_0.STAFF_FK is not null and s1_0.ID<>?
+  order by jei1_0.ID desc
+  fetch first ? rows only
   -- false, true, 'STAFF_JOURNAL', 'STAFF_JOURNAL', 101, 141, 100
 
 == findRecentMax: staff, user, recent, maximum 2
 count: 1
 JournalEntry in this order: 5105
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where journalent0_.MODIFIED_USER_FK=? and journalent0_.MODIFIED_TIMESTAMP>? and (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and (journalent0_.STAFF_FK is not null)
-  order by journalent0_.ID desc
-  limit ?
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where jei1_0.MODIFIED_USER_FK=? and jei1_0.MODIFIED_TIMESTAMP>? and (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.STAFF_FK is not null
+  order by jei1_0.ID desc
+  fetch first ? rows only
   -- 122, <a day ago>, false, true, 'STAFF_JOURNAL', 'STAFF_JOURNAL', 2
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, staffimpl2_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}, staffimpl2_.{15 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join STAFF staffimpl2_ on journalent0_.STAFF_FK=staffimpl2_.ID
-  where journalent0_.MODIFIED_USER_FK=? and journalent0_.MODIFIED_TIMESTAMP>? and (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and (journalent0_.STAFF_FK is not null) and staffimpl2_.ID<>?
-  order by journalent0_.ID desc
-  limit ?
+  select jei1_0.{27 columns},c1_0.{8 columns},s1_0.{16 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join STAFF s1_0 on s1_0.ID=jei1_0.STAFF_FK
+  where jei1_0.MODIFIED_USER_FK=? and jei1_0.MODIFIED_TIMESTAMP>? and (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.STAFF_FK is not null and s1_0.ID<>?
+  order by jei1_0.ID desc
+  fetch first ? rows only
   -- 122, <a day ago>, false, true, 'STAFF_JOURNAL', 'STAFF_JOURNAL', 141, 20
 
 == findRecentMax: course, department, no maximum
 count: 1
 JournalEntry in this order: 5108
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, courseimpl2_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}, courseimpl2_.{28 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join COURSE courseimpl2_ on journalent0_.COURSE_FK=courseimpl2_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and courseimpl2_.DEPARTMENT_FK=? and (journalent0_.COURSE_FK is not null)
-  order by journalent0_.ID desc
-  limit ?
+  select jei1_0.{27 columns},c1_0.{8 columns},c2_0.{29 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join COURSE c2_0 on c2_0.ID=jei1_0.COURSE_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and c2_0.DEPARTMENT_FK=? and jei1_0.COURSE_FK is not null
+  order by jei1_0.ID desc
+  fetch first ? rows only
   -- false, true, 'COURSE_JOURNAL', 'COURSE_JOURNAL', 101, 10
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, courseimpl2_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}, courseimpl2_.{28 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join COURSE courseimpl2_ on journalent0_.COURSE_FK=courseimpl2_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and courseimpl2_.DEPARTMENT_FK=? and (journalent0_.COURSE_FK is not null) and courseimpl2_.ID<>?
-  order by journalent0_.ID desc
-  limit ?
+  select jei1_0.{27 columns},c1_0.{8 columns},c2_0.{29 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join COURSE c2_0 on c2_0.ID=jei1_0.COURSE_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and c2_0.DEPARTMENT_FK=? and jei1_0.COURSE_FK is not null and c2_0.ID<>?
+  order by jei1_0.ID desc
+  fetch first ? rows only
   -- false, true, 'COURSE_JOURNAL', 'COURSE_JOURNAL', 101, 831, 100
 
 == findRecentMax: course, user, recent, maximum 2
 count: 1
 JournalEntry in this order: 5108
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where journalent0_.MODIFIED_USER_FK=? and journalent0_.MODIFIED_TIMESTAMP>? and (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and (journalent0_.COURSE_FK is not null)
-  order by journalent0_.ID desc
-  limit ?
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where jei1_0.MODIFIED_USER_FK=? and jei1_0.MODIFIED_TIMESTAMP>? and (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.COURSE_FK is not null
+  order by jei1_0.ID desc
+  fetch first ? rows only
   -- 122, <a day ago>, false, true, 'COURSE_JOURNAL', 'COURSE_JOURNAL', 2
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, courseimpl2_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}, courseimpl2_.{28 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join COURSE courseimpl2_ on journalent0_.COURSE_FK=courseimpl2_.ID
-  where journalent0_.MODIFIED_USER_FK=? and journalent0_.MODIFIED_TIMESTAMP>? and (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and (journalent0_.COURSE_FK is not null) and courseimpl2_.ID<>?
-  order by journalent0_.ID desc
-  limit ?
+  select jei1_0.{27 columns},c1_0.{8 columns},c2_0.{29 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join COURSE c2_0 on c2_0.ID=jei1_0.COURSE_FK
+  where jei1_0.MODIFIED_USER_FK=? and jei1_0.MODIFIED_TIMESTAMP>? and (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.COURSE_FK is not null and c2_0.ID<>?
+  order by jei1_0.ID desc
+  fetch first ? rows only
   -- 122, <a day ago>, false, true, 'COURSE_JOURNAL', 'COURSE_JOURNAL', 831, 20
 
 == findRecentMax: user, department, no maximum
 count: 1
 JournalEntry in this order: 5135
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, userimpl2_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}, userimpl2_.{44 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join users userimpl2_ on journalent0_.USER_FK=userimpl2_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and userimpl2_.DEPARTMENT_FK=? and (journalent0_.USER_FK is not null)
-  order by journalent0_.ID desc
-  limit ?
+  select jei1_0.{27 columns},c1_0.{8 columns},u1_0.{45 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join users u1_0 on u1_0.ID=jei1_0.USER_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and u1_0.DEPARTMENT_FK=? and jei1_0.USER_FK is not null
+  order by jei1_0.ID desc
+  fetch first ? rows only
   -- false, true, 'USER_JOURNAL', 'USER_JOURNAL', 101, 10
 sql, executed 1x:
-  select keypairimp0_.{10 columns}
-  from KEY_PAIR keypairimp0_
-  where keypairimp0_.ID=?
+  select kpi1_0.{10 columns}
+  from KEY_PAIR kpi1_0
+  where kpi1_0.ID=?
   -- 111
 sql, executed 1x:
-  select userimpl0_.{45 columns}
-  from users userimpl0_
-  where userimpl0_.KEY_PAIR_FK=?
+  select ui1_0.{45 columns}
+  from users ui1_0
+  where ui1_0.KEY_PAIR_FK=?
   -- 111
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, userimpl2_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}, userimpl2_.{44 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join users userimpl2_ on journalent0_.USER_FK=userimpl2_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and userimpl2_.DEPARTMENT_FK=? and (journalent0_.USER_FK is not null) and userimpl2_.ID<>?
-  order by journalent0_.ID desc
-  limit ?
+  select jei1_0.{27 columns},c1_0.{8 columns},u1_0.{45 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join users u1_0 on u1_0.ID=jei1_0.USER_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and u1_0.DEPARTMENT_FK=? and jei1_0.USER_FK is not null and u1_0.ID<>?
+  order by jei1_0.ID desc
+  fetch first ? rows only
   -- false, true, 'USER_JOURNAL', 'USER_JOURNAL', 101, 121, 100
 
 == findRecentMax: user, user, recent, maximum 2
 count: 1
 JournalEntry in this order: 5111
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where journalent0_.MODIFIED_USER_FK=? and journalent0_.MODIFIED_TIMESTAMP>? and (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and (journalent0_.USER_FK is not null)
-  order by journalent0_.ID desc
-  limit ?
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where jei1_0.MODIFIED_USER_FK=? and jei1_0.MODIFIED_TIMESTAMP>? and (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.USER_FK is not null
+  order by jei1_0.ID desc
+  fetch first ? rows only
   -- 122, <a day ago>, false, true, 'USER_JOURNAL', 'USER_JOURNAL', 2
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, userimpl2_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}, userimpl2_.{44 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join users userimpl2_ on journalent0_.USER_FK=userimpl2_.ID
-  where journalent0_.MODIFIED_USER_FK=? and journalent0_.MODIFIED_TIMESTAMP>? and (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and (journalent0_.USER_FK is not null) and userimpl2_.ID<>?
-  order by journalent0_.ID desc
-  limit ?
+  select jei1_0.{27 columns},c1_0.{8 columns},u1_0.{45 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join users u1_0 on u1_0.ID=jei1_0.USER_FK
+  where jei1_0.MODIFIED_USER_FK=? and jei1_0.MODIFIED_TIMESTAMP>? and (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.USER_FK is not null and u1_0.ID<>?
+  order by jei1_0.ID desc
+  fetch first ? rows only
   -- 122, <a day ago>, false, true, 'USER_JOURNAL', 'USER_JOURNAL', 121, 20
 
 == findRecentMax: trial, department, no maximum
 count: 2
 JournalEntry in this order: 5114 875
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, trialimpl2_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}, trialimpl2_.{31 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join TRIAL trialimpl2_ on journalent0_.TRIAL_FK=trialimpl2_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and trialimpl2_.DEPARTMENT_FK=? and (journalent0_.TRIAL_FK is not null)
-  order by journalent0_.ID desc
-  limit ?
+  select jei1_0.{27 columns},c1_0.{8 columns},t1_0.{32 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join TRIAL t1_0 on t1_0.ID=jei1_0.TRIAL_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and t1_0.DEPARTMENT_FK=? and jei1_0.TRIAL_FK is not null
+  order by jei1_0.ID desc
+  fetch first ? rows only
   -- false, true, 'TRIAL_JOURNAL', 'TRIAL_JOURNAL', 101, 10
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, trialimpl2_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}, trialimpl2_.{31 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join TRIAL trialimpl2_ on journalent0_.TRIAL_FK=trialimpl2_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and trialimpl2_.DEPARTMENT_FK=? and (journalent0_.TRIAL_FK is not null) and trialimpl2_.ID<>? and trialimpl2_.ID<>?
-  order by journalent0_.ID desc
-  limit ?
+  select jei1_0.{27 columns},c1_0.{8 columns},t1_0.{32 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join TRIAL t1_0 on t1_0.ID=jei1_0.TRIAL_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and t1_0.DEPARTMENT_FK=? and jei1_0.TRIAL_FK is not null and t1_0.ID<>? and t1_0.ID<>?
+  order by jei1_0.ID desc
+  fetch first ? rows only
   -- false, true, 'TRIAL_JOURNAL', 'TRIAL_JOURNAL', 101, 5001, 321, 100
 
 == findRecentMax: trial, user, recent, maximum 2
 count: 1
 JournalEntry in this order: 5114
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where journalent0_.MODIFIED_USER_FK=? and journalent0_.MODIFIED_TIMESTAMP>? and (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and (journalent0_.TRIAL_FK is not null)
-  order by journalent0_.ID desc
-  limit ?
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where jei1_0.MODIFIED_USER_FK=? and jei1_0.MODIFIED_TIMESTAMP>? and (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.TRIAL_FK is not null
+  order by jei1_0.ID desc
+  fetch first ? rows only
   -- 122, <a day ago>, false, true, 'TRIAL_JOURNAL', 'TRIAL_JOURNAL', 2
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, trialimpl2_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}, trialimpl2_.{31 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join TRIAL trialimpl2_ on journalent0_.TRIAL_FK=trialimpl2_.ID
-  where journalent0_.MODIFIED_USER_FK=? and journalent0_.MODIFIED_TIMESTAMP>? and (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and (journalent0_.TRIAL_FK is not null) and trialimpl2_.ID<>?
-  order by journalent0_.ID desc
-  limit ?
+  select jei1_0.{27 columns},c1_0.{8 columns},t1_0.{32 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join TRIAL t1_0 on t1_0.ID=jei1_0.TRIAL_FK
+  where jei1_0.MODIFIED_USER_FK=? and jei1_0.MODIFIED_TIMESTAMP>? and (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.TRIAL_FK is not null and t1_0.ID<>?
+  order by jei1_0.ID desc
+  fetch first ? rows only
   -- 122, <a day ago>, false, true, 'TRIAL_JOURNAL', 'TRIAL_JOURNAL', 5001, 20
 
 == findRecentMax: proband, department, no maximum
 count: 2
 JournalEntry in this order: 5132 5131
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, probandimp2_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}, probandimp2_.{17 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join PROBAND probandimp2_ on journalent0_.PROBAND_FK=probandimp2_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and probandimp2_.DEPARTMENT_FK=? and (journalent0_.PROBAND_FK is not null)
-  order by journalent0_.ID desc
-  limit ?
+  select jei1_0.{27 columns},c1_0.{8 columns},p1_0.{18 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join PROBAND p1_0 on p1_0.ID=jei1_0.PROBAND_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and p1_0.DEPARTMENT_FK=? and jei1_0.PROBAND_FK is not null
+  order by jei1_0.ID desc
+  fetch first ? rows only
   -- false, true, 'PROBAND_JOURNAL', 'PROBAND_JOURNAL', 101, 10
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?)
-  -- 1101, 1102
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1102, 1101]
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, probandimp2_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}, probandimp2_.{17 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join PROBAND probandimp2_ on journalent0_.PROBAND_FK=probandimp2_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and probandimp2_.DEPARTMENT_FK=? and (journalent0_.PROBAND_FK is not null) and probandimp2_.ID<>? and probandimp2_.ID<>?
-  order by journalent0_.ID desc
-  limit ?
+  select jei1_0.{27 columns},c1_0.{8 columns},p1_0.{18 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join PROBAND p1_0 on p1_0.ID=jei1_0.PROBAND_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and p1_0.DEPARTMENT_FK=? and jei1_0.PROBAND_FK is not null and p1_0.ID<>? and p1_0.ID<>?
+  order by jei1_0.ID desc
+  fetch first ? rows only
   -- false, true, 'PROBAND_JOURNAL', 'PROBAND_JOURNAL', 101, 1002, 1001, 100
 
 == findRecentMax: proband, user, recent, maximum 2
 count: 1
 JournalEntry in this order: 5131
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where journalent0_.MODIFIED_USER_FK=? and journalent0_.MODIFIED_TIMESTAMP>? and (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and (journalent0_.PROBAND_FK is not null)
-  order by journalent0_.ID desc
-  limit ?
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where jei1_0.MODIFIED_USER_FK=? and jei1_0.MODIFIED_TIMESTAMP>? and (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.PROBAND_FK is not null
+  order by jei1_0.ID desc
+  fetch first ? rows only
   -- 122, <a day ago>, false, true, 'PROBAND_JOURNAL', 'PROBAND_JOURNAL', 2
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, probandimp2_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}, probandimp2_.{17 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join PROBAND probandimp2_ on journalent0_.PROBAND_FK=probandimp2_.ID
-  where journalent0_.MODIFIED_USER_FK=? and journalent0_.MODIFIED_TIMESTAMP>? and (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and (journalent0_.PROBAND_FK is not null) and probandimp2_.ID<>?
-  order by journalent0_.ID desc
-  limit ?
+  select jei1_0.{27 columns},c1_0.{8 columns},p1_0.{18 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join PROBAND p1_0 on p1_0.ID=jei1_0.PROBAND_FK
+  where jei1_0.MODIFIED_USER_FK=? and jei1_0.MODIFIED_TIMESTAMP>? and (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.PROBAND_FK is not null and p1_0.ID<>?
+  order by jei1_0.ID desc
+  fetch first ? rows only
   -- 122, <a day ago>, false, true, 'PROBAND_JOURNAL', 'PROBAND_JOURNAL', 1001, 20
 
 == findRecentMax: criteria, department, no maximum
 count: 1
 JournalEntry in this order: 5145
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, criteriaim2_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}, criteriaim2_.{10 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join CRITERIA criteriaim2_ on journalent0_.CRITERIA_FK=criteriaim2_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and criteriaim2_.MODULE=? and (journalent0_.CRITERIA_FK is not null)
-  order by journalent0_.ID desc
-  limit ?
+  select jei1_0.{27 columns},c1_0.{8 columns},c2_0.{11 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join CRITERIA c2_0 on c2_0.ID=jei1_0.CRITERIA_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and c2_0.MODULE=? and jei1_0.CRITERIA_FK is not null
+  order by jei1_0.ID desc
+  fetch first ? rows only
   -- false, true, 'CRITERIA_JOURNAL', 'CRITERIA_JOURNAL', 'TRIAL_DB', 10
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, criteriaim2_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}, criteriaim2_.{10 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join CRITERIA criteriaim2_ on journalent0_.CRITERIA_FK=criteriaim2_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and criteriaim2_.MODULE=? and (journalent0_.CRITERIA_FK is not null) and criteriaim2_.ID<>?
-  order by journalent0_.ID desc
-  limit ?
+  select jei1_0.{27 columns},c1_0.{8 columns},c2_0.{11 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join CRITERIA c2_0 on c2_0.ID=jei1_0.CRITERIA_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and c2_0.MODULE=? and jei1_0.CRITERIA_FK is not null and c2_0.ID<>?
+  order by jei1_0.ID desc
+  fetch first ? rows only
   -- false, true, 'CRITERIA_JOURNAL', 'CRITERIA_JOURNAL', 'TRIAL_DB', 5024, 100
 
 == findRecentMax: criteria, user, recent, maximum 2
 count: 1
 JournalEntry in this order: 5120
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where journalent0_.MODIFIED_USER_FK=? and journalent0_.MODIFIED_TIMESTAMP>? and (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and (journalent0_.CRITERIA_FK is not null)
-  order by journalent0_.ID desc
-  limit ?
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where jei1_0.MODIFIED_USER_FK=? and jei1_0.MODIFIED_TIMESTAMP>? and (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.CRITERIA_FK is not null
+  order by jei1_0.ID desc
+  fetch first ? rows only
   -- 122, <a day ago>, false, true, 'CRITERIA_JOURNAL', 'CRITERIA_JOURNAL', 2
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, criteriaim2_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}, criteriaim2_.{10 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join CRITERIA criteriaim2_ on journalent0_.CRITERIA_FK=criteriaim2_.ID
-  where journalent0_.MODIFIED_USER_FK=? and journalent0_.MODIFIED_TIMESTAMP>? and (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and (journalent0_.CRITERIA_FK is not null) and criteriaim2_.ID<>?
-  order by journalent0_.ID desc
-  limit ?
+  select jei1_0.{27 columns},c1_0.{8 columns},c2_0.{11 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join CRITERIA c2_0 on c2_0.ID=jei1_0.CRITERIA_FK
+  where jei1_0.MODIFIED_USER_FK=? and jei1_0.MODIFIED_TIMESTAMP>? and (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.CRITERIA_FK is not null and c2_0.ID<>?
+  order by jei1_0.ID desc
+  fetch first ? rows only
   -- 122, <a day ago>, false, true, 'CRITERIA_JOURNAL', 'CRITERIA_JOURNAL', 5024, 20
 
 == findRecentMax: input field, department, no maximum
 count: 2
 JournalEntry in this order: 5124 5123
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and (journalent0_.INPUT_FIELD_FK is not null)
-  order by journalent0_.ID desc
-  limit ?
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.INPUT_FIELD_FK is not null
+  order by jei1_0.ID desc
+  fetch first ? rows only
   -- false, true, 'INPUT_FIELD_JOURNAL', 'INPUT_FIELD_JOURNAL', 10
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, inputfield2_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}, inputfield2_.{45 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join INPUT_FIELD inputfield2_ on journalent0_.INPUT_FIELD_FK=inputfield2_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and (journalent0_.INPUT_FIELD_FK is not null) and inputfield2_.ID<>? and inputfield2_.ID<>?
-  order by journalent0_.ID desc
-  limit ?
+  select jei1_0.{27 columns},c1_0.{8 columns},if1_0.{46 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join INPUT_FIELD if1_0 on if1_0.ID=jei1_0.INPUT_FIELD_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.INPUT_FIELD_FK is not null and if1_0.ID<>? and if1_0.ID<>?
+  order by jei1_0.ID desc
+  fetch first ? rows only
   -- false, true, 'INPUT_FIELD_JOURNAL', 'INPUT_FIELD_JOURNAL', 612, 611, 100
 
 == findRecentMax: input field, user, recent, maximum 2
 count: 1
 JournalEntry in this order: 5123
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where journalent0_.MODIFIED_USER_FK=? and journalent0_.MODIFIED_TIMESTAMP>? and (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and (journalent0_.INPUT_FIELD_FK is not null)
-  order by journalent0_.ID desc
-  limit ?
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where jei1_0.MODIFIED_USER_FK=? and jei1_0.MODIFIED_TIMESTAMP>? and (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.INPUT_FIELD_FK is not null
+  order by jei1_0.ID desc
+  fetch first ? rows only
   -- 122, <a day ago>, false, true, 'INPUT_FIELD_JOURNAL', 'INPUT_FIELD_JOURNAL', 2
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, inputfield2_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}, inputfield2_.{45 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join INPUT_FIELD inputfield2_ on journalent0_.INPUT_FIELD_FK=inputfield2_.ID
-  where journalent0_.MODIFIED_USER_FK=? and journalent0_.MODIFIED_TIMESTAMP>? and (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and (journalent0_.INPUT_FIELD_FK is not null) and inputfield2_.ID<>?
-  order by journalent0_.ID desc
-  limit ?
+  select jei1_0.{27 columns},c1_0.{8 columns},if1_0.{46 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join INPUT_FIELD if1_0 on if1_0.ID=jei1_0.INPUT_FIELD_FK
+  where jei1_0.MODIFIED_USER_FK=? and jei1_0.MODIFIED_TIMESTAMP>? and (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.INPUT_FIELD_FK is not null and if1_0.ID<>?
+  order by jei1_0.ID desc
+  fetch first ? rows only
   -- 122, <a day ago>, false, true, 'INPUT_FIELD_JOURNAL', 'INPUT_FIELD_JOURNAL', 611, 20
 
 == findRecentMax: mass mail, department, no maximum
 count: 1
 JournalEntry in this order: 5126
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, massmailim2_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}, massmailim2_.{57 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join MASS_MAIL massmailim2_ on journalent0_.MASS_MAIL_FK=massmailim2_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and massmailim2_.DEPARTMENT_FK=? and (journalent0_.MASS_MAIL_FK is not null)
-  order by journalent0_.ID desc
-  limit ?
+  select jei1_0.{27 columns},c1_0.{8 columns},mm1_0.{58 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join MASS_MAIL mm1_0 on mm1_0.ID=jei1_0.MASS_MAIL_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and mm1_0.DEPARTMENT_FK=? and jei1_0.MASS_MAIL_FK is not null
+  order by jei1_0.ID desc
+  fetch first ? rows only
   -- false, true, 'MASS_MAIL_JOURNAL', 'MASS_MAIL_JOURNAL', 101, 10
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, massmailim2_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}, massmailim2_.{57 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join MASS_MAIL massmailim2_ on journalent0_.MASS_MAIL_FK=massmailim2_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and massmailim2_.DEPARTMENT_FK=? and (journalent0_.MASS_MAIL_FK is not null) and massmailim2_.ID<>?
-  order by journalent0_.ID desc
-  limit ?
+  select jei1_0.{27 columns},c1_0.{8 columns},mm1_0.{58 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join MASS_MAIL mm1_0 on mm1_0.ID=jei1_0.MASS_MAIL_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and mm1_0.DEPARTMENT_FK=? and jei1_0.MASS_MAIL_FK is not null and mm1_0.ID<>?
+  order by jei1_0.ID desc
+  fetch first ? rows only
   -- false, true, 'MASS_MAIL_JOURNAL', 'MASS_MAIL_JOURNAL', 101, 4701, 100
 
 == findRecentMax: mass mail, user, recent, maximum 2
 count: 1
 JournalEntry in this order: 5126
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where journalent0_.MODIFIED_USER_FK=? and journalent0_.MODIFIED_TIMESTAMP>? and (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and (journalent0_.MASS_MAIL_FK is not null)
-  order by journalent0_.ID desc
-  limit ?
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where jei1_0.MODIFIED_USER_FK=? and jei1_0.MODIFIED_TIMESTAMP>? and (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.MASS_MAIL_FK is not null
+  order by jei1_0.ID desc
+  fetch first ? rows only
   -- 122, <a day ago>, false, true, 'MASS_MAIL_JOURNAL', 'MASS_MAIL_JOURNAL', 2
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, massmailim2_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}, massmailim2_.{57 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join MASS_MAIL massmailim2_ on journalent0_.MASS_MAIL_FK=massmailim2_.ID
-  where journalent0_.MODIFIED_USER_FK=? and journalent0_.MODIFIED_TIMESTAMP>? and (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and (journalent0_.MASS_MAIL_FK is not null) and massmailim2_.ID<>?
-  order by journalent0_.ID desc
-  limit ?
+  select jei1_0.{27 columns},c1_0.{8 columns},mm1_0.{58 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join MASS_MAIL mm1_0 on mm1_0.ID=jei1_0.MASS_MAIL_FK
+  where jei1_0.MODIFIED_USER_FK=? and jei1_0.MODIFIED_TIMESTAMP>? and (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.MASS_MAIL_FK is not null and mm1_0.ID<>?
+  order by jei1_0.ID desc
+  fetch first ? rows only
   -- 122, <a day ago>, false, true, 'MASS_MAIL_JOURNAL', 'MASS_MAIL_JOURNAL', 4701, 20
 
 == findRecentMax: department, department, no maximum
 count: 1
 JournalEntry in this order: 5129
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, department2_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}, department2_.{11 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join DEPARTMENT department2_ on journalent0_.DEPARTMENT_FK=department2_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and department2_.ID=? and (journalent0_.DEPARTMENT_FK is not null)
-  order by journalent0_.ID desc
-  limit ?
+  select jei1_0.{27 columns},c1_0.{8 columns},d1_0.{12 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join DEPARTMENT d1_0 on d1_0.ID=jei1_0.DEPARTMENT_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and d1_0.ID=? and jei1_0.DEPARTMENT_FK is not null
+  order by jei1_0.ID desc
+  fetch first ? rows only
   -- false, true, 'DEPARTMENT_JOURNAL', 'DEPARTMENT_JOURNAL', 101, 10
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, department2_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}, department2_.{11 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join DEPARTMENT department2_ on journalent0_.DEPARTMENT_FK=department2_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and department2_.ID=? and (journalent0_.DEPARTMENT_FK is not null) and department2_.ID<>?
-  order by journalent0_.ID desc
-  limit ?
+  select jei1_0.{27 columns},c1_0.{8 columns},d1_0.{12 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join DEPARTMENT d1_0 on d1_0.ID=jei1_0.DEPARTMENT_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and d1_0.ID=? and jei1_0.DEPARTMENT_FK is not null and d1_0.ID<>?
+  order by jei1_0.ID desc
+  fetch first ? rows only
   -- false, true, 'DEPARTMENT_JOURNAL', 'DEPARTMENT_JOURNAL', 101, 101, 100
 
 == findRecentMax: department, user, recent, maximum 2
 count: 1
 JournalEntry in this order: 5129
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where journalent0_.MODIFIED_USER_FK=? and journalent0_.MODIFIED_TIMESTAMP>? and (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and (journalent0_.DEPARTMENT_FK is not null)
-  order by journalent0_.ID desc
-  limit ?
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where jei1_0.MODIFIED_USER_FK=? and jei1_0.MODIFIED_TIMESTAMP>? and (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.DEPARTMENT_FK is not null
+  order by jei1_0.ID desc
+  fetch first ? rows only
   -- 122, <a day ago>, false, true, 'DEPARTMENT_JOURNAL', 'DEPARTMENT_JOURNAL', 2
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, department2_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}, department2_.{11 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join DEPARTMENT department2_ on journalent0_.DEPARTMENT_FK=department2_.ID
-  where journalent0_.MODIFIED_USER_FK=? and journalent0_.MODIFIED_TIMESTAMP>? and (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and (journalent0_.DEPARTMENT_FK is not null) and department2_.ID<>?
-  order by journalent0_.ID desc
-  limit ?
+  select jei1_0.{27 columns},c1_0.{8 columns},d1_0.{12 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join DEPARTMENT d1_0 on d1_0.ID=jei1_0.DEPARTMENT_FK
+  where jei1_0.MODIFIED_USER_FK=? and jei1_0.MODIFIED_TIMESTAMP>? and (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.DEPARTMENT_FK is not null and d1_0.ID<>?
+  order by jei1_0.ID desc
+  fetch first ? rows only
   -- 122, <a day ago>, false, true, 'DEPARTMENT_JOURNAL', 'DEPARTMENT_JOURNAL', 101, 20
 
 == findRecentMax: trial, maximum 1
 count: 1
 JournalEntry in this order: 5115
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and (journalent0_.TRIAL_FK is not null)
-  order by journalent0_.ID desc
-  limit ?
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.TRIAL_FK is not null
+  order by jei1_0.ID desc
+  fetch first ? rows only
   -- false, true, 'TRIAL_JOURNAL', 'TRIAL_JOURNAL', 1
 
 == findRecentMax: trial, maximum 3
 count: 3
 JournalEntry in this order: 5115 5114 875
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and (journalent0_.TRIAL_FK is not null)
-  order by journalent0_.ID desc
-  limit ?
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.TRIAL_FK is not null
+  order by jei1_0.ID desc
+  fetch first ? rows only
   -- false, true, 'TRIAL_JOURNAL', 'TRIAL_JOURNAL', 3
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, trialimpl2_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}, trialimpl2_.{31 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join TRIAL trialimpl2_ on journalent0_.TRIAL_FK=trialimpl2_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and (journalent0_.TRIAL_FK is not null) and trialimpl2_.ID<>? and trialimpl2_.ID<>?
-  order by journalent0_.ID desc
-  limit ?
+  select jei1_0.{27 columns},c1_0.{8 columns},t1_0.{32 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join TRIAL t1_0 on t1_0.ID=jei1_0.TRIAL_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.TRIAL_FK is not null and t1_0.ID<>? and t1_0.ID<>?
+  order by jei1_0.ID desc
+  fetch first ? rows only
   -- false, true, 'TRIAL_JOURNAL', 'TRIAL_JOURNAL', 322, 5001, 30
 
 == findRecentMax: trial, maximum 0
@@ -1145,610 +1145,610 @@ count: 5
 JournalEntry in this order: 5109 5110 5112 5113 5115
 row count: 20
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  where journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_CODE=?
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  where jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_CODE=?
   -- true, 'record_created'
 sql, executed 1x:
-  select journalent0_.{27 columns}
-  from JOURNAL_ENTRY journalent0_
-  where journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_CODE=?
-  order by journalent0_.ID asc
-  limit ?
-  offset ?
+  select jei1_0.{27 columns}
+  from JOURNAL_ENTRY jei1_0
+  where jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_CODE=?
+  order by jei1_0.ID
+  offset ? rows
+  fetch first ? rows only
   -- true, 'record_created', 5, 5
 
 == findSystemMessages: user, logon
 count: 1
 JournalEntry in any order: 5135
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and journalent0_.USER_FK=? and journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_CODE=?
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.USER_FK=? and jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_CODE=?
   -- false, true, 'USER_JOURNAL', 'USER_JOURNAL', 121, true, 'successful_logon'
 
 == findSystemMessages: module
 count: 2
 JournalEntry in any order: 5116 5118
 sql, executed 1x:
-  select journalent0_.ID, journalcat1_.ID, journalent0_.{26 columns}, journalcat1_.{7 columns}
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_CODE=?
+  select jei1_0.{27 columns},c1_0.{8 columns}
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_CODE=?
   -- false, true, 'PROBAND_JOURNAL', 'PROBAND_JOURNAL', true, 'record_created'
 
 == getActivityCount: all
 value: 49
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
 
 == getActivityCount: user, recent
 value: 13
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  where journalent0_.MODIFIED_USER_FK=? and journalent0_.MODIFIED_TIMESTAMP>?
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  where jei1_0.MODIFIED_USER_FK=? and jei1_0.MODIFIED_TIMESTAMP>?
   -- 122, <a day ago>
 
 == getActivityCount: inventory, department
 value: 1
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join INVENTORY inventoryi2_ on journalent0_.INVENTORY_FK=inventoryi2_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and inventoryi2_.DEPARTMENT_FK=?
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join INVENTORY i1_0 on i1_0.ID=jei1_0.INVENTORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and i1_0.DEPARTMENT_FK=?
   -- false, true, 'INVENTORY_JOURNAL', 'INVENTORY_JOURNAL', 102
 
 == getActivityCount: inventory, no department
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where journalent0_.MODIFIED_TIMESTAMP>? and (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null)
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where jei1_0.MODIFIED_TIMESTAMP>? and (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null)
   -- <a day ago>, false, true, 'INVENTORY_JOURNAL', 'INVENTORY_JOURNAL'
 
 == getActivityCount: staff, department
 value: 1
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join STAFF staffimpl2_ on journalent0_.STAFF_FK=staffimpl2_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and staffimpl2_.DEPARTMENT_FK=?
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join STAFF s1_0 on s1_0.ID=jei1_0.STAFF_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and s1_0.DEPARTMENT_FK=?
   -- false, true, 'STAFF_JOURNAL', 'STAFF_JOURNAL', 102
 
 == getActivityCount: staff, no department
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where journalent0_.MODIFIED_TIMESTAMP>? and (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null)
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where jei1_0.MODIFIED_TIMESTAMP>? and (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null)
   -- <a day ago>, false, true, 'STAFF_JOURNAL', 'STAFF_JOURNAL'
 
 == getActivityCount: course, department
 value: 1
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join COURSE courseimpl2_ on journalent0_.COURSE_FK=courseimpl2_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and courseimpl2_.DEPARTMENT_FK=?
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join COURSE c2_0 on c2_0.ID=jei1_0.COURSE_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and c2_0.DEPARTMENT_FK=?
   -- false, true, 'COURSE_JOURNAL', 'COURSE_JOURNAL', 102
 
 == getActivityCount: course, no department
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where journalent0_.MODIFIED_TIMESTAMP>? and (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null)
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where jei1_0.MODIFIED_TIMESTAMP>? and (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null)
   -- <a day ago>, false, true, 'COURSE_JOURNAL', 'COURSE_JOURNAL'
 
 == getActivityCount: user, department
 value: 1
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join users userimpl2_ on journalent0_.USER_FK=userimpl2_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and userimpl2_.DEPARTMENT_FK=?
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join users u1_0 on u1_0.ID=jei1_0.USER_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and u1_0.DEPARTMENT_FK=?
   -- false, true, 'USER_JOURNAL', 'USER_JOURNAL', 102
 
 == getActivityCount: user, no department
 value: 3
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where journalent0_.MODIFIED_TIMESTAMP>? and (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null)
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where jei1_0.MODIFIED_TIMESTAMP>? and (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null)
   -- <a day ago>, false, true, 'USER_JOURNAL', 'USER_JOURNAL'
 
 == getActivityCount: trial, department
 value: 1
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join TRIAL trialimpl2_ on journalent0_.TRIAL_FK=trialimpl2_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and trialimpl2_.DEPARTMENT_FK=?
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join TRIAL t1_0 on t1_0.ID=jei1_0.TRIAL_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and t1_0.DEPARTMENT_FK=?
   -- false, true, 'TRIAL_JOURNAL', 'TRIAL_JOURNAL', 102
 
 == getActivityCount: trial, no department
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where journalent0_.MODIFIED_TIMESTAMP>? and (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null)
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where jei1_0.MODIFIED_TIMESTAMP>? and (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null)
   -- <a day ago>, false, true, 'TRIAL_JOURNAL', 'TRIAL_JOURNAL'
 
 == getActivityCount: proband, department
 value: 1
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join PROBAND probandimp2_ on journalent0_.PROBAND_FK=probandimp2_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and probandimp2_.DEPARTMENT_FK=?
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join PROBAND p1_0 on p1_0.ID=jei1_0.PROBAND_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and p1_0.DEPARTMENT_FK=?
   -- false, true, 'PROBAND_JOURNAL', 'PROBAND_JOURNAL', 102
 
 == getActivityCount: proband, no department
 value: 4
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where journalent0_.MODIFIED_TIMESTAMP>? and (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null)
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where jei1_0.MODIFIED_TIMESTAMP>? and (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null)
   -- <a day ago>, false, true, 'PROBAND_JOURNAL', 'PROBAND_JOURNAL'
 
 == getActivityCount: criteria, department
 value: 3
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join CRITERIA criteriaim2_ on journalent0_.CRITERIA_FK=criteriaim2_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and criteriaim2_.MODULE=?
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join CRITERIA c2_0 on c2_0.ID=jei1_0.CRITERIA_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and c2_0.MODULE=?
   -- false, true, 'CRITERIA_JOURNAL', 'CRITERIA_JOURNAL', 'TRIAL_DB'
 
 == getActivityCount: criteria, no department
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where journalent0_.MODIFIED_TIMESTAMP>? and (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null)
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where jei1_0.MODIFIED_TIMESTAMP>? and (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null)
   -- <a day ago>, false, true, 'CRITERIA_JOURNAL', 'CRITERIA_JOURNAL'
 
 == getActivityCount: input field, department
 value: 3
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null)
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null)
   -- false, true, 'INPUT_FIELD_JOURNAL', 'INPUT_FIELD_JOURNAL'
 
 == getActivityCount: input field, no department
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where journalent0_.MODIFIED_TIMESTAMP>? and (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null)
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where jei1_0.MODIFIED_TIMESTAMP>? and (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null)
   -- <a day ago>, false, true, 'INPUT_FIELD_JOURNAL', 'INPUT_FIELD_JOURNAL'
 
 == getActivityCount: mass mail, department
 value: 1
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  inner join MASS_MAIL massmailim2_ on journalent0_.MASS_MAIL_FK=massmailim2_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and massmailim2_.DEPARTMENT_FK=?
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  join MASS_MAIL mm1_0 on mm1_0.ID=jei1_0.MASS_MAIL_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and mm1_0.DEPARTMENT_FK=?
   -- false, true, 'MASS_MAIL_JOURNAL', 'MASS_MAIL_JOURNAL', 102
 
 == getActivityCount: mass mail, no department
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where journalent0_.MODIFIED_TIMESTAMP>? and (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null)
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where jei1_0.MODIFIED_TIMESTAMP>? and (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null)
   -- <a day ago>, false, true, 'MASS_MAIL_JOURNAL', 'MASS_MAIL_JOURNAL'
 
 == getActivityCount: department, department
 value: 1
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and journalent0_.DEPARTMENT_FK=?
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.DEPARTMENT_FK=?
   -- false, true, 'DEPARTMENT_JOURNAL', 'DEPARTMENT_JOURNAL', 102
 
 == getActivityCount: department, no department
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where journalent0_.MODIFIED_TIMESTAMP>? and (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null)
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where jei1_0.MODIFIED_TIMESTAMP>? and (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null)
   -- <a day ago>, false, true, 'DEPARTMENT_JOURNAL', 'DEPARTMENT_JOURNAL'
 
 == getActivityCount: module without records
 value: 1
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null)
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null)
   -- false, true, 'ECRF_JOURNAL', 'ECRF_JOURNAL'
 
 == getActivityCountOfEntry: inventory
 value: 2
 sql, executed 1x:
-  select journalent0_.{27 columns}
-  from JOURNAL_ENTRY journalent0_
-  where journalent0_.ID=?
+  select jei1_0.{27 columns}
+  from JOURNAL_ENTRY jei1_0
+  where jei1_0.ID=?
   -- 5101
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  where journalent0_.INVENTORY_FK=?
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  where jei1_0.INVENTORY_FK=?
   -- 5005
 
 == getActivityCountOfEntry: staff
 value: 2
 sql, executed 1x:
-  select journalent0_.{27 columns}
-  from JOURNAL_ENTRY journalent0_
-  where journalent0_.ID=?
+  select jei1_0.{27 columns}
+  from JOURNAL_ENTRY jei1_0
+  where jei1_0.ID=?
   -- 5104
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  where journalent0_.STAFF_FK=?
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  where jei1_0.STAFF_FK=?
   -- 141
 
 == getActivityCountOfEntry: course
 value: 2
 sql, executed 1x:
-  select journalent0_.{27 columns}
-  from JOURNAL_ENTRY journalent0_
-  where journalent0_.ID=?
+  select jei1_0.{27 columns}
+  from JOURNAL_ENTRY jei1_0
+  where jei1_0.ID=?
   -- 5107
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  where journalent0_.COURSE_FK=?
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  where jei1_0.COURSE_FK=?
   -- 831
 
 == getActivityCountOfEntry: user
 value: 3
 sql, executed 1x:
-  select journalent0_.{27 columns}
-  from JOURNAL_ENTRY journalent0_
-  where journalent0_.ID=?
+  select jei1_0.{27 columns}
+  from JOURNAL_ENTRY jei1_0
+  where jei1_0.ID=?
   -- 5110
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  where journalent0_.USER_FK=?
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  where jei1_0.USER_FK=?
   -- 121
 
 == getActivityCountOfEntry: trial
 value: 2
 sql, executed 1x:
-  select journalent0_.{27 columns}
-  from JOURNAL_ENTRY journalent0_
-  where journalent0_.ID=?
+  select jei1_0.{27 columns}
+  from JOURNAL_ENTRY jei1_0
+  where jei1_0.ID=?
   -- 5113
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  where journalent0_.TRIAL_FK=?
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  where jei1_0.TRIAL_FK=?
   -- 5001
 
 == getActivityCountOfEntry: proband
 value: 3
 sql, executed 1x:
-  select journalent0_.{27 columns}
-  from JOURNAL_ENTRY journalent0_
-  where journalent0_.ID=?
+  select jei1_0.{27 columns}
+  from JOURNAL_ENTRY jei1_0
+  where jei1_0.ID=?
   -- 5116
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  where journalent0_.PROBAND_FK=?
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  where jei1_0.PROBAND_FK=?
   -- 1001
 
 == getActivityCountOfEntry: criteria
 value: 3
 sql, executed 1x:
-  select journalent0_.{27 columns}
-  from JOURNAL_ENTRY journalent0_
-  where journalent0_.ID=?
+  select jei1_0.{27 columns}
+  from JOURNAL_ENTRY jei1_0
+  where jei1_0.ID=?
   -- 5119
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  where journalent0_.CRITERIA_FK=?
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  where jei1_0.CRITERIA_FK=?
   -- 5024
 
 == getActivityCountOfEntry: input field
 value: 2
 sql, executed 1x:
-  select journalent0_.{27 columns}
-  from JOURNAL_ENTRY journalent0_
-  where journalent0_.ID=?
+  select jei1_0.{27 columns}
+  from JOURNAL_ENTRY jei1_0
+  where jei1_0.ID=?
   -- 5122
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  where journalent0_.INPUT_FIELD_FK=?
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  where jei1_0.INPUT_FIELD_FK=?
   -- 611
 
 == getActivityCountOfEntry: mass mail
 value: 2
 sql, executed 1x:
-  select journalent0_.{27 columns}
-  from JOURNAL_ENTRY journalent0_
-  where journalent0_.ID=?
+  select jei1_0.{27 columns}
+  from JOURNAL_ENTRY jei1_0
+  where jei1_0.ID=?
   -- 5125
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  where journalent0_.MASS_MAIL_FK=?
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  where jei1_0.MASS_MAIL_FK=?
   -- 4701
 
 == getActivityCountOfEntry: department
 value: 2
 sql, executed 1x:
-  select journalent0_.{27 columns}
-  from JOURNAL_ENTRY journalent0_
-  where journalent0_.ID=?
+  select jei1_0.{27 columns}
+  from JOURNAL_ENTRY jei1_0
+  where jei1_0.ID=?
   -- 5128
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  where journalent0_.DEPARTMENT_FK=?
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  where jei1_0.DEPARTMENT_FK=?
   -- 101
 
 == getActivityCountOfEntry: trial, recent
 value: 1
 sql, executed 1x:
-  select journalent0_.{27 columns}
-  from JOURNAL_ENTRY journalent0_
-  where journalent0_.ID=?
+  select jei1_0.{27 columns}
+  from JOURNAL_ENTRY jei1_0
+  where jei1_0.ID=?
   -- 5113
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  where journalent0_.MODIFIED_TIMESTAMP>? and journalent0_.TRIAL_FK=?
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  where jei1_0.MODIFIED_TIMESTAMP>? and jei1_0.TRIAL_FK=?
   -- <a day ago>, 5001
 
 == getActivityCountOfEntry: entry of a user
 value: 5
 sql, executed 1x:
-  select journalent0_.{27 columns}
-  from JOURNAL_ENTRY journalent0_
-  where journalent0_.ID=?
+  select jei1_0.{27 columns}
+  from JOURNAL_ENTRY jei1_0
+  where jei1_0.ID=?
   -- 871
 sql, executed 1x:
-  select journalcat0_.{8 columns}
-  from JOURNAL_CATEGORY journalcat0_
-  where journalcat0_.ID=?
+  select jci1_0.{8 columns}
+  from JOURNAL_CATEGORY jci1_0
+  where jci1_0.ID=?
   -- 807
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  where journalent0_.TRIAL_FK=?
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  where jei1_0.TRIAL_FK=?
   -- 321
 
 == getActivityCountOfEntry: message without module
 value: null
 sql, executed 1x:
-  select journalent0_.{27 columns}
-  from JOURNAL_ENTRY journalent0_
-  where journalent0_.ID=?
+  select jei1_0.{27 columns}
+  from JOURNAL_ENTRY jei1_0
+  where jei1_0.ID=?
   -- 5133
 
 == getActivityCountOfEntry: module without records
 value: null
 sql, executed 1x:
-  select journalent0_.{27 columns}
-  from JOURNAL_ENTRY journalent0_
-  where journalent0_.ID=?
+  select jei1_0.{27 columns}
+  from JOURNAL_ENTRY jei1_0
+  where jei1_0.ID=?
   -- 5134
 sql, executed 1x:
-  select journalcat0_.{8 columns}
-  from JOURNAL_CATEGORY journalcat0_
-  where journalcat0_.ID=?
+  select jci1_0.{8 columns}
+  from JOURNAL_CATEGORY jci1_0
+  where jci1_0.ID=?
   -- 5012
 
 == getActivityCounts: all
 count: 24
 in any order: (2020-01-01 00:00:00, 0, null, 5, 0) (2020-02-01 00:00:00, 10, 'COURSE_JOURNAL', 2, 0) (2020-02-01 00:00:00, 10, 'DEPARTMENT_JOURNAL', 2, 0) (2020-02-01 00:00:00, 10, 'INPUT_FIELD_JOURNAL', 2, 0) (2020-02-01 00:00:00, 10, 'INVENTORY_JOURNAL', 2, 0) (2020-02-01 00:00:00, 10, 'MASS_MAIL_JOURNAL', 2, 0) (2020-02-01 00:00:00, 10, 'PROBAND_JOURNAL', 2, 0) (2020-02-01 00:00:00, 10, 'STAFF_JOURNAL', 2, 0) (2020-02-01 00:00:00, 10, 'TRIAL_JOURNAL', 3, 0) (2020-02-01 00:00:00, 10, 'USER_JOURNAL', 2, 0) (2099-01-01 00:00:00, 10, 'COURSE_JOURNAL', 2, 0) (2099-01-01 00:00:00, 11, 'USER_JOURNAL', 2, 0) (2099-01-01 00:00:00, 12, 'TRIAL_JOURNAL', 2, 0) (2099-01-01 00:00:00, 13, 'PROBAND_JOURNAL', 2, 0) (2099-01-01 00:00:00, 14, 'PROBAND_JOURNAL', 1, 0) (2099-01-01 00:00:00, 14, 'TRIAL_JOURNAL', 1, 0) (2099-01-01 00:00:00, 15, 'INPUT_FIELD_JOURNAL', 2, 0) (2099-01-01 00:00:00, 16, 'MASS_MAIL_JOURNAL', 2, 0) (2099-01-01 00:00:00, 17, 'DEPARTMENT_JOURNAL', 2, 0) (2099-01-01 00:00:00, 18, 'PROBAND_JOURNAL', 1, 0) (2099-01-01 00:00:00, 18, 'USER_JOURNAL', 1, 1) (2099-01-01 00:00:00, 18, null, 3, 0) (2099-01-01 00:00:00, 8, 'INVENTORY_JOURNAL', 2, 0) (2099-01-01 00:00:00, 9, 'STAFF_JOURNAL', 2, 0)
 sql, executed 1x:
-  select cast(date_trunc('hour', journalent0_.MODIFIED_TIMESTAMP) as timestamp) as col_0_0_, journalent0_.SYSTEM_MESSAGE as col_1_0_, journalent0_.SYSTEM_MESSAGE_MODULE as col_2_0_, criteriaim1_.MODULE as col_3_0_, count(*) as col_4_0_, cast(sum(case when journalent0_.SYSTEM_MESSAGE_CODE = 'successful_logon' then 1 else 0 end) as int8) as col_5_0_
-  from JOURNAL_ENTRY journalent0_
-  left outer join CRITERIA criteriaim1_ on journalent0_.CRITERIA_FK=criteriaim1_.ID
-  group by date_trunc('hour', journalent0_.MODIFIED_TIMESTAMP) , journalent0_.SYSTEM_MESSAGE , journalent0_.SYSTEM_MESSAGE_MODULE , criteriaim1_.MODULE
+  select cast(date_trunc('hour', jei1_0.MODIFIED_TIMESTAMP) as timestamp(6)),jei1_0.SYSTEM_MESSAGE,jei1_0.SYSTEM_MESSAGE_MODULE,c1_0.MODULE,count(*),cast(sum(case when jei1_0.SYSTEM_MESSAGE_CODE = 'successful_logon' then 1 else 0 end) as bigint)
+  from JOURNAL_ENTRY jei1_0
+  left join CRITERIA c1_0 on c1_0.ID=jei1_0.CRITERIA_FK
+  group by date_trunc('hour', jei1_0.MODIFIED_TIMESTAMP),jei1_0.SYSTEM_MESSAGE,jei1_0.SYSTEM_MESSAGE_MODULE,c1_0.MODULE
 
 == getActivityCounts: user, from, to
 count: 13
 in any order: (2020-02-01 00:00:00, 10, 'COURSE_JOURNAL', 1, 0) (2020-02-01 00:00:00, 10, 'DEPARTMENT_JOURNAL', 1, 0) (2020-02-01 00:00:00, 10, 'INPUT_FIELD_JOURNAL', 1, 0) (2020-02-01 00:00:00, 10, 'INVENTORY_JOURNAL', 1, 0) (2020-02-01 00:00:00, 10, 'MASS_MAIL_JOURNAL', 1, 0) (2020-02-01 00:00:00, 10, 'PROBAND_JOURNAL', 1, 0) (2020-02-01 00:00:00, 10, 'STAFF_JOURNAL', 1, 0) (2020-02-01 00:00:00, 10, 'TRIAL_JOURNAL', 2, 0) (2020-02-01 00:00:00, 10, 'USER_JOURNAL', 1, 0) (2099-01-01 00:00:00, 10, 'COURSE_JOURNAL', 1, 0) (2099-01-01 00:00:00, 11, 'USER_JOURNAL', 1, 0) (2099-01-01 00:00:00, 8, 'INVENTORY_JOURNAL', 1, 0) (2099-01-01 00:00:00, 9, 'STAFF_JOURNAL', 1, 0)
 sql, executed 1x:
-  select cast(date_trunc('hour', journalent0_.MODIFIED_TIMESTAMP) as timestamp) as col_0_0_, journalent0_.SYSTEM_MESSAGE as col_1_0_, journalent0_.SYSTEM_MESSAGE_MODULE as col_2_0_, criteriaim1_.MODULE as col_3_0_, count(*) as col_4_0_, cast(sum(case when journalent0_.SYSTEM_MESSAGE_CODE = 'successful_logon' then 1 else 0 end) as int8) as col_5_0_
-  from JOURNAL_ENTRY journalent0_
-  left outer join CRITERIA criteriaim1_ on journalent0_.CRITERIA_FK=criteriaim1_.ID
-  where journalent0_.MODIFIED_TIMESTAMP>=? and journalent0_.MODIFIED_TIMESTAMP<? and journalent0_.MODIFIED_USER_FK=?
-  group by date_trunc('hour', journalent0_.MODIFIED_TIMESTAMP) , journalent0_.SYSTEM_MESSAGE , journalent0_.SYSTEM_MESSAGE_MODULE , criteriaim1_.MODULE
+  select cast(date_trunc('hour', jei1_0.MODIFIED_TIMESTAMP) as timestamp(6)),jei1_0.SYSTEM_MESSAGE,jei1_0.SYSTEM_MESSAGE_MODULE,c1_0.MODULE,count(*),cast(sum(case when jei1_0.SYSTEM_MESSAGE_CODE = 'successful_logon' then 1 else 0 end) as bigint)
+  from JOURNAL_ENTRY jei1_0
+  left join CRITERIA c1_0 on c1_0.ID=jei1_0.CRITERIA_FK
+  where jei1_0.MODIFIED_TIMESTAMP>=? and jei1_0.MODIFIED_TIMESTAMP<? and jei1_0.MODIFIED_USER_FK=?
+  group by date_trunc('hour', jei1_0.MODIFIED_TIMESTAMP),jei1_0.SYSTEM_MESSAGE,jei1_0.SYSTEM_MESSAGE_MODULE,c1_0.MODULE
   -- 2020-02-01 10:00:00.000, 2099-01-01 12:00:00.000, 121
 
 == getActivityCounts: department, from
 count: 11
 in any order: (2099-01-01 00:00:00, 10, 'COURSE_JOURNAL', 2, 0) (2099-01-01 00:00:00, 11, 'USER_JOURNAL', 2, 0) (2099-01-01 00:00:00, 12, 'TRIAL_JOURNAL', 2, 0) (2099-01-01 00:00:00, 13, 'PROBAND_JOURNAL', 2, 0) (2099-01-01 00:00:00, 14, 'TRIAL_JOURNAL', 1, 0) (2099-01-01 00:00:00, 15, 'INPUT_FIELD_JOURNAL', 1, 0) (2099-01-01 00:00:00, 16, 'MASS_MAIL_JOURNAL', 2, 0) (2099-01-01 00:00:00, 17, 'DEPARTMENT_JOURNAL', 2, 0) (2099-01-01 00:00:00, 18, null, 3, 0) (2099-01-01 00:00:00, 8, 'INVENTORY_JOURNAL', 2, 0) (2099-01-01 00:00:00, 9, 'STAFF_JOURNAL', 2, 0)
 sql, executed 1x:
-  select cast(date_trunc('hour', journalent0_.MODIFIED_TIMESTAMP) as timestamp) as col_0_0_, journalent0_.SYSTEM_MESSAGE as col_1_0_, journalent0_.SYSTEM_MESSAGE_MODULE as col_2_0_, criteriaim8_.MODULE as col_3_0_, count(*) as col_4_0_, cast(sum(case when journalent0_.SYSTEM_MESSAGE_CODE = 'successful_logon' then 1 else 0 end) as int8) as col_5_0_
-  from JOURNAL_ENTRY journalent0_
-  left outer join users userimpl1_ on journalent0_.MODIFIED_USER_FK=userimpl1_.ID
-  left outer join INVENTORY inventoryi2_ on journalent0_.INVENTORY_FK=inventoryi2_.ID
-  left outer join STAFF staffimpl3_ on journalent0_.STAFF_FK=staffimpl3_.ID
-  left outer join COURSE courseimpl4_ on journalent0_.COURSE_FK=courseimpl4_.ID
-  left outer join users userimpl5_ on journalent0_.USER_FK=userimpl5_.ID
-  left outer join TRIAL trialimpl6_ on journalent0_.TRIAL_FK=trialimpl6_.ID
-  left outer join PROBAND probandimp7_ on journalent0_.PROBAND_FK=probandimp7_.ID
-  left outer join CRITERIA criteriaim8_ on journalent0_.CRITERIA_FK=criteriaim8_.ID
-  left outer join MASS_MAIL massmailim9_ on journalent0_.MASS_MAIL_FK=massmailim9_.ID
-  where journalent0_.MODIFIED_TIMESTAMP>=? and (userimpl1_.DEPARTMENT_FK=? or trialimpl6_.DEPARTMENT_FK=? or probandimp7_.DEPARTMENT_FK=? or staffimpl3_.DEPARTMENT_FK=? or courseimpl4_.DEPARTMENT_FK=? or inventoryi2_.DEPARTMENT_FK=? or userimpl5_.DEPARTMENT_FK=? or massmailim9_.DEPARTMENT_FK=? or journalent0_.DEPARTMENT_FK=?)
-  group by date_trunc('hour', journalent0_.MODIFIED_TIMESTAMP) , journalent0_.SYSTEM_MESSAGE , journalent0_.SYSTEM_MESSAGE_MODULE , criteriaim8_.MODULE
+  select cast(date_trunc('hour', jei1_0.MODIFIED_TIMESTAMP) as timestamp(6)),jei1_0.SYSTEM_MESSAGE,jei1_0.SYSTEM_MESSAGE_MODULE,c2_0.MODULE,count(*),cast(sum(case when jei1_0.SYSTEM_MESSAGE_CODE = 'successful_logon' then 1 else 0 end) as bigint)
+  from JOURNAL_ENTRY jei1_0
+  left join users mu1_0 on mu1_0.ID=jei1_0.MODIFIED_USER_FK
+  left join INVENTORY i1_0 on i1_0.ID=jei1_0.INVENTORY_FK
+  left join STAFF s1_0 on s1_0.ID=jei1_0.STAFF_FK
+  left join COURSE c1_0 on c1_0.ID=jei1_0.COURSE_FK
+  left join users u1_0 on u1_0.ID=jei1_0.USER_FK
+  left join TRIAL t1_0 on t1_0.ID=jei1_0.TRIAL_FK
+  left join PROBAND p1_0 on p1_0.ID=jei1_0.PROBAND_FK
+  left join CRITERIA c2_0 on c2_0.ID=jei1_0.CRITERIA_FK
+  left join MASS_MAIL mm1_0 on mm1_0.ID=jei1_0.MASS_MAIL_FK
+  where jei1_0.MODIFIED_TIMESTAMP>=? and (mu1_0.DEPARTMENT_FK=? or t1_0.DEPARTMENT_FK=? or p1_0.DEPARTMENT_FK=? or s1_0.DEPARTMENT_FK=? or c1_0.DEPARTMENT_FK=? or i1_0.DEPARTMENT_FK=? or u1_0.DEPARTMENT_FK=? or mm1_0.DEPARTMENT_FK=? or jei1_0.DEPARTMENT_FK=?)
+  group by date_trunc('hour', jei1_0.MODIFIED_TIMESTAMP),jei1_0.SYSTEM_MESSAGE,jei1_0.SYSTEM_MESSAGE_MODULE,c2_0.MODULE
   -- 2099-01-01 00:00:00.000, 102, 102, 102, 102, 102, 102, 102, 102, 102
 
 == getActivityCounts: department, entries of a proband
 count: 3
 in any order: (2099-01-01 00:00:00, 18, 'PROBAND_JOURNAL', 1, 0) (2099-01-01 00:00:00, 18, 'USER_JOURNAL', 1, 1) (2099-01-01 00:00:00, 18, null, 1, 0)
 sql, executed 1x:
-  select cast(date_trunc('hour', journalent0_.MODIFIED_TIMESTAMP) as timestamp) as col_0_0_, journalent0_.SYSTEM_MESSAGE as col_1_0_, journalent0_.SYSTEM_MESSAGE_MODULE as col_2_0_, criteriaim8_.MODULE as col_3_0_, count(*) as col_4_0_, cast(sum(case when journalent0_.SYSTEM_MESSAGE_CODE = 'successful_logon' then 1 else 0 end) as int8) as col_5_0_
-  from JOURNAL_ENTRY journalent0_
-  left outer join users userimpl1_ on journalent0_.MODIFIED_USER_FK=userimpl1_.ID
-  left outer join INVENTORY inventoryi2_ on journalent0_.INVENTORY_FK=inventoryi2_.ID
-  left outer join STAFF staffimpl3_ on journalent0_.STAFF_FK=staffimpl3_.ID
-  left outer join COURSE courseimpl4_ on journalent0_.COURSE_FK=courseimpl4_.ID
-  left outer join users userimpl5_ on journalent0_.USER_FK=userimpl5_.ID
-  left outer join TRIAL trialimpl6_ on journalent0_.TRIAL_FK=trialimpl6_.ID
-  left outer join PROBAND probandimp7_ on journalent0_.PROBAND_FK=probandimp7_.ID
-  left outer join CRITERIA criteriaim8_ on journalent0_.CRITERIA_FK=criteriaim8_.ID
-  left outer join MASS_MAIL massmailim9_ on journalent0_.MASS_MAIL_FK=massmailim9_.ID
-  where journalent0_.MODIFIED_TIMESTAMP>=? and (userimpl1_.DEPARTMENT_FK=? or trialimpl6_.DEPARTMENT_FK=? or probandimp7_.DEPARTMENT_FK=? or staffimpl3_.DEPARTMENT_FK=? or courseimpl4_.DEPARTMENT_FK=? or inventoryi2_.DEPARTMENT_FK=? or userimpl5_.DEPARTMENT_FK=? or massmailim9_.DEPARTMENT_FK=? or journalent0_.DEPARTMENT_FK=?)
-  group by date_trunc('hour', journalent0_.MODIFIED_TIMESTAMP) , journalent0_.SYSTEM_MESSAGE , journalent0_.SYSTEM_MESSAGE_MODULE , criteriaim8_.MODULE
+  select cast(date_trunc('hour', jei1_0.MODIFIED_TIMESTAMP) as timestamp(6)),jei1_0.SYSTEM_MESSAGE,jei1_0.SYSTEM_MESSAGE_MODULE,c2_0.MODULE,count(*),cast(sum(case when jei1_0.SYSTEM_MESSAGE_CODE = 'successful_logon' then 1 else 0 end) as bigint)
+  from JOURNAL_ENTRY jei1_0
+  left join users mu1_0 on mu1_0.ID=jei1_0.MODIFIED_USER_FK
+  left join INVENTORY i1_0 on i1_0.ID=jei1_0.INVENTORY_FK
+  left join STAFF s1_0 on s1_0.ID=jei1_0.STAFF_FK
+  left join COURSE c1_0 on c1_0.ID=jei1_0.COURSE_FK
+  left join users u1_0 on u1_0.ID=jei1_0.USER_FK
+  left join TRIAL t1_0 on t1_0.ID=jei1_0.TRIAL_FK
+  left join PROBAND p1_0 on p1_0.ID=jei1_0.PROBAND_FK
+  left join CRITERIA c2_0 on c2_0.ID=jei1_0.CRITERIA_FK
+  left join MASS_MAIL mm1_0 on mm1_0.ID=jei1_0.MASS_MAIL_FK
+  where jei1_0.MODIFIED_TIMESTAMP>=? and (mu1_0.DEPARTMENT_FK=? or t1_0.DEPARTMENT_FK=? or p1_0.DEPARTMENT_FK=? or s1_0.DEPARTMENT_FK=? or c1_0.DEPARTMENT_FK=? or i1_0.DEPARTMENT_FK=? or u1_0.DEPARTMENT_FK=? or mm1_0.DEPARTMENT_FK=? or jei1_0.DEPARTMENT_FK=?)
+  group by date_trunc('hour', jei1_0.MODIFIED_TIMESTAMP),jei1_0.SYSTEM_MESSAGE,jei1_0.SYSTEM_MESSAGE_MODULE,c2_0.MODULE
   -- 2099-01-01 18:00:00.000, 101, 101, 101, 101, 101, 101, 101, 101, 101
 
 == getCount: all
 value: 49
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
 
 == getCount: inventory
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and journalent0_.INVENTORY_FK=?
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.INVENTORY_FK=?
   -- false, true, 'INVENTORY_JOURNAL', 'INVENTORY_JOURNAL', 5005
 
 == getCount: staff
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and journalent0_.STAFF_FK=?
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.STAFF_FK=?
   -- false, true, 'STAFF_JOURNAL', 'STAFF_JOURNAL', 141
 
 == getCount: course
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and journalent0_.COURSE_FK=?
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.COURSE_FK=?
   -- false, true, 'COURSE_JOURNAL', 'COURSE_JOURNAL', 831
 
 == getCount: user
 value: 3
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and journalent0_.USER_FK=?
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.USER_FK=?
   -- false, true, 'USER_JOURNAL', 'USER_JOURNAL', 121
 
 == getCount: trial
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and journalent0_.TRIAL_FK=?
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.TRIAL_FK=?
   -- false, true, 'TRIAL_JOURNAL', 'TRIAL_JOURNAL', 5001
 
 == getCount: proband
 value: 3
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and journalent0_.PROBAND_FK=?
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.PROBAND_FK=?
   -- false, true, 'PROBAND_JOURNAL', 'PROBAND_JOURNAL', 1001
 
 == getCount: criteria
 value: 3
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and journalent0_.CRITERIA_FK=?
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.CRITERIA_FK=?
   -- false, true, 'CRITERIA_JOURNAL', 'CRITERIA_JOURNAL', 5024
 
 == getCount: input field
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and journalent0_.INPUT_FIELD_FK=?
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.INPUT_FIELD_FK=?
   -- false, true, 'INPUT_FIELD_JOURNAL', 'INPUT_FIELD_JOURNAL', 611
 
 == getCount: mass mail
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and journalent0_.MASS_MAIL_FK=?
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.MASS_MAIL_FK=?
   -- false, true, 'MASS_MAIL_JOURNAL', 'MASS_MAIL_JOURNAL', 4701
 
 == getCount: department
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and journalent0_.DEPARTMENT_FK=?
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.DEPARTMENT_FK=?
   -- false, true, 'DEPARTMENT_JOURNAL', 'DEPARTMENT_JOURNAL', 101
 
 == getCount: all probands
 value: 5
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null)
+  select count(*)
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null)
   -- false, true, 'PROBAND_JOURNAL', 'PROBAND_JOURNAL'
 
 == getCountSafe: all, limit exceeded
 value: '10+'
 sql, executed 1x:
-  select journalent0_.ID as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  limit ?
+  select jei1_0.ID
+  from JOURNAL_ENTRY jei1_0
+  fetch first ? rows only
   -- 11
 
 == getCountSafe: proband
 value: '3'
 sql, executed 1x:
-  select journalent0_.ID as col_0_0_
-  from JOURNAL_ENTRY journalent0_
-  left outer join JOURNAL_CATEGORY journalcat1_ on journalent0_.CATEGORY_FK=journalcat1_.ID
-  where (journalent0_.SYSTEM_MESSAGE=? or journalent0_.SYSTEM_MESSAGE=? and journalent0_.SYSTEM_MESSAGE_MODULE=?) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and journalent0_.PROBAND_FK=?
-  limit ?
+  select jei1_0.ID
+  from JOURNAL_ENTRY jei1_0
+  left join JOURNAL_CATEGORY c1_0 on c1_0.ID=jei1_0.CATEGORY_FK
+  where (jei1_0.SYSTEM_MESSAGE=? or (jei1_0.SYSTEM_MESSAGE=? and jei1_0.SYSTEM_MESSAGE_MODULE=?)) and (c1_0.MODULE=? or c1_0.MODULE is null) and jei1_0.PROBAND_FK=?
+  fetch first ? rows only
   -- false, true, 'PROBAND_JOURNAL', 'PROBAND_JOURNAL', 1001, 1001
 

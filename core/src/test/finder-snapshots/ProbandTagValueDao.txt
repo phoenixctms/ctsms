@@ -3,36 +3,36 @@ count: 1
 ProbandTagValue in this order: 8472
 row count: 3
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from PROBAND_TAG_VALUE probandtag0_
+  select count(*)
+  from PROBAND_TAG_VALUE ptvi1_0
 sql, executed 1x:
-  select probandtag0_.{9 columns}
-  from PROBAND_TAG_VALUE probandtag0_
-  order by probandtag0_.ID desc
-  limit ?
-  offset ?
+  select ptvi1_0.{9 columns}
+  from PROBAND_TAG_VALUE ptvi1_0
+  order by ptvi1_0.ID desc
+  offset ? rows
+  fetch first ? rows only
   -- 1, 1
 
 == findByProband: proband
 count: 2
 ProbandTagValue in any order: 8471 8472
 sql, executed 1x:
-  select probandtag0_.{9 columns}
-  from PROBAND_TAG_VALUE probandtag0_
-  where probandtag0_.PROBAND_FK=?
+  select ptvi1_0.{9 columns}
+  from PROBAND_TAG_VALUE ptvi1_0
+  where ptvi1_0.PROBAND_FK=?
   -- 1002
 
 == getCount: all
 value: 3
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from PROBAND_TAG_VALUE probandtag0_
+  select count(*)
+  from PROBAND_TAG_VALUE ptvi1_0
 
 == getCount: proband
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from PROBAND_TAG_VALUE probandtag0_
-  where probandtag0_.PROBAND_FK=?
+  select count(*)
+  from PROBAND_TAG_VALUE ptvi1_0
+  where ptvi1_0.PROBAND_FK=?
   -- 1002
 

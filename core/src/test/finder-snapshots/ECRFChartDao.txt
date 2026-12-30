@@ -2,39 +2,39 @@
 count: 4
 ECRFChart in this order: 8372 8373 8371 8374
 sql, executed 1x:
-  select ecrfcharti0_.{9 columns}
-  from ecrf_chart ecrfcharti0_
-  order by ecrfcharti0_.POSITION asc, ecrfcharti0_.ID asc
+  select ei1_0.{9 columns}
+  from ecrf_chart ei1_0
+  order by ei1_0.POSITION,ei1_0.ID
 
 == findByTrial: trial
 count: 3
 ECRFChart in this order: 8372 8373 8371
 sql, executed 1x:
-  select ecrfcharti0_.{9 columns}
-  from ecrf_chart ecrfcharti0_
-  where ecrfcharti0_.TRIAL_FK=?
-  order by ecrfcharti0_.POSITION asc, ecrfcharti0_.ID asc
+  select ei1_0.{9 columns}
+  from ecrf_chart ei1_0
+  where ei1_0.TRIAL_FK=?
+  order by ei1_0.POSITION,ei1_0.ID
   -- 321
 
 == findMaxPosition: all
 value: 3
 sql, executed 1x:
-  select max(ecrfcharti0_.POSITION) as col_0_0_
-  from ecrf_chart ecrfcharti0_
+  select max(ei1_0.POSITION)
+  from ecrf_chart ei1_0
 
 == findMaxPosition: trial
 value: 2
 sql, executed 1x:
-  select max(ecrfcharti0_.POSITION) as col_0_0_
-  from ecrf_chart ecrfcharti0_
-  where ecrfcharti0_.TRIAL_FK=?
+  select max(ei1_0.POSITION)
+  from ecrf_chart ei1_0
+  where ei1_0.TRIAL_FK=?
   -- 321
 
 == findMaxPosition: trial without charts
 value: null
 sql, executed 1x:
-  select max(ecrfcharti0_.POSITION) as col_0_0_
-  from ecrf_chart ecrfcharti0_
-  where ecrfcharti0_.TRIAL_FK=?
+  select max(ei1_0.POSITION)
+  from ecrf_chart ei1_0
+  where ei1_0.TRIAL_FK=?
   -- 5001
 

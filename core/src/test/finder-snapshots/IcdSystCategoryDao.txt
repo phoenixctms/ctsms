@@ -2,32 +2,32 @@
 count: 1
 in this order: 'Classical cholera'
 sql, executed 1x:
-  select distinct icdsystcat0_.PREFERRED_RUBRIC_LABEL as col_0_0_
-  from ICD_SYST_CATEGORY icdsystcat0_
-  where (icdsystcat0_.PREFERRED_RUBRIC_LABEL ilike ?)=true and icdsystcat0_.PREFERRED_RUBRIC_LABEL<>? and (icdsystcat0_.PREFERRED_RUBRIC_LABEL is not null)
-  order by icdsystcat0_.PREFERRED_RUBRIC_LABEL asc
-  limit ?
+  select distinct isci1_0.PREFERRED_RUBRIC_LABEL
+  from ICD_SYST_CATEGORY isci1_0
+  where (isci1_0.PREFERRED_RUBRIC_LABEL ilike ?)=true and not(((isci1_0.PREFERRED_RUBRIC_LABEL=? or isci1_0.PREFERRED_RUBRIC_LABEL is null)))
+  order by isci1_0.PREFERRED_RUBRIC_LABEL
+  fetch first ? rows only
   -- '%classical%', '', 100
 
 == findCategoryPreferredRubricLabels: no label
 count: 2
 in this order: 'Cholera' 'Classical cholera'
 sql, executed 1x:
-  select distinct icdsystcat0_.PREFERRED_RUBRIC_LABEL as col_0_0_
-  from ICD_SYST_CATEGORY icdsystcat0_
-  where icdsystcat0_.PREFERRED_RUBRIC_LABEL<>? and (icdsystcat0_.PREFERRED_RUBRIC_LABEL is not null) and icdsystcat0_.PREFERRED_RUBRIC_LABEL<>? and (icdsystcat0_.PREFERRED_RUBRIC_LABEL is not null)
-  order by icdsystcat0_.PREFERRED_RUBRIC_LABEL asc
-  limit ?
+  select distinct isci1_0.PREFERRED_RUBRIC_LABEL
+  from ICD_SYST_CATEGORY isci1_0
+  where not(((isci1_0.PREFERRED_RUBRIC_LABEL=? or isci1_0.PREFERRED_RUBRIC_LABEL is null))) and not(((isci1_0.PREFERRED_RUBRIC_LABEL=? or isci1_0.PREFERRED_RUBRIC_LABEL is null)))
+  order by isci1_0.PREFERRED_RUBRIC_LABEL
+  fetch first ? rows only
   -- '', '', 100
 
 == findCategoryPreferredRubricLabels: no label, limit 1
 count: 1
 in this order: 'Cholera'
 sql, executed 1x:
-  select distinct icdsystcat0_.PREFERRED_RUBRIC_LABEL as col_0_0_
-  from ICD_SYST_CATEGORY icdsystcat0_
-  where icdsystcat0_.PREFERRED_RUBRIC_LABEL<>? and (icdsystcat0_.PREFERRED_RUBRIC_LABEL is not null) and icdsystcat0_.PREFERRED_RUBRIC_LABEL<>? and (icdsystcat0_.PREFERRED_RUBRIC_LABEL is not null)
-  order by icdsystcat0_.PREFERRED_RUBRIC_LABEL asc
-  limit ?
+  select distinct isci1_0.PREFERRED_RUBRIC_LABEL
+  from ICD_SYST_CATEGORY isci1_0
+  where not(((isci1_0.PREFERRED_RUBRIC_LABEL=? or isci1_0.PREFERRED_RUBRIC_LABEL is null))) and not(((isci1_0.PREFERRED_RUBRIC_LABEL=? or isci1_0.PREFERRED_RUBRIC_LABEL is null)))
+  order by isci1_0.PREFERRED_RUBRIC_LABEL
+  fetch first ? rows only
   -- '', '', 1
 

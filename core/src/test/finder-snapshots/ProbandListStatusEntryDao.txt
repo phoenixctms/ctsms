@@ -2,16 +2,16 @@
 count: 10
 ProbandListStatusEntry in any order: 1401 1402 1403 1404 1406 1407 1408 1409 4101 4102
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
 
 == findByListEntry: list entry
 count: 3
 ProbandListStatusEntry in any order: 1409 4101 4102
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.LIST_ENTRY_FK=?
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.LIST_ENTRY_FK=?
   -- 1309
 
 == findByListEntry: list entry, second page by time, descending
@@ -19,17 +19,17 @@ count: 1
 ProbandListStatusEntry in this order: 4102
 row count: 3
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.LIST_ENTRY_FK=?
+  select count(*)
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.LIST_ENTRY_FK=?
   -- 1309
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.LIST_ENTRY_FK=?
-  order by probandlis0_.REAL_TIMESTAMP desc
-  limit ?
-  offset ?
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.LIST_ENTRY_FK=?
+  order by plsei1_0.REAL_TIMESTAMP desc
+  offset ? rows
+  fetch first ? rows only
   -- 1309, 1, 1
 
 == findByListEntry: filtered by status
@@ -37,79 +37,79 @@ count: 2
 ProbandListStatusEntry in this order: 1403 4101
 row count: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  inner join PROBAND_LIST_STATUS_TYPE probandlis1_ on probandlis0_.STATUS_FK=probandlis1_.ID
-  where probandlis1_.COUNT=?
+  select count(*)
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  join PROBAND_LIST_STATUS_TYPE s1_0 on s1_0.ID=plsei1_0.STATUS_FK
+  where s1_0.COUNT=?
   -- false
 sql, executed 1x:
-  select probandlis0_.ID, probandlis1_.ID, probandlis0_.{10 columns}, probandlis1_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  inner join PROBAND_LIST_STATUS_TYPE probandlis1_ on probandlis0_.STATUS_FK=probandlis1_.ID
-  where probandlis1_.COUNT=?
-  order by probandlis0_.ID asc
+  select plsei1_0.{11 columns},s1_0.{12 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  join PROBAND_LIST_STATUS_TYPE s1_0 on s1_0.ID=plsei1_0.STATUS_FK
+  where s1_0.COUNT=?
+  order by plsei1_0.ID
   -- false
 
 == findByTrialProband: all
 count: 10
 ProbandListStatusEntry in any order: 1401 1402 1403 1404 1406 1407 1408 1409 4101 4102
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
 
 == findByTrialProband: trial, last
 count: 3
 ProbandListStatusEntry in any order: 1407 1408 4102
 sql, executed 1x:
-  select probandlis0_.ID, probandlis1_.ID, probandlis2_.ID, probandlis0_.{10 columns}, probandlis1_.{12 columns}, probandlis2_.{10 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on probandlis0_.LIST_ENTRY_FK=probandlis1_.ID
-  inner join PROBAND_LIST_STATUS_ENTRY probandlis2_ on probandlis1_.LAST_STATUS_FK=probandlis2_.ID
-  where probandlis1_.TRIAL_FK=? and probandlis2_.ID=probandlis0_.ID
+  select plsei1_0.{11 columns},le1_0.{13 columns},ls1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=plsei1_0.LIST_ENTRY_FK
+  join PROBAND_LIST_STATUS_ENTRY ls1_0 on ls1_0.ID=le1_0.LAST_STATUS_FK
+  where le1_0.TRIAL_FK=? and ls1_0.ID=plsei1_0.ID
   -- 322
 
 == findByTrialProband: proband
 count: 3
 ProbandListStatusEntry in any order: 1409 4101 4102
 sql, executed 1x:
-  select probandlis0_.ID, probandlis1_.ID, probandlis0_.{10 columns}, probandlis1_.{12 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on probandlis0_.LIST_ENTRY_FK=probandlis1_.ID
-  where probandlis1_.PROBAND_FK=?
+  select plsei1_0.{11 columns},le1_0.{13 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=plsei1_0.LIST_ENTRY_FK
+  where le1_0.PROBAND_FK=?
   -- 1010
 
 == findByTrialProband: department, initial
 count: 3
 ProbandListStatusEntry in any order: 1408 1409 4102
 sql, executed 1x:
-  select probandlis0_.ID, probandlis2_.ID, probandimp3_.ID, probandlis1_.ID, probandlis0_.{10 columns}, probandlis2_.{12 columns}, probandimp3_.{17 columns}, probandlis1_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  inner join PROBAND_LIST_STATUS_TYPE probandlis1_ on probandlis0_.STATUS_FK=probandlis1_.ID
-  inner join PROBAND_LIST_ENTRY probandlis2_ on probandlis0_.LIST_ENTRY_FK=probandlis2_.ID
-  inner join PROBAND probandimp3_ on probandlis2_.PROBAND_FK=probandimp3_.ID
-  where probandimp3_.DEPARTMENT_FK=? and probandlis1_.INITIAL=?
+  select plsei1_0.{11 columns},le1_0.{13 columns},p1_0.{18 columns},s1_0.{12 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  join PROBAND_LIST_STATUS_TYPE s1_0 on s1_0.ID=plsei1_0.STATUS_FK
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=plsei1_0.LIST_ENTRY_FK
+  join PROBAND p1_0 on p1_0.ID=le1_0.PROBAND_FK
+  where p1_0.DEPARTMENT_FK=? and s1_0.INITIAL=?
   -- 102, true
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
-  -- 1108
-sql, executed 1x:
-  select animalcont0_.{12 columns}
-  from ANIMAL_CONTACT_PARTICULARS animalcont0_
-  where animalcont0_.ID=?
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID=?
   -- 1110
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
+  -- 1108
 
 == findByTrialProband: trial, proband, last, not initial
 count: 1
 ProbandListStatusEntry in any order: 1403
 sql, executed 1x:
-  select probandlis0_.ID, probandlis2_.ID, probandlis1_.ID, probandlis3_.ID, probandlis0_.{10 columns}, probandlis2_.{12 columns}, probandlis1_.{11 columns}, probandlis3_.{10 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  inner join PROBAND_LIST_STATUS_TYPE probandlis1_ on probandlis0_.STATUS_FK=probandlis1_.ID
-  inner join PROBAND_LIST_ENTRY probandlis2_ on probandlis0_.LIST_ENTRY_FK=probandlis2_.ID
-  inner join PROBAND_LIST_STATUS_ENTRY probandlis3_ on probandlis2_.LAST_STATUS_FK=probandlis3_.ID
-  where probandlis2_.TRIAL_FK=? and probandlis2_.PROBAND_FK=? and probandlis1_.INITIAL=? and probandlis3_.ID=probandlis0_.ID
+  select plsei1_0.{11 columns},le1_0.{13 columns},s1_0.{12 columns},ls1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  join PROBAND_LIST_STATUS_TYPE s1_0 on s1_0.ID=plsei1_0.STATUS_FK
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=plsei1_0.LIST_ENTRY_FK
+  join PROBAND_LIST_STATUS_ENTRY ls1_0 on ls1_0.ID=le1_0.LAST_STATUS_FK
+  where le1_0.TRIAL_FK=? and le1_0.PROBAND_FK=? and s1_0.INITIAL=? and ls1_0.ID=plsei1_0.ID
   -- 321, 1003, false
 
 == findByTrialProband: trial, second page by position, descending
@@ -117,160 +117,160 @@ count: 2
 ProbandListStatusEntry in this order: 1404 1403
 row count: 5
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on probandlis0_.LIST_ENTRY_FK=probandlis1_.ID
-  inner join PROBAND_LIST_STATUS_ENTRY probandlis2_ on probandlis1_.LAST_STATUS_FK=probandlis2_.ID
-  where probandlis1_.TRIAL_FK=? and probandlis2_.ID=probandlis0_.ID
+  select count(*)
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=plsei1_0.LIST_ENTRY_FK
+  join PROBAND_LIST_STATUS_ENTRY ls1_0 on ls1_0.ID=le1_0.LAST_STATUS_FK
+  where le1_0.TRIAL_FK=? and ls1_0.ID=plsei1_0.ID
   -- 321
 sql, executed 1x:
-  select probandlis0_.ID, probandlis1_.ID, probandlis2_.ID, probandlis0_.{10 columns}, probandlis1_.{12 columns}, probandlis2_.{10 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on probandlis0_.LIST_ENTRY_FK=probandlis1_.ID
-  inner join PROBAND_LIST_STATUS_ENTRY probandlis2_ on probandlis1_.LAST_STATUS_FK=probandlis2_.ID
-  where probandlis1_.TRIAL_FK=? and probandlis2_.ID=probandlis0_.ID
-  order by probandlis1_.POSITION desc
-  limit ?
-  offset ?
-  -- 321, 2, 1
+  select plsei1_0.{11 columns},le1_0.{13 columns},ls1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=plsei1_0.LIST_ENTRY_FK
+  join PROBAND_LIST_STATUS_ENTRY ls1_0 on ls1_0.ID=le1_0.LAST_STATUS_FK
+  where le1_0.TRIAL_FK=? and ls1_0.ID=plsei1_0.ID
+  order by le1_0.POSITION desc
+  offset ? rows
+  fetch first ? rows only
+  -- 321, 1, 2
 
 == findChartEntriesByTrial: all
 count: 10
 in this order: (1401, 2020-01-01 00:00:00.000, 221, 1001, 101) (1402, 2020-01-01 00:00:00.000, 221, 1002, 101) (1403, 2020-01-01 00:00:00.000, 222, 1003, 101) (1404, 2020-01-01 00:00:00.000, 221, 1006, 101) (1406, 2020-01-01 00:00:00.000, 221, 1009, 101) (1407, 2020-01-01 00:00:00.000, 221, 1001, 101) (1408, 2020-01-01 00:00:00.000, 221, 1008, 102) (1409, 2020-01-01 00:00:00.000, 221, 1010, 102) (4102, 2026-02-01 09:00:00.000, 221, 1010, 102) (4101, 2026-03-01 09:00:00.000, 222, 1010, 102)
 sql, executed 1x:
-  select probandlis0_.ID as col_0_0_, probandlis0_.REAL_TIMESTAMP as col_1_0_, probandlis1_.ID as col_2_0_, probandimp3_.ID as col_3_0_, department4_.ID as col_4_0_
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  inner join PROBAND_LIST_STATUS_TYPE probandlis1_ on probandlis0_.STATUS_FK=probandlis1_.ID
-  inner join PROBAND_LIST_ENTRY probandlis2_ on probandlis0_.LIST_ENTRY_FK=probandlis2_.ID
-  inner join PROBAND probandimp3_ on probandlis2_.PROBAND_FK=probandimp3_.ID
-  left outer join DEPARTMENT department4_ on probandimp3_.DEPARTMENT_FK=department4_.ID
-  order by probandlis0_.REAL_TIMESTAMP asc, probandlis0_.ID asc
+  select plsei1_0.ID,plsei1_0.REAL_TIMESTAMP,s1_0.ID,p1_0.ID,d1_0.ID
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  join PROBAND_LIST_STATUS_TYPE s1_0 on s1_0.ID=plsei1_0.STATUS_FK
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=plsei1_0.LIST_ENTRY_FK
+  join PROBAND p1_0 on p1_0.ID=le1_0.PROBAND_FK
+  left join DEPARTMENT d1_0 on d1_0.ID=p1_0.DEPARTMENT_FK
+  order by plsei1_0.REAL_TIMESTAMP,plsei1_0.ID
 
 == findChartEntriesByTrial: trial, initial
 count: 4
 in this order: (1401, 2020-01-01 00:00:00.000, 221, 1001, 101) (1402, 2020-01-01 00:00:00.000, 221, 1002, 101) (1404, 2020-01-01 00:00:00.000, 221, 1006, 101) (1406, 2020-01-01 00:00:00.000, 221, 1009, 101)
 sql, executed 1x:
-  select probandlis0_.ID as col_0_0_, probandlis0_.REAL_TIMESTAMP as col_1_0_, probandlis1_.ID as col_2_0_, probandimp3_.ID as col_3_0_, department4_.ID as col_4_0_
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  inner join PROBAND_LIST_STATUS_TYPE probandlis1_ on probandlis0_.STATUS_FK=probandlis1_.ID
-  inner join PROBAND_LIST_ENTRY probandlis2_ on probandlis0_.LIST_ENTRY_FK=probandlis2_.ID
-  inner join PROBAND probandimp3_ on probandlis2_.PROBAND_FK=probandimp3_.ID
-  left outer join DEPARTMENT department4_ on probandimp3_.DEPARTMENT_FK=department4_.ID
-  where probandlis2_.TRIAL_FK=? and probandlis1_.INITIAL=?
-  order by probandlis0_.REAL_TIMESTAMP asc, probandlis0_.ID asc
+  select plsei1_0.ID,plsei1_0.REAL_TIMESTAMP,s1_0.ID,p1_0.ID,d1_0.ID
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  join PROBAND_LIST_STATUS_TYPE s1_0 on s1_0.ID=plsei1_0.STATUS_FK
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=plsei1_0.LIST_ENTRY_FK
+  join PROBAND p1_0 on p1_0.ID=le1_0.PROBAND_FK
+  left join DEPARTMENT d1_0 on d1_0.ID=p1_0.DEPARTMENT_FK
+  where le1_0.TRIAL_FK=? and s1_0.INITIAL=?
+  order by plsei1_0.REAL_TIMESTAMP,plsei1_0.ID
   -- 321, true
 
 == findChartEntriesByTrial: trial, not initial
 count: 1
 in this order: (4101, 2026-03-01 09:00:00.000, 222, 1010, 102)
 sql, executed 1x:
-  select probandlis0_.ID as col_0_0_, probandlis0_.REAL_TIMESTAMP as col_1_0_, probandlis1_.ID as col_2_0_, probandimp3_.ID as col_3_0_, department4_.ID as col_4_0_
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  inner join PROBAND_LIST_STATUS_TYPE probandlis1_ on probandlis0_.STATUS_FK=probandlis1_.ID
-  inner join PROBAND_LIST_ENTRY probandlis2_ on probandlis0_.LIST_ENTRY_FK=probandlis2_.ID
-  inner join PROBAND probandimp3_ on probandlis2_.PROBAND_FK=probandimp3_.ID
-  left outer join DEPARTMENT department4_ on probandimp3_.DEPARTMENT_FK=department4_.ID
-  where probandlis2_.TRIAL_FK=? and probandlis1_.INITIAL=?
-  order by probandlis0_.REAL_TIMESTAMP asc, probandlis0_.ID asc
+  select plsei1_0.ID,plsei1_0.REAL_TIMESTAMP,s1_0.ID,p1_0.ID,d1_0.ID
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  join PROBAND_LIST_STATUS_TYPE s1_0 on s1_0.ID=plsei1_0.STATUS_FK
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=plsei1_0.LIST_ENTRY_FK
+  join PROBAND p1_0 on p1_0.ID=le1_0.PROBAND_FK
+  left join DEPARTMENT d1_0 on d1_0.ID=p1_0.DEPARTMENT_FK
+  where le1_0.TRIAL_FK=? and s1_0.INITIAL=?
+  order by plsei1_0.REAL_TIMESTAMP,plsei1_0.ID
   -- 322, false
 
 == findLastStatus: list entry
 ProbandListStatusEntry value: 4102
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.LIST_ENTRY_FK=?
-  order by probandlis0_.ID desc
-  limit ?
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.LIST_ENTRY_FK=?
+  order by plsei1_0.ID desc
+  fetch first ? rows only
   -- 1309, 1
 
 == findLastStatus: list entry without status
 value: null
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.LIST_ENTRY_FK=?
-  order by probandlis0_.ID desc
-  limit ?
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.LIST_ENTRY_FK=?
+  order by plsei1_0.ID desc
+  fetch first ? rows only
   -- 1305, 1
 
 == findRecentStatus: all
 ProbandListStatusEntry value: 4101
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  order by probandlis0_.REAL_TIMESTAMP desc, probandlis0_.ID desc
-  limit ?
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  order by plsei1_0.REAL_TIMESTAMP desc,plsei1_0.ID desc
+  fetch first ? rows only
   -- 1
 
 == findRecentStatus: trial, proband
 ProbandListStatusEntry value: 4101
 sql, executed 1x:
-  select probandlis0_.ID, probandlis1_.ID, probandlis0_.{10 columns}, probandlis1_.{12 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on probandlis0_.LIST_ENTRY_FK=probandlis1_.ID
-  where probandlis1_.TRIAL_FK=? and probandlis1_.PROBAND_FK=?
-  order by probandlis0_.REAL_TIMESTAMP desc, probandlis0_.ID desc
-  limit ?
+  select plsei1_0.{11 columns},le1_0.{13 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=plsei1_0.LIST_ENTRY_FK
+  where le1_0.TRIAL_FK=? and le1_0.PROBAND_FK=?
+  order by plsei1_0.REAL_TIMESTAMP desc,plsei1_0.ID desc
+  fetch first ? rows only
   -- 322, 1010, 1
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID=?
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID=?
   -- 4102
 
 == findRecentStatus: proband, until
 ProbandListStatusEntry value: 4102
 sql, executed 1x:
-  select probandlis0_.ID, probandlis1_.ID, probandlis0_.{10 columns}, probandlis1_.{12 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on probandlis0_.LIST_ENTRY_FK=probandlis1_.ID
-  where probandlis0_.REAL_TIMESTAMP<=? and probandlis1_.PROBAND_FK=?
-  order by probandlis0_.REAL_TIMESTAMP desc, probandlis0_.ID desc
-  limit ?
+  select plsei1_0.{11 columns},le1_0.{13 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=plsei1_0.LIST_ENTRY_FK
+  where plsei1_0.REAL_TIMESTAMP<=? and le1_0.PROBAND_FK=?
+  order by plsei1_0.REAL_TIMESTAMP desc,plsei1_0.ID desc
+  fetch first ? rows only
   -- 2026-02-15 00:00:00.000, 1010, 1
 
 == findRecentStatus: trial, items
 ProbandListStatusEntry value: 4102
 sql, executed 1x:
-  select probandlis0_.ID, probandlis1_.ID, visitsched3_.ID, probandlis0_.{10 columns}, probandlis1_.{12 columns}, visitsched3_.{17 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on probandlis0_.LIST_ENTRY_FK=probandlis1_.ID
-  inner join proband_list_status_entry_visit_schedule_item visitsched2_ on probandlis0_.ID=visitsched2_.PROBAND_LIST_STATUS_ENTRIES_FK
-  inner join VISIT_SCHEDULE_ITEM visitsched3_ on visitsched2_.VISIT_SCHEDULE_ITEMS_FK=visitsched3_.ID
-  where probandlis1_.TRIAL_FK=? and (visitsched3_.ID in (? , ?))
-  order by probandlis0_.REAL_TIMESTAMP desc, probandlis0_.ID desc
-  limit ?
+  select plsei1_0.{11 columns},le1_0.{13 columns},vsi1_1.{18 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=plsei1_0.LIST_ENTRY_FK
+  join proband_list_status_entry_visit_schedule_item vsi1_0 on plsei1_0.ID=vsi1_0.PROBAND_LIST_STATUS_ENTRIES_FK
+  join VISIT_SCHEDULE_ITEM vsi1_1 on vsi1_1.ID=vsi1_0.VISIT_SCHEDULE_ITEMS_FK
+  where le1_0.TRIAL_FK=? and vsi1_0.VISIT_SCHEDULE_ITEMS_FK in (?,?)
+  order by plsei1_0.REAL_TIMESTAMP desc,plsei1_0.ID desc
+  fetch first ? rows only
   -- 322, 4611, 4612, 1
 
 == findRecentStatus: proband, no items
 ProbandListStatusEntry value: 4101
 sql, executed 1x:
-  select probandlis0_.ID, probandlis1_.ID, probandlis0_.{10 columns}, probandlis1_.{12 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on probandlis0_.LIST_ENTRY_FK=probandlis1_.ID
-  where probandlis1_.PROBAND_FK=? and not (exists (select visitsched2_.VISIT_SCHEDULE_ITEMS_FK
-  from proband_list_status_entry_visit_schedule_item visitsched2_
-  where probandlis0_.ID=visitsched2_.PROBAND_LIST_STATUS_ENTRIES_FK))
-  order by probandlis0_.REAL_TIMESTAMP desc, probandlis0_.ID desc
-  limit ?
+  select plsei1_0.{11 columns},le1_0.{13 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=plsei1_0.LIST_ENTRY_FK
+  where le1_0.PROBAND_FK=? and not exists(select 1
+  from proband_list_status_entry_visit_schedule_item vsi1_0
+  where plsei1_0.ID=vsi1_0.PROBAND_LIST_STATUS_ENTRIES_FK)
+  order by plsei1_0.REAL_TIMESTAMP desc,plsei1_0.ID desc
+  fetch first ? rows only
   -- 1010, 1
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID=?
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID=?
   -- 4102
 
 == findRecentStatus: none
 value: null
 sql, executed 1x:
-  select probandlis0_.ID, probandlis1_.ID, visitsched3_.ID, probandlis0_.{10 columns}, probandlis1_.{12 columns}, visitsched3_.{17 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on probandlis0_.LIST_ENTRY_FK=probandlis1_.ID
-  inner join proband_list_status_entry_visit_schedule_item visitsched2_ on probandlis0_.ID=visitsched2_.PROBAND_LIST_STATUS_ENTRIES_FK
-  inner join VISIT_SCHEDULE_ITEM visitsched3_ on visitsched2_.VISIT_SCHEDULE_ITEMS_FK=visitsched3_.ID
-  where probandlis1_.TRIAL_FK=? and (visitsched3_.ID in (?))
-  order by probandlis0_.REAL_TIMESTAMP desc, probandlis0_.ID desc
-  limit ?
+  select plsei1_0.{11 columns},le1_0.{13 columns},vsi1_1.{18 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=plsei1_0.LIST_ENTRY_FK
+  join proband_list_status_entry_visit_schedule_item vsi1_0 on plsei1_0.ID=vsi1_0.PROBAND_LIST_STATUS_ENTRIES_FK
+  join VISIT_SCHEDULE_ITEM vsi1_1 on vsi1_1.ID=vsi1_0.VISIT_SCHEDULE_ITEMS_FK
+  where le1_0.TRIAL_FK=? and vsi1_0.VISIT_SCHEDULE_ITEMS_FK in (?)
+  order by plsei1_0.REAL_TIMESTAMP desc,plsei1_0.ID desc
+  fetch first ? rows only
   -- 321, 4611, 1
 

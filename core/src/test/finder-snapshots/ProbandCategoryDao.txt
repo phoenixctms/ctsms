@@ -2,94 +2,94 @@
 count: 4
 ProbandCategory in any order: 201 202 203 8401
 sql, executed 1x:
-  select probandcat0_.{11 columns}
-  from PROBAND_CATEGORY probandcat0_
+  select pci1_0.{11 columns}
+  from PROBAND_CATEGORY pci1_0
 
 == findByPersonAnimalId: person
 count: 3
 ProbandCategory in any order: 201 202 8401
 sql, executed 1x:
-  select probandcat0_.{11 columns}
-  from PROBAND_CATEGORY probandcat0_
-  where probandcat0_.PERSON=?
+  select pci1_0.{11 columns}
+  from PROBAND_CATEGORY pci1_0
+  where pci1_0.PERSON=?
   -- true
 
 == findByPersonAnimalId: person, or the id of one for animals
 count: 4
 ProbandCategory in any order: 201 202 203 8401
 sql, executed 1x:
-  select probandcat0_.{11 columns}
-  from PROBAND_CATEGORY probandcat0_
-  where probandcat0_.PERSON=? or probandcat0_.ID=?
+  select pci1_0.{11 columns}
+  from PROBAND_CATEGORY pci1_0
+  where (pci1_0.PERSON=? or pci1_0.ID=?)
   -- true, 203
 
 == findByPersonAnimalId: animal
 count: 1
 ProbandCategory in any order: 203
 sql, executed 1x:
-  select probandcat0_.{11 columns}
-  from PROBAND_CATEGORY probandcat0_
-  where probandcat0_.ANIMAL=?
+  select pci1_0.{11 columns}
+  from PROBAND_CATEGORY pci1_0
+  where pci1_0.ANIMAL=?
   -- true
 
 == findByPersonAnimalId: animal, or the id of one for persons
 count: 2
 ProbandCategory in any order: 202 203
 sql, executed 1x:
-  select probandcat0_.{11 columns}
-  from PROBAND_CATEGORY probandcat0_
-  where probandcat0_.ANIMAL=? or probandcat0_.ID=?
+  select pci1_0.{11 columns}
+  from PROBAND_CATEGORY pci1_0
+  where (pci1_0.ANIMAL=? or pci1_0.ID=?)
   -- true, 202
 
 == findByPersonAnimalId: person, not animal
 count: 3
 ProbandCategory in any order: 201 202 8401
 sql, executed 1x:
-  select probandcat0_.{11 columns}
-  from PROBAND_CATEGORY probandcat0_
-  where probandcat0_.PERSON=? and probandcat0_.ANIMAL=?
+  select pci1_0.{11 columns}
+  from PROBAND_CATEGORY pci1_0
+  where pci1_0.PERSON=? and pci1_0.ANIMAL=?
   -- true, false
 
 == findByPersonAnimalId: id only, ignored
 count: 4
 ProbandCategory in any order: 201 202 203 8401
 sql, executed 1x:
-  select probandcat0_.{11 columns}
-  from PROBAND_CATEGORY probandcat0_
+  select pci1_0.{11 columns}
+  from PROBAND_CATEGORY pci1_0
 
 == findPreset: person
 ProbandCategory value: 201
 sql, executed 1x:
-  select probandcat0_.{11 columns}
-  from PROBAND_CATEGORY probandcat0_
-  where probandcat0_.SIGNUP=? and probandcat0_.PRESET=? and probandcat0_.PERSON=?
-  limit ?
+  select pci1_0.{11 columns}
+  from PROBAND_CATEGORY pci1_0
+  where pci1_0.SIGNUP=? and pci1_0.PRESET=? and pci1_0.PERSON=?
+  fetch first ? rows only
   -- false, true, true, 1
 
 == findPreset: animal
 ProbandCategory value: 203
 sql, executed 1x:
-  select probandcat0_.{11 columns}
-  from PROBAND_CATEGORY probandcat0_
-  where probandcat0_.SIGNUP=? and probandcat0_.PRESET=? and probandcat0_.ANIMAL=?
-  limit ?
+  select pci1_0.{11 columns}
+  from PROBAND_CATEGORY pci1_0
+  where pci1_0.SIGNUP=? and pci1_0.PRESET=? and pci1_0.ANIMAL=?
+  fetch first ? rows only
   -- false, true, true, 1
 
 == findPreset: person, signup
 ProbandCategory value: 8401
 sql, executed 1x:
-  select probandcat0_.{11 columns}
-  from PROBAND_CATEGORY probandcat0_
-  where probandcat0_.SIGNUP=? and probandcat0_.PRESET=? and probandcat0_.PERSON=?
-  limit ?
+  select pci1_0.{11 columns}
+  from PROBAND_CATEGORY pci1_0
+  where pci1_0.SIGNUP=? and pci1_0.PRESET=? and pci1_0.PERSON=?
+  fetch first ? rows only
   -- true, true, true, 1
 
 == findPreset: animal, signup, none
 value: null
 sql, executed 1x:
-  select probandcat0_.{11 columns}
-  from PROBAND_CATEGORY probandcat0_
-  where probandcat0_.SIGNUP=? and probandcat0_.PRESET=? and probandcat0_.ANIMAL=?
-  limit ?
+  select pci1_0.{11 columns}
+  from PROBAND_CATEGORY pci1_0
+  where pci1_0.SIGNUP=? and pci1_0.PRESET=? and pci1_0.ANIMAL=?
+  fetch first ? rows only
   -- true, true, true, 1
 

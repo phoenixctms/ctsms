@@ -1,137 +1,142 @@
 == findByCriteria: two criterions, no page
 count: 2
-Staff in any order: 141 142
+Staff in this order: 141 142
 sql, executed 2x:
-  select criteriont0_.ID, criteriont0_.TIE, criteriont0_.NAME_L10N_KEY
-  from CRITERION_TIE criteriont0_
-  order by criteriont0_.ID asc
+  select cti1_0.ID,cti1_0.NAME_L10N_KEY,cti1_0.TIE
+  from CRITERION_TIE cti1_0
+  order by cti1_0.ID
 sql, executed 1x:
-  select criterionp0_.{15 columns}
-  from CRITERION_PROPERTY criterionp0_
-  where criterionp0_.MODULE=?
-  order by criterionp0_.ID asc
+  select cpi1_0.{15 columns}
+  from CRITERION_PROPERTY cpi1_0
+  where cpi1_0.MODULE=?
+  order by cpi1_0.ID
   -- 'STAFF_DB'
 sql, executed 1x:
-  select criterionr0_.ID, criterionr0_.RESTRICTION, criterionr0_.NAME_L10N_KEY
-  from CRITERION_RESTRICTION criterionr0_
-  order by criterionr0_.ID asc
+  select cri1_0.ID,cri1_0.NAME_L10N_KEY,cri1_0.RESTRICTION
+  from CRITERION_RESTRICTION cri1_0
+  order by cri1_0.ID
 sql, executed 1x:
-  select distinct staffimpl0_.{16 columns}
-  from STAFF staffimpl0_
-  where staffimpl0_.ID=? or staffimpl0_.ID=?
+  select si1_0.{16 columns}
+  from STAFF si1_0
+  where si1_0.ID in (select distinct si2_0.ID
+  from STAFF si2_0
+  where (si2_0.ID=? or si2_0.ID=?))
+  order by si1_0.ID
   -- 141, 142
 sql, executed 1x:
-  select personcont0_.{22 columns}
-  from PERSON_CONTACT_PARTICULARS personcont0_
-  where personcont0_.ID in (?, ?)
-  -- 151, 152
+  select pcpi1_0.{22 columns}
+  from PERSON_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[152, 151]
 
 == findByCriteria: two criterions, second page by id
 count: 1
 Staff in this order: 141
 row count: 2
 sql, executed 2x:
-  select criteriont0_.ID, criteriont0_.TIE, criteriont0_.NAME_L10N_KEY
-  from CRITERION_TIE criteriont0_
-  order by criteriont0_.ID asc
+  select cti1_0.ID,cti1_0.NAME_L10N_KEY,cti1_0.TIE
+  from CRITERION_TIE cti1_0
+  order by cti1_0.ID
 sql, executed 1x:
-  select criterionp0_.{15 columns}
-  from CRITERION_PROPERTY criterionp0_
-  where criterionp0_.MODULE=?
-  order by criterionp0_.ID asc
+  select cpi1_0.{15 columns}
+  from CRITERION_PROPERTY cpi1_0
+  where cpi1_0.MODULE=?
+  order by cpi1_0.ID
   -- 'STAFF_DB'
 sql, executed 1x:
-  select criterionr0_.ID, criterionr0_.RESTRICTION, criterionr0_.NAME_L10N_KEY
-  from CRITERION_RESTRICTION criterionr0_
-  order by criterionr0_.ID asc
+  select cri1_0.ID,cri1_0.NAME_L10N_KEY,cri1_0.RESTRICTION
+  from CRITERION_RESTRICTION cri1_0
+  order by cri1_0.ID
 sql, executed 1x:
   select count(*)
-  from (select distinct staffimpl0_.{16 columns}
-  from STAFF staffimpl0_
-  where staffimpl0_.ID=? or staffimpl0_.ID=?)
+  from (select distinct si1_0.ID
+  from STAFF si1_0
+  where (si1_0.ID=? or si1_0.ID=?)) resultset1_0(c0)
   -- 141, 142
 sql, executed 1x:
-  select distinct staffimpl0_.{16 columns}
-  from STAFF staffimpl0_
-  where staffimpl0_.ID=? or staffimpl0_.ID=?
-  order by ID desc
-  limit ?
-  offset ?
+  select si1_0.{16 columns}
+  from STAFF si1_0
+  where si1_0.ID in (select distinct si2_0.ID
+  from STAFF si2_0
+  where (si2_0.ID=? or si2_0.ID=?))
+  order by si1_0.ID desc
+  offset ? rows
+  fetch first ? rows only
   -- 141, 142, 1, 1
 sql, executed 1x:
-  select personcont0_.{22 columns}
-  from PERSON_CONTACT_PARTICULARS personcont0_
-  where personcont0_.ID=?
+  select pcpi1_0.{22 columns}
+  from PERSON_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 151
 
 == findByDepartmentNotificationType: all
 count: 8
 Staff in any order: 141 142 6011 6012 9031 9032 9033 9034
 sql, executed 1x:
-  select staffimpl0_.{16 columns}
-  from STAFF staffimpl0_
+  select si1_0.{16 columns}
+  from STAFF si1_0
 sql, executed 1x:
-  select personcont0_.{22 columns}
-  from PERSON_CONTACT_PARTICULARS personcont0_
-  where personcont0_.ID in (?, ?, ?, ?, ?, ?)
-  -- 151, 152, 6013, 9035, 9036, 9037
+  select ocpi1_0.{4 columns}
+  from ORGANISATION_CONTACT_PARTICULARS ocpi1_0
+  where ocpi1_0.ID = any (?)
+  -- array[6014, 9038]
 sql, executed 1x:
-  select organisati0_.{4 columns}
-  from ORGANISATION_CONTACT_PARTICULARS organisati0_
-  where organisati0_.ID in (?, ?)
-  -- 6014, 9038
+  select pcpi1_0.{22 columns}
+  from PERSON_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[9037, 151, 152, 6013, 9035, 9036]
 
 == findByDepartmentNotificationType: department
 count: 1
 Staff in any order: 141
 sql, executed 1x:
-  select staffimpl0_.{16 columns}
-  from STAFF staffimpl0_
-  where staffimpl0_.DEPARTMENT_FK=?
+  select si1_0.{16 columns}
+  from STAFF si1_0
+  where si1_0.DEPARTMENT_FK=?
   -- 101
 sql, executed 1x:
-  select personcont0_.{22 columns}
-  from PERSON_CONTACT_PARTICULARS personcont0_
-  where personcont0_.ID=?
+  select pcpi1_0.{22 columns}
+  from PERSON_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 151
 
 == findByDepartmentNotificationType: notification type
 count: 6
 Staff in any order: 6011 6012 9031 9032 9033 9034
 sql, executed 1x:
-  select staffimpl0_.ID, staffcateg1_.ID, notificati3_.ID, staffimpl0_.{15 columns}, staffcateg1_.{5 columns}, notificati3_.{8 columns}
-  from STAFF staffimpl0_
-  inner join STAFF_CATEGORY staffcateg1_ on staffimpl0_.CATEGORY_FK=staffcateg1_.ID
-  inner join send_department_staff_category senddepart2_ on staffcateg1_.ID=senddepart2_.SEND_DEPARTMENT_STAFF_CATEGORIES_FK
-  inner join NOTIFICATION_TYPE notificati3_ on senddepart2_.SEND_DEPARTMENT_NOTIFICATION_TYPES_FK=notificati3_.ID
-  where notificati3_.TYPE=?
+  select si1_0.{16 columns},c1_0.{6 columns},sdnt1_1.{9 columns}
+  from STAFF si1_0
+  join STAFF_CATEGORY c1_0 on c1_0.ID=si1_0.CATEGORY_FK
+  join send_department_staff_category sdnt1_0 on c1_0.ID=sdnt1_0.SEND_DEPARTMENT_STAFF_CATEGORIES_FK
+  join NOTIFICATION_TYPE sdnt1_1 on sdnt1_1.ID=sdnt1_0.SEND_DEPARTMENT_NOTIFICATION_TYPES_FK
+  where sdnt1_1.TYPE=?
   -- 'USER_ACCOUNT'
 sql, executed 1x:
-  select personcont0_.{22 columns}
-  from PERSON_CONTACT_PARTICULARS personcont0_
-  where personcont0_.ID in (?, ?, ?, ?)
-  -- 6013, 9035, 9036, 9037
+  select ocpi1_0.{4 columns}
+  from ORGANISATION_CONTACT_PARTICULARS ocpi1_0
+  where ocpi1_0.ID = any (?)
+  -- array[6014, 9038]
 sql, executed 1x:
-  select organisati0_.{4 columns}
-  from ORGANISATION_CONTACT_PARTICULARS organisati0_
-  where organisati0_.ID in (?, ?)
-  -- 6014, 9038
+  select pcpi1_0.{22 columns}
+  from PERSON_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[9037, 6013, 9035, 9036]
 
 == findByDepartmentNotificationType: department, notification type
 count: 1
 Staff in any order: 142
 sql, executed 1x:
-  select staffimpl0_.ID, staffcateg1_.ID, notificati3_.ID, staffimpl0_.{15 columns}, staffcateg1_.{5 columns}, notificati3_.{8 columns}
-  from STAFF staffimpl0_
-  inner join STAFF_CATEGORY staffcateg1_ on staffimpl0_.CATEGORY_FK=staffcateg1_.ID
-  inner join send_department_staff_category senddepart2_ on staffcateg1_.ID=senddepart2_.SEND_DEPARTMENT_STAFF_CATEGORIES_FK
-  inner join NOTIFICATION_TYPE notificati3_ on senddepart2_.SEND_DEPARTMENT_NOTIFICATION_TYPES_FK=notificati3_.ID
-  where staffimpl0_.DEPARTMENT_FK=? and notificati3_.TYPE=?
+  select si1_0.{16 columns},c1_0.{6 columns},sdnt1_1.{9 columns}
+  from STAFF si1_0
+  join STAFF_CATEGORY c1_0 on c1_0.ID=si1_0.CATEGORY_FK
+  join send_department_staff_category sdnt1_0 on c1_0.ID=sdnt1_0.SEND_DEPARTMENT_STAFF_CATEGORIES_FK
+  join NOTIFICATION_TYPE sdnt1_1 on sdnt1_1.ID=sdnt1_0.SEND_DEPARTMENT_NOTIFICATION_TYPES_FK
+  where si1_0.DEPARTMENT_FK=? and sdnt1_1.TYPE=?
   -- 102, 'VISIT_SCHEDULE_ITEM_REMINDER'
 sql, executed 1x:
-  select personcont0_.{22 columns}
-  from PERSON_CONTACT_PARTICULARS personcont0_
-  where personcont0_.ID=?
+  select pcpi1_0.{22 columns}
+  from PERSON_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 152
 
 == findByDepartmentStatusInterval: all, second page by id
@@ -139,101 +144,101 @@ count: 1
 Staff in this order: 142
 row count: 3
 sql, executed 1x:
-  select count(distinct staffimpl0_.ID) as col_0_0_
-  from STAFF staffimpl0_
-  inner join STAFF_STATUS_ENTRY statusentr1_ on staffimpl0_.ID=statusentr1_.STAFF_FK
-  where statusentr1_.START>=? and statusentr1_.START<? or statusentr1_.STOP>? and statusentr1_.STOP<=? or statusentr1_.START<=? and statusentr1_.STOP>=? or statusentr1_.START<=? and (statusentr1_.STOP is null)
+  select count(distinct si1_0.ID)
+  from STAFF si1_0
+  join STAFF_STATUS_ENTRY se1_0 on si1_0.ID=se1_0.STAFF_FK
+  where (((se1_0.START>=? and se1_0.START<?) or (se1_0.STOP>? and se1_0.STOP<=?)) or ((se1_0.START<=? and se1_0.STOP>=?) or (se1_0.START<=? and se1_0.STOP is null)))
   -- 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000
 sql, executed 1x:
-  select distinct staffimpl0_.ID as col_0_0_, staffimpl0_.ID as col_1_0_
-  from STAFF staffimpl0_
-  inner join STAFF_STATUS_ENTRY statusentr1_ on staffimpl0_.ID=statusentr1_.STAFF_FK
-  where statusentr1_.START>=? and statusentr1_.START<? or statusentr1_.STOP>? and statusentr1_.STOP<=? or statusentr1_.START<=? and statusentr1_.STOP>=? or statusentr1_.START<=? and (statusentr1_.STOP is null)
-  order by staffimpl0_.ID desc
-  limit ?
-  offset ?
+  select distinct si1_0.ID
+  from STAFF si1_0
+  join STAFF_STATUS_ENTRY se1_0 on si1_0.ID=se1_0.STAFF_FK
+  where (((se1_0.START>=? and se1_0.START<?) or (se1_0.STOP>? and se1_0.STOP<=?)) or ((se1_0.START<=? and se1_0.STOP>=?) or (se1_0.START<=? and se1_0.STOP is null)))
+  order by si1_0.ID desc
+  offset ? rows
+  fetch first ? rows only
   -- 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 1, 1
 sql, executed 1x:
-  select staffimpl0_.{16 columns}
-  from STAFF staffimpl0_
-  where staffimpl0_.ID=?
+  select si1_0.{16 columns}
+  from STAFF si1_0
+  where si1_0.ID=?
   -- 142
 sql, executed 1x:
-  select personcont0_.{22 columns}
-  from PERSON_CONTACT_PARTICULARS personcont0_
-  where personcont0_.ID=?
+  select pcpi1_0.{22 columns}
+  from PERSON_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 152
 
 == findByDepartmentStatusInterval: no interval
 count: 3
 Staff in any order: 141 142 6011
 sql, executed 1x:
-  select distinct staffimpl0_.ID as col_0_0_
-  from STAFF staffimpl0_
-  inner join STAFF_STATUS_ENTRY statusentr1_ on staffimpl0_.ID=statusentr1_.STAFF_FK
+  select distinct si1_0.ID
+  from STAFF si1_0
+  join STAFF_STATUS_ENTRY se1_0 on si1_0.ID=se1_0.STAFF_FK
 sql, executed 2x:
-  select staffimpl0_.{16 columns}
-  from STAFF staffimpl0_
-  where staffimpl0_.ID=?
+  select si1_0.{16 columns}
+  from STAFF si1_0
+  where si1_0.ID=?
   -- 141
   -- 6011
 sql, executed 3x:
-  select personcont0_.{22 columns}
-  from PERSON_CONTACT_PARTICULARS personcont0_
-  where personcont0_.ID=?
+  select pcpi1_0.{22 columns}
+  from PERSON_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 151
   -- 152
   -- 6013
 sql, executed 1x:
-  select staffimpl0_.{16 columns}
-  from STAFF staffimpl0_
-  where staffimpl0_.ID in (?, ?)
-  -- 142, 6012
+  select si1_0.{16 columns}
+  from STAFF si1_0
+  where si1_0.ID = any (?)
+  -- array[142, 6012]
 sql, executed 1x:
-  select organisati0_.{4 columns}
-  from ORGANISATION_CONTACT_PARTICULARS organisati0_
-  where organisati0_.ID=?
+  select ocpi1_0.{4 columns}
+  from ORGANISATION_CONTACT_PARTICULARS ocpi1_0
+  where ocpi1_0.ID=?
   -- 6014
 
 == findByDepartmentStatusInterval: department, active
 count: 1
 Staff in any order: 6011
 sql, executed 1x:
-  select distinct staffimpl0_.ID as col_0_0_
-  from STAFF staffimpl0_
-  inner join STAFF_STATUS_ENTRY statusentr1_ on staffimpl0_.ID=statusentr1_.STAFF_FK
-  inner join STAFF_STATUS_TYPE staffstatu2_ on statusentr1_.TYPE_FK=staffstatu2_.ID
-  where staffimpl0_.DEPARTMENT_FK=? and (statusentr1_.START>=? and statusentr1_.START<? or statusentr1_.STOP>? and statusentr1_.STOP<=? or statusentr1_.START<=? and statusentr1_.STOP>=? or statusentr1_.START<=? and (statusentr1_.STOP is null)) and staffstatu2_.STAFF_ACTIVE=?
+  select distinct si1_0.ID
+  from STAFF si1_0
+  join STAFF_STATUS_ENTRY se1_0 on si1_0.ID=se1_0.STAFF_FK
+  join STAFF_STATUS_TYPE t1_0 on t1_0.ID=se1_0.TYPE_FK
+  where si1_0.DEPARTMENT_FK=? and (((se1_0.START>=? and se1_0.START<?) or (se1_0.STOP>? and se1_0.STOP<=?)) or ((se1_0.START<=? and se1_0.STOP>=?) or (se1_0.START<=? and se1_0.STOP is null))) and t1_0.STAFF_ACTIVE=?
   -- 102, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, true
 sql, executed 1x:
-  select staffimpl0_.{16 columns}
-  from STAFF staffimpl0_
-  where staffimpl0_.ID=?
+  select si1_0.{16 columns}
+  from STAFF si1_0
+  where si1_0.ID=?
   -- 6011
 sql, executed 1x:
-  select personcont0_.{22 columns}
-  from PERSON_CONTACT_PARTICULARS personcont0_
-  where personcont0_.ID=?
+  select pcpi1_0.{22 columns}
+  from PERSON_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 6013
 
 == findByDepartmentStatusInterval: allocatable
 count: 1
 Staff in any order: 141
 sql, executed 1x:
-  select distinct staffimpl0_.ID as col_0_0_
-  from STAFF staffimpl0_
-  inner join STAFF_STATUS_ENTRY statusentr1_ on staffimpl0_.ID=statusentr1_.STAFF_FK
-  where staffimpl0_.ALLOCATABLE=? and (statusentr1_.START>=? and statusentr1_.START<? or statusentr1_.STOP>? and statusentr1_.STOP<=? or statusentr1_.START<=? and statusentr1_.STOP>=? or statusentr1_.START<=? and (statusentr1_.STOP is null))
+  select distinct si1_0.ID
+  from STAFF si1_0
+  join STAFF_STATUS_ENTRY se1_0 on si1_0.ID=se1_0.STAFF_FK
+  where si1_0.ALLOCATABLE=? and (((se1_0.START>=? and se1_0.START<?) or (se1_0.STOP>? and se1_0.STOP<=?)) or ((se1_0.START<=? and se1_0.STOP>=?) or (se1_0.START<=? and se1_0.STOP is null)))
   -- true, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000
 sql, executed 1x:
-  select staffimpl0_.{16 columns}
-  from STAFF staffimpl0_
-  where staffimpl0_.ID=?
+  select si1_0.{16 columns}
+  from STAFF si1_0
+  where si1_0.ID=?
   -- 141
 sql, executed 1x:
-  select personcont0_.{22 columns}
-  from PERSON_CONTACT_PARTICULARS personcont0_
-  where personcont0_.ID=?
+  select pcpi1_0.{22 columns}
+  from PERSON_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 151
 
 == findByDepartmentStatusInterval: not active, hidden availability
@@ -241,30 +246,30 @@ count: 1
 Staff in this order: 142
 row count: 1
 sql, executed 1x:
-  select count(distinct staffimpl0_.ID) as col_0_0_
-  from STAFF staffimpl0_
-  inner join STAFF_STATUS_ENTRY statusentr1_ on staffimpl0_.ID=statusentr1_.STAFF_FK
-  inner join STAFF_STATUS_TYPE staffstatu2_ on statusentr1_.TYPE_FK=staffstatu2_.ID
-  where (statusentr1_.START>=? and statusentr1_.START<? or statusentr1_.STOP>? and statusentr1_.STOP<=? or statusentr1_.START<=? and statusentr1_.STOP>=? or statusentr1_.START<=? and (statusentr1_.STOP is null)) and staffstatu2_.STAFF_ACTIVE=? and staffstatu2_.HIDE_AVAILABILITY=?
+  select count(distinct si1_0.ID)
+  from STAFF si1_0
+  join STAFF_STATUS_ENTRY se1_0 on si1_0.ID=se1_0.STAFF_FK
+  join STAFF_STATUS_TYPE t1_0 on t1_0.ID=se1_0.TYPE_FK
+  where (((se1_0.START>=? and se1_0.START<?) or (se1_0.STOP>? and se1_0.STOP<=?)) or ((se1_0.START<=? and se1_0.STOP>=?) or (se1_0.START<=? and se1_0.STOP is null))) and t1_0.STAFF_ACTIVE=? and t1_0.HIDE_AVAILABILITY=?
   -- 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, false, true
 sql, executed 1x:
-  select distinct staffimpl0_.ID as col_0_0_, staffimpl0_.ID as col_1_0_
-  from STAFF staffimpl0_
-  inner join STAFF_STATUS_ENTRY statusentr1_ on staffimpl0_.ID=statusentr1_.STAFF_FK
-  inner join STAFF_STATUS_TYPE staffstatu2_ on statusentr1_.TYPE_FK=staffstatu2_.ID
-  where (statusentr1_.START>=? and statusentr1_.START<? or statusentr1_.STOP>? and statusentr1_.STOP<=? or statusentr1_.START<=? and statusentr1_.STOP>=? or statusentr1_.START<=? and (statusentr1_.STOP is null)) and staffstatu2_.STAFF_ACTIVE=? and staffstatu2_.HIDE_AVAILABILITY=?
-  order by staffimpl0_.ID asc
-  limit ?
+  select distinct si1_0.ID
+  from STAFF si1_0
+  join STAFF_STATUS_ENTRY se1_0 on si1_0.ID=se1_0.STAFF_FK
+  join STAFF_STATUS_TYPE t1_0 on t1_0.ID=se1_0.TYPE_FK
+  where (((se1_0.START>=? and se1_0.START<?) or (se1_0.STOP>? and se1_0.STOP<=?)) or ((se1_0.START<=? and se1_0.STOP>=?) or (se1_0.START<=? and se1_0.STOP is null))) and t1_0.STAFF_ACTIVE=? and t1_0.HIDE_AVAILABILITY=?
+  order by si1_0.ID
+  fetch first ? rows only
   -- 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, false, true, 5
 sql, executed 1x:
-  select staffimpl0_.{16 columns}
-  from STAFF staffimpl0_
-  where staffimpl0_.ID=?
+  select si1_0.{16 columns}
+  from STAFF si1_0
+  where si1_0.ID=?
   -- 142
 sql, executed 1x:
-  select personcont0_.{22 columns}
-  from PERSON_CONTACT_PARTICULARS personcont0_
-  where personcont0_.ID=?
+  select pcpi1_0.{22 columns}
+  from PERSON_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 152
 
 == findByDepartmentStatusInterval: active, filtered by status type
@@ -272,31 +277,31 @@ count: 2
 Staff in this order: 141 6011
 row count: 2
 sql, executed 1x:
-  select count(distinct staffimpl0_.ID) as col_0_0_
-  from STAFF staffimpl0_
-  inner join STAFF_STATUS_ENTRY statusentr1_ on staffimpl0_.ID=statusentr1_.STAFF_FK
-  inner join STAFF_STATUS_TYPE staffstatu2_ on statusentr1_.TYPE_FK=staffstatu2_.ID
-  where (statusentr1_.START>=? and statusentr1_.START<? or statusentr1_.STOP>? and statusentr1_.STOP<=? or statusentr1_.START<=? and statusentr1_.STOP>=? or statusentr1_.START<=? and (statusentr1_.STOP is null)) and staffstatu2_.STAFF_ACTIVE=? and staffstatu2_.ID=?
+  select count(distinct si1_0.ID)
+  from STAFF si1_0
+  join STAFF_STATUS_ENTRY se1_0 on si1_0.ID=se1_0.STAFF_FK
+  join STAFF_STATUS_TYPE t1_0 on t1_0.ID=se1_0.TYPE_FK
+  where (((se1_0.START>=? and se1_0.START<?) or (se1_0.STOP>? and se1_0.STOP<=?)) or ((se1_0.START<=? and se1_0.STOP>=?) or (se1_0.START<=? and se1_0.STOP is null))) and t1_0.STAFF_ACTIVE=? and t1_0.ID=?
   -- 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, true, 801
 sql, executed 1x:
-  select distinct staffimpl0_.ID as col_0_0_, staffimpl0_.ID as col_1_0_
-  from STAFF staffimpl0_
-  inner join STAFF_STATUS_ENTRY statusentr1_ on staffimpl0_.ID=statusentr1_.STAFF_FK
-  inner join STAFF_STATUS_TYPE staffstatu2_ on statusentr1_.TYPE_FK=staffstatu2_.ID
-  where (statusentr1_.START>=? and statusentr1_.START<? or statusentr1_.STOP>? and statusentr1_.STOP<=? or statusentr1_.START<=? and statusentr1_.STOP>=? or statusentr1_.START<=? and (statusentr1_.STOP is null)) and staffstatu2_.STAFF_ACTIVE=? and staffstatu2_.ID=?
-  order by staffimpl0_.ID asc
-  limit ?
+  select distinct si1_0.ID
+  from STAFF si1_0
+  join STAFF_STATUS_ENTRY se1_0 on si1_0.ID=se1_0.STAFF_FK
+  join STAFF_STATUS_TYPE t1_0 on t1_0.ID=se1_0.TYPE_FK
+  where (((se1_0.START>=? and se1_0.START<?) or (se1_0.STOP>? and se1_0.STOP<=?)) or ((se1_0.START<=? and se1_0.STOP>=?) or (se1_0.START<=? and se1_0.STOP is null))) and t1_0.STAFF_ACTIVE=? and t1_0.ID=?
+  order by si1_0.ID
+  fetch first ? rows only
   -- 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, true, 801, 5
 sql, executed 2x:
-  select staffimpl0_.{16 columns}
-  from STAFF staffimpl0_
-  where staffimpl0_.ID=?
+  select si1_0.{16 columns}
+  from STAFF si1_0
+  where si1_0.ID=?
   -- 141
   -- 6011
 sql, executed 2x:
-  select personcont0_.{22 columns}
-  from PERSON_CONTACT_PARTICULARS personcont0_
-  where personcont0_.ID=?
+  select pcpi1_0.{22 columns}
+  from PERSON_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 151
   -- 6013
 
@@ -305,252 +310,252 @@ count: 3
 Staff in this order: 6011 6012 9031
 row count: 8
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from STAFF staffimpl0_
+  select count(*)
+  from STAFF si1_0
 sql, executed 1x:
-  select staffimpl0_.{16 columns}
-  from STAFF staffimpl0_
-  order by staffimpl0_.ID asc
-  limit ?
-  offset ?
-  -- 3, 2
+  select si1_0.{16 columns}
+  from STAFF si1_0
+  order by si1_0.ID
+  offset ? rows
+  fetch first ? rows only
+  -- 2, 3
 sql, executed 1x:
-  select personcont0_.{22 columns}
-  from PERSON_CONTACT_PARTICULARS personcont0_
-  where personcont0_.ID in (?, ?)
-  -- 6013, 9035
-sql, executed 1x:
-  select organisati0_.{4 columns}
-  from ORGANISATION_CONTACT_PARTICULARS organisati0_
-  where organisati0_.ID=?
+  select ocpi1_0.{4 columns}
+  from ORGANISATION_CONTACT_PARTICULARS ocpi1_0
+  where ocpi1_0.ID=?
   -- 6014
+sql, executed 1x:
+  select pcpi1_0.{22 columns}
+  from PERSON_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[6013, 9035]
 
 == findByIdDepartment: id or department
 count: 2
 Staff in any order: 141 142
 sql, executed 1x:
-  select staffimpl0_.{16 columns}
-  from STAFF staffimpl0_
-  where staffimpl0_.ID=? or staffimpl0_.DEPARTMENT_FK=?
+  select si1_0.{16 columns}
+  from STAFF si1_0
+  where (si1_0.ID=? or si1_0.DEPARTMENT_FK=?)
   -- 142, 101
 sql, executed 1x:
-  select personcont0_.{22 columns}
-  from PERSON_CONTACT_PARTICULARS personcont0_
-  where personcont0_.ID in (?, ?)
-  -- 151, 152
+  select pcpi1_0.{22 columns}
+  from PERSON_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[152, 151]
 
 == findOrganisationDuplicates: name
 count: 1
 Staff in this order: 6012
 sql, executed 1x:
-  select staffimpl0_.ID, organisati1_.ID, staffimpl0_.{15 columns}, organisati1_.ORGANISATION_NAME, organisati1_.CV_ORGANISATION_NAME, organisati1_.ORGANISATION_NAME_NORMALIZED
-  from STAFF staffimpl0_
-  inner join ORGANISATION_CONTACT_PARTICULARS organisati1_ on staffimpl0_.ORGANISATION_PARTICULARS_FK=organisati1_.ID
-  where staffimpl0_.PERSON=? and organisati1_.ORGANISATION_NAME_NORMALIZED=?
-  order by staffimpl0_.ID asc
-  limit ?
+  select si1_0.{16 columns},op1_0.{4 columns}
+  from STAFF si1_0
+  join ORGANISATION_CONTACT_PARTICULARS op1_0 on op1_0.ID=si1_0.ORGANISATION_PARTICULARS_FK
+  where si1_0.PERSON=? and (op1_0.ORGANISATION_NAME_NORMALIZED=?)
+  order by si1_0.ID
+  fetch first ? rows only
   -- false, 'institute', 100
 
 == findOrganisationDuplicates: two words
 count: 2
 Staff in this order: 6012 9034
 sql, executed 1x:
-  select staffimpl0_.ID, organisati1_.ID, staffimpl0_.{15 columns}, organisati1_.ORGANISATION_NAME, organisati1_.CV_ORGANISATION_NAME, organisati1_.ORGANISATION_NAME_NORMALIZED
-  from STAFF staffimpl0_
-  inner join ORGANISATION_CONTACT_PARTICULARS organisati1_ on staffimpl0_.ORGANISATION_PARTICULARS_FK=organisati1_.ID
-  where staffimpl0_.PERSON=? and (organisati1_.ORGANISATION_NAME_NORMALIZED=? or organisati1_.ORGANISATION_NAME_NORMALIZED=? or organisati1_.ORGANISATION_NAME_NORMALIZED=?)
-  order by staffimpl0_.ID asc
-  limit ?
+  select si1_0.{16 columns},op1_0.{4 columns}
+  from STAFF si1_0
+  join ORGANISATION_CONTACT_PARTICULARS op1_0 on op1_0.ID=si1_0.ORGANISATION_PARTICULARS_FK
+  where si1_0.PERSON=? and (op1_0.ORGANISATION_NAME_NORMALIZED=? or op1_0.ORGANISATION_NAME_NORMALIZED=? or op1_0.ORGANISATION_NAME_NORMALIZED=?)
+  order by si1_0.ID
+  fetch first ? rows only
   -- false, 'institute', 'vienna', 'institutevienna', 100
 
 == findOrganisationDuplicates: two words, not the organisation itself
 count: 1
 Staff in this order: 9034
 sql, executed 1x:
-  select staffimpl0_.ID, organisati1_.ID, staffimpl0_.{15 columns}, organisati1_.ORGANISATION_NAME, organisati1_.CV_ORGANISATION_NAME, organisati1_.ORGANISATION_NAME_NORMALIZED
-  from STAFF staffimpl0_
-  inner join ORGANISATION_CONTACT_PARTICULARS organisati1_ on staffimpl0_.ORGANISATION_PARTICULARS_FK=organisati1_.ID
-  where staffimpl0_.PERSON=? and (organisati1_.ORGANISATION_NAME_NORMALIZED=? or organisati1_.ORGANISATION_NAME_NORMALIZED=? or organisati1_.ORGANISATION_NAME_NORMALIZED=?) and staffimpl0_.ID<>?
-  order by staffimpl0_.ID asc
-  limit ?
+  select si1_0.{16 columns},op1_0.{4 columns}
+  from STAFF si1_0
+  join ORGANISATION_CONTACT_PARTICULARS op1_0 on op1_0.ID=si1_0.ORGANISATION_PARTICULARS_FK
+  where si1_0.PERSON=? and (op1_0.ORGANISATION_NAME_NORMALIZED=? or op1_0.ORGANISATION_NAME_NORMALIZED=? or op1_0.ORGANISATION_NAME_NORMALIZED=?) and not((si1_0.ID=?))
+  order by si1_0.ID
+  fetch first ? rows only
   -- false, 'institute', 'vienna', 'institutevienna', 6012, 100
 
 == findOrganisationDuplicates: two words, limit 1
 count: 1
 Staff in this order: 6012
 sql, executed 1x:
-  select staffimpl0_.ID, organisati1_.ID, staffimpl0_.{15 columns}, organisati1_.ORGANISATION_NAME, organisati1_.CV_ORGANISATION_NAME, organisati1_.ORGANISATION_NAME_NORMALIZED
-  from STAFF staffimpl0_
-  inner join ORGANISATION_CONTACT_PARTICULARS organisati1_ on staffimpl0_.ORGANISATION_PARTICULARS_FK=organisati1_.ID
-  where staffimpl0_.PERSON=? and (organisati1_.ORGANISATION_NAME_NORMALIZED=? or organisati1_.ORGANISATION_NAME_NORMALIZED=? or organisati1_.ORGANISATION_NAME_NORMALIZED=?)
-  order by staffimpl0_.ID asc
-  limit ?
+  select si1_0.{16 columns},op1_0.{4 columns}
+  from STAFF si1_0
+  join ORGANISATION_CONTACT_PARTICULARS op1_0 on op1_0.ID=si1_0.ORGANISATION_PARTICULARS_FK
+  where si1_0.PERSON=? and (op1_0.ORGANISATION_NAME_NORMALIZED=? or op1_0.ORGANISATION_NAME_NORMALIZED=? or op1_0.ORGANISATION_NAME_NORMALIZED=?)
+  order by si1_0.ID
+  fetch first ? rows only
   -- false, 'institute', 'vienna', 'institutevienna', 1
 
 == findOrganisationDuplicates: empty name
 count: 0
 in this order: 
 sql, executed 1x:
-  select staffimpl0_.ID, organisati1_.ID, staffimpl0_.{15 columns}, organisati1_.ORGANISATION_NAME, organisati1_.CV_ORGANISATION_NAME, organisati1_.ORGANISATION_NAME_NORMALIZED
-  from STAFF staffimpl0_
-  inner join ORGANISATION_CONTACT_PARTICULARS organisati1_ on staffimpl0_.ORGANISATION_PARTICULARS_FK=organisati1_.ID
-  where staffimpl0_.PERSON=? and organisati1_.ORGANISATION_NAME_NORMALIZED=?
-  order by staffimpl0_.ID asc
-  limit ?
+  select si1_0.{16 columns},op1_0.{4 columns}
+  from STAFF si1_0
+  join ORGANISATION_CONTACT_PARTICULARS op1_0 on op1_0.ID=si1_0.ORGANISATION_PARTICULARS_FK
+  where si1_0.PERSON=? and (op1_0.ORGANISATION_NAME_NORMALIZED=?)
+  order by si1_0.ID
+  fetch first ? rows only
   -- false, '', 100
 
 == findPersonDuplicates: name
 count: 3
 Staff in this order: 9031 9032 9033
 sql, executed 1x:
-  select staffimpl0_.ID, personcont1_.ID, staffimpl0_.{15 columns}, personcont1_.{21 columns}
-  from STAFF staffimpl0_
-  inner join PERSON_CONTACT_PARTICULARS personcont1_ on staffimpl0_.PERSON_PARTICULARS_FK=personcont1_.ID
-  where staffimpl0_.PERSON=? and personcont1_.FIRST_NAME_NORMALIZED=? and personcont1_.LAST_NAME_NORMALIZED=?
-  order by staffimpl0_.ID asc
-  limit ?
+  select si1_0.{16 columns},pp1_0.{22 columns}
+  from STAFF si1_0
+  join PERSON_CONTACT_PARTICULARS pp1_0 on pp1_0.ID=si1_0.PERSON_PARTICULARS_FK
+  where si1_0.PERSON=? and ((pp1_0.FIRST_NAME_NORMALIZED=? and pp1_0.LAST_NAME_NORMALIZED=?))
+  order by si1_0.ID
+  fetch first ? rows only
   -- true, 'flora', 'winter', 100
 
 == findPersonDuplicates: two first names
 count: 3
 Staff in this order: 9031 9032 9033
 sql, executed 1x:
-  select staffimpl0_.ID, personcont1_.ID, staffimpl0_.{15 columns}, personcont1_.{21 columns}
-  from STAFF staffimpl0_
-  inner join PERSON_CONTACT_PARTICULARS personcont1_ on staffimpl0_.PERSON_PARTICULARS_FK=personcont1_.ID
-  where staffimpl0_.PERSON=? and (personcont1_.FIRST_NAME_NORMALIZED=? and personcont1_.LAST_NAME_NORMALIZED=? or personcont1_.FIRST_NAME_NORMALIZED=? and personcont1_.LAST_NAME_NORMALIZED=? or personcont1_.FIRST_NAME_NORMALIZED=? and personcont1_.LAST_NAME_NORMALIZED=?)
-  order by staffimpl0_.ID asc
-  limit ?
+  select si1_0.{16 columns},pp1_0.{22 columns}
+  from STAFF si1_0
+  join PERSON_CONTACT_PARTICULARS pp1_0 on pp1_0.ID=si1_0.PERSON_PARTICULARS_FK
+  where si1_0.PERSON=? and ((pp1_0.FIRST_NAME_NORMALIZED=? and pp1_0.LAST_NAME_NORMALIZED=?) or (pp1_0.FIRST_NAME_NORMALIZED=? and pp1_0.LAST_NAME_NORMALIZED=?) or (pp1_0.FIRST_NAME_NORMALIZED=? and pp1_0.LAST_NAME_NORMALIZED=?))
+  order by si1_0.ID
+  fetch first ? rows only
   -- true, 'flora', 'winter', 'eva', 'winter', 'floraeva', 'winter', 100
 
 == findPersonDuplicates: name, date of birth
 count: 2
 Staff in this order: 9031 9032
 sql, executed 1x:
-  select staffimpl0_.ID, personcont1_.ID, staffimpl0_.{15 columns}, personcont1_.{21 columns}
-  from STAFF staffimpl0_
-  inner join PERSON_CONTACT_PARTICULARS personcont1_ on staffimpl0_.PERSON_PARTICULARS_FK=personcont1_.ID
-  where staffimpl0_.PERSON=? and personcont1_.FIRST_NAME_NORMALIZED=? and personcont1_.LAST_NAME_NORMALIZED=? and (personcont1_.DATE_OF_BIRTH=? or personcont1_.DATE_OF_BIRTH is null)
-  order by staffimpl0_.ID asc
-  limit ?
+  select si1_0.{16 columns},pp1_0.{22 columns}
+  from STAFF si1_0
+  join PERSON_CONTACT_PARTICULARS pp1_0 on pp1_0.ID=si1_0.PERSON_PARTICULARS_FK
+  where si1_0.PERSON=? and ((pp1_0.FIRST_NAME_NORMALIZED=? and pp1_0.LAST_NAME_NORMALIZED=?)) and (pp1_0.DATE_OF_BIRTH=? or pp1_0.DATE_OF_BIRTH is null)
+  order by si1_0.ID
+  fetch first ? rows only
   -- true, 'flora', 'winter', 1980-03-04 00:00:00.000, 100
 
 == findPersonDuplicates: name, not the person itself, limit 1
 count: 1
 Staff in this order: 9031
 sql, executed 1x:
-  select staffimpl0_.ID, personcont1_.ID, staffimpl0_.{15 columns}, personcont1_.{21 columns}
-  from STAFF staffimpl0_
-  inner join PERSON_CONTACT_PARTICULARS personcont1_ on staffimpl0_.PERSON_PARTICULARS_FK=personcont1_.ID
-  where staffimpl0_.PERSON=? and personcont1_.FIRST_NAME_NORMALIZED=? and personcont1_.LAST_NAME_NORMALIZED=? and staffimpl0_.ID<>?
-  order by staffimpl0_.ID asc
-  limit ?
+  select si1_0.{16 columns},pp1_0.{22 columns}
+  from STAFF si1_0
+  join PERSON_CONTACT_PARTICULARS pp1_0 on pp1_0.ID=si1_0.PERSON_PARTICULARS_FK
+  where si1_0.PERSON=? and ((pp1_0.FIRST_NAME_NORMALIZED=? and pp1_0.LAST_NAME_NORMALIZED=?)) and not((si1_0.ID=?))
+  order by si1_0.ID
+  fetch first ? rows only
   -- true, 'flora', 'winter', 9032, 1
 
 == findPersonDuplicates: empty name
 count: 0
 in this order: 
 sql, executed 1x:
-  select staffimpl0_.ID, personcont1_.ID, staffimpl0_.{15 columns}, personcont1_.{21 columns}
-  from STAFF staffimpl0_
-  inner join PERSON_CONTACT_PARTICULARS personcont1_ on staffimpl0_.PERSON_PARTICULARS_FK=personcont1_.ID
-  where staffimpl0_.PERSON=? and personcont1_.FIRST_NAME_NORMALIZED=? and personcont1_.LAST_NAME_NORMALIZED=?
-  order by staffimpl0_.ID asc
-  limit ?
+  select si1_0.{16 columns},pp1_0.{22 columns}
+  from STAFF si1_0
+  join PERSON_CONTACT_PARTICULARS pp1_0 on pp1_0.ID=si1_0.PERSON_PARTICULARS_FK
+  where si1_0.PERSON=? and ((pp1_0.FIRST_NAME_NORMALIZED=? and pp1_0.LAST_NAME_NORMALIZED=?))
+  order by si1_0.ID
+  fetch first ? rows only
   -- true, '', '', 100
 
 == getChildrenCount: two
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from STAFF staffimpl0_
-  where staffimpl0_.PARENT_FK=?
+  select count(*)
+  from STAFF si1_0
+  where si1_0.PARENT_FK=?
   -- 6012
 
 == getChildrenCount: none
 value: 0
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from STAFF staffimpl0_
-  where staffimpl0_.PARENT_FK=?
+  select count(*)
+  from STAFF si1_0
+  where si1_0.PARENT_FK=?
   -- 141
 
 == getCount: department
 value: 7
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from STAFF staffimpl0_
-  where staffimpl0_.DEPARTMENT_FK=?
+  select count(*)
+  from STAFF si1_0
+  where si1_0.DEPARTMENT_FK=?
   -- 102
 
 == getCountByCriteria: two criterions
 value: 2
 sql, executed 2x:
-  select criteriont0_.ID, criteriont0_.TIE, criteriont0_.NAME_L10N_KEY
-  from CRITERION_TIE criteriont0_
-  order by criteriont0_.ID asc
+  select cti1_0.ID,cti1_0.NAME_L10N_KEY,cti1_0.TIE
+  from CRITERION_TIE cti1_0
+  order by cti1_0.ID
 sql, executed 1x:
-  select criterionp0_.{15 columns}
-  from CRITERION_PROPERTY criterionp0_
-  where criterionp0_.MODULE=?
-  order by criterionp0_.ID asc
+  select cpi1_0.{15 columns}
+  from CRITERION_PROPERTY cpi1_0
+  where cpi1_0.MODULE=?
+  order by cpi1_0.ID
   -- 'STAFF_DB'
 sql, executed 1x:
-  select criterionr0_.ID, criterionr0_.RESTRICTION, criterionr0_.NAME_L10N_KEY
-  from CRITERION_RESTRICTION criterionr0_
-  order by criterionr0_.ID asc
+  select cri1_0.ID,cri1_0.NAME_L10N_KEY,cri1_0.RESTRICTION
+  from CRITERION_RESTRICTION cri1_0
+  order by cri1_0.ID
 sql, executed 1x:
   select count(*)
-  from (select distinct staffimpl0_.{16 columns}
-  from STAFF staffimpl0_
-  where staffimpl0_.ID=? or staffimpl0_.ID=?)
+  from (select distinct si1_0.ID
+  from STAFF si1_0
+  where (si1_0.ID=? or si1_0.ID=?)) resultset1_0(c0)
   -- 141, 142
 
 == getCountByDepartmentStatusInterval: all
 value: 3
 sql, executed 1x:
-  select count(distinct staffimpl0_.ID) as col_0_0_
-  from STAFF staffimpl0_
-  inner join STAFF_STATUS_ENTRY statusentr1_ on staffimpl0_.ID=statusentr1_.STAFF_FK
-  where statusentr1_.START>=? and statusentr1_.START<? or statusentr1_.STOP>? and statusentr1_.STOP<=? or statusentr1_.START<=? and statusentr1_.STOP>=? or statusentr1_.START<=? and (statusentr1_.STOP is null)
+  select count(distinct si1_0.ID)
+  from STAFF si1_0
+  join STAFF_STATUS_ENTRY se1_0 on si1_0.ID=se1_0.STAFF_FK
+  where (((se1_0.START>=? and se1_0.START<?) or (se1_0.STOP>? and se1_0.STOP<=?)) or ((se1_0.START<=? and se1_0.STOP>=?) or (se1_0.START<=? and se1_0.STOP is null)))
   -- 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000
 
 == getCountByDepartmentStatusInterval: department, active
 value: 1
 sql, executed 1x:
-  select count(distinct staffimpl0_.ID) as col_0_0_
-  from STAFF staffimpl0_
-  inner join STAFF_STATUS_ENTRY statusentr1_ on staffimpl0_.ID=statusentr1_.STAFF_FK
-  inner join STAFF_STATUS_TYPE staffstatu2_ on statusentr1_.TYPE_FK=staffstatu2_.ID
-  where staffimpl0_.DEPARTMENT_FK=? and (statusentr1_.START>=? and statusentr1_.START<? or statusentr1_.STOP>? and statusentr1_.STOP<=? or statusentr1_.START<=? and statusentr1_.STOP>=? or statusentr1_.START<=? and (statusentr1_.STOP is null)) and staffstatu2_.STAFF_ACTIVE=?
+  select count(distinct si1_0.ID)
+  from STAFF si1_0
+  join STAFF_STATUS_ENTRY se1_0 on si1_0.ID=se1_0.STAFF_FK
+  join STAFF_STATUS_TYPE t1_0 on t1_0.ID=se1_0.TYPE_FK
+  where si1_0.DEPARTMENT_FK=? and (((se1_0.START>=? and se1_0.START<?) or (se1_0.STOP>? and se1_0.STOP<=?)) or ((se1_0.START<=? and se1_0.STOP>=?) or (se1_0.START<=? and se1_0.STOP is null))) and t1_0.STAFF_ACTIVE=?
   -- 102, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, true
 
 == getCountByDepartmentStatusInterval: allocatable
 value: 1
 sql, executed 1x:
-  select count(distinct staffimpl0_.ID) as col_0_0_
-  from STAFF staffimpl0_
-  inner join STAFF_STATUS_ENTRY statusentr1_ on staffimpl0_.ID=statusentr1_.STAFF_FK
-  where staffimpl0_.ALLOCATABLE=? and (statusentr1_.START>=? and statusentr1_.START<? or statusentr1_.STOP>? and statusentr1_.STOP<=? or statusentr1_.START<=? and statusentr1_.STOP>=? or statusentr1_.START<=? and (statusentr1_.STOP is null))
+  select count(distinct si1_0.ID)
+  from STAFF si1_0
+  join STAFF_STATUS_ENTRY se1_0 on si1_0.ID=se1_0.STAFF_FK
+  where si1_0.ALLOCATABLE=? and (((se1_0.START>=? and se1_0.START<?) or (se1_0.STOP>? and se1_0.STOP<=?)) or ((se1_0.START<=? and se1_0.STOP>=?) or (se1_0.START<=? and se1_0.STOP is null)))
   -- true, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000
 
 == getCountByDepartmentStatusInterval: hidden availability
 value: 1
 sql, executed 1x:
-  select count(distinct staffimpl0_.ID) as col_0_0_
-  from STAFF staffimpl0_
-  inner join STAFF_STATUS_ENTRY statusentr1_ on staffimpl0_.ID=statusentr1_.STAFF_FK
-  inner join STAFF_STATUS_TYPE staffstatu2_ on statusentr1_.TYPE_FK=staffstatu2_.ID
-  where (statusentr1_.START>=? and statusentr1_.START<? or statusentr1_.STOP>? and statusentr1_.STOP<=? or statusentr1_.START<=? and statusentr1_.STOP>=? or statusentr1_.START<=? and (statusentr1_.STOP is null)) and staffstatu2_.HIDE_AVAILABILITY=?
+  select count(distinct si1_0.ID)
+  from STAFF si1_0
+  join STAFF_STATUS_ENTRY se1_0 on si1_0.ID=se1_0.STAFF_FK
+  join STAFF_STATUS_TYPE t1_0 on t1_0.ID=se1_0.TYPE_FK
+  where (((se1_0.START>=? and se1_0.START<?) or (se1_0.STOP>? and se1_0.STOP<=?)) or ((se1_0.START<=? and se1_0.STOP>=?) or (se1_0.START<=? and se1_0.STOP is null))) and t1_0.HIDE_AVAILABILITY=?
   -- 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, true
 
 == getCountByDepartmentStatusInterval: not active, hidden availability
 value: 1
 sql, executed 1x:
-  select count(distinct staffimpl0_.ID) as col_0_0_
-  from STAFF staffimpl0_
-  inner join STAFF_STATUS_ENTRY statusentr1_ on staffimpl0_.ID=statusentr1_.STAFF_FK
-  inner join STAFF_STATUS_TYPE staffstatu2_ on statusentr1_.TYPE_FK=staffstatu2_.ID
-  where (statusentr1_.START>=? and statusentr1_.START<? or statusentr1_.STOP>? and statusentr1_.STOP<=? or statusentr1_.START<=? and statusentr1_.STOP>=? or statusentr1_.START<=? and (statusentr1_.STOP is null)) and staffstatu2_.STAFF_ACTIVE=? and staffstatu2_.HIDE_AVAILABILITY=?
+  select count(distinct si1_0.ID)
+  from STAFF si1_0
+  join STAFF_STATUS_ENTRY se1_0 on si1_0.ID=se1_0.STAFF_FK
+  join STAFF_STATUS_TYPE t1_0 on t1_0.ID=se1_0.TYPE_FK
+  where (((se1_0.START>=? and se1_0.START<?) or (se1_0.STOP>? and se1_0.STOP<=?)) or ((se1_0.START<=? and se1_0.STOP>=?) or (se1_0.START<=? and se1_0.STOP is null))) and t1_0.STAFF_ACTIVE=? and t1_0.HIDE_AVAILABILITY=?
   -- 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, false, true
 

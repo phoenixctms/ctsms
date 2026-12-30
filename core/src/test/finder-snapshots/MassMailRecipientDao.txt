@@ -2,46 +2,46 @@
 count: 8
 MassMailRecipient in any order: 5421 5422 5423 5424 5425 5426 5427 5428
 sql, executed 1x:
-  select massmailre0_.{22 columns}
-  from MASS_MAIL_RECIPIENT massmailre0_
+  select mmri1_0.{22 columns}
+  from MASS_MAIL_RECIPIENT mmri1_0
 
 == findByDepartmentPending: department
 count: 2
 MassMailRecipient in any order: 5427 5428
 sql, executed 1x:
-  select massmailre0_.ID, massmailim1_.ID, massmailre0_.{21 columns}, massmailim1_.{57 columns}
-  from MASS_MAIL_RECIPIENT massmailre0_
-  inner join MASS_MAIL massmailim1_ on massmailre0_.MASS_MAIL_FK=massmailim1_.ID
-  where massmailim1_.DEPARTMENT_FK=?
+  select mmri1_0.{22 columns},mm1_0.{58 columns}
+  from MASS_MAIL_RECIPIENT mmri1_0
+  join MASS_MAIL mm1_0 on mm1_0.ID=mmri1_0.MASS_MAIL_FK
+  where mm1_0.DEPARTMENT_FK=?
   -- 101
 
 == findByDepartmentPending: pending
 count: 4
 MassMailRecipient in any order: 5421 5424 5426 5427
 sql, executed 1x:
-  select massmailre0_.{22 columns}
-  from MASS_MAIL_RECIPIENT massmailre0_
-  where massmailre0_.SENT=? and massmailre0_.CANCELLED=? and massmailre0_.TIMES_PROCESSED<?
+  select mmri1_0.{22 columns}
+  from MASS_MAIL_RECIPIENT mmri1_0
+  where (mmri1_0.SENT=? and mmri1_0.CANCELLED=? and mmri1_0.TIMES_PROCESSED<?)
   -- false, false, 10
 
 == findByDepartmentPending: not pending
 count: 4
 MassMailRecipient in any order: 5422 5423 5425 5428
 sql, executed 1x:
-  select massmailre0_.{22 columns}
-  from MASS_MAIL_RECIPIENT massmailre0_
-  where massmailre0_.SENT<>? or massmailre0_.CANCELLED<>? or massmailre0_.TIMES_PROCESSED>=?
+  select mmri1_0.{22 columns}
+  from MASS_MAIL_RECIPIENT mmri1_0
+  where not(((mmri1_0.SENT=? and mmri1_0.CANCELLED=? and mmri1_0.TIMES_PROCESSED<?)))
   -- false, false, 10
 
 == findByDepartmentPending: department, pending, scheduled
 count: 2
 MassMailRecipient in any order: 5421 5424
 sql, executed 1x:
-  select massmailre0_.ID, massmailim1_.ID, massmailst2_.ID, massmailre0_.{21 columns}, massmailim1_.{57 columns}, massmailst2_.{6 columns}
-  from MASS_MAIL_RECIPIENT massmailre0_
-  inner join MASS_MAIL massmailim1_ on massmailre0_.MASS_MAIL_FK=massmailim1_.ID
-  inner join MASS_MAIL_STATUS_TYPE massmailst2_ on massmailim1_.STATUS_FK=massmailst2_.ID
-  where massmailim1_.DEPARTMENT_FK=? and massmailre0_.SENT=? and massmailre0_.CANCELLED=? and massmailre0_.TIMES_PROCESSED<? and massmailst2_.SENDING=? and massmailim1_.START<=?
+  select mmri1_0.{22 columns},mm1_0.{58 columns},s1_0.{7 columns}
+  from MASS_MAIL_RECIPIENT mmri1_0
+  join MASS_MAIL mm1_0 on mm1_0.ID=mmri1_0.MASS_MAIL_FK
+  join MASS_MAIL_STATUS_TYPE s1_0 on s1_0.ID=mm1_0.STATUS_FK
+  where mm1_0.DEPARTMENT_FK=? and (mmri1_0.SENT=? and mmri1_0.CANCELLED=? and mmri1_0.TIMES_PROCESSED<?) and s1_0.SENDING=? and mm1_0.START<=?
   -- 102, false, false, 10, true, 2026-06-15 12:00:00.000
 
 == findByDepartmentPending: scheduled, second page by id
@@ -49,21 +49,21 @@ count: 2
 MassMailRecipient in this order: 5423 5422
 row count: 5
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from MASS_MAIL_RECIPIENT massmailre0_
-  inner join MASS_MAIL massmailim1_ on massmailre0_.MASS_MAIL_FK=massmailim1_.ID
-  inner join MASS_MAIL_STATUS_TYPE massmailst2_ on massmailim1_.STATUS_FK=massmailst2_.ID
-  where massmailst2_.SENDING=? and massmailim1_.START<=?
+  select count(*)
+  from MASS_MAIL_RECIPIENT mmri1_0
+  join MASS_MAIL mm1_0 on mm1_0.ID=mmri1_0.MASS_MAIL_FK
+  join MASS_MAIL_STATUS_TYPE s1_0 on s1_0.ID=mm1_0.STATUS_FK
+  where s1_0.SENDING=? and mm1_0.START<=?
   -- true, 2026-06-15 12:00:00.000
 sql, executed 1x:
-  select massmailre0_.ID, massmailim1_.ID, massmailst2_.ID, massmailre0_.{21 columns}, massmailim1_.{57 columns}, massmailst2_.{6 columns}
-  from MASS_MAIL_RECIPIENT massmailre0_
-  inner join MASS_MAIL massmailim1_ on massmailre0_.MASS_MAIL_FK=massmailim1_.ID
-  inner join MASS_MAIL_STATUS_TYPE massmailst2_ on massmailim1_.STATUS_FK=massmailst2_.ID
-  where massmailst2_.SENDING=? and massmailim1_.START<=?
-  order by massmailre0_.ID desc
-  limit ?
-  offset ?
+  select mmri1_0.{22 columns},mm1_0.{58 columns},s1_0.{7 columns}
+  from MASS_MAIL_RECIPIENT mmri1_0
+  join MASS_MAIL mm1_0 on mm1_0.ID=mmri1_0.MASS_MAIL_FK
+  join MASS_MAIL_STATUS_TYPE s1_0 on s1_0.ID=mm1_0.STATUS_FK
+  where s1_0.SENDING=? and mm1_0.START<=?
+  order by mmri1_0.ID desc
+  offset ? rows
+  fetch first ? rows only
   -- true, 2026-06-15 12:00:00.000, 2, 2
 
 == findByDepartmentPending: department, filtered and sorted by mass mail
@@ -71,110 +71,110 @@ count: 1
 MassMailRecipient in this order: 5426
 row count: 1
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from MASS_MAIL_RECIPIENT massmailre0_
-  inner join MASS_MAIL massmailim1_ on massmailre0_.MASS_MAIL_FK=massmailim1_.ID
-  where massmailim1_.DEPARTMENT_FK=? and (massmailim1_.NAME ilike ?)=true
+  select count(*)
+  from MASS_MAIL_RECIPIENT mmri1_0
+  join MASS_MAIL mm1_0 on mm1_0.ID=mmri1_0.MASS_MAIL_FK
+  where mm1_0.DEPARTMENT_FK=? and (mm1_0.NAME ilike ?)=true
   -- 102, '%a%'
 sql, executed 1x:
-  select massmailre0_.ID, massmailim1_.ID, massmailre0_.{21 columns}, massmailim1_.{57 columns}
-  from MASS_MAIL_RECIPIENT massmailre0_
-  inner join MASS_MAIL massmailim1_ on massmailre0_.MASS_MAIL_FK=massmailim1_.ID
-  where massmailim1_.DEPARTMENT_FK=? and (massmailim1_.NAME ilike ?)=true
-  order by massmailre0_.ID asc
+  select mmri1_0.{22 columns},mm1_0.{58 columns}
+  from MASS_MAIL_RECIPIENT mmri1_0
+  join MASS_MAIL mm1_0 on mm1_0.ID=mmri1_0.MASS_MAIL_FK
+  where mm1_0.DEPARTMENT_FK=? and (mm1_0.NAME ilike ?)=true
+  order by mmri1_0.ID
   -- 102, '%a%'
 
 == findByMassMailProband: recipient
 MassMailRecipient value: 5421
 sql, executed 1x:
-  select massmailre0_.{22 columns}
-  from MASS_MAIL_RECIPIENT massmailre0_
-  where massmailre0_.MASS_MAIL_FK=? and massmailre0_.PROBAND_FK=?
-  limit ?
+  select mmri1_0.{22 columns}
+  from MASS_MAIL_RECIPIENT mmri1_0
+  where mmri1_0.MASS_MAIL_FK=? and mmri1_0.PROBAND_FK=?
+  fetch first ? rows only
   -- 5412, 1001, 1
 
 == findByMassMailProband: none
 value: null
 sql, executed 1x:
-  select massmailre0_.{22 columns}
-  from MASS_MAIL_RECIPIENT massmailre0_
-  where massmailre0_.MASS_MAIL_FK=? and massmailre0_.PROBAND_FK=?
-  limit ?
+  select mmri1_0.{22 columns}
+  from MASS_MAIL_RECIPIENT mmri1_0
+  where mmri1_0.MASS_MAIL_FK=? and mmri1_0.PROBAND_FK=?
+  fetch first ? rows only
   -- 5412, 1005, 1
 
 == findByMassMailProbandPage: all
 count: 8
 MassMailRecipient in any order: 5421 5422 5423 5424 5425 5426 5427 5428
 sql, executed 1x:
-  select massmailre0_.{22 columns}
-  from MASS_MAIL_RECIPIENT massmailre0_
+  select mmri1_0.{22 columns}
+  from MASS_MAIL_RECIPIENT mmri1_0
 
 == findByMassMailProbandPage: mass mail, second page by id
 count: 2
 MassMailRecipient in this order: 5423 5424
 row count: 5
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from MASS_MAIL_RECIPIENT massmailre0_
-  where massmailre0_.MASS_MAIL_FK=?
+  select count(*)
+  from MASS_MAIL_RECIPIENT mmri1_0
+  where mmri1_0.MASS_MAIL_FK=?
   -- 5412
 sql, executed 1x:
-  select massmailre0_.{22 columns}
-  from MASS_MAIL_RECIPIENT massmailre0_
-  where massmailre0_.MASS_MAIL_FK=?
-  order by massmailre0_.ID asc
-  limit ?
-  offset ?
+  select mmri1_0.{22 columns}
+  from MASS_MAIL_RECIPIENT mmri1_0
+  where mmri1_0.MASS_MAIL_FK=?
+  order by mmri1_0.ID
+  offset ? rows
+  fetch first ? rows only
   -- 5412, 2, 2
 
 == findByMassMailProbandPage: proband
 count: 2
 MassMailRecipient in any order: 5421 5428
 sql, executed 1x:
-  select massmailre0_.{22 columns}
-  from MASS_MAIL_RECIPIENT massmailre0_
-  where massmailre0_.PROBAND_FK=?
+  select mmri1_0.{22 columns}
+  from MASS_MAIL_RECIPIENT mmri1_0
+  where mmri1_0.PROBAND_FK=?
   -- 1001
 
 == findPending: all
 count: 2
 MassMailRecipient in any order: 5421 5424
 sql, executed 1x:
-  select massmailre0_.ID, massmailim1_.ID, massmailst2_.ID, massmailre0_.{21 columns}, massmailim1_.{57 columns}, massmailst2_.{6 columns}
-  from MASS_MAIL_RECIPIENT massmailre0_
-  inner join MASS_MAIL massmailim1_ on massmailre0_.MASS_MAIL_FK=massmailim1_.ID
-  inner join MASS_MAIL_STATUS_TYPE massmailst2_ on massmailim1_.STATUS_FK=massmailst2_.ID
-  where massmailst2_.SENDING=? and massmailim1_.START<=? and massmailre0_.SENT=? and massmailre0_.CANCELLED=? and massmailre0_.TIMES_PROCESSED<?
+  select mmri1_0.{22 columns},mm1_0.{58 columns},s1_0.{7 columns}
+  from MASS_MAIL_RECIPIENT mmri1_0
+  join MASS_MAIL mm1_0 on mm1_0.ID=mmri1_0.MASS_MAIL_FK
+  join MASS_MAIL_STATUS_TYPE s1_0 on s1_0.ID=mm1_0.STATUS_FK
+  where s1_0.SENDING=? and mm1_0.START<=? and (mmri1_0.SENT=? and mmri1_0.CANCELLED=? and mmri1_0.TIMES_PROCESSED<?)
   -- true, 2026-06-15 12:00:00.000, false, false, 10
 
 == findPending: later
 count: 3
 MassMailRecipient in any order: 5421 5424 5426
 sql, executed 1x:
-  select massmailre0_.ID, massmailim1_.ID, massmailst2_.ID, massmailre0_.{21 columns}, massmailim1_.{57 columns}, massmailst2_.{6 columns}
-  from MASS_MAIL_RECIPIENT massmailre0_
-  inner join MASS_MAIL massmailim1_ on massmailre0_.MASS_MAIL_FK=massmailim1_.ID
-  inner join MASS_MAIL_STATUS_TYPE massmailst2_ on massmailim1_.STATUS_FK=massmailst2_.ID
-  where massmailst2_.SENDING=? and massmailim1_.START<=? and massmailre0_.SENT=? and massmailre0_.CANCELLED=? and massmailre0_.TIMES_PROCESSED<?
+  select mmri1_0.{22 columns},mm1_0.{58 columns},s1_0.{7 columns}
+  from MASS_MAIL_RECIPIENT mmri1_0
+  join MASS_MAIL mm1_0 on mm1_0.ID=mmri1_0.MASS_MAIL_FK
+  join MASS_MAIL_STATUS_TYPE s1_0 on s1_0.ID=mm1_0.STATUS_FK
+  where s1_0.SENDING=? and mm1_0.START<=? and (mmri1_0.SENT=? and mmri1_0.CANCELLED=? and mmri1_0.TIMES_PROCESSED<?)
   -- true, 2026-06-21 00:00:00.000, false, false, 10
 
 == findPending: mass mail, sorted
 count: 2
 MassMailRecipient in this order: 5421 5424
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from MASS_MAIL_RECIPIENT massmailre0_
-  inner join MASS_MAIL massmailim1_ on massmailre0_.MASS_MAIL_FK=massmailim1_.ID
-  inner join MASS_MAIL_STATUS_TYPE massmailst2_ on massmailim1_.STATUS_FK=massmailst2_.ID
-  where massmailre0_.MASS_MAIL_FK=? and massmailst2_.SENDING=? and massmailim1_.START<=? and massmailre0_.SENT=? and massmailre0_.CANCELLED=? and massmailre0_.TIMES_PROCESSED<?
+  select count(*)
+  from MASS_MAIL_RECIPIENT mmri1_0
+  join MASS_MAIL mm1_0 on mm1_0.ID=mmri1_0.MASS_MAIL_FK
+  join MASS_MAIL_STATUS_TYPE s1_0 on s1_0.ID=mm1_0.STATUS_FK
+  where mmri1_0.MASS_MAIL_FK=? and s1_0.SENDING=? and mm1_0.START<=? and (mmri1_0.SENT=? and mmri1_0.CANCELLED=? and mmri1_0.TIMES_PROCESSED<?)
   -- 5412, true, 2026-06-15 12:00:00.000, false, false, 10
 sql, executed 1x:
-  select massmailre0_.ID, massmailim1_.ID, massmailst2_.ID, massmailre0_.{21 columns}, massmailim1_.{57 columns}, massmailst2_.{6 columns}
-  from MASS_MAIL_RECIPIENT massmailre0_
-  inner join MASS_MAIL massmailim1_ on massmailre0_.MASS_MAIL_FK=massmailim1_.ID
-  inner join MASS_MAIL_STATUS_TYPE massmailst2_ on massmailim1_.STATUS_FK=massmailst2_.ID
-  where massmailre0_.MASS_MAIL_FK=? and massmailst2_.SENDING=? and massmailim1_.START<=? and massmailre0_.SENT=? and massmailre0_.CANCELLED=? and massmailre0_.TIMES_PROCESSED<?
-  order by massmailre0_.ID asc
+  select mmri1_0.{22 columns},mm1_0.{58 columns},s1_0.{7 columns}
+  from MASS_MAIL_RECIPIENT mmri1_0
+  join MASS_MAIL mm1_0 on mm1_0.ID=mmri1_0.MASS_MAIL_FK
+  join MASS_MAIL_STATUS_TYPE s1_0 on s1_0.ID=mm1_0.STATUS_FK
+  where mmri1_0.MASS_MAIL_FK=? and s1_0.SENDING=? and mm1_0.START<=? and (mmri1_0.SENT=? and mmri1_0.CANCELLED=? and mmri1_0.TIMES_PROCESSED<?)
+  order by mmri1_0.ID
   -- 5412, true, 2026-06-15 12:00:00.000, false, false, 10
 
 == findPending: sorted, first page
@@ -182,69 +182,69 @@ count: 1
 MassMailRecipient in this order: 5421
 row count: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from MASS_MAIL_RECIPIENT massmailre0_
-  inner join MASS_MAIL massmailim1_ on massmailre0_.MASS_MAIL_FK=massmailim1_.ID
-  inner join MASS_MAIL_STATUS_TYPE massmailst2_ on massmailim1_.STATUS_FK=massmailst2_.ID
-  where massmailst2_.SENDING=? and massmailim1_.START<=? and massmailre0_.SENT=? and massmailre0_.CANCELLED=? and massmailre0_.TIMES_PROCESSED<?
+  select count(*)
+  from MASS_MAIL_RECIPIENT mmri1_0
+  join MASS_MAIL mm1_0 on mm1_0.ID=mmri1_0.MASS_MAIL_FK
+  join MASS_MAIL_STATUS_TYPE s1_0 on s1_0.ID=mm1_0.STATUS_FK
+  where s1_0.SENDING=? and mm1_0.START<=? and (mmri1_0.SENT=? and mmri1_0.CANCELLED=? and mmri1_0.TIMES_PROCESSED<?)
   -- true, 2026-06-15 12:00:00.000, false, false, 10
 sql, executed 1x:
-  select massmailre0_.ID, massmailim1_.ID, massmailst2_.ID, massmailre0_.{21 columns}, massmailim1_.{57 columns}, massmailst2_.{6 columns}
-  from MASS_MAIL_RECIPIENT massmailre0_
-  inner join MASS_MAIL massmailim1_ on massmailre0_.MASS_MAIL_FK=massmailim1_.ID
-  inner join MASS_MAIL_STATUS_TYPE massmailst2_ on massmailim1_.STATUS_FK=massmailst2_.ID
-  where massmailst2_.SENDING=? and massmailim1_.START<=? and massmailre0_.SENT=? and massmailre0_.CANCELLED=? and massmailre0_.TIMES_PROCESSED<?
-  order by massmailre0_.ID asc
-  limit ?
+  select mmri1_0.{22 columns},mm1_0.{58 columns},s1_0.{7 columns}
+  from MASS_MAIL_RECIPIENT mmri1_0
+  join MASS_MAIL mm1_0 on mm1_0.ID=mmri1_0.MASS_MAIL_FK
+  join MASS_MAIL_STATUS_TYPE s1_0 on s1_0.ID=mm1_0.STATUS_FK
+  where s1_0.SENDING=? and mm1_0.START<=? and (mmri1_0.SENT=? and mmri1_0.CANCELLED=? and mmri1_0.TIMES_PROCESSED<?)
+  order by mmri1_0.ID
+  fetch first ? rows only
   -- true, 2026-06-15 12:00:00.000, false, false, 10, 1
 
 == findPending: department
 count: 0
 in any order: 
 sql, executed 1x:
-  select massmailre0_.ID, massmailim1_.ID, massmailst2_.ID, massmailre0_.{21 columns}, massmailim1_.{57 columns}, massmailst2_.{6 columns}
-  from MASS_MAIL_RECIPIENT massmailre0_
-  inner join MASS_MAIL massmailim1_ on massmailre0_.MASS_MAIL_FK=massmailim1_.ID
-  inner join MASS_MAIL_STATUS_TYPE massmailst2_ on massmailim1_.STATUS_FK=massmailst2_.ID
-  where massmailst2_.SENDING=? and massmailim1_.START<=? and massmailim1_.DEPARTMENT_FK=? and massmailre0_.SENT=? and massmailre0_.CANCELLED=? and massmailre0_.TIMES_PROCESSED<?
+  select mmri1_0.{22 columns},mm1_0.{58 columns},s1_0.{7 columns}
+  from MASS_MAIL_RECIPIENT mmri1_0
+  join MASS_MAIL mm1_0 on mm1_0.ID=mmri1_0.MASS_MAIL_FK
+  join MASS_MAIL_STATUS_TYPE s1_0 on s1_0.ID=mm1_0.STATUS_FK
+  where s1_0.SENDING=? and mm1_0.START<=? and mm1_0.DEPARTMENT_FK=? and (mmri1_0.SENT=? and mmri1_0.CANCELLED=? and mmri1_0.TIMES_PROCESSED<?)
   -- true, 2026-06-15 12:00:00.000, 101, false, false, 10
 
 == findPending: department, proband department
 count: 1
 MassMailRecipient in any order: 5421
 sql, executed 1x:
-  select massmailre0_.ID, massmailim1_.ID, massmailst2_.ID, probandimp3_.ID, massmailre0_.{21 columns}, massmailim1_.{57 columns}, massmailst2_.{6 columns}, probandimp3_.{17 columns}
-  from MASS_MAIL_RECIPIENT massmailre0_
-  inner join MASS_MAIL massmailim1_ on massmailre0_.MASS_MAIL_FK=massmailim1_.ID
-  inner join MASS_MAIL_STATUS_TYPE massmailst2_ on massmailim1_.STATUS_FK=massmailst2_.ID
-  inner join PROBAND probandimp3_ on massmailre0_.PROBAND_FK=probandimp3_.ID
-  where massmailst2_.SENDING=? and massmailim1_.START<=? and massmailim1_.DEPARTMENT_FK=? and probandimp3_.DEPARTMENT_FK=? and massmailre0_.SENT=? and massmailre0_.CANCELLED=? and massmailre0_.TIMES_PROCESSED<?
+  select mmri1_0.{22 columns},mm1_0.{58 columns},s1_0.{7 columns},p1_0.{18 columns}
+  from MASS_MAIL_RECIPIENT mmri1_0
+  join MASS_MAIL mm1_0 on mm1_0.ID=mmri1_0.MASS_MAIL_FK
+  join MASS_MAIL_STATUS_TYPE s1_0 on s1_0.ID=mm1_0.STATUS_FK
+  join PROBAND p1_0 on p1_0.ID=mmri1_0.PROBAND_FK
+  where s1_0.SENDING=? and mm1_0.START<=? and mm1_0.DEPARTMENT_FK=? and p1_0.DEPARTMENT_FK=? and (mmri1_0.SENT=? and mmri1_0.CANCELLED=? and mmri1_0.TIMES_PROCESSED<?)
   -- true, 2026-06-15 12:00:00.000, 102, 101, false, false, 10
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1101
 
 == getCount: all
 value: 8
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from MASS_MAIL_RECIPIENT massmailre0_
+  select count(*)
+  from MASS_MAIL_RECIPIENT mmri1_0
 
 == getCount: mass mail, pending
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from MASS_MAIL_RECIPIENT massmailre0_
-  where massmailre0_.MASS_MAIL_FK=? and massmailre0_.SENT=? and massmailre0_.CANCELLED=? and massmailre0_.TIMES_PROCESSED<?
+  select count(*)
+  from MASS_MAIL_RECIPIENT mmri1_0
+  where mmri1_0.MASS_MAIL_FK=? and (mmri1_0.SENT=? and mmri1_0.CANCELLED=? and mmri1_0.TIMES_PROCESSED<?)
   -- 5412, false, false, 10
 
 == getCount: proband
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from MASS_MAIL_RECIPIENT massmailre0_
-  where massmailre0_.PROBAND_FK=?
+  select count(*)
+  from MASS_MAIL_RECIPIENT mmri1_0
+  where mmri1_0.PROBAND_FK=?
   -- 1001
 

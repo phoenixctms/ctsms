@@ -2,89 +2,88 @@
 count: 2
 in this order: 'No sugar' 'no salt'
 sql, executed 1x:
-  select distinct inputfield0_.TRUNCATED_STRING_VALUE as col_0_0_
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.TRUNCATED_STRING_VALUE<>? and (inputfield0_.TRUNCATED_STRING_VALUE is not null)
-  order by inputfield0_.TRUNCATED_STRING_VALUE asc
-  limit ?
+  select distinct ifvi1_0.TRUNCATED_STRING_VALUE
+  from INPUT_FIELD_VALUE ifvi1_0
+  where not(((ifvi1_0.TRUNCATED_STRING_VALUE=? or ifvi1_0.TRUNCATED_STRING_VALUE is null)))
+  order by ifvi1_0.TRUNCATED_STRING_VALUE
+  fetch first ? rows only
   -- '', 100
 
 == findTextValues: infix
 count: 1
 in this order: 'No sugar'
 sql, executed 1x:
-  select distinct inputfield0_.TRUNCATED_STRING_VALUE as col_0_0_
-  from INPUT_FIELD_VALUE inputfield0_
-  where (inputfield0_.TRUNCATED_STRING_VALUE ilike ?)=true
-  order by inputfield0_.TRUNCATED_STRING_VALUE asc
-  limit ?
+  select distinct ifvi1_0.TRUNCATED_STRING_VALUE
+  from INPUT_FIELD_VALUE ifvi1_0
+  where (ifvi1_0.TRUNCATED_STRING_VALUE ilike ?)=true
+  order by ifvi1_0.TRUNCATED_STRING_VALUE
+  fetch first ? rows only
   -- '%sugar%', 100
 
 == findTextValues: empty infix, limit 1
 count: 1
 in this order: 'No sugar'
 sql, executed 1x:
-  select distinct inputfield0_.TRUNCATED_STRING_VALUE as col_0_0_
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.TRUNCATED_STRING_VALUE<>? and (inputfield0_.TRUNCATED_STRING_VALUE is not null)
-  order by inputfield0_.TRUNCATED_STRING_VALUE asc
-  limit ?
+  select distinct ifvi1_0.TRUNCATED_STRING_VALUE
+  from INPUT_FIELD_VALUE ifvi1_0
+  where not(((ifvi1_0.TRUNCATED_STRING_VALUE=? or ifvi1_0.TRUNCATED_STRING_VALUE is null)))
+  order by ifvi1_0.TRUNCATED_STRING_VALUE
+  fetch first ? rows only
   -- '', 1
 
 == getCount: all with a selection
 value: 14
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from INPUT_FIELD_VALUE inputfield0_
-  where not ( not (exists (select selectionv1_.SELECTION_VALUES_FK
-  from input_field_value_selection selectionv1_
-  where inputfield0_.ID=selectionv1_.INPUT_FIELD_VALUES_FK)))
+  select count(*)
+  from INPUT_FIELD_VALUE ifvi1_0
+  where not((not exists(select 1
+  from input_field_value_selection sv1_0
+  where ifvi1_0.ID=sv1_0.INPUT_FIELD_VALUES_FK)))
 
 == getCount: selection set value
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from INPUT_FIELD_VALUE inputfield0_
-  inner join input_field_value_selection selectionv1_ on inputfield0_.ID=selectionv1_.INPUT_FIELD_VALUES_FK
-  inner join INPUT_FIELD_SELECTION_SET_VALUE inputfield2_ on selectionv1_.SELECTION_VALUES_FK=inputfield2_.ID
-  where inputfield2_.ID=?
+  select count(*)
+  from INPUT_FIELD_VALUE ifvi1_0
+  join input_field_value_selection sv1_0 on ifvi1_0.ID=sv1_0.INPUT_FIELD_VALUES_FK
+  where sv1_0.SELECTION_VALUES_FK=?
   -- 7013
 
 == getFileValueCount: all with a file
 value: 1
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.FILE_VALUE_FK is not null
+  select count(*)
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.FILE_VALUE_FK is not null
 
 == getFileValueCount: file
 value: 1
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.FILE_VALUE_FK=?
+  select count(*)
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.FILE_VALUE_FK=?
   -- 5212
 
 == getFileValueCount: none
 value: 0
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.FILE_VALUE_FK=?
+  select count(*)
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.FILE_VALUE_FK=?
   -- 0
 
 == getUnitCount: all with a unit
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.UNIT_FK is not null
+  select count(*)
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.UNIT_FK is not null
 
 == getUnitCount: unit
 value: 1
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from INPUT_FIELD_VALUE inputfield0_
-  where inputfield0_.UNIT_FK=?
+  select count(*)
+  from INPUT_FIELD_VALUE ifvi1_0
+  where ifvi1_0.UNIT_FK=?
   -- 7061
 

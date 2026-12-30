@@ -1,25 +1,28 @@
 == findByCriteria: two criterions, no page
 count: 3
-MassMail in any order: 5411 5412 5413
+MassMail in this order: 5411 5412 5413
 sql, executed 2x:
-  select criteriont0_.ID, criteriont0_.TIE, criteriont0_.NAME_L10N_KEY
-  from CRITERION_TIE criteriont0_
-  order by criteriont0_.ID asc
+  select cti1_0.ID,cti1_0.NAME_L10N_KEY,cti1_0.TIE
+  from CRITERION_TIE cti1_0
+  order by cti1_0.ID
 sql, executed 1x:
-  select criterionp0_.{15 columns}
-  from CRITERION_PROPERTY criterionp0_
-  where criterionp0_.MODULE=?
-  order by criterionp0_.ID asc
+  select cpi1_0.{15 columns}
+  from CRITERION_PROPERTY cpi1_0
+  where cpi1_0.MODULE=?
+  order by cpi1_0.ID
   -- 'MASS_MAIL_DB'
 sql, executed 1x:
-  select criterionr0_.ID, criterionr0_.RESTRICTION, criterionr0_.NAME_L10N_KEY
-  from CRITERION_RESTRICTION criterionr0_
-  order by criterionr0_.ID asc
+  select cri1_0.ID,cri1_0.NAME_L10N_KEY,cri1_0.RESTRICTION
+  from CRITERION_RESTRICTION cri1_0
+  order by cri1_0.ID
 sql, executed 1x:
-  select distinct massmailim0_.{58 columns}
-  from MASS_MAIL massmailim0_
-  left outer join DEPARTMENT department1_ on massmailim0_.DEPARTMENT_FK=department1_.ID
-  where department1_.ID=? or massmailim0_.ID=?
+  select mmi1_0.{58 columns}
+  from MASS_MAIL mmi1_0
+  where mmi1_0.ID in (select distinct mmi2_0.ID
+  from MASS_MAIL mmi2_0
+  left join DEPARTMENT d2_0 on d2_0.ID=mmi2_0.DEPARTMENT_FK
+  where (d2_0.ID=? or mmi2_0.ID=?))
+  order by mmi1_0.ID
   -- 102, 5411
 
 == findByCriteria: two criterions, second page by name
@@ -27,59 +30,61 @@ count: 1
 MassMail in this order: 5412
 row count: 3
 sql, executed 2x:
-  select criteriont0_.ID, criteriont0_.TIE, criteriont0_.NAME_L10N_KEY
-  from CRITERION_TIE criteriont0_
-  order by criteriont0_.ID asc
+  select cti1_0.ID,cti1_0.NAME_L10N_KEY,cti1_0.TIE
+  from CRITERION_TIE cti1_0
+  order by cti1_0.ID
 sql, executed 1x:
-  select criterionp0_.{15 columns}
-  from CRITERION_PROPERTY criterionp0_
-  where criterionp0_.MODULE=?
-  order by criterionp0_.ID asc
+  select cpi1_0.{15 columns}
+  from CRITERION_PROPERTY cpi1_0
+  where cpi1_0.MODULE=?
+  order by cpi1_0.ID
   -- 'MASS_MAIL_DB'
 sql, executed 1x:
-  select criterionr0_.ID, criterionr0_.RESTRICTION, criterionr0_.NAME_L10N_KEY
-  from CRITERION_RESTRICTION criterionr0_
-  order by criterionr0_.ID asc
+  select cri1_0.ID,cri1_0.NAME_L10N_KEY,cri1_0.RESTRICTION
+  from CRITERION_RESTRICTION cri1_0
+  order by cri1_0.ID
 sql, executed 1x:
   select count(*)
-  from (select distinct massmailim0_.{58 columns}
-  from MASS_MAIL massmailim0_
-  left outer join DEPARTMENT department1_ on massmailim0_.DEPARTMENT_FK=department1_.ID
-  where department1_.ID=? or massmailim0_.ID=?)
+  from (select distinct mmi1_0.ID
+  from MASS_MAIL mmi1_0
+  left join DEPARTMENT d1_0 on d1_0.ID=mmi1_0.DEPARTMENT_FK
+  where (d1_0.ID=? or mmi1_0.ID=?)) resultset1_0(c0)
   -- 102, 5411
 sql, executed 1x:
-  select distinct massmailim0_.{58 columns}
-  from MASS_MAIL massmailim0_
-  left outer join DEPARTMENT department1_ on massmailim0_.DEPARTMENT_FK=department1_.ID
-  where department1_.ID=? or massmailim0_.ID=?
-  order by NAME asc
-  limit ?
-  offset ?
+  select mmi1_0.{58 columns}
+  from MASS_MAIL mmi1_0
+  where mmi1_0.ID in (select distinct mmi2_0.ID
+  from MASS_MAIL mmi2_0
+  left join DEPARTMENT d2_0 on d2_0.ID=mmi2_0.DEPARTMENT_FK
+  where (d2_0.ID=? or mmi2_0.ID=?))
+  order by mmi1_0.NAME,mmi1_0.ID
+  offset ? rows
+  fetch first ? rows only
   -- 102, 5411, 1, 1
 
 == findByIdDepartment: all
 count: 4
 MassMail in any order: 4701 5411 5412 5413
 sql, executed 1x:
-  select massmailim0_.{58 columns}
-  from MASS_MAIL massmailim0_
+  select mmi1_0.{58 columns}
+  from MASS_MAIL mmi1_0
 
 == findByIdDepartment: id
 count: 1
 MassMail in any order: 4701
 sql, executed 1x:
-  select massmailim0_.{58 columns}
-  from MASS_MAIL massmailim0_
-  where massmailim0_.ID=?
+  select mmi1_0.{58 columns}
+  from MASS_MAIL mmi1_0
+  where mmi1_0.ID=?
   -- 4701
 
 == findByIdDepartment: department
 count: 2
 MassMail in any order: 5412 5413
 sql, executed 1x:
-  select massmailim0_.{58 columns}
-  from MASS_MAIL massmailim0_
-  where massmailim0_.DEPARTMENT_FK=?
+  select mmi1_0.{58 columns}
+  from MASS_MAIL mmi1_0
+  where mmi1_0.DEPARTMENT_FK=?
   -- 102
 
 == findByIdDepartment: id or department, second page by name
@@ -87,55 +92,55 @@ count: 1
 MassMail in this order: 5412
 row count: 3
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from MASS_MAIL massmailim0_
-  where massmailim0_.ID=? or massmailim0_.DEPARTMENT_FK=?
+  select count(*)
+  from MASS_MAIL mmi1_0
+  where (mmi1_0.ID=? or mmi1_0.DEPARTMENT_FK=?)
   -- 5411, 102
 sql, executed 1x:
-  select massmailim0_.{58 columns}
-  from MASS_MAIL massmailim0_
-  where massmailim0_.ID=? or massmailim0_.DEPARTMENT_FK=?
-  order by massmailim0_.NAME asc
-  limit ?
-  offset ?
+  select mmi1_0.{58 columns}
+  from MASS_MAIL mmi1_0
+  where (mmi1_0.ID=? or mmi1_0.DEPARTMENT_FK=?)
+  order by mmi1_0.NAME
+  offset ? rows
+  fetch first ? rows only
   -- 5411, 102, 1, 1
 
 == findByTrialProbandListStatusTypeLocked: all
 count: 4
 MassMail in any order: 4701 5411 5412 5413
 sql, executed 1x:
-  select massmailim0_.{58 columns}
-  from MASS_MAIL massmailim0_
+  select mmi1_0.{58 columns}
+  from MASS_MAIL mmi1_0
 
 == findByTrialProbandListStatusTypeLocked: trial, second page by name
 count: 1
 MassMail in this order: 5411
 row count: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from MASS_MAIL massmailim0_
-  where massmailim0_.TRIAL_FK=?
+  select count(*)
+  from MASS_MAIL mmi1_0
+  where mmi1_0.TRIAL_FK=?
   -- 322
 sql, executed 1x:
-  select massmailim0_.{58 columns}
-  from MASS_MAIL massmailim0_
-  where massmailim0_.TRIAL_FK=?
-  order by massmailim0_.NAME asc
-  limit ?
-  offset ?
+  select mmi1_0.{58 columns}
+  from MASS_MAIL mmi1_0
+  where mmi1_0.TRIAL_FK=?
+  order by mmi1_0.NAME
+  offset ? rows
+  fetch first ? rows only
   -- 322, 1, 1
 
 == findByTrialProbandListStatusTypeLocked: trial, status, not locked
 count: 1
 MassMail in any order: 5411
 sql, executed 1x:
-  select massmailim0_.ID, massmailty2_.ID, probandlis4_.ID, massmailst1_.ID, massmailim0_.{57 columns}, massmailty2_.{7 columns}, probandlis4_.{11 columns}, massmailst1_.{6 columns}
-  from MASS_MAIL massmailim0_
-  inner join MASS_MAIL_STATUS_TYPE massmailst1_ on massmailim0_.STATUS_FK=massmailst1_.ID
-  inner join MASS_MAIL_TYPE massmailty2_ on massmailim0_.TYPE_FK=massmailty2_.ID
-  inner join mass_mail_proband_list_status probandlis3_ on massmailim0_.ID=probandlis3_.MASS_MAILS_FK
-  inner join PROBAND_LIST_STATUS_TYPE probandlis4_ on probandlis3_.PROBAND_LIST_STATES_FK=probandlis4_.ID
-  where massmailim0_.TRIAL_FK=? and massmailty2_.PROBAND_LIST_STATUS_REQUIRED=? and probandlis4_.ID=? and massmailst1_.LOCKED=?
+  select mmi1_0.{58 columns},t1_0.{8 columns},pls1_1.{12 columns},s1_0.{7 columns}
+  from MASS_MAIL mmi1_0
+  join MASS_MAIL_STATUS_TYPE s1_0 on s1_0.ID=mmi1_0.STATUS_FK
+  join MASS_MAIL_TYPE t1_0 on t1_0.ID=mmi1_0.TYPE_FK
+  join mass_mail_proband_list_status pls1_0 on mmi1_0.ID=pls1_0.MASS_MAILS_FK
+  join PROBAND_LIST_STATUS_TYPE pls1_1 on pls1_1.ID=pls1_0.PROBAND_LIST_STATES_FK
+  where mmi1_0.TRIAL_FK=? and t1_0.PROBAND_LIST_STATUS_REQUIRED=? and pls1_0.PROBAND_LIST_STATES_FK=? and s1_0.LOCKED=?
   -- 322, true, 221, false
 
 == findByTrialProbandListStatusTypeLocked: status, sorted by status of the mass mail
@@ -143,35 +148,33 @@ count: 2
 MassMail in this order: 5412 5411
 row count: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from MASS_MAIL massmailim0_
-  inner join MASS_MAIL_TYPE massmailty1_ on massmailim0_.TYPE_FK=massmailty1_.ID
-  inner join mass_mail_proband_list_status probandlis2_ on massmailim0_.ID=probandlis2_.MASS_MAILS_FK
-  inner join PROBAND_LIST_STATUS_TYPE probandlis3_ on probandlis2_.PROBAND_LIST_STATES_FK=probandlis3_.ID
-  where massmailty1_.PROBAND_LIST_STATUS_REQUIRED=? and probandlis3_.ID=?
+  select count(*)
+  from MASS_MAIL mmi1_0
+  join MASS_MAIL_TYPE t1_0 on t1_0.ID=mmi1_0.TYPE_FK
+  join mass_mail_proband_list_status pls1_0 on mmi1_0.ID=pls1_0.MASS_MAILS_FK
+  where t1_0.PROBAND_LIST_STATUS_REQUIRED=? and pls1_0.PROBAND_LIST_STATES_FK=?
   -- true, 221
 sql, executed 1x:
-  select massmailim0_.ID, massmailty2_.ID, probandlis4_.ID, massmailst1_.ID, massmailim0_.{57 columns}, massmailty2_.{7 columns}, probandlis4_.{11 columns}, massmailst1_.{6 columns}
-  from MASS_MAIL massmailim0_
-  left outer join MASS_MAIL_STATUS_TYPE massmailst1_ on massmailim0_.STATUS_FK=massmailst1_.ID
-  inner join MASS_MAIL_TYPE massmailty2_ on massmailim0_.TYPE_FK=massmailty2_.ID
-  inner join mass_mail_proband_list_status probandlis3_ on massmailim0_.ID=probandlis3_.MASS_MAILS_FK
-  inner join PROBAND_LIST_STATUS_TYPE probandlis4_ on probandlis3_.PROBAND_LIST_STATES_FK=probandlis4_.ID
-  where massmailty2_.PROBAND_LIST_STATUS_REQUIRED=? and probandlis4_.ID=?
-  order by massmailst1_.ID desc
+  select mmi1_0.{58 columns},t1_0.{8 columns},pls1_1.{12 columns},s1_0.{7 columns}
+  from MASS_MAIL mmi1_0
+  left join MASS_MAIL_STATUS_TYPE s1_0 on s1_0.ID=mmi1_0.STATUS_FK
+  join MASS_MAIL_TYPE t1_0 on t1_0.ID=mmi1_0.TYPE_FK
+  join mass_mail_proband_list_status pls1_0 on mmi1_0.ID=pls1_0.MASS_MAILS_FK
+  join PROBAND_LIST_STATUS_TYPE pls1_1 on pls1_1.ID=pls1_0.PROBAND_LIST_STATES_FK
+  where t1_0.PROBAND_LIST_STATUS_REQUIRED=? and pls1_0.PROBAND_LIST_STATES_FK=?
+  order by s1_0.ID desc
   -- true, 221
 
 == findByTrialProbandListStatusTypeLocked: trial, item
 count: 1
 MassMail in any order: 4701
 sql, executed 1x:
-  select massmailim0_.{58 columns}
-  from MASS_MAIL massmailim0_
-  where massmailim0_.TRIAL_FK=? and (exists (select massmailim1_.ID
-  from MASS_MAIL massmailim1_
-  inner join mass_mail_visit_schedule_item visitsched2_ on massmailim1_.ID=visitsched2_.MASS_MAILS_FK
-  inner join VISIT_SCHEDULE_ITEM visitsched3_ on visitsched2_.VISIT_SCHEDULE_ITEMS_FK=visitsched3_.ID
-  where massmailim1_.ID=massmailim0_.ID and (visitsched3_.ID in (?))))
+  select mmi1_0.{58 columns}
+  from MASS_MAIL mmi1_0
+  where mmi1_0.TRIAL_FK=? and exists(select mmi2_0.ID
+  from MASS_MAIL mmi2_0
+  join mass_mail_visit_schedule_item vsi1_0 on mmi2_0.ID=vsi1_0.MASS_MAILS_FK
+  where mmi2_0.ID=mmi1_0.ID and vsi1_0.VISIT_SCHEDULE_ITEMS_FK in (?))
   -- 321, 4605
 
 == findByTrialProbandListStatusTypeLocked: trial, both items of a mass mail
@@ -179,34 +182,32 @@ count: 1
 MassMail in this order: 4701
 row count: 1
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from MASS_MAIL massmailim0_
-  where massmailim0_.TRIAL_FK=? and (exists (select massmailim1_.ID
-  from MASS_MAIL massmailim1_
-  inner join mass_mail_visit_schedule_item visitsched2_ on massmailim1_.ID=visitsched2_.MASS_MAILS_FK
-  inner join VISIT_SCHEDULE_ITEM visitsched3_ on visitsched2_.VISIT_SCHEDULE_ITEMS_FK=visitsched3_.ID
-  where massmailim1_.ID=massmailim0_.ID and (visitsched3_.ID in (? , ?))))
+  select count(*)
+  from MASS_MAIL mmi1_0
+  where mmi1_0.TRIAL_FK=? and exists(select mmi2_0.ID
+  from MASS_MAIL mmi2_0
+  join mass_mail_visit_schedule_item vsi1_0 on mmi2_0.ID=vsi1_0.MASS_MAILS_FK
+  where mmi2_0.ID=mmi1_0.ID and vsi1_0.VISIT_SCHEDULE_ITEMS_FK in (?,?))
   -- 321, 4603, 4605
 sql, executed 1x:
-  select massmailim0_.{58 columns}
-  from MASS_MAIL massmailim0_
-  where massmailim0_.TRIAL_FK=? and (exists (select massmailim1_.ID
-  from MASS_MAIL massmailim1_
-  inner join mass_mail_visit_schedule_item visitsched2_ on massmailim1_.ID=visitsched2_.MASS_MAILS_FK
-  inner join VISIT_SCHEDULE_ITEM visitsched3_ on visitsched2_.VISIT_SCHEDULE_ITEMS_FK=visitsched3_.ID
-  where massmailim1_.ID=massmailim0_.ID and (visitsched3_.ID in (? , ?))))
-  order by massmailim0_.ID asc
+  select mmi1_0.{58 columns}
+  from MASS_MAIL mmi1_0
+  where mmi1_0.TRIAL_FK=? and exists(select mmi2_0.ID
+  from MASS_MAIL mmi2_0
+  join mass_mail_visit_schedule_item vsi1_0 on mmi2_0.ID=vsi1_0.MASS_MAILS_FK
+  where mmi2_0.ID=mmi1_0.ID and vsi1_0.VISIT_SCHEDULE_ITEMS_FK in (?,?))
+  order by mmi1_0.ID
   -- 321, 4603, 4605
 
 == findByTrialProbandListStatusTypeLocked: trial, without items
 count: 1
 MassMail in any order: 5411
 sql, executed 1x:
-  select massmailim0_.{58 columns}
-  from MASS_MAIL massmailim0_
-  where massmailim0_.TRIAL_FK=? and not (exists (select visitsched1_.VISIT_SCHEDULE_ITEMS_FK
-  from mass_mail_visit_schedule_item visitsched1_
-  where massmailim0_.ID=visitsched1_.MASS_MAILS_FK))
+  select mmi1_0.{58 columns}
+  from MASS_MAIL mmi1_0
+  where mmi1_0.TRIAL_FK=? and not exists(select 1
+  from mass_mail_visit_schedule_item vsi1_0
+  where mmi1_0.ID=vsi1_0.MASS_MAILS_FK)
   -- 322
 
 == findByVisitScheduleItemsLocked: null
@@ -221,135 +222,129 @@ in any order:
 count: 2
 MassMail in this order: 4701 5412
 sql, executed 1x:
-  select massmailim0_.{58 columns}
-  from MASS_MAIL massmailim0_
-  where exists (select massmailim1_.ID
-  from MASS_MAIL massmailim1_
-  inner join mass_mail_visit_schedule_item visitsched2_ on massmailim1_.ID=visitsched2_.MASS_MAILS_FK
-  inner join VISIT_SCHEDULE_ITEM visitsched3_ on visitsched2_.VISIT_SCHEDULE_ITEMS_FK=visitsched3_.ID
-  where massmailim1_.ID=massmailim0_.ID and (visitsched3_.ID in (? , ?)))
-  order by massmailim0_.ID asc
+  select mmi1_0.{58 columns}
+  from MASS_MAIL mmi1_0
+  where exists(select mmi2_0.ID
+  from MASS_MAIL mmi2_0
+  join mass_mail_visit_schedule_item vsi1_0 on mmi2_0.ID=vsi1_0.MASS_MAILS_FK
+  where mmi2_0.ID=mmi1_0.ID and vsi1_0.VISIT_SCHEDULE_ITEMS_FK in (?,?))
+  order by mmi1_0.ID
   -- 4605, 4611
 
 == findByVisitScheduleItemsLocked: items of two mass mails, locked
 count: 1
 MassMail in this order: 5412
 sql, executed 1x:
-  select massmailim0_.ID, massmailst1_.ID, massmailim0_.{57 columns}, massmailst1_.{6 columns}
-  from MASS_MAIL massmailim0_
-  inner join MASS_MAIL_STATUS_TYPE massmailst1_ on massmailim0_.STATUS_FK=massmailst1_.ID
-  where (exists (select massmailim2_.ID
-  from MASS_MAIL massmailim2_
-  inner join mass_mail_visit_schedule_item visitsched3_ on massmailim2_.ID=visitsched3_.MASS_MAILS_FK
-  inner join VISIT_SCHEDULE_ITEM visitsched4_ on visitsched3_.VISIT_SCHEDULE_ITEMS_FK=visitsched4_.ID
-  where massmailim2_.ID=massmailim0_.ID and (visitsched4_.ID in (? , ?)))) and massmailst1_.LOCKED=?
-  order by massmailim0_.ID asc
+  select mmi1_0.{58 columns},s1_0.{7 columns}
+  from MASS_MAIL mmi1_0
+  join MASS_MAIL_STATUS_TYPE s1_0 on s1_0.ID=mmi1_0.STATUS_FK
+  where exists(select mmi2_0.ID
+  from MASS_MAIL mmi2_0
+  join mass_mail_visit_schedule_item vsi1_0 on mmi2_0.ID=vsi1_0.MASS_MAILS_FK
+  where mmi2_0.ID=mmi1_0.ID and vsi1_0.VISIT_SCHEDULE_ITEMS_FK in (?,?)) and s1_0.LOCKED=?
+  order by mmi1_0.ID
   -- 4605, 4611, true
 
 == findByVisitScheduleItemsLocked: both items of a mass mail
 count: 1
 MassMail in this order: 4701
 sql, executed 1x:
-  select massmailim0_.{58 columns}
-  from MASS_MAIL massmailim0_
-  where exists (select massmailim1_.ID
-  from MASS_MAIL massmailim1_
-  inner join mass_mail_visit_schedule_item visitsched2_ on massmailim1_.ID=visitsched2_.MASS_MAILS_FK
-  inner join VISIT_SCHEDULE_ITEM visitsched3_ on visitsched2_.VISIT_SCHEDULE_ITEMS_FK=visitsched3_.ID
-  where massmailim1_.ID=massmailim0_.ID and (visitsched3_.ID in (? , ?)))
-  order by massmailim0_.ID asc
+  select mmi1_0.{58 columns}
+  from MASS_MAIL mmi1_0
+  where exists(select mmi2_0.ID
+  from MASS_MAIL mmi2_0
+  join mass_mail_visit_schedule_item vsi1_0 on mmi2_0.ID=vsi1_0.MASS_MAILS_FK
+  where mmi2_0.ID=mmi1_0.ID and vsi1_0.VISIT_SCHEDULE_ITEMS_FK in (?,?))
+  order by mmi1_0.ID
   -- 4603, 4605
 
 == getCount: all
 value: 4
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from MASS_MAIL massmailim0_
+  select count(*)
+  from MASS_MAIL mmi1_0
 
 == getCount: trial, status, locked
 value: 1
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from MASS_MAIL massmailim0_
-  inner join MASS_MAIL_STATUS_TYPE massmailst1_ on massmailim0_.STATUS_FK=massmailst1_.ID
-  inner join MASS_MAIL_TYPE massmailty2_ on massmailim0_.TYPE_FK=massmailty2_.ID
-  inner join mass_mail_proband_list_status probandlis3_ on massmailim0_.ID=probandlis3_.MASS_MAILS_FK
-  inner join PROBAND_LIST_STATUS_TYPE probandlis4_ on probandlis3_.PROBAND_LIST_STATES_FK=probandlis4_.ID
-  where massmailim0_.TRIAL_FK=? and massmailty2_.PROBAND_LIST_STATUS_REQUIRED=? and probandlis4_.ID=? and massmailst1_.LOCKED=?
+  select count(*)
+  from MASS_MAIL mmi1_0
+  join MASS_MAIL_STATUS_TYPE s1_0 on s1_0.ID=mmi1_0.STATUS_FK
+  join MASS_MAIL_TYPE t1_0 on t1_0.ID=mmi1_0.TYPE_FK
+  join mass_mail_proband_list_status pls1_0 on mmi1_0.ID=pls1_0.MASS_MAILS_FK
+  where mmi1_0.TRIAL_FK=? and t1_0.PROBAND_LIST_STATUS_REQUIRED=? and pls1_0.PROBAND_LIST_STATES_FK=? and s1_0.LOCKED=?
   -- 322, true, 221, true
 
 == getCount: trial, item
 value: 1
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from MASS_MAIL massmailim0_
-  where massmailim0_.TRIAL_FK=? and (exists (select massmailim1_.ID
-  from MASS_MAIL massmailim1_
-  inner join mass_mail_visit_schedule_item visitsched2_ on massmailim1_.ID=visitsched2_.MASS_MAILS_FK
-  inner join VISIT_SCHEDULE_ITEM visitsched3_ on visitsched2_.VISIT_SCHEDULE_ITEMS_FK=visitsched3_.ID
-  where massmailim1_.ID=massmailim0_.ID and (visitsched3_.ID in (?))))
+  select count(*)
+  from MASS_MAIL mmi1_0
+  where mmi1_0.TRIAL_FK=? and exists(select mmi2_0.ID
+  from MASS_MAIL mmi2_0
+  join mass_mail_visit_schedule_item vsi1_0 on mmi2_0.ID=vsi1_0.MASS_MAILS_FK
+  where mmi2_0.ID=mmi1_0.ID and vsi1_0.VISIT_SCHEDULE_ITEMS_FK in (?))
   -- 321, 4605
 
 == getCount: both items of a mass mail
 value: 1
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from MASS_MAIL massmailim0_
-  where exists (select massmailim1_.ID
-  from MASS_MAIL massmailim1_
-  inner join mass_mail_visit_schedule_item visitsched2_ on massmailim1_.ID=visitsched2_.MASS_MAILS_FK
-  inner join VISIT_SCHEDULE_ITEM visitsched3_ on visitsched2_.VISIT_SCHEDULE_ITEMS_FK=visitsched3_.ID
-  where massmailim1_.ID=massmailim0_.ID and (visitsched3_.ID in (? , ?)))
+  select count(*)
+  from MASS_MAIL mmi1_0
+  where exists(select mmi2_0.ID
+  from MASS_MAIL mmi2_0
+  join mass_mail_visit_schedule_item vsi1_0 on mmi2_0.ID=vsi1_0.MASS_MAILS_FK
+  where mmi2_0.ID=mmi1_0.ID and vsi1_0.VISIT_SCHEDULE_ITEMS_FK in (?,?))
   -- 4603, 4605
 
 == getCount: without items
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from MASS_MAIL massmailim0_
-  where not (exists (select visitsched1_.VISIT_SCHEDULE_ITEMS_FK
-  from mass_mail_visit_schedule_item visitsched1_
-  where massmailim0_.ID=visitsched1_.MASS_MAILS_FK))
+  select count(*)
+  from MASS_MAIL mmi1_0
+  where not exists(select 1
+  from mass_mail_visit_schedule_item vsi1_0
+  where mmi1_0.ID=vsi1_0.MASS_MAILS_FK)
 
 == getCount: resent, or proband is a recipient
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from MASS_MAIL massmailim0_
-  where massmailim0_.PROBAND_LIST_STATUS_RESEND=? or exists (select massmailre1_.ID
-  from MASS_MAIL_RECIPIENT massmailre1_
-  where massmailre1_.PROBAND_FK=? and massmailre1_.MASS_MAIL_FK=massmailim0_.ID)
+  select count(*)
+  from MASS_MAIL mmi1_0
+  where (mmi1_0.PROBAND_LIST_STATUS_RESEND=? or exists(select mmri1_0.ID
+  from MASS_MAIL_RECIPIENT mmri1_0
+  where mmri1_0.PROBAND_FK=? and mmri1_0.MASS_MAIL_FK=mmi1_0.ID))
   -- true, 1005
 
 == getCountByCriteria: two criterions
 value: 3
 sql, executed 2x:
-  select criteriont0_.ID, criteriont0_.TIE, criteriont0_.NAME_L10N_KEY
-  from CRITERION_TIE criteriont0_
-  order by criteriont0_.ID asc
+  select cti1_0.ID,cti1_0.NAME_L10N_KEY,cti1_0.TIE
+  from CRITERION_TIE cti1_0
+  order by cti1_0.ID
 sql, executed 1x:
-  select criterionp0_.{15 columns}
-  from CRITERION_PROPERTY criterionp0_
-  where criterionp0_.MODULE=?
-  order by criterionp0_.ID asc
+  select cpi1_0.{15 columns}
+  from CRITERION_PROPERTY cpi1_0
+  where cpi1_0.MODULE=?
+  order by cpi1_0.ID
   -- 'MASS_MAIL_DB'
 sql, executed 1x:
-  select criterionr0_.ID, criterionr0_.RESTRICTION, criterionr0_.NAME_L10N_KEY
-  from CRITERION_RESTRICTION criterionr0_
-  order by criterionr0_.ID asc
+  select cri1_0.ID,cri1_0.NAME_L10N_KEY,cri1_0.RESTRICTION
+  from CRITERION_RESTRICTION cri1_0
+  order by cri1_0.ID
 sql, executed 1x:
   select count(*)
-  from (select distinct massmailim0_.{58 columns}
-  from MASS_MAIL massmailim0_
-  left outer join DEPARTMENT department1_ on massmailim0_.DEPARTMENT_FK=department1_.ID
-  where department1_.ID=? or massmailim0_.ID=?)
+  from (select distinct mmi1_0.ID
+  from MASS_MAIL mmi1_0
+  left join DEPARTMENT d1_0 on d1_0.ID=mmi1_0.DEPARTMENT_FK
+  where (d1_0.ID=? or mmi1_0.ID=?)) resultset1_0(c0)
   -- 102, 5411
 
 == getCountByDepartment: department
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from MASS_MAIL massmailim0_
-  where massmailim0_.DEPARTMENT_FK=?
+  select count(*)
+  from MASS_MAIL mmi1_0
+  where mmi1_0.DEPARTMENT_FK=?
   -- 102
 

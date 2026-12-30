@@ -2,33 +2,33 @@
 count: 3
 InventoryTag in any order: 8231 8232 8233
 sql, executed 1x:
-  select inventoryt0_.{7 columns}
-  from INVENTORY_TAG inventoryt0_
+  select iti1_0.{7 columns}
+  from INVENTORY_TAG iti1_0
 
 == findByVisibleIdExcel: visible
 count: 2
 InventoryTag in any order: 8231 8232
 sql, executed 1x:
-  select inventoryt0_.{7 columns}
-  from INVENTORY_TAG inventoryt0_
-  where inventoryt0_.VISIBLE=?
+  select iti1_0.{7 columns}
+  from INVENTORY_TAG iti1_0
+  where iti1_0.VISIBLE=?
   -- true
 
 == findByVisibleIdExcel: visible, or the id of a hidden one
 count: 3
 InventoryTag in any order: 8231 8232 8233
 sql, executed 1x:
-  select inventoryt0_.{7 columns}
-  from INVENTORY_TAG inventoryt0_
-  where inventoryt0_.VISIBLE=? or inventoryt0_.ID=?
+  select iti1_0.{7 columns}
+  from INVENTORY_TAG iti1_0
+  where (iti1_0.VISIBLE=? or iti1_0.ID=?)
   -- true, 8233
 
 == findByVisibleIdExcel: visible, in Excel
 count: 1
 InventoryTag in any order: 8231
 sql, executed 1x:
-  select inventoryt0_.{7 columns}
-  from INVENTORY_TAG inventoryt0_
-  where inventoryt0_.EXCEL=? and inventoryt0_.VISIBLE=?
+  select iti1_0.{7 columns}
+  from INVENTORY_TAG iti1_0
+  where iti1_0.EXCEL=? and iti1_0.VISIBLE=?
   -- true, true
 

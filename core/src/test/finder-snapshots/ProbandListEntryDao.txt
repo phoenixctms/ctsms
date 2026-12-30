@@ -2,106 +2,106 @@
 count: 9
 ProbandListEntry in any order: 1301 1302 1303 1304 1305 1306 1307 1308 1309
 sql, executed 1x:
-  select probandlis0_.{13 columns}
-  from PROBAND_LIST_ENTRY probandlis0_
+  select plei1_0.{13 columns}
+  from PROBAND_LIST_ENTRY plei1_0
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID in (?, ?, ?, ?, ?, ?, ?, ?)
-  -- 1401, 1402, 1403, 1404, 1406, 1407, 1408, 4102
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID = any (?)
+  -- array[1403, 1401, 1402, 1404, 1406, 1407, 1408, 4102]
 
 == findByTrialDepartmentGroupProbandCountPerson: trial, counted
 count: 4
 ProbandListEntry in any order: 1301 1302 1304 1306
 sql, executed 1x:
-  select probandlis0_.ID, probandlis1_.ID, probandlis2_.ID, probandlis0_.{12 columns}, probandlis1_.{10 columns}, probandlis2_.{11 columns}
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND_LIST_STATUS_ENTRY probandlis1_ on probandlis0_.LAST_STATUS_FK=probandlis1_.ID
-  inner join PROBAND_LIST_STATUS_TYPE probandlis2_ on probandlis1_.STATUS_FK=probandlis2_.ID
-  where probandlis0_.TRIAL_FK=? and probandlis2_.COUNT=?
+  select plei1_0.{13 columns},ls1_0.{11 columns},s1_0.{12 columns}
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND_LIST_STATUS_ENTRY ls1_0 on ls1_0.ID=plei1_0.LAST_STATUS_FK
+  join PROBAND_LIST_STATUS_TYPE s1_0 on s1_0.ID=ls1_0.STATUS_FK
+  where plei1_0.TRIAL_FK=? and s1_0.COUNT=?
   -- 321, true
 
 == findByTrialDepartmentGroupProbandCountPerson: group, department, persons
 count: 2
 ProbandListEntry in any order: 1301 1303
 sql, executed 1x:
-  select probandlis0_.ID, probandimp1_.ID, probandlis0_.{12 columns}, probandimp1_.{17 columns}
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
-  where probandlis0_.GROUP_FK=? and probandimp1_.DEPARTMENT_FK=? and probandimp1_.PERSON=?
+  select plei1_0.{13 columns},p1_0.{18 columns}
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND p1_0 on p1_0.ID=plei1_0.PROBAND_FK
+  where plei1_0.GROUP_FK=? and p1_0.DEPARTMENT_FK=? and p1_0.PERSON=?
   -- 401, 101, true
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID in (?, ?)
-  -- 1401, 1403
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID = any (?)
+  -- array[1403, 1401]
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?)
-  -- 1101, 1103
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1103, 1101]
 
 == findByTrialDepartmentGroupProbandCountPerson: proband
 count: 2
 ProbandListEntry in any order: 1301 1307
 sql, executed 1x:
-  select probandlis0_.ID, probandimp1_.ID, probandlis0_.{12 columns}, probandimp1_.{17 columns}
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
-  where probandimp1_.ID=?
+  select plei1_0.{13 columns},p1_0.{18 columns}
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND p1_0 on p1_0.ID=plei1_0.PROBAND_FK
+  where p1_0.ID=?
   -- 1001
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID in (?, ?)
-  -- 1401, 1407
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID = any (?)
+  -- array[1401, 1407]
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1101
 
 == findByTrialDepartmentGroupProbandCountPerson: animals
 count: 2
 ProbandListEntry in any order: 1306 1309
 sql, executed 1x:
-  select probandlis0_.ID, probandimp1_.ID, probandlis0_.{12 columns}, probandimp1_.{17 columns}
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
-  where probandimp1_.PERSON=?
+  select plei1_0.{13 columns},p1_0.{18 columns}
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND p1_0 on p1_0.ID=plei1_0.PROBAND_FK
+  where p1_0.PERSON=?
   -- false
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID in (?, ?)
-  -- 1406, 4102
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID = any (?)
+  -- array[1406, 4102]
 sql, executed 1x:
-  select animalcont0_.{12 columns}
-  from ANIMAL_CONTACT_PARTICULARS animalcont0_
-  where animalcont0_.ID in (?, ?)
-  -- 1109, 1110
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID = any (?)
+  -- array[1110, 1109]
 
 == findByTrialDepartmentGroupProbandCountPerson: trial, second page by position, descending
 count: 2
 ProbandListEntry in this order: 1305 1304
 row count: 6
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  where probandlis0_.TRIAL_FK=?
+  select count(*)
+  from PROBAND_LIST_ENTRY plei1_0
+  where plei1_0.TRIAL_FK=?
   -- 321
 sql, executed 1x:
-  select probandlis0_.{13 columns}
-  from PROBAND_LIST_ENTRY probandlis0_
-  where probandlis0_.TRIAL_FK=?
-  order by probandlis0_.POSITION desc
-  limit ?
-  offset ?
-  -- 321, 2, 1
+  select plei1_0.{13 columns}
+  from PROBAND_LIST_ENTRY plei1_0
+  where plei1_0.TRIAL_FK=?
+  order by plei1_0.POSITION desc
+  offset ? rows
+  fetch first ? rows only
+  -- 321, 1, 2
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID=?
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID=?
   -- 1404
 
 == findByTrialDepartmentGroupProbandCountPerson: trial, second page by alias, filtered by alias
@@ -109,26 +109,26 @@ count: 1
 ProbandListEntry in this order: 1305
 row count: 3
 sql, executed 1x:
-  select count(distinct probandlis0_.ID) as col_0_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
-  inner join PROBAND_CONTACT_PARTICULARS probandcon2_ on probandimp1_.PERSON_PARTICULARS_FK=probandcon2_.ID
-  where (probandcon2_.ALIAS ilike ?)=true
+  select count(distinct plei1_0.ID)
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND p1_0 on p1_0.ID=plei1_0.PROBAND_FK
+  join PROBAND_CONTACT_PARTICULARS pp1_0 on pp1_0.ID=p1_0.PERSON_PARTICULARS_FK
+  where (pp1_0.ALIAS ilike ?)=true
   -- '%p-%'
 sql, executed 1x:
-  select distinct probandlis0_.ID as col_0_0_, probandcon2_.ALIAS as col_1_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
-  inner join PROBAND_CONTACT_PARTICULARS probandcon2_ on probandimp1_.PERSON_PARTICULARS_FK=probandcon2_.ID
-  where (probandcon2_.ALIAS ilike ?)=true
-  order by probandcon2_.ALIAS asc
-  limit ?
-  offset ?
+  select distinct plei1_0.ID,pp1_0.ALIAS
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND p1_0 on p1_0.ID=plei1_0.PROBAND_FK
+  join PROBAND_CONTACT_PARTICULARS pp1_0 on pp1_0.ID=p1_0.PERSON_PARTICULARS_FK
+  where (pp1_0.ALIAS ilike ?)=true
+  order by pp1_0.ALIAS
+  offset ? rows
+  fetch first ? rows only
   -- '%p-%', 1, 1
 sql, executed 1x:
-  select probandlis0_.{13 columns}
-  from PROBAND_LIST_ENTRY probandlis0_
-  where probandlis0_.ID=?
+  select plei1_0.{13 columns}
+  from PROBAND_LIST_ENTRY plei1_0
+  where plei1_0.ID=?
   -- 1305
 
 == findByTrialDepartmentGroupProbandCountPerson: counted, filtered by status, first page by position
@@ -136,31 +136,31 @@ count: 2
 ProbandListEntry in this order: 1301 1302
 row count: 7
 sql, executed 1x:
-  select count(distinct probandlis0_.ID) as col_0_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND_LIST_STATUS_ENTRY probandlis1_ on probandlis0_.LAST_STATUS_FK=probandlis1_.ID
-  inner join PROBAND_LIST_STATUS_TYPE probandlis2_ on probandlis1_.STATUS_FK=probandlis2_.ID
-  where probandlis2_.COUNT=? and probandlis2_.COUNT=?
+  select count(distinct plei1_0.ID)
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND_LIST_STATUS_ENTRY ls1_0 on ls1_0.ID=plei1_0.LAST_STATUS_FK
+  join PROBAND_LIST_STATUS_TYPE s1_0 on s1_0.ID=ls1_0.STATUS_FK
+  where s1_0.COUNT=? and s1_0.COUNT=?
   -- true, true
 sql, executed 1x:
-  select distinct probandlis0_.ID as col_0_0_, probandlis0_.POSITION as col_1_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND_LIST_STATUS_ENTRY probandlis1_ on probandlis0_.LAST_STATUS_FK=probandlis1_.ID
-  inner join PROBAND_LIST_STATUS_TYPE probandlis2_ on probandlis1_.STATUS_FK=probandlis2_.ID
-  where probandlis2_.COUNT=? and probandlis2_.COUNT=?
-  order by probandlis0_.POSITION asc
-  limit ?
+  select distinct plei1_0.ID,plei1_0.POSITION
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND_LIST_STATUS_ENTRY ls1_0 on ls1_0.ID=plei1_0.LAST_STATUS_FK
+  join PROBAND_LIST_STATUS_TYPE s1_0 on s1_0.ID=ls1_0.STATUS_FK
+  where s1_0.COUNT=? and s1_0.COUNT=?
+  order by plei1_0.POSITION
+  fetch first ? rows only
   -- true, true, 2
 sql, executed 2x:
-  select probandlis0_.{13 columns}
-  from PROBAND_LIST_ENTRY probandlis0_
-  where probandlis0_.ID=?
+  select plei1_0.{13 columns}
+  from PROBAND_LIST_ENTRY plei1_0
+  where plei1_0.ID=?
   -- 1301
   -- 1302
 sql, executed 2x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID=?
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID=?
   -- 1401
   -- 1402
 
@@ -168,424 +168,422 @@ sql, executed 2x:
 count: 9
 ProbandListEntry in any order: 1301 1302 1303 1304 1305 1306 1307 1308 1309
 sql, executed 1x:
-  select probandlis0_.{13 columns}
-  from PROBAND_LIST_ENTRY probandlis0_
+  select plei1_0.{13 columns}
+  from PROBAND_LIST_ENTRY plei1_0
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID in (?, ?, ?, ?, ?, ?, ?, ?)
-  -- 1401, 1402, 1403, 1404, 1406, 1407, 1408, 4102
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID = any (?)
+  -- array[1403, 1401, 1402, 1404, 1406, 1407, 1408, 4102]
 
 == findByTrialPosition: trial, position
 count: 1
 ProbandListEntry in any order: 1302
 sql, executed 1x:
-  select probandlis0_.{13 columns}
-  from PROBAND_LIST_ENTRY probandlis0_
-  where probandlis0_.TRIAL_FK=? and probandlis0_.POSITION=?
+  select plei1_0.{13 columns}
+  from PROBAND_LIST_ENTRY plei1_0
+  where plei1_0.TRIAL_FK=? and plei1_0.POSITION=?
   -- 321, 1302
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID=?
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID=?
   -- 1402
 
 == findByTrialPosition: position
 count: 1
 ProbandListEntry in any order: 1308
 sql, executed 1x:
-  select probandlis0_.{13 columns}
-  from PROBAND_LIST_ENTRY probandlis0_
-  where probandlis0_.POSITION=?
+  select plei1_0.{13 columns}
+  from PROBAND_LIST_ENTRY plei1_0
+  where plei1_0.POSITION=?
   -- 1308
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID=?
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID=?
   -- 1408
 
 == findByTrialProband: entry
 ProbandListEntry value: 1301
 sql, executed 1x:
-  select probandlis0_.{13 columns}
-  from PROBAND_LIST_ENTRY probandlis0_
-  where probandlis0_.TRIAL_FK=? and probandlis0_.PROBAND_FK=?
-  limit ?
+  select plei1_0.{13 columns}
+  from PROBAND_LIST_ENTRY plei1_0
+  where plei1_0.TRIAL_FK=? and plei1_0.PROBAND_FK=?
+  fetch first ? rows only
   -- 321, 1001, 1
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID=?
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID=?
   -- 1401
 
 == findByTrialProband: none
 value: null
 sql, executed 1x:
-  select probandlis0_.{13 columns}
-  from PROBAND_LIST_ENTRY probandlis0_
-  where probandlis0_.TRIAL_FK=? and probandlis0_.PROBAND_FK=?
-  limit ?
+  select plei1_0.{13 columns}
+  from PROBAND_LIST_ENTRY plei1_0
+  where plei1_0.TRIAL_FK=? and plei1_0.PROBAND_FK=?
+  fetch first ? rows only
   -- 322, 1002, 1
 
 == findByTrialProbandDepartmentEcrfs: all
 count: 9
 ProbandListEntry in any order: 1301 1302 1303 1304 1305 1306 1307 1308 1309
 sql, executed 1x:
-  select probandlis0_.{13 columns}
-  from PROBAND_LIST_ENTRY probandlis0_
+  select plei1_0.{13 columns}
+  from PROBAND_LIST_ENTRY plei1_0
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID in (?, ?, ?, ?, ?, ?, ?, ?)
-  -- 1401, 1402, 1403, 1404, 1406, 1407, 1408, 4102
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID = any (?)
+  -- array[1403, 1401, 1402, 1404, 1406, 1407, 1408, 4102]
 
 == findByTrialProbandDepartmentEcrfs: trial, eCRFs
 count: 3
 ProbandListEntry in any order: 1301 1302 1306
 sql, executed 1x:
-  select probandlis0_.{13 columns}
-  from PROBAND_LIST_ENTRY probandlis0_
-  where probandlis0_.TRIAL_FK=? and (exists (select ecrfstatus1_.ID
-  from ecrf_status_entry ecrfstatus1_
-  where probandlis0_.ID=ecrfstatus1_.LIST_ENTRY_FK))
+  select plei1_0.{13 columns}
+  from PROBAND_LIST_ENTRY plei1_0
+  where plei1_0.TRIAL_FK=? and exists(select 1
+  from ecrf_status_entry ese1_0
+  where plei1_0.ID=ese1_0.LIST_ENTRY_FK)
   -- 321
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID in (?, ?, ?)
-  -- 1401, 1402, 1406
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID = any (?)
+  -- array[1406, 1401, 1402]
 
 == findByTrialProbandDepartmentEcrfs: trial, no eCRFs
 count: 3
 ProbandListEntry in any order: 1303 1304 1305
 sql, executed 1x:
-  select probandlis0_.{13 columns}
-  from PROBAND_LIST_ENTRY probandlis0_
-  where probandlis0_.TRIAL_FK=? and not (exists (select ecrfstatus1_.ID
-  from ecrf_status_entry ecrfstatus1_
-  where probandlis0_.ID=ecrfstatus1_.LIST_ENTRY_FK))
+  select plei1_0.{13 columns}
+  from PROBAND_LIST_ENTRY plei1_0
+  where plei1_0.TRIAL_FK=? and not exists(select 1
+  from ecrf_status_entry ese1_0
+  where plei1_0.ID=ese1_0.LIST_ENTRY_FK)
   -- 321
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID in (?, ?)
-  -- 1403, 1404
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID = any (?)
+  -- array[1403, 1404]
 
 == findByTrialProbandDepartmentEcrfs: proband department
 count: 2
 ProbandListEntry in any order: 1308 1309
 sql, executed 1x:
-  select probandlis0_.ID, probandimp1_.ID, probandlis0_.{12 columns}, probandimp1_.{17 columns}
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
-  where probandimp1_.DEPARTMENT_FK=?
+  select plei1_0.{13 columns},p1_0.{18 columns}
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND p1_0 on p1_0.ID=plei1_0.PROBAND_FK
+  where p1_0.DEPARTMENT_FK=?
   -- 102
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID in (?, ?)
-  -- 1408, 4102
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID = any (?)
+  -- array[4102, 1408]
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
-  -- 1108
-sql, executed 1x:
-  select animalcont0_.{12 columns}
-  from ANIMAL_CONTACT_PARTICULARS animalcont0_
-  where animalcont0_.ID=?
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID=?
   -- 1110
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
+  -- 1108
 
 == findByTrialProbandSorted: all
 count: 9
 ProbandListEntry in this order: 1301 1302 1303 1304 1305 1306 1307 1308 1309
 sql, executed 1x:
-  select probandlis0_.{13 columns}
-  from PROBAND_LIST_ENTRY probandlis0_
-  order by probandlis0_.TRIAL_FK asc, probandlis0_.POSITION asc
+  select plei1_0.{13 columns}
+  from PROBAND_LIST_ENTRY plei1_0
+  order by plei1_0.TRIAL_FK,plei1_0.POSITION
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID in (?, ?, ?, ?, ?, ?, ?, ?)
-  -- 1401, 1402, 1403, 1404, 1406, 1407, 1408, 4102
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID = any (?)
+  -- array[1403, 1401, 1402, 1404, 1406, 1407, 1408, 4102]
 
 == findByTrialProbandSorted: trial
 count: 6
 ProbandListEntry in this order: 1301 1302 1303 1304 1305 1306
 sql, executed 1x:
-  select probandlis0_.{13 columns}
-  from PROBAND_LIST_ENTRY probandlis0_
-  where probandlis0_.TRIAL_FK=?
-  order by probandlis0_.TRIAL_FK asc, probandlis0_.POSITION asc
+  select plei1_0.{13 columns}
+  from PROBAND_LIST_ENTRY plei1_0
+  where plei1_0.TRIAL_FK=?
+  order by plei1_0.TRIAL_FK,plei1_0.POSITION
   -- 321
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID in (?, ?, ?, ?, ?)
-  -- 1401, 1402, 1403, 1404, 1406
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID = any (?)
+  -- array[1403, 1401, 1402, 1404, 1406]
 
 == findByTrialProbandSorted: proband
 count: 2
 ProbandListEntry in this order: 1301 1307
 sql, executed 1x:
-  select probandlis0_.{13 columns}
-  from PROBAND_LIST_ENTRY probandlis0_
-  where probandlis0_.PROBAND_FK=?
-  order by probandlis0_.TRIAL_FK asc, probandlis0_.POSITION asc
+  select plei1_0.{13 columns}
+  from PROBAND_LIST_ENTRY plei1_0
+  where plei1_0.PROBAND_FK=?
+  order by plei1_0.TRIAL_FK,plei1_0.POSITION
   -- 1001
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID in (?, ?)
-  -- 1401, 1407
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID = any (?)
+  -- array[1401, 1407]
 
 == findMaxPosition: all
 value: 1309
 sql, executed 1x:
-  select max(probandlis0_.POSITION) as col_0_0_
-  from PROBAND_LIST_ENTRY probandlis0_
+  select max(plei1_0.POSITION)
+  from PROBAND_LIST_ENTRY plei1_0
 
 == findMaxPosition: trial
 value: 1306
 sql, executed 1x:
-  select max(probandlis0_.POSITION) as col_0_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  where probandlis0_.TRIAL_FK=?
+  select max(plei1_0.POSITION)
+  from PROBAND_LIST_ENTRY plei1_0
+  where plei1_0.TRIAL_FK=?
   -- 321
 
 == findMaxPosition: trial without entries
 value: null
 sql, executed 1x:
-  select max(probandlis0_.POSITION) as col_0_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  where probandlis0_.TRIAL_FK=?
+  select max(plei1_0.POSITION)
+  from PROBAND_LIST_ENTRY plei1_0
+  where plei1_0.TRIAL_FK=?
   -- 0
 
 == findTrialRows: all
 count: 9
 in this order: (1301, 1301, 1001, 401) (1302, 1302, 1002, 402) (1303, 1303, 1003, 401) (1304, 1304, 1006, null) (1305, 1305, 1007, null) (1306, 1306, 1009, 403) (1307, 1307, 1001, 404) (1308, 1308, 1008, null) (1309, 1309, 1010, 404)
 sql, executed 1x:
-  select probandlis0_.ID as col_0_0_, probandlis0_.POSITION as col_1_0_, probandlis0_.PROBAND_FK as col_2_0_, probandlis0_.GROUP_FK as col_3_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  order by probandlis0_.POSITION asc
+  select plei1_0.{4 columns}
+  from PROBAND_LIST_ENTRY plei1_0
+  order by plei1_0.POSITION
 
 == findTrialRows: trial
 count: 6
 in this order: (1301, 1301, 1001, 401) (1302, 1302, 1002, 402) (1303, 1303, 1003, 401) (1304, 1304, 1006, null) (1305, 1305, 1007, null) (1306, 1306, 1009, 403)
 sql, executed 1x:
-  select probandlis0_.ID as col_0_0_, probandlis0_.POSITION as col_1_0_, probandlis0_.PROBAND_FK as col_2_0_, probandlis0_.GROUP_FK as col_3_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  where probandlis0_.TRIAL_FK=?
-  order by probandlis0_.POSITION asc
+  select plei1_0.{4 columns}
+  from PROBAND_LIST_ENTRY plei1_0
+  where plei1_0.TRIAL_FK=?
+  order by plei1_0.POSITION
   -- 321
 
 == findTrialRows: trial, department
 count: 1
 in this order: (1307, 1307, 1001, 404)
 sql, executed 1x:
-  select probandlis0_.ID as col_0_0_, probandlis0_.POSITION as col_1_0_, probandlis0_.PROBAND_FK as col_2_0_, probandlis0_.GROUP_FK as col_3_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
-  where probandlis0_.TRIAL_FK=? and probandimp1_.DEPARTMENT_FK=?
-  order by probandlis0_.POSITION asc
+  select plei1_0.ID,plei1_0.POSITION,p1_0.ID,plei1_0.GROUP_FK
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND p1_0 on p1_0.ID=plei1_0.PROBAND_FK
+  where plei1_0.TRIAL_FK=? and p1_0.DEPARTMENT_FK=?
+  order by plei1_0.POSITION
   -- 322, 101
 
 == findTrialRows: department
 count: 2
 in this order: (1308, 1308, 1008, null) (1309, 1309, 1010, 404)
 sql, executed 1x:
-  select probandlis0_.ID as col_0_0_, probandlis0_.POSITION as col_1_0_, probandlis0_.PROBAND_FK as col_2_0_, probandlis0_.GROUP_FK as col_3_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
-  where probandimp1_.DEPARTMENT_FK=?
-  order by probandlis0_.POSITION asc
+  select plei1_0.ID,plei1_0.POSITION,p1_0.ID,plei1_0.GROUP_FK
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND p1_0 on p1_0.ID=plei1_0.PROBAND_FK
+  where p1_0.DEPARTMENT_FK=?
+  order by plei1_0.POSITION
   -- 102
 
 == getByRandomizationListCode: code of the trial
 ProbandListEntry value: 1307
 sql, executed 1x:
-  select randomizat0_.{11 columns}
-  from RANDOMIZATION_LIST_CODE randomizat0_
-  where randomizat0_.ID=?
+  select rlci1_0.{11 columns}
+  from RANDOMIZATION_LIST_CODE rlci1_0
+  where rlci1_0.ID=?
   -- 4501
 sql, executed 1x:
-  select probandlis0_.ID, tagvalues1_.ID, probandlis2_.ID, inputfield3_.ID, probandlis0_.{12 columns}, tagvalues1_.{6 columns}, probandlis2_.{20 columns}, inputfield3_.{11 columns}
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues1_ on probandlis0_.ID=tagvalues1_.LIST_ENTRY_FK
-  inner join PROBAND_LIST_ENTRY_TAG probandlis2_ on tagvalues1_.TAG_FK=probandlis2_.ID
-  inner join INPUT_FIELD_VALUE inputfield3_ on tagvalues1_.VALUE_FK=inputfield3_.ID
-  where probandlis0_.TRIAL_FK=? and probandlis2_.RANDOMIZE=? and inputfield3_.STRING_VALUE=?
+  select plei1_0.{13 columns},tv1_0.{7 columns},t1_0.{21 columns},v1_0.{12 columns}
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND_LIST_ENTRY_TAG_VALUE tv1_0 on plei1_0.ID=tv1_0.LIST_ENTRY_FK
+  join PROBAND_LIST_ENTRY_TAG t1_0 on t1_0.ID=tv1_0.TAG_FK
+  join INPUT_FIELD_VALUE v1_0 on v1_0.ID=tv1_0.VALUE_FK
+  where plei1_0.TRIAL_FK=? and t1_0.RANDOMIZE=? and v1_0.STRING_VALUE=?
   -- 322, true, 'R-001'
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID=?
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID=?
   -- 1407
 
 == getByRandomizationListCode: code of the trial, unused
 value: null
 sql, executed 1x:
-  select randomizat0_.{11 columns}
-  from RANDOMIZATION_LIST_CODE randomizat0_
-  where randomizat0_.ID=?
+  select rlci1_0.{11 columns}
+  from RANDOMIZATION_LIST_CODE rlci1_0
+  where rlci1_0.ID=?
   -- 4502
 sql, executed 1x:
-  select probandlis0_.ID, tagvalues1_.ID, probandlis2_.ID, inputfield3_.ID, probandlis0_.{12 columns}, tagvalues1_.{6 columns}, probandlis2_.{20 columns}, inputfield3_.{11 columns}
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues1_ on probandlis0_.ID=tagvalues1_.LIST_ENTRY_FK
-  inner join PROBAND_LIST_ENTRY_TAG probandlis2_ on tagvalues1_.TAG_FK=probandlis2_.ID
-  inner join INPUT_FIELD_VALUE inputfield3_ on tagvalues1_.VALUE_FK=inputfield3_.ID
-  where probandlis0_.TRIAL_FK=? and probandlis2_.RANDOMIZE=? and inputfield3_.STRING_VALUE=?
+  select plei1_0.{13 columns},tv1_0.{7 columns},t1_0.{21 columns},v1_0.{12 columns}
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND_LIST_ENTRY_TAG_VALUE tv1_0 on plei1_0.ID=tv1_0.LIST_ENTRY_FK
+  join PROBAND_LIST_ENTRY_TAG t1_0 on t1_0.ID=tv1_0.TAG_FK
+  join INPUT_FIELD_VALUE v1_0 on v1_0.ID=tv1_0.VALUE_FK
+  where plei1_0.TRIAL_FK=? and t1_0.RANDOMIZE=? and v1_0.STRING_VALUE=?
   -- 322, true, 'R-002'
 
 == getByRandomizationListCode: code of a stratification list
 ProbandListEntry value: 1307
 sql, executed 1x:
-  select randomizat0_.{11 columns}
-  from RANDOMIZATION_LIST_CODE randomizat0_
-  where randomizat0_.ID=?
+  select rlci1_0.{11 columns}
+  from RANDOMIZATION_LIST_CODE rlci1_0
+  where rlci1_0.ID=?
   -- 4503
 sql, executed 1x:
-  select stratifica0_.{5 columns}
-  from STRATIFICATION_RANDOMIZATION_LIST stratifica0_
-  where stratifica0_.ID=?
+  select srli1_0.{5 columns}
+  from STRATIFICATION_RANDOMIZATION_LIST srli1_0
+  where srli1_0.ID=?
   -- 4511
 sql, executed 1x:
-  select selections0_.RANDOMIZATION_LISTS_FK, selections0_.SELECTION_SET_VALUES_FK, inputfield1_.{15 columns}
-  from stratification_randomization_list_selection_set_value selections0_
-  inner join INPUT_FIELD_SELECTION_SET_VALUE inputfield1_ on selections0_.SELECTION_SET_VALUES_FK=inputfield1_.ID
-  where selections0_.RANDOMIZATION_LISTS_FK=?
+  select ssv1_0.RANDOMIZATION_LISTS_FK,ssv1_1.{15 columns}
+  from stratification_randomization_list_selection_set_value ssv1_0
+  join INPUT_FIELD_SELECTION_SET_VALUE ssv1_1 on ssv1_1.ID=ssv1_0.SELECTION_SET_VALUES_FK
+  where ssv1_0.RANDOMIZATION_LISTS_FK=?
   -- 4511
 sql, executed 1x:
-  select probandlis0_.ID, tagvalues1_.ID, probandlis2_.ID, inputfield3_.ID, probandlis0_.{12 columns}, tagvalues1_.{6 columns}, probandlis2_.{20 columns}, inputfield3_.{11 columns}
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues1_ on probandlis0_.ID=tagvalues1_.LIST_ENTRY_FK
-  inner join PROBAND_LIST_ENTRY_TAG probandlis2_ on tagvalues1_.TAG_FK=probandlis2_.ID
-  inner join INPUT_FIELD_VALUE inputfield3_ on tagvalues1_.VALUE_FK=inputfield3_.ID
-  where probandlis0_.TRIAL_FK=? and probandlis2_.RANDOMIZE=? and inputfield3_.STRING_VALUE=?
+  select plei1_0.{13 columns},tv1_0.{7 columns},t1_0.{21 columns},v1_0.{12 columns}
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND_LIST_ENTRY_TAG_VALUE tv1_0 on plei1_0.ID=tv1_0.LIST_ENTRY_FK
+  join PROBAND_LIST_ENTRY_TAG t1_0 on t1_0.ID=tv1_0.TAG_FK
+  join INPUT_FIELD_VALUE v1_0 on v1_0.ID=tv1_0.VALUE_FK
+  where plei1_0.TRIAL_FK=? and t1_0.RANDOMIZE=? and v1_0.STRING_VALUE=?
   -- 322, true, 'R-001'
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID=?
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID=?
   -- 1407
 sql, executed 1x:
-  select probandlis0_.ID as col_0_0_, cast(count(*) as int8) as col_1_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues1_ on probandlis0_.ID=tagvalues1_.LIST_ENTRY_FK
-  inner join PROBAND_LIST_ENTRY_TAG probandlis2_ on tagvalues1_.TAG_FK=probandlis2_.ID
-  inner join INPUT_FIELD_VALUE inputfield3_ on tagvalues1_.VALUE_FK=inputfield3_.ID
-  inner join input_field_value_selection selectionv4_ on inputfield3_.ID=selectionv4_.INPUT_FIELD_VALUES_FK
-  inner join INPUT_FIELD_SELECTION_SET_VALUE inputfield5_ on selectionv4_.SELECTION_VALUES_FK=inputfield5_.ID
-  where probandlis0_.ID=? and probandlis2_.STRATIFICATION=? and (inputfield5_.ID in (?))
-  group by probandlis0_.ID having count(*) = 1
+  select plei1_0.ID,cast(count(*) as bigint)
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND_LIST_ENTRY_TAG_VALUE tv1_0 on plei1_0.ID=tv1_0.LIST_ENTRY_FK
+  join PROBAND_LIST_ENTRY_TAG t1_0 on t1_0.ID=tv1_0.TAG_FK
+  join INPUT_FIELD_VALUE v1_0 on v1_0.ID=tv1_0.VALUE_FK
+  join input_field_value_selection sv1_0 on v1_0.ID=sv1_0.INPUT_FIELD_VALUES_FK
+  where plei1_0.ID=? and t1_0.STRATIFICATION=? and sv1_0.SELECTION_VALUES_FK in (?)
+  group by plei1_0.ID having count(*) = 1
   -- 1307, true, 4031
 
 == getByRandomizationListCode: code of a stratification list, used in another one
 value: null
 sql, executed 1x:
-  select randomizat0_.{11 columns}
-  from RANDOMIZATION_LIST_CODE randomizat0_
-  where randomizat0_.ID=?
+  select rlci1_0.{11 columns}
+  from RANDOMIZATION_LIST_CODE rlci1_0
+  where rlci1_0.ID=?
   -- 4504
 sql, executed 1x:
-  select stratifica0_.{5 columns}
-  from STRATIFICATION_RANDOMIZATION_LIST stratifica0_
-  where stratifica0_.ID=?
+  select srli1_0.{5 columns}
+  from STRATIFICATION_RANDOMIZATION_LIST srli1_0
+  where srli1_0.ID=?
   -- 4512
 sql, executed 1x:
-  select selections0_.RANDOMIZATION_LISTS_FK, selections0_.SELECTION_SET_VALUES_FK, inputfield1_.{15 columns}
-  from stratification_randomization_list_selection_set_value selections0_
-  inner join INPUT_FIELD_SELECTION_SET_VALUE inputfield1_ on selections0_.SELECTION_SET_VALUES_FK=inputfield1_.ID
-  where selections0_.RANDOMIZATION_LISTS_FK=?
+  select ssv1_0.RANDOMIZATION_LISTS_FK,ssv1_1.{15 columns}
+  from stratification_randomization_list_selection_set_value ssv1_0
+  join INPUT_FIELD_SELECTION_SET_VALUE ssv1_1 on ssv1_1.ID=ssv1_0.SELECTION_SET_VALUES_FK
+  where ssv1_0.RANDOMIZATION_LISTS_FK=?
   -- 4512
 sql, executed 1x:
-  select probandlis0_.ID, tagvalues1_.ID, probandlis2_.ID, inputfield3_.ID, probandlis0_.{12 columns}, tagvalues1_.{6 columns}, probandlis2_.{20 columns}, inputfield3_.{11 columns}
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues1_ on probandlis0_.ID=tagvalues1_.LIST_ENTRY_FK
-  inner join PROBAND_LIST_ENTRY_TAG probandlis2_ on tagvalues1_.TAG_FK=probandlis2_.ID
-  inner join INPUT_FIELD_VALUE inputfield3_ on tagvalues1_.VALUE_FK=inputfield3_.ID
-  where probandlis0_.TRIAL_FK=? and probandlis2_.RANDOMIZE=? and inputfield3_.STRING_VALUE=?
+  select plei1_0.{13 columns},tv1_0.{7 columns},t1_0.{21 columns},v1_0.{12 columns}
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND_LIST_ENTRY_TAG_VALUE tv1_0 on plei1_0.ID=tv1_0.LIST_ENTRY_FK
+  join PROBAND_LIST_ENTRY_TAG t1_0 on t1_0.ID=tv1_0.TAG_FK
+  join INPUT_FIELD_VALUE v1_0 on v1_0.ID=tv1_0.VALUE_FK
+  where plei1_0.TRIAL_FK=? and t1_0.RANDOMIZE=? and v1_0.STRING_VALUE=?
   -- 322, true, 'R-001'
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID=?
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID=?
   -- 1407
 sql, executed 1x:
-  select probandlis0_.ID as col_0_0_, cast(count(*) as int8) as col_1_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues1_ on probandlis0_.ID=tagvalues1_.LIST_ENTRY_FK
-  inner join PROBAND_LIST_ENTRY_TAG probandlis2_ on tagvalues1_.TAG_FK=probandlis2_.ID
-  inner join INPUT_FIELD_VALUE inputfield3_ on tagvalues1_.VALUE_FK=inputfield3_.ID
-  inner join input_field_value_selection selectionv4_ on inputfield3_.ID=selectionv4_.INPUT_FIELD_VALUES_FK
-  inner join INPUT_FIELD_SELECTION_SET_VALUE inputfield5_ on selectionv4_.SELECTION_VALUES_FK=inputfield5_.ID
-  where probandlis0_.ID=? and probandlis2_.STRATIFICATION=? and (inputfield5_.ID in (?))
-  group by probandlis0_.ID having count(*) = 1
+  select plei1_0.ID,cast(count(*) as bigint)
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND_LIST_ENTRY_TAG_VALUE tv1_0 on plei1_0.ID=tv1_0.LIST_ENTRY_FK
+  join PROBAND_LIST_ENTRY_TAG t1_0 on t1_0.ID=tv1_0.TAG_FK
+  join INPUT_FIELD_VALUE v1_0 on v1_0.ID=tv1_0.VALUE_FK
+  join input_field_value_selection sv1_0 on v1_0.ID=sv1_0.INPUT_FIELD_VALUES_FK
+  where plei1_0.ID=? and t1_0.STRATIFICATION=? and sv1_0.SELECTION_VALUES_FK in (?)
+  group by plei1_0.ID having count(*) = 1
   -- 1307, true, 4032
 
 == getProbandList: all
 count: 9
 ProbandListEntry in this order: 1301 1302 1303 1304 1305 1306 1307 1308 1309
 sql, executed 1x:
-  select probandlis0_.{13 columns}
-  from PROBAND_LIST_ENTRY probandlis0_
-  order by probandlis0_.TRIAL_FK asc, probandlis0_.POSITION asc
+  select plei1_0.{13 columns}
+  from PROBAND_LIST_ENTRY plei1_0
+  order by plei1_0.TRIAL_FK,plei1_0.POSITION
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID in (?, ?, ?, ?, ?, ?, ?, ?)
-  -- 1401, 1402, 1403, 1404, 1406, 1407, 1408, 4102
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID = any (?)
+  -- array[1403, 1401, 1402, 1404, 1406, 1407, 1408, 4102]
 
 == getProbandList: trial, department
 count: 2
 ProbandListEntry in this order: 1308 1309
 sql, executed 1x:
-  select probandlis0_.ID, probandimp1_.ID, probandlis0_.{12 columns}, probandimp1_.{17 columns}
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
-  where probandlis0_.TRIAL_FK=? and probandimp1_.DEPARTMENT_FK=?
-  order by probandlis0_.TRIAL_FK asc, probandlis0_.POSITION asc
+  select plei1_0.{13 columns},p1_0.{18 columns}
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND p1_0 on p1_0.ID=plei1_0.PROBAND_FK
+  where plei1_0.TRIAL_FK=? and p1_0.DEPARTMENT_FK=?
+  order by plei1_0.TRIAL_FK,plei1_0.POSITION
   -- 322, 102
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID in (?, ?)
-  -- 1408, 4102
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID = any (?)
+  -- array[4102, 1408]
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
-  -- 1108
-sql, executed 1x:
-  select animalcont0_.{12 columns}
-  from ANIMAL_CONTACT_PARTICULARS animalcont0_
-  where animalcont0_.ID=?
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID=?
   -- 1110
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
+  -- 1108
 
 == getProbandList: any status with the log level
 count: 2
 ProbandListEntry in this order: 1303 1309
 sql, executed 1x:
-  select distinct probandlis0_.ID as col_0_0_, probandlis0_.TRIAL_FK as col_1_0_, probandlis0_.POSITION as col_2_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND_LIST_STATUS_ENTRY statusentr1_ on probandlis0_.ID=statusentr1_.LIST_ENTRY_FK
-  inner join PROBAND_LIST_STATUS_TYPE probandlis2_ on statusentr1_.STATUS_FK=probandlis2_.ID
-  inner join proband_list_status_type_log_level loglevels3_ on probandlis2_.ID=loglevels3_.PROBAND_LIST_STATUS_TYPES_FK
-  inner join PROBAND_LIST_STATUS_LOG_LEVEL probandlis4_ on loglevels3_.LOG_LEVELS_FK=probandlis4_.ID
-  where probandlis4_.LOG_LEVEL=?
-  order by probandlis0_.TRIAL_FK asc, probandlis0_.POSITION asc
+  select distinct plei1_0.ID,plei1_0.TRIAL_FK,plei1_0.POSITION
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND_LIST_STATUS_ENTRY se1_0 on plei1_0.ID=se1_0.LIST_ENTRY_FK
+  join PROBAND_LIST_STATUS_TYPE s1_0 on s1_0.ID=se1_0.STATUS_FK
+  join proband_list_status_type_log_level ll1_0 on s1_0.ID=ll1_0.PROBAND_LIST_STATUS_TYPES_FK
+  join PROBAND_LIST_STATUS_LOG_LEVEL ll1_1 on ll1_1.ID=ll1_0.LOG_LEVELS_FK
+  where ll1_1.LOG_LEVEL=?
+  order by plei1_0.TRIAL_FK,plei1_0.POSITION
   -- 'SCREENING'
 sql, executed 2x:
-  select probandlis0_.{13 columns}
-  from PROBAND_LIST_ENTRY probandlis0_
-  where probandlis0_.ID=?
+  select plei1_0.{13 columns}
+  from PROBAND_LIST_ENTRY plei1_0
+  where plei1_0.ID=?
   -- 1303
   -- 1309
 sql, executed 2x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID=?
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID=?
   -- 1403
   -- 4102
 
@@ -593,42 +591,42 @@ sql, executed 2x:
 count: 1
 ProbandListEntry in this order: 1303
 sql, executed 1x:
-  select probandlis0_.ID, statusentr1_.ID, probandlis2_.ID, probandlis4_.ID, probandlis0_.{12 columns}, statusentr1_.{10 columns}, probandlis2_.{11 columns}, probandlis4_.LOG_LEVEL
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND_LIST_STATUS_ENTRY statusentr1_ on probandlis0_.ID=statusentr1_.LIST_ENTRY_FK
-  inner join PROBAND_LIST_STATUS_TYPE probandlis2_ on statusentr1_.STATUS_FK=probandlis2_.ID
-  inner join proband_list_status_type_log_level loglevels3_ on probandlis2_.ID=loglevels3_.PROBAND_LIST_STATUS_TYPES_FK
-  inner join PROBAND_LIST_STATUS_LOG_LEVEL probandlis4_ on loglevels3_.LOG_LEVELS_FK=probandlis4_.ID
-  where probandlis4_.LOG_LEVEL=? and statusentr1_.ID=(select max(probandlis5_.ID)
-  from PROBAND_LIST_STATUS_ENTRY probandlis5_
-  where probandlis5_.LIST_ENTRY_FK=statusentr1_.LIST_ENTRY_FK)
-  order by probandlis0_.TRIAL_FK asc, probandlis0_.POSITION asc
+  select plei1_0.{13 columns},se1_0.{11 columns},s1_0.{12 columns},ll1_1.ID,ll1_1.LOG_LEVEL
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND_LIST_STATUS_ENTRY se1_0 on plei1_0.ID=se1_0.LIST_ENTRY_FK
+  join PROBAND_LIST_STATUS_TYPE s1_0 on s1_0.ID=se1_0.STATUS_FK
+  join proband_list_status_type_log_level ll1_0 on s1_0.ID=ll1_0.PROBAND_LIST_STATUS_TYPES_FK
+  join PROBAND_LIST_STATUS_LOG_LEVEL ll1_1 on ll1_1.ID=ll1_0.LOG_LEVELS_FK
+  where ll1_1.LOG_LEVEL=? and se1_0.ID=(select max(plsei1_0.ID)
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.LIST_ENTRY_FK=se1_0.LIST_ENTRY_FK)
+  order by plei1_0.TRIAL_FK,plei1_0.POSITION
   -- 'SCREENING'
 
 == getProbandList: trial, department, any status with the log level
 count: 2
 ProbandListEntry in this order: 1308 1309
 sql, executed 1x:
-  select distinct probandlis0_.ID as col_0_0_, probandlis0_.TRIAL_FK as col_1_0_, probandlis0_.POSITION as col_2_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
-  inner join PROBAND_LIST_STATUS_ENTRY statusentr2_ on probandlis0_.ID=statusentr2_.LIST_ENTRY_FK
-  inner join PROBAND_LIST_STATUS_TYPE probandlis3_ on statusentr2_.STATUS_FK=probandlis3_.ID
-  inner join proband_list_status_type_log_level loglevels4_ on probandlis3_.ID=loglevels4_.PROBAND_LIST_STATUS_TYPES_FK
-  inner join PROBAND_LIST_STATUS_LOG_LEVEL probandlis5_ on loglevels4_.LOG_LEVELS_FK=probandlis5_.ID
-  where probandlis0_.TRIAL_FK=? and probandimp1_.DEPARTMENT_FK=? and probandlis5_.LOG_LEVEL=?
-  order by probandlis0_.TRIAL_FK asc, probandlis0_.POSITION asc
+  select distinct plei1_0.ID,plei1_0.TRIAL_FK,plei1_0.POSITION
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND p1_0 on p1_0.ID=plei1_0.PROBAND_FK
+  join PROBAND_LIST_STATUS_ENTRY se1_0 on plei1_0.ID=se1_0.LIST_ENTRY_FK
+  join PROBAND_LIST_STATUS_TYPE s1_0 on s1_0.ID=se1_0.STATUS_FK
+  join proband_list_status_type_log_level ll1_0 on s1_0.ID=ll1_0.PROBAND_LIST_STATUS_TYPES_FK
+  join PROBAND_LIST_STATUS_LOG_LEVEL ll1_1 on ll1_1.ID=ll1_0.LOG_LEVELS_FK
+  where plei1_0.TRIAL_FK=? and p1_0.DEPARTMENT_FK=? and ll1_1.LOG_LEVEL=?
+  order by plei1_0.TRIAL_FK,plei1_0.POSITION
   -- 322, 102, 'ENROLLMENT'
 sql, executed 2x:
-  select probandlis0_.{13 columns}
-  from PROBAND_LIST_ENTRY probandlis0_
-  where probandlis0_.ID=?
+  select plei1_0.{13 columns}
+  from PROBAND_LIST_ENTRY plei1_0
+  where plei1_0.ID=?
   -- 1308
   -- 1309
 sql, executed 2x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID=?
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID=?
   -- 1408
   -- 4102
 
@@ -636,295 +634,284 @@ sql, executed 2x:
 count: 4
 ProbandListEntry in this order: 1301 1302 1304 1306
 sql, executed 1x:
-  select probandlis0_.ID, statusentr1_.ID, probandlis2_.ID, probandlis4_.ID, probandlis0_.{12 columns}, statusentr1_.{10 columns}, probandlis2_.{11 columns}, probandlis4_.LOG_LEVEL
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND_LIST_STATUS_ENTRY statusentr1_ on probandlis0_.ID=statusentr1_.LIST_ENTRY_FK
-  inner join PROBAND_LIST_STATUS_TYPE probandlis2_ on statusentr1_.STATUS_FK=probandlis2_.ID
-  inner join proband_list_status_type_log_level loglevels3_ on probandlis2_.ID=loglevels3_.PROBAND_LIST_STATUS_TYPES_FK
-  inner join PROBAND_LIST_STATUS_LOG_LEVEL probandlis4_ on loglevels3_.LOG_LEVELS_FK=probandlis4_.ID
-  where probandlis0_.TRIAL_FK=? and probandlis4_.LOG_LEVEL=? and statusentr1_.ID=(select max(probandlis5_.ID)
-  from PROBAND_LIST_STATUS_ENTRY probandlis5_
-  where probandlis5_.LIST_ENTRY_FK=statusentr1_.LIST_ENTRY_FK)
-  order by probandlis0_.TRIAL_FK asc, probandlis0_.POSITION asc
+  select plei1_0.{13 columns},se1_0.{11 columns},s1_0.{12 columns},ll1_1.ID,ll1_1.LOG_LEVEL
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND_LIST_STATUS_ENTRY se1_0 on plei1_0.ID=se1_0.LIST_ENTRY_FK
+  join PROBAND_LIST_STATUS_TYPE s1_0 on s1_0.ID=se1_0.STATUS_FK
+  join proband_list_status_type_log_level ll1_0 on s1_0.ID=ll1_0.PROBAND_LIST_STATUS_TYPES_FK
+  join PROBAND_LIST_STATUS_LOG_LEVEL ll1_1 on ll1_1.ID=ll1_0.LOG_LEVELS_FK
+  where plei1_0.TRIAL_FK=? and ll1_1.LOG_LEVEL=? and se1_0.ID=(select max(plsei1_0.ID)
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.LIST_ENTRY_FK=se1_0.LIST_ENTRY_FK)
+  order by plei1_0.TRIAL_FK,plei1_0.POSITION
   -- 321, 'ENROLLMENT'
 
 == getTrialDepartmentGroupProbandCount: all
 value: 9
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from PROBAND_LIST_ENTRY probandlis0_
+  select count(*)
+  from PROBAND_LIST_ENTRY plei1_0
 
 == getTrialDepartmentGroupProbandCount: all, counted
 value: 7
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND_LIST_STATUS_ENTRY probandlis1_ on probandlis0_.LAST_STATUS_FK=probandlis1_.ID
-  inner join PROBAND_LIST_STATUS_TYPE probandlis2_ on probandlis1_.STATUS_FK=probandlis2_.ID
-  where probandlis2_.COUNT=?
+  select count(*)
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND_LIST_STATUS_ENTRY ls1_0 on ls1_0.ID=plei1_0.LAST_STATUS_FK
+  join PROBAND_LIST_STATUS_TYPE s1_0 on s1_0.ID=ls1_0.STATUS_FK
+  where s1_0.COUNT=?
   -- true
 
 == getTrialDepartmentGroupProbandCount: trial, department, group
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
-  where probandlis0_.TRIAL_FK=? and probandimp1_.DEPARTMENT_FK=? and probandlis0_.GROUP_FK=?
+  select count(*)
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND p1_0 on p1_0.ID=plei1_0.PROBAND_FK
+  where plei1_0.TRIAL_FK=? and p1_0.DEPARTMENT_FK=? and plei1_0.GROUP_FK=?
   -- 321, 101, 401
 
 == getTrialDepartmentGroupProbandCount: proband, counted
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND_LIST_STATUS_ENTRY probandlis1_ on probandlis0_.LAST_STATUS_FK=probandlis1_.ID
-  inner join PROBAND_LIST_STATUS_TYPE probandlis2_ on probandlis1_.STATUS_FK=probandlis2_.ID
-  where probandlis0_.PROBAND_FK=? and probandlis2_.COUNT=?
+  select count(*)
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND_LIST_STATUS_ENTRY ls1_0 on ls1_0.ID=plei1_0.LAST_STATUS_FK
+  join PROBAND_LIST_STATUS_TYPE s1_0 on s1_0.ID=ls1_0.STATUS_FK
+  where plei1_0.PROBAND_FK=? and s1_0.COUNT=?
   -- 1001, true
 
 == getTrialGroupStratificationTagValuesCount: no group
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
-  inner join TRIAL trialimpl2_ on probandlis0_.TRIAL_FK=trialimpl2_.ID
-  where (probandimp1_.DEFERRED_DELETE=? or trialimpl2_.RANDOMIZATION_LOCKED=? and probandlis0_.RANDOMIZED=?) and (probandlis0_.GROUP_FK is null)
+  select count(*)
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND p1_0 on p1_0.ID=plei1_0.PROBAND_FK
+  join TRIAL t1_0 on t1_0.ID=plei1_0.TRIAL_FK
+  where (p1_0.DEFERRED_DELETE=? or (t1_0.RANDOMIZATION_LOCKED=? and plei1_0.RANDOMIZED=?)) and plei1_0.GROUP_FK is null
   -- false, true, true
 
 == getTrialGroupStratificationTagValuesCount: no group, trial with locked randomization
 value: 1
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
-  inner join TRIAL trialimpl2_ on probandlis0_.TRIAL_FK=trialimpl2_.ID
-  where (probandimp1_.DEFERRED_DELETE=? or trialimpl2_.RANDOMIZATION_LOCKED=? and probandlis0_.RANDOMIZED=?) and probandlis0_.TRIAL_FK=? and (probandlis0_.GROUP_FK is null)
+  select count(*)
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND p1_0 on p1_0.ID=plei1_0.PROBAND_FK
+  join TRIAL t1_0 on t1_0.ID=plei1_0.TRIAL_FK
+  where (p1_0.DEFERRED_DELETE=? or (t1_0.RANDOMIZATION_LOCKED=? and plei1_0.RANDOMIZED=?)) and plei1_0.TRIAL_FK=? and plei1_0.GROUP_FK is null
   -- false, true, true, 322
 
 == getTrialGroupStratificationTagValuesCount: group with a randomized entry to delete
 value: 2
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
-  inner join TRIAL trialimpl2_ on probandlis0_.TRIAL_FK=trialimpl2_.ID
-  where (probandimp1_.DEFERRED_DELETE=? or trialimpl2_.RANDOMIZATION_LOCKED=? and probandlis0_.RANDOMIZED=?) and probandlis0_.GROUP_FK=?
+  select count(*)
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND p1_0 on p1_0.ID=plei1_0.PROBAND_FK
+  join TRIAL t1_0 on t1_0.ID=plei1_0.TRIAL_FK
+  where (p1_0.DEFERRED_DELETE=? or (t1_0.RANDOMIZATION_LOCKED=? and plei1_0.RANDOMIZED=?)) and plei1_0.GROUP_FK=?
   -- false, true, true, 404
 
 == getTrialGroupStratificationTagValuesCount: group, exclude
 value: 1
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
-  inner join TRIAL trialimpl2_ on probandlis0_.TRIAL_FK=trialimpl2_.ID
-  where (probandimp1_.DEFERRED_DELETE=? or trialimpl2_.RANDOMIZATION_LOCKED=? and probandlis0_.RANDOMIZED=?) and probandlis0_.GROUP_FK=? and probandlis0_.ID<>?
+  select count(*)
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND p1_0 on p1_0.ID=plei1_0.PROBAND_FK
+  join TRIAL t1_0 on t1_0.ID=plei1_0.TRIAL_FK
+  where (p1_0.DEFERRED_DELETE=? or (t1_0.RANDOMIZATION_LOCKED=? and plei1_0.RANDOMIZED=?)) and plei1_0.GROUP_FK=? and plei1_0.ID<>?
   -- false, true, true, 401, 1301
 
 == getTrialGroupStratificationTagValuesCount: trial, group, one value
 value: 2
 sql, executed 1x:
-  select probandlis0_.ID as col_0_0_, cast(count(*) as int8) as col_1_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
-  inner join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues2_ on probandlis0_.ID=tagvalues2_.LIST_ENTRY_FK
-  inner join PROBAND_LIST_ENTRY_TAG probandlis3_ on tagvalues2_.TAG_FK=probandlis3_.ID
-  inner join INPUT_FIELD_VALUE inputfield4_ on tagvalues2_.VALUE_FK=inputfield4_.ID
-  inner join input_field_value_selection selectionv5_ on inputfield4_.ID=selectionv5_.INPUT_FIELD_VALUES_FK
-  inner join INPUT_FIELD_SELECTION_SET_VALUE inputfield6_ on selectionv5_.SELECTION_VALUES_FK=inputfield6_.ID
-  inner join TRIAL trialimpl7_ on probandlis0_.TRIAL_FK=trialimpl7_.ID
-  where (probandimp1_.DEFERRED_DELETE=? or trialimpl7_.RANDOMIZATION_LOCKED=? and probandlis0_.RANDOMIZED=?) and probandlis0_.TRIAL_FK=? and probandlis0_.GROUP_FK=? and probandlis3_.STRATIFICATION=? and (inputfield6_.ID in (?))
-  group by probandlis0_.ID having count(*) = 1
+  select plei1_0.ID,cast(count(*) as bigint)
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND p1_0 on p1_0.ID=plei1_0.PROBAND_FK
+  join PROBAND_LIST_ENTRY_TAG_VALUE tv1_0 on plei1_0.ID=tv1_0.LIST_ENTRY_FK
+  join PROBAND_LIST_ENTRY_TAG t1_0 on t1_0.ID=tv1_0.TAG_FK
+  join INPUT_FIELD_VALUE v1_0 on v1_0.ID=tv1_0.VALUE_FK
+  join input_field_value_selection sv1_0 on v1_0.ID=sv1_0.INPUT_FIELD_VALUES_FK
+  join TRIAL t2_0 on t2_0.ID=plei1_0.TRIAL_FK
+  where (p1_0.DEFERRED_DELETE=? or (t2_0.RANDOMIZATION_LOCKED=? and plei1_0.RANDOMIZED=?)) and plei1_0.TRIAL_FK=? and plei1_0.GROUP_FK=? and t1_0.STRATIFICATION=? and sv1_0.SELECTION_VALUES_FK in (?)
+  group by plei1_0.ID having count(*) = 1
   -- false, true, true, 321, 401, true, 4031
 
 == getTrialGroupStratificationTagValuesCount: trial, group, two values
 value: 1
 sql, executed 1x:
-  select probandlis0_.ID as col_0_0_, cast(count(*) as int8) as col_1_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
-  inner join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues2_ on probandlis0_.ID=tagvalues2_.LIST_ENTRY_FK
-  inner join PROBAND_LIST_ENTRY_TAG probandlis3_ on tagvalues2_.TAG_FK=probandlis3_.ID
-  inner join INPUT_FIELD_VALUE inputfield4_ on tagvalues2_.VALUE_FK=inputfield4_.ID
-  inner join input_field_value_selection selectionv5_ on inputfield4_.ID=selectionv5_.INPUT_FIELD_VALUES_FK
-  inner join INPUT_FIELD_SELECTION_SET_VALUE inputfield6_ on selectionv5_.SELECTION_VALUES_FK=inputfield6_.ID
-  inner join TRIAL trialimpl7_ on probandlis0_.TRIAL_FK=trialimpl7_.ID
-  where (probandimp1_.DEFERRED_DELETE=? or trialimpl7_.RANDOMIZATION_LOCKED=? and probandlis0_.RANDOMIZED=?) and probandlis0_.TRIAL_FK=? and probandlis0_.GROUP_FK=? and probandlis3_.STRATIFICATION=? and (inputfield6_.ID in (? , ?))
-  group by probandlis0_.ID having count(*) = 2
+  select plei1_0.ID,cast(count(*) as bigint)
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND p1_0 on p1_0.ID=plei1_0.PROBAND_FK
+  join PROBAND_LIST_ENTRY_TAG_VALUE tv1_0 on plei1_0.ID=tv1_0.LIST_ENTRY_FK
+  join PROBAND_LIST_ENTRY_TAG t1_0 on t1_0.ID=tv1_0.TAG_FK
+  join INPUT_FIELD_VALUE v1_0 on v1_0.ID=tv1_0.VALUE_FK
+  join input_field_value_selection sv1_0 on v1_0.ID=sv1_0.INPUT_FIELD_VALUES_FK
+  join TRIAL t2_0 on t2_0.ID=plei1_0.TRIAL_FK
+  where (p1_0.DEFERRED_DELETE=? or (t2_0.RANDOMIZATION_LOCKED=? and plei1_0.RANDOMIZED=?)) and plei1_0.TRIAL_FK=? and plei1_0.GROUP_FK=? and t1_0.STRATIFICATION=? and sv1_0.SELECTION_VALUES_FK in (?,?)
+  group by plei1_0.ID having count(*) = 2
   -- false, true, true, 321, 401, true, 4031, 4033
 
 == getTrialGroupStratificationTagValuesCount: values, exclude
 value: 0
 sql, executed 1x:
-  select probandlis0_.ID as col_0_0_, cast(count(*) as int8) as col_1_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
-  inner join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues2_ on probandlis0_.ID=tagvalues2_.LIST_ENTRY_FK
-  inner join PROBAND_LIST_ENTRY_TAG probandlis3_ on tagvalues2_.TAG_FK=probandlis3_.ID
-  inner join INPUT_FIELD_VALUE inputfield4_ on tagvalues2_.VALUE_FK=inputfield4_.ID
-  inner join input_field_value_selection selectionv5_ on inputfield4_.ID=selectionv5_.INPUT_FIELD_VALUES_FK
-  inner join INPUT_FIELD_SELECTION_SET_VALUE inputfield6_ on selectionv5_.SELECTION_VALUES_FK=inputfield6_.ID
-  inner join TRIAL trialimpl7_ on probandlis0_.TRIAL_FK=trialimpl7_.ID
-  where (probandimp1_.DEFERRED_DELETE=? or trialimpl7_.RANDOMIZATION_LOCKED=? and probandlis0_.RANDOMIZED=?) and probandlis0_.GROUP_FK=? and probandlis0_.ID<>? and probandlis3_.STRATIFICATION=? and (inputfield6_.ID in (? , ?))
-  group by probandlis0_.ID having count(*) = 2
+  select plei1_0.ID,cast(count(*) as bigint)
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND p1_0 on p1_0.ID=plei1_0.PROBAND_FK
+  join PROBAND_LIST_ENTRY_TAG_VALUE tv1_0 on plei1_0.ID=tv1_0.LIST_ENTRY_FK
+  join PROBAND_LIST_ENTRY_TAG t1_0 on t1_0.ID=tv1_0.TAG_FK
+  join INPUT_FIELD_VALUE v1_0 on v1_0.ID=tv1_0.VALUE_FK
+  join input_field_value_selection sv1_0 on v1_0.ID=sv1_0.INPUT_FIELD_VALUES_FK
+  join TRIAL t2_0 on t2_0.ID=plei1_0.TRIAL_FK
+  where (p1_0.DEFERRED_DELETE=? or (t2_0.RANDOMIZATION_LOCKED=? and plei1_0.RANDOMIZED=?)) and plei1_0.GROUP_FK=? and plei1_0.ID<>? and t1_0.STRATIFICATION=? and sv1_0.SELECTION_VALUES_FK in (?,?)
+  group by plei1_0.ID having count(*) = 2
   -- false, true, true, 401, 1301, true, 4031, 4033
 
 == getTrialRandomizeSelectStratificationTagValuesCount: no value
 value: 7
 sql, executed 1x:
-  select count(distinct probandlis0_.ID) as col_0_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
-  inner join TRIAL trialimpl2_ on probandlis0_.TRIAL_FK=trialimpl2_.ID
-  where (probandimp1_.DEFERRED_DELETE=? or trialimpl2_.RANDOMIZATION_LOCKED=? and probandlis0_.RANDOMIZED=?) and not (exists (select probandlis3_.ID
-  from PROBAND_LIST_ENTRY_TAG_VALUE probandlis3_
-  inner join PROBAND_LIST_ENTRY_TAG probandlis4_ on probandlis3_.TAG_FK=probandlis4_.ID
-  inner join INPUT_FIELD_VALUE inputfield5_ on probandlis3_.VALUE_FK=inputfield5_.ID
-  where probandlis3_.LIST_ENTRY_FK=probandlis0_.ID and probandlis4_.RANDOMIZE=? and (exists (select selectionv6_.SELECTION_VALUES_FK
-  from input_field_value_selection selectionv6_
-  where inputfield5_.ID=selectionv6_.INPUT_FIELD_VALUES_FK))))
+  select count(distinct plei1_0.ID)
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND p1_0 on p1_0.ID=plei1_0.PROBAND_FK
+  join TRIAL t1_0 on t1_0.ID=plei1_0.TRIAL_FK
+  where (p1_0.DEFERRED_DELETE=? or (t1_0.RANDOMIZATION_LOCKED=? and plei1_0.RANDOMIZED=?)) and not exists(select pletvi1_0.ID
+  from PROBAND_LIST_ENTRY_TAG_VALUE pletvi1_0
+  join PROBAND_LIST_ENTRY_TAG t2_0 on t2_0.ID=pletvi1_0.TAG_FK
+  join INPUT_FIELD_VALUE v1_0 on v1_0.ID=pletvi1_0.VALUE_FK
+  where pletvi1_0.LIST_ENTRY_FK=plei1_0.ID and t2_0.RANDOMIZE=? and exists(select 1
+  from input_field_value_selection sv1_0
+  where v1_0.ID=sv1_0.INPUT_FIELD_VALUES_FK))
   -- false, true, true, true
 
 == getTrialRandomizeSelectStratificationTagValuesCount: trial, no value
 value: 4
 sql, executed 1x:
-  select count(distinct probandlis0_.ID) as col_0_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
-  inner join TRIAL trialimpl2_ on probandlis0_.TRIAL_FK=trialimpl2_.ID
-  where (probandimp1_.DEFERRED_DELETE=? or trialimpl2_.RANDOMIZATION_LOCKED=? and probandlis0_.RANDOMIZED=?) and probandlis0_.TRIAL_FK=? and not (exists (select probandlis3_.ID
-  from PROBAND_LIST_ENTRY_TAG_VALUE probandlis3_
-  inner join PROBAND_LIST_ENTRY_TAG probandlis4_ on probandlis3_.TAG_FK=probandlis4_.ID
-  inner join INPUT_FIELD_VALUE inputfield5_ on probandlis3_.VALUE_FK=inputfield5_.ID
-  where probandlis3_.LIST_ENTRY_FK=probandlis0_.ID and probandlis4_.RANDOMIZE=? and (exists (select selectionv6_.SELECTION_VALUES_FK
-  from input_field_value_selection selectionv6_
-  where inputfield5_.ID=selectionv6_.INPUT_FIELD_VALUES_FK))))
+  select count(distinct plei1_0.ID)
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND p1_0 on p1_0.ID=plei1_0.PROBAND_FK
+  join TRIAL t1_0 on t1_0.ID=plei1_0.TRIAL_FK
+  where (p1_0.DEFERRED_DELETE=? or (t1_0.RANDOMIZATION_LOCKED=? and plei1_0.RANDOMIZED=?)) and plei1_0.TRIAL_FK=? and not exists(select pletvi1_0.ID
+  from PROBAND_LIST_ENTRY_TAG_VALUE pletvi1_0
+  join PROBAND_LIST_ENTRY_TAG t2_0 on t2_0.ID=pletvi1_0.TAG_FK
+  join INPUT_FIELD_VALUE v1_0 on v1_0.ID=pletvi1_0.VALUE_FK
+  where pletvi1_0.LIST_ENTRY_FK=plei1_0.ID and t2_0.RANDOMIZE=? and exists(select 1
+  from input_field_value_selection sv1_0
+  where v1_0.ID=sv1_0.INPUT_FIELD_VALUES_FK))
   -- false, true, true, 321, true
 
 == getTrialRandomizeSelectStratificationTagValuesCount: value, not of the entry to delete
 value: 1
 sql, executed 1x:
-  select count(distinct probandlis0_.ID) as col_0_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
-  inner join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues2_ on probandlis0_.ID=tagvalues2_.LIST_ENTRY_FK
-  inner join PROBAND_LIST_ENTRY_TAG probandlis3_ on tagvalues2_.TAG_FK=probandlis3_.ID
-  inner join INPUT_FIELD_VALUE inputfield4_ on tagvalues2_.VALUE_FK=inputfield4_.ID
-  inner join input_field_value_selection selectionv5_ on inputfield4_.ID=selectionv5_.INPUT_FIELD_VALUES_FK
-  inner join INPUT_FIELD_SELECTION_SET_VALUE inputfield6_ on selectionv5_.SELECTION_VALUES_FK=inputfield6_.ID
-  inner join TRIAL trialimpl7_ on probandlis0_.TRIAL_FK=trialimpl7_.ID
-  where (probandimp1_.DEFERRED_DELETE=? or trialimpl7_.RANDOMIZATION_LOCKED=? and probandlis0_.RANDOMIZED=?) and probandlis3_.RANDOMIZE=? and inputfield6_.ID=?
+  select count(distinct plei1_0.ID)
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND p1_0 on p1_0.ID=plei1_0.PROBAND_FK
+  join PROBAND_LIST_ENTRY_TAG_VALUE tv1_0 on plei1_0.ID=tv1_0.LIST_ENTRY_FK
+  join PROBAND_LIST_ENTRY_TAG t1_0 on t1_0.ID=tv1_0.TAG_FK
+  join INPUT_FIELD_VALUE v1_0 on v1_0.ID=tv1_0.VALUE_FK
+  join input_field_value_selection sv1_0 on v1_0.ID=sv1_0.INPUT_FIELD_VALUES_FK
+  join TRIAL t2_0 on t2_0.ID=plei1_0.TRIAL_FK
+  where (p1_0.DEFERRED_DELETE=? or (t2_0.RANDOMIZATION_LOCKED=? and plei1_0.RANDOMIZED=?)) and t1_0.RANDOMIZE=? and sv1_0.SELECTION_VALUES_FK=?
   -- false, true, true, true, 4035
 
 == getTrialRandomizeSelectStratificationTagValuesCount: unused value
 value: 0
 sql, executed 1x:
-  select count(distinct probandlis0_.ID) as col_0_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
-  inner join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues2_ on probandlis0_.ID=tagvalues2_.LIST_ENTRY_FK
-  inner join PROBAND_LIST_ENTRY_TAG probandlis3_ on tagvalues2_.TAG_FK=probandlis3_.ID
-  inner join INPUT_FIELD_VALUE inputfield4_ on tagvalues2_.VALUE_FK=inputfield4_.ID
-  inner join input_field_value_selection selectionv5_ on inputfield4_.ID=selectionv5_.INPUT_FIELD_VALUES_FK
-  inner join INPUT_FIELD_SELECTION_SET_VALUE inputfield6_ on selectionv5_.SELECTION_VALUES_FK=inputfield6_.ID
-  inner join TRIAL trialimpl7_ on probandlis0_.TRIAL_FK=trialimpl7_.ID
-  where (probandimp1_.DEFERRED_DELETE=? or trialimpl7_.RANDOMIZATION_LOCKED=? and probandlis0_.RANDOMIZED=?) and probandlis0_.TRIAL_FK=? and probandlis3_.RANDOMIZE=? and inputfield6_.ID=?
+  select count(distinct plei1_0.ID)
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND p1_0 on p1_0.ID=plei1_0.PROBAND_FK
+  join PROBAND_LIST_ENTRY_TAG_VALUE tv1_0 on plei1_0.ID=tv1_0.LIST_ENTRY_FK
+  join PROBAND_LIST_ENTRY_TAG t1_0 on t1_0.ID=tv1_0.TAG_FK
+  join INPUT_FIELD_VALUE v1_0 on v1_0.ID=tv1_0.VALUE_FK
+  join input_field_value_selection sv1_0 on v1_0.ID=sv1_0.INPUT_FIELD_VALUES_FK
+  join TRIAL t2_0 on t2_0.ID=plei1_0.TRIAL_FK
+  where (p1_0.DEFERRED_DELETE=? or (t2_0.RANDOMIZATION_LOCKED=? and plei1_0.RANDOMIZED=?)) and plei1_0.TRIAL_FK=? and t1_0.RANDOMIZE=? and sv1_0.SELECTION_VALUES_FK=?
   -- false, true, true, 321, true, 4036
 
 == getTrialRandomizeSelectStratificationTagValuesCount: trial, value, exclude
 value: 0
 sql, executed 1x:
-  select count(distinct probandlis0_.ID) as col_0_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
-  inner join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues2_ on probandlis0_.ID=tagvalues2_.LIST_ENTRY_FK
-  inner join PROBAND_LIST_ENTRY_TAG probandlis3_ on tagvalues2_.TAG_FK=probandlis3_.ID
-  inner join INPUT_FIELD_VALUE inputfield4_ on tagvalues2_.VALUE_FK=inputfield4_.ID
-  inner join input_field_value_selection selectionv5_ on inputfield4_.ID=selectionv5_.INPUT_FIELD_VALUES_FK
-  inner join INPUT_FIELD_SELECTION_SET_VALUE inputfield6_ on selectionv5_.SELECTION_VALUES_FK=inputfield6_.ID
-  inner join TRIAL trialimpl7_ on probandlis0_.TRIAL_FK=trialimpl7_.ID
-  where (probandimp1_.DEFERRED_DELETE=? or trialimpl7_.RANDOMIZATION_LOCKED=? and probandlis0_.RANDOMIZED=?) and probandlis0_.TRIAL_FK=? and probandlis3_.RANDOMIZE=? and inputfield6_.ID=? and probandlis0_.ID<>?
+  select count(distinct plei1_0.ID)
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND p1_0 on p1_0.ID=plei1_0.PROBAND_FK
+  join PROBAND_LIST_ENTRY_TAG_VALUE tv1_0 on plei1_0.ID=tv1_0.LIST_ENTRY_FK
+  join PROBAND_LIST_ENTRY_TAG t1_0 on t1_0.ID=tv1_0.TAG_FK
+  join INPUT_FIELD_VALUE v1_0 on v1_0.ID=tv1_0.VALUE_FK
+  join input_field_value_selection sv1_0 on v1_0.ID=sv1_0.INPUT_FIELD_VALUES_FK
+  join TRIAL t2_0 on t2_0.ID=plei1_0.TRIAL_FK
+  where (p1_0.DEFERRED_DELETE=? or (t2_0.RANDOMIZATION_LOCKED=? and plei1_0.RANDOMIZED=?)) and plei1_0.TRIAL_FK=? and t1_0.RANDOMIZE=? and sv1_0.SELECTION_VALUES_FK=? and plei1_0.ID<>?
   -- false, true, true, 321, true, 4035, 1301
 
 == getTrialRandomizeSelectStratificationTagValuesCount: value, stratification
 value: 1
 sql, executed 1x:
-  select distinct probandlis0_.ID as col_0_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
-  inner join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues2_ on probandlis0_.ID=tagvalues2_.LIST_ENTRY_FK
-  inner join PROBAND_LIST_ENTRY_TAG probandlis3_ on tagvalues2_.TAG_FK=probandlis3_.ID
-  inner join INPUT_FIELD_VALUE inputfield4_ on tagvalues2_.VALUE_FK=inputfield4_.ID
-  inner join input_field_value_selection selectionv5_ on inputfield4_.ID=selectionv5_.INPUT_FIELD_VALUES_FK
-  inner join INPUT_FIELD_SELECTION_SET_VALUE inputfield6_ on selectionv5_.SELECTION_VALUES_FK=inputfield6_.ID
-  inner join TRIAL trialimpl7_ on probandlis0_.TRIAL_FK=trialimpl7_.ID
-  where (probandimp1_.DEFERRED_DELETE=? or trialimpl7_.RANDOMIZATION_LOCKED=? and probandlis0_.RANDOMIZED=?) and probandlis0_.TRIAL_FK=? and probandlis3_.RANDOMIZE=? and inputfield6_.ID=?
+  select distinct plei1_0.ID
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND p1_0 on p1_0.ID=plei1_0.PROBAND_FK
+  join PROBAND_LIST_ENTRY_TAG_VALUE tv1_0 on plei1_0.ID=tv1_0.LIST_ENTRY_FK
+  join PROBAND_LIST_ENTRY_TAG t1_0 on t1_0.ID=tv1_0.TAG_FK
+  join INPUT_FIELD_VALUE v1_0 on v1_0.ID=tv1_0.VALUE_FK
+  join input_field_value_selection sv1_0 on v1_0.ID=sv1_0.INPUT_FIELD_VALUES_FK
+  join TRIAL t2_0 on t2_0.ID=plei1_0.TRIAL_FK
+  where (p1_0.DEFERRED_DELETE=? or (t2_0.RANDOMIZATION_LOCKED=? and plei1_0.RANDOMIZED=?)) and plei1_0.TRIAL_FK=? and t1_0.RANDOMIZE=? and sv1_0.SELECTION_VALUES_FK=?
   -- false, true, true, 321, true, 4035
 sql, executed 1x:
-  select probandlis0_.ID as col_0_0_, cast(count(*) as int8) as col_1_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues1_ on probandlis0_.ID=tagvalues1_.LIST_ENTRY_FK
-  inner join PROBAND_LIST_ENTRY_TAG probandlis2_ on tagvalues1_.TAG_FK=probandlis2_.ID
-  inner join INPUT_FIELD_VALUE inputfield3_ on tagvalues1_.VALUE_FK=inputfield3_.ID
-  inner join input_field_value_selection selectionv4_ on inputfield3_.ID=selectionv4_.INPUT_FIELD_VALUES_FK
-  inner join INPUT_FIELD_SELECTION_SET_VALUE inputfield5_ on selectionv4_.SELECTION_VALUES_FK=inputfield5_.ID
-  where probandlis0_.ID=? and probandlis2_.STRATIFICATION=? and (inputfield5_.ID in (? , ?))
-  group by probandlis0_.ID having count(*) = 2
+  select plei1_0.ID,cast(count(*) as bigint)
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND_LIST_ENTRY_TAG_VALUE tv1_0 on plei1_0.ID=tv1_0.LIST_ENTRY_FK
+  join PROBAND_LIST_ENTRY_TAG t1_0 on t1_0.ID=tv1_0.TAG_FK
+  join INPUT_FIELD_VALUE v1_0 on v1_0.ID=tv1_0.VALUE_FK
+  join input_field_value_selection sv1_0 on v1_0.ID=sv1_0.INPUT_FIELD_VALUES_FK
+  where plei1_0.ID=? and t1_0.STRATIFICATION=? and sv1_0.SELECTION_VALUES_FK in (?,?)
+  group by plei1_0.ID having count(*) = 2
   -- 1301, true, 4031, 4033
 
 == getTrialRandomizeSelectStratificationTagValuesCount: value, other stratification
 value: 0
 sql, executed 1x:
-  select distinct probandlis0_.ID as col_0_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
-  inner join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues2_ on probandlis0_.ID=tagvalues2_.LIST_ENTRY_FK
-  inner join PROBAND_LIST_ENTRY_TAG probandlis3_ on tagvalues2_.TAG_FK=probandlis3_.ID
-  inner join INPUT_FIELD_VALUE inputfield4_ on tagvalues2_.VALUE_FK=inputfield4_.ID
-  inner join input_field_value_selection selectionv5_ on inputfield4_.ID=selectionv5_.INPUT_FIELD_VALUES_FK
-  inner join INPUT_FIELD_SELECTION_SET_VALUE inputfield6_ on selectionv5_.SELECTION_VALUES_FK=inputfield6_.ID
-  inner join TRIAL trialimpl7_ on probandlis0_.TRIAL_FK=trialimpl7_.ID
-  where (probandimp1_.DEFERRED_DELETE=? or trialimpl7_.RANDOMIZATION_LOCKED=? and probandlis0_.RANDOMIZED=?) and probandlis0_.TRIAL_FK=? and probandlis3_.RANDOMIZE=? and inputfield6_.ID=?
+  select distinct plei1_0.ID
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND p1_0 on p1_0.ID=plei1_0.PROBAND_FK
+  join PROBAND_LIST_ENTRY_TAG_VALUE tv1_0 on plei1_0.ID=tv1_0.LIST_ENTRY_FK
+  join PROBAND_LIST_ENTRY_TAG t1_0 on t1_0.ID=tv1_0.TAG_FK
+  join INPUT_FIELD_VALUE v1_0 on v1_0.ID=tv1_0.VALUE_FK
+  join input_field_value_selection sv1_0 on v1_0.ID=sv1_0.INPUT_FIELD_VALUES_FK
+  join TRIAL t2_0 on t2_0.ID=plei1_0.TRIAL_FK
+  where (p1_0.DEFERRED_DELETE=? or (t2_0.RANDOMIZATION_LOCKED=? and plei1_0.RANDOMIZED=?)) and plei1_0.TRIAL_FK=? and t1_0.RANDOMIZE=? and sv1_0.SELECTION_VALUES_FK=?
   -- false, true, true, 321, true, 4035
 sql, executed 1x:
-  select probandlis0_.ID as col_0_0_, cast(count(*) as int8) as col_1_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues1_ on probandlis0_.ID=tagvalues1_.LIST_ENTRY_FK
-  inner join PROBAND_LIST_ENTRY_TAG probandlis2_ on tagvalues1_.TAG_FK=probandlis2_.ID
-  inner join INPUT_FIELD_VALUE inputfield3_ on tagvalues1_.VALUE_FK=inputfield3_.ID
-  inner join input_field_value_selection selectionv4_ on inputfield3_.ID=selectionv4_.INPUT_FIELD_VALUES_FK
-  inner join INPUT_FIELD_SELECTION_SET_VALUE inputfield5_ on selectionv4_.SELECTION_VALUES_FK=inputfield5_.ID
-  where probandlis0_.ID=? and probandlis2_.STRATIFICATION=? and (inputfield5_.ID in (?))
-  group by probandlis0_.ID having count(*) = 1
+  select plei1_0.ID,cast(count(*) as bigint)
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND_LIST_ENTRY_TAG_VALUE tv1_0 on plei1_0.ID=tv1_0.LIST_ENTRY_FK
+  join PROBAND_LIST_ENTRY_TAG t1_0 on t1_0.ID=tv1_0.TAG_FK
+  join INPUT_FIELD_VALUE v1_0 on v1_0.ID=tv1_0.VALUE_FK
+  join input_field_value_selection sv1_0 on v1_0.ID=sv1_0.INPUT_FIELD_VALUES_FK
+  where plei1_0.ID=? and t1_0.STRATIFICATION=? and sv1_0.SELECTION_VALUES_FK in (?)
+  group by plei1_0.ID having count(*) = 1
   -- 1301, true, 4032
 
 == getTrialRandomizeSelectStratificationTagValuesCount: no value, stratification
 value: 1
 sql, executed 1x:
-  select distinct probandlis0_.ID as col_0_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
-  inner join TRIAL trialimpl2_ on probandlis0_.TRIAL_FK=trialimpl2_.ID
-  where (probandimp1_.DEFERRED_DELETE=? or trialimpl2_.RANDOMIZATION_LOCKED=? and probandlis0_.RANDOMIZED=?) and probandlis0_.TRIAL_FK=? and not (exists (select probandlis3_.ID
-  from PROBAND_LIST_ENTRY_TAG_VALUE probandlis3_
-  inner join PROBAND_LIST_ENTRY_TAG probandlis4_ on probandlis3_.TAG_FK=probandlis4_.ID
-  inner join INPUT_FIELD_VALUE inputfield5_ on probandlis3_.VALUE_FK=inputfield5_.ID
-  where probandlis3_.LIST_ENTRY_FK=probandlis0_.ID and probandlis4_.RANDOMIZE=? and (exists (select selectionv6_.SELECTION_VALUES_FK
-  from input_field_value_selection selectionv6_
-  where inputfield5_.ID=selectionv6_.INPUT_FIELD_VALUES_FK))))
+  select distinct plei1_0.ID
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND p1_0 on p1_0.ID=plei1_0.PROBAND_FK
+  join TRIAL t1_0 on t1_0.ID=plei1_0.TRIAL_FK
+  where (p1_0.DEFERRED_DELETE=? or (t1_0.RANDOMIZATION_LOCKED=? and plei1_0.RANDOMIZED=?)) and plei1_0.TRIAL_FK=? and not exists(select pletvi1_0.ID
+  from PROBAND_LIST_ENTRY_TAG_VALUE pletvi1_0
+  join PROBAND_LIST_ENTRY_TAG t2_0 on t2_0.ID=pletvi1_0.TAG_FK
+  join INPUT_FIELD_VALUE v1_0 on v1_0.ID=pletvi1_0.VALUE_FK
+  where pletvi1_0.LIST_ENTRY_FK=plei1_0.ID and t2_0.RANDOMIZE=? and exists(select 1
+  from input_field_value_selection sv1_0
+  where v1_0.ID=sv1_0.INPUT_FIELD_VALUES_FK))
   -- false, true, true, 321, true
 sql, executed 4x:
-  select probandlis0_.ID as col_0_0_, cast(count(*) as int8) as col_1_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues1_ on probandlis0_.ID=tagvalues1_.LIST_ENTRY_FK
-  inner join PROBAND_LIST_ENTRY_TAG probandlis2_ on tagvalues1_.TAG_FK=probandlis2_.ID
-  inner join INPUT_FIELD_VALUE inputfield3_ on tagvalues1_.VALUE_FK=inputfield3_.ID
-  inner join input_field_value_selection selectionv4_ on inputfield3_.ID=selectionv4_.INPUT_FIELD_VALUES_FK
-  inner join INPUT_FIELD_SELECTION_SET_VALUE inputfield5_ on selectionv4_.SELECTION_VALUES_FK=inputfield5_.ID
-  where probandlis0_.ID=? and probandlis2_.STRATIFICATION=? and (inputfield5_.ID in (?))
-  group by probandlis0_.ID having count(*) = 1
+  select plei1_0.ID,cast(count(*) as bigint)
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND_LIST_ENTRY_TAG_VALUE tv1_0 on plei1_0.ID=tv1_0.LIST_ENTRY_FK
+  join PROBAND_LIST_ENTRY_TAG t1_0 on t1_0.ID=tv1_0.TAG_FK
+  join INPUT_FIELD_VALUE v1_0 on v1_0.ID=tv1_0.VALUE_FK
+  join input_field_value_selection sv1_0 on v1_0.ID=sv1_0.INPUT_FIELD_VALUES_FK
+  where plei1_0.ID=? and t1_0.STRATIFICATION=? and sv1_0.SELECTION_VALUES_FK in (?)
+  group by plei1_0.ID having count(*) = 1
   -- 1302, true, 4032
   -- 1303, true, 4032
   -- 1304, true, 4032
@@ -933,97 +920,95 @@ sql, executed 4x:
 == getTrialRandomizeTextStratificationTagValuesCount: all
 value: 8
 sql, executed 1x:
-  select count(distinct probandlis0_.ID) as col_0_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
-  inner join TRIAL trialimpl2_ on probandlis0_.TRIAL_FK=trialimpl2_.ID
-  where probandimp1_.DEFERRED_DELETE=? or trialimpl2_.RANDOMIZATION_LOCKED=? and probandlis0_.RANDOMIZED=?
+  select count(distinct plei1_0.ID)
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND p1_0 on p1_0.ID=plei1_0.PROBAND_FK
+  join TRIAL t1_0 on t1_0.ID=plei1_0.TRIAL_FK
+  where (p1_0.DEFERRED_DELETE=? or (t1_0.RANDOMIZATION_LOCKED=? and plei1_0.RANDOMIZED=?))
   -- false, true, true
 
 == getTrialRandomizeTextStratificationTagValuesCount: trial, with text
 value: 2
 sql, executed 1x:
-  select count(distinct probandlis0_.ID) as col_0_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
-  inner join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues2_ on probandlis0_.ID=tagvalues2_.LIST_ENTRY_FK
-  inner join PROBAND_LIST_ENTRY_TAG probandlis3_ on tagvalues2_.TAG_FK=probandlis3_.ID
-  inner join INPUT_FIELD_VALUE inputfield4_ on tagvalues2_.VALUE_FK=inputfield4_.ID
-  inner join TRIAL trialimpl5_ on probandlis0_.TRIAL_FK=trialimpl5_.ID
-  where (probandimp1_.DEFERRED_DELETE=? or trialimpl5_.RANDOMIZATION_LOCKED=? and probandlis0_.RANDOMIZED=?) and probandlis0_.TRIAL_FK=? and probandlis3_.RANDOMIZE=? and (inputfield4_.STRING_VALUE is not null) and inputfield4_.STRING_VALUE<>?
+  select count(distinct plei1_0.ID)
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND p1_0 on p1_0.ID=plei1_0.PROBAND_FK
+  join PROBAND_LIST_ENTRY_TAG_VALUE tv1_0 on plei1_0.ID=tv1_0.LIST_ENTRY_FK
+  join PROBAND_LIST_ENTRY_TAG t1_0 on t1_0.ID=tv1_0.TAG_FK
+  join INPUT_FIELD_VALUE v1_0 on v1_0.ID=tv1_0.VALUE_FK
+  join TRIAL t2_0 on t2_0.ID=plei1_0.TRIAL_FK
+  where (p1_0.DEFERRED_DELETE=? or (t2_0.RANDOMIZATION_LOCKED=? and plei1_0.RANDOMIZED=?)) and plei1_0.TRIAL_FK=? and t1_0.RANDOMIZE=? and not(((v1_0.STRING_VALUE is null or v1_0.STRING_VALUE=?)))
   -- false, true, true, 322, true, ''
 
 == getTrialRandomizeTextStratificationTagValuesCount: trial, without text
 value: 1
 sql, executed 1x:
-  select count(distinct probandlis0_.ID) as col_0_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
-  inner join TRIAL trialimpl2_ on probandlis0_.TRIAL_FK=trialimpl2_.ID
-  where (probandimp1_.DEFERRED_DELETE=? or trialimpl2_.RANDOMIZATION_LOCKED=? and probandlis0_.RANDOMIZED=?) and probandlis0_.TRIAL_FK=? and not (exists (select probandlis3_.ID
-  from PROBAND_LIST_ENTRY_TAG_VALUE probandlis3_
-  inner join PROBAND_LIST_ENTRY_TAG probandlis4_ on probandlis3_.TAG_FK=probandlis4_.ID
-  inner join INPUT_FIELD_VALUE inputfield5_ on probandlis3_.VALUE_FK=inputfield5_.ID
-  where probandlis3_.LIST_ENTRY_FK=probandlis0_.ID and probandlis4_.RANDOMIZE=? and (inputfield5_.STRING_VALUE is not null) and inputfield5_.STRING_VALUE<>?))
+  select count(distinct plei1_0.ID)
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND p1_0 on p1_0.ID=plei1_0.PROBAND_FK
+  join TRIAL t1_0 on t1_0.ID=plei1_0.TRIAL_FK
+  where (p1_0.DEFERRED_DELETE=? or (t1_0.RANDOMIZATION_LOCKED=? and plei1_0.RANDOMIZED=?)) and plei1_0.TRIAL_FK=? and not exists(select pletvi1_0.ID
+  from PROBAND_LIST_ENTRY_TAG_VALUE pletvi1_0
+  join PROBAND_LIST_ENTRY_TAG t2_0 on t2_0.ID=pletvi1_0.TAG_FK
+  join INPUT_FIELD_VALUE v1_0 on v1_0.ID=pletvi1_0.VALUE_FK
+  where pletvi1_0.LIST_ENTRY_FK=plei1_0.ID and t2_0.RANDOMIZE=? and not(((v1_0.STRING_VALUE is null or v1_0.STRING_VALUE=?))))
   -- false, true, true, 322, true, ''
 
 == getTrialRandomizeTextStratificationTagValuesCount: with text, exclude
 value: 1
 sql, executed 1x:
-  select count(distinct probandlis0_.ID) as col_0_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
-  inner join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues2_ on probandlis0_.ID=tagvalues2_.LIST_ENTRY_FK
-  inner join PROBAND_LIST_ENTRY_TAG probandlis3_ on tagvalues2_.TAG_FK=probandlis3_.ID
-  inner join INPUT_FIELD_VALUE inputfield4_ on tagvalues2_.VALUE_FK=inputfield4_.ID
-  inner join TRIAL trialimpl5_ on probandlis0_.TRIAL_FK=trialimpl5_.ID
-  where (probandimp1_.DEFERRED_DELETE=? or trialimpl5_.RANDOMIZATION_LOCKED=? and probandlis0_.RANDOMIZED=?) and probandlis3_.RANDOMIZE=? and (inputfield4_.STRING_VALUE is not null) and inputfield4_.STRING_VALUE<>? and probandlis0_.ID<>?
+  select count(distinct plei1_0.ID)
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND p1_0 on p1_0.ID=plei1_0.PROBAND_FK
+  join PROBAND_LIST_ENTRY_TAG_VALUE tv1_0 on plei1_0.ID=tv1_0.LIST_ENTRY_FK
+  join PROBAND_LIST_ENTRY_TAG t1_0 on t1_0.ID=tv1_0.TAG_FK
+  join INPUT_FIELD_VALUE v1_0 on v1_0.ID=tv1_0.VALUE_FK
+  join TRIAL t2_0 on t2_0.ID=plei1_0.TRIAL_FK
+  where (p1_0.DEFERRED_DELETE=? or (t2_0.RANDOMIZATION_LOCKED=? and plei1_0.RANDOMIZED=?)) and t1_0.RANDOMIZE=? and not(((v1_0.STRING_VALUE is null or v1_0.STRING_VALUE=?))) and plei1_0.ID<>?
   -- false, true, true, true, '', 1307
 
 == getTrialRandomizeTextStratificationTagValuesCount: with text, stratification
 value: 1
 sql, executed 1x:
-  select distinct probandlis0_.ID as col_0_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
-  inner join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues2_ on probandlis0_.ID=tagvalues2_.LIST_ENTRY_FK
-  inner join PROBAND_LIST_ENTRY_TAG probandlis3_ on tagvalues2_.TAG_FK=probandlis3_.ID
-  inner join INPUT_FIELD_VALUE inputfield4_ on tagvalues2_.VALUE_FK=inputfield4_.ID
-  inner join TRIAL trialimpl5_ on probandlis0_.TRIAL_FK=trialimpl5_.ID
-  where (probandimp1_.DEFERRED_DELETE=? or trialimpl5_.RANDOMIZATION_LOCKED=? and probandlis0_.RANDOMIZED=?) and probandlis0_.TRIAL_FK=? and probandlis3_.RANDOMIZE=? and (inputfield4_.STRING_VALUE is not null) and inputfield4_.STRING_VALUE<>?
+  select distinct plei1_0.ID
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND p1_0 on p1_0.ID=plei1_0.PROBAND_FK
+  join PROBAND_LIST_ENTRY_TAG_VALUE tv1_0 on plei1_0.ID=tv1_0.LIST_ENTRY_FK
+  join PROBAND_LIST_ENTRY_TAG t1_0 on t1_0.ID=tv1_0.TAG_FK
+  join INPUT_FIELD_VALUE v1_0 on v1_0.ID=tv1_0.VALUE_FK
+  join TRIAL t2_0 on t2_0.ID=plei1_0.TRIAL_FK
+  where (p1_0.DEFERRED_DELETE=? or (t2_0.RANDOMIZATION_LOCKED=? and plei1_0.RANDOMIZED=?)) and plei1_0.TRIAL_FK=? and t1_0.RANDOMIZE=? and not(((v1_0.STRING_VALUE is null or v1_0.STRING_VALUE=?)))
   -- false, true, true, 322, true, ''
 sql, executed 2x:
-  select probandlis0_.ID as col_0_0_, cast(count(*) as int8) as col_1_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues1_ on probandlis0_.ID=tagvalues1_.LIST_ENTRY_FK
-  inner join PROBAND_LIST_ENTRY_TAG probandlis2_ on tagvalues1_.TAG_FK=probandlis2_.ID
-  inner join INPUT_FIELD_VALUE inputfield3_ on tagvalues1_.VALUE_FK=inputfield3_.ID
-  inner join input_field_value_selection selectionv4_ on inputfield3_.ID=selectionv4_.INPUT_FIELD_VALUES_FK
-  inner join INPUT_FIELD_SELECTION_SET_VALUE inputfield5_ on selectionv4_.SELECTION_VALUES_FK=inputfield5_.ID
-  where probandlis0_.ID=? and probandlis2_.STRATIFICATION=? and (inputfield5_.ID in (?))
-  group by probandlis0_.ID having count(*) = 1
+  select plei1_0.ID,cast(count(*) as bigint)
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND_LIST_ENTRY_TAG_VALUE tv1_0 on plei1_0.ID=tv1_0.LIST_ENTRY_FK
+  join PROBAND_LIST_ENTRY_TAG t1_0 on t1_0.ID=tv1_0.TAG_FK
+  join INPUT_FIELD_VALUE v1_0 on v1_0.ID=tv1_0.VALUE_FK
+  join input_field_value_selection sv1_0 on v1_0.ID=sv1_0.INPUT_FIELD_VALUES_FK
+  where plei1_0.ID=? and t1_0.STRATIFICATION=? and sv1_0.SELECTION_VALUES_FK in (?)
+  group by plei1_0.ID having count(*) = 1
   -- 1307, true, 4031
   -- 1309, true, 4031
 
 == getTrialRandomizeTextStratificationTagValuesCount: stratification, exclude
 value: 3
 sql, executed 1x:
-  select distinct probandlis0_.ID as col_0_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
-  inner join TRIAL trialimpl2_ on probandlis0_.TRIAL_FK=trialimpl2_.ID
-  where (probandimp1_.DEFERRED_DELETE=? or trialimpl2_.RANDOMIZATION_LOCKED=? and probandlis0_.RANDOMIZED=?) and probandlis0_.ID<>?
+  select distinct plei1_0.ID
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND p1_0 on p1_0.ID=plei1_0.PROBAND_FK
+  join TRIAL t1_0 on t1_0.ID=plei1_0.TRIAL_FK
+  where (p1_0.DEFERRED_DELETE=? or (t1_0.RANDOMIZATION_LOCKED=? and plei1_0.RANDOMIZED=?)) and plei1_0.ID<>?
   -- false, true, true, 1301
 sql, executed 7x:
-  select probandlis0_.ID as col_0_0_, cast(count(*) as int8) as col_1_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues1_ on probandlis0_.ID=tagvalues1_.LIST_ENTRY_FK
-  inner join PROBAND_LIST_ENTRY_TAG probandlis2_ on tagvalues1_.TAG_FK=probandlis2_.ID
-  inner join INPUT_FIELD_VALUE inputfield3_ on tagvalues1_.VALUE_FK=inputfield3_.ID
-  inner join input_field_value_selection selectionv4_ on inputfield3_.ID=selectionv4_.INPUT_FIELD_VALUES_FK
-  inner join INPUT_FIELD_SELECTION_SET_VALUE inputfield5_ on selectionv4_.SELECTION_VALUES_FK=inputfield5_.ID
-  where probandlis0_.ID=? and probandlis2_.STRATIFICATION=? and (inputfield5_.ID in (?))
-  group by probandlis0_.ID having count(*) = 1
+  select plei1_0.ID,cast(count(*) as bigint)
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND_LIST_ENTRY_TAG_VALUE tv1_0 on plei1_0.ID=tv1_0.LIST_ENTRY_FK
+  join PROBAND_LIST_ENTRY_TAG t1_0 on t1_0.ID=tv1_0.TAG_FK
+  join INPUT_FIELD_VALUE v1_0 on v1_0.ID=tv1_0.VALUE_FK
+  join input_field_value_selection sv1_0 on v1_0.ID=sv1_0.INPUT_FIELD_VALUES_FK
+  where plei1_0.ID=? and t1_0.STRATIFICATION=? and sv1_0.SELECTION_VALUES_FK in (?)
+  group by plei1_0.ID having count(*) = 1
   -- 1302, true, 4031
   -- 1303, true, 4031
   -- 1304, true, 4031
@@ -1035,58 +1020,55 @@ sql, executed 7x:
 == getTrialStratificationTagValuesCount: all
 value: 9
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from PROBAND_LIST_ENTRY probandlis0_
+  select count(*)
+  from PROBAND_LIST_ENTRY plei1_0
 
 == getTrialStratificationTagValuesCount: trial, department
 value: 6
 sql, executed 1x:
-  select count(*) as col_0_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
-  where probandlis0_.TRIAL_FK=? and probandimp1_.DEPARTMENT_FK=?
+  select count(*)
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND p1_0 on p1_0.ID=plei1_0.PROBAND_FK
+  where plei1_0.TRIAL_FK=? and p1_0.DEPARTMENT_FK=?
   -- 321, 101
 
 == getTrialStratificationTagValuesCount: trial, value
 value: 2
 sql, executed 1x:
-  select probandlis0_.ID as col_0_0_, cast(count(*) as int8) as col_1_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues1_ on probandlis0_.ID=tagvalues1_.LIST_ENTRY_FK
-  inner join PROBAND_LIST_ENTRY_TAG probandlis2_ on tagvalues1_.TAG_FK=probandlis2_.ID
-  inner join INPUT_FIELD_VALUE inputfield3_ on tagvalues1_.VALUE_FK=inputfield3_.ID
-  inner join input_field_value_selection selectionv4_ on inputfield3_.ID=selectionv4_.INPUT_FIELD_VALUES_FK
-  inner join INPUT_FIELD_SELECTION_SET_VALUE inputfield5_ on selectionv4_.SELECTION_VALUES_FK=inputfield5_.ID
-  where probandlis0_.TRIAL_FK=? and probandlis2_.STRATIFICATION=? and (inputfield5_.ID in (?))
-  group by probandlis0_.ID having count(*) = 1
+  select plei1_0.ID,cast(count(*) as bigint)
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND_LIST_ENTRY_TAG_VALUE tv1_0 on plei1_0.ID=tv1_0.LIST_ENTRY_FK
+  join PROBAND_LIST_ENTRY_TAG t1_0 on t1_0.ID=tv1_0.TAG_FK
+  join INPUT_FIELD_VALUE v1_0 on v1_0.ID=tv1_0.VALUE_FK
+  join input_field_value_selection sv1_0 on v1_0.ID=sv1_0.INPUT_FIELD_VALUES_FK
+  where plei1_0.TRIAL_FK=? and t1_0.STRATIFICATION=? and sv1_0.SELECTION_VALUES_FK in (?)
+  group by plei1_0.ID having count(*) = 1
   -- 321, true, 4033
 
 == getTrialStratificationTagValuesCount: department, two values
 value: 1
 sql, executed 1x:
-  select probandlis0_.ID as col_0_0_, cast(count(*) as int8) as col_1_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND probandimp1_ on probandlis0_.PROBAND_FK=probandimp1_.ID
-  inner join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues2_ on probandlis0_.ID=tagvalues2_.LIST_ENTRY_FK
-  inner join PROBAND_LIST_ENTRY_TAG probandlis3_ on tagvalues2_.TAG_FK=probandlis3_.ID
-  inner join INPUT_FIELD_VALUE inputfield4_ on tagvalues2_.VALUE_FK=inputfield4_.ID
-  inner join input_field_value_selection selectionv5_ on inputfield4_.ID=selectionv5_.INPUT_FIELD_VALUES_FK
-  inner join INPUT_FIELD_SELECTION_SET_VALUE inputfield6_ on selectionv5_.SELECTION_VALUES_FK=inputfield6_.ID
-  where probandimp1_.DEPARTMENT_FK=? and probandlis3_.STRATIFICATION=? and (inputfield6_.ID in (? , ?))
-  group by probandlis0_.ID having count(*) = 2
+  select plei1_0.ID,cast(count(*) as bigint)
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND p1_0 on p1_0.ID=plei1_0.PROBAND_FK
+  join PROBAND_LIST_ENTRY_TAG_VALUE tv1_0 on plei1_0.ID=tv1_0.LIST_ENTRY_FK
+  join PROBAND_LIST_ENTRY_TAG t1_0 on t1_0.ID=tv1_0.TAG_FK
+  join INPUT_FIELD_VALUE v1_0 on v1_0.ID=tv1_0.VALUE_FK
+  join input_field_value_selection sv1_0 on v1_0.ID=sv1_0.INPUT_FIELD_VALUES_FK
+  where p1_0.DEPARTMENT_FK=? and t1_0.STRATIFICATION=? and sv1_0.SELECTION_VALUES_FK in (?,?)
+  group by plei1_0.ID having count(*) = 2
   -- 101, true, 4032, 4033
 
 == getTrialStratificationTagValuesCount: value of a tag without stratification
 value: 0
 sql, executed 1x:
-  select probandlis0_.ID as col_0_0_, cast(count(*) as int8) as col_1_0_
-  from PROBAND_LIST_ENTRY probandlis0_
-  inner join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues1_ on probandlis0_.ID=tagvalues1_.LIST_ENTRY_FK
-  inner join PROBAND_LIST_ENTRY_TAG probandlis2_ on tagvalues1_.TAG_FK=probandlis2_.ID
-  inner join INPUT_FIELD_VALUE inputfield3_ on tagvalues1_.VALUE_FK=inputfield3_.ID
-  inner join input_field_value_selection selectionv4_ on inputfield3_.ID=selectionv4_.INPUT_FIELD_VALUES_FK
-  inner join INPUT_FIELD_SELECTION_SET_VALUE inputfield5_ on selectionv4_.SELECTION_VALUES_FK=inputfield5_.ID
-  where probandlis2_.STRATIFICATION=? and (inputfield5_.ID in (?))
-  group by probandlis0_.ID having count(*) = 1
+  select plei1_0.ID,cast(count(*) as bigint)
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND_LIST_ENTRY_TAG_VALUE tv1_0 on plei1_0.ID=tv1_0.LIST_ENTRY_FK
+  join PROBAND_LIST_ENTRY_TAG t1_0 on t1_0.ID=tv1_0.TAG_FK
+  join INPUT_FIELD_VALUE v1_0 on v1_0.ID=tv1_0.VALUE_FK
+  join input_field_value_selection sv1_0 on v1_0.ID=sv1_0.INPUT_FIELD_VALUES_FK
+  where t1_0.STRATIFICATION=? and sv1_0.SELECTION_VALUES_FK in (?)
+  group by plei1_0.ID having count(*) = 1
   -- true, 4035
 

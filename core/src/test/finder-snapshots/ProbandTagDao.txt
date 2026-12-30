@@ -2,76 +2,76 @@
 count: 3
 ProbandTag in any order: 8431 8432 8433
 sql, executed 1x:
-  select probandtag0_.{8 columns}
-  from PROBAND_TAG probandtag0_
+  select pti1_0.{8 columns}
+  from PROBAND_TAG pti1_0
 
 == findByPersonAnimalIdExcel: person
 count: 2
 ProbandTag in any order: 8431 8432
 sql, executed 1x:
-  select probandtag0_.{8 columns}
-  from PROBAND_TAG probandtag0_
-  where probandtag0_.PERSON=?
+  select pti1_0.{8 columns}
+  from PROBAND_TAG pti1_0
+  where pti1_0.PERSON=?
   -- true
 
 == findByPersonAnimalIdExcel: person, or the id of one for animals
 count: 3
 ProbandTag in any order: 8431 8432 8433
 sql, executed 1x:
-  select probandtag0_.{8 columns}
-  from PROBAND_TAG probandtag0_
-  where probandtag0_.PERSON=? or probandtag0_.ID=?
+  select pti1_0.{8 columns}
+  from PROBAND_TAG pti1_0
+  where (pti1_0.PERSON=? or pti1_0.ID=?)
   -- true, 8433
 
 == findByPersonAnimalIdExcel: animal
 count: 1
 ProbandTag in any order: 8433
 sql, executed 1x:
-  select probandtag0_.{8 columns}
-  from PROBAND_TAG probandtag0_
-  where probandtag0_.ANIMAL=?
+  select pti1_0.{8 columns}
+  from PROBAND_TAG pti1_0
+  where pti1_0.ANIMAL=?
   -- true
 
 == findByPersonAnimalIdExcel: animal, or the id of one for persons
 count: 2
 ProbandTag in any order: 8431 8433
 sql, executed 1x:
-  select probandtag0_.{8 columns}
-  from PROBAND_TAG probandtag0_
-  where probandtag0_.ANIMAL=? or probandtag0_.ID=?
+  select pti1_0.{8 columns}
+  from PROBAND_TAG pti1_0
+  where (pti1_0.ANIMAL=? or pti1_0.ID=?)
   -- true, 8431
 
 == findByPersonAnimalIdExcel: person, not animal
 count: 2
 ProbandTag in any order: 8431 8432
 sql, executed 1x:
-  select probandtag0_.{8 columns}
-  from PROBAND_TAG probandtag0_
-  where probandtag0_.PERSON=? and probandtag0_.ANIMAL=?
+  select pti1_0.{8 columns}
+  from PROBAND_TAG pti1_0
+  where pti1_0.PERSON=? and pti1_0.ANIMAL=?
   -- true, false
 
 == findByPersonAnimalIdExcel: id only, ignored
 count: 3
 ProbandTag in any order: 8431 8432 8433
 sql, executed 1x:
-  select probandtag0_.{8 columns}
-  from PROBAND_TAG probandtag0_
+  select pti1_0.{8 columns}
+  from PROBAND_TAG pti1_0
 
 == findByPersonAnimalIdExcel: excel
 count: 2
 ProbandTag in any order: 8431 8433
 sql, executed 1x:
-  select probandtag0_.{8 columns}
-  from PROBAND_TAG probandtag0_
-  where probandtag0_.EXCEL=?
+  select pti1_0.{8 columns}
+  from PROBAND_TAG pti1_0
+  where pti1_0.EXCEL=?
   -- true
 
 == findByPersonAnimalIdExcel: person, or the id of one for animals, not excel
 count: 1
 ProbandTag in any order: 8432
 sql, executed 1x:
-  select probandtag0_.{8 columns}
-  from PROBAND_TAG probandtag0_
-  where probandtag0_.EXCEL=? and (probandtag0_.PERSON=? or probandtag0_.ID=?)
+  select pti1_0.{8 columns}
+  from PROBAND_TAG pti1_0
+  where pti1_0.EXCEL=? and (pti1_0.PERSON=? or pti1_0.ID=?)
   -- false, true, 8433
 
