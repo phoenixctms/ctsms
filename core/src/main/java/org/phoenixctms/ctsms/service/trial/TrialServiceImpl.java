@@ -4630,8 +4630,8 @@ public class TrialServiceImpl
 			checkTeamMemberResolve(listEntry.getTrial(), user);
 		}
 		ECRFFieldStatusEntryOutVO result = ecrfFieldStatusEntryDao.toECRFFieldStatusEntryOutVO(fieldStatus);
-		listEntry.removeEcrfFieldStatusEntries(fieldStatus);
-		fieldStatus.getEcrfField().removeEcrfFieldStatusEntries(fieldStatus);
+		ServiceUtil.removeFromInverseCollection(listEntry.getEcrfFieldStatusEntries(), fieldStatus);
+		ServiceUtil.removeFromInverseCollection(fieldStatus.getEcrfField().getEcrfFieldStatusEntries(), fieldStatus);
 		ServiceUtil.removeEcrfFieldStatusEntry(fieldStatus, now, user,
 				Settings.getBoolean(SettingCodes.LOG_ECRF_FIELD_STATUS_ENTRY_TRIAL, Bundle.SETTINGS, DefaultSettings.LOG_ECRF_FIELD_STATUS_ENTRY_TRIAL),
 				Settings.getBoolean(SettingCodes.LOG_ECRF_FIELD_STATUS_ENTRY_PROBAND, Bundle.SETTINGS, DefaultSettings.LOG_ECRF_FIELD_STATUS_ENTRY_PROBAND),
@@ -4917,7 +4917,7 @@ public class TrialServiceImpl
 			visitScheduleItem.removeProbandListStatusEntries(probandListStatusEntry);
 			//visitScheduleItemDao.update(visitScheduleItem);
 		}
-		listEntry.removeStatusEntries(probandListStatusEntry);
+		ServiceUtil.removeFromInverseCollection(listEntry.getStatusEntries(), probandListStatusEntry);
 		probandListStatusEntry.getVisitScheduleItems().clear();
 		probandListStatusEntry.setListEntry(null);
 		probandListStatusEntryDao.remove(probandListStatusEntry);
@@ -4960,9 +4960,9 @@ public class TrialServiceImpl
 		ServiceUtil.checkTrialLocked(trial);
 		Staff staff = teamMember.getStaff();
 		TeamMemberOutVO result = teamMemberDao.toTeamMemberOutVO(teamMember);
-		trial.removeMembers(teamMember);
+		ServiceUtil.removeFromInverseCollection(trial.getMembers(), teamMember);
 		teamMember.setTrial(null);
-		staff.removeTrialMemberships(teamMember);
+		ServiceUtil.removeFromInverseCollection(staff.getTrialMemberships(), teamMember);
 		teamMember.setStaff(null);
 		teamMemberDao.remove(teamMember);
 		Timestamp now = new Timestamp(System.currentTimeMillis());
@@ -4994,11 +4994,11 @@ public class TrialServiceImpl
 		timelineEvent.getChildren().clear();
 		TimelineEvent parent = timelineEvent.getParent();
 		if (parent != null) {
-			parent.removeChildren(timelineEvent);
+			ServiceUtil.removeFromInverseCollection(parent.getChildren(), timelineEvent);
 			timelineEvent.setParent(null);
 			timelineEventDao.update(parent);
 		}
-		trial.removeEvents(timelineEvent);
+		ServiceUtil.removeFromInverseCollection(trial.getEvents(), timelineEvent);
 		timelineEvent.setTrial(null);
 		ServiceUtil.removeNotifications(timelineEvent.getNotifications(), this.getNotificationDao(), this.getNotificationRecipientDao());
 		timelineEventDao.remove(timelineEvent);
@@ -5383,7 +5383,7 @@ public class TrialServiceImpl
 		Trial trial = tagValue.getTrial();
 		ServiceUtil.checkTrialLocked(trial);
 		TrialTagValueOutVO result = tagValueDao.toTrialTagValueOutVO(tagValue);
-		trial.removeTagValues(tagValue);
+		ServiceUtil.removeFromInverseCollection(trial.getTagValues(), tagValue);
 		tagValue.setTrial(null);
 		tagValueDao.remove(tagValue);
 		Timestamp now = new Timestamp(System.currentTimeMillis());
@@ -5538,22 +5538,22 @@ public class TrialServiceImpl
 		VisitScheduleItemOutVO result = visitScheduleItemDao.toVisitScheduleItemOutVO(visitScheduleItem);
 		Timestamp now = new Timestamp(System.currentTimeMillis());
 		User user = CoreUtil.getUser();
-		trial.removeVisitScheduleItems(visitScheduleItem);
+		ServiceUtil.removeFromInverseCollection(trial.getVisitScheduleItems(), visitScheduleItem);
 		visitScheduleItem.setTrial(null);
 		if (group != null) {
-			group.removeVisitScheduleItems(visitScheduleItem);
+			ServiceUtil.removeFromInverseCollection(group.getVisitScheduleItems(), visitScheduleItem);
 			visitScheduleItem.setGroup(null);
 		}
 		if (visit != null) {
-			visit.removeVisitScheduleItems(visitScheduleItem);
+			ServiceUtil.removeFromInverseCollection(visit.getVisitScheduleItems(), visitScheduleItem);
 			visitScheduleItem.setVisit(null);
 		}
 		if (startTag != null) {
-			startTag.removeStartDates(visitScheduleItem);
+			ServiceUtil.removeFromInverseCollection(startTag.getStartDates(), visitScheduleItem);
 			visitScheduleItem.setStartTag(null);
 		}
 		if (stopTag != null) {
-			stopTag.removeStopDates(visitScheduleItem);
+			ServiceUtil.removeFromInverseCollection(stopTag.getStopDates(), visitScheduleItem);
 			visitScheduleItem.setStopTag(null);
 		}
 		MassMailDao massMailDao = this.getMassMailDao();
@@ -11171,7 +11171,7 @@ public class TrialServiceImpl
 		if (group != null) {
 			ServiceUtil.removeFromInverseCollection(group.getProbandListEntries(), probandListEntry);
 		}
-		proband.removeTrialParticipations(probandListEntry);
+		ServiceUtil.removeFromInverseCollection(proband.getTrialParticipations(), probandListEntry);
 		ServiceUtil.removeProbandListEntry(probandListEntry, deleteCascade, now, user, true, true, this.getProbandListStatusEntryDao(), this.getProbandListEntryTagValueDao(),
 				this.getECRFFieldValueDao(), this.getECRFFieldStatusEntryDao(), this.getSignatureDao(), this.getECRFStatusEntryDao(), this.getInputFieldValueDao(),
 				journalEntryDao,

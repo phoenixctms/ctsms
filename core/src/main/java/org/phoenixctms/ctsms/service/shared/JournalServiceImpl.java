@@ -367,50 +367,50 @@ public class JournalServiceImpl
 		switch (journalEntry.getCategory().getModule()) {
 			case INVENTORY_JOURNAL:
 				Inventory inventory = journalEntry.getInventory();
-				inventory.removeJournalEntries(journalEntry);
+				ServiceUtil.removeFromInverseCollection(inventory.getJournalEntries(), journalEntry);
 				journalEntry.setInventory(null);
 				break;
 			case STAFF_JOURNAL:
 				Staff staff = journalEntry.getStaff();
-				staff.removeJournalEntries(journalEntry);
+				ServiceUtil.removeFromInverseCollection(staff.getJournalEntries(), journalEntry);
 				journalEntry.setStaff(null);
 				break;
 			case COURSE_JOURNAL:
 				Course course = journalEntry.getCourse();
-				course.removeJournalEntries(journalEntry);
+				ServiceUtil.removeFromInverseCollection(course.getJournalEntries(), journalEntry);
 				journalEntry.setCourse(null);
 				break;
 			case USER_JOURNAL:
 				User user = journalEntry.getUser();
-				user.removeJournalEntries(journalEntry);
+				ServiceUtil.removeFromInverseCollection(user.getJournalEntries(), journalEntry);
 				journalEntry.setUser(null);
 				break;
 			case TRIAL_JOURNAL:
 				Trial trial = journalEntry.getTrial();
 				ServiceUtil.checkTrialLocked(trial);
-				trial.removeJournalEntries(journalEntry);
+				ServiceUtil.removeFromInverseCollection(trial.getJournalEntries(), journalEntry);
 				journalEntry.setTrial(null);
 				break;
 			case PROBAND_JOURNAL:
 				Proband proband = journalEntry.getProband();
 				ServiceUtil.checkProbandLocked(proband);
-				proband.removeJournalEntries(journalEntry);
+				ServiceUtil.removeFromInverseCollection(proband.getJournalEntries(), journalEntry);
 				journalEntry.setProband(null);
 				break;
 			case CRITERIA_JOURNAL:
 				Criteria criteria = journalEntry.getCriteria();
-				criteria.removeJournalEntries(journalEntry);
+				ServiceUtil.removeFromInverseCollection(criteria.getJournalEntries(), journalEntry);
 				journalEntry.setCriteria(null);
 				break;
 			case INPUT_FIELD_JOURNAL:
 				InputField inputField = journalEntry.getInputField();
-				inputField.removeJournalEntries(journalEntry);
+				ServiceUtil.removeFromInverseCollection(inputField.getJournalEntries(), journalEntry);
 				journalEntry.setInputField(null);
 				break;
 			case MASS_MAIL_JOURNAL:
 				MassMail massMail = journalEntry.getMassMail();
 				ServiceUtil.checkMassMailLocked(massMail);
-				massMail.removeJournalEntries(journalEntry);
+				ServiceUtil.removeFromInverseCollection(massMail.getJournalEntries(), journalEntry);
 				journalEntry.setMassMail(null);
 				break;
 			case DEPARTMENT_JOURNAL:

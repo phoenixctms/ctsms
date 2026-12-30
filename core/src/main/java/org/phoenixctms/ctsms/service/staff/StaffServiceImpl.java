@@ -987,10 +987,10 @@ public class StaffServiceImpl
 		Staff staff = cvPosition.getStaff();
 		Staff institution = cvPosition.getInstitution();
 		CvPositionOutVO result = cvPositionDao.toCvPositionOutVO(cvPosition);
-		staff.removeCvPositions(cvPosition);
+		ServiceUtil.removeFromInverseCollection(staff.getCvPositions(), cvPosition);
 		cvPosition.setStaff(null);
 		if (institution != null) {
-			institution.removeCvPositions(cvPosition);
+			ServiceUtil.removeFromInverseCollection(institution.getInstitutionCvPositions(), cvPosition);
 			cvPosition.setInstitution(null);
 		}
 		cvPositionDao.remove(cvPosition);
@@ -1024,15 +1024,15 @@ public class StaffServiceImpl
 		User user = CoreUtil.getUser();
 		notifyDutyRosterTurnDeleted(dutyRosterTurn, user, now); // before staff is cleared
 		if (staff != null) {
-			staff.removeDutyRosterTurns(dutyRosterTurn);
+			ServiceUtil.removeFromInverseCollection(staff.getDutyRosterTurns(), dutyRosterTurn);
 			dutyRosterTurn.setStaff(null);
 		}
 		if (trial != null) {
-			trial.removeDutyRosterTurns(dutyRosterTurn);
+			ServiceUtil.removeFromInverseCollection(trial.getDutyRosterTurns(), dutyRosterTurn);
 			dutyRosterTurn.setTrial(null);
 		}
 		if (visitScheduleItem != null) {
-			visitScheduleItem.removeDutyRosterTurns(dutyRosterTurn);
+			ServiceUtil.removeFromInverseCollection(visitScheduleItem.getDutyRosterTurns(), dutyRosterTurn);
 			dutyRosterTurn.setVisitScheduleItem(null);
 		}
 		ServiceUtil.removeNotifications(dutyRosterTurn.getNotifications(), this.getNotificationDao(), this.getNotificationRecipientDao());
@@ -1078,9 +1078,9 @@ public class StaffServiceImpl
 		Staff staff = courseParticipation.getStaff();
 		Course course = courseParticipation.getCourse();
 		CourseParticipationStatusEntryOutVO result = courseParticipationStatusEntryDao.toCourseParticipationStatusEntryOutVO(courseParticipation);
-		staff.removeParticipations(courseParticipation);
+		ServiceUtil.removeFromInverseCollection(staff.getParticipations(), courseParticipation);
 		courseParticipation.setStaff(null);
-		course.removeParticipations(courseParticipation);
+		ServiceUtil.removeFromInverseCollection(course.getParticipations(), courseParticipation);
 		courseParticipation.setCourse(null);
 		ServiceUtil.removeNotifications(courseParticipation.getNotifications(), this.getNotificationDao(), this.getNotificationRecipientDao());
 		courseParticipationStatusEntryDao.remove(courseParticipation);
@@ -1142,7 +1142,7 @@ public class StaffServiceImpl
 		Staff staff = address.getStaff();
 		this.getStaffDao().lock(staff, LockMode.PESSIMISTIC_WRITE); // like adding or updating one, so the checks counting them cannot race with the delete
 		StaffAddressOutVO result = addressDao.toStaffAddressOutVO(address);
-		staff.removeAddresses(address);
+		ServiceUtil.removeFromInverseCollection(staff.getAddresses(), address);
 		address.setStaff(null);
 		addressDao.remove(address);
 		Timestamp now = new Timestamp(System.currentTimeMillis());
@@ -1159,7 +1159,7 @@ public class StaffServiceImpl
 		Staff staff = contactValue.getStaff();
 		this.getStaffDao().lock(staff, LockMode.PESSIMISTIC_WRITE); // like adding or updating one, so the checks counting them cannot race with the delete
 		StaffContactDetailValueOutVO result = contactValueDao.toStaffContactDetailValueOutVO(contactValue);
-		staff.removeContactDetailValues(contactValue);
+		ServiceUtil.removeFromInverseCollection(staff.getContactDetailValues(), contactValue);
 		contactValue.setStaff(null);
 		contactValueDao.remove(contactValue);
 		Timestamp now = new Timestamp(System.currentTimeMillis());
@@ -1176,7 +1176,7 @@ public class StaffServiceImpl
 		Staff staff = statusEntry.getStaff();
 		this.getStaffDao().lock(staff, LockMode.PESSIMISTIC_WRITE); // like adding or updating one, so the checks counting them cannot race with the delete
 		StaffStatusEntryOutVO result = statusEntryDao.toStaffStatusEntryOutVO(statusEntry);
-		staff.removeStatusEntries(statusEntry);
+		ServiceUtil.removeFromInverseCollection(staff.getStatusEntries(), statusEntry);
 		statusEntry.setStaff(null);
 		ServiceUtil.removeNotifications(statusEntry.getNotifications(), this.getNotificationDao(), this.getNotificationRecipientDao());
 		statusEntryDao.remove(statusEntry);
@@ -1194,7 +1194,7 @@ public class StaffServiceImpl
 		Staff staff = tagValue.getStaff();
 		this.getStaffDao().lock(staff, LockMode.PESSIMISTIC_WRITE); // like adding or updating one, so the checks counting them cannot race with the delete
 		StaffTagValueOutVO result = tagValueDao.toStaffTagValueOutVO(tagValue);
-		staff.removeTagValues(tagValue);
+		ServiceUtil.removeFromInverseCollection(staff.getTagValues(), tagValue);
 		tagValue.setStaff(null);
 		tagValueDao.remove(tagValue);
 		Timestamp now = new Timestamp(System.currentTimeMillis());

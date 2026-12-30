@@ -10,6 +10,7 @@ import org.phoenixctms.ctsms.domain.PasswordUnlock;
 import org.phoenixctms.ctsms.domain.PasswordUnlockDao;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.DefaultSettings;
+import org.phoenixctms.ctsms.util.ServiceUtil;
 import org.phoenixctms.ctsms.util.SettingCodes;
 import org.phoenixctms.ctsms.util.Settings;
 import org.phoenixctms.ctsms.util.Settings.Bundle;
@@ -45,7 +46,7 @@ public class PasswordUnlocker {
 		Iterator<PasswordUnlock> it = new ArrayList<PasswordUnlock>(unlocks).iterator();
 		while (it.hasNext()) {
 			PasswordUnlock unlock = it.next();
-			unlock.getPassword().removePasswordUnlocks(unlock);
+			ServiceUtil.removeFromInverseCollection(unlock.getPassword().getPasswordUnlocks(), unlock);
 			unlock.setPassword(null);
 			passwordUnlockDao.remove(unlock);
 		}
