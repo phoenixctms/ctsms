@@ -42,14 +42,14 @@ count: 1
 ProbandGroup in this order: 402
 row count: 3
 sql, executed 1x:
-  select count(distinct this_.ID) as y0_
-  from PROBAND_GROUP this_
-  where this_.TRIAL_FK=?
+  select count(distinct pgi1_0.ID)
+  from PROBAND_GROUP pgi1_0
+  where pgi1_0.TRIAL_FK=?
   -- 321
 ```
 
 - `in this order` if a statement has an `order by`, else `in any order` (sorted by id: such an order means nothing).
-- The aliases of the columns are left out, and four or more columns of a table are only counted (`this_.{9 columns}`).
+- The aliases of the columns are left out, and four or more columns of a table are only counted (`pgi1_0.{9 columns}`).
 - The lines with `--` are the parameters, a line for each time the statement was executed. The values of an `in (?, ?)` list are sorted: the order of the ids of a batch fetch differs from run to run.
 - Times of the test run are `<now>`, `<today>` (its start) or `<a day ago>` (`recent_journal_entry_period` in the settings).
 - `<now + MONTH>` or `<today - MONTH>`: a time a period before or after the test run, in the parameters of a search. Only for calls after `setPeriod`, so that a date of the dataset does
