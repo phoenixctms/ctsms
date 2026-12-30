@@ -58,6 +58,7 @@ public class LogonConcurrencyTest {
 	private static final long TIMEOUT_SECONDS = 20;
 	private static final int CALLS = 8;
 	private static final int LIMIT = 3;
+	private static final int MANY_CALLS = 30;
 	private TransactionTemplate transaction;
 	private ExecutorService threads;
 
@@ -116,7 +117,7 @@ public class LogonConcurrencyTest {
 		Assert.assertTrue(threads.awaitTermination(TIMEOUT_SECONDS, TimeUnit.SECONDS));
 		String users = "(" + USER + ", " + OTHER_USER + ")";
 		execute("delete from journal_entry where user_fk in " + users + " or modified_user_fk in " + users,
-				"delete from auth_token where password_fk in (select id from password where user_fk in " + users + ")", "delete from password where user_fk in " + users,
+				"delete from auth_token where password_fk in (select id from password where user_fk in " + users + ")", "update password set previous_password_fk = null where user_fk in " + users, "delete from password where user_fk in " + users,
 				"delete from key_pair where owner_fk in " + users, "delete from users where id in " + users, "delete from department where id = " + DEPARTMENT);
 		FinderTestBase.getBean(SessionFactory.class).getCache().evictAllRegions();
 	}
@@ -196,10 +197,15 @@ public class LogonConcurrencyTest {
 	}
 
 	private List<String> runAtOnce(boolean logon, String password) throws Exception {
+		return runAtOnce(logon, Collections.nCopies(CALLS, password));
+	}
+
+	private List<String> runAtOnce(boolean logon, List<String> passwords) throws Exception {
 		List<String> result = Collections.synchronizedList(new ArrayList<String>());
-		CountDownLatch started = new CountDownLatch(CALLS);
-		Future<?>[] calls = new Future<?>[CALLS];
-		for (int i = 0; i < CALLS; i++) {
+		CountDownLatch started = new CountDownLatch(passwords.size());
+		Future<?>[] calls = new Future<?>[passwords.size()];
+		for (int i = 0; i < calls.length; i++) {
+			String password = passwords.get(i);
 			calls[i] = startTransaction(() -> {
 				started.countDown();
 				await(started);
@@ -334,5 +340,55 @@ public class LogonConcurrencyTest {
 		Assert.assertEquals(getCount("successful_logons"), CALLS);
 		// the logon itself is journaled as well
 		Assert.assertEquals(query("select count(*) from journal_entry where user_fk = " + USER), 2 * CALLS);
+	}
+
+	/**
+	 * Like the pages of a web application with one account: more than may wait for a password check.
+	 */
+	@Test
+	public void testManyLogonsAtOnce() throws Exception {
+		List<String> outcome = runAtOnce(true, Collections.nCopies(MANY_CALLS, RIGHT));
+		Assert.assertEquals(Collections.frequency(outcome, null), MANY_CALLS, outcome.toString());
+		Assert.assertEquals(getCount("successful_logons"), MANY_CALLS);
+	}
+
+	@Test
+	public void testRightAndWrongPasswordsAtOnce() throws Exception {
+		execute("update password set max_wrong_password_attempts_since_last_successful_logon = 100 where user_fk = " + USER);
+		List<String> passwords = new ArrayList<String>(Collections.nCopies(CALLS / 2, RIGHT));
+		passwords.addAll(Collections.nCopies(CALLS / 2, WRONG));
+		assertOutcome(runAtOnce(true, passwords), null, CALLS / 2, AuthenticationExceptionCodes.WRONG_PASSWORD);
+		Assert.assertEquals(getCount("successful_logons"), CALLS / 2);
+		Assert.assertTrue(getCount("wrong_password_attempts_since_last_successful_logon") <= CALLS / 2);
+	}
+
+	/**
+	 * The password is replaced after a logon has checked it: the logon is one with a wrong password, counted for the new one.
+	 */
+	@Test
+	public void testLogonWithReplacedPassword() throws Exception {
+		CountDownLatch locked = new CountDownLatch(1);
+		CountDownLatch waiting = new CountDownLatch(1);
+		Future<?> change = startTransaction(() -> {
+			User user = FinderTestBase.getDao(UserDao.class).load(USER, LockMode.PESSIMISTIC_WRITE);
+			locked.countDown();
+			await(waiting);
+			Password former = FinderTestBase.getDao(PasswordDao.class).findLastPassword(USER);
+			Password password = Password.Factory.newInstance();
+			CryptoUtil.encryptPasswords(password, "another", CryptoUtil.getDepartmentPasswordKey(user.getDepartment(), DEPARTMENT_PASSWORD), null);
+			password.setTimestamp(new Timestamp(System.currentTimeMillis()));
+			password.setUser(user);
+			password.setPreviousPassword(former);
+			FinderTestBase.getDao(PasswordDao.class).create(password);
+			CryptoUtil.clearFormerPassword(former);
+		});
+		await(locked);
+		Future<?> logon = startTransaction(() -> Assert.assertEquals(logon(USER, RIGHT), AuthenticationExceptionCodes.WRONG_PASSWORD));
+		awaitWaiting();
+		waiting.countDown();
+		complete(change, logon);
+		Assert.assertEquals(query("select sum(successful_logons) from password where user_fk = " + USER), 0);
+		Assert.assertEquals(query("select wrong_password_attempts_since_last_successful_logon from password where user_fk = " + USER + " and previous_password_fk is not null"), 1);
+		Assert.assertEquals(query("select wrong_password_attempts_since_last_successful_logon from password where user_fk = " + USER + " and previous_password_fk is null"), 0);
 	}
 }
