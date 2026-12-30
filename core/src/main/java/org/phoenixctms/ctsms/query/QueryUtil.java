@@ -1156,6 +1156,21 @@ public final class QueryUtil {
 	}
 
 	/**
+	 * The HQL order expression of a property of another record, null without such a record (a path in the "order by" alone is an inner join). Not a join either: the database joins in
+	 * the order of the statement (join_collapse_limit = 1), so it would join all records before it looks at the result set.
+	 */
+	private static String getOtherRecordSortHql(Class rootEntityClass, String sortField, String alias, SessionFactory sessionFactory) {
+		int index = sortField.indexOf('.');
+		String property = sortField.substring(0, index);
+		String entityName = ((EntityType) getPropertyType(rootEntityClass, new AssociationPath(property), sessionFactory)).getAssociatedEntityName();
+		String value = "_sort" + sortField.substring(index);
+		if (getPropertyType(rootEntityClass, new AssociationPath(sortField), sessionFactory) instanceof EntityType) {
+			value = "fk(" + value + ")";
+		}
+		return "(select " + value + " from " + entityName + " _sort where _sort.id = fk(" + alias + "." + property + "))";
+	}
+
+	/**
 	 * @param path from the root entity, without its name
 	 * @return null if the mapping has no such property
 	 */
@@ -1207,9 +1222,7 @@ public final class QueryUtil {
 			if (computedSortHql != null) {
 				orderBy = computedSortHql + direction + ", _root.id" + direction;
 			} else if (path > 0 && !ID_PROPERTY_NAME.equals(sortField.substring(path + 1))) {
-				// a path in the "order by" alone is an inner join, without the records that have no such other record:
-				hqlQuery.append(" left join _root.").append(sortField, 0, path).append(" _sort");
-				orderBy = "_sort" + sortField.substring(path) + direction + ", _root.id";
+				orderBy = getOtherRecordSortHql(rootEntityClass, sortField, "_root", sessionFactory) + direction + ", _root.id";
 			} else if (ID_PROPERTY_NAME.equals(sortField)) {
 				orderBy = idOrder + direction;
 			} else {
