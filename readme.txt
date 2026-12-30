@@ -137,8 +137,7 @@
         mvn -f core/pom.xml -Dmaven.test.skip=true
         mvn -f common/pom.xml -Dmaven.test.skip=true
         mvn clean install -P migrate-and-deploy -DskipTests
-        mvn -f core/pom.xml org.andromda.maven.plugins:andromdapp-maven-plugin:schema -Dtasks=create
-        mvn -f core/pom.xml org.andromda.maven.plugins:andromdapp-maven-plugin:schema -Dtasks=drop
+        mvn -f core/pom.xml exec:java@schema-scripts
 
         %> mvn
 
@@ -201,30 +200,11 @@
 
             only build the web module
 
-        %>  mvn -f core/pom.xml org.andromda.maven.plugins:andromdapp-maven-plugin:schema -Dtasks=create
+        %> mvn -f core/pom.xml exec:java@schema-scripts
 
-            generates the DDL create code and subsequently tells the database
-            to create the schema for the entities under app/target/schema*.sql
-
-        %> mvn -f core/pom.xml org.andromda.maven.plugins:andromdapp-maven-plugin:schema -Dtasks=drop
-
-            generates the DDL drop code and subsequently tells the database
-            to drop the schema for the entities
-
-        %> mvn -f core/pom.xml org.andromda.maven.plugins:andromdapp-maven-plugin:schema -Dtasks=drop,create
-
-            generates the drop and create DDL code and subsequently tells the database
-            to drop and then create the schema for the entities
-
-        %> mvn -f core/pom.xml org.andromda.maven.plugins:andromdapp-maven-plugin:schema -Dtasks=update
-
-            attempts to update the database schema with incremental changes, might not work with all JDBC drivers
-            see http://www.hibernate.org/hib_docs/v3/reference/en/html_single/#toolsetguide-s1-6
-
-        %> mvn -f core/pom.xml org.andromda.maven.plugins:andromdapp-maven-plugin:schema -Dtasks=validate
-
-            validates the current Hibernate mappings against the database, you can also use this to simply
-            check whether or not the mappings have been properly generated (in case of customizations)
+            writes core/db/schema-create.sql and core/db/schema-drop.sql from the mappings of the last build,
+            without a database. Existing databases are changed with core/db/schema-up-*.sql, and
+            tools/schema-snapshot shows what a change of the mappings does to the schema
 
         %> mvn -N andromdapp:build -Dmodules=mda:[andromda:start-server] (or mvn -f mda/pom.xml andromda:start-server)
 

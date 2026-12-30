@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-mvn -f core/pom.xml org.andromda.maven.plugins:andromdapp-maven-plugin:schema -Dtasks=create --no-transfer-progress -c
+mvn -f core/pom.xml exec:java@schema-scripts --no-transfer-progress -c
 sudo useradd ctsms -p '*' --groups sudo
 #sudo apt-get install --yes postgresql
 # The runner image ships PostgreSQL from apt.postgresql.org (PGDG), but without that repository
