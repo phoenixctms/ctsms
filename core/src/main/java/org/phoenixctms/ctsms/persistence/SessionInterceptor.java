@@ -5,11 +5,11 @@ package org.phoenixctms.ctsms.persistence;
 
 import org.aopalliance.intercept.MethodInterceptor;
 import org.aopalliance.intercept.MethodInvocation;
+import org.hibernate.FlushMode;
 import org.hibernate.HibernateException;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.springframework.dao.DataAccessResourceFailureException;
-import org.springframework.orm.jpa.hibernate.HibernateTransactionManager;
 import org.springframework.orm.jpa.hibernate.SessionHolder;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionStatus;
@@ -17,9 +17,10 @@ import org.springframework.transaction.support.DefaultTransactionDefinition;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
- * Stands in front of each DAO and service (applicationContext.xml.vsl). A call with a session on the thread, usually that of a transaction, uses it. Any other call gets a session
- * and a transaction for its duration, as Hibernate writes nothing without one: dbtool calls many DAOs without a transaction. The methods named ...Txn begin and end a transaction
- * themselves. They get a session of their own even within a transaction, whose changes they must neither commit nor depend on (ErrorDao.createTxn).
+ * Stands in front of each DAO and service (applicationContext.xml.vsl). A call with a session on the thread, usually that of a transaction, uses it. Any other call gets a
+ * transaction (and with it a session) for its duration, as Hibernate writes nothing without one: dbtool calls many DAOs without a transaction. It is one of the transaction manager,
+ * so what is registered to run after the commit does so. The methods named ...Txn begin and end a transaction themselves. They get a session of their own even within a
+ * transaction, whose changes they must neither commit nor depend on (ErrorDao.createTxn).
  */
 public class SessionInterceptor implements MethodInterceptor {
 
@@ -35,9 +36,11 @@ public class SessionInterceptor implements MethodInterceptor {
 
 	public void setSessionFactory(SessionFactory sessionFactory) {
 		this.sessionFactory = sessionFactory;
-		// Spring 7 does not let others set the transaction of its session holder
-		transactionManager = new HibernateTransactionManager(sessionFactory);
 		exceptionConverter = new HibernateExceptionConverter(sessionFactory);
+	}
+
+	public void setTransactionManager(PlatformTransactionManager transactionManager) {
+		this.transactionManager = transactionManager;
 	}
 
 	@Override
@@ -58,8 +61,7 @@ public class SessionInterceptor implements MethodInterceptor {
 		boolean completed = false;
 		try {
 			Object result = invocation.proceed();
-			// not left to the commit, which converts the exceptions in its own way
-			sessionFactory.getCurrentSession().flush();
+			flush();
 			completed = true;
 			return result;
 		} finally {
@@ -69,6 +71,17 @@ public class SessionInterceptor implements MethodInterceptor {
 				rollback(transaction);
 			}
 		}
+	}
+
+	/**
+	 * Not left to the commit: after an exception there, the transaction manager does not tell what was registered with the transaction that it was rolled back, and it converts the
+	 * exception in its own way.
+	 */
+	private void flush() {
+		Session session = sessionFactory.getCurrentSession();
+		session.flush();
+		// the commit need not look for changes again
+		session.setHibernateFlushMode(FlushMode.MANUAL);
 	}
 
 	private Object invokeWithNewSession(MethodInvocation invocation) throws Throwable {

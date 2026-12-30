@@ -139,6 +139,7 @@
     <!-- Gives a call outside of a transaction a Hibernate session and a transaction of its own -->
     <bean id="${beanNamePrefix}hibernateInterceptor" class="org.phoenixctms.ctsms.persistence.SessionInterceptor">
         <property name="sessionFactory" ref="${beanNamePrefix}sessionFactory"/>
+        <property name="transactionManager" ref="${beanNamePrefix}transactionManager"/>
         <!-- applicationContext hibernateInterceptor merge-point -->
     </bean>
 
