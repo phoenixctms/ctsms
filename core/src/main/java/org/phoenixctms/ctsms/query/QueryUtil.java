@@ -340,14 +340,13 @@ public final class QueryUtil {
 			String alias = HQL_ALIAS_START + Pattern.quote(join.getJoinAlias());
 			for (AssociationPath itemJoin : itemJoins) {
 				whereClause = whereClause.replaceAll(HQL_ALIAS_START + Pattern.quote(itemJoin.getJoinAlias()) + ITEM_ID_REGEXP,
-						Matcher.quoteReplacement(getItemsHql("exists (select 1", rootEntityClass, itemJoin.dropFirst(), foreignKey, true, sessionFactory)).replace("\\$1", "$1"));
+						Matcher.quoteReplacement(getItemsHql("exists (select 1", "Boolean", rootEntityClass, itemJoin.dropFirst(), foreignKey, true, sessionFactory)).replace("\\$1", "$1"));
 			}
 			Matcher collectionMatcher = Pattern.compile("\\bsize\\(" + alias + "\\.(\\w+)\\)|" + alias + "\\.(\\w+) is (not )?empty\\b").matcher(whereClause);
 			whereClause = collectionMatcher.replaceAll(collection -> {
 				boolean size = collection.group(1) != null;
-				String itemsHql = getItemsHql(size ? "(select count(*)" : collection.group(3) != null ? "exists (select 1" : "not exists (select 1", rootEntityClass,
-						join.dropFirst().append(collection.group(size ? 1 : 2)), foreignKey, false, sessionFactory);
-				return Matcher.quoteReplacement(size ? "cast(" + itemsHql + " as Long)" : itemsHql);
+				return Matcher.quoteReplacement(getItemsHql(size ? "(select count(*)" : collection.group(3) != null ? "exists (select 1" : "not exists (select 1",
+						size ? "Long" : "Boolean", rootEntityClass, join.dropFirst().append(collection.group(size ? 1 : 2)), foreignKey, false, sessionFactory));
 			});
 			whereClause = whereClause.replaceAll(alias + "\\.id\\b(?!\\.)", Matcher.quoteReplacement(foreignKey));
 			if (countAlias(whereClause, join) == 0) {
@@ -361,14 +360,16 @@ public final class QueryUtil {
 
 	/**
 	 * The items of a collection by the ID of its owner. HQL has only the way over the record of the owner, so this is SQL, with the names of the mapping.
+	 * @param type of the result, which Hibernate cannot know. PostgreSQL ignores the cast
 	 * @param byItemId with the condition on the ID of the item, whose operator is $1
 	 */
-	private static String getItemsHql(String select, Class rootEntityClass, AssociationPath collectionPath, String ownerId, boolean byItemId, SessionFactory sessionFactory) {
+	private static String getItemsHql(String select, String type, Class rootEntityClass, AssociationPath collectionPath, String ownerId, boolean byItemId,
+			SessionFactory sessionFactory) {
 		String role = ((CollectionType) getPropertyType(rootEntityClass, collectionPath, sessionFactory)).getRole();
 		AbstractCollectionPersister collection = (AbstractCollectionPersister) sessionFactory.unwrap(SessionFactoryImplementor.class).getMappingMetamodel()
 				.getCollectionDescriptor(role);
-		return "sql('" + select + " from " + collection.getTableName() + " _i where _i." + collection.getKeyColumnNames()[0] + " = ?"
-				+ (byItemId ? " and _i." + collection.getElementColumnNames()[0] + " $1 ?" : "") + ")', " + ownerId + (byItemId ? ", ?" : "") + ")";
+		return "cast(sql('" + select + " from " + collection.getTableName() + " _i where _i." + collection.getKeyColumnNames()[0] + " = ?"
+				+ (byItemId ? " and _i." + collection.getElementColumnNames()[0] + " $1 ?" : "") + ")', " + ownerId + (byItemId ? ", ?" : "") + ") as " + type + ")";
 	}
 
 	/**
