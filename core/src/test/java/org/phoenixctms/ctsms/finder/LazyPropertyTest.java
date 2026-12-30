@@ -5,17 +5,20 @@ package org.phoenixctms.ctsms.finder;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.regex.Pattern;
 
-import java.util.ArrayList;
+import org.hibernate.Hibernate;
 import org.hibernate.SessionFactory;
 import org.hibernate.engine.spi.SessionFactoryImplementor;
 import org.hibernate.persister.entity.EntityPersister;
 import org.phoenixctms.ctsms.domain.InputField;
 import org.phoenixctms.ctsms.domain.InputFieldDao;
 import org.phoenixctms.ctsms.domain.InputFieldSelectionSetValueDao;
+import org.phoenixctms.ctsms.domain.Proband;
+import org.phoenixctms.ctsms.domain.ProbandDao;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.testng.Assert;
@@ -120,6 +123,32 @@ public class LazyPropertyTest {
 			Assert.assertEquals(field.getData(), DATA);
 			return null;
 		});
+	}
+
+	/**
+	 * The contact details of all probands with one statement, and complete when the session is closed.
+	 */
+	@Test
+	public void testReadInBatches() throws Exception {
+		ProbandDao dao = FinderTestBase.getDao(ProbandDao.class);
+		List<Proband> probands = new ArrayList<Proband>();
+		SqlRecorder.start();
+		List<SqlRecorder.Execution> executions;
+		try {
+			inTransaction(() -> probands.addAll(dao.loadAll()));
+		} finally {
+			executions = SqlRecorder.stop();
+		}
+		Assert.assertEquals(executions.stream().filter(execution -> execution.getSql().contains("PROBAND_CONTACT_PARTICULARS")).count(), 1);
+		int count = 0;
+		for (Proband proband : probands) {
+			if (proband.getPersonParticulars() != null) {
+				Assert.assertTrue(Hibernate.isInitialized(proband.getPersonParticulars()));
+				Assert.assertNotNull(proband.getPersonParticulars().getGender());
+				count++;
+			}
+		}
+		Assert.assertTrue(count > 1);
 	}
 
 	@Test
