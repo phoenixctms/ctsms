@@ -54,5 +54,5 @@ In `core/src/test/schema-snapshots`, a block per table or entity, everything sor
 
 ## With another Hibernate version
 
-`SchemaSnapshot.java` is not part of the build (`java` compiles it when it runs). It uses classes of Hibernate, has to follow the version, and is written for Hibernate 5.6 now. The
-DDL comes from `SchemaScripts` in `core`, which is the same for 5.6 and 7. The extension of the mapping files and the class of the dialect are set in `run.sh`. `snapshot.py` stops with an error at DDL it does not know.
+`SchemaSnapshot.java` is not part of the build (`java` compiles it when it runs). It uses classes of Hibernate, has to follow the version, and is written for Hibernate 7.4 now. The
+DDL comes from `SchemaScripts` in `core`. The extension of the mapping files and the class of the dialect are set in `run.sh`. `snapshot.py` stops with an error at DDL it does not know.

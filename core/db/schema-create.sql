@@ -1,4 +1,6 @@
 
+    create sequence hibernate_sequence start with 1 increment by 1;
+
     create table ADDRESS_TYPE (
         ID BIGINT not null,
         NAME_L10N_KEY CHARACTER VARYING(1024) not null unique,
@@ -75,6 +77,11 @@
         REVISION CHARACTER VARYING(1024),
         ASP_FK BIGINT not null,
         primary key (ID)
+    );
+
+    create table asp_ingredient (
+        ASPS_FK BIGINT not null,
+        SUBSTANCES_FK BIGINT not null
     );
 
     create table ASP_SUBSTANCE (
@@ -221,6 +228,16 @@
         primary key (ID)
     );
 
+    create table course_participation_admin_self_registration_transition (
+        COURSE_PARTICIPATION_STATUS_TYPES_FK BIGINT not null,
+        ADMIN_SELF_REGISTRATION_TRANSITIONS_FK BIGINT not null
+    );
+
+    create table course_participation_admin_transition (
+        COURSE_PARTICIPATION_STATUS_TYPES_FK BIGINT not null,
+        ADMIN_TRANSITIONS_FK BIGINT not null
+    );
+
     create table COURSE_PARTICIPATION_STATUS_ENTRY (
         ID BIGINT not null,
         COMMENT TEXT,
@@ -258,6 +275,22 @@
         RELEVANT_FOR_COURSE_APPOINTMENTS BOOLEAN not null,
         FILE_REQUIRED BOOLEAN not null,
         primary key (ID)
+    );
+
+    create table course_participation_user_self_registration_transition (
+        COURSE_PARTICIPATION_STATUS_TYPES_FK BIGINT not null,
+        USER_SELF_REGISTRATION_TRANSITIONS_FK BIGINT not null
+    );
+
+    create table course_participation_user_transition (
+        COURSE_PARTICIPATION_STATUS_TYPES_FK BIGINT not null,
+        USER_TRANSITIONS_FK BIGINT not null
+    );
+
+    create table course_renewal (
+        PRECEDING_COURSES_FK BIGINT not null,
+        RENEWALS_FK BIGINT not null,
+        primary key (PRECEDING_COURSES_FK, RENEWALS_FK)
     );
 
     create table CRITERIA (
@@ -411,6 +444,183 @@
         primary key (ID)
     );
 
+    create table ecrf (
+        ID BIGINT not null,
+        NAME CHARACTER VARYING(1024) not null,
+        TITLE TEXT not null,
+        DESCRIPTION TEXT,
+        EXTERNAL_ID CHARACTER VARYING(1024),
+        ACTIVE BOOLEAN not null,
+        REVISION CHARACTER VARYING(1024),
+        DISABLED BOOLEAN not null,
+        ENABLE_BROWSER_FIELD_CALCULATION BOOLEAN not null,
+        REPEATABLE BOOLEAN not null,
+        CHARGE DOUBLE PRECISION not null,
+        MODIFIED_TIMESTAMP TIMESTAMP WITHOUT TIME ZONE not null,
+        VERSION BIGINT not null,
+        DEFERRED_DELETE BOOLEAN not null,
+        DEFERRED_DELETE_REASON TEXT,
+        TRIAL_FK BIGINT not null,
+        MODIFIED_USER_FK BIGINT not null,
+        PROBAND_LIST_STATUS_FK BIGINT,
+        primary key (ID)
+    );
+
+    create table ecrf_chart (
+        ID BIGINT not null,
+        TITLE CHARACTER VARYING(1024) not null,
+        TYPE CHARACTER VARYING(1024) not null,
+        DEFINITION TEXT not null,
+        POSITION BIGINT not null,
+        VERSION BIGINT not null,
+        MODIFIED_TIMESTAMP TIMESTAMP WITHOUT TIME ZONE not null,
+        TRIAL_FK BIGINT not null,
+        MODIFIED_USER_FK BIGINT not null,
+        primary key (ID)
+    );
+
+    create table ecrf_field (
+        ID BIGINT not null,
+        SECTION CHARACTER VARYING(1024),
+        SERIES BOOLEAN not null,
+        POSITION BIGINT not null,
+        REF CHARACTER VARYING(1024) not null,
+        EXTERNAL_ID CHARACTER VARYING(1024),
+        DISABLED BOOLEAN not null,
+        OPTIONAL BOOLEAN not null,
+        AUDIT_TRAIL BOOLEAN not null,
+        REASON_FOR_CHANGE_REQUIRED BOOLEAN not null,
+        NOTIFY BOOLEAN not null,
+        COMMENT_L10N_KEY TEXT,
+        MODIFIED_TIMESTAMP TIMESTAMP WITHOUT TIME ZONE not null,
+        VERSION BIGINT not null,
+        JS_VARIABLE_NAME CHARACTER VARYING(1024),
+        JS_VALUE_EXPRESSION TEXT,
+        JS_OUTPUT_EXPRESSION TEXT,
+        TITLE_L10N_KEY CHARACTER VARYING(1024),
+        DEFERRED_DELETE BOOLEAN not null,
+        DEFERRED_DELETE_REASON TEXT,
+        MODIFIED_USER_FK BIGINT not null,
+        TRIAL_FK BIGINT not null,
+        ECRF_FK BIGINT not null,
+        FIELD_FK BIGINT not null,
+        primary key (ID)
+    );
+
+    create table ecrf_field_status_entry (
+        ID BIGINT not null,
+        QUEUE CHARACTER VARYING(1024) not null,
+        INDEX BIGINT,
+        REPEAT_INDEX BIGINT,
+        COMMENT TEXT,
+        MODIFIED_TIMESTAMP TIMESTAMP WITHOUT TIME ZONE not null,
+        VERSION BIGINT not null,
+        LIST_ENTRY_FK BIGINT not null,
+        ECRF_FIELD_FK BIGINT not null,
+        VISIT_FK BIGINT,
+        MODIFIED_USER_FK BIGINT not null,
+        STATUS_FK BIGINT not null,
+        primary key (ID)
+    );
+
+    create table ecrf_field_status_transition (
+        E_C_R_F_FIELD_STATUS_TYPES_FK BIGINT not null,
+        TRANSITIONS_FK BIGINT not null
+    );
+
+    create table ecrf_field_status_type (
+        ID BIGINT not null,
+        QUEUE CHARACTER VARYING(1024) not null,
+        COLOR CHARACTER VARYING(1024) not null,
+        INITIAL BOOLEAN not null,
+        UPDATED BOOLEAN not null,
+        PROPOSED BOOLEAN not null,
+        RESOLVED BOOLEAN not null,
+        UNLOCK_VALUE BOOLEAN not null,
+        NAME_L10N_KEY CHARACTER VARYING(1024) not null unique,
+        COMMENT_REQUIRED BOOLEAN not null,
+        VALIDATION_SUCCESS BOOLEAN not null,
+        VALIDATION_ERROR BOOLEAN not null,
+        VALIDATION_FAILED BOOLEAN not null,
+        primary key (ID)
+    );
+
+    create table ecrf_field_value (
+        ID BIGINT not null,
+        INDEX BIGINT,
+        REPEAT_INDEX BIGINT,
+        MODIFIED_TIMESTAMP TIMESTAMP WITHOUT TIME ZONE not null,
+        VERSION BIGINT not null,
+        REASON_FOR_CHANGE TEXT,
+        CHANGE_COMMENT TEXT,
+        LIST_ENTRY_FK BIGINT not null,
+        ECRF_FIELD_FK BIGINT not null,
+        VISIT_FK BIGINT,
+        VALUE_FK BIGINT not null unique,
+        MODIFIED_USER_FK BIGINT not null,
+        primary key (ID)
+    );
+
+    create table ecrf_group (
+        ECRFS_FK BIGINT not null,
+        GROUPS_FK BIGINT not null
+    );
+
+    create table ecrf_status_action (
+        ID BIGINT not null,
+        ACTION CHARACTER VARYING(1024) not null unique,
+        primary key (ID)
+    );
+
+    create table ecrf_status_entry (
+        ID BIGINT not null,
+        MODIFIED_TIMESTAMP TIMESTAMP WITHOUT TIME ZONE not null,
+        VERSION BIGINT not null,
+        VALIDATION_STATUS CHARACTER VARYING(1024) not null,
+        VALIDATION_TIMESTAMP TIMESTAMP WITHOUT TIME ZONE,
+        VALIDATION_RESPONSE_MSG CHARACTER VARYING(1024),
+        REPEAT_INDEX BIGINT,
+        MODIFIED_USER_FK BIGINT not null,
+        LIST_ENTRY_FK BIGINT not null,
+        STATUS_FK BIGINT not null,
+        ECRF_FK BIGINT not null,
+        VISIT_FK BIGINT,
+        primary key (ID)
+    );
+
+    create table ecrf_status_transition (
+        E_C_R_F_STATUS_TYPES_FK BIGINT not null,
+        TRANSITIONS_FK BIGINT not null
+    );
+
+    create table ecrf_status_type (
+        ID BIGINT not null,
+        COLOR CHARACTER VARYING(1024) not null,
+        INITIAL BOOLEAN not null,
+        NAME_L10N_KEY CHARACTER VARYING(1024) not null unique,
+        VALUE_LOCKDOWN BOOLEAN not null,
+        FIELD_STATUS_LOCKDOWN BOOLEAN not null,
+        NODE_STYLE_CLASS CHARACTER VARYING(1024),
+        APPLY_ECRF_PROBAND_LIST_STATUS BOOLEAN not null,
+        AUDIT_TRAIL BOOLEAN not null,
+        REASON_FOR_CHANGE_REQUIRED BOOLEAN not null,
+        VALIDATED BOOLEAN not null,
+        REVIEW BOOLEAN not null,
+        VERIFIED BOOLEAN not null,
+        DONE BOOLEAN not null,
+        primary key (ID)
+    );
+
+    create table ecrf_status_type_action (
+        E_C_R_F_STATUS_TYPES_FK BIGINT not null,
+        ACTIONS_FK BIGINT not null
+    );
+
+    create table ecrf_visit (
+        ECRFS_FK BIGINT not null,
+        VISITS_FK BIGINT not null
+    );
+
     create table ERROR (
         ID BIGINT not null,
         TYPE CHARACTER VARYING(1024),
@@ -462,6 +672,11 @@
         primary key (ID)
     );
 
+    create table file_department (
+        FILES_FK BIGINT not null,
+        DEPARTMENTS_FK BIGINT not null
+    );
+
     create table FILE_FOLDER_PRESET (
         ID BIGINT not null,
         MODULE CHARACTER VARYING(1024) not null,
@@ -507,6 +722,11 @@
         TITLE_PRESET_L10N_KEY CHARACTER VARYING(1024) not null,
         VISIBLE BOOLEAN not null,
         primary key (ID)
+    );
+
+    create table hyperlink_department (
+        HYPERLINKS_FK BIGINT not null,
+        DEPARTMENTS_FK BIGINT not null
     );
 
     create table ICD_SYST (
@@ -598,6 +818,11 @@
         primary key (ID)
     );
 
+    create table input_field_allowed_mime_type (
+        INPUT_FIELDS_FK BIGINT not null,
+        ALLOWED_MIME_TYPES_FK BIGINT not null
+    );
+
     create table INPUT_FIELD_SELECTION_SET_VALUE (
         ID BIGINT not null,
         VALUE CHARACTER VARYING(1024) not null,
@@ -654,6 +879,11 @@
         primary key (ID)
     );
 
+    create table input_field_value_selection (
+        INPUT_FIELD_VALUES_FK BIGINT not null,
+        SELECTION_VALUES_FK BIGINT not null
+    );
+
     create table INQUIRY (
         ID BIGINT not null,
         CATEGORY CHARACTER VARYING(1024),
@@ -691,6 +921,11 @@
         INQUIRY_FK BIGINT not null,
         VISIT_FK BIGINT,
         primary key (ID)
+    );
+
+    create table inquiry_visit (
+        INQUIRIES_FK BIGINT not null,
+        VISITS_FK BIGINT not null
     );
 
     create table INVENTORY (
@@ -1008,6 +1243,21 @@
         primary key (ID)
     );
 
+    create table mass_mail_ecrf (
+        ECRFS_FK BIGINT not null,
+        MASS_MAILS_FK BIGINT not null
+    );
+
+    create table mass_mail_ecrf_status (
+        MASS_MAILS_FK BIGINT not null,
+        ECRF_STATES_FK BIGINT not null
+    );
+
+    create table mass_mail_proband_list_status (
+        MASS_MAILS_FK BIGINT not null,
+        PROBAND_LIST_STATES_FK BIGINT not null
+    );
+
     create table MASS_MAIL_RECIPIENT (
         ID BIGINT not null,
         ENCRYPTED_MIME_MESSAGE_DATA BYTEA,
@@ -1035,6 +1285,11 @@
         primary key (ID)
     );
 
+    create table mass_mail_status_transition (
+        MASS_MAIL_STATUS_TYPES_FK BIGINT not null,
+        TRANSITIONS_FK BIGINT not null
+    );
+
     create table MASS_MAIL_STATUS_TYPE (
         ID BIGINT not null,
         COLOR CHARACTER VARYING(1024) not null,
@@ -1058,6 +1313,11 @@
         primary key (ID)
     );
 
+    create table mass_mail_visit_schedule_item (
+        MASS_MAILS_FK BIGINT not null,
+        VISIT_SCHEDULE_ITEMS_FK BIGINT not null
+    );
+
     create table MEDICATION (
         ID BIGINT not null,
         START TIMESTAMP WITHOUT TIME ZONE,
@@ -1075,6 +1335,11 @@
         PROCEDURE_FK BIGINT,
         MODIFIED_USER_FK BIGINT not null,
         primary key (ID)
+    );
+
+    create table medication_ingredient (
+        SUBSTANCES_FK BIGINT not null,
+        MEDICATIONS_FK BIGINT not null
     );
 
     create table MIME_TYPE (
@@ -1321,6 +1586,11 @@
         primary key (ID)
     );
 
+    create table privacy_consent_status_transition (
+        PRIVACY_CONSENT_STATUS_TYPES_FK BIGINT not null,
+        TRANSITIONS_FK BIGINT not null
+    );
+
     create table PRIVACY_CONSENT_STATUS_TYPE (
         ID BIGINT not null,
         COLOR CHARACTER VARYING(1024) not null,
@@ -1406,6 +1676,12 @@
         SIGNUP BOOLEAN not null,
         DELETE BOOLEAN not null,
         primary key (ID)
+    );
+
+    create table proband_children (
+        PARENTS_FK BIGINT not null,
+        CHILDREN_FK BIGINT not null,
+        primary key (PARENTS_FK, CHILDREN_FK)
     );
 
     create table PROBAND_CONTACT_DETAIL_VALUE (
@@ -1557,10 +1833,20 @@
         primary key (ID)
     );
 
+    create table proband_list_status_entry_visit_schedule_item (
+        PROBAND_LIST_STATUS_ENTRIES_FK BIGINT not null,
+        VISIT_SCHEDULE_ITEMS_FK BIGINT not null
+    );
+
     create table PROBAND_LIST_STATUS_LOG_LEVEL (
         ID BIGINT not null,
         LOG_LEVEL CHARACTER VARYING(1024) not null unique,
         primary key (ID)
+    );
+
+    create table proband_list_status_transition (
+        PROBAND_LIST_STATUS_TYPES_FK BIGINT not null,
+        TRANSITIONS_FK BIGINT not null
     );
 
     create table PROBAND_LIST_STATUS_TYPE (
@@ -1577,6 +1863,11 @@
         SIGNUP BOOLEAN not null,
         PERSON BOOLEAN not null,
         primary key (ID)
+    );
+
+    create table proband_list_status_type_log_level (
+        PROBAND_LIST_STATUS_TYPES_FK BIGINT not null,
+        LOG_LEVELS_FK BIGINT not null
     );
 
     create table PROBAND_STATUS_ENTRY (
@@ -1674,6 +1965,11 @@
         BLINDED BOOLEAN not null,
         CODE_FK BIGINT not null,
         primary key (ID)
+    );
+
+    create table send_department_staff_category (
+        SEND_DEPARTMENT_NOTIFICATION_TYPES_FK BIGINT not null,
+        SEND_DEPARTMENT_STAFF_CATEGORIES_FK BIGINT not null
     );
 
     create table SIGNATURE (
@@ -1837,6 +2133,11 @@
         primary key (ID)
     );
 
+    create table stratification_randomization_list_selection_set_value (
+        SELECTION_SET_VALUES_FK BIGINT not null,
+        RANDOMIZATION_LISTS_FK BIGINT not null
+    );
+
     create table STREET (
         ID BIGINT not null,
         COUNTRY_NAME CHARACTER VARYING(1024) not null,
@@ -1985,6 +2286,11 @@
         primary key (ID)
     );
 
+    create table trial_status_transition (
+        TRIAL_STATUS_TYPES_FK BIGINT not null,
+        TRANSITIONS_FK BIGINT not null
+    );
+
     create table TRIAL_STATUS_TYPE (
         ID BIGINT not null,
         COLOR CHARACTER VARYING(1024) not null,
@@ -1995,6 +2301,11 @@
         RELEVANT_FOR_COURSES BOOLEAN not null,
         NODE_STYLE_CLASS CHARACTER VARYING(1024),
         primary key (ID)
+    );
+
+    create table trial_status_type_action (
+        TRIAL_STATUS_TYPES_FK BIGINT not null,
+        ACTIONS_FK BIGINT not null
     );
 
     create table TRIAL_TAG (
@@ -2052,6 +2363,60 @@
         primary key (ID)
     );
 
+    create table users (
+        ID BIGINT not null,
+        NAME CHARACTER VARYING(1024) not null unique,
+        VERSION BIGINT not null,
+        MODIFIED_TIMESTAMP TIMESTAMP WITHOUT TIME ZONE not null,
+        LOCKED BOOLEAN not null,
+        LOCKED_UNTRUSTED BOOLEAN not null,
+        LOCALE CHARACTER VARYING(1024) not null,
+        TIME_ZONE CHARACTER VARYING(1024) not null,
+        DATE_FORMAT CHARACTER VARYING(1024),
+        DECIMAL_SEPARATOR CHARACTER VARYING(1024),
+        THEME CHARACTER VARYING(1024),
+        AUTH_METHOD CHARACTER VARYING(1024) not null,
+        SHOW_TOOLTIPS BOOLEAN not null,
+        DECRYPT BOOLEAN not null,
+        DECRYPT_UNTRUSTED BOOLEAN not null,
+        ENABLE_INVENTORY_MODULE BOOLEAN not null,
+        VISIBLE_INVENTORY_TAB_LIST CHARACTER VARYING(1024),
+        ENABLE_STAFF_MODULE BOOLEAN not null,
+        VISIBLE_STAFF_TAB_LIST CHARACTER VARYING(1024),
+        ENABLE_COURSE_MODULE BOOLEAN not null,
+        VISIBLE_COURSE_TAB_LIST CHARACTER VARYING(1024),
+        ENABLE_TRIAL_MODULE BOOLEAN not null,
+        VISIBLE_TRIAL_TAB_LIST CHARACTER VARYING(1024),
+        ENABLE_INPUT_FIELD_MODULE BOOLEAN not null,
+        VISIBLE_INPUT_FIELD_TAB_LIST CHARACTER VARYING(1024),
+        ENABLE_PROBAND_MODULE BOOLEAN not null,
+        VISIBLE_PROBAND_TAB_LIST CHARACTER VARYING(1024),
+        ENABLE_MASS_MAIL_MODULE BOOLEAN not null,
+        VISIBLE_MASS_MAIL_TAB_LIST CHARACTER VARYING(1024),
+        ENABLE_USER_MODULE BOOLEAN not null,
+        VISIBLE_USER_TAB_LIST CHARACTER VARYING(1024),
+        ENABLE_DEPARTMENT_MODULE BOOLEAN not null,
+        VISIBLE_DEPARTMENT_TAB_LIST CHARACTER VARYING(1024),
+        TAB_ORIENTATION CHARACTER VARYING(1024),
+        INHERITED_PROPERTY_LIST CHARACTER VARYING(1024),
+        INHERITED_PERMISSION_PROFILE_GROUP_LIST CHARACTER VARYING(1024),
+        DEFERRED_DELETE BOOLEAN not null,
+        DEFERRED_DELETE_REASON TEXT,
+        AUTH_PROVIDER CHARACTER VARYING(1024),
+        IDENTITY_FK BIGINT,
+        PARENT_FK BIGINT,
+        MODIFIED_USER_FK BIGINT,
+        DEPARTMENT_FK BIGINT not null,
+        KEY_PAIR_FK BIGINT unique,
+        LAST_PASSWORD_FK BIGINT,
+        primary key (ID)
+    );
+
+    create table valid_criterion_property_restriction (
+        CRITERION_PROPERTIES_FK BIGINT not null,
+        VALID_RESTRICTIONS_FK BIGINT not null
+    );
+
     create table VISIT (
         ID BIGINT not null,
         TOKEN CHARACTER VARYING(1024) not null,
@@ -2107,2192 +2472,1827 @@
         primary key (ID)
     );
 
-    create table asp_ingredient (
-        ASPS_FK BIGINT not null,
-        SUBSTANCES_FK BIGINT not null
-    );
-
-    create table course_participation_admin_self_registration_transition (
-        COURSE_PARTICIPATION_STATUS_TYPES_FK BIGINT not null,
-        ADMIN_SELF_REGISTRATION_TRANSITIONS_FK BIGINT not null
-    );
-
-    create table course_participation_admin_transition (
-        COURSE_PARTICIPATION_STATUS_TYPES_FK BIGINT not null,
-        ADMIN_TRANSITIONS_FK BIGINT not null
-    );
-
-    create table course_participation_user_self_registration_transition (
-        COURSE_PARTICIPATION_STATUS_TYPES_FK BIGINT not null,
-        USER_SELF_REGISTRATION_TRANSITIONS_FK BIGINT not null
-    );
-
-    create table course_participation_user_transition (
-        COURSE_PARTICIPATION_STATUS_TYPES_FK BIGINT not null,
-        USER_TRANSITIONS_FK BIGINT not null
-    );
-
-    create table course_renewal (
-        PRECEDING_COURSES_FK BIGINT not null,
-        RENEWALS_FK BIGINT not null,
-        primary key (RENEWALS_FK, PRECEDING_COURSES_FK)
-    );
-
-    create table ecrf (
-        ID BIGINT not null,
-        NAME CHARACTER VARYING(1024) not null,
-        TITLE TEXT not null,
-        DESCRIPTION TEXT,
-        EXTERNAL_ID CHARACTER VARYING(1024),
-        ACTIVE BOOLEAN not null,
-        REVISION CHARACTER VARYING(1024),
-        DISABLED BOOLEAN not null,
-        ENABLE_BROWSER_FIELD_CALCULATION BOOLEAN not null,
-        REPEATABLE BOOLEAN not null,
-        CHARGE DOUBLE PRECISION not null,
-        MODIFIED_TIMESTAMP TIMESTAMP WITHOUT TIME ZONE not null,
-        VERSION BIGINT not null,
-        DEFERRED_DELETE BOOLEAN not null,
-        DEFERRED_DELETE_REASON TEXT,
-        TRIAL_FK BIGINT not null,
-        MODIFIED_USER_FK BIGINT not null,
-        PROBAND_LIST_STATUS_FK BIGINT,
-        primary key (ID)
-    );
-
-    create table ecrf_chart (
-        ID BIGINT not null,
-        TITLE CHARACTER VARYING(1024) not null,
-        TYPE CHARACTER VARYING(1024) not null,
-        DEFINITION TEXT not null,
-        POSITION BIGINT not null,
-        VERSION BIGINT not null,
-        MODIFIED_TIMESTAMP TIMESTAMP WITHOUT TIME ZONE not null,
-        TRIAL_FK BIGINT not null,
-        MODIFIED_USER_FK BIGINT not null,
-        primary key (ID)
-    );
-
-    create table ecrf_field (
-        ID BIGINT not null,
-        SECTION CHARACTER VARYING(1024),
-        SERIES BOOLEAN not null,
-        POSITION BIGINT not null,
-        REF CHARACTER VARYING(1024) not null,
-        EXTERNAL_ID CHARACTER VARYING(1024),
-        DISABLED BOOLEAN not null,
-        OPTIONAL BOOLEAN not null,
-        AUDIT_TRAIL BOOLEAN not null,
-        REASON_FOR_CHANGE_REQUIRED BOOLEAN not null,
-        NOTIFY BOOLEAN not null,
-        COMMENT_L10N_KEY TEXT,
-        MODIFIED_TIMESTAMP TIMESTAMP WITHOUT TIME ZONE not null,
-        VERSION BIGINT not null,
-        JS_VARIABLE_NAME CHARACTER VARYING(1024),
-        JS_VALUE_EXPRESSION TEXT,
-        JS_OUTPUT_EXPRESSION TEXT,
-        TITLE_L10N_KEY CHARACTER VARYING(1024),
-        DEFERRED_DELETE BOOLEAN not null,
-        DEFERRED_DELETE_REASON TEXT,
-        MODIFIED_USER_FK BIGINT not null,
-        TRIAL_FK BIGINT not null,
-        ECRF_FK BIGINT not null,
-        FIELD_FK BIGINT not null,
-        primary key (ID)
-    );
-
-    create table ecrf_field_status_entry (
-        ID BIGINT not null,
-        QUEUE CHARACTER VARYING(1024) not null,
-        INDEX BIGINT,
-        REPEAT_INDEX BIGINT,
-        COMMENT TEXT,
-        MODIFIED_TIMESTAMP TIMESTAMP WITHOUT TIME ZONE not null,
-        VERSION BIGINT not null,
-        LIST_ENTRY_FK BIGINT not null,
-        ECRF_FIELD_FK BIGINT not null,
-        VISIT_FK BIGINT,
-        MODIFIED_USER_FK BIGINT not null,
-        STATUS_FK BIGINT not null,
-        primary key (ID)
-    );
-
-    create table ecrf_field_status_transition (
-        E_C_R_F_FIELD_STATUS_TYPES_FK BIGINT not null,
-        TRANSITIONS_FK BIGINT not null
-    );
-
-    create table ecrf_field_status_type (
-        ID BIGINT not null,
-        QUEUE CHARACTER VARYING(1024) not null,
-        COLOR CHARACTER VARYING(1024) not null,
-        INITIAL BOOLEAN not null,
-        UPDATED BOOLEAN not null,
-        PROPOSED BOOLEAN not null,
-        RESOLVED BOOLEAN not null,
-        UNLOCK_VALUE BOOLEAN not null,
-        NAME_L10N_KEY CHARACTER VARYING(1024) not null unique,
-        COMMENT_REQUIRED BOOLEAN not null,
-        VALIDATION_SUCCESS BOOLEAN not null,
-        VALIDATION_ERROR BOOLEAN not null,
-        VALIDATION_FAILED BOOLEAN not null,
-        primary key (ID)
-    );
-
-    create table ecrf_field_value (
-        ID BIGINT not null,
-        INDEX BIGINT,
-        REPEAT_INDEX BIGINT,
-        MODIFIED_TIMESTAMP TIMESTAMP WITHOUT TIME ZONE not null,
-        VERSION BIGINT not null,
-        REASON_FOR_CHANGE TEXT,
-        CHANGE_COMMENT TEXT,
-        LIST_ENTRY_FK BIGINT not null,
-        ECRF_FIELD_FK BIGINT not null,
-        VISIT_FK BIGINT,
-        VALUE_FK BIGINT not null unique,
-        MODIFIED_USER_FK BIGINT not null,
-        primary key (ID)
-    );
-
-    create table ecrf_group (
-        ECRFS_FK BIGINT not null,
-        GROUPS_FK BIGINT not null
-    );
-
-    create table ecrf_status_action (
-        ID BIGINT not null,
-        ACTION CHARACTER VARYING(1024) not null unique,
-        primary key (ID)
-    );
-
-    create table ecrf_status_entry (
-        ID BIGINT not null,
-        MODIFIED_TIMESTAMP TIMESTAMP WITHOUT TIME ZONE not null,
-        VERSION BIGINT not null,
-        VALIDATION_STATUS CHARACTER VARYING(1024) not null,
-        VALIDATION_TIMESTAMP TIMESTAMP WITHOUT TIME ZONE,
-        VALIDATION_RESPONSE_MSG CHARACTER VARYING(1024),
-        REPEAT_INDEX BIGINT,
-        MODIFIED_USER_FK BIGINT not null,
-        LIST_ENTRY_FK BIGINT not null,
-        STATUS_FK BIGINT not null,
-        ECRF_FK BIGINT not null,
-        VISIT_FK BIGINT,
-        primary key (ID)
-    );
-
-    create table ecrf_status_transition (
-        E_C_R_F_STATUS_TYPES_FK BIGINT not null,
-        TRANSITIONS_FK BIGINT not null
-    );
-
-    create table ecrf_status_type (
-        ID BIGINT not null,
-        COLOR CHARACTER VARYING(1024) not null,
-        INITIAL BOOLEAN not null,
-        NAME_L10N_KEY CHARACTER VARYING(1024) not null unique,
-        VALUE_LOCKDOWN BOOLEAN not null,
-        FIELD_STATUS_LOCKDOWN BOOLEAN not null,
-        NODE_STYLE_CLASS CHARACTER VARYING(1024),
-        APPLY_ECRF_PROBAND_LIST_STATUS BOOLEAN not null,
-        AUDIT_TRAIL BOOLEAN not null,
-        REASON_FOR_CHANGE_REQUIRED BOOLEAN not null,
-        VALIDATED BOOLEAN not null,
-        REVIEW BOOLEAN not null,
-        VERIFIED BOOLEAN not null,
-        DONE BOOLEAN not null,
-        primary key (ID)
-    );
-
-    create table ecrf_status_type_action (
-        E_C_R_F_STATUS_TYPES_FK BIGINT not null,
-        ACTIONS_FK BIGINT not null
-    );
-
-    create table ecrf_visit (
-        ECRFS_FK BIGINT not null,
-        VISITS_FK BIGINT not null
-    );
-
-    create table file_department (
-        FILES_FK BIGINT not null,
-        DEPARTMENTS_FK BIGINT not null
-    );
-
-    create table hyperlink_department (
-        HYPERLINKS_FK BIGINT not null,
-        DEPARTMENTS_FK BIGINT not null
-    );
-
-    create table input_field_allowed_mime_type (
-        INPUT_FIELDS_FK BIGINT not null,
-        ALLOWED_MIME_TYPES_FK BIGINT not null
-    );
-
-    create table inquiry_visit (
-        INQUIRIES_FK BIGINT not null,
-        VISITS_FK BIGINT not null
-    );
-
-    create table input_field_value_selection (
-        INPUT_FIELD_VALUES_FK BIGINT not null,
-        SELECTION_VALUES_FK BIGINT not null
-    );
-
-    create table mass_mail_ecrf (
-        ECRFS_FK BIGINT not null,
-        MASS_MAILS_FK BIGINT not null
-    );
-
-    create table mass_mail_ecrf_status (
-        MASS_MAILS_FK BIGINT not null,
-        ECRF_STATES_FK BIGINT not null
-    );
-
-    create table mass_mail_proband_list_status (
-        MASS_MAILS_FK BIGINT not null,
-        PROBAND_LIST_STATES_FK BIGINT not null
-    );
-
-    create table mass_mail_status_transition (
-        MASS_MAIL_STATUS_TYPES_FK BIGINT not null,
-        TRANSITIONS_FK BIGINT not null
-    );
-
-    create table mass_mail_visit_schedule_item (
-        MASS_MAILS_FK BIGINT not null,
-        VISIT_SCHEDULE_ITEMS_FK BIGINT not null
-    );
-
-    create table medication_ingredient (
-        SUBSTANCES_FK BIGINT not null,
-        MEDICATIONS_FK BIGINT not null
-    );
-
-    create table privacy_consent_status_transition (
-        PRIVACY_CONSENT_STATUS_TYPES_FK BIGINT not null,
-        TRANSITIONS_FK BIGINT not null
-    );
-
-    create table proband_children (
-        PARENTS_FK BIGINT not null,
-        CHILDREN_FK BIGINT not null,
-        primary key (CHILDREN_FK, PARENTS_FK)
-    );
-
-    create table proband_list_status_entry_visit_schedule_item (
-        PROBAND_LIST_STATUS_ENTRIES_FK BIGINT not null,
-        VISIT_SCHEDULE_ITEMS_FK BIGINT not null
-    );
-
-    create table proband_list_status_transition (
-        PROBAND_LIST_STATUS_TYPES_FK BIGINT not null,
-        TRANSITIONS_FK BIGINT not null
-    );
-
-    create table proband_list_status_type_log_level (
-        PROBAND_LIST_STATUS_TYPES_FK BIGINT not null,
-        LOG_LEVELS_FK BIGINT not null
-    );
-
-    create table send_department_staff_category (
-        SEND_DEPARTMENT_NOTIFICATION_TYPES_FK BIGINT not null,
-        SEND_DEPARTMENT_STAFF_CATEGORIES_FK BIGINT not null
-    );
-
-    create table stratification_randomization_list_selection_set_value (
-        SELECTION_SET_VALUES_FK BIGINT not null,
-        RANDOMIZATION_LISTS_FK BIGINT not null
-    );
-
-    create table trial_status_transition (
-        TRIAL_STATUS_TYPES_FK BIGINT not null,
-        TRANSITIONS_FK BIGINT not null
-    );
-
-    create table trial_status_type_action (
-        TRIAL_STATUS_TYPES_FK BIGINT not null,
-        ACTIONS_FK BIGINT not null
-    );
-
-    create table users (
-        ID BIGINT not null,
-        NAME CHARACTER VARYING(1024) not null unique,
-        VERSION BIGINT not null,
-        MODIFIED_TIMESTAMP TIMESTAMP WITHOUT TIME ZONE not null,
-        LOCKED BOOLEAN not null,
-        LOCKED_UNTRUSTED BOOLEAN not null,
-        LOCALE CHARACTER VARYING(1024) not null,
-        TIME_ZONE CHARACTER VARYING(1024) not null,
-        DATE_FORMAT CHARACTER VARYING(1024),
-        DECIMAL_SEPARATOR CHARACTER VARYING(1024),
-        THEME CHARACTER VARYING(1024),
-        AUTH_METHOD CHARACTER VARYING(1024) not null,
-        SHOW_TOOLTIPS BOOLEAN not null,
-        DECRYPT BOOLEAN not null,
-        DECRYPT_UNTRUSTED BOOLEAN not null,
-        ENABLE_INVENTORY_MODULE BOOLEAN not null,
-        VISIBLE_INVENTORY_TAB_LIST CHARACTER VARYING(1024),
-        ENABLE_STAFF_MODULE BOOLEAN not null,
-        VISIBLE_STAFF_TAB_LIST CHARACTER VARYING(1024),
-        ENABLE_COURSE_MODULE BOOLEAN not null,
-        VISIBLE_COURSE_TAB_LIST CHARACTER VARYING(1024),
-        ENABLE_TRIAL_MODULE BOOLEAN not null,
-        VISIBLE_TRIAL_TAB_LIST CHARACTER VARYING(1024),
-        ENABLE_INPUT_FIELD_MODULE BOOLEAN not null,
-        VISIBLE_INPUT_FIELD_TAB_LIST CHARACTER VARYING(1024),
-        ENABLE_PROBAND_MODULE BOOLEAN not null,
-        VISIBLE_PROBAND_TAB_LIST CHARACTER VARYING(1024),
-        ENABLE_MASS_MAIL_MODULE BOOLEAN not null,
-        VISIBLE_MASS_MAIL_TAB_LIST CHARACTER VARYING(1024),
-        ENABLE_USER_MODULE BOOLEAN not null,
-        VISIBLE_USER_TAB_LIST CHARACTER VARYING(1024),
-        ENABLE_DEPARTMENT_MODULE BOOLEAN not null,
-        VISIBLE_DEPARTMENT_TAB_LIST CHARACTER VARYING(1024),
-        TAB_ORIENTATION CHARACTER VARYING(1024),
-        INHERITED_PROPERTY_LIST CHARACTER VARYING(1024),
-        INHERITED_PERMISSION_PROFILE_GROUP_LIST CHARACTER VARYING(1024),
-        DEFERRED_DELETE BOOLEAN not null,
-        DEFERRED_DELETE_REASON TEXT,
-        AUTH_PROVIDER CHARACTER VARYING(1024),
-        IDENTITY_FK BIGINT,
-        PARENT_FK BIGINT,
-        MODIFIED_USER_FK BIGINT,
-        DEPARTMENT_FK BIGINT not null,
-        KEY_PAIR_FK BIGINT unique,
-        LAST_PASSWORD_FK BIGINT,
-        primary key (ID)
-    );
-
-    create table valid_criterion_property_restriction (
-        CRITERION_PROPERTIES_FK BIGINT not null,
-        VALID_RESTRICTIONS_FK BIGINT not null
-    );
-
-    alter table ALPHA_ID 
-        add constraint ALPHA_ID_SYSTEMATICS_FKC 
-        foreign key (SYSTEMATICS_FK) 
-        references ICD_SYST;
-
-    alter table ANIMAL_CONTACT_PARTICULARS 
-        add constraint ANIMAL_CONTACT_PARTICULARS_CONTENT_TYPE_FKC 
-        foreign key (CONTENT_TYPE_FK) 
-        references MIME_TYPE;
-
-    alter table ASP_ATC_CODE 
-        add constraint ASP_ATC_CODE_ASP_FKC 
-        foreign key (ASP_FK) 
-        references ASP;
-
-    alter table AUTH_TOKEN 
-        add constraint AUTH_TOKEN_PASSWORD_FKC 
-        foreign key (PASSWORD_FK) 
-        references PASSWORD;
-
-    alter table BANK_ACCOUNT 
-        add constraint BANK_ACCOUNT_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table BANK_ACCOUNT 
-        add constraint BANK_ACCOUNT_PROBAND_FKC 
-        foreign key (PROBAND_FK) 
-        references PROBAND;
-
-    alter table BUNDLE_TEXT 
-        add constraint BUNDLE_TEXT_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table BUNDLE_TEXT 
-        add constraint BUNDLE_TEXT_DEPARTMENT_FKC 
-        foreign key (DEPARTMENT_FK) 
-        references DEPARTMENT;
-
-    alter table CATEGORY_PRESET 
-        add constraint CATEGORY_PRESET_DUTY_ROSTER_CALENDAR_FILTER_USER_FKC 
-        foreign key (DUTY_ROSTER_CALENDAR_FILTER_USER_FK) 
-        references users;
-
-    alter table CATEGORY_PRESET 
-        add constraint CATEGORY_PRESET_INVENTORY_BOOKING_CALENDAR_FILTER_USER_FKC 
-        foreign key (INVENTORY_BOOKING_CALENDAR_FILTER_USER_FK) 
-        references users;
-
-    alter table COURSE 
-        add constraint COURSE_CV_SECTION_PRESET_FKC 
-        foreign key (CV_SECTION_PRESET_FK) 
-        references CV_SECTION;
-
-    alter table COURSE 
-        add constraint COURSE_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table COURSE 
-        add constraint COURSE_INSTITUTION_FKC 
-        foreign key (INSTITUTION_FK) 
-        references STAFF;
-
-    alter table COURSE 
-        add constraint COURSE_TRAINING_RECORD_SECTION_PRESET_FKC 
-        foreign key (TRAINING_RECORD_SECTION_PRESET_FK) 
-        references TRAINING_RECORD_SECTION;
-
-    alter table COURSE 
-        add constraint COURSE_TRIAL_FKC 
-        foreign key (TRIAL_FK) 
-        references TRIAL;
-
-    alter table COURSE 
-        add constraint COURSE_CATEGORY_FKC 
-        foreign key (CATEGORY_FK) 
-        references COURSE_CATEGORY;
-
-    alter table COURSE 
-        add constraint COURSE_DEPARTMENT_FKC 
-        foreign key (DEPARTMENT_FK) 
-        references DEPARTMENT;
-
-    alter table COURSE_PARTICIPATION_STATUS_ENTRY 
-        add constraint COURSE_PARTICIPATION_STATUS_ENTRY_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table COURSE_PARTICIPATION_STATUS_ENTRY 
-        add constraint COURSE_PARTICIPATION_STATUS_ENTRY_TRAINING_RECORD_SECTION_FC 
-        foreign key (TRAINING_RECORD_SECTION_FK) 
-        references TRAINING_RECORD_SECTION;
-
-    alter table COURSE_PARTICIPATION_STATUS_ENTRY 
-        add constraint COURSE_PARTICIPATION_STATUS_ENTRY_CV_SECTION_FKC 
-        foreign key (CV_SECTION_FK) 
-        references CV_SECTION;
-
-    alter table COURSE_PARTICIPATION_STATUS_ENTRY 
-        add constraint COURSE_PARTICIPATION_STATUS_ENTRY_CONTENT_TYPE_FKC 
-        foreign key (CONTENT_TYPE_FK) 
-        references MIME_TYPE;
-
-    alter table COURSE_PARTICIPATION_STATUS_ENTRY 
-        add constraint COURSE_PARTICIPATION_STATUS_ENTRY_COURSE_FKC 
-        foreign key (COURSE_FK) 
-        references COURSE;
-
-    alter table COURSE_PARTICIPATION_STATUS_ENTRY 
-        add constraint COURSE_PARTICIPATION_STATUS_ENTRY_STATUS_FKC 
-        foreign key (STATUS_FK) 
-        references COURSE_PARTICIPATION_STATUS_TYPE;
-
-    alter table COURSE_PARTICIPATION_STATUS_ENTRY 
-        add constraint COURSE_PARTICIPATION_STATUS_ENTRY_STAFF_FKC 
-        foreign key (STAFF_FK) 
-        references STAFF;
-
-    alter table CRITERIA 
-        add constraint CRITERIA_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table CRITERION 
-        add constraint CRITERION_CRITERIA_FKC 
-        foreign key (CRITERIA_FK) 
-        references CRITERIA;
-
-    alter table CV_POSITION 
-        add constraint CV_POSITION_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table CV_POSITION 
-        add constraint CV_POSITION_INSTITUTION_FKC 
-        foreign key (INSTITUTION_FK) 
-        references STAFF;
-
-    alter table CV_POSITION 
-        add constraint CV_POSITION_STAFF_FKC 
-        foreign key (STAFF_FK) 
-        references STAFF;
-
-    alter table CV_POSITION 
-        add constraint CV_POSITION_SECTION_FKC 
-        foreign key (SECTION_FK) 
-        references CV_SECTION;
-
-    alter table DATA_TABLE_COLUMN 
-        add constraint DATA_TABLE_COLUMN_USER_FKC 
-        foreign key (USER_FK) 
-        references users;
-
-    alter table DEPARTMENT 
-        add constraint DEPARTMENT_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table DIAGNOSIS 
-        add constraint DIAGNOSIS_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table DIAGNOSIS 
-        add constraint DIAGNOSIS_PROBAND_FKC 
-        foreign key (PROBAND_FK) 
-        references PROBAND;
-
-    alter table DIAGNOSIS 
-        add constraint DIAGNOSIS_CODE_FKC 
-        foreign key (CODE_FK) 
-        references ALPHA_ID;
-
-    alter table DUTY_ROSTER_TURN 
-        add constraint DUTY_ROSTER_TURN_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table DUTY_ROSTER_TURN 
-        add constraint DUTY_ROSTER_TURN_VISIT_SCHEDULE_ITEM_FKC 
-        foreign key (VISIT_SCHEDULE_ITEM_FK) 
-        references VISIT_SCHEDULE_ITEM;
-
-    alter table DUTY_ROSTER_TURN 
-        add constraint DUTY_ROSTER_TURN_STAFF_FKC 
-        foreign key (STAFF_FK) 
-        references STAFF;
-
-    alter table DUTY_ROSTER_TURN 
-        add constraint DUTY_ROSTER_TURN_TRIAL_FKC 
-        foreign key (TRIAL_FK) 
-        references TRIAL;
-
-    alter table FILE 
-        add constraint FILE_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table FILE 
-        add constraint FILE_INVENTORY_FKC 
-        foreign key (INVENTORY_FK) 
-        references INVENTORY;
-
-    alter table FILE 
-        add constraint FILE_PROBAND_FKC 
-        foreign key (PROBAND_FK) 
-        references PROBAND;
-
-    alter table FILE 
-        add constraint FILE_CONTENT_TYPE_FKC 
-        foreign key (CONTENT_TYPE_FK) 
-        references MIME_TYPE;
-
-    alter table FILE 
-        add constraint FILE_COURSE_FKC 
-        foreign key (COURSE_FK) 
-        references COURSE;
-
-    alter table FILE 
-        add constraint FILE_STAFF_FKC 
-        foreign key (STAFF_FK) 
-        references STAFF;
-
-    alter table FILE 
-        add constraint FILE_TRIAL_FKC 
-        foreign key (TRIAL_FK) 
-        references TRIAL;
-
-    alter table FILE 
-        add constraint FILE_MASS_MAIL_FKC 
-        foreign key (MASS_MAIL_FK) 
-        references MASS_MAIL;
-
-    alter table FILE 
-        add constraint FILE_DEPARTMENT_FKC 
-        foreign key (DEPARTMENT_FK) 
-        references DEPARTMENT;
-
-    alter table HYPERLINK 
-        add constraint HYPERLINK_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table HYPERLINK 
-        add constraint HYPERLINK_INVENTORY_FKC 
-        foreign key (INVENTORY_FK) 
-        references INVENTORY;
-
-    alter table HYPERLINK 
-        add constraint HYPERLINK_COURSE_FKC 
-        foreign key (COURSE_FK) 
-        references COURSE;
-
-    alter table HYPERLINK 
-        add constraint HYPERLINK_STAFF_FKC 
-        foreign key (STAFF_FK) 
-        references STAFF;
-
-    alter table HYPERLINK 
-        add constraint HYPERLINK_TRIAL_FKC 
-        foreign key (TRIAL_FK) 
-        references TRIAL;
-
-    alter table HYPERLINK 
-        add constraint HYPERLINK_CATEGORY_FKC 
-        foreign key (CATEGORY_FK) 
-        references HYPERLINK_CATEGORY;
-
-    alter table ICD_SYST_BLOCK 
-        add constraint ICD_SYST_BLOCK_ICD_SYST_FKC 
-        foreign key (ICD_SYST_FK) 
-        references ICD_SYST;
-
-    alter table ICD_SYST_CATEGORY 
-        add constraint ICD_SYST_CATEGORY_ICD_SYST_FKC 
-        foreign key (ICD_SYST_FK) 
-        references ICD_SYST;
-
-    alter table ICD_SYST_MODIFIER 
-        add constraint ICD_SYST_MODIFIER_ICD_SYST_CATEGORY_FKC 
-        foreign key (ICD_SYST_CATEGORY_FK) 
-        references ICD_SYST_CATEGORY;
-
-    alter table INPUT_FIELD 
-        add constraint INPUT_FIELD_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table INPUT_FIELD 
-        add constraint INPUT_FIELD_CONTENT_TYPE_FKC 
-        foreign key (CONTENT_TYPE_FK) 
-        references MIME_TYPE;
-
-    alter table INPUT_FIELD_SELECTION_SET_VALUE 
-        add constraint INPUT_FIELD_SELECTION_SET_VALUE_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table INPUT_FIELD_SELECTION_SET_VALUE 
-        add constraint INPUT_FIELD_SELECTION_SET_VALUE_FIELD_FKC 
-        foreign key (FIELD_FK) 
-        references INPUT_FIELD;
-
-    alter table INPUT_FIELD_UNIT 
-        add constraint INPUT_FIELD_UNIT_FIELD_FKC 
-        foreign key (FIELD_FK) 
-        references INPUT_FIELD;
-
-    alter table INPUT_FIELD_UNIT 
-        add constraint INPUT_FIELD_UNIT_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table INPUT_FIELD_VALUE 
-        add constraint INPUT_FIELD_VALUE_FILE_VALUE_FKC 
-        foreign key (FILE_VALUE_FK) 
-        references FILE;
-
-    alter table INPUT_FIELD_VALUE 
-        add constraint INPUT_FIELD_VALUE_UNIT_FKC 
-        foreign key (UNIT_FK) 
-        references INPUT_FIELD_UNIT;
-
-    alter table INQUIRY 
-        add constraint INQUIRY_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table INQUIRY 
-        add constraint INQUIRY_FIELD_FKC 
-        foreign key (FIELD_FK) 
-        references INPUT_FIELD;
-
-    alter table INQUIRY 
-        add constraint INQUIRY_TRIAL_FKC 
-        foreign key (TRIAL_FK) 
-        references TRIAL;
-
-    alter table INQUIRY_VALUE 
-        add constraint INQUIRY_VALUE_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table INQUIRY_VALUE 
-        add constraint INQUIRY_VALUE_VALUE_FKC 
-        foreign key (VALUE_FK) 
-        references INPUT_FIELD_VALUE;
-
-    alter table INQUIRY_VALUE 
-        add constraint INQUIRY_VALUE_PROBAND_FKC 
-        foreign key (PROBAND_FK) 
-        references PROBAND;
-
-    alter table INQUIRY_VALUE 
-        add constraint INQUIRY_VALUE_INQUIRY_FKC 
-        foreign key (INQUIRY_FK) 
-        references INQUIRY;
-
-    alter table INQUIRY_VALUE 
-        add constraint INQUIRY_VALUE_VISIT_FKC 
-        foreign key (VISIT_FK) 
-        references VISIT;
-
-    alter table inquiry_visit 
-        add constraint INQUIRY_VISITS_FKC 
-        foreign key (VISITS_FK) 
-        references VISIT;
-
-    alter table inquiry_visit 
-        add constraint VISIT_INQUIRIES_FKC 
-        foreign key (INQUIRIES_FK) 
-        references INQUIRY;
-
-    alter table INVENTORY 
-        add constraint INVENTORY_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table INVENTORY 
-        add constraint INVENTORY_OWNER_FKC 
-        foreign key (OWNER_FK) 
-        references STAFF;
-
-    alter table INVENTORY 
-        add constraint INVENTORY_PARENT_FKC 
-        foreign key (PARENT_FK) 
-        references INVENTORY;
-
-    alter table INVENTORY 
-        add constraint INVENTORY_CATEGORY_FKC 
-        foreign key (CATEGORY_FK) 
-        references INVENTORY_CATEGORY;
-
-    alter table INVENTORY 
-        add constraint INVENTORY_DEPARTMENT_FKC 
-        foreign key (DEPARTMENT_FK) 
-        references DEPARTMENT;
-
-    alter table INVENTORY_BOOKING 
-        add constraint INVENTORY_BOOKING_INVENTORY_FKC 
-        foreign key (INVENTORY_FK) 
-        references INVENTORY;
-
-    alter table INVENTORY_BOOKING 
-        add constraint INVENTORY_BOOKING_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table INVENTORY_BOOKING 
-        add constraint INVENTORY_BOOKING_PROBAND_FKC 
-        foreign key (PROBAND_FK) 
-        references PROBAND;
-
-    alter table INVENTORY_BOOKING 
-        add constraint INVENTORY_BOOKING_ON_BEHALF_OF_FKC 
-        foreign key (ON_BEHALF_OF_FK) 
-        references STAFF;
-
-    alter table INVENTORY_BOOKING 
-        add constraint INVENTORY_BOOKING_COURSE_FKC 
-        foreign key (COURSE_FK) 
-        references COURSE;
-
-    alter table INVENTORY_BOOKING 
-        add constraint INVENTORY_BOOKING_TRIAL_FKC 
-        foreign key (TRIAL_FK) 
-        references TRIAL;
-
-    alter table INVENTORY_STATUS_ENTRY 
-        add constraint INVENTORY_STATUS_ENTRY_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table INVENTORY_STATUS_ENTRY 
-        add constraint INVENTORY_STATUS_ENTRY_INVENTORY_FKC 
-        foreign key (INVENTORY_FK) 
-        references INVENTORY;
-
-    alter table INVENTORY_STATUS_ENTRY 
-        add constraint INVENTORY_STATUS_ENTRY_ORIGINATOR_FKC 
-        foreign key (ORIGINATOR_FK) 
-        references STAFF;
-
-    alter table INVENTORY_STATUS_ENTRY 
-        add constraint INVENTORY_STATUS_ENTRY_TYPE_FKC 
-        foreign key (TYPE_FK) 
-        references INVENTORY_STATUS_TYPE;
-
-    alter table INVENTORY_STATUS_ENTRY 
-        add constraint INVENTORY_STATUS_ENTRY_ADDRESSEE_FKC 
-        foreign key (ADDRESSEE_FK) 
-        references STAFF;
-
-    alter table INVENTORY_TAG_VALUE 
-        add constraint INVENTORY_TAG_VALUE_INVENTORY_FKC 
-        foreign key (INVENTORY_FK) 
-        references INVENTORY;
-
-    alter table INVENTORY_TAG_VALUE 
-        add constraint INVENTORY_TAG_VALUE_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table INVENTORY_TAG_VALUE 
-        add constraint INVENTORY_TAG_VALUE_TAG_FKC 
-        foreign key (TAG_FK) 
-        references INVENTORY_TAG;
-
-    alter table JOB 
-        add constraint JOB_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table JOB 
-        add constraint JOB_INPUT_FIELD_FKC 
-        foreign key (INPUT_FIELD_FK) 
-        references INPUT_FIELD;
-
-    alter table JOB 
-        add constraint JOB_PROBAND_FKC 
-        foreign key (PROBAND_FK) 
-        references PROBAND;
-
-    alter table JOB 
-        add constraint JOB_CONTENT_TYPE_FKC 
-        foreign key (CONTENT_TYPE_FK) 
-        references MIME_TYPE;
-
-    alter table JOB 
-        add constraint JOB_CRITERIA_FKC 
-        foreign key (CRITERIA_FK) 
-        references CRITERIA;
-
-    alter table JOB 
-        add constraint JOB_TRIAL_FKC 
-        foreign key (TRIAL_FK) 
-        references TRIAL;
-
-    alter table JOB 
-        add constraint JOB_TYPE_FKC 
-        foreign key (TYPE_FK) 
-        references JOB_TYPE;
-
-    alter table JOB 
-        add constraint JOB_DEPARTMENT_FKC 
-        foreign key (DEPARTMENT_FK) 
-        references DEPARTMENT;
-
-    alter table JOB_TYPE 
-        add constraint JOB_TYPE_TRIAL_FKC 
-        foreign key (TRIAL_FK) 
-        references TRIAL;
-
-    alter table JOURNAL_ENTRY 
-        add constraint JOURNAL_ENTRY_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table JOURNAL_ENTRY 
-        add constraint JOURNAL_ENTRY_INVENTORY_FKC 
-        foreign key (INVENTORY_FK) 
-        references INVENTORY;
-
-    alter table JOURNAL_ENTRY 
-        add constraint JOURNAL_ENTRY_INPUT_FIELD_FKC 
-        foreign key (INPUT_FIELD_FK) 
-        references INPUT_FIELD;
-
-    alter table JOURNAL_ENTRY 
-        add constraint JOURNAL_ENTRY_PROBAND_FKC 
-        foreign key (PROBAND_FK) 
-        references PROBAND;
-
-    alter table JOURNAL_ENTRY 
-        add constraint JOURNAL_ENTRY_USER_FKC 
-        foreign key (USER_FK) 
-        references users;
-
-    alter table JOURNAL_ENTRY 
-        add constraint JOURNAL_ENTRY_COURSE_FKC 
-        foreign key (COURSE_FK) 
-        references COURSE;
-
-    alter table JOURNAL_ENTRY 
-        add constraint JOURNAL_ENTRY_CRITERIA_FKC 
-        foreign key (CRITERIA_FK) 
-        references CRITERIA;
-
-    alter table JOURNAL_ENTRY 
-        add constraint JOURNAL_ENTRY_STAFF_FKC 
-        foreign key (STAFF_FK) 
-        references STAFF;
-
-    alter table JOURNAL_ENTRY 
-        add constraint JOURNAL_ENTRY_TRIAL_FKC 
-        foreign key (TRIAL_FK) 
-        references TRIAL;
-
-    alter table JOURNAL_ENTRY 
-        add constraint JOURNAL_ENTRY_CATEGORY_FKC 
-        foreign key (CATEGORY_FK) 
-        references JOURNAL_CATEGORY;
-
-    alter table JOURNAL_ENTRY 
-        add constraint JOURNAL_ENTRY_MASS_MAIL_FKC 
-        foreign key (MASS_MAIL_FK) 
-        references MASS_MAIL;
-
-    alter table JOURNAL_ENTRY 
-        add constraint JOURNAL_ENTRY_DEPARTMENT_FKC 
-        foreign key (DEPARTMENT_FK) 
-        references DEPARTMENT;
-
-    alter table KEY_PAIR 
-        add constraint KEY_PAIR_OWNER_FKC 
-        foreign key (OWNER_FK) 
-        references users;
-
-    alter table LECTURER 
-        add constraint LECTURER_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table LECTURER 
-        add constraint LECTURER_COMPETENCE_FKC 
-        foreign key (COMPETENCE_FK) 
-        references LECTURER_COMPETENCE;
-
-    alter table LECTURER 
-        add constraint LECTURER_COURSE_FKC 
-        foreign key (COURSE_FK) 
-        references COURSE;
-
-    alter table LECTURER 
-        add constraint LECTURER_STAFF_FKC 
-        foreign key (STAFF_FK) 
-        references STAFF;
-
-    alter table MAINTENANCE_SCHEDULE_ITEM 
-        add constraint MAINTENANCE_SCHEDULE_ITEM_INVENTORY_FKC 
-        foreign key (INVENTORY_FK) 
-        references INVENTORY;
-
-    alter table MAINTENANCE_SCHEDULE_ITEM 
-        add constraint MAINTENANCE_SCHEDULE_ITEM_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table MAINTENANCE_SCHEDULE_ITEM 
-        add constraint MAINTENANCE_SCHEDULE_ITEM_RESPONSIBLE_PERSON_FKC 
-        foreign key (RESPONSIBLE_PERSON_FK) 
-        references STAFF;
-
-    alter table MAINTENANCE_SCHEDULE_ITEM 
-        add constraint MAINTENANCE_SCHEDULE_ITEM_COMPANY_CONTACT_FKC 
-        foreign key (COMPANY_CONTACT_FK) 
-        references STAFF;
-
-    alter table MAINTENANCE_SCHEDULE_ITEM 
-        add constraint MAINTENANCE_SCHEDULE_ITEM_TYPE_FKC 
-        foreign key (TYPE_FK) 
-        references MAINTENANCE_TYPE;
-
-    alter table MAINTENANCE_SCHEDULE_ITEM 
-        add constraint MAINTENANCE_SCHEDULE_ITEM_RESPONSIBLE_PERSON_PROXY_FKC 
-        foreign key (RESPONSIBLE_PERSON_PROXY_FK) 
-        references STAFF;
-
-    alter table MASS_MAIL 
-        add constraint MASS_MAIL_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table MASS_MAIL 
-        add constraint MASS_MAIL_STATUS_FKC 
-        foreign key (STATUS_FK) 
-        references MASS_MAIL_STATUS_TYPE;
-
-    alter table MASS_MAIL 
-        add constraint MASS_MAIL_TRIAL_FKC 
-        foreign key (TRIAL_FK) 
-        references TRIAL;
-
-    alter table MASS_MAIL 
-        add constraint MASS_MAIL_TYPE_FKC 
-        foreign key (TYPE_FK) 
-        references MASS_MAIL_TYPE;
-
-    alter table MASS_MAIL 
-        add constraint MASS_MAIL_DEPARTMENT_FKC 
-        foreign key (DEPARTMENT_FK) 
-        references DEPARTMENT;
-
-    alter table MASS_MAIL_RECIPIENT 
-        add constraint MASS_MAIL_RECIPIENT_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table MASS_MAIL_RECIPIENT 
-        add constraint MASS_MAIL_RECIPIENT_PROBAND_FKC 
-        foreign key (PROBAND_FK) 
-        references PROBAND;
-
-    alter table MASS_MAIL_RECIPIENT 
-        add constraint MASS_MAIL_RECIPIENT_MASS_MAIL_FKC 
-        foreign key (MASS_MAIL_FK) 
-        references MASS_MAIL;
-
-    alter table MEDICATION 
-        add constraint MEDICATION_PROCEDURE_FKC 
-        foreign key (PROCEDURE_FK) 
-        references PROCEDURE;
-
-    alter table MEDICATION 
-        add constraint MEDICATION_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table MEDICATION 
-        add constraint MEDICATION_PROBAND_FKC 
-        foreign key (PROBAND_FK) 
-        references PROBAND;
-
-    alter table MEDICATION 
-        add constraint MEDICATION_ASP_FKC 
-        foreign key (ASP_FK) 
-        references ASP;
-
-    alter table MEDICATION 
-        add constraint MEDICATION_DIAGNOSIS_FKC 
-        foreign key (DIAGNOSIS_FK) 
-        references DIAGNOSIS;
-
-    alter table MONEY_TRANSFER 
-        add constraint MONEY_TRANSFER_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table MONEY_TRANSFER 
-        add constraint MONEY_TRANSFER_PROBAND_FKC 
-        foreign key (PROBAND_FK) 
-        references PROBAND;
-
-    alter table MONEY_TRANSFER 
-        add constraint MONEY_TRANSFER_BANK_ACCOUNT_FKC 
-        foreign key (BANK_ACCOUNT_FK) 
-        references BANK_ACCOUNT;
-
-    alter table MONEY_TRANSFER 
-        add constraint MONEY_TRANSFER_TRIAL_FKC 
-        foreign key (TRIAL_FK) 
-        references TRIAL;
-
-    alter table NOTIFICATION 
-        add constraint NOTIFICATION_INVENTORY_STATUS_ENTRY_FKC 
-        foreign key (INVENTORY_STATUS_ENTRY_FK) 
-        references INVENTORY_STATUS_ENTRY;
-
-    alter table NOTIFICATION 
-        add constraint NOTIFICATION_PROBAND_FKC 
-        foreign key (PROBAND_FK) 
-        references PROBAND;
-
-    alter table NOTIFICATION 
-        add constraint NOTIFICATION_MAINTENANCE_SCHEDULE_ITEM_FKC 
-        foreign key (MAINTENANCE_SCHEDULE_ITEM_FK) 
-        references MAINTENANCE_SCHEDULE_ITEM;
-
-    alter table NOTIFICATION 
-        add constraint NOTIFICATION_PASSWORD_FKC 
-        foreign key (PASSWORD_FK) 
-        references PASSWORD;
-
-    alter table NOTIFICATION 
-        add constraint NOTIFICATION_VISIT_SCHEDULE_ITEM_FKC 
-        foreign key (VISIT_SCHEDULE_ITEM_FK) 
-        references VISIT_SCHEDULE_ITEM;
-
-    alter table NOTIFICATION 
-        add constraint NOTIFICATION_USER_FKC 
-        foreign key (USER_FK) 
-        references users;
-
-    alter table NOTIFICATION 
-        add constraint NOTIFICATION_ECRF_STATUS_ENTRY_FKC 
-        foreign key (ECRF_STATUS_ENTRY_FK) 
-        references ecrf_status_entry;
-
-    alter table NOTIFICATION 
-        add constraint NOTIFICATION_COURSE_PARTICIPATION_STATUS_ENTRY_FKC 
-        foreign key (COURSE_PARTICIPATION_STATUS_ENTRY_FK) 
-        references COURSE_PARTICIPATION_STATUS_ENTRY;
-
-    alter table NOTIFICATION 
-        add constraint NOTIFICATION_ECRF_FIELD_STATUS_ENTRY_FKC 
-        foreign key (ECRF_FIELD_STATUS_ENTRY_FK) 
-        references ecrf_field_status_entry;
-
-    alter table NOTIFICATION 
-        add constraint NOTIFICATION_STAFF_FKC 
-        foreign key (STAFF_FK) 
-        references STAFF;
-
-    alter table NOTIFICATION 
-        add constraint NOTIFICATION_TRIAL_FKC 
-        foreign key (TRIAL_FK) 
-        references TRIAL;
-
-    alter table NOTIFICATION 
-        add constraint NOTIFICATION_TYPE_FKC 
-        foreign key (TYPE_FK) 
-        references NOTIFICATION_TYPE;
-
-    alter table NOTIFICATION 
-        add constraint NOTIFICATION_PROBAND_STATUS_ENTRY_FKC 
-        foreign key (PROBAND_STATUS_ENTRY_FK) 
-        references PROBAND_STATUS_ENTRY;
-
-    alter table NOTIFICATION 
-        add constraint NOTIFICATION_INVENTORY_BOOKING_FKC 
-        foreign key (INVENTORY_BOOKING_FK) 
-        references INVENTORY_BOOKING;
-
-    alter table NOTIFICATION 
-        add constraint NOTIFICATION_DUTY_ROSTER_TURN_FKC 
-        foreign key (DUTY_ROSTER_TURN_FK) 
-        references DUTY_ROSTER_TURN;
-
-    alter table NOTIFICATION 
-        add constraint NOTIFICATION_COURSE_FKC 
-        foreign key (COURSE_FK) 
-        references COURSE;
-
-    alter table NOTIFICATION 
-        add constraint NOTIFICATION_STAFF_STATUS_ENTRY_FKC 
-        foreign key (STAFF_STATUS_ENTRY_FK) 
-        references STAFF_STATUS_ENTRY;
-
-    alter table NOTIFICATION 
-        add constraint NOTIFICATION_TIMELINE_EVENT_FKC 
-        foreign key (TIMELINE_EVENT_FK) 
-        references TIMELINE_EVENT;
-
-    alter table NOTIFICATION 
-        add constraint NOTIFICATION_DEPARTMENT_FKC 
-        foreign key (DEPARTMENT_FK) 
-        references DEPARTMENT;
-
-    alter table NOTIFICATION 
-        add constraint NOTIFICATION_TRIAL_TAG_FKC 
-        foreign key (TRIAL_TAG_FK) 
-        references TRIAL_TAG;
-
-    alter table NOTIFICATION_RECIPIENT 
-        add constraint NOTIFICATION_RECIPIENT_STAFF_FKC 
-        foreign key (STAFF_FK) 
-        references STAFF;
-
-    alter table NOTIFICATION_RECIPIENT 
-        add constraint NOTIFICATION_RECIPIENT_NOTIFICATION_FKC 
-        foreign key (NOTIFICATION_FK) 
-        references NOTIFICATION;
-
-    alter table OPS_CODE 
-        add constraint OPS_CODE_SYSTEMATICS_FKC 
-        foreign key (SYSTEMATICS_FK) 
-        references OPS_SYST;
-
-    alter table OPS_SYST_BLOCK 
-        add constraint OPS_SYST_BLOCK_OPS_SYST_FKC 
-        foreign key (OPS_SYST_FK) 
-        references OPS_SYST;
-
-    alter table OPS_SYST_CATEGORY 
-        add constraint OPS_SYST_CATEGORY_OPS_SYST_FKC 
-        foreign key (OPS_SYST_FK) 
-        references OPS_SYST;
-
-    alter table OPS_SYST_MODIFIER 
-        add constraint OPS_SYST_MODIFIER_OPS_SYST_CATEGORY_FKC 
-        foreign key (OPS_SYST_CATEGORY_FK) 
-        references OPS_SYST_CATEGORY;
-
-    alter table PASSWORD 
-        add constraint PASSWORD_PREVIOUS_PASSWORD_FKC 
-        foreign key (PREVIOUS_PASSWORD_FK) 
-        references PASSWORD;
-
-    alter table PASSWORD 
-        add constraint PASSWORD_USER_FKC 
-        foreign key (USER_FK) 
-        references users;
-
-    alter table PASSWORD_UNLOCK 
-        add constraint PASSWORD_UNLOCK_PASSWORD_FKC 
-        foreign key (PASSWORD_FK) 
-        references PASSWORD;
-
-    alter table PERSON_CONTACT_PARTICULARS 
-        add constraint PERSON_CONTACT_PARTICULARS_CONTENT_TYPE_FKC 
-        foreign key (CONTENT_TYPE_FK) 
-        references MIME_TYPE;
-
-    alter table PROBAND 
-        add constraint PROBAND_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table PROBAND 
-        add constraint PROBAND_PRIVACY_CONSENT_STATUS_FKC 
-        foreign key (PRIVACY_CONSENT_STATUS_FK) 
-        references PRIVACY_CONSENT_STATUS_TYPE;
-
-    alter table PROBAND 
-        add constraint PROBAND_ANIMAL_PARTICULARS_FKC 
-        foreign key (ANIMAL_PARTICULARS_FK) 
-        references ANIMAL_CONTACT_PARTICULARS;
-
-    alter table PROBAND 
-        add constraint PROBAND_PHYSICIAN_FKC 
-        foreign key (PHYSICIAN_FK) 
-        references STAFF;
-
-    alter table PROBAND 
-        add constraint PROBAND_PERSON_PARTICULARS_FKC 
-        foreign key (PERSON_PARTICULARS_FK) 
-        references PROBAND_CONTACT_PARTICULARS;
-
-    alter table PROBAND 
-        add constraint PROBAND_CATEGORY_FKC 
-        foreign key (CATEGORY_FK) 
-        references PROBAND_CATEGORY;
-
-    alter table PROBAND 
-        add constraint PROBAND_DEPARTMENT_FKC 
-        foreign key (DEPARTMENT_FK) 
-        references DEPARTMENT;
-
-    alter table PROBAND_ADDRESS 
-        add constraint PROBAND_ADDRESS_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table PROBAND_ADDRESS 
-        add constraint PROBAND_ADDRESS_PROBAND_FKC 
-        foreign key (PROBAND_FK) 
-        references PROBAND;
-
-    alter table PROBAND_ADDRESS 
-        add constraint PROBAND_ADDRESS_TYPE_FKC 
-        foreign key (TYPE_FK) 
-        references ADDRESS_TYPE;
-
-    alter table PROBAND_CONTACT_DETAIL_VALUE 
-        add constraint PROBAND_CONTACT_DETAIL_VALUE_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table PROBAND_CONTACT_DETAIL_VALUE 
-        add constraint PROBAND_CONTACT_DETAIL_VALUE_PROBAND_FKC 
-        foreign key (PROBAND_FK) 
-        references PROBAND;
-
-    alter table PROBAND_CONTACT_DETAIL_VALUE 
-        add constraint PROBAND_CONTACT_DETAIL_VALUE_TYPE_FKC 
-        foreign key (TYPE_FK) 
-        references CONTACT_DETAIL_TYPE;
-
-    alter table PROBAND_CONTACT_PARTICULARS 
-        add constraint PROBAND_CONTACT_PARTICULARS_CONTENT_TYPE_FKC 
-        foreign key (CONTENT_TYPE_FK) 
-        references MIME_TYPE;
-
-    alter table PROBAND_GROUP 
-        add constraint PROBAND_GROUP_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table PROBAND_GROUP 
-        add constraint PROBAND_GROUP_TRIAL_FKC 
-        foreign key (TRIAL_FK) 
-        references TRIAL;
-
-    alter table PROBAND_LIST_ENTRY 
-        add constraint PROBAND_LIST_ENTRY_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table PROBAND_LIST_ENTRY 
-        add constraint PROBAND_LIST_ENTRY_PROBAND_FKC 
-        foreign key (PROBAND_FK) 
-        references PROBAND;
-
-    alter table PROBAND_LIST_ENTRY 
-        add constraint PROBAND_LIST_ENTRY_LAST_STATUS_FKC 
-        foreign key (LAST_STATUS_FK) 
-        references PROBAND_LIST_STATUS_ENTRY;
-
-    alter table PROBAND_LIST_ENTRY 
-        add constraint PROBAND_LIST_ENTRY_TRIAL_FKC 
-        foreign key (TRIAL_FK) 
-        references TRIAL;
-
-    alter table PROBAND_LIST_ENTRY 
-        add constraint PROBAND_LIST_ENTRY_GROUP_FKC 
-        foreign key (GROUP_FK) 
-        references PROBAND_GROUP;
-
-    alter table PROBAND_LIST_ENTRY_TAG 
-        add constraint PROBAND_LIST_ENTRY_TAG_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table PROBAND_LIST_ENTRY_TAG 
-        add constraint PROBAND_LIST_ENTRY_TAG_FIELD_FKC 
-        foreign key (FIELD_FK) 
-        references INPUT_FIELD;
-
-    alter table PROBAND_LIST_ENTRY_TAG 
-        add constraint PROBAND_LIST_ENTRY_TAG_TRIAL_FKC 
-        foreign key (TRIAL_FK) 
-        references TRIAL;
-
-    alter table PROBAND_LIST_ENTRY_TAG_VALUE 
-        add constraint PROBAND_LIST_ENTRY_TAG_VALUE_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table PROBAND_LIST_ENTRY_TAG_VALUE 
-        add constraint PROBAND_LIST_ENTRY_TAG_VALUE_VALUE_FKC 
-        foreign key (VALUE_FK) 
-        references INPUT_FIELD_VALUE;
-
-    alter table PROBAND_LIST_ENTRY_TAG_VALUE 
-        add constraint PROBAND_LIST_ENTRY_TAG_VALUE_LIST_ENTRY_FKC 
-        foreign key (LIST_ENTRY_FK) 
-        references PROBAND_LIST_ENTRY;
-
-    alter table PROBAND_LIST_ENTRY_TAG_VALUE 
-        add constraint PROBAND_LIST_ENTRY_TAG_VALUE_TAG_FKC 
-        foreign key (TAG_FK) 
-        references PROBAND_LIST_ENTRY_TAG;
-
-    alter table PROBAND_LIST_STATUS_ENTRY 
-        add constraint PROBAND_LIST_STATUS_ENTRY_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table PROBAND_LIST_STATUS_ENTRY 
-        add constraint PROBAND_LIST_STATUS_ENTRY_LIST_ENTRY_FKC 
-        foreign key (LIST_ENTRY_FK) 
-        references PROBAND_LIST_ENTRY;
-
-    alter table PROBAND_LIST_STATUS_ENTRY 
-        add constraint PROBAND_LIST_STATUS_ENTRY_STATUS_FKC 
-        foreign key (STATUS_FK) 
-        references PROBAND_LIST_STATUS_TYPE;
-
-    alter table PROBAND_STATUS_ENTRY 
-        add constraint PROBAND_STATUS_ENTRY_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table PROBAND_STATUS_ENTRY 
-        add constraint PROBAND_STATUS_ENTRY_PROBAND_FKC 
-        foreign key (PROBAND_FK) 
-        references PROBAND;
-
-    alter table PROBAND_STATUS_ENTRY 
-        add constraint PROBAND_STATUS_ENTRY_TYPE_FKC 
-        foreign key (TYPE_FK) 
-        references PROBAND_STATUS_TYPE;
-
-    alter table PROBAND_TAG_VALUE 
-        add constraint PROBAND_TAG_VALUE_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table PROBAND_TAG_VALUE 
-        add constraint PROBAND_TAG_VALUE_PROBAND_FKC 
-        foreign key (PROBAND_FK) 
-        references PROBAND;
-
-    alter table PROBAND_TAG_VALUE 
-        add constraint PROBAND_TAG_VALUE_TAG_FKC 
-        foreign key (TAG_FK) 
-        references PROBAND_TAG;
-
-    alter table PROCEDURE 
-        add constraint PROCEDURE_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table PROCEDURE 
-        add constraint PROCEDURE_PROBAND_FKC 
-        foreign key (PROBAND_FK) 
-        references PROBAND;
-
-    alter table PROCEDURE 
-        add constraint PROCEDURE_CODE_FKC 
-        foreign key (CODE_FK) 
-        references OPS_CODE;
-
-    alter table PROFILE_PERMISSION 
-        add constraint PROFILE_PERMISSION_PERMISSION_FKC 
-        foreign key (PERMISSION_FK) 
-        references PERMISSION;
-
-    alter table RANDOMIZATION_LIST_CODE 
-        add constraint RANDOMIZATION_LIST_CODE_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table RANDOMIZATION_LIST_CODE 
-        add constraint RANDOMIZATION_LIST_CODE_RANDOMIZATION_LIST_FKC 
-        foreign key (RANDOMIZATION_LIST_FK) 
-        references STRATIFICATION_RANDOMIZATION_LIST;
-
-    alter table RANDOMIZATION_LIST_CODE 
-        add constraint RANDOMIZATION_LIST_CODE_TRIAL_FKC 
-        foreign key (TRIAL_FK) 
-        references TRIAL;
-
-    alter table RANDOMIZATION_LIST_CODE 
-        add constraint RANDOMIZATION_LIST_CODE_BREAK_USER_FKC 
-        foreign key (BREAK_USER_FK) 
-        references users;
-
-    alter table RANDOMIZATION_LIST_CODE_VALUE 
-        add constraint RANDOMIZATION_LIST_CODE_VALUE_CODE_FKC 
-        foreign key (CODE_FK) 
-        references RANDOMIZATION_LIST_CODE;
-
-    alter table SIGNATURE 
-        add constraint SIGNATURE_ECRF_STATUS_ENTRY_FKC 
-        foreign key (ECRF_STATUS_ENTRY_FK) 
-        references ecrf_status_entry;
-
-    alter table SIGNATURE 
-        add constraint SIGNATURE_SIGNEE_FKC 
-        foreign key (SIGNEE_FK) 
-        references users;
-
-    alter table SIGNATURE 
-        add constraint SIGNATURE_KEY_PAIR_FKC 
-        foreign key (KEY_PAIR_FK) 
-        references KEY_PAIR;
-
-    alter table SIGNATURE 
-        add constraint SIGNATURE_TRIAL_FKC 
-        foreign key (TRIAL_FK) 
-        references TRIAL;
-
-    alter table SIGNUP_INSTANCE 
-        add constraint SIGNUP_INSTANCE_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table STAFF 
-        add constraint STAFF_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table STAFF 
-        add constraint STAFF_ORGANISATION_PARTICULARS_FKC 
-        foreign key (ORGANISATION_PARTICULARS_FK) 
-        references ORGANISATION_CONTACT_PARTICULARS;
-
-    alter table STAFF 
-        add constraint STAFF_PERSON_PARTICULARS_FKC 
-        foreign key (PERSON_PARTICULARS_FK) 
-        references PERSON_CONTACT_PARTICULARS;
-
-    alter table STAFF 
-        add constraint STAFF_PARENT_FKC 
-        foreign key (PARENT_FK) 
-        references STAFF;
-
-    alter table STAFF 
-        add constraint STAFF_CATEGORY_FKC 
-        foreign key (CATEGORY_FK) 
-        references STAFF_CATEGORY;
-
-    alter table STAFF 
-        add constraint STAFF_DEPARTMENT_FKC 
-        foreign key (DEPARTMENT_FK) 
-        references DEPARTMENT;
-
-    alter table STAFF_ADDRESS 
-        add constraint STAFF_ADDRESS_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table STAFF_ADDRESS 
-        add constraint STAFF_ADDRESS_STAFF_FKC 
-        foreign key (STAFF_FK) 
-        references STAFF;
-
-    alter table STAFF_ADDRESS 
-        add constraint STAFF_ADDRESS_TYPE_FKC 
-        foreign key (TYPE_FK) 
-        references ADDRESS_TYPE;
-
-    alter table STAFF_CONTACT_DETAIL_VALUE 
-        add constraint STAFF_CONTACT_DETAIL_VALUE_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table STAFF_CONTACT_DETAIL_VALUE 
-        add constraint STAFF_CONTACT_DETAIL_VALUE_STAFF_FKC 
-        foreign key (STAFF_FK) 
-        references STAFF;
-
-    alter table STAFF_CONTACT_DETAIL_VALUE 
-        add constraint STAFF_CONTACT_DETAIL_VALUE_TYPE_FKC 
-        foreign key (TYPE_FK) 
-        references CONTACT_DETAIL_TYPE;
-
-    alter table STAFF_STATUS_ENTRY 
-        add constraint STAFF_STATUS_ENTRY_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table STAFF_STATUS_ENTRY 
-        add constraint STAFF_STATUS_ENTRY_STAFF_FKC 
-        foreign key (STAFF_FK) 
-        references STAFF;
-
-    alter table STAFF_STATUS_ENTRY 
-        add constraint STAFF_STATUS_ENTRY_TYPE_FKC 
-        foreign key (TYPE_FK) 
-        references STAFF_STATUS_TYPE;
-
-    alter table STAFF_TAG_VALUE 
-        add constraint STAFF_TAG_VALUE_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table STAFF_TAG_VALUE 
-        add constraint STAFF_TAG_VALUE_TAG_FKC 
-        foreign key (TAG_FK) 
-        references STAFF_TAG;
-
-    alter table STAFF_TAG_VALUE 
-        add constraint STAFF_TAG_VALUE_STAFF_FKC 
-        foreign key (STAFF_FK) 
-        references STAFF;
-
-    alter table STRATIFICATION_RANDOMIZATION_LIST 
-        add constraint STRATIFICATION_RANDOMIZATION_LIST_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table STRATIFICATION_RANDOMIZATION_LIST 
-        add constraint STRATIFICATION_RANDOMIZATION_LIST_TRIAL_FKC 
-        foreign key (TRIAL_FK) 
-        references TRIAL;
-
-    alter table TEAM_MEMBER 
-        add constraint TEAM_MEMBER_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table TEAM_MEMBER 
-        add constraint TEAM_MEMBER_STAFF_FKC 
-        foreign key (STAFF_FK) 
-        references STAFF;
-
-    alter table TEAM_MEMBER 
-        add constraint TEAM_MEMBER_TRIAL_FKC 
-        foreign key (TRIAL_FK) 
-        references TRIAL;
-
-    alter table TEAM_MEMBER 
-        add constraint TEAM_MEMBER_ROLE_FKC 
-        foreign key (ROLE_FK) 
-        references TEAM_MEMBER_ROLE;
-
-    alter table TIMELINE_EVENT 
-        add constraint TIMELINE_EVENT_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table TIMELINE_EVENT 
-        add constraint TIMELINE_EVENT_TRIAL_FKC 
-        foreign key (TRIAL_FK) 
-        references TRIAL;
-
-    alter table TIMELINE_EVENT 
-        add constraint TIMELINE_EVENT_TYPE_FKC 
-        foreign key (TYPE_FK) 
-        references TIMELINE_EVENT_TYPE;
-
-    alter table TIMELINE_EVENT 
-        add constraint TIMELINE_EVENT_PARENT_FKC 
-        foreign key (PARENT_FK) 
-        references TIMELINE_EVENT;
-
-    alter table TRIAL 
-        add constraint TRIAL_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table TRIAL 
-        add constraint TRIAL_SPONSORING_FKC 
-        foreign key (SPONSORING_FK) 
-        references SPONSORING_TYPE;
-
-    alter table TRIAL 
-        add constraint TRIAL_STATUS_FKC 
-        foreign key (STATUS_FK) 
-        references TRIAL_STATUS_TYPE;
-
-    alter table TRIAL 
-        add constraint TRIAL_TYPE_FKC 
-        foreign key (TYPE_FK) 
-        references TRIAL_TYPE;
-
-    alter table TRIAL 
-        add constraint TRIAL_SURVEY_STATUS_FKC 
-        foreign key (SURVEY_STATUS_FK) 
-        references SURVEY_STATUS_TYPE;
-
-    alter table TRIAL 
-        add constraint TRIAL_DEPARTMENT_FKC 
-        foreign key (DEPARTMENT_FK) 
-        references DEPARTMENT;
-
-    alter table TRIAL_TAG_VALUE 
-        add constraint TRIAL_TAG_VALUE_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table TRIAL_TAG_VALUE 
-        add constraint TRIAL_TAG_VALUE_TAG_FKC 
-        foreign key (TAG_FK) 
-        references TRIAL_TAG;
-
-    alter table TRIAL_TAG_VALUE 
-        add constraint TRIAL_TAG_VALUE_TRIAL_FKC 
-        foreign key (TRIAL_FK) 
-        references TRIAL;
-
-    alter table TRUSTED_DEVICE 
-        add constraint TRUSTED_DEVICE_PASSWORD_FKC 
-        foreign key (PASSWORD_FK) 
-        references PASSWORD;
-
-    alter table USER_PERMISSION_PROFILE 
-        add constraint USER_PERMISSION_PROFILE_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table USER_PERMISSION_PROFILE 
-        add constraint USER_PERMISSION_PROFILE_USER_FKC 
-        foreign key (USER_FK) 
-        references users;
-
-    alter table VISIT 
-        add constraint VISIT_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table VISIT 
-        add constraint VISIT_TRIAL_FKC 
-        foreign key (TRIAL_FK) 
-        references TRIAL;
-
-    alter table VISIT 
-        add constraint VISIT_TYPE_FKC 
-        foreign key (TYPE_FK) 
-        references VISIT_TYPE;
-
-    alter table VISIT_SCHEDULE_ITEM 
-        add constraint VISIT_SCHEDULE_ITEM_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table VISIT_SCHEDULE_ITEM 
-        add constraint VISIT_SCHEDULE_ITEM_START_TAG_FKC 
-        foreign key (START_TAG_FK) 
-        references PROBAND_LIST_ENTRY_TAG;
-
-    alter table VISIT_SCHEDULE_ITEM 
-        add constraint VISIT_SCHEDULE_ITEM_STOP_TAG_FKC 
-        foreign key (STOP_TAG_FK) 
-        references PROBAND_LIST_ENTRY_TAG;
-
-    alter table VISIT_SCHEDULE_ITEM 
-        add constraint VISIT_SCHEDULE_ITEM_GROUP_FKC 
-        foreign key (GROUP_FK) 
-        references PROBAND_GROUP;
-
-    alter table VISIT_SCHEDULE_ITEM 
-        add constraint VISIT_SCHEDULE_ITEM_TRIAL_FKC 
-        foreign key (TRIAL_FK) 
-        references TRIAL;
-
-    alter table VISIT_SCHEDULE_ITEM 
-        add constraint VISIT_SCHEDULE_ITEM_VISIT_FKC 
-        foreign key (VISIT_FK) 
-        references VISIT;
-
-    alter table asp_ingredient 
-        add constraint ASP_SUBSTANCE_ASPS_FKC 
-        foreign key (ASPS_FK) 
-        references ASP;
-
-    alter table asp_ingredient 
-        add constraint ASP_SUBSTANCES_FKC 
-        foreign key (SUBSTANCES_FK) 
-        references ASP_SUBSTANCE;
-
-    alter table course_participation_admin_self_registration_transition 
-        add constraint COURSE_PARTICIPATION_STATUS_TYPE_ADMIN_SELF_REGISTRATION_TRC 
-        foreign key (ADMIN_SELF_REGISTRATION_TRANSITIONS_FK) 
-        references COURSE_PARTICIPATION_STATUS_TYPE;
-
-    alter table course_participation_admin_self_registration_transition 
-        add constraint COURSE_PARTICIPATION_STATUS_TYPE_COURSE_PARTICIPATION_STATUP 
-        foreign key (COURSE_PARTICIPATION_STATUS_TYPES_FK) 
-        references COURSE_PARTICIPATION_STATUS_TYPE;
-
-    alter table course_participation_admin_transition 
-        add constraint COURSE_PARTICIPATION_STATUS_TYPE_ADMIN_TRANSITIONS_FKC 
-        foreign key (ADMIN_TRANSITIONS_FK) 
-        references COURSE_PARTICIPATION_STATUS_TYPE;
-
-    alter table course_participation_admin_transition 
-        add constraint COURSE_PARTICIPATION_STATUS_TYPE_COURSE_PARTICIPATION_STATUN 
-        foreign key (COURSE_PARTICIPATION_STATUS_TYPES_FK) 
-        references COURSE_PARTICIPATION_STATUS_TYPE;
-
-    alter table course_participation_user_self_registration_transition 
-        add constraint COURSE_PARTICIPATION_STATUS_TYPE_USER_SELF_REGISTRATION_TRAC 
-        foreign key (USER_SELF_REGISTRATION_TRANSITIONS_FK) 
-        references COURSE_PARTICIPATION_STATUS_TYPE;
-
-    alter table course_participation_user_self_registration_transition 
-        add constraint COURSE_PARTICIPATION_STATUS_TYPE_COURSE_PARTICIPATION_STATUT 
-        foreign key (COURSE_PARTICIPATION_STATUS_TYPES_FK) 
-        references COURSE_PARTICIPATION_STATUS_TYPE;
-
-    alter table course_participation_user_transition 
-        add constraint COURSE_PARTICIPATION_STATUS_TYPE_USER_TRANSITIONS_FKC 
-        foreign key (USER_TRANSITIONS_FK) 
-        references COURSE_PARTICIPATION_STATUS_TYPE;
-
-    alter table course_participation_user_transition 
-        add constraint COURSE_PARTICIPATION_STATUS_TYPE_COURSE_PARTICIPATION_STATUC 
-        foreign key (COURSE_PARTICIPATION_STATUS_TYPES_FK) 
-        references COURSE_PARTICIPATION_STATUS_TYPE;
-
-    alter table course_renewal 
-        add constraint COURSE_PRECEDING_COURSES_FKC 
-        foreign key (PRECEDING_COURSES_FK) 
-        references COURSE;
-
-    alter table course_renewal 
-        add constraint COURSE_RENEWALS_FKC 
-        foreign key (RENEWALS_FK) 
-        references COURSE;
-
-    alter table ecrf 
-        add constraint ecrf_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table ecrf 
-        add constraint ecrf_PROBAND_LIST_STATUS_FKC 
-        foreign key (PROBAND_LIST_STATUS_FK) 
-        references PROBAND_LIST_STATUS_TYPE;
-
-    alter table ecrf 
-        add constraint ecrf_TRIAL_FKC 
-        foreign key (TRIAL_FK) 
-        references TRIAL;
-
-    alter table ecrf_chart 
-        add constraint ecrf_chart_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table ecrf_chart 
-        add constraint ecrf_chart_TRIAL_FKC 
-        foreign key (TRIAL_FK) 
-        references TRIAL;
-
-    alter table ecrf_field 
-        add constraint ecrf_field_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table ecrf_field 
-        add constraint ecrf_field_ECRF_FKC 
-        foreign key (ECRF_FK) 
-        references ecrf;
-
-    alter table ecrf_field 
-        add constraint ecrf_field_FIELD_FKC 
-        foreign key (FIELD_FK) 
-        references INPUT_FIELD;
-
-    alter table ecrf_field 
-        add constraint ecrf_field_TRIAL_FKC 
-        foreign key (TRIAL_FK) 
-        references TRIAL;
-
-    alter table ecrf_field_status_entry 
-        add constraint ecrf_field_status_entry_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table ecrf_field_status_entry 
-        add constraint ecrf_field_status_entry_LIST_ENTRY_FKC 
-        foreign key (LIST_ENTRY_FK) 
-        references PROBAND_LIST_ENTRY;
-
-    alter table ecrf_field_status_entry 
-        add constraint ecrf_field_status_entry_ECRF_FIELD_FKC 
-        foreign key (ECRF_FIELD_FK) 
-        references ecrf_field;
-
-    alter table ecrf_field_status_entry 
-        add constraint ecrf_field_status_entry_STATUS_FKC 
-        foreign key (STATUS_FK) 
-        references ecrf_field_status_type;
-
-    alter table ecrf_field_status_entry 
-        add constraint ecrf_field_status_entry_VISIT_FKC 
-        foreign key (VISIT_FK) 
-        references VISIT;
-
-    alter table ecrf_field_status_transition 
-        add constraint ecrf_field_status_type_TRANSITIONS_FKC 
-        foreign key (TRANSITIONS_FK) 
-        references ecrf_field_status_type;
-
-    alter table ecrf_field_status_transition 
-        add constraint ecrf_field_status_type_E_C_R_F_FIELD_STATUS_TYPES_FKC 
-        foreign key (E_C_R_F_FIELD_STATUS_TYPES_FK) 
-        references ecrf_field_status_type;
-
-    alter table ecrf_field_value 
-        add constraint ecrf_field_value_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table ecrf_field_value 
-        add constraint ecrf_field_value_VALUE_FKC 
-        foreign key (VALUE_FK) 
-        references INPUT_FIELD_VALUE;
-
-    alter table ecrf_field_value 
-        add constraint ecrf_field_value_LIST_ENTRY_FKC 
-        foreign key (LIST_ENTRY_FK) 
-        references PROBAND_LIST_ENTRY;
-
-    alter table ecrf_field_value 
-        add constraint ecrf_field_value_ECRF_FIELD_FKC 
-        foreign key (ECRF_FIELD_FK) 
-        references ecrf_field;
-
-    alter table ecrf_field_value 
-        add constraint ecrf_field_value_VISIT_FKC 
-        foreign key (VISIT_FK) 
-        references VISIT;
-
-    alter table ecrf_group 
-        add constraint PROBAND_GROUP_ECRFS_FKC 
-        foreign key (ECRFS_FK) 
-        references ecrf;
-
-    alter table ecrf_group 
-        add constraint ecrf_GROUPS_FKC 
-        foreign key (GROUPS_FK) 
-        references PROBAND_GROUP;
-
-    alter table ecrf_status_entry 
-        add constraint ecrf_status_entry_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table ecrf_status_entry 
-        add constraint ecrf_status_entry_LIST_ENTRY_FKC 
-        foreign key (LIST_ENTRY_FK) 
-        references PROBAND_LIST_ENTRY;
-
-    alter table ecrf_status_entry 
-        add constraint ecrf_status_entry_STATUS_FKC 
-        foreign key (STATUS_FK) 
-        references ecrf_status_type;
-
-    alter table ecrf_status_entry 
-        add constraint ecrf_status_entry_ECRF_FKC 
-        foreign key (ECRF_FK) 
-        references ecrf;
-
-    alter table ecrf_status_entry 
-        add constraint ecrf_status_entry_VISIT_FKC 
-        foreign key (VISIT_FK) 
-        references VISIT;
-
-    alter table ecrf_status_transition 
-        add constraint ecrf_status_type_TRANSITIONS_FKC 
-        foreign key (TRANSITIONS_FK) 
-        references ecrf_status_type;
-
-    alter table ecrf_status_transition 
-        add constraint ecrf_status_type_E_C_R_F_STATUS_TYPES_FKC 
-        foreign key (E_C_R_F_STATUS_TYPES_FK) 
-        references ecrf_status_type;
-
-    alter table ecrf_status_type_action 
-        add constraint ecrf_status_type_ACTIONS_FKC 
-        foreign key (ACTIONS_FK) 
-        references ecrf_status_action;
-
-    alter table ecrf_status_type_action 
-        add constraint ecrf_status_action_E_C_R_F_STATUS_TYPES_FKC 
-        foreign key (E_C_R_F_STATUS_TYPES_FK) 
-        references ecrf_status_type;
-
-    alter table ecrf_visit 
-        add constraint ecrf_VISITS_FKC 
-        foreign key (VISITS_FK) 
-        references VISIT;
-
-    alter table ecrf_visit 
-        add constraint VISIT_ECRFS_FKC 
-        foreign key (ECRFS_FK) 
-        references ecrf;
-
-    alter table file_department 
-        add constraint DEPARTMENT_FILES_FKC 
-        foreign key (FILES_FK) 
-        references FILE;
-
-    alter table file_department 
-        add constraint FILE_DEPARTMENTS_FKC 
-        foreign key (DEPARTMENTS_FK) 
-        references DEPARTMENT;
-
-    alter table hyperlink_department 
-        add constraint DEPARTMENT_HYPERLINKS_FKC 
-        foreign key (HYPERLINKS_FK) 
-        references HYPERLINK;
-
-    alter table hyperlink_department 
-        add constraint HYPERLINK_DEPARTMENTS_FKC 
-        foreign key (DEPARTMENTS_FK) 
-        references DEPARTMENT;
-
-    alter table input_field_allowed_mime_type 
-        add constraint MIME_TYPE_INPUT_FIELDS_FKC 
-        foreign key (INPUT_FIELDS_FK) 
-        references INPUT_FIELD;
-
-    alter table input_field_allowed_mime_type 
-        add constraint INPUT_FIELD_ALLOWED_MIME_TYPES_FKC 
-        foreign key (ALLOWED_MIME_TYPES_FK) 
-        references MIME_TYPE;
-
-    alter table input_field_value_selection 
-        add constraint INPUT_FIELD_VALUE_SELECTION_VALUES_FKC 
-        foreign key (SELECTION_VALUES_FK) 
-        references INPUT_FIELD_SELECTION_SET_VALUE;
-
-    alter table input_field_value_selection 
-        add constraint INPUT_FIELD_SELECTION_SET_VALUE_INPUT_FIELD_VALUES_FKC 
-        foreign key (INPUT_FIELD_VALUES_FK) 
-        references INPUT_FIELD_VALUE;
-
-    alter table mass_mail_ecrf 
-        add constraint MASS_MAIL_ECRFS_FKC 
-        foreign key (ECRFS_FK) 
-        references ecrf;
-
-    alter table mass_mail_ecrf 
-        add constraint ecrf_MASS_MAILS_FKC 
-        foreign key (MASS_MAILS_FK) 
-        references MASS_MAIL;
-
-    alter table mass_mail_ecrf_status 
-        add constraint MASS_MAIL_ECRF_STATES_FKC 
-        foreign key (ECRF_STATES_FK) 
-        references ecrf_status_type;
-
-    alter table mass_mail_ecrf_status 
-        add constraint ecrf_status_type_MASS_MAILS_FKC 
-        foreign key (MASS_MAILS_FK) 
-        references MASS_MAIL;
-
-    alter table mass_mail_proband_list_status 
-        add constraint MASS_MAIL_PROBAND_LIST_STATES_FKC 
-        foreign key (PROBAND_LIST_STATES_FK) 
-        references PROBAND_LIST_STATUS_TYPE;
-
-    alter table mass_mail_proband_list_status 
-        add constraint PROBAND_LIST_STATUS_TYPE_MASS_MAILS_FKC 
-        foreign key (MASS_MAILS_FK) 
-        references MASS_MAIL;
-
-    alter table mass_mail_status_transition 
-        add constraint MASS_MAIL_STATUS_TYPE_MASS_MAIL_STATUS_TYPES_FKC 
-        foreign key (MASS_MAIL_STATUS_TYPES_FK) 
-        references MASS_MAIL_STATUS_TYPE;
-
-    alter table mass_mail_status_transition 
-        add constraint MASS_MAIL_STATUS_TYPE_TRANSITIONS_FKC 
-        foreign key (TRANSITIONS_FK) 
-        references MASS_MAIL_STATUS_TYPE;
-
-    alter table mass_mail_visit_schedule_item 
-        add constraint VISIT_SCHEDULE_ITEM_MASS_MAILS_FKC 
-        foreign key (MASS_MAILS_FK) 
-        references MASS_MAIL;
-
-    alter table mass_mail_visit_schedule_item 
-        add constraint MASS_MAIL_VISIT_SCHEDULE_ITEMS_FKC 
-        foreign key (VISIT_SCHEDULE_ITEMS_FK) 
-        references VISIT_SCHEDULE_ITEM;
-
-    alter table medication_ingredient 
-        add constraint ASP_SUBSTANCE_MEDICATIONS_FKC 
-        foreign key (MEDICATIONS_FK) 
-        references MEDICATION;
-
-    alter table medication_ingredient 
-        add constraint MEDICATION_SUBSTANCES_FKC 
-        foreign key (SUBSTANCES_FK) 
-        references ASP_SUBSTANCE;
-
-    alter table privacy_consent_status_transition 
-        add constraint PRIVACY_CONSENT_STATUS_TYPE_PRIVACY_CONSENT_STATUS_TYPES_FKC 
-        foreign key (PRIVACY_CONSENT_STATUS_TYPES_FK) 
-        references PRIVACY_CONSENT_STATUS_TYPE;
-
-    alter table privacy_consent_status_transition 
-        add constraint PRIVACY_CONSENT_STATUS_TYPE_TRANSITIONS_FKC 
-        foreign key (TRANSITIONS_FK) 
-        references PRIVACY_CONSENT_STATUS_TYPE;
-
-    alter table proband_children 
-        add constraint PROBAND_PARENTS_FKC 
-        foreign key (PARENTS_FK) 
-        references PROBAND;
-
-    alter table proband_children 
-        add constraint PROBAND_CHILDREN_FKC 
-        foreign key (CHILDREN_FK) 
-        references PROBAND;
-
-    alter table proband_list_status_entry_visit_schedule_item 
-        add constraint PROBAND_LIST_STATUS_ENTRY_VISIT_SCHEDULE_ITEMS_FKC 
-        foreign key (VISIT_SCHEDULE_ITEMS_FK) 
-        references VISIT_SCHEDULE_ITEM;
-
-    alter table proband_list_status_entry_visit_schedule_item 
-        add constraint VISIT_SCHEDULE_ITEM_PROBAND_LIST_STATUS_ENTRIES_FKC 
-        foreign key (PROBAND_LIST_STATUS_ENTRIES_FK) 
-        references PROBAND_LIST_STATUS_ENTRY;
-
-    alter table proband_list_status_transition 
-        add constraint PROBAND_LIST_STATUS_TYPE_TRANSITIONS_FKC 
-        foreign key (TRANSITIONS_FK) 
-        references PROBAND_LIST_STATUS_TYPE;
-
-    alter table proband_list_status_transition 
-        add constraint PROBAND_LIST_STATUS_TYPE_PROBAND_LIST_STATUS_TYPES_FKC 
-        foreign key (PROBAND_LIST_STATUS_TYPES_FK) 
-        references PROBAND_LIST_STATUS_TYPE;
-
-    alter table proband_list_status_type_log_level 
-        add constraint PROBAND_LIST_STATUS_TYPE_LOG_LEVELS_FKC 
-        foreign key (LOG_LEVELS_FK) 
-        references PROBAND_LIST_STATUS_LOG_LEVEL;
-
-    alter table proband_list_status_type_log_level 
-        add constraint PROBAND_LIST_STATUS_LOG_LEVEL_PROBAND_LIST_STATUS_TYPES_FKC 
-        foreign key (PROBAND_LIST_STATUS_TYPES_FK) 
-        references PROBAND_LIST_STATUS_TYPE;
-
-    alter table send_department_staff_category 
-        add constraint NOTIFICATION_TYPE_SEND_DEPARTMENT_STAFF_CATEGORIES_FKC 
-        foreign key (SEND_DEPARTMENT_STAFF_CATEGORIES_FK) 
-        references STAFF_CATEGORY;
-
-    alter table send_department_staff_category 
-        add constraint STAFF_CATEGORY_SEND_DEPARTMENT_NOTIFICATION_TYPES_FKC 
-        foreign key (SEND_DEPARTMENT_NOTIFICATION_TYPES_FK) 
-        references NOTIFICATION_TYPE;
-
-    alter table stratification_randomization_list_selection_set_value 
-        add constraint INPUT_FIELD_SELECTION_SET_VALUE_RANDOMIZATION_LISTS_FKC 
-        foreign key (RANDOMIZATION_LISTS_FK) 
-        references STRATIFICATION_RANDOMIZATION_LIST;
-
-    alter table stratification_randomization_list_selection_set_value 
-        add constraint STRATIFICATION_RANDOMIZATION_LIST_SELECTION_SET_VALUES_FKC 
-        foreign key (SELECTION_SET_VALUES_FK) 
-        references INPUT_FIELD_SELECTION_SET_VALUE;
-
-    alter table trial_status_transition 
-        add constraint TRIAL_STATUS_TYPE_TRIAL_STATUS_TYPES_FKC 
-        foreign key (TRIAL_STATUS_TYPES_FK) 
-        references TRIAL_STATUS_TYPE;
-
-    alter table trial_status_transition 
-        add constraint TRIAL_STATUS_TYPE_TRANSITIONS_FKC 
-        foreign key (TRANSITIONS_FK) 
-        references TRIAL_STATUS_TYPE;
-
-    alter table trial_status_type_action 
-        add constraint TRIAL_STATUS_ACTION_TRIAL_STATUS_TYPES_FKC 
-        foreign key (TRIAL_STATUS_TYPES_FK) 
-        references TRIAL_STATUS_TYPE;
-
-    alter table trial_status_type_action 
-        add constraint TRIAL_STATUS_TYPE_ACTIONS_FKC 
-        foreign key (ACTIONS_FK) 
-        references TRIAL_STATUS_ACTION;
-
-    alter table users 
-        add constraint users_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
-
-    alter table users 
-        add constraint users_LAST_PASSWORD_FKC 
-        foreign key (LAST_PASSWORD_FK) 
-        references PASSWORD;
-
-    alter table users 
-        add constraint users_PARENT_FKC 
-        foreign key (PARENT_FK) 
-        references users;
-
-    alter table users 
-        add constraint users_IDENTITY_FKC 
-        foreign key (IDENTITY_FK) 
-        references STAFF;
-
-    alter table users 
-        add constraint users_DEPARTMENT_FKC 
-        foreign key (DEPARTMENT_FK) 
-        references DEPARTMENT;
-
-    alter table users 
-        add constraint users_KEY_PAIR_FKC 
-        foreign key (KEY_PAIR_FK) 
-        references KEY_PAIR;
-
-    alter table valid_criterion_property_restriction 
-        add constraint CRITERION_RESTRICTION_CRITERION_PROPERTIES_FKC 
-        foreign key (CRITERION_PROPERTIES_FK) 
-        references CRITERION_PROPERTY;
-
-    alter table valid_criterion_property_restriction 
-        add constraint CRITERION_PROPERTY_VALID_RESTRICTIONS_FKC 
-        foreign key (VALID_RESTRICTIONS_FK) 
-        references CRITERION_RESTRICTION;
-
-    create sequence hibernate_sequence;
+    alter table if exists ALPHA_ID 
+       add constraint ALPHA_ID_SYSTEMATICS_FKC 
+       foreign key (SYSTEMATICS_FK) 
+       references ICD_SYST;
+
+    alter table if exists ANIMAL_CONTACT_PARTICULARS 
+       add constraint ANIMAL_CONTACT_PARTICULARS_CONTENT_TYPE_FKC 
+       foreign key (CONTENT_TYPE_FK) 
+       references MIME_TYPE;
+
+    alter table if exists ASP_ATC_CODE 
+       add constraint ASP_ATC_CODE_ASP_FKC 
+       foreign key (ASP_FK) 
+       references ASP;
+
+    alter table if exists asp_ingredient 
+       add constraint ASP_SUBSTANCES_FKC 
+       foreign key (SUBSTANCES_FK) 
+       references ASP_SUBSTANCE;
+
+    alter table if exists asp_ingredient 
+       add constraint ASP_SUBSTANCE_ASPS_FKC 
+       foreign key (ASPS_FK) 
+       references ASP;
+
+    alter table if exists AUTH_TOKEN 
+       add constraint AUTH_TOKEN_PASSWORD_FKC 
+       foreign key (PASSWORD_FK) 
+       references PASSWORD;
+
+    alter table if exists BANK_ACCOUNT 
+       add constraint BANK_ACCOUNT_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists BANK_ACCOUNT 
+       add constraint BANK_ACCOUNT_PROBAND_FKC 
+       foreign key (PROBAND_FK) 
+       references PROBAND;
+
+    alter table if exists BUNDLE_TEXT 
+       add constraint BUNDLE_TEXT_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists BUNDLE_TEXT 
+       add constraint BUNDLE_TEXT_DEPARTMENT_FKC 
+       foreign key (DEPARTMENT_FK) 
+       references DEPARTMENT;
+
+    alter table if exists CATEGORY_PRESET 
+       add constraint CATEGORY_PRESET_DUTY_ROSTER_CALENDAR_FILTER_USER_FKC 
+       foreign key (DUTY_ROSTER_CALENDAR_FILTER_USER_FK) 
+       references users;
+
+    alter table if exists CATEGORY_PRESET 
+       add constraint CATEGORY_PRESET_INVENTORY_BOOKING_CALENDAR_FILTER_USER_FKC 
+       foreign key (INVENTORY_BOOKING_CALENDAR_FILTER_USER_FK) 
+       references users;
+
+    alter table if exists COURSE 
+       add constraint COURSE_DEPARTMENT_FKC 
+       foreign key (DEPARTMENT_FK) 
+       references DEPARTMENT;
+
+    alter table if exists COURSE 
+       add constraint COURSE_CATEGORY_FKC 
+       foreign key (CATEGORY_FK) 
+       references COURSE_CATEGORY;
+
+    alter table if exists COURSE 
+       add constraint COURSE_TRIAL_FKC 
+       foreign key (TRIAL_FK) 
+       references TRIAL;
+
+    alter table if exists COURSE 
+       add constraint COURSE_INSTITUTION_FKC 
+       foreign key (INSTITUTION_FK) 
+       references STAFF;
+
+    alter table if exists COURSE 
+       add constraint COURSE_CV_SECTION_PRESET_FKC 
+       foreign key (CV_SECTION_PRESET_FK) 
+       references CV_SECTION;
+
+    alter table if exists COURSE 
+       add constraint COURSE_TRAINING_RECORD_SECTION_PRESET_FKC 
+       foreign key (TRAINING_RECORD_SECTION_PRESET_FK) 
+       references TRAINING_RECORD_SECTION;
+
+    alter table if exists COURSE 
+       add constraint COURSE_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists course_participation_admin_self_registration_transition 
+       add constraint COURSE_PARTICIPATION_STATUS_TYPE_ADMIN_SELF_REGISTRATION_TRC 
+       foreign key (ADMIN_SELF_REGISTRATION_TRANSITIONS_FK) 
+       references COURSE_PARTICIPATION_STATUS_TYPE;
+
+    alter table if exists course_participation_admin_self_registration_transition 
+       add constraint COURSE_PARTICIPATION_STATUS_TYPE_COURSE_PARTICIPATION_STATUP 
+       foreign key (COURSE_PARTICIPATION_STATUS_TYPES_FK) 
+       references COURSE_PARTICIPATION_STATUS_TYPE;
+
+    alter table if exists course_participation_admin_transition 
+       add constraint COURSE_PARTICIPATION_STATUS_TYPE_ADMIN_TRANSITIONS_FKC 
+       foreign key (ADMIN_TRANSITIONS_FK) 
+       references COURSE_PARTICIPATION_STATUS_TYPE;
+
+    alter table if exists course_participation_admin_transition 
+       add constraint COURSE_PARTICIPATION_STATUS_TYPE_COURSE_PARTICIPATION_STATUN 
+       foreign key (COURSE_PARTICIPATION_STATUS_TYPES_FK) 
+       references COURSE_PARTICIPATION_STATUS_TYPE;
+
+    alter table if exists COURSE_PARTICIPATION_STATUS_ENTRY 
+       add constraint COURSE_PARTICIPATION_STATUS_ENTRY_CV_SECTION_FKC 
+       foreign key (CV_SECTION_FK) 
+       references CV_SECTION;
+
+    alter table if exists COURSE_PARTICIPATION_STATUS_ENTRY 
+       add constraint COURSE_PARTICIPATION_STATUS_ENTRY_TRAINING_RECORD_SECTION_FC 
+       foreign key (TRAINING_RECORD_SECTION_FK) 
+       references TRAINING_RECORD_SECTION;
+
+    alter table if exists COURSE_PARTICIPATION_STATUS_ENTRY 
+       add constraint COURSE_PARTICIPATION_STATUS_ENTRY_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists COURSE_PARTICIPATION_STATUS_ENTRY 
+       add constraint COURSE_PARTICIPATION_STATUS_ENTRY_COURSE_FKC 
+       foreign key (COURSE_FK) 
+       references COURSE;
+
+    alter table if exists COURSE_PARTICIPATION_STATUS_ENTRY 
+       add constraint COURSE_PARTICIPATION_STATUS_ENTRY_STATUS_FKC 
+       foreign key (STATUS_FK) 
+       references COURSE_PARTICIPATION_STATUS_TYPE;
+
+    alter table if exists COURSE_PARTICIPATION_STATUS_ENTRY 
+       add constraint COURSE_PARTICIPATION_STATUS_ENTRY_STAFF_FKC 
+       foreign key (STAFF_FK) 
+       references STAFF;
+
+    alter table if exists COURSE_PARTICIPATION_STATUS_ENTRY 
+       add constraint COURSE_PARTICIPATION_STATUS_ENTRY_CONTENT_TYPE_FKC 
+       foreign key (CONTENT_TYPE_FK) 
+       references MIME_TYPE;
+
+    alter table if exists course_participation_user_self_registration_transition 
+       add constraint COURSE_PARTICIPATION_STATUS_TYPE_USER_SELF_REGISTRATION_TRAC 
+       foreign key (USER_SELF_REGISTRATION_TRANSITIONS_FK) 
+       references COURSE_PARTICIPATION_STATUS_TYPE;
+
+    alter table if exists course_participation_user_self_registration_transition 
+       add constraint COURSE_PARTICIPATION_STATUS_TYPE_COURSE_PARTICIPATION_STATUT 
+       foreign key (COURSE_PARTICIPATION_STATUS_TYPES_FK) 
+       references COURSE_PARTICIPATION_STATUS_TYPE;
+
+    alter table if exists course_participation_user_transition 
+       add constraint COURSE_PARTICIPATION_STATUS_TYPE_USER_TRANSITIONS_FKC 
+       foreign key (USER_TRANSITIONS_FK) 
+       references COURSE_PARTICIPATION_STATUS_TYPE;
+
+    alter table if exists course_participation_user_transition 
+       add constraint COURSE_PARTICIPATION_STATUS_TYPE_COURSE_PARTICIPATION_STATUC 
+       foreign key (COURSE_PARTICIPATION_STATUS_TYPES_FK) 
+       references COURSE_PARTICIPATION_STATUS_TYPE;
+
+    alter table if exists course_renewal 
+       add constraint COURSE_RENEWALS_FKC 
+       foreign key (RENEWALS_FK) 
+       references COURSE;
+
+    alter table if exists course_renewal 
+       add constraint COURSE_PRECEDING_COURSES_FKC 
+       foreign key (PRECEDING_COURSES_FK) 
+       references COURSE;
+
+    alter table if exists CRITERIA 
+       add constraint CRITERIA_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists CRITERION 
+       add constraint CRITERION_CRITERIA_FKC 
+       foreign key (CRITERIA_FK) 
+       references CRITERIA;
+
+    alter table if exists CV_POSITION 
+       add constraint CV_POSITION_INSTITUTION_FKC 
+       foreign key (INSTITUTION_FK) 
+       references STAFF;
+
+    alter table if exists CV_POSITION 
+       add constraint CV_POSITION_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists CV_POSITION 
+       add constraint CV_POSITION_SECTION_FKC 
+       foreign key (SECTION_FK) 
+       references CV_SECTION;
+
+    alter table if exists CV_POSITION 
+       add constraint CV_POSITION_STAFF_FKC 
+       foreign key (STAFF_FK) 
+       references STAFF;
+
+    alter table if exists DATA_TABLE_COLUMN 
+       add constraint DATA_TABLE_COLUMN_USER_FKC 
+       foreign key (USER_FK) 
+       references users;
+
+    alter table if exists DEPARTMENT 
+       add constraint DEPARTMENT_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists DIAGNOSIS 
+       add constraint DIAGNOSIS_CODE_FKC 
+       foreign key (CODE_FK) 
+       references ALPHA_ID;
+
+    alter table if exists DIAGNOSIS 
+       add constraint DIAGNOSIS_PROBAND_FKC 
+       foreign key (PROBAND_FK) 
+       references PROBAND;
+
+    alter table if exists DIAGNOSIS 
+       add constraint DIAGNOSIS_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists DUTY_ROSTER_TURN 
+       add constraint DUTY_ROSTER_TURN_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists DUTY_ROSTER_TURN 
+       add constraint DUTY_ROSTER_TURN_TRIAL_FKC 
+       foreign key (TRIAL_FK) 
+       references TRIAL;
+
+    alter table if exists DUTY_ROSTER_TURN 
+       add constraint DUTY_ROSTER_TURN_STAFF_FKC 
+       foreign key (STAFF_FK) 
+       references STAFF;
+
+    alter table if exists DUTY_ROSTER_TURN 
+       add constraint DUTY_ROSTER_TURN_VISIT_SCHEDULE_ITEM_FKC 
+       foreign key (VISIT_SCHEDULE_ITEM_FK) 
+       references VISIT_SCHEDULE_ITEM;
+
+    alter table if exists ecrf 
+       add constraint ecrf_TRIAL_FKC 
+       foreign key (TRIAL_FK) 
+       references TRIAL;
+
+    alter table if exists ecrf 
+       add constraint ecrf_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists ecrf 
+       add constraint ecrf_PROBAND_LIST_STATUS_FKC 
+       foreign key (PROBAND_LIST_STATUS_FK) 
+       references PROBAND_LIST_STATUS_TYPE;
+
+    alter table if exists ecrf_chart 
+       add constraint ecrf_chart_TRIAL_FKC 
+       foreign key (TRIAL_FK) 
+       references TRIAL;
+
+    alter table if exists ecrf_chart 
+       add constraint ecrf_chart_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists ecrf_field 
+       add constraint ecrf_field_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists ecrf_field 
+       add constraint ecrf_field_TRIAL_FKC 
+       foreign key (TRIAL_FK) 
+       references TRIAL;
+
+    alter table if exists ecrf_field 
+       add constraint ecrf_field_ECRF_FKC 
+       foreign key (ECRF_FK) 
+       references ecrf;
+
+    alter table if exists ecrf_field 
+       add constraint ecrf_field_FIELD_FKC 
+       foreign key (FIELD_FK) 
+       references INPUT_FIELD;
+
+    alter table if exists ecrf_field_status_entry 
+       add constraint ecrf_field_status_entry_LIST_ENTRY_FKC 
+       foreign key (LIST_ENTRY_FK) 
+       references PROBAND_LIST_ENTRY;
+
+    alter table if exists ecrf_field_status_entry 
+       add constraint ecrf_field_status_entry_ECRF_FIELD_FKC 
+       foreign key (ECRF_FIELD_FK) 
+       references ecrf_field;
+
+    alter table if exists ecrf_field_status_entry 
+       add constraint ecrf_field_status_entry_VISIT_FKC 
+       foreign key (VISIT_FK) 
+       references VISIT;
+
+    alter table if exists ecrf_field_status_entry 
+       add constraint ecrf_field_status_entry_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists ecrf_field_status_entry 
+       add constraint ecrf_field_status_entry_STATUS_FKC 
+       foreign key (STATUS_FK) 
+       references ecrf_field_status_type;
+
+    alter table if exists ecrf_field_status_transition 
+       add constraint ecrf_field_status_type_TRANSITIONS_FKC 
+       foreign key (TRANSITIONS_FK) 
+       references ecrf_field_status_type;
+
+    alter table if exists ecrf_field_status_transition 
+       add constraint ecrf_field_status_type_E_C_R_F_FIELD_STATUS_TYPES_FKC 
+       foreign key (E_C_R_F_FIELD_STATUS_TYPES_FK) 
+       references ecrf_field_status_type;
+
+    alter table if exists ecrf_field_value 
+       add constraint ecrf_field_value_LIST_ENTRY_FKC 
+       foreign key (LIST_ENTRY_FK) 
+       references PROBAND_LIST_ENTRY;
+
+    alter table if exists ecrf_field_value 
+       add constraint ecrf_field_value_ECRF_FIELD_FKC 
+       foreign key (ECRF_FIELD_FK) 
+       references ecrf_field;
+
+    alter table if exists ecrf_field_value 
+       add constraint ecrf_field_value_VISIT_FKC 
+       foreign key (VISIT_FK) 
+       references VISIT;
+
+    alter table if exists ecrf_field_value 
+       add constraint ecrf_field_value_VALUE_FKC 
+       foreign key (VALUE_FK) 
+       references INPUT_FIELD_VALUE;
+
+    alter table if exists ecrf_field_value 
+       add constraint ecrf_field_value_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists ecrf_group 
+       add constraint ecrf_GROUPS_FKC 
+       foreign key (GROUPS_FK) 
+       references PROBAND_GROUP;
+
+    alter table if exists ecrf_group 
+       add constraint PROBAND_GROUP_ECRFS_FKC 
+       foreign key (ECRFS_FK) 
+       references ecrf;
+
+    alter table if exists ecrf_status_entry 
+       add constraint ecrf_status_entry_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists ecrf_status_entry 
+       add constraint ecrf_status_entry_LIST_ENTRY_FKC 
+       foreign key (LIST_ENTRY_FK) 
+       references PROBAND_LIST_ENTRY;
+
+    alter table if exists ecrf_status_entry 
+       add constraint ecrf_status_entry_STATUS_FKC 
+       foreign key (STATUS_FK) 
+       references ecrf_status_type;
+
+    alter table if exists ecrf_status_entry 
+       add constraint ecrf_status_entry_ECRF_FKC 
+       foreign key (ECRF_FK) 
+       references ecrf;
+
+    alter table if exists ecrf_status_entry 
+       add constraint ecrf_status_entry_VISIT_FKC 
+       foreign key (VISIT_FK) 
+       references VISIT;
+
+    alter table if exists ecrf_status_transition 
+       add constraint ecrf_status_type_TRANSITIONS_FKC 
+       foreign key (TRANSITIONS_FK) 
+       references ecrf_status_type;
+
+    alter table if exists ecrf_status_transition 
+       add constraint ecrf_status_type_E_C_R_F_STATUS_TYPES_FKC 
+       foreign key (E_C_R_F_STATUS_TYPES_FK) 
+       references ecrf_status_type;
+
+    alter table if exists ecrf_status_type_action 
+       add constraint ecrf_status_type_ACTIONS_FKC 
+       foreign key (ACTIONS_FK) 
+       references ecrf_status_action;
+
+    alter table if exists ecrf_status_type_action 
+       add constraint ecrf_status_action_E_C_R_F_STATUS_TYPES_FKC 
+       foreign key (E_C_R_F_STATUS_TYPES_FK) 
+       references ecrf_status_type;
+
+    alter table if exists ecrf_visit 
+       add constraint ecrf_VISITS_FKC 
+       foreign key (VISITS_FK) 
+       references VISIT;
+
+    alter table if exists ecrf_visit 
+       add constraint VISIT_ECRFS_FKC 
+       foreign key (ECRFS_FK) 
+       references ecrf;
+
+    alter table if exists FILE 
+       add constraint FILE_CONTENT_TYPE_FKC 
+       foreign key (CONTENT_TYPE_FK) 
+       references MIME_TYPE;
+
+    alter table if exists FILE 
+       add constraint FILE_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists FILE 
+       add constraint FILE_INVENTORY_FKC 
+       foreign key (INVENTORY_FK) 
+       references INVENTORY;
+
+    alter table if exists FILE 
+       add constraint FILE_STAFF_FKC 
+       foreign key (STAFF_FK) 
+       references STAFF;
+
+    alter table if exists FILE 
+       add constraint FILE_COURSE_FKC 
+       foreign key (COURSE_FK) 
+       references COURSE;
+
+    alter table if exists FILE 
+       add constraint FILE_TRIAL_FKC 
+       foreign key (TRIAL_FK) 
+       references TRIAL;
+
+    alter table if exists FILE 
+       add constraint FILE_PROBAND_FKC 
+       foreign key (PROBAND_FK) 
+       references PROBAND;
+
+    alter table if exists FILE 
+       add constraint FILE_MASS_MAIL_FKC 
+       foreign key (MASS_MAIL_FK) 
+       references MASS_MAIL;
+
+    alter table if exists FILE 
+       add constraint FILE_DEPARTMENT_FKC 
+       foreign key (DEPARTMENT_FK) 
+       references DEPARTMENT;
+
+    alter table if exists file_department 
+       add constraint FILE_DEPARTMENTS_FKC 
+       foreign key (DEPARTMENTS_FK) 
+       references DEPARTMENT;
+
+    alter table if exists file_department 
+       add constraint DEPARTMENT_FILES_FKC 
+       foreign key (FILES_FK) 
+       references FILE;
+
+    alter table if exists HYPERLINK 
+       add constraint HYPERLINK_CATEGORY_FKC 
+       foreign key (CATEGORY_FK) 
+       references HYPERLINK_CATEGORY;
+
+    alter table if exists HYPERLINK 
+       add constraint HYPERLINK_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists HYPERLINK 
+       add constraint HYPERLINK_INVENTORY_FKC 
+       foreign key (INVENTORY_FK) 
+       references INVENTORY;
+
+    alter table if exists HYPERLINK 
+       add constraint HYPERLINK_STAFF_FKC 
+       foreign key (STAFF_FK) 
+       references STAFF;
+
+    alter table if exists HYPERLINK 
+       add constraint HYPERLINK_COURSE_FKC 
+       foreign key (COURSE_FK) 
+       references COURSE;
+
+    alter table if exists HYPERLINK 
+       add constraint HYPERLINK_TRIAL_FKC 
+       foreign key (TRIAL_FK) 
+       references TRIAL;
+
+    alter table if exists hyperlink_department 
+       add constraint HYPERLINK_DEPARTMENTS_FKC 
+       foreign key (DEPARTMENTS_FK) 
+       references DEPARTMENT;
+
+    alter table if exists hyperlink_department 
+       add constraint DEPARTMENT_HYPERLINKS_FKC 
+       foreign key (HYPERLINKS_FK) 
+       references HYPERLINK;
+
+    alter table if exists ICD_SYST_BLOCK 
+       add constraint ICD_SYST_BLOCK_ICD_SYST_FKC 
+       foreign key (ICD_SYST_FK) 
+       references ICD_SYST;
+
+    alter table if exists ICD_SYST_CATEGORY 
+       add constraint ICD_SYST_CATEGORY_ICD_SYST_FKC 
+       foreign key (ICD_SYST_FK) 
+       references ICD_SYST;
+
+    alter table if exists ICD_SYST_MODIFIER 
+       add constraint ICD_SYST_MODIFIER_ICD_SYST_CATEGORY_FKC 
+       foreign key (ICD_SYST_CATEGORY_FK) 
+       references ICD_SYST_CATEGORY;
+
+    alter table if exists INPUT_FIELD 
+       add constraint INPUT_FIELD_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists INPUT_FIELD 
+       add constraint INPUT_FIELD_CONTENT_TYPE_FKC 
+       foreign key (CONTENT_TYPE_FK) 
+       references MIME_TYPE;
+
+    alter table if exists input_field_allowed_mime_type 
+       add constraint INPUT_FIELD_ALLOWED_MIME_TYPES_FKC 
+       foreign key (ALLOWED_MIME_TYPES_FK) 
+       references MIME_TYPE;
+
+    alter table if exists input_field_allowed_mime_type 
+       add constraint MIME_TYPE_INPUT_FIELDS_FKC 
+       foreign key (INPUT_FIELDS_FK) 
+       references INPUT_FIELD;
+
+    alter table if exists INPUT_FIELD_SELECTION_SET_VALUE 
+       add constraint INPUT_FIELD_SELECTION_SET_VALUE_FIELD_FKC 
+       foreign key (FIELD_FK) 
+       references INPUT_FIELD;
+
+    alter table if exists INPUT_FIELD_SELECTION_SET_VALUE 
+       add constraint INPUT_FIELD_SELECTION_SET_VALUE_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists INPUT_FIELD_UNIT 
+       add constraint INPUT_FIELD_UNIT_FIELD_FKC 
+       foreign key (FIELD_FK) 
+       references INPUT_FIELD;
+
+    alter table if exists INPUT_FIELD_UNIT 
+       add constraint INPUT_FIELD_UNIT_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists INPUT_FIELD_VALUE 
+       add constraint INPUT_FIELD_VALUE_FILE_VALUE_FKC 
+       foreign key (FILE_VALUE_FK) 
+       references FILE;
+
+    alter table if exists INPUT_FIELD_VALUE 
+       add constraint INPUT_FIELD_VALUE_UNIT_FKC 
+       foreign key (UNIT_FK) 
+       references INPUT_FIELD_UNIT;
+
+    alter table if exists input_field_value_selection 
+       add constraint INPUT_FIELD_VALUE_SELECTION_VALUES_FKC 
+       foreign key (SELECTION_VALUES_FK) 
+       references INPUT_FIELD_SELECTION_SET_VALUE;
+
+    alter table if exists input_field_value_selection 
+       add constraint INPUT_FIELD_SELECTION_SET_VALUE_INPUT_FIELD_VALUES_FKC 
+       foreign key (INPUT_FIELD_VALUES_FK) 
+       references INPUT_FIELD_VALUE;
+
+    alter table if exists INQUIRY 
+       add constraint INQUIRY_FIELD_FKC 
+       foreign key (FIELD_FK) 
+       references INPUT_FIELD;
+
+    alter table if exists INQUIRY 
+       add constraint INQUIRY_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists INQUIRY 
+       add constraint INQUIRY_TRIAL_FKC 
+       foreign key (TRIAL_FK) 
+       references TRIAL;
+
+    alter table if exists INQUIRY_VALUE 
+       add constraint INQUIRY_VALUE_VALUE_FKC 
+       foreign key (VALUE_FK) 
+       references INPUT_FIELD_VALUE;
+
+    alter table if exists INQUIRY_VALUE 
+       add constraint INQUIRY_VALUE_PROBAND_FKC 
+       foreign key (PROBAND_FK) 
+       references PROBAND;
+
+    alter table if exists INQUIRY_VALUE 
+       add constraint INQUIRY_VALUE_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists INQUIRY_VALUE 
+       add constraint INQUIRY_VALUE_INQUIRY_FKC 
+       foreign key (INQUIRY_FK) 
+       references INQUIRY;
+
+    alter table if exists INQUIRY_VALUE 
+       add constraint INQUIRY_VALUE_VISIT_FKC 
+       foreign key (VISIT_FK) 
+       references VISIT;
+
+    alter table if exists inquiry_visit 
+       add constraint INQUIRY_VISITS_FKC 
+       foreign key (VISITS_FK) 
+       references VISIT;
+
+    alter table if exists inquiry_visit 
+       add constraint VISIT_INQUIRIES_FKC 
+       foreign key (INQUIRIES_FK) 
+       references INQUIRY;
+
+    alter table if exists INVENTORY 
+       add constraint INVENTORY_PARENT_FKC 
+       foreign key (PARENT_FK) 
+       references INVENTORY;
+
+    alter table if exists INVENTORY 
+       add constraint INVENTORY_DEPARTMENT_FKC 
+       foreign key (DEPARTMENT_FK) 
+       references DEPARTMENT;
+
+    alter table if exists INVENTORY 
+       add constraint INVENTORY_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists INVENTORY 
+       add constraint INVENTORY_OWNER_FKC 
+       foreign key (OWNER_FK) 
+       references STAFF;
+
+    alter table if exists INVENTORY 
+       add constraint INVENTORY_CATEGORY_FKC 
+       foreign key (CATEGORY_FK) 
+       references INVENTORY_CATEGORY;
+
+    alter table if exists INVENTORY_BOOKING 
+       add constraint INVENTORY_BOOKING_INVENTORY_FKC 
+       foreign key (INVENTORY_FK) 
+       references INVENTORY;
+
+    alter table if exists INVENTORY_BOOKING 
+       add constraint INVENTORY_BOOKING_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists INVENTORY_BOOKING 
+       add constraint INVENTORY_BOOKING_COURSE_FKC 
+       foreign key (COURSE_FK) 
+       references COURSE;
+
+    alter table if exists INVENTORY_BOOKING 
+       add constraint INVENTORY_BOOKING_TRIAL_FKC 
+       foreign key (TRIAL_FK) 
+       references TRIAL;
+
+    alter table if exists INVENTORY_BOOKING 
+       add constraint INVENTORY_BOOKING_PROBAND_FKC 
+       foreign key (PROBAND_FK) 
+       references PROBAND;
+
+    alter table if exists INVENTORY_BOOKING 
+       add constraint INVENTORY_BOOKING_ON_BEHALF_OF_FKC 
+       foreign key (ON_BEHALF_OF_FK) 
+       references STAFF;
+
+    alter table if exists INVENTORY_STATUS_ENTRY 
+       add constraint INVENTORY_STATUS_ENTRY_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists INVENTORY_STATUS_ENTRY 
+       add constraint INVENTORY_STATUS_ENTRY_TYPE_FKC 
+       foreign key (TYPE_FK) 
+       references INVENTORY_STATUS_TYPE;
+
+    alter table if exists INVENTORY_STATUS_ENTRY 
+       add constraint INVENTORY_STATUS_ENTRY_INVENTORY_FKC 
+       foreign key (INVENTORY_FK) 
+       references INVENTORY;
+
+    alter table if exists INVENTORY_STATUS_ENTRY 
+       add constraint INVENTORY_STATUS_ENTRY_ORIGINATOR_FKC 
+       foreign key (ORIGINATOR_FK) 
+       references STAFF;
+
+    alter table if exists INVENTORY_STATUS_ENTRY 
+       add constraint INVENTORY_STATUS_ENTRY_ADDRESSEE_FKC 
+       foreign key (ADDRESSEE_FK) 
+       references STAFF;
+
+    alter table if exists INVENTORY_TAG_VALUE 
+       add constraint INVENTORY_TAG_VALUE_TAG_FKC 
+       foreign key (TAG_FK) 
+       references INVENTORY_TAG;
+
+    alter table if exists INVENTORY_TAG_VALUE 
+       add constraint INVENTORY_TAG_VALUE_INVENTORY_FKC 
+       foreign key (INVENTORY_FK) 
+       references INVENTORY;
+
+    alter table if exists INVENTORY_TAG_VALUE 
+       add constraint INVENTORY_TAG_VALUE_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists JOB 
+       add constraint JOB_TYPE_FKC 
+       foreign key (TYPE_FK) 
+       references JOB_TYPE;
+
+    alter table if exists JOB 
+       add constraint JOB_CONTENT_TYPE_FKC 
+       foreign key (CONTENT_TYPE_FK) 
+       references MIME_TYPE;
+
+    alter table if exists JOB 
+       add constraint JOB_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists JOB 
+       add constraint JOB_TRIAL_FKC 
+       foreign key (TRIAL_FK) 
+       references TRIAL;
+
+    alter table if exists JOB 
+       add constraint JOB_PROBAND_FKC 
+       foreign key (PROBAND_FK) 
+       references PROBAND;
+
+    alter table if exists JOB 
+       add constraint JOB_INPUT_FIELD_FKC 
+       foreign key (INPUT_FIELD_FK) 
+       references INPUT_FIELD;
+
+    alter table if exists JOB 
+       add constraint JOB_CRITERIA_FKC 
+       foreign key (CRITERIA_FK) 
+       references CRITERIA;
+
+    alter table if exists JOB 
+       add constraint JOB_DEPARTMENT_FKC 
+       foreign key (DEPARTMENT_FK) 
+       references DEPARTMENT;
+
+    alter table if exists JOB_TYPE 
+       add constraint JOB_TYPE_TRIAL_FKC 
+       foreign key (TRIAL_FK) 
+       references TRIAL;
+
+    alter table if exists JOURNAL_ENTRY 
+       add constraint JOURNAL_ENTRY_CATEGORY_FKC 
+       foreign key (CATEGORY_FK) 
+       references JOURNAL_CATEGORY;
+
+    alter table if exists JOURNAL_ENTRY 
+       add constraint JOURNAL_ENTRY_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists JOURNAL_ENTRY 
+       add constraint JOURNAL_ENTRY_INVENTORY_FKC 
+       foreign key (INVENTORY_FK) 
+       references INVENTORY;
+
+    alter table if exists JOURNAL_ENTRY 
+       add constraint JOURNAL_ENTRY_STAFF_FKC 
+       foreign key (STAFF_FK) 
+       references STAFF;
+
+    alter table if exists JOURNAL_ENTRY 
+       add constraint JOURNAL_ENTRY_COURSE_FKC 
+       foreign key (COURSE_FK) 
+       references COURSE;
+
+    alter table if exists JOURNAL_ENTRY 
+       add constraint JOURNAL_ENTRY_USER_FKC 
+       foreign key (USER_FK) 
+       references users;
+
+    alter table if exists JOURNAL_ENTRY 
+       add constraint JOURNAL_ENTRY_TRIAL_FKC 
+       foreign key (TRIAL_FK) 
+       references TRIAL;
+
+    alter table if exists JOURNAL_ENTRY 
+       add constraint JOURNAL_ENTRY_PROBAND_FKC 
+       foreign key (PROBAND_FK) 
+       references PROBAND;
+
+    alter table if exists JOURNAL_ENTRY 
+       add constraint JOURNAL_ENTRY_CRITERIA_FKC 
+       foreign key (CRITERIA_FK) 
+       references CRITERIA;
+
+    alter table if exists JOURNAL_ENTRY 
+       add constraint JOURNAL_ENTRY_INPUT_FIELD_FKC 
+       foreign key (INPUT_FIELD_FK) 
+       references INPUT_FIELD;
+
+    alter table if exists JOURNAL_ENTRY 
+       add constraint JOURNAL_ENTRY_MASS_MAIL_FKC 
+       foreign key (MASS_MAIL_FK) 
+       references MASS_MAIL;
+
+    alter table if exists JOURNAL_ENTRY 
+       add constraint JOURNAL_ENTRY_DEPARTMENT_FKC 
+       foreign key (DEPARTMENT_FK) 
+       references DEPARTMENT;
+
+    alter table if exists KEY_PAIR 
+       add constraint KEY_PAIR_OWNER_FKC 
+       foreign key (OWNER_FK) 
+       references users;
+
+    alter table if exists LECTURER 
+       add constraint LECTURER_COURSE_FKC 
+       foreign key (COURSE_FK) 
+       references COURSE;
+
+    alter table if exists LECTURER 
+       add constraint LECTURER_STAFF_FKC 
+       foreign key (STAFF_FK) 
+       references STAFF;
+
+    alter table if exists LECTURER 
+       add constraint LECTURER_COMPETENCE_FKC 
+       foreign key (COMPETENCE_FK) 
+       references LECTURER_COMPETENCE;
+
+    alter table if exists LECTURER 
+       add constraint LECTURER_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists MAINTENANCE_SCHEDULE_ITEM 
+       add constraint MAINTENANCE_SCHEDULE_ITEM_INVENTORY_FKC 
+       foreign key (INVENTORY_FK) 
+       references INVENTORY;
+
+    alter table if exists MAINTENANCE_SCHEDULE_ITEM 
+       add constraint MAINTENANCE_SCHEDULE_ITEM_RESPONSIBLE_PERSON_FKC 
+       foreign key (RESPONSIBLE_PERSON_FK) 
+       references STAFF;
+
+    alter table if exists MAINTENANCE_SCHEDULE_ITEM 
+       add constraint MAINTENANCE_SCHEDULE_ITEM_COMPANY_CONTACT_FKC 
+       foreign key (COMPANY_CONTACT_FK) 
+       references STAFF;
+
+    alter table if exists MAINTENANCE_SCHEDULE_ITEM 
+       add constraint MAINTENANCE_SCHEDULE_ITEM_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists MAINTENANCE_SCHEDULE_ITEM 
+       add constraint MAINTENANCE_SCHEDULE_ITEM_TYPE_FKC 
+       foreign key (TYPE_FK) 
+       references MAINTENANCE_TYPE;
+
+    alter table if exists MAINTENANCE_SCHEDULE_ITEM 
+       add constraint MAINTENANCE_SCHEDULE_ITEM_RESPONSIBLE_PERSON_PROXY_FKC 
+       foreign key (RESPONSIBLE_PERSON_PROXY_FK) 
+       references STAFF;
+
+    alter table if exists MASS_MAIL 
+       add constraint MASS_MAIL_DEPARTMENT_FKC 
+       foreign key (DEPARTMENT_FK) 
+       references DEPARTMENT;
+
+    alter table if exists MASS_MAIL 
+       add constraint MASS_MAIL_STATUS_FKC 
+       foreign key (STATUS_FK) 
+       references MASS_MAIL_STATUS_TYPE;
+
+    alter table if exists MASS_MAIL 
+       add constraint MASS_MAIL_TYPE_FKC 
+       foreign key (TYPE_FK) 
+       references MASS_MAIL_TYPE;
+
+    alter table if exists MASS_MAIL 
+       add constraint MASS_MAIL_TRIAL_FKC 
+       foreign key (TRIAL_FK) 
+       references TRIAL;
+
+    alter table if exists MASS_MAIL 
+       add constraint MASS_MAIL_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists mass_mail_ecrf 
+       add constraint ecrf_MASS_MAILS_FKC 
+       foreign key (MASS_MAILS_FK) 
+       references MASS_MAIL;
+
+    alter table if exists mass_mail_ecrf 
+       add constraint MASS_MAIL_ECRFS_FKC 
+       foreign key (ECRFS_FK) 
+       references ecrf;
+
+    alter table if exists mass_mail_ecrf_status 
+       add constraint MASS_MAIL_ECRF_STATES_FKC 
+       foreign key (ECRF_STATES_FK) 
+       references ecrf_status_type;
+
+    alter table if exists mass_mail_ecrf_status 
+       add constraint ecrf_status_type_MASS_MAILS_FKC 
+       foreign key (MASS_MAILS_FK) 
+       references MASS_MAIL;
+
+    alter table if exists mass_mail_proband_list_status 
+       add constraint MASS_MAIL_PROBAND_LIST_STATES_FKC 
+       foreign key (PROBAND_LIST_STATES_FK) 
+       references PROBAND_LIST_STATUS_TYPE;
+
+    alter table if exists mass_mail_proband_list_status 
+       add constraint PROBAND_LIST_STATUS_TYPE_MASS_MAILS_FKC 
+       foreign key (MASS_MAILS_FK) 
+       references MASS_MAIL;
+
+    alter table if exists MASS_MAIL_RECIPIENT 
+       add constraint MASS_MAIL_RECIPIENT_MASS_MAIL_FKC 
+       foreign key (MASS_MAIL_FK) 
+       references MASS_MAIL;
+
+    alter table if exists MASS_MAIL_RECIPIENT 
+       add constraint MASS_MAIL_RECIPIENT_PROBAND_FKC 
+       foreign key (PROBAND_FK) 
+       references PROBAND;
+
+    alter table if exists MASS_MAIL_RECIPIENT 
+       add constraint MASS_MAIL_RECIPIENT_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists mass_mail_status_transition 
+       add constraint MASS_MAIL_STATUS_TYPE_TRANSITIONS_FKC 
+       foreign key (TRANSITIONS_FK) 
+       references MASS_MAIL_STATUS_TYPE;
+
+    alter table if exists mass_mail_status_transition 
+       add constraint MASS_MAIL_STATUS_TYPE_MASS_MAIL_STATUS_TYPES_FKC 
+       foreign key (MASS_MAIL_STATUS_TYPES_FK) 
+       references MASS_MAIL_STATUS_TYPE;
+
+    alter table if exists mass_mail_visit_schedule_item 
+       add constraint MASS_MAIL_VISIT_SCHEDULE_ITEMS_FKC 
+       foreign key (VISIT_SCHEDULE_ITEMS_FK) 
+       references VISIT_SCHEDULE_ITEM;
+
+    alter table if exists mass_mail_visit_schedule_item 
+       add constraint VISIT_SCHEDULE_ITEM_MASS_MAILS_FKC 
+       foreign key (MASS_MAILS_FK) 
+       references MASS_MAIL;
+
+    alter table if exists MEDICATION 
+       add constraint MEDICATION_ASP_FKC 
+       foreign key (ASP_FK) 
+       references ASP;
+
+    alter table if exists MEDICATION 
+       add constraint MEDICATION_PROBAND_FKC 
+       foreign key (PROBAND_FK) 
+       references PROBAND;
+
+    alter table if exists MEDICATION 
+       add constraint MEDICATION_DIAGNOSIS_FKC 
+       foreign key (DIAGNOSIS_FK) 
+       references DIAGNOSIS;
+
+    alter table if exists MEDICATION 
+       add constraint MEDICATION_PROCEDURE_FKC 
+       foreign key (PROCEDURE_FK) 
+       references PROCEDURE;
+
+    alter table if exists MEDICATION 
+       add constraint MEDICATION_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists medication_ingredient 
+       add constraint ASP_SUBSTANCE_MEDICATIONS_FKC 
+       foreign key (MEDICATIONS_FK) 
+       references MEDICATION;
+
+    alter table if exists medication_ingredient 
+       add constraint MEDICATION_SUBSTANCES_FKC 
+       foreign key (SUBSTANCES_FK) 
+       references ASP_SUBSTANCE;
+
+    alter table if exists MONEY_TRANSFER 
+       add constraint MONEY_TRANSFER_BANK_ACCOUNT_FKC 
+       foreign key (BANK_ACCOUNT_FK) 
+       references BANK_ACCOUNT;
+
+    alter table if exists MONEY_TRANSFER 
+       add constraint MONEY_TRANSFER_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists MONEY_TRANSFER 
+       add constraint MONEY_TRANSFER_PROBAND_FKC 
+       foreign key (PROBAND_FK) 
+       references PROBAND;
+
+    alter table if exists MONEY_TRANSFER 
+       add constraint MONEY_TRANSFER_TRIAL_FKC 
+       foreign key (TRIAL_FK) 
+       references TRIAL;
+
+    alter table if exists NOTIFICATION 
+       add constraint NOTIFICATION_TYPE_FKC 
+       foreign key (TYPE_FK) 
+       references NOTIFICATION_TYPE;
+
+    alter table if exists NOTIFICATION 
+       add constraint NOTIFICATION_DEPARTMENT_FKC 
+       foreign key (DEPARTMENT_FK) 
+       references DEPARTMENT;
+
+    alter table if exists NOTIFICATION 
+       add constraint NOTIFICATION_MAINTENANCE_SCHEDULE_ITEM_FKC 
+       foreign key (MAINTENANCE_SCHEDULE_ITEM_FK) 
+       references MAINTENANCE_SCHEDULE_ITEM;
+
+    alter table if exists NOTIFICATION 
+       add constraint NOTIFICATION_INVENTORY_STATUS_ENTRY_FKC 
+       foreign key (INVENTORY_STATUS_ENTRY_FK) 
+       references INVENTORY_STATUS_ENTRY;
+
+    alter table if exists NOTIFICATION 
+       add constraint NOTIFICATION_INVENTORY_BOOKING_FKC 
+       foreign key (INVENTORY_BOOKING_FK) 
+       references INVENTORY_BOOKING;
+
+    alter table if exists NOTIFICATION 
+       add constraint NOTIFICATION_STAFF_STATUS_ENTRY_FKC 
+       foreign key (STAFF_STATUS_ENTRY_FK) 
+       references STAFF_STATUS_ENTRY;
+
+    alter table if exists NOTIFICATION 
+       add constraint NOTIFICATION_DUTY_ROSTER_TURN_FKC 
+       foreign key (DUTY_ROSTER_TURN_FK) 
+       references DUTY_ROSTER_TURN;
+
+    alter table if exists NOTIFICATION 
+       add constraint NOTIFICATION_PROBAND_STATUS_ENTRY_FKC 
+       foreign key (PROBAND_STATUS_ENTRY_FK) 
+       references PROBAND_STATUS_ENTRY;
+
+    alter table if exists NOTIFICATION 
+       add constraint NOTIFICATION_COURSE_FKC 
+       foreign key (COURSE_FK) 
+       references COURSE;
+
+    alter table if exists NOTIFICATION 
+       add constraint NOTIFICATION_VISIT_SCHEDULE_ITEM_FKC 
+       foreign key (VISIT_SCHEDULE_ITEM_FK) 
+       references VISIT_SCHEDULE_ITEM;
+
+    alter table if exists NOTIFICATION 
+       add constraint NOTIFICATION_COURSE_PARTICIPATION_STATUS_ENTRY_FKC 
+       foreign key (COURSE_PARTICIPATION_STATUS_ENTRY_FK) 
+       references COURSE_PARTICIPATION_STATUS_ENTRY;
+
+    alter table if exists NOTIFICATION 
+       add constraint NOTIFICATION_TIMELINE_EVENT_FKC 
+       foreign key (TIMELINE_EVENT_FK) 
+       references TIMELINE_EVENT;
+
+    alter table if exists NOTIFICATION 
+       add constraint NOTIFICATION_PROBAND_FKC 
+       foreign key (PROBAND_FK) 
+       references PROBAND;
+
+    alter table if exists NOTIFICATION 
+       add constraint NOTIFICATION_PASSWORD_FKC 
+       foreign key (PASSWORD_FK) 
+       references PASSWORD;
+
+    alter table if exists NOTIFICATION 
+       add constraint NOTIFICATION_TRIAL_FKC 
+       foreign key (TRIAL_FK) 
+       references TRIAL;
+
+    alter table if exists NOTIFICATION 
+       add constraint NOTIFICATION_TRIAL_TAG_FKC 
+       foreign key (TRIAL_TAG_FK) 
+       references TRIAL_TAG;
+
+    alter table if exists NOTIFICATION 
+       add constraint NOTIFICATION_STAFF_FKC 
+       foreign key (STAFF_FK) 
+       references STAFF;
+
+    alter table if exists NOTIFICATION 
+       add constraint NOTIFICATION_USER_FKC 
+       foreign key (USER_FK) 
+       references users;
+
+    alter table if exists NOTIFICATION 
+       add constraint NOTIFICATION_ECRF_STATUS_ENTRY_FKC 
+       foreign key (ECRF_STATUS_ENTRY_FK) 
+       references ecrf_status_entry;
+
+    alter table if exists NOTIFICATION 
+       add constraint NOTIFICATION_ECRF_FIELD_STATUS_ENTRY_FKC 
+       foreign key (ECRF_FIELD_STATUS_ENTRY_FK) 
+       references ecrf_field_status_entry;
+
+    alter table if exists NOTIFICATION_RECIPIENT 
+       add constraint NOTIFICATION_RECIPIENT_NOTIFICATION_FKC 
+       foreign key (NOTIFICATION_FK) 
+       references NOTIFICATION;
+
+    alter table if exists NOTIFICATION_RECIPIENT 
+       add constraint NOTIFICATION_RECIPIENT_STAFF_FKC 
+       foreign key (STAFF_FK) 
+       references STAFF;
+
+    alter table if exists OPS_CODE 
+       add constraint OPS_CODE_SYSTEMATICS_FKC 
+       foreign key (SYSTEMATICS_FK) 
+       references OPS_SYST;
+
+    alter table if exists OPS_SYST_BLOCK 
+       add constraint OPS_SYST_BLOCK_OPS_SYST_FKC 
+       foreign key (OPS_SYST_FK) 
+       references OPS_SYST;
+
+    alter table if exists OPS_SYST_CATEGORY 
+       add constraint OPS_SYST_CATEGORY_OPS_SYST_FKC 
+       foreign key (OPS_SYST_FK) 
+       references OPS_SYST;
+
+    alter table if exists OPS_SYST_MODIFIER 
+       add constraint OPS_SYST_MODIFIER_OPS_SYST_CATEGORY_FKC 
+       foreign key (OPS_SYST_CATEGORY_FK) 
+       references OPS_SYST_CATEGORY;
+
+    alter table if exists PASSWORD 
+       add constraint PASSWORD_USER_FKC 
+       foreign key (USER_FK) 
+       references users;
+
+    alter table if exists PASSWORD 
+       add constraint PASSWORD_PREVIOUS_PASSWORD_FKC 
+       foreign key (PREVIOUS_PASSWORD_FK) 
+       references PASSWORD;
+
+    alter table if exists PASSWORD_UNLOCK 
+       add constraint PASSWORD_UNLOCK_PASSWORD_FKC 
+       foreign key (PASSWORD_FK) 
+       references PASSWORD;
+
+    alter table if exists PERSON_CONTACT_PARTICULARS 
+       add constraint PERSON_CONTACT_PARTICULARS_CONTENT_TYPE_FKC 
+       foreign key (CONTENT_TYPE_FK) 
+       references MIME_TYPE;
+
+    alter table if exists privacy_consent_status_transition 
+       add constraint PRIVACY_CONSENT_STATUS_TYPE_TRANSITIONS_FKC 
+       foreign key (TRANSITIONS_FK) 
+       references PRIVACY_CONSENT_STATUS_TYPE;
+
+    alter table if exists privacy_consent_status_transition 
+       add constraint PRIVACY_CONSENT_STATUS_TYPE_PRIVACY_CONSENT_STATUS_TYPES_FKC 
+       foreign key (PRIVACY_CONSENT_STATUS_TYPES_FK) 
+       references PRIVACY_CONSENT_STATUS_TYPE;
+
+    alter table if exists PROBAND 
+       add constraint PROBAND_PERSON_PARTICULARS_FKC 
+       foreign key (PERSON_PARTICULARS_FK) 
+       references PROBAND_CONTACT_PARTICULARS;
+
+    alter table if exists PROBAND 
+       add constraint PROBAND_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists PROBAND 
+       add constraint PROBAND_DEPARTMENT_FKC 
+       foreign key (DEPARTMENT_FK) 
+       references DEPARTMENT;
+
+    alter table if exists PROBAND 
+       add constraint PROBAND_CATEGORY_FKC 
+       foreign key (CATEGORY_FK) 
+       references PROBAND_CATEGORY;
+
+    alter table if exists PROBAND 
+       add constraint PROBAND_PRIVACY_CONSENT_STATUS_FKC 
+       foreign key (PRIVACY_CONSENT_STATUS_FK) 
+       references PRIVACY_CONSENT_STATUS_TYPE;
+
+    alter table if exists PROBAND 
+       add constraint PROBAND_ANIMAL_PARTICULARS_FKC 
+       foreign key (ANIMAL_PARTICULARS_FK) 
+       references ANIMAL_CONTACT_PARTICULARS;
+
+    alter table if exists PROBAND 
+       add constraint PROBAND_PHYSICIAN_FKC 
+       foreign key (PHYSICIAN_FK) 
+       references STAFF;
+
+    alter table if exists PROBAND_ADDRESS 
+       add constraint PROBAND_ADDRESS_PROBAND_FKC 
+       foreign key (PROBAND_FK) 
+       references PROBAND;
+
+    alter table if exists PROBAND_ADDRESS 
+       add constraint PROBAND_ADDRESS_TYPE_FKC 
+       foreign key (TYPE_FK) 
+       references ADDRESS_TYPE;
+
+    alter table if exists PROBAND_ADDRESS 
+       add constraint PROBAND_ADDRESS_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists proband_children 
+       add constraint PROBAND_CHILDREN_FKC 
+       foreign key (CHILDREN_FK) 
+       references PROBAND;
+
+    alter table if exists proband_children 
+       add constraint PROBAND_PARENTS_FKC 
+       foreign key (PARENTS_FK) 
+       references PROBAND;
+
+    alter table if exists PROBAND_CONTACT_DETAIL_VALUE 
+       add constraint PROBAND_CONTACT_DETAIL_VALUE_TYPE_FKC 
+       foreign key (TYPE_FK) 
+       references CONTACT_DETAIL_TYPE;
+
+    alter table if exists PROBAND_CONTACT_DETAIL_VALUE 
+       add constraint PROBAND_CONTACT_DETAIL_VALUE_PROBAND_FKC 
+       foreign key (PROBAND_FK) 
+       references PROBAND;
+
+    alter table if exists PROBAND_CONTACT_DETAIL_VALUE 
+       add constraint PROBAND_CONTACT_DETAIL_VALUE_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists PROBAND_CONTACT_PARTICULARS 
+       add constraint PROBAND_CONTACT_PARTICULARS_CONTENT_TYPE_FKC 
+       foreign key (CONTENT_TYPE_FK) 
+       references MIME_TYPE;
+
+    alter table if exists PROBAND_GROUP 
+       add constraint PROBAND_GROUP_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists PROBAND_GROUP 
+       add constraint PROBAND_GROUP_TRIAL_FKC 
+       foreign key (TRIAL_FK) 
+       references TRIAL;
+
+    alter table if exists PROBAND_LIST_ENTRY 
+       add constraint PROBAND_LIST_ENTRY_PROBAND_FKC 
+       foreign key (PROBAND_FK) 
+       references PROBAND;
+
+    alter table if exists PROBAND_LIST_ENTRY 
+       add constraint PROBAND_LIST_ENTRY_TRIAL_FKC 
+       foreign key (TRIAL_FK) 
+       references TRIAL;
+
+    alter table if exists PROBAND_LIST_ENTRY 
+       add constraint PROBAND_LIST_ENTRY_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists PROBAND_LIST_ENTRY 
+       add constraint PROBAND_LIST_ENTRY_GROUP_FKC 
+       foreign key (GROUP_FK) 
+       references PROBAND_GROUP;
+
+    alter table if exists PROBAND_LIST_ENTRY 
+       add constraint PROBAND_LIST_ENTRY_LAST_STATUS_FKC 
+       foreign key (LAST_STATUS_FK) 
+       references PROBAND_LIST_STATUS_ENTRY;
+
+    alter table if exists PROBAND_LIST_ENTRY_TAG 
+       add constraint PROBAND_LIST_ENTRY_TAG_FIELD_FKC 
+       foreign key (FIELD_FK) 
+       references INPUT_FIELD;
+
+    alter table if exists PROBAND_LIST_ENTRY_TAG 
+       add constraint PROBAND_LIST_ENTRY_TAG_TRIAL_FKC 
+       foreign key (TRIAL_FK) 
+       references TRIAL;
+
+    alter table if exists PROBAND_LIST_ENTRY_TAG 
+       add constraint PROBAND_LIST_ENTRY_TAG_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists PROBAND_LIST_ENTRY_TAG_VALUE 
+       add constraint PROBAND_LIST_ENTRY_TAG_VALUE_LIST_ENTRY_FKC 
+       foreign key (LIST_ENTRY_FK) 
+       references PROBAND_LIST_ENTRY;
+
+    alter table if exists PROBAND_LIST_ENTRY_TAG_VALUE 
+       add constraint PROBAND_LIST_ENTRY_TAG_VALUE_TAG_FKC 
+       foreign key (TAG_FK) 
+       references PROBAND_LIST_ENTRY_TAG;
+
+    alter table if exists PROBAND_LIST_ENTRY_TAG_VALUE 
+       add constraint PROBAND_LIST_ENTRY_TAG_VALUE_VALUE_FKC 
+       foreign key (VALUE_FK) 
+       references INPUT_FIELD_VALUE;
+
+    alter table if exists PROBAND_LIST_ENTRY_TAG_VALUE 
+       add constraint PROBAND_LIST_ENTRY_TAG_VALUE_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists PROBAND_LIST_STATUS_ENTRY 
+       add constraint PROBAND_LIST_STATUS_ENTRY_STATUS_FKC 
+       foreign key (STATUS_FK) 
+       references PROBAND_LIST_STATUS_TYPE;
+
+    alter table if exists PROBAND_LIST_STATUS_ENTRY 
+       add constraint PROBAND_LIST_STATUS_ENTRY_LIST_ENTRY_FKC 
+       foreign key (LIST_ENTRY_FK) 
+       references PROBAND_LIST_ENTRY;
+
+    alter table if exists PROBAND_LIST_STATUS_ENTRY 
+       add constraint PROBAND_LIST_STATUS_ENTRY_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists proband_list_status_entry_visit_schedule_item 
+       add constraint PROBAND_LIST_STATUS_ENTRY_VISIT_SCHEDULE_ITEMS_FKC 
+       foreign key (VISIT_SCHEDULE_ITEMS_FK) 
+       references VISIT_SCHEDULE_ITEM;
+
+    alter table if exists proband_list_status_entry_visit_schedule_item 
+       add constraint VISIT_SCHEDULE_ITEM_PROBAND_LIST_STATUS_ENTRIES_FKC 
+       foreign key (PROBAND_LIST_STATUS_ENTRIES_FK) 
+       references PROBAND_LIST_STATUS_ENTRY;
+
+    alter table if exists proband_list_status_transition 
+       add constraint PROBAND_LIST_STATUS_TYPE_TRANSITIONS_FKC 
+       foreign key (TRANSITIONS_FK) 
+       references PROBAND_LIST_STATUS_TYPE;
+
+    alter table if exists proband_list_status_transition 
+       add constraint PROBAND_LIST_STATUS_TYPE_PROBAND_LIST_STATUS_TYPES_FKC 
+       foreign key (PROBAND_LIST_STATUS_TYPES_FK) 
+       references PROBAND_LIST_STATUS_TYPE;
+
+    alter table if exists proband_list_status_type_log_level 
+       add constraint PROBAND_LIST_STATUS_TYPE_LOG_LEVELS_FKC 
+       foreign key (LOG_LEVELS_FK) 
+       references PROBAND_LIST_STATUS_LOG_LEVEL;
+
+    alter table if exists proband_list_status_type_log_level 
+       add constraint PROBAND_LIST_STATUS_LOG_LEVEL_PROBAND_LIST_STATUS_TYPES_FKC 
+       foreign key (PROBAND_LIST_STATUS_TYPES_FK) 
+       references PROBAND_LIST_STATUS_TYPE;
+
+    alter table if exists PROBAND_STATUS_ENTRY 
+       add constraint PROBAND_STATUS_ENTRY_TYPE_FKC 
+       foreign key (TYPE_FK) 
+       references PROBAND_STATUS_TYPE;
+
+    alter table if exists PROBAND_STATUS_ENTRY 
+       add constraint PROBAND_STATUS_ENTRY_PROBAND_FKC 
+       foreign key (PROBAND_FK) 
+       references PROBAND;
+
+    alter table if exists PROBAND_STATUS_ENTRY 
+       add constraint PROBAND_STATUS_ENTRY_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists PROBAND_TAG_VALUE 
+       add constraint PROBAND_TAG_VALUE_TAG_FKC 
+       foreign key (TAG_FK) 
+       references PROBAND_TAG;
+
+    alter table if exists PROBAND_TAG_VALUE 
+       add constraint PROBAND_TAG_VALUE_PROBAND_FKC 
+       foreign key (PROBAND_FK) 
+       references PROBAND;
+
+    alter table if exists PROBAND_TAG_VALUE 
+       add constraint PROBAND_TAG_VALUE_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists PROCEDURE 
+       add constraint PROCEDURE_CODE_FKC 
+       foreign key (CODE_FK) 
+       references OPS_CODE;
+
+    alter table if exists PROCEDURE 
+       add constraint PROCEDURE_PROBAND_FKC 
+       foreign key (PROBAND_FK) 
+       references PROBAND;
+
+    alter table if exists PROCEDURE 
+       add constraint PROCEDURE_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists PROFILE_PERMISSION 
+       add constraint PROFILE_PERMISSION_PERMISSION_FKC 
+       foreign key (PERMISSION_FK) 
+       references PERMISSION;
+
+    alter table if exists RANDOMIZATION_LIST_CODE 
+       add constraint RANDOMIZATION_LIST_CODE_TRIAL_FKC 
+       foreign key (TRIAL_FK) 
+       references TRIAL;
+
+    alter table if exists RANDOMIZATION_LIST_CODE 
+       add constraint RANDOMIZATION_LIST_CODE_RANDOMIZATION_LIST_FKC 
+       foreign key (RANDOMIZATION_LIST_FK) 
+       references STRATIFICATION_RANDOMIZATION_LIST;
+
+    alter table if exists RANDOMIZATION_LIST_CODE 
+       add constraint RANDOMIZATION_LIST_CODE_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists RANDOMIZATION_LIST_CODE 
+       add constraint RANDOMIZATION_LIST_CODE_BREAK_USER_FKC 
+       foreign key (BREAK_USER_FK) 
+       references users;
+
+    alter table if exists RANDOMIZATION_LIST_CODE_VALUE 
+       add constraint RANDOMIZATION_LIST_CODE_VALUE_CODE_FKC 
+       foreign key (CODE_FK) 
+       references RANDOMIZATION_LIST_CODE;
+
+    alter table if exists send_department_staff_category 
+       add constraint NOTIFICATION_TYPE_SEND_DEPARTMENT_STAFF_CATEGORIES_FKC 
+       foreign key (SEND_DEPARTMENT_STAFF_CATEGORIES_FK) 
+       references STAFF_CATEGORY;
+
+    alter table if exists send_department_staff_category 
+       add constraint STAFF_CATEGORY_SEND_DEPARTMENT_NOTIFICATION_TYPES_FKC 
+       foreign key (SEND_DEPARTMENT_NOTIFICATION_TYPES_FK) 
+       references NOTIFICATION_TYPE;
+
+    alter table if exists SIGNATURE 
+       add constraint SIGNATURE_TRIAL_FKC 
+       foreign key (TRIAL_FK) 
+       references TRIAL;
+
+    alter table if exists SIGNATURE 
+       add constraint SIGNATURE_SIGNEE_FKC 
+       foreign key (SIGNEE_FK) 
+       references users;
+
+    alter table if exists SIGNATURE 
+       add constraint SIGNATURE_ECRF_STATUS_ENTRY_FKC 
+       foreign key (ECRF_STATUS_ENTRY_FK) 
+       references ecrf_status_entry;
+
+    alter table if exists SIGNATURE 
+       add constraint SIGNATURE_KEY_PAIR_FKC 
+       foreign key (KEY_PAIR_FK) 
+       references KEY_PAIR;
+
+    alter table if exists SIGNUP_INSTANCE 
+       add constraint SIGNUP_INSTANCE_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists STAFF 
+       add constraint STAFF_PERSON_PARTICULARS_FKC 
+       foreign key (PERSON_PARTICULARS_FK) 
+       references PERSON_CONTACT_PARTICULARS;
+
+    alter table if exists STAFF 
+       add constraint STAFF_ORGANISATION_PARTICULARS_FKC 
+       foreign key (ORGANISATION_PARTICULARS_FK) 
+       references ORGANISATION_CONTACT_PARTICULARS;
+
+    alter table if exists STAFF 
+       add constraint STAFF_PARENT_FKC 
+       foreign key (PARENT_FK) 
+       references STAFF;
+
+    alter table if exists STAFF 
+       add constraint STAFF_DEPARTMENT_FKC 
+       foreign key (DEPARTMENT_FK) 
+       references DEPARTMENT;
+
+    alter table if exists STAFF 
+       add constraint STAFF_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists STAFF 
+       add constraint STAFF_CATEGORY_FKC 
+       foreign key (CATEGORY_FK) 
+       references STAFF_CATEGORY;
+
+    alter table if exists STAFF_ADDRESS 
+       add constraint STAFF_ADDRESS_TYPE_FKC 
+       foreign key (TYPE_FK) 
+       references ADDRESS_TYPE;
+
+    alter table if exists STAFF_ADDRESS 
+       add constraint STAFF_ADDRESS_STAFF_FKC 
+       foreign key (STAFF_FK) 
+       references STAFF;
+
+    alter table if exists STAFF_ADDRESS 
+       add constraint STAFF_ADDRESS_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists STAFF_CONTACT_DETAIL_VALUE 
+       add constraint STAFF_CONTACT_DETAIL_VALUE_TYPE_FKC 
+       foreign key (TYPE_FK) 
+       references CONTACT_DETAIL_TYPE;
+
+    alter table if exists STAFF_CONTACT_DETAIL_VALUE 
+       add constraint STAFF_CONTACT_DETAIL_VALUE_STAFF_FKC 
+       foreign key (STAFF_FK) 
+       references STAFF;
+
+    alter table if exists STAFF_CONTACT_DETAIL_VALUE 
+       add constraint STAFF_CONTACT_DETAIL_VALUE_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists STAFF_STATUS_ENTRY 
+       add constraint STAFF_STATUS_ENTRY_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists STAFF_STATUS_ENTRY 
+       add constraint STAFF_STATUS_ENTRY_TYPE_FKC 
+       foreign key (TYPE_FK) 
+       references STAFF_STATUS_TYPE;
+
+    alter table if exists STAFF_STATUS_ENTRY 
+       add constraint STAFF_STATUS_ENTRY_STAFF_FKC 
+       foreign key (STAFF_FK) 
+       references STAFF;
+
+    alter table if exists STAFF_TAG_VALUE 
+       add constraint STAFF_TAG_VALUE_TAG_FKC 
+       foreign key (TAG_FK) 
+       references STAFF_TAG;
+
+    alter table if exists STAFF_TAG_VALUE 
+       add constraint STAFF_TAG_VALUE_STAFF_FKC 
+       foreign key (STAFF_FK) 
+       references STAFF;
+
+    alter table if exists STAFF_TAG_VALUE 
+       add constraint STAFF_TAG_VALUE_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists STRATIFICATION_RANDOMIZATION_LIST 
+       add constraint STRATIFICATION_RANDOMIZATION_LIST_TRIAL_FKC 
+       foreign key (TRIAL_FK) 
+       references TRIAL;
+
+    alter table if exists STRATIFICATION_RANDOMIZATION_LIST 
+       add constraint STRATIFICATION_RANDOMIZATION_LIST_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists stratification_randomization_list_selection_set_value 
+       add constraint INPUT_FIELD_SELECTION_SET_VALUE_RANDOMIZATION_LISTS_FKC 
+       foreign key (RANDOMIZATION_LISTS_FK) 
+       references STRATIFICATION_RANDOMIZATION_LIST;
+
+    alter table if exists stratification_randomization_list_selection_set_value 
+       add constraint STRATIFICATION_RANDOMIZATION_LIST_SELECTION_SET_VALUES_FKC 
+       foreign key (SELECTION_SET_VALUES_FK) 
+       references INPUT_FIELD_SELECTION_SET_VALUE;
+
+    alter table if exists TEAM_MEMBER 
+       add constraint TEAM_MEMBER_ROLE_FKC 
+       foreign key (ROLE_FK) 
+       references TEAM_MEMBER_ROLE;
+
+    alter table if exists TEAM_MEMBER 
+       add constraint TEAM_MEMBER_TRIAL_FKC 
+       foreign key (TRIAL_FK) 
+       references TRIAL;
+
+    alter table if exists TEAM_MEMBER 
+       add constraint TEAM_MEMBER_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists TEAM_MEMBER 
+       add constraint TEAM_MEMBER_STAFF_FKC 
+       foreign key (STAFF_FK) 
+       references STAFF;
+
+    alter table if exists TIMELINE_EVENT 
+       add constraint TIMELINE_EVENT_TYPE_FKC 
+       foreign key (TYPE_FK) 
+       references TIMELINE_EVENT_TYPE;
+
+    alter table if exists TIMELINE_EVENT 
+       add constraint TIMELINE_EVENT_TRIAL_FKC 
+       foreign key (TRIAL_FK) 
+       references TRIAL;
+
+    alter table if exists TIMELINE_EVENT 
+       add constraint TIMELINE_EVENT_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists TIMELINE_EVENT 
+       add constraint TIMELINE_EVENT_PARENT_FKC 
+       foreign key (PARENT_FK) 
+       references TIMELINE_EVENT;
+
+    alter table if exists TRIAL 
+       add constraint TRIAL_DEPARTMENT_FKC 
+       foreign key (DEPARTMENT_FK) 
+       references DEPARTMENT;
+
+    alter table if exists TRIAL 
+       add constraint TRIAL_STATUS_FKC 
+       foreign key (STATUS_FK) 
+       references TRIAL_STATUS_TYPE;
+
+    alter table if exists TRIAL 
+       add constraint TRIAL_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists TRIAL 
+       add constraint TRIAL_TYPE_FKC 
+       foreign key (TYPE_FK) 
+       references TRIAL_TYPE;
+
+    alter table if exists TRIAL 
+       add constraint TRIAL_SPONSORING_FKC 
+       foreign key (SPONSORING_FK) 
+       references SPONSORING_TYPE;
+
+    alter table if exists TRIAL 
+       add constraint TRIAL_SURVEY_STATUS_FKC 
+       foreign key (SURVEY_STATUS_FK) 
+       references SURVEY_STATUS_TYPE;
+
+    alter table if exists trial_status_transition 
+       add constraint TRIAL_STATUS_TYPE_TRANSITIONS_FKC 
+       foreign key (TRANSITIONS_FK) 
+       references TRIAL_STATUS_TYPE;
+
+    alter table if exists trial_status_transition 
+       add constraint TRIAL_STATUS_TYPE_TRIAL_STATUS_TYPES_FKC 
+       foreign key (TRIAL_STATUS_TYPES_FK) 
+       references TRIAL_STATUS_TYPE;
+
+    alter table if exists trial_status_type_action 
+       add constraint TRIAL_STATUS_TYPE_ACTIONS_FKC 
+       foreign key (ACTIONS_FK) 
+       references TRIAL_STATUS_ACTION;
+
+    alter table if exists trial_status_type_action 
+       add constraint TRIAL_STATUS_ACTION_TRIAL_STATUS_TYPES_FKC 
+       foreign key (TRIAL_STATUS_TYPES_FK) 
+       references TRIAL_STATUS_TYPE;
+
+    alter table if exists TRIAL_TAG_VALUE 
+       add constraint TRIAL_TAG_VALUE_TAG_FKC 
+       foreign key (TAG_FK) 
+       references TRIAL_TAG;
+
+    alter table if exists TRIAL_TAG_VALUE 
+       add constraint TRIAL_TAG_VALUE_TRIAL_FKC 
+       foreign key (TRIAL_FK) 
+       references TRIAL;
+
+    alter table if exists TRIAL_TAG_VALUE 
+       add constraint TRIAL_TAG_VALUE_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists TRUSTED_DEVICE 
+       add constraint TRUSTED_DEVICE_PASSWORD_FKC 
+       foreign key (PASSWORD_FK) 
+       references PASSWORD;
+
+    alter table if exists USER_PERMISSION_PROFILE 
+       add constraint USER_PERMISSION_PROFILE_USER_FKC 
+       foreign key (USER_FK) 
+       references users;
+
+    alter table if exists USER_PERMISSION_PROFILE 
+       add constraint USER_PERMISSION_PROFILE_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists users 
+       add constraint users_IDENTITY_FKC 
+       foreign key (IDENTITY_FK) 
+       references STAFF;
+
+    alter table if exists users 
+       add constraint users_PARENT_FKC 
+       foreign key (PARENT_FK) 
+       references users;
+
+    alter table if exists users 
+       add constraint users_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists users 
+       add constraint users_DEPARTMENT_FKC 
+       foreign key (DEPARTMENT_FK) 
+       references DEPARTMENT;
+
+    alter table if exists users 
+       add constraint users_KEY_PAIR_FKC 
+       foreign key (KEY_PAIR_FK) 
+       references KEY_PAIR;
+
+    alter table if exists users 
+       add constraint users_LAST_PASSWORD_FKC 
+       foreign key (LAST_PASSWORD_FK) 
+       references PASSWORD;
+
+    alter table if exists valid_criterion_property_restriction 
+       add constraint CRITERION_PROPERTY_VALID_RESTRICTIONS_FKC 
+       foreign key (VALID_RESTRICTIONS_FK) 
+       references CRITERION_RESTRICTION;
+
+    alter table if exists valid_criterion_property_restriction 
+       add constraint CRITERION_RESTRICTION_CRITERION_PROPERTIES_FKC 
+       foreign key (CRITERION_PROPERTIES_FK) 
+       references CRITERION_PROPERTY;
+
+    alter table if exists VISIT 
+       add constraint VISIT_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists VISIT 
+       add constraint VISIT_TRIAL_FKC 
+       foreign key (TRIAL_FK) 
+       references TRIAL;
+
+    alter table if exists VISIT 
+       add constraint VISIT_TYPE_FKC 
+       foreign key (TYPE_FK) 
+       references VISIT_TYPE;
+
+    alter table if exists VISIT_SCHEDULE_ITEM 
+       add constraint VISIT_SCHEDULE_ITEM_START_TAG_FKC 
+       foreign key (START_TAG_FK) 
+       references PROBAND_LIST_ENTRY_TAG;
+
+    alter table if exists VISIT_SCHEDULE_ITEM 
+       add constraint VISIT_SCHEDULE_ITEM_STOP_TAG_FKC 
+       foreign key (STOP_TAG_FK) 
+       references PROBAND_LIST_ENTRY_TAG;
+
+    alter table if exists VISIT_SCHEDULE_ITEM 
+       add constraint VISIT_SCHEDULE_ITEM_GROUP_FKC 
+       foreign key (GROUP_FK) 
+       references PROBAND_GROUP;
+
+    alter table if exists VISIT_SCHEDULE_ITEM 
+       add constraint VISIT_SCHEDULE_ITEM_VISIT_FKC 
+       foreign key (VISIT_FK) 
+       references VISIT;
+
+    alter table if exists VISIT_SCHEDULE_ITEM 
+       add constraint VISIT_SCHEDULE_ITEM_MODIFIED_USER_FKC 
+       foreign key (MODIFIED_USER_FK) 
+       references users;
+
+    alter table if exists VISIT_SCHEDULE_ITEM 
+       add constraint VISIT_SCHEDULE_ITEM_TRIAL_FKC 
+       foreign key (TRIAL_FK) 
+       references TRIAL;

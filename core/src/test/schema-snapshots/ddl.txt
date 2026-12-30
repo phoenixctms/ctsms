@@ -316,7 +316,7 @@ foreign key (user_transitions_fk) references course_participation_status_type(id
 == table course_renewal
 column preceding_courses_fk: bigint not null
 column renewals_fk: bigint not null
-primary key (renewals_fk, preceding_courses_fk)
+primary key (preceding_courses_fk, renewals_fk)
 foreign key (preceding_courses_fk) references course(id), named course_preceding_courses_fkc
 foreign key (renewals_fk) references course(id), named course_renewals_fkc
 
@@ -1912,7 +1912,7 @@ unique (name_l10n_key)
 == table proband_children
 column children_fk: bigint not null
 column parents_fk: bigint not null
-primary key (children_fk, parents_fk)
+primary key (parents_fk, children_fk)
 foreign key (children_fk) references proband(id), named proband_children_fkc
 foreign key (parents_fk) references proband(id), named proband_parents_fkc
 
