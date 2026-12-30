@@ -4,10 +4,12 @@
 package org.phoenixctms.ctsms.finder;
 
 import java.lang.reflect.Array;
+import java.sql.SQLException;
 import java.sql.Time;
 import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Date;
@@ -200,10 +202,10 @@ final class FinderCallFormat {
 		} else if (value != null && value.getClass().isArray()) {
 			return value.getClass().getComponentType().getSimpleName() + "[" + Array.getLength(value) + "]";
 		} else if (value instanceof java.sql.Array) {
-			// Hibernate 6 and later: the ids of a batch
+			// the ids of a batch
 			try {
-				return "array" + java.util.Arrays.toString((Object[]) ((java.sql.Array) value).getArray());
-			} catch (java.sql.SQLException e) {
+				return "array" + Arrays.toString((Object[]) ((java.sql.Array) value).getArray());
+			} catch (SQLException e) {
 				throw new IllegalArgumentException(e);
 			}
 		} else if (value == null || value instanceof Number || value instanceof Boolean) {
@@ -217,7 +219,11 @@ final class FinderCallFormat {
 		if (period != null && (value instanceof java.sql.Date || value instanceof Timestamp)) {
 			Date runStart = new Date(RUN_START);
 			Date now = new Date();
-			if (isBetween((Date) value, DateCalc.addInterval(runStart, period, null), DateCalc.addInterval(now, period, null))) {
+			if (value instanceof Timestamp && ((Date) value).getTime() == DateCalc.addInterval(DateCalc.getStartOfDay(now), period, null).getTime()) {
+				return "<today + " + period + ">";
+			} else if (value instanceof Timestamp && ((Date) value).getTime() == DateCalc.subInterval(DateCalc.getStartOfDay(now), period, null).getTime()) {
+				return "<today - " + period + ">";
+			} else if (isBetween((Date) value, DateCalc.addInterval(runStart, period, null), DateCalc.addInterval(now, period, null))) {
 				return value instanceof Timestamp ? "<now + " + period + ">" : "<today + " + period + ">";
 			} else if (isBetween((Date) value, DateCalc.subInterval(runStart, period, null), DateCalc.subInterval(now, period, null))) {
 				return value instanceof Timestamp ? "<now - " + period + ">" : "<today - " + period + ">";

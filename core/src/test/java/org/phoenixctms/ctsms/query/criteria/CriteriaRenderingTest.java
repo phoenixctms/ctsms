@@ -135,7 +135,7 @@ public class CriteriaRenderingTest {
 
 	private void checkSqlCondition(Criterion criterion, String condition, String sqlCondition) {
 		String sql = check(groups().add(criterion), "select this_" + GROUP + " where " + condition);
-		assertTrue(sql.replaceAll("probandgro\\d+_", "g").endsWith(" where " + sqlCondition), sql);
+		assertTrue(sql.replaceAll("pgi1_\\d+", "g").endsWith(" where " + sqlCondition), sql);
 	}
 
 	private void checkProjection(Projection projection, String select) {
@@ -233,7 +233,7 @@ public class CriteriaRenderingTest {
 		String from = "select ecrf_ from " + DOMAIN + "ECRFImpl ecrf_ where ";
 		String sql = check(new Criteria(session, ECRF.class, "ecrf").add(Restrictions.isEmpty("groups")),
 				from + "not exists elements(ecrf_.groups)");
-		assertTrue(sql.matches("select .* from ecrf (\\w+) where  not \\(exists \\(select (\\w+)\\.GROUPS_FK from ecrf_group \\2 where \\1\\.ID=\\2\\.ECRFS_FK\\)\\)"), sql);
+		assertTrue(sql.matches("select .* from ecrf (\\w+) where not exists\\(select 1 from ecrf_group (\\w+) where \\1\\.ID=\\2\\.ECRFS_FK\\)"), sql);
 		check(new Criteria(session, ECRF.class, "ecrf").add(Restrictions.isNotEmpty("ecrf.groups")),
 				from + "exists elements(ecrf_.groups)");
 		// one of the outer query:
@@ -251,7 +251,7 @@ public class CriteriaRenderingTest {
 		criteria.createCriteria("fieldValues", "value", CriteriaSpecification.LEFT_JOIN, Restrictions.isNull("value.visit.id"));
 		String sql = check(criteria, "select field_, value_ from " + DOMAIN + "ECRFFieldImpl field_ left join " + DOMAIN
 				+ "ECRFFieldValueImpl value_ with field_.id = fk(value_.ecrfField) and fk(value_.visit) is null order by value_.index asc");
-		assertTrue(sql.matches("select .* from ecrf_field (\\w+) left outer join ecrf_field_value (\\w+) on \\(\\1\\.ID=\\2\\.ECRF_FIELD_FK and \\(\\2\\.VISIT_FK is null\\)\\) order by \\2\\.INDEX asc"),
+		assertTrue(sql.matches("select .* from ecrf_field (\\w+) left join ecrf_field_value (\\w+) on \\1\\.ID=\\2\\.ECRF_FIELD_FK and \\2\\.VISIT_FK is null order by \\2\\.INDEX"),
 				sql);
 		criteria = new Criteria(session, ECRFField.class, "field");
 		criteria.createCriteria("fieldValues", "value");
@@ -459,7 +459,7 @@ public class CriteriaRenderingTest {
 	public void selectedAssociations() {
 		String sql = check(new Criteria(session, JournalEntry.class).setProjection(Projections.distinct(Projections.property("modifiedUser"))),
 				"select distinct this_.modifiedUser.id" + JOURNAL);
-		assertTrue(sql.matches("select distinct (\\w+)\\.MODIFIED_USER_FK as \\w+ from JOURNAL_ENTRY \\1"), sql);
+		assertTrue(sql.matches("select distinct (\\w+)\\.MODIFIED_USER_FK from JOURNAL_ENTRY \\1"), sql);
 		Criteria criteria = groups();
 		criteria.createCriteria("probandListEntries", "entry");
 		criteria.setProjection(Projections.projectionList().add(Projections.property("title")).add(Projections.property("trial")).add(Projections.property("entry.proband"))
@@ -542,7 +542,7 @@ public class CriteriaRenderingTest {
 	public void sqlOrders() {
 		String sql = check(groups().addOrder(Order.asc("title")).addOrder(new SqlOrder("lower({alias}.token) asc, {alias}.id desc")),
 				"select this_" + GROUP + " order by this_.title asc, sql('lower(?) asc, ? desc', this_.token, this_.id)");
-		assertTrue(sql.matches(".* order by (\\w+)\\.TITLE asc, lower\\(\\1\\.TOKEN\\) asc, \\1\\.ID desc"), sql);
+		assertTrue(sql.matches(".* order by (\\w+)\\.TITLE,lower\\(\\1\\.TOKEN\\) asc, \\1\\.ID desc"), sql);
 	}
 
 	@Test
@@ -553,7 +553,7 @@ public class CriteriaRenderingTest {
 		String sql = check(criteria.addOrder(Order.desc("entryCount")).addOrder(Order.asc("trial.id")),
 				"select this_.trial.id, count(entries_.id) as entryCount_" + GROUP
 						+ " inner join this_.probandListEntries entries_ group by this_.trial.id order by entryCount_ desc, this_.trial.id asc");
-		assertTrue(sql.matches("select .* count\\(\\w+\\.ID\\) as (\\w+) from .* order by \\1 desc, \\w+\\.TRIAL_FK asc"), sql);
+		assertTrue(sql.matches("select .* count\\(\\w+\\.ID\\) as (\\w+) from .* order by 2 desc,\\w+\\.TRIAL_FK"), sql);
 		// before a property of the same name, and beside a join of the same name:
 		criteria = groups();
 		criteria.createCriteria("trial", "title");
@@ -571,7 +571,7 @@ public class CriteriaRenderingTest {
 	public void sqlGroupProjections() {
 		String sql = check(groups().setProjection(Projections.projectionList().add(Projections.max("id")).add(sqlMax("max({alias}.id) as maxId", "{alias}.trial_fk"))),
 				"select max(this_.id), cast(sql('max(?)', this_.id) as long)" + GROUP + " group by sql('?', fk(this_.trial))");
-		assertTrue(sql.matches("select max\\((\\w+)\\.ID\\) as \\w+, cast\\(max\\(\\1\\.ID\\) as int8\\) as \\w+ from PROBAND_GROUP \\1 group by \\1\\.TRIAL_FK"), sql);
+		assertTrue(sql.matches("select max\\((\\w+)\\.ID\\),cast\\(max\\(\\1\\.ID\\) as bigint\\) from PROBAND_GROUP \\1 group by \\1\\.TRIAL_FK"), sql);
 		// as a subquery, its columns are those of its own root:
 		DetachedCriteria last = DetachedCriteria.forClass(ECRFFieldStatusEntryImpl.class, "entry1").setProjection(Projections.projectionList().add(sqlMax("max({alias}.id) as maxId", "{alias}.queue")));
 		last.add(Restrictions.eqProperty("listEntry.id", "entry0.listEntry.id"));
