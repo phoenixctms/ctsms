@@ -244,7 +244,7 @@ public class ToolsServiceImpl
 	 * them.
 	 */
 	private void authenticateLookup(AuthenticationVO auth, String methodName) throws Exception {
-		authenticator.authenticate(auth, false, CoreUtil.getServiceMethodName(ToolsService.class, methodName));
+		authenticator.authenticate(auth, CoreUtil.getServiceMethodName(ToolsService.class, methodName));
 	}
 
 	/**
@@ -998,7 +998,7 @@ public class ToolsServiceImpl
 
 	@Override
 	protected UserOutVO handleGetAuthenticatedUser(AuthenticationVO auth) throws Exception {
-		User user = authenticator.authenticate(auth, false, CoreUtil.getServiceMethodName(ToolsService.class, "getAuthenticatedUser")).getUser();
+		User user = authenticator.authenticate(auth, CoreUtil.getServiceMethodName(ToolsService.class, "getAuthenticatedUser")).getUser();
 		UserDao userDao = this.getUserDao();
 		UserOutVO result = userDao.toUserOutVO(user);
 		CommonUtil.copyInheritedUserToOut(userDao.toUserInheritedVO(user), result);
@@ -1152,7 +1152,7 @@ public class ToolsServiceImpl
 
 	@Override
 	protected PasswordInVO handleGetNewPassword(AuthenticationVO auth) throws Exception {
-		authenticator.authenticate(auth, false);
+		authenticator.authenticate(auth);
 		PasswordInVO newPassword = new PasswordInVO();
 		ServiceUtil.applyLogonLimitations(newPassword);
 		newPassword.setPassword(PasswordPolicy.USER.getDummyPassword());
@@ -1161,7 +1161,7 @@ public class ToolsServiceImpl
 
 	@Override
 	protected PasswordPolicyVO handleGetPasswordPolicy(AuthenticationVO auth) throws Exception {
-		authenticator.authenticate(auth, false);
+		authenticator.authenticate(auth);
 		return PasswordPolicy.USER.getPasswordPolicyVO();
 	}
 
@@ -1233,7 +1233,10 @@ public class ToolsServiceImpl
 		PasswordOutVO lastPasswordVO;
 		UserOutVO userVO;
 		try {
-			lastPassword = authenticator.authenticate(auth, true, CoreUtil.getServiceMethodName(ToolsService.class, "logon"));
+			Authenticator.Logon logon = authenticator.logon(auth, CoreUtil.getServiceMethodName(ToolsService.class, "logon"));
+			boolean keyPairCheckFailed = !authenticator.checkKeyPairs(logon.getPassword());
+			// other logins of the user wait from here on
+			lastPassword = logon.count();
 			user = lastPassword.getUser();
 			now = lastPassword.getLastSuccessfulLogonTimestamp();
 			UserContext userContext = CoreUtil.getUserContext();
@@ -1246,7 +1249,7 @@ public class ToolsServiceImpl
 			boolean effectiveOtp = lastPassword.isEnable2fa() && auth.isOtpRequired() && !userContext.isTrustedDevice();
 			lastPasswordVO.setOtpRequired(effectiveOtp);
 			lastPasswordVO.setTrustedHost(userContext.isTrustedHost());
-			lastPasswordVO.setKeyPairCheckFailed(!authenticator.checkKeyPairs(lastPassword));
+			lastPasswordVO.setKeyPairCheckFailed(keyPairCheckFailed);
 			if (effectiveOtp) {
 				OTPAuthenticator otpAuthenticator = OTPAuthenticator.getInstance(lastPassword.getOtpType());
 				lastPasswordVO.setOtpToken(otpAuthenticator.sendOtp(lastPassword, userContext.getPlainDepartmentPassword()));
@@ -1660,9 +1663,11 @@ public class ToolsServiceImpl
 
 	@Override
 	protected String handleIssueJwt(AuthenticationVO auth, Long validityPeriodSecs, String description) throws Exception {
-		Password lastPassword = authenticator.authenticate(auth, true, CoreUtil.getServiceMethodName(ToolsService.class, "issueJwt"));
+		Authenticator.Logon logon = authenticator.logon(auth, CoreUtil.getServiceMethodName(ToolsService.class, "issueJwt"));
 		// journaled only, the token is issued
-		authenticator.checkKeyPairs(lastPassword);
+		authenticator.checkKeyPairs(logon.getPassword());
+		// other logins of the user wait from here on
+		logon.count();
 		return authenticator.issueJwt(validityPeriodSecs, description);
 	}
 

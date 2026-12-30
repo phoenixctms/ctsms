@@ -189,7 +189,7 @@ public class LogonConcurrencyTest {
 
 	private static String call(long userId, String password) throws Exception {
 		try {
-			FinderTestBase.getBean(Authenticator.class).authenticate(getAuth(userId, password), false, "test");
+			FinderTestBase.getBean(Authenticator.class).authenticate(getAuth(userId, password), "test");
 			return null;
 		} catch (AuthenticationException e) {
 			return e.getErrorCode();
