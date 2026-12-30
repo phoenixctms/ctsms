@@ -57,9 +57,11 @@ sql, executed 1x:
 
 ### SQL text that changes on purpose
 
-When a DAO moves to another query API, the text of its SQL changes and nothing else may. `python tools/finder-tests/sqldiff.py core/src/test/finder-snapshots <new snapshots>`
+When a DAO moves to another query API, or Hibernate to another version, the text of the SQL changes and nothing else may. `python tools/finder-tests/sqldiff.py core/src/test/finder-snapshots <new snapshots>`
 compares the recorded snapshots with new ones (after a run with `compare`, those are in `core/target/finder-snapshots`), sorts the differences into kinds (names of aliases,
-brackets, ...) and prints an example of each. It fails if there is a difference of no known kind, or if results, values or the number of statements differ.
+brackets, ...) and prints an example of each. It fails if there is a difference of no known kind, or if results, values or the number of statements differ. The order of the joins is
+a difference it does not accept, as it is the plan. Results that change on purpose are listed in a file (third argument, see the head of the script). Record the snapshots again only
+after it passes, in a commit of its own.
 
 ## A test for another DAO
 

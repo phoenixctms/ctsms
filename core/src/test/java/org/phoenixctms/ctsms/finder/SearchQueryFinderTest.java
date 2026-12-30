@@ -166,7 +166,7 @@ public class SearchQueryFinderTest extends SearchTestBase {
 		search("no field", DBModule.PROBAND_DB, psf(null, null, "", true), where("proband.person", EQ, true));
 		search("key of the other record, page", DBModule.STAFF_DB, psf(0, 1, "personParticulars.id", true));
 		search("sorted set", DBModule.PROBAND_DB, psf(null, null, "rating", true), proband(PROBAND_ANNA), tie(UNION), where("proband.id", GE, PROBAND_CARL));
-		callFails("property of the other record", RuntimeException.class, () -> find(DBModule.TRIAL_DB, criteria(), psf(null, null, "department.nameL10nKey", true)));
+		search("property of the other record", DBModule.TRIAL_DB, psf(null, null, "department.nameL10nKey", true));
 		callFails("unknown property", RuntimeException.class, () -> find(DBModule.TRIAL_DB, criteria(), psf(null, null, "unknown", true)));
 	}
 
@@ -197,7 +197,7 @@ public class SearchQueryFinderTest extends SearchTestBase {
 				"validateAllPendingEcrfsJob", "visible");
 		// a value of another record:
 		for (String field : List.of("personParticulars.yearOfBirth", "animalParticulars.animalName", "animalParticulars.dateOfBirth", "category.locked")) {
-			callFails(field, RuntimeException.class, () -> find(DBModule.PROBAND_DB, criteria(), psf(null, null, field, true)));
+			search(field, DBModule.PROBAND_DB, psf(null, null, field, true));
 		}
 	}
 

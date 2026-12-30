@@ -9,7 +9,8 @@ if anything but SQL text (results, counts, parameters, number of executions) dif
 
 The order of the joins is no kind on purpose: PostgreSQL is set up with join_collapse_limit = 1, so another order is another plan.
 
-A line of the third file is "<file> <title of the call>", or "<file> *" for all of a file: only the order of the records may differ there, see README.md.
+A line of the third file is "<file> <title of the call>", whose result is another one on purpose (it is printed, to be looked at), or "<file> *" for all of a file, where only the
+order of the records may differ.
 """
 import collections
 import concurrent.futures
@@ -936,6 +937,7 @@ class Result:
 
     def __init__(self):
         self.counts, self.examples, self.rest, self.serious, self.used, self.total, self.statements = collections.Counter(), {}, [], [], set(), 0, 0
+        self.changed = []
 
     def count(self, kind, where, old_sql, new_sql):
         self.counts[kind] += 1
@@ -951,6 +953,7 @@ class Result:
             self.example(kind, example)
         self.rest += other.rest
         self.serious += other.serious
+        self.changed += other.changed
         self.used |= other.used
         self.total += other.total
         self.statements += other.statements
@@ -1017,9 +1020,12 @@ def compare_call(result, where, old, new, changes, all_changes):
         # an order where there was none
         old_result = new_result
     if old_result != new_result:
-        change = where if where in changes else all_changes
-        if change in changes and in_any_order(old_result) == in_any_order(new_result):
-            result.used.add(change)
+        if where in changes:
+            result.used.add(where)
+            result.changed.append('%s\n    - %s\n    + %s' % (where, old_result.replace('\n', ' '), new_result.replace('\n', ' ')))
+            return
+        elif all_changes in changes and in_any_order(old_result) == in_any_order(new_result):
+            result.used.add(all_changes)
             result.counts['other order of the records, on purpose'] += 1
         else:
             result.serious.append('%s: other result\n    - %s\n    + %s' % (where, old_result.replace('\n', ' '), new_result.replace('\n', ' ')))
@@ -1081,6 +1087,9 @@ def main(old_directory, new_directory, changes_path=None):
     print('\n%d of no known kind' % len(result.rest))
     for where, old_text, new_text in result.rest:
         print('  %s\n  - %s\n  + %s' % (where, old_text, new_text))
+    print('\n%d other results on purpose' % len(result.changed))
+    for line in result.changed:
+        print('  ' + line)
     print('\n%d differences of more than the SQL text' % len(result.serious))
     for line in result.serious:
         print('  ' + line)
