@@ -24,6 +24,7 @@ import org.springframework.jdbc.UncategorizedSQLException;
 import org.springframework.jdbc.support.SQLErrorCodeSQLExceptionTranslator;
 import org.springframework.jdbc.support.SQLExceptionTranslator;
 import org.springframework.jdbc.support.SQLStateSQLExceptionTranslator;
+import org.springframework.orm.jpa.JpaSystemException;
 import org.springframework.orm.jpa.hibernate.HibernateExceptionTranslator;
 
 import jakarta.persistence.PersistenceException;
@@ -58,15 +59,22 @@ class HibernateExceptionConverter {
 	static DataAccessException removeValues(DataAccessException ex) {
 		if (ex.getCause() instanceof JDBCException) {
 			JDBCException cause = (JDBCException) ex.getCause();
-			String message = String.valueOf(ex.getMessage()).replace(" [" + cause.getSQLException().getMessage() + "]", "");
+			String message = removeValues(String.valueOf(ex.getMessage()), cause);
 			if (ex.getClass() == DataIntegrityViolationException.class) {
 				return new DataIntegrityViolationException(message, cause);
 			}
 			if (ex.getClass() == CannotAcquireLockException.class) {
 				return new CannotAcquireLockException(message, cause);
 			}
+			if (ex.getClass() == JpaSystemException.class) {
+				return new JpaSystemException(new HibernateException(message, cause));
+			}
 		}
 		return ex;
+	}
+
+	private static String removeValues(String message, JDBCException cause) {
+		return message.replace(" [" + cause.getSQLException().getMessage() + "]", "");
 	}
 
 	private final SessionFactory sessionFactory;
@@ -92,7 +100,7 @@ class HibernateExceptionConverter {
 		if (GenericJDBCException.class == ex.getClass() || ex instanceof JDBCException && LOCK_SQL_STATES.contains(((JDBCException) ex).getSQLState())) {
 			// Hibernate does not know what the error is, but Spring may know the code of the database. And Spring tells a lock that is not free from a deadlock by it:
 			JDBCException jdbcException = (JDBCException) ex;
-			String task = "Hibernate operation: " + jdbcException.getMessage();
+			String task = "Hibernate operation: " + removeValues(jdbcException.getMessage(), jdbcException);
 			DataAccessException translated = getJdbcExceptionTranslator().translate(task, jdbcException.getSQL(), jdbcException.getSQLException());
 			// null if Spring does not know the code either
 			return translated != null ? translated : new UncategorizedSQLException(task, jdbcException.getSQL(), jdbcException.getSQLException());

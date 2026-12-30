@@ -32,6 +32,7 @@ import org.phoenixctms.ctsms.enumeration.Color;
 import org.phoenixctms.ctsms.persistence.SessionInterceptor;
 import org.springframework.aop.framework.ProxyFactory;
 import org.springframework.dao.CannotAcquireLockException;
+import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
@@ -512,6 +513,22 @@ public class DaoConcurrencyTest {
 			dao.create(newCountry("refused"));
 		}), Arrays.asList("completed " + TransactionSynchronization.STATUS_ROLLED_BACK));
 		Assert.assertEquals(query("select count(*) from country where country_name in ('other', 'refused')"), "0");
+	}
+
+	/**
+	 * An error of the database that is no broken constraint, with rows written in a batch: the statement with the values of the row does not get to the user, nor to the error log,
+	 * where it would not fit.
+	 */
+	@Test
+	public void testRefusedByTrigger() throws Exception {
+		execute("create function concurrency_test() returns trigger language plpgsql as 'begin raise exception ''refused''; end'",
+				"create trigger concurrency_test before insert on country for each row execute procedure concurrency_test()");
+		// written by the commit, and at once:
+		for (Step step : Arrays.<Step>asList(() -> dao.create(newCountry("other")), () -> dao.create(newCountry("other"), LockMode.NONE))) {
+			DataAccessException e = expect(DataAccessException.class, startTransaction(step));
+			Assert.assertFalse(e.getMessage().contains(CODE), e.getMessage());
+			Assert.assertTrue(String.valueOf(e.getMostSpecificCause().getMessage()).contains("refused"), String.valueOf(e.getMostSpecificCause()));
+		}
 	}
 
 	/**

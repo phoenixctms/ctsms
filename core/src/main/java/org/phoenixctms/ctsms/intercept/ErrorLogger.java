@@ -42,6 +42,7 @@ import org.springframework.aop.ThrowsAdvice;
 
 public class ErrorLogger implements ThrowsAdvice {
 
+	private final static int MAX_MESSAGE_LENGTH = 1024;
 	private final static int MAX_STACK_TRACE_LENGTH = 1024;
 	// the log lines, one logger per type (ctsms-logging.properties); never with the arguments (personal data), they are
 	// only in the database error log:
@@ -310,7 +311,8 @@ public class ErrorLogger implements ThrowsAdvice {
 			String message = ex.getMessage();
 			String logMessage = L10nUtil.getLogMessage(ex);
 			try {
-				error.setMessage(logMessage);
+				// a longer one would not be stored, and the error with it
+				error.setMessage(logMessage != null ? CommonUtil.clipString(logMessage, MAX_MESSAGE_LENGTH) : null);
 			} catch (Exception e) {
 			}
 			try {
