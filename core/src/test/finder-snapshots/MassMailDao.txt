@@ -20,8 +20,7 @@ sql, executed 1x:
   from MASS_MAIL mmi1_0
   where mmi1_0.ID in (select distinct mmi2_0.ID
   from MASS_MAIL mmi2_0
-  left join DEPARTMENT d2_0 on d2_0.ID=mmi2_0.DEPARTMENT_FK
-  where (d2_0.ID=? or mmi2_0.ID=?))
+  where (mmi2_0.DEPARTMENT_FK=? or mmi2_0.ID=?))
   order by mmi1_0.ID
   -- 102, 5411
 
@@ -47,16 +46,14 @@ sql, executed 1x:
   select count(*)
   from (select distinct mmi1_0.ID
   from MASS_MAIL mmi1_0
-  left join DEPARTMENT d1_0 on d1_0.ID=mmi1_0.DEPARTMENT_FK
-  where (d1_0.ID=? or mmi1_0.ID=?)) resultset1_0(c0)
+  where (mmi1_0.DEPARTMENT_FK=? or mmi1_0.ID=?)) resultset1_0(c0)
   -- 102, 5411
 sql, executed 1x:
   select mmi1_0.{58 columns}
   from MASS_MAIL mmi1_0
   where mmi1_0.ID in (select distinct mmi2_0.ID
   from MASS_MAIL mmi2_0
-  left join DEPARTMENT d2_0 on d2_0.ID=mmi2_0.DEPARTMENT_FK
-  where (d2_0.ID=? or mmi2_0.ID=?))
+  where (mmi2_0.DEPARTMENT_FK=? or mmi2_0.ID=?))
   order by mmi1_0.NAME,mmi1_0.ID
   offset ? rows
   fetch first ? rows only
@@ -336,8 +333,7 @@ sql, executed 1x:
   select count(*)
   from (select distinct mmi1_0.ID
   from MASS_MAIL mmi1_0
-  left join DEPARTMENT d1_0 on d1_0.ID=mmi1_0.DEPARTMENT_FK
-  where (d1_0.ID=? or mmi1_0.ID=?)) resultset1_0(c0)
+  where (mmi1_0.DEPARTMENT_FK=? or mmi1_0.ID=?)) resultset1_0(c0)
   -- 102, 5411
 
 == getCountByDepartment: department

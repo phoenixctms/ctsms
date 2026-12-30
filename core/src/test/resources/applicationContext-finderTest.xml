@@ -11,7 +11,7 @@
 	<!-- one connection for all calls, the tests run one after the other -->
 	<bean
 		id="finderTestDataSource"
-		class="org.springframework.jdbc.datasource.SingleConnectionDataSource"
+		class="org.phoenixctms.ctsms.finder.FinderDataSource"
 		destroy-method="destroy">
 		<property
 			name="driverClassName"

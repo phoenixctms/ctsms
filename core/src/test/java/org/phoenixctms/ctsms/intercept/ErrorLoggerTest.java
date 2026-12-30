@@ -16,6 +16,7 @@ import java.util.Set;
 
 import org.phoenixctms.ctsms.domain.CriterionProperty;
 import org.phoenixctms.ctsms.domain.CriterionPropertyDao;
+import org.phoenixctms.ctsms.domain.ErrorDao;
 import org.phoenixctms.ctsms.service.proband.ProbandService;
 import org.phoenixctms.ctsms.service.shared.DepartmentService;
 import org.phoenixctms.ctsms.service.shared.SearchService;
@@ -88,6 +89,33 @@ public class ErrorLoggerTest {
 			name.append('a');
 		}
 		Assert.assertEquals(ErrorLogger.toLogValue(name.toString()).length(), 103);
+	}
+
+	@Test
+	public void testLongMessageClipped() throws Exception {
+		// the column has 1024 characters: with a longer message the error would not be stored
+		final ArrayList<org.phoenixctms.ctsms.domain.Error> errors = new ArrayList<org.phoenixctms.ctsms.domain.Error>();
+		ErrorLogger errorLogger = new ErrorLogger();
+		errorLogger.setErrorDao((ErrorDao) Proxy.newProxyInstance(ErrorLoggerTest.class.getClassLoader(), new Class[] { ErrorDao.class }, new InvocationHandler() {
+
+			@Override
+			public Object invoke(Object proxy, Method method, Object[] args) {
+				errors.add((org.phoenixctms.ctsms.domain.Error) args[0]);
+				return args[0];
+			}
+		}));
+		StringBuilder message = new StringBuilder("start");
+		for (int i = 0; i < 2000; i++) {
+			message.append('a');
+		}
+		errorLogger.afterThrowing(getSearchMethod(), new Object[] { null, null, null, null, null }, null, new IllegalStateException(message.toString()));
+		errorLogger.afterThrowing(getSearchMethod(), new Object[] { null, null, null, null, null }, null, new IllegalStateException("short"));
+		errorLogger.afterThrowing(getSearchMethod(), new Object[] { null, null, null, null, null }, null, new IllegalStateException());
+		Assert.assertEquals(errors.size(), 3);
+		Assert.assertEquals(errors.get(0).getMessage().length(), 1024);
+		Assert.assertTrue(errors.get(0).getMessage().startsWith("starta"));
+		Assert.assertEquals(errors.get(1).getMessage(), "short");
+		Assert.assertNull(errors.get(2).getMessage());
 	}
 
 	@Test

@@ -3,6 +3,8 @@
 //
 package org.phoenixctms.ctsms.persistence;
 
+import java.sql.BatchUpdateException;
+import java.sql.SQLException;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
@@ -14,13 +16,17 @@ import org.hibernate.HibernateException;
 import org.hibernate.JDBCException;
 import org.hibernate.SessionFactory;
 import org.hibernate.cfg.AvailableSettings;
+import org.hibernate.dialect.lock.PessimisticEntityLockException;
 import org.hibernate.exception.GenericJDBCException;
+import org.springframework.dao.CannotAcquireLockException;
 import org.springframework.dao.DataAccessException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.InvalidDataAccessApiUsageException;
 import org.springframework.jdbc.UncategorizedSQLException;
 import org.springframework.jdbc.support.SQLErrorCodeSQLExceptionTranslator;
 import org.springframework.jdbc.support.SQLExceptionTranslator;
 import org.springframework.jdbc.support.SQLStateSQLExceptionTranslator;
+import org.springframework.orm.jpa.JpaSystemException;
 import org.springframework.orm.jpa.hibernate.HibernateExceptionTranslator;
 
 import jakarta.persistence.PersistenceException;
@@ -47,6 +53,39 @@ class HibernateExceptionConverter {
 	}
 
 	private static final HibernateExceptionTranslator HIBERNATE_EXCEPTION_TRANSLATOR = new HibernateExceptionTranslator();
+
+	/**
+	 * The same exception without the message of the database in its text, which would get to the user: for a batch this is the statement with the values of the row. It stays in
+	 * the cause.
+	 */
+	static DataAccessException removeValues(DataAccessException ex) {
+		if (ex.getCause() instanceof JDBCException) {
+			JDBCException cause = (JDBCException) ex.getCause();
+			String message = removeValues(String.valueOf(ex.getMessage()), cause);
+			if (ex.getClass() == DataIntegrityViolationException.class) {
+				return new DataIntegrityViolationException(message, cause);
+			}
+			if (ex.getClass() == CannotAcquireLockException.class) {
+				return new CannotAcquireLockException(message, cause);
+			}
+			if (ex.getClass() == JpaSystemException.class) {
+				return new JpaSystemException(new HibernateException(message, cause));
+			}
+		}
+		return ex;
+	}
+
+	private static String removeValues(String message, JDBCException cause) {
+		return message.replace(" [" + cause.getSQLException().getMessage() + "]", "");
+	}
+
+	/**
+	 * The text of the exception of a batch is the statement with the values of the row, that of the database comes with the next one.
+	 */
+	private static SQLException getServerException(SQLException ex) {
+		return ex instanceof BatchUpdateException && ex.getNextException() != null ? ex.getNextException() : ex;
+	}
+
 	private final SessionFactory sessionFactory;
 	private SQLExceptionTranslator jdbcExceptionTranslator;
 
@@ -63,19 +102,24 @@ class HibernateExceptionConverter {
 	}
 
 	private DataAccessException convertHibernateException(HibernateException ex) {
+		if (ex instanceof PessimisticEntityLockException && ex.getCause() instanceof JDBCException) {
+			// a record that is loaded already could not be locked. The text has all of its values, and the cause is the exception of any other lock:
+			return convertHibernateException((JDBCException) ex.getCause());
+		}
 		if (GenericJDBCException.class == ex.getClass() || ex instanceof JDBCException && LOCK_SQL_STATES.contains(((JDBCException) ex).getSQLState())) {
 			// Hibernate does not know what the error is, but Spring may know the code of the database. And Spring tells a lock that is not free from a deadlock by it:
 			JDBCException jdbcException = (JDBCException) ex;
-			String task = "Hibernate operation: " + jdbcException.getMessage();
-			DataAccessException translated = getJdbcExceptionTranslator().translate(task, jdbcException.getSQL(), jdbcException.getSQLException());
+			String task = "Hibernate operation: " + removeValues(jdbcException.getMessage(), jdbcException);
+			SQLException sqlException = getServerException(jdbcException.getSQLException());
+			DataAccessException translated = getJdbcExceptionTranslator().translate(task, jdbcException.getSQL(), sqlException);
 			// null if Spring does not know the code either
-			return translated != null ? translated : new UncategorizedSQLException(task, jdbcException.getSQL(), jdbcException.getSQLException());
+			return translated != null ? translated : new UncategorizedSQLException(task, jdbcException.getSQL(), sqlException);
 		}
 		if (ex instanceof DetachedObjectException) {
 			// Spring does not know it. Like the other wrong uses of a session
 			return new InvalidDataAccessApiUsageException(ex.getMessage(), ex);
 		}
-		return HIBERNATE_EXCEPTION_TRANSLATOR.translateExceptionIfPossible(ex);
+		return removeValues(HIBERNATE_EXCEPTION_TRANSLATOR.translateExceptionIfPossible(ex));
 	}
 
 	// made when needed, as it asks the database for its name:

@@ -18,9 +18,13 @@ import static org.phoenixctms.ctsms.enumeration.CriterionTie.RIGHT_PARENTHESIS;
 import static org.phoenixctms.ctsms.enumeration.CriterionTie.UNION;
 import static org.phoenixctms.ctsms.finder.FinderDataset.DEPARTMENT_A;
 import static org.phoenixctms.ctsms.finder.FinderDataset.DEPARTMENT_B;
+import static org.phoenixctms.ctsms.finder.FinderDataset.INQUIRY_NUTRITION;
+import static org.phoenixctms.ctsms.finder.FinderDataset.INQUIRY_SMOKER;
 import static org.phoenixctms.ctsms.finder.FinderDataset.PROBAND_ANNA;
 import static org.phoenixctms.ctsms.finder.FinderDataset.PROBAND_BERTA;
 import static org.phoenixctms.ctsms.finder.FinderDataset.PROBAND_CARL;
+import static org.phoenixctms.ctsms.finder.FinderDataset.SMOKER_DAILY;
+import static org.phoenixctms.ctsms.finder.FinderDataset.SMOKER_NEVER;
 import static org.phoenixctms.ctsms.finder.FinderDataset.TRIAL_1;
 import static org.phoenixctms.ctsms.finder.FinderDataset.TRIAL_2;
 
@@ -28,6 +32,7 @@ import java.sql.SQLException;
 import java.util.List;
 
 import org.phoenixctms.ctsms.domain.CriterionTieDao;
+import org.phoenixctms.ctsms.enumeration.CriterionRestriction;
 import org.phoenixctms.ctsms.enumeration.DBModule;
 import org.phoenixctms.ctsms.query.QueryUtil;
 import org.phoenixctms.ctsms.vo.CriteriaInstantVO;
@@ -144,6 +149,28 @@ public class SearchQueryFinderTest extends SearchTestBase {
 				where("proband.trialParticipations.trial.id", EQ, TRIAL_2));
 		// a record is found once, also with several joined ones:
 		call("page of joined records", psf(1, 2, "id", true), psf -> find(DBModule.PROBAND_DB, criteria(where("proband.trialParticipations.trial.id", NE, 0l)), psf));
+	}
+
+	/**
+	 * The selected items of values, whose join is left out if the ID of the item is all that is asked for.
+	 */
+	@Test
+	public void items() throws Exception {
+		String inquiry = "proband.inquiryValues.inquiry.id";
+		String items = "proband.inquiryValues.value.selectionValues";
+		String item = items + ".id";
+		search("item of an inquiry", DBModule.PROBAND_DB, where(inquiry, EQ, INQUIRY_SMOKER), and(where(item, EQ, SMOKER_NEVER)));
+		search("item, or a number", DBModule.PROBAND_DB, where(item, EQ, SMOKER_DAILY), or(where("proband.inquiryValues.value.floatValue", GT, 75d)));
+		search("item, or another inquiry", DBModule.PROBAND_DB, where(item, EQ, SMOKER_DAILY), or(where(inquiry, EQ, INQUIRY_NUTRITION)));
+		// both are for the same item:
+		search("two items", DBModule.PROBAND_DB, where(item, NE, SMOKER_NEVER), and(where(item, NE, SMOKER_DAILY)));
+		search("one of two items", DBModule.PROBAND_DB, where(item, EQ, SMOKER_NEVER), or(where(item, EQ, SMOKER_DAILY)));
+		search("item and its value", DBModule.PROBAND_DB, where(item, EQ, SMOKER_NEVER), and(where(items + ".value", NE, "x")));
+		search("no other item", DBModule.PROBAND_DB, where(item, NE, SMOKER_NEVER), and(where(items, CriterionRestriction.SIZE_EQ, 1l)));
+		search("number of items", DBModule.PROBAND_DB, where(inquiry, EQ, INQUIRY_NUTRITION), and(where(items, CriterionRestriction.SIZE_LT, 1l)));
+		search("no items", DBModule.PROBAND_DB, where(items, CriterionRestriction.IS_EMPTY));
+		search("no items, sets", DBModule.PROBAND_DB, where(items, CriterionRestriction.IS_NOT_EMPTY), tie(EXCEPT), where(items, CriterionRestriction.IS_EMPTY), tie(UNION),
+				where(item, EQ, SMOKER_DAILY));
 	}
 
 	@Test

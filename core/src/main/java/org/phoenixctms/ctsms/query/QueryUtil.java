@@ -27,10 +27,13 @@ import org.hibernate.engine.spi.SessionFactoryImplementor;
 import org.hibernate.mapping.Column;
 import org.hibernate.mapping.PersistentClass;
 import org.hibernate.metamodel.spi.MappingMetamodelImplementor;
+import org.hibernate.persister.collection.AbstractCollectionPersister;
 import org.hibernate.persister.entity.EntityPersister;
 import org.hibernate.query.Query;
 import org.hibernate.type.BasicTypeReference;
+import org.hibernate.type.CollectionType;
 import org.hibernate.type.EntityType;
+import org.hibernate.type.ManyToOneType;
 import org.hibernate.type.StandardBasicTypes;
 import org.hibernate.type.Type;
 import org.phoenixctms.ctsms.compare.JoinComparator;
@@ -178,6 +181,8 @@ public final class QueryUtil {
 		ENTITY_NAMES.put(DBModule.DEPARTMENT_DB, "department");
 	}
 	private final static String HQL_ALIAS_PREFIX = "_";
+	private final static String ITEM_ID_REGEXP = "\\.id (!?=) \\?";
+	private final static String HQL_ALIAS_START = "(?<![\\w.])";
 	private final static String HQL_ASSOCIATION_PATH_SEPARATOR = ".";
 	private final static String ID_PROPERTY_NAME = "id";
 	// the default of PostgreSQL, which Hibernate 6 and later switch off:
@@ -311,6 +316,91 @@ public final class QueryUtil {
 			}
 		}
 		return filterFieldAssociationPath;
+	}
+
+	/**
+	 * Leaves out the joins of a record which are needed for its ID only, as the record that refers to it has the ID already. This also counts for a record that is only the way to
+	 * its collection, for example the value of an inquiry with its selected items: a subquery finds the items then. PostgreSQL joins in the order of the statement, and reads all of
+	 * the values if there are many inquiry values to find.
+	 */
+	private static StringBuilder leaveOutJoins(StringBuilder hqlWhereClause, HashMap<String, AssociationPath> explicitJoinsMap, Class rootEntityClass, SessionFactory sessionFactory) {
+		ArrayList<AssociationPath> joins = new ArrayList<AssociationPath>(explicitJoinsMap.values());
+		// the last one first, as it can be all that needs the one before:
+		Collections.sort(joins, new JoinComparator().reversed());
+		for (AssociationPath join : joins) {
+			if (!(getPropertyType(rootEntityClass, join.dropFirst(), sessionFactory) instanceof ManyToOneType)) {
+				continue;
+			}
+			String whereClause = hqlWhereClause.toString();
+			ArrayList<AssociationPath> itemJoins = getItemJoins(whereClause, join, explicitJoinsMap, rootEntityClass, sessionFactory);
+			if (itemJoins == null) {
+				continue;
+			}
+			String foreignKey = "fk(" + join.getAliasedPathString() + ")";
+			String alias = HQL_ALIAS_START + Pattern.quote(join.getJoinAlias());
+			for (AssociationPath itemJoin : itemJoins) {
+				whereClause = whereClause.replaceAll(HQL_ALIAS_START + Pattern.quote(itemJoin.getJoinAlias()) + ITEM_ID_REGEXP,
+						Matcher.quoteReplacement(getItemsHql("exists (select 1", "Boolean", rootEntityClass, itemJoin.dropFirst(), foreignKey, true, sessionFactory)).replace("\\$1", "$1"));
+			}
+			Matcher collectionMatcher = Pattern.compile("\\bsize\\(" + alias + "\\.(\\w+)\\)|" + alias + "\\.(\\w+) is (not )?empty\\b").matcher(whereClause);
+			whereClause = collectionMatcher.replaceAll(collection -> {
+				boolean size = collection.group(1) != null;
+				return Matcher.quoteReplacement(getItemsHql(size ? "(select count(*)" : collection.group(3) != null ? "exists (select 1" : "not exists (select 1",
+						size ? "Long" : "Boolean", rootEntityClass, join.dropFirst().append(collection.group(size ? 1 : 2)), foreignKey, false, sessionFactory));
+			});
+			whereClause = whereClause.replaceAll(alias + "\\.id\\b(?!\\.)", Matcher.quoteReplacement(foreignKey));
+			if (countAlias(whereClause, join) == 0) {
+				hqlWhereClause = new StringBuilder(whereClause);
+				explicitJoinsMap.values().remove(join);
+				explicitJoinsMap.values().removeAll(itemJoins);
+			}
+		}
+		return hqlWhereClause;
+	}
+
+	/**
+	 * The items of a collection by the ID of its owner. HQL has only the way over the record of the owner, so this is SQL, with the names of the mapping.
+	 * @param type of the result, which Hibernate cannot know. PostgreSQL ignores the cast
+	 * @param byItemId with the condition on the ID of the item, whose operator is $1
+	 */
+	private static String getItemsHql(String select, String type, Class rootEntityClass, AssociationPath collectionPath, String ownerId, boolean byItemId,
+			SessionFactory sessionFactory) {
+		String role = ((CollectionType) getPropertyType(rootEntityClass, collectionPath, sessionFactory)).getRole();
+		AbstractCollectionPersister collection = (AbstractCollectionPersister) sessionFactory.unwrap(SessionFactoryImplementor.class).getMappingMetamodel()
+				.getCollectionDescriptor(role);
+		return "cast(sql('" + select + " from " + collection.getTableName() + " _i where _i." + collection.getKeyColumnNames()[0] + " = ?"
+				+ (byItemId ? " and _i." + collection.getElementColumnNames()[0] + " $1 ?" : "") + ")', " + ownerId + (byItemId ? ", ?" : "") + ") as " + type + ")";
+	}
+
+	/**
+	 * The joined collections of a record, if a subquery can replace each: a condition on the ID of the item is all there is. Two conditions are for the same item.
+	 * @return null if not
+	 */
+	private static ArrayList<AssociationPath> getItemJoins(String whereClause, AssociationPath join, HashMap<String, AssociationPath> explicitJoinsMap, Class rootEntityClass,
+			SessionFactory sessionFactory) {
+		ArrayList<AssociationPath> itemJoins = getJoinsOf(join, explicitJoinsMap);
+		for (AssociationPath itemJoin : itemJoins) {
+			if (!getPropertyType(rootEntityClass, itemJoin.dropFirst(), sessionFactory).isCollectionType() || !getJoinsOf(itemJoin, explicitJoinsMap).isEmpty()
+					|| countAlias(whereClause, itemJoin) != 1
+					|| !Pattern.compile(HQL_ALIAS_START + Pattern.quote(itemJoin.getJoinAlias()) + ITEM_ID_REGEXP).matcher(whereClause).find()) {
+				return null;
+			}
+		}
+		return itemJoins;
+	}
+
+	private static ArrayList<AssociationPath> getJoinsOf(AssociationPath join, HashMap<String, AssociationPath> explicitJoinsMap) {
+		ArrayList<AssociationPath> result = new ArrayList<AssociationPath>();
+		for (AssociationPath otherJoin : explicitJoinsMap.values()) {
+			if (otherJoin.getAliasedPathString().startsWith(join.getJoinAlias() + HQL_ASSOCIATION_PATH_SEPARATOR)) {
+				result.add(otherJoin);
+			}
+		}
+		return result;
+	}
+
+	private static long countAlias(String hql, AssociationPath join) {
+		return Pattern.compile(HQL_ALIAS_START + Pattern.quote(join.getJoinAlias()) + "\\b").matcher(hql).results().count();
 	}
 
 	private static void appendJoins(StringBuilder statement, HashMap<String, AssociationPath> explicitJoinsMap) {
@@ -1053,19 +1143,52 @@ public final class QueryUtil {
 	 * the way would list the record several times.
 	 */
 	private static void checkSortField(Class rootEntityClass, String sortField, SessionFactory sessionFactory) {
-		MappingMetamodelImplementor metamodel = sessionFactory.unwrap(SessionFactoryImplementor.class).getMappingMetamodel();
+		AssociationPath path = new AssociationPath(sortField);
+		for (AssociationPath property = path; property.isValid(); property = property.dropLast()) {
+			Type type = getPropertyType(rootEntityClass, property, sessionFactory);
+			if (type == null || type.isCollectionType()) {
+				throw new MappingException("unknown property: " + sortField);
+			}
+		}
+		if (!path.isValid()) {
+			throw new MappingException("unknown property: " + sortField);
+		}
+	}
+
+	/**
+	 * The HQL order expression of a property of another record, null without such a record (a path in the "order by" alone is an inner join). Not a join either: the database joins in
+	 * the order of the statement (join_collapse_limit = 1), so it would join all records before it looks at the result set.
+	 */
+	private static String getOtherRecordSortHql(Class rootEntityClass, String sortField, String alias, SessionFactory sessionFactory) {
+		int index = sortField.indexOf('.');
+		String property = sortField.substring(0, index);
+		String entityName = ((EntityType) getPropertyType(rootEntityClass, new AssociationPath(property), sessionFactory)).getAssociatedEntityName();
+		String value = "_sort" + sortField.substring(index);
+		if (getPropertyType(rootEntityClass, new AssociationPath(sortField), sessionFactory) instanceof EntityType) {
+			value += ".id";
+		}
+		return "(select " + value + " from " + entityName + " _sort where _sort.id = fk(" + alias + "." + property + "))";
+	}
+
+	/**
+	 * @param path from the root entity, without its name
+	 * @return null if the mapping has no such property
+	 */
+	private static Type getPropertyType(Class rootEntityClass, AssociationPath path, SessionFactory sessionFactory) {
+		SessionFactoryImplementor factory = sessionFactory.unwrap(SessionFactoryImplementor.class);
+		MappingMetamodelImplementor metamodel = factory.getMappingMetamodel();
 		EntityPersister entity = metamodel.getEntityDescriptor(rootEntityClass);
-		for (String property : sortField.split(Pattern.quote(HQL_ASSOCIATION_PATH_SEPARATOR), -1)) {
-			Type type = null;
+		Type type = null;
+		for (String property : path.getFullPath()) {
+			type = null;
 			if (entity != null) {
 				int index = Arrays.asList(entity.getPropertyNames()).indexOf(property);
 				type = property.equals(entity.getIdentifierPropertyName()) ? entity.getIdentifierType() : index >= 0 ? entity.getPropertyTypes()[index] : null;
 			}
-			if (type == null || type.isCollectionType()) {
-				throw new MappingException("unknown property: " + sortField);
-			}
-			entity = type instanceof EntityType ? metamodel.getEntityDescriptor(((EntityType) type).getAssociatedEntityName()) : null;
+			Type elementType = type instanceof CollectionType ? ((CollectionType) type).getElementType(factory) : type;
+			entity = elementType instanceof EntityType ? metamodel.getEntityDescriptor(((EntityType) elementType).getAssociatedEntityName()) : null;
 		}
+		return type;
 	}
 
 	public static Query createSearchQuery(CriteriaInstantVO criteriaInstantVO, DBModule module, PSFVO psf, SessionFactory sessionFactory,
@@ -1085,6 +1208,8 @@ public final class QueryUtil {
 		}
 		StringBuilder hqlQuery = new StringBuilder("select _root from ").append(rootEntityClass.getName()).append(" _root");
 		String sortField = psf != null ? psf.getSortField() : null;
+		// not the plain ID with set operations: for a page, PostgreSQL would read the records in the order of the index and look each up in the result set, until the page is full
+		String idOrder = criteriaInstantVO != null && criteriaInstantVO.getSelectStatementCount() > 1 ? "_root.id + 0" : "_root.id";
 		String orderBy;
 		if (sortField != null && sortField.length() > 0) {
 			String direction = psf.getSortOrder() ? " asc" : " desc";
@@ -1097,14 +1222,14 @@ public final class QueryUtil {
 			if (computedSortHql != null) {
 				orderBy = computedSortHql + direction + ", _root.id" + direction;
 			} else if (path > 0 && !ID_PROPERTY_NAME.equals(sortField.substring(path + 1))) {
-				// a path in the "order by" alone is an inner join, without the records that have no such other record:
-				hqlQuery.append(" left join _root.").append(sortField, 0, path).append(" _sort");
-				orderBy = "_sort" + sortField.substring(path) + direction + ", _root.id";
+				orderBy = getOtherRecordSortHql(rootEntityClass, sortField, "_root", sessionFactory) + direction + ", _root.id";
+			} else if (ID_PROPERTY_NAME.equals(sortField)) {
+				orderBy = idOrder + direction;
 			} else {
-				orderBy = "_root." + sortField + direction + (ID_PROPERTY_NAME.equals(sortField) ? "" : ", _root.id");
+				orderBy = "_root." + sortField + direction + ", _root.id";
 			}
 		} else {
-			orderBy = "_root.id";
+			orderBy = idOrder;
 		}
 		hqlQuery.append(" where _root.id in (").append(idQuery).append(") order by ").append(orderBy);
 		Query query = session.createQuery(numberParameters(hqlQuery.toString()), rootEntityClass);
@@ -1837,6 +1962,7 @@ public final class QueryUtil {
 				}
 			}
 		}
+		hqlWhereClause = leaveOutJoins(hqlWhereClause, explicitJoinsMap, entityClass, sessionFactory);
 		appendJoins(hqlStatement, explicitJoinsMap);
 		hqlStatement.append(hqlWhereClause);
 		return hqlStatement.toString();

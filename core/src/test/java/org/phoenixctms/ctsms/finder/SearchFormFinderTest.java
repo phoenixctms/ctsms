@@ -111,6 +111,18 @@ public class SearchFormFinderTest extends SearchTestBase {
 	}
 
 	/**
+	 * A record that another one refers to: sorted by its own id, whichever side has the foreign key.
+	 */
+	@Test
+	public void sortByRecordOfOtherRecord() throws Exception {
+		for (String field : List.of("keyPair.user", "identity.department")) {
+			for (boolean ascending : List.of(true, false)) {
+				search(field + (ascending ? "" : ", descending"), DBModule.USER_DB, psf(null, null, field, ascending));
+			}
+		}
+	}
+
+	/**
 	 * "%" is any text, "_" any character, and "\\" takes this meaning away. The filter of a column has them too.
 	 */
 	@Test
