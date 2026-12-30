@@ -11,9 +11,9 @@ import java.util.Date;
 import java.util.Iterator;
 import java.util.regex.Pattern;
 
-import javax.mail.internet.AddressException;
-import javax.mail.internet.InternetAddress;
-import javax.mail.internet.MimeMessage;
+import jakarta.mail.internet.AddressException;
+import jakarta.mail.internet.InternetAddress;
+import jakarta.mail.internet.MimeMessage;
 
 import org.apache.velocity.app.VelocityEngine;
 import org.phoenixctms.ctsms.domain.BankAccountDao;

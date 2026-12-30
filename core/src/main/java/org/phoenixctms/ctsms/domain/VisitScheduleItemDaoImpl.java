@@ -254,19 +254,19 @@ public class VisitScheduleItemDaoImpl
 		sqlColumns.put("tagStart", Projections.sqlProjection(
 				tagStartOffsetSql + " as tagStart",
 				new String[] { "tagStart" },
-				new org.hibernate.type.Type[] { StandardBasicTypes.TIMESTAMP }));
+				new org.hibernate.type.BindableType[] { StandardBasicTypes.TIMESTAMP }));
 		sqlColumns.put("tagStop", Projections.sqlProjection(
 				tagStopOffsetSql + " as tagStop",
 				new String[] { "tagStop" },
-				new org.hibernate.type.Type[] { StandardBasicTypes.TIMESTAMP }));
+				new org.hibernate.type.BindableType[] { StandardBasicTypes.TIMESTAMP }));
 		sqlColumns.put("durationStop", Projections.sqlProjection(
 				durationStopOffsetSql + " as durationStop",
 				new String[] { "durationStop" },
-				new org.hibernate.type.Type[] { StandardBasicTypes.TIMESTAMP }));
+				new org.hibernate.type.BindableType[] { StandardBasicTypes.TIMESTAMP }));
 		sqlColumns.put("probandId", Projections.sqlProjection(
 				probandIdSql + " as probandId",
 				new String[] { "probandId" },
-				new org.hibernate.type.Type[] { StandardBasicTypes.LONG }));
+				new org.hibernate.type.BindableType[] { StandardBasicTypes.LONG }));
 		return sqlColumns;
 	}
 
@@ -530,7 +530,7 @@ public class VisitScheduleItemDaoImpl
 				"greatest(max({alias}.stop), max(" + ((SqlProjection) sqlColumns.get("tagStop")).getSql() + "), max(" + ((SqlProjection) sqlColumns.get("durationStop")).getSql()
 						+ ")) as maxStop",
 				new String[] { "maxStop" },
-				new org.hibernate.type.Type[] { StandardBasicTypes.TIMESTAMP }));
+				new org.hibernate.type.BindableType[] { StandardBasicTypes.TIMESTAMP }));
 		visitScheduleItemCriteria.setProjection(proj);
 		return (Timestamp) visitScheduleItemCriteria.uniqueResult();
 	}
@@ -546,7 +546,7 @@ public class VisitScheduleItemDaoImpl
 		proj.add(Projections.sqlProjection(
 				"least(min({alias}.start), min(" + ((SqlProjection) sqlColumns.get("tagStart")).getSql() + ")) as minStart",
 				new String[] { "minStart" },
-				new org.hibernate.type.Type[] { StandardBasicTypes.TIMESTAMP }));
+				new org.hibernate.type.BindableType[] { StandardBasicTypes.TIMESTAMP }));
 		visitScheduleItemCriteria.setProjection(proj);
 		return (Timestamp) visitScheduleItemCriteria.uniqueResult();
 	}

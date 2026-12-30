@@ -31,12 +31,12 @@ cache: read-write
 many-to-one contentType: MimeTypeImpl, CONTENT_TYPE_FK, lazy, fetch select
 property alias: ALIAS, java.lang.String as VARCHAR by string
 property animalName: ANIMAL_NAME, java.lang.String as VARCHAR by string
-property comment: COMMENT, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
-property data: DATA, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, lazy
+property comment: COMMENT, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property data: DATA, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, lazy
 property dateOfBirth: DATE_OF_BIRTH, java.util.Date as TIMESTAMP by timestamp
 property fileName: FILE_NAME, java.lang.String as VARCHAR by string
 property fileSize: FILE_SIZE, java.lang.Long as BIGINT by long
-property fileTimestamp: FILE_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp
+property fileTimestamp: FILE_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp
 property gender: GENDER, org.phoenixctms.ctsms.enumeration.Sex as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType
 property height: HEIGHT, java.lang.Long as BIGINT by long
 property width: WIDTH, java.lang.Long as BIGINT by long
@@ -46,7 +46,7 @@ table: ANNOUNCEMENT
 id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, increment 1
 cache: read-write
 property message: MESSAGE, java.lang.String as VARCHAR by string, not null
-property timestamp: TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property timestamp: TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property visible: VISIBLE, java.lang.Boolean as BOOLEAN by boolean, not null
 
 == entity AspAtcCodeImpl
@@ -95,9 +95,9 @@ id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, i
 cache: read-write
 many-to-one password: PasswordImpl, PASSWORD_FK, lazy, fetch select, not null
 property audience: AUDIENCE, java.lang.String as VARCHAR by string
-property created: CREATED, java.util.Date as TIMESTAMP by timestamp, not null
+property created: CREATED, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property description: DESCRIPTION, java.lang.String as VARCHAR by string
-property lastUsed: LAST_USED, java.util.Date as TIMESTAMP by timestamp
+property lastUsed: LAST_USED, java.sql.Timestamp as TIMESTAMP by sql_timestamp
 property lastUsedHost: LAST_USED_HOST, java.lang.String as VARCHAR by string
 property tokenHash: TOKEN_HASH, java.lang.String as VARCHAR by string, not null
 
@@ -108,26 +108,26 @@ cache: read-write
 bag moneyTransfers: one-to-many MoneyTransferImpl, table MONEY_TRANSFER, key BANK_ACCOUNT_FK, inverse, lazy, fetch select, cache read-write
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
 many-to-one proband: ProbandImpl, PROBAND_FK, lazy, fetch select, not null
-property accountHolderNameHash: ACCOUNT_HOLDER_NAME_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property accountHolderNameIv: ACCOUNT_HOLDER_NAME_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property accountNumberHash: ACCOUNT_NUMBER_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property accountNumberIv: ACCOUNT_NUMBER_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property accountHolderNameHash: ACCOUNT_HOLDER_NAME_HASH, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property accountHolderNameIv: ACCOUNT_HOLDER_NAME_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property accountNumberHash: ACCOUNT_NUMBER_HASH, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property accountNumberIv: ACCOUNT_NUMBER_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
 property active: ACTIVE, java.lang.Boolean as BOOLEAN by boolean, not null
-property bankCodeNumberHash: BANK_CODE_NUMBER_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property bankCodeNumberIv: BANK_CODE_NUMBER_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property bankNameHash: BANK_NAME_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property bankNameIv: BANK_NAME_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property bicHash: BIC_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property bicIv: BIC_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property encryptedAccountHolderName: ENCRYPTED_ACCOUNT_HOLDER_NAME, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property encryptedAccountNumber: ENCRYPTED_ACCOUNT_NUMBER, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property encryptedBankCodeNumber: ENCRYPTED_BANK_CODE_NUMBER, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property encryptedBankName: ENCRYPTED_BANK_NAME, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property encryptedBic: ENCRYPTED_BIC, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property encryptedIban: ENCRYPTED_IBAN, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property ibanHash: IBAN_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property ibanIv: IBAN_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property bankCodeNumberHash: BANK_CODE_NUMBER_HASH, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property bankCodeNumberIv: BANK_CODE_NUMBER_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property bankNameHash: BANK_NAME_HASH, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property bankNameIv: BANK_NAME_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property bicHash: BIC_HASH, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property bicIv: BIC_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property encryptedAccountHolderName: ENCRYPTED_ACCOUNT_HOLDER_NAME, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property encryptedAccountNumber: ENCRYPTED_ACCOUNT_NUMBER, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property encryptedBankCodeNumber: ENCRYPTED_BANK_CODE_NUMBER, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property encryptedBankName: ENCRYPTED_BANK_NAME, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property encryptedBic: ENCRYPTED_BIC, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property encryptedIban: ENCRYPTED_IBAN, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property ibanHash: IBAN_HASH, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property ibanIv: IBAN_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property na: NA, java.lang.Boolean as BOOLEAN by boolean, not null
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 
@@ -147,8 +147,8 @@ many-to-one department: DepartmentImpl, DEPARTMENT_FK, lazy, fetch select
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select
 property bundle: BUNDLE, org.phoenixctms.ctsms.enumeration.TextBundle as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
 property locale: LOCALE, java.lang.String as VARCHAR by string, not null
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
-property text: TEXT, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType, not null
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
+property text: TEXT, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType, not null
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 
 == entity CategoryPresetImpl
@@ -212,16 +212,16 @@ many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not nu
 many-to-one trainingRecordSectionPreset: TrainingRecordSectionImpl, TRAINING_RECORD_SECTION_PRESET_FK, lazy, fetch select
 many-to-one trial: TrialImpl, TRIAL_FK, lazy, fetch select
 property certificate: CERTIFICATE, java.lang.Boolean as BOOLEAN by boolean, not null
-property cvCommentPreset: CV_COMMENT_PRESET, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property cvCommentPreset: CV_COMMENT_PRESET, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property cvTitle: CV_TITLE, java.lang.String as VARCHAR by string
 property deferredDelete: DEFERRED_DELETE, java.lang.Boolean as BOOLEAN by boolean, not null
-property deferredDeleteReason: DEFERRED_DELETE_REASON, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
-property description: DESCRIPTION, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property deferredDeleteReason: DEFERRED_DELETE_REASON, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property description: DESCRIPTION, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property expires: EXPIRES, java.lang.Boolean as BOOLEAN by boolean, not null
 property maxNumberOfParticipants: MAX_NUMBER_OF_PARTICIPANTS, java.lang.Long as BIGINT by long
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property name: NAME, java.lang.String as VARCHAR by string, not null
-property participationDeadline: PARTICIPATION_DEADLINE, java.util.Date as TIMESTAMP by timestamp
+property participationDeadline: PARTICIPATION_DEADLINE, java.sql.Timestamp as TIMESTAMP by sql_timestamp
 property selfRegistration: SELF_REGISTRATION, java.lang.Boolean as BOOLEAN by boolean, not null
 property showCommentCvPreset: SHOW_COMMENT_CV_PRESET, java.lang.Boolean as BOOLEAN by boolean, not null
 property showCommentTrainingRecordPreset: SHOW_COMMENT_TRAINING_RECORD_PRESET, java.lang.Boolean as BOOLEAN by boolean, not null
@@ -247,11 +247,11 @@ many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not nu
 many-to-one staff: StaffImpl, STAFF_FK, lazy, fetch select, not null
 many-to-one status: CourseParticipationStatusTypeImpl, STATUS_FK, lazy, fetch select, not null
 many-to-one trainingRecordSection: TrainingRecordSectionImpl, TRAINING_RECORD_SECTION_FK, lazy, fetch select
-property comment: COMMENT, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
-property data: DATA, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, lazy
+property comment: COMMENT, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property data: DATA, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, lazy
 property fileName: FILE_NAME, java.lang.String as VARCHAR by string
 property fileSize: FILE_SIZE, java.lang.Long as BIGINT by long
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property showCommentCv: SHOW_COMMENT_CV, java.lang.Boolean as BOOLEAN by boolean, not null
 property showCommentTrainingRecord: SHOW_COMMENT_TRAINING_RECORD, java.lang.Boolean as BOOLEAN by boolean, not null
 property showCv: SHOW_CV, java.lang.Boolean as BOOLEAN by boolean, not null
@@ -287,12 +287,12 @@ bag jobs: one-to-many JobImpl, table JOB, key CRITERIA_FK, inverse, lazy, fetch 
 bag journalEntries: one-to-many JournalEntryImpl, table JOURNAL_ENTRY, key CRITERIA_FK, inverse, lazy, fetch select, cache read-write
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
 property category: CATEGORY, java.lang.String as VARCHAR by string
-property comment: COMMENT, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property comment: COMMENT, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property deferredDelete: DEFERRED_DELETE, java.lang.Boolean as BOOLEAN by boolean, not null
-property deferredDeleteReason: DEFERRED_DELETE_REASON, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property deferredDeleteReason: DEFERRED_DELETE_REASON, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property label: LABEL, java.lang.String as VARCHAR by string, not null
 property loadByDefault: LOAD_BY_DEFAULT, java.lang.Boolean as BOOLEAN by boolean, not null
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property module: MODULE, org.phoenixctms.ctsms.enumeration.DBModule as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 set criterions: one-to-many CriterionImpl, table CRITERION, key CRITERIA_FK, inverse, lazy, fetch select, cache read-write
@@ -304,7 +304,7 @@ cache: read-write
 many-to-one criteria: CriteriaImpl, CRITERIA_FK, lazy, fetch select, not null
 property booleanValue: BOOLEAN_VALUE, java.lang.Boolean as BOOLEAN by boolean
 property dateValue: DATE_VALUE, java.util.Date as TIMESTAMP by timestamp
-property floatValue: FLOAT_VALUE, java.lang.Double as DOUBLE by double
+property floatValue: FLOAT_VALUE, java.lang.Double as FLOAT by double
 property longValue: LONG_VALUE, java.lang.Long as BIGINT by long
 property module: MODULE, org.phoenixctms.ctsms.enumeration.DBModule as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType
 property position: POSITION, java.lang.Long as BIGINT by long, not null
@@ -313,7 +313,7 @@ property restriction: RESTRICTION, org.phoenixctms.ctsms.enumeration.CriterionRe
 property stringValue: STRING_VALUE, java.lang.String as VARCHAR by string
 property tie: TIE, org.phoenixctms.ctsms.enumeration.CriterionTie as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType
 property timeValue: TIME_VALUE, java.util.Date as TIMESTAMP by timestamp
-property timestampValue: TIMESTAMP_VALUE, java.util.Date as TIMESTAMP by timestamp
+property timestampValue: TIMESTAMP_VALUE, java.sql.Timestamp as TIMESTAMP by sql_timestamp
 
 == entity CriterionPropertyImpl
 table: CRITERION_PROPERTY
@@ -357,8 +357,8 @@ many-to-one institution: StaffImpl, INSTITUTION_FK, lazy, fetch select
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
 many-to-one section: CvSectionImpl, SECTION_FK, lazy, fetch select, not null
 many-to-one staff: StaffImpl, STAFF_FK, lazy, fetch select, not null
-property comment: COMMENT, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property comment: COMMENT, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property showCommentCv: SHOW_COMMENT_CV, java.lang.Boolean as BOOLEAN by boolean, not null
 property showCv: SHOW_CV, java.lang.Boolean as BOOLEAN by boolean, not null
 property start: START, java.util.Date as TIMESTAMP by timestamp
@@ -394,12 +394,12 @@ bag jobs: one-to-many JobImpl, table JOB, key DEPARTMENT_FK, inverse, lazy, fetc
 bag users: one-to-many UserImpl, table users, key DEPARTMENT_FK, inverse, lazy, fetch select, cache read-write
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select
 property cryptoVersion: CRYPTO_VERSION, java.lang.Long as BIGINT by long, not null
-property departmentPasswordHash: DEPARTMENT_PASSWORD_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property departmentPasswordSalt: DEPARTMENT_PASSWORD_SALT, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property encryptedKey: ENCRYPTED_KEY, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property keyIv: KEY_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property keySalt: KEY_SALT, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property departmentPasswordHash: DEPARTMENT_PASSWORD_HASH, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property departmentPasswordSalt: DEPARTMENT_PASSWORD_SALT, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property encryptedKey: ENCRYPTED_KEY, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property keyIv: KEY_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property keySalt: KEY_SALT, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property nameL10nKey: NAME_L10N_KEY, java.lang.String as VARCHAR by string, not null
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 property visible: VISIBLE, java.lang.Boolean as BOOLEAN by boolean, not null
@@ -412,12 +412,12 @@ bag medications: one-to-many MedicationImpl, table MEDICATION, key DIAGNOSIS_FK,
 many-to-one code: AlphaIdImpl, CODE_FK, lazy, fetch select, not null
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
 many-to-one proband: ProbandImpl, PROBAND_FK, lazy, fetch select, not null
-property commentHash: COMMENT_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property commentIv: COMMENT_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property encryptedComment: ENCRYPTED_COMMENT, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
-property start: START, java.util.Date as TIMESTAMP by timestamp
-property stop: STOP, java.util.Date as TIMESTAMP by timestamp
+property commentHash: COMMENT_HASH, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property commentIv: COMMENT_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property encryptedComment: ENCRYPTED_COMMENT, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
+property start: START, java.sql.Timestamp as TIMESTAMP by sql_timestamp
+property stop: STOP, java.sql.Timestamp as TIMESTAMP by sql_timestamp
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 
 == entity DutyRosterTurnImpl
@@ -430,11 +430,11 @@ many-to-one staff: StaffImpl, STAFF_FK, lazy, fetch select
 many-to-one trial: TrialImpl, TRIAL_FK, lazy, fetch select
 many-to-one visitScheduleItem: VisitScheduleItemImpl, VISIT_SCHEDULE_ITEM_FK, lazy, fetch select
 property calendar: CALENDAR, java.lang.String as VARCHAR by string
-property comment: COMMENT, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property comment: COMMENT, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property selfAllocatable: SELF_ALLOCATABLE, java.lang.Boolean as BOOLEAN by boolean, not null
-property start: START, java.util.Date as TIMESTAMP by timestamp, not null
-property stop: STOP, java.util.Date as TIMESTAMP by timestamp, not null
+property start: START, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
+property stop: STOP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property title: TITLE, java.lang.String as VARCHAR by string
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 
@@ -444,8 +444,8 @@ id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, i
 cache: read-write
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
 many-to-one trial: TrialImpl, TRIAL_FK, lazy, fetch select, not null
-property definition: DEFINITION, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType, not null
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property definition: DEFINITION, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType, not null
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property position: POSITION, java.lang.Long as BIGINT by long, not null
 property title: TITLE, java.lang.String as VARCHAR by string, not null
 property type: TYPE, org.phoenixctms.ctsms.enumeration.ECRFChartType as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
@@ -462,15 +462,15 @@ many-to-one field: InputFieldImpl, FIELD_FK, lazy, fetch select, not null
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
 many-to-one trial: TrialImpl, TRIAL_FK, lazy, fetch select, not null
 property auditTrail: AUDIT_TRAIL, java.lang.Boolean as BOOLEAN by boolean, not null
-property commentL10nKey: COMMENT_L10N_KEY, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property commentL10nKey: COMMENT_L10N_KEY, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property deferredDelete: DEFERRED_DELETE, java.lang.Boolean as BOOLEAN by boolean, not null
-property deferredDeleteReason: DEFERRED_DELETE_REASON, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property deferredDeleteReason: DEFERRED_DELETE_REASON, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property disabled: DISABLED, java.lang.Boolean as BOOLEAN by boolean, not null
 property externalId: EXTERNAL_ID, java.lang.String as VARCHAR by string
-property jsOutputExpression: JS_OUTPUT_EXPRESSION, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
-property jsValueExpression: JS_VALUE_EXPRESSION, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property jsOutputExpression: JS_OUTPUT_EXPRESSION, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property jsValueExpression: JS_VALUE_EXPRESSION, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property jsVariableName: JS_VARIABLE_NAME, java.lang.String as VARCHAR by string
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property notify: NOTIFY, java.lang.Boolean as BOOLEAN by boolean, not null
 property optional: OPTIONAL, java.lang.Boolean as BOOLEAN by boolean, not null
 property position: POSITION, java.lang.Long as BIGINT by long, not null
@@ -491,9 +491,9 @@ many-to-one listEntry: ProbandListEntryImpl, LIST_ENTRY_FK, lazy, fetch select, 
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
 many-to-one status: ECRFFieldStatusTypeImpl, STATUS_FK, lazy, fetch select, not null
 many-to-one visit: VisitImpl, VISIT_FK, lazy, fetch select
-property comment: COMMENT, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property comment: COMMENT, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property index: INDEX, java.lang.Long as BIGINT by long
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property queue: QUEUE, org.phoenixctms.ctsms.enumeration.ECRFFieldStatusQueue as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
 property repeatIndex: REPEAT_INDEX, java.lang.Long as BIGINT by long
 property version: VERSION, java.lang.Long as BIGINT by long, not null
@@ -525,10 +525,10 @@ many-to-one listEntry: ProbandListEntryImpl, LIST_ENTRY_FK, lazy, fetch select, 
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
 many-to-one value: InputFieldValueImpl, VALUE_FK, not lazy, fetch select, not null, cascade delete
 many-to-one visit: VisitImpl, VISIT_FK, lazy, fetch select
-property changeComment: CHANGE_COMMENT, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property changeComment: CHANGE_COMMENT, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property index: INDEX, java.lang.Long as BIGINT by long
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
-property reasonForChange: REASON_FOR_CHANGE, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
+property reasonForChange: REASON_FOR_CHANGE, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property repeatIndex: REPEAT_INDEX, java.lang.Long as BIGINT by long
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 
@@ -545,18 +545,18 @@ many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not nu
 many-to-one probandListStatus: ProbandListStatusTypeImpl, PROBAND_LIST_STATUS_FK, lazy, fetch select
 many-to-one trial: TrialImpl, TRIAL_FK, lazy, fetch select, not null
 property active: ACTIVE, java.lang.Boolean as BOOLEAN by boolean, not null
-property charge: CHARGE, java.lang.Double as DOUBLE by double, not null
+property charge: CHARGE, java.lang.Double as FLOAT by double, not null
 property deferredDelete: DEFERRED_DELETE, java.lang.Boolean as BOOLEAN by boolean, not null
-property deferredDeleteReason: DEFERRED_DELETE_REASON, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
-property description: DESCRIPTION, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property deferredDeleteReason: DEFERRED_DELETE_REASON, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property description: DESCRIPTION, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property disabled: DISABLED, java.lang.Boolean as BOOLEAN by boolean, not null
 property enableBrowserFieldCalculation: ENABLE_BROWSER_FIELD_CALCULATION, java.lang.Boolean as BOOLEAN by boolean, not null
 property externalId: EXTERNAL_ID, java.lang.String as VARCHAR by string
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property name: NAME, java.lang.String as VARCHAR by string, not null
 property repeatable: REPEATABLE, java.lang.Boolean as BOOLEAN by boolean, not null
 property revision: REVISION, java.lang.String as VARCHAR by string
-property title: TITLE, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType, not null
+property title: TITLE, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType, not null
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 
 == entity ECRFStatusActionImpl
@@ -576,11 +576,11 @@ many-to-one listEntry: ProbandListEntryImpl, LIST_ENTRY_FK, lazy, fetch select, 
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
 many-to-one status: ECRFStatusTypeImpl, STATUS_FK, lazy, fetch select, not null
 many-to-one visit: VisitImpl, VISIT_FK, lazy, fetch select
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property repeatIndex: REPEAT_INDEX, java.lang.Long as BIGINT by long
 property validationResponseMsg: VALIDATION_RESPONSE_MSG, java.lang.String as VARCHAR by string
 property validationStatus: VALIDATION_STATUS, org.phoenixctms.ctsms.enumeration.ECRFValidationStatus as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
-property validationTimestamp: VALIDATION_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp
+property validationTimestamp: VALIDATION_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 
 == entity ECRFStatusTypeImpl
@@ -607,11 +607,11 @@ property verified: VERIFIED, java.lang.Boolean as BOOLEAN by boolean, not null
 table: ERROR
 id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, increment 1
 cache: read-write
-property arguments: ARGUMENTS, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property arguments: ARGUMENTS, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property message: MESSAGE, java.lang.String as VARCHAR by string
 property method: METHOD, java.lang.String as VARCHAR by string
-property stackTrace: STACK_TRACE, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
-property timestamp: TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property stackTrace: STACK_TRACE, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property timestamp: TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property type: TYPE, org.phoenixctms.ctsms.enumeration.ExceptionType as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType
 property username: USERNAME, java.lang.String as VARCHAR by string
 
@@ -638,28 +638,28 @@ many-to-one staff: StaffImpl, STAFF_FK, lazy, fetch select
 many-to-one trial: TrialImpl, TRIAL_FK, lazy, fetch select
 property active: ACTIVE, java.lang.Boolean as BOOLEAN by boolean, not null
 property allDepartments: ALL_DEPARTMENTS, java.lang.Boolean as BOOLEAN by boolean, not null
-property comment: COMMENT, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
-property commentHash: COMMENT_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property commentIv: COMMENT_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property data: DATA, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, lazy
-property dataIv: DATA_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property encryptedComment: ENCRYPTED_COMMENT, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property encryptedFileName: ENCRYPTED_FILE_NAME, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property encryptedTitle: ENCRYPTED_TITLE, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property comment: COMMENT, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property commentHash: COMMENT_HASH, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property commentIv: COMMENT_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property data: DATA, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, lazy
+property dataIv: DATA_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property encryptedComment: ENCRYPTED_COMMENT, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property encryptedFileName: ENCRYPTED_FILE_NAME, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property encryptedTitle: ENCRYPTED_TITLE, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
 property externalFile: EXTERNAL_FILE, java.lang.Boolean as BOOLEAN by boolean, not null
 property externalFileName: EXTERNAL_FILE_NAME, java.lang.String as VARCHAR by string
 property fileName: FILE_NAME, java.lang.String as VARCHAR by string
-property fileNameHash: FILE_NAME_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property fileNameIv: FILE_NAME_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property fileNameHash: FILE_NAME_HASH, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property fileNameIv: FILE_NAME_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
 property logicalPath: LOGICAL_PATH, java.lang.String as VARCHAR by string, not null
 property md5: MD5, java.lang.String as VARCHAR by string, not null
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property module: MODULE, org.phoenixctms.ctsms.enumeration.FileModule as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
 property publicFile: PUBLIC_FILE, java.lang.Boolean as BOOLEAN by boolean, not null
 property size: SIZE, java.lang.Long as BIGINT by long, not null
 property title: TITLE, java.lang.String as VARCHAR by string
-property titleHash: TITLE_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property titleIv: TITLE_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property titleHash: TITLE_HASH, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property titleIv: TITLE_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 
 == entity HolidayImpl
@@ -698,7 +698,7 @@ many-to-one staff: StaffImpl, STAFF_FK, lazy, fetch select
 many-to-one trial: TrialImpl, TRIAL_FK, lazy, fetch select
 property active: ACTIVE, java.lang.Boolean as BOOLEAN by boolean, not null
 property allDepartments: ALL_DEPARTMENTS, java.lang.Boolean as BOOLEAN by boolean, not null
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property title: TITLE, java.lang.String as VARCHAR by string, not null
 property url: URL, java.lang.String as VARCHAR by string, not null
 property version: VERSION, java.lang.Long as BIGINT by long, not null
@@ -756,20 +756,20 @@ bag units: one-to-many InputFieldUnitImpl, table INPUT_FIELD_UNIT, key FIELD_FK,
 many-to-one contentType: MimeTypeImpl, CONTENT_TYPE_FK, lazy, fetch select
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
 property booleanPreset: BOOLEAN_PRESET, java.lang.Boolean as BOOLEAN by boolean
-property bottomCommentL10nKey: BOTTOM_COMMENT_L10N_KEY, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property bottomCommentL10nKey: BOTTOM_COMMENT_L10N_KEY, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property category: CATEGORY, java.lang.String as VARCHAR by string
-property data: DATA, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, lazy
+property data: DATA, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, lazy
 property datePreset: DATE_PRESET, java.util.Date as TIMESTAMP by timestamp
 property deferredDelete: DEFERRED_DELETE, java.lang.Boolean as BOOLEAN by boolean, not null
-property deferredDeleteReason: DEFERRED_DELETE_REASON, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property deferredDeleteReason: DEFERRED_DELETE_REASON, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property externalId: EXTERNAL_ID, java.lang.String as VARCHAR by string
 property fieldType: FIELD_TYPE, org.phoenixctms.ctsms.enumeration.InputFieldType as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
 property fileName: FILE_NAME, java.lang.String as VARCHAR by string
 property fileSize: FILE_SIZE, java.lang.Long as BIGINT by long
-property floatLowerLimit: FLOAT_LOWER_LIMIT, java.lang.Double as DOUBLE by double
+property floatLowerLimit: FLOAT_LOWER_LIMIT, java.lang.Double as FLOAT by double
 property floatPrecision: FLOAT_PRECISION, java.lang.Integer as INTEGER by integer
-property floatPreset: FLOAT_PRESET, java.lang.Double as DOUBLE by double
-property floatUpperLimit: FLOAT_UPPER_LIMIT, java.lang.Double as DOUBLE by double
+property floatPreset: FLOAT_PRESET, java.lang.Double as FLOAT by double
+property floatUpperLimit: FLOAT_UPPER_LIMIT, java.lang.Double as FLOAT by double
 property height: HEIGHT, java.lang.Long as BIGINT by long
 property learn: LEARN, java.lang.Boolean as BOOLEAN by boolean
 property localized: LOCALIZED, java.lang.Boolean as BOOLEAN by boolean, not null
@@ -780,21 +780,21 @@ property matrixTransposed: MATRIX_TRANSPOSED, java.lang.Boolean as BOOLEAN by bo
 property maxDate: MAX_DATE, java.util.Date as TIMESTAMP by timestamp
 property maxSelections: MAX_SELECTIONS, java.lang.Integer as INTEGER by integer
 property maxTime: MAX_TIME, java.util.Date as TIMESTAMP by timestamp
-property maxTimestamp: MAX_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp
+property maxTimestamp: MAX_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp
 property minDate: MIN_DATE, java.util.Date as TIMESTAMP by timestamp
 property minSelections: MIN_SELECTIONS, java.lang.Integer as INTEGER by integer
 property minTime: MIN_TIME, java.util.Date as TIMESTAMP by timestamp
-property minTimestamp: MIN_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property minTimestamp: MIN_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property nameL10nKey: NAME_L10N_KEY, java.lang.String as VARCHAR by string, not null
 property photo: PHOTO, java.lang.Boolean as BOOLEAN by boolean
 property regExp: REG_EXP, java.lang.String as VARCHAR by string
 property strict: STRICT, java.lang.Boolean as BOOLEAN by boolean
-property textPresetL10nKey: TEXT_PRESET_L10N_KEY, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property textPresetL10nKey: TEXT_PRESET_L10N_KEY, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property timePreset: TIME_PRESET, java.util.Date as TIMESTAMP by timestamp
-property timestampPreset: TIMESTAMP_PRESET, java.util.Date as TIMESTAMP by timestamp
+property timestampPreset: TIMESTAMP_PRESET, java.sql.Timestamp as TIMESTAMP by sql_timestamp
 property titleL10nKey: TITLE_L10N_KEY, java.lang.String as VARCHAR by string
-property topCommentL10nKey: TOP_COMMENT_L10N_KEY, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property topCommentL10nKey: TOP_COMMENT_L10N_KEY, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property userTimeZone: USER_TIME_ZONE, java.lang.Boolean as BOOLEAN by boolean, not null
 property validationErrorMsgL10nKey: VALIDATION_ERROR_MSG_L10N_KEY, java.lang.String as VARCHAR by string
 property version: VERSION, java.lang.Long as BIGINT by long, not null
@@ -810,10 +810,10 @@ many-to-one field: InputFieldImpl, FIELD_FK, lazy, fetch select, not null
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
 property columnL10nKey: COLUMN_L10N_KEY, java.lang.String as VARCHAR by string
 property deferredDelete: DEFERRED_DELETE, java.lang.Boolean as BOOLEAN by boolean, not null
-property deferredDeleteReason: DEFERRED_DELETE_REASON, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
-property inkRegion: INK_REGION, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property deferredDeleteReason: DEFERRED_DELETE_REASON, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property inkRegion: INK_REGION, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
 property localized: LOCALIZED, java.lang.Boolean as BOOLEAN by boolean, not null
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property nameL10nKey: NAME_L10N_KEY, java.lang.String as VARCHAR by string, not null
 property preset: PRESET, java.lang.Boolean as BOOLEAN by boolean, not null
 property rowL10nKey: ROW_L10N_KEY, java.lang.String as VARCHAR by string
@@ -828,13 +828,13 @@ cache: read-write
 many-to-one field: InputFieldImpl, FIELD_FK, lazy, fetch select, not null
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
 property deferredDelete: DEFERRED_DELETE, java.lang.Boolean as BOOLEAN by boolean, not null
-property deferredDeleteReason: DEFERRED_DELETE_REASON, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
-property floatLowerLimit: FLOAT_LOWER_LIMIT, java.lang.Double as DOUBLE by double
-property floatUpperLimit: FLOAT_UPPER_LIMIT, java.lang.Double as DOUBLE by double
+property deferredDeleteReason: DEFERRED_DELETE_REASON, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property floatLowerLimit: FLOAT_LOWER_LIMIT, java.lang.Double as FLOAT by double
+property floatUpperLimit: FLOAT_UPPER_LIMIT, java.lang.Double as FLOAT by double
 property localized: LOCALIZED, java.lang.Boolean as BOOLEAN by boolean, not null
 property longLowerLimit: LONG_LOWER_LIMIT, java.lang.Long as BIGINT by long
 property longUpperLimit: LONG_UPPER_LIMIT, java.lang.Long as BIGINT by long
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property nameL10nKey: NAME_L10N_KEY, java.lang.String as VARCHAR by string, not null
 property position: POSITION, java.lang.Long as BIGINT by long, not null
 property preset: PRESET, java.lang.Boolean as BOOLEAN by boolean, not null
@@ -851,12 +851,12 @@ many-to-one fileValue: FileImpl, FILE_VALUE_FK, lazy, fetch select
 many-to-one unit: InputFieldUnitImpl, UNIT_FK, lazy, fetch select
 property booleanValue: BOOLEAN_VALUE, java.lang.Boolean as BOOLEAN by boolean
 property dateValue: DATE_VALUE, java.util.Date as TIMESTAMP by timestamp
-property floatValue: FLOAT_VALUE, java.lang.Double as DOUBLE by double
-property inkValue: INK_VALUE, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property floatValue: FLOAT_VALUE, java.lang.Double as FLOAT by double
+property inkValue: INK_VALUE, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
 property longValue: LONG_VALUE, java.lang.Long as BIGINT by long
-property stringValue: STRING_VALUE, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property stringValue: STRING_VALUE, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property timeValue: TIME_VALUE, java.util.Date as TIMESTAMP by timestamp
-property timestampValue: TIMESTAMP_VALUE, java.util.Date as TIMESTAMP by timestamp
+property timestampValue: TIMESTAMP_VALUE, java.sql.Timestamp as TIMESTAMP by sql_timestamp
 property truncatedStringValue: TRUNCATED_STRING_VALUE, java.lang.String as VARCHAR by string
 
 == entity InquiryImpl
@@ -871,17 +871,17 @@ many-to-one trial: TrialImpl, TRIAL_FK, lazy, fetch select, not null
 property active: ACTIVE, java.lang.Boolean as BOOLEAN by boolean, not null
 property activeSignup: ACTIVE_SIGNUP, java.lang.Boolean as BOOLEAN by boolean, not null
 property category: CATEGORY, java.lang.String as VARCHAR by string
-property commentL10nKey: COMMENT_L10N_KEY, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property commentL10nKey: COMMENT_L10N_KEY, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property deferredDelete: DEFERRED_DELETE, java.lang.Boolean as BOOLEAN by boolean, not null
-property deferredDeleteReason: DEFERRED_DELETE_REASON, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property deferredDeleteReason: DEFERRED_DELETE_REASON, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property disabled: DISABLED, java.lang.Boolean as BOOLEAN by boolean, not null
 property excelDate: EXCEL_DATE, java.lang.Boolean as BOOLEAN by boolean, not null
 property excelValue: EXCEL_VALUE, java.lang.Boolean as BOOLEAN by boolean, not null
 property externalId: EXTERNAL_ID, java.lang.String as VARCHAR by string
-property jsOutputExpression: JS_OUTPUT_EXPRESSION, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
-property jsValueExpression: JS_VALUE_EXPRESSION, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property jsOutputExpression: JS_OUTPUT_EXPRESSION, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property jsValueExpression: JS_VALUE_EXPRESSION, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property jsVariableName: JS_VARIABLE_NAME, java.lang.String as VARCHAR by string
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property optional: OPTIONAL, java.lang.Boolean as BOOLEAN by boolean, not null
 property position: POSITION, java.lang.Long as BIGINT by long, not null
 property ref: REF, java.lang.String as VARCHAR by string, not null
@@ -897,7 +897,7 @@ many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not nu
 many-to-one proband: ProbandImpl, PROBAND_FK, lazy, fetch select, not null
 many-to-one value: InputFieldValueImpl, VALUE_FK, not lazy, fetch select, not null, cascade delete
 many-to-one visit: VisitImpl, VISIT_FK, lazy, fetch select
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 
 == entity InventoryBookingImpl
@@ -912,10 +912,10 @@ many-to-one onBehalfOf: StaffImpl, ON_BEHALF_OF_FK, lazy, fetch select, not null
 many-to-one proband: ProbandImpl, PROBAND_FK, lazy, fetch select
 many-to-one trial: TrialImpl, TRIAL_FK, lazy, fetch select
 property calendar: CALENDAR, java.lang.String as VARCHAR by string
-property comment: COMMENT, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
-property start: START, java.util.Date as TIMESTAMP by timestamp, not null
-property stop: STOP, java.util.Date as TIMESTAMP by timestamp, not null
+property comment: COMMENT, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
+property start: START, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
+property stop: STOP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 
 == entity InventoryCategoryImpl
@@ -948,9 +948,9 @@ many-to-one owner: StaffImpl, OWNER_FK, lazy, fetch select
 many-to-one parent: InventoryImpl, PARENT_FK, lazy, fetch select
 property bookable: BOOKABLE, java.lang.Boolean as BOOLEAN by boolean, not null
 property deferredDelete: DEFERRED_DELETE, java.lang.Boolean as BOOLEAN by boolean, not null
-property deferredDeleteReason: DEFERRED_DELETE_REASON, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property deferredDeleteReason: DEFERRED_DELETE_REASON, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property maxOverlappingBookings: MAX_OVERLAPPING_BOOKINGS, java.lang.Long as BIGINT by long, not null
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property name: NAME, java.lang.String as VARCHAR by string, not null
 property pieces: PIECES, java.lang.Long as BIGINT by long, not null
 property version: VERSION, java.lang.Long as BIGINT by long, not null
@@ -966,10 +966,10 @@ many-to-one inventory: InventoryImpl, INVENTORY_FK, lazy, fetch select, not null
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
 many-to-one originator: StaffImpl, ORIGINATOR_FK, lazy, fetch select
 many-to-one type: InventoryStatusTypeImpl, TYPE_FK, lazy, fetch select, not null
-property comment: COMMENT, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
-property start: START, java.util.Date as TIMESTAMP by timestamp, not null
-property stop: STOP, java.util.Date as TIMESTAMP by timestamp
+property comment: COMMENT, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
+property start: START, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
+property stop: STOP, java.sql.Timestamp as TIMESTAMP by sql_timestamp
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 
 == entity InventoryStatusTypeImpl
@@ -1001,7 +1001,7 @@ cache: read-write
 many-to-one inventory: InventoryImpl, INVENTORY_FK, lazy, fetch select, not null
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
 many-to-one tag: InventoryTagImpl, TAG_FK, lazy, fetch select, not null
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property value: VALUE, java.lang.String as VARCHAR by string, not null
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 
@@ -1017,17 +1017,17 @@ many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not nu
 many-to-one proband: ProbandImpl, PROBAND_FK, lazy, fetch select
 many-to-one trial: TrialImpl, TRIAL_FK, lazy, fetch select
 many-to-one type: JobTypeImpl, TYPE_FK, lazy, fetch select, not null
-property data: DATA, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, lazy
-property dataIv: DATA_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property data: DATA, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, lazy
+property dataIv: DATA_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
 property emailRecipients: EMAIL_RECIPIENTS, java.lang.String as VARCHAR by string
 property encryptedFile: ENCRYPTED_FILE, java.lang.Boolean as BOOLEAN by boolean, not null
-property encryptedFileName: ENCRYPTED_FILE_NAME, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property encryptedFileName: ENCRYPTED_FILE_NAME, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
 property fileName: FILE_NAME, java.lang.String as VARCHAR by string
-property fileNameHash: FILE_NAME_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property fileNameIv: FILE_NAME_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property fileNameHash: FILE_NAME_HASH, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property fileNameIv: FILE_NAME_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
 property fileSize: FILE_SIZE, java.lang.Long as BIGINT by long
-property jobOutput: JOB_OUTPUT, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property jobOutput: JOB_OUTPUT, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property progress: PROGRESS, java.lang.Long as BIGINT by long
 property progressMax: PROGRESS_MAX, java.lang.Long as BIGINT by long
 property status: STATUS, org.phoenixctms.ctsms.enumeration.JobStatus as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
@@ -1081,19 +1081,19 @@ many-to-one proband: ProbandImpl, PROBAND_FK, lazy, fetch select
 many-to-one staff: StaffImpl, STAFF_FK, lazy, fetch select
 many-to-one trial: TrialImpl, TRIAL_FK, lazy, fetch select
 many-to-one user: UserImpl, USER_FK, lazy, fetch select
-property comment: COMMENT, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
-property commentHash: COMMENT_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property commentIv: COMMENT_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property encryptedComment: ENCRYPTED_COMMENT, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property encryptedTitle: ENCRYPTED_TITLE, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
-property realTimestamp: REAL_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property comment: COMMENT, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property commentHash: COMMENT_HASH, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property commentIv: COMMENT_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property encryptedComment: ENCRYPTED_COMMENT, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property encryptedTitle: ENCRYPTED_TITLE, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
+property realTimestamp: REAL_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property systemMessage: SYSTEM_MESSAGE, java.lang.Boolean as BOOLEAN by boolean, not null
 property systemMessageCode: SYSTEM_MESSAGE_CODE, java.lang.String as VARCHAR by string
 property systemMessageModule: SYSTEM_MESSAGE_MODULE, org.phoenixctms.ctsms.enumeration.JournalModule as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType
 property title: TITLE, java.lang.String as VARCHAR by string
-property titleHash: TITLE_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property titleIv: TITLE_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property titleHash: TITLE_HASH, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property titleIv: TITLE_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 
 == entity KeyPairImpl
@@ -1103,13 +1103,13 @@ cache: read-write
 many-to-one owner: UserImpl, OWNER_FK, lazy, fetch select, not null
 one-to-one user: UserImpl, by its property keyPair, lazy, fetch select, not inserted, not updated
 property algorithm: ALGORITHM, org.phoenixctms.ctsms.enumeration.KeyPairAlgorithm as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
-property createdTimestamp: CREATED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp
+property createdTimestamp: CREATED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp
 property cryptoVersion: CRYPTO_VERSION, java.lang.Long as BIGINT by long, not null
-property encryptedPrivateKey: ENCRYPTED_PRIVATE_KEY, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property privateKeyIv: PRIVATE_KEY_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property privateKeySalt: PRIVATE_KEY_SALT, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property publicKey: PUBLIC_KEY, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property userSeal: USER_SEAL, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property encryptedPrivateKey: ENCRYPTED_PRIVATE_KEY, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property privateKeyIv: PRIVATE_KEY_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property privateKeySalt: PRIVATE_KEY_SALT, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property publicKey: PUBLIC_KEY, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property userSeal: USER_SEAL, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
 
 == entity LecturerCompetenceImpl
 table: LECTURER_COMPETENCE
@@ -1127,7 +1127,7 @@ many-to-one competence: LecturerCompetenceImpl, COMPETENCE_FK, lazy, fetch selec
 many-to-one course: CourseImpl, COURSE_FK, lazy, fetch select, not null
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
 many-to-one staff: StaffImpl, STAFF_FK, lazy, fetch select, not null
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 
 == entity MaintenanceScheduleItemImpl
@@ -1142,12 +1142,12 @@ many-to-one responsiblePerson: StaffImpl, RESPONSIBLE_PERSON_FK, lazy, fetch sel
 many-to-one responsiblePersonProxy: StaffImpl, RESPONSIBLE_PERSON_PROXY_FK, lazy, fetch select
 many-to-one type: MaintenanceTypeImpl, TYPE_FK, lazy, fetch select, not null
 property active: ACTIVE, java.lang.Boolean as BOOLEAN by boolean, not null
-property charge: CHARGE, java.lang.Double as DOUBLE by double, not null
-property comment: COMMENT, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property charge: CHARGE, java.lang.Double as FLOAT by double, not null
+property comment: COMMENT, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property date: DATE, java.util.Date as TIMESTAMP by timestamp, not null
 property dismissed: DISMISSED, java.lang.Boolean as BOOLEAN by boolean, not null
-property dismissedTimestamp: DISMISSED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property dismissedTimestamp: DISMISSED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property notify: NOTIFY, java.lang.Boolean as BOOLEAN by boolean, not null
 property recurrencePeriod: RECURRENCE_PERIOD, org.phoenixctms.ctsms.enumeration.VariablePeriod as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType
 property recurrencePeriodDays: RECURRENCE_PERIOD_DAYS, java.lang.Long as BIGINT by long
@@ -1202,8 +1202,8 @@ property attachVisitPlansOptional: ATTACH_VISIT_PLANS_OPTIONAL, java.lang.Boolea
 property bcc: BCC, java.lang.String as VARCHAR by string
 property cc: CC, java.lang.String as VARCHAR by string
 property deferredDelete: DEFERRED_DELETE, java.lang.Boolean as BOOLEAN by boolean, not null
-property deferredDeleteReason: DEFERRED_DELETE_REASON, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
-property description: DESCRIPTION, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property deferredDeleteReason: DEFERRED_DELETE_REASON, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property description: DESCRIPTION, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property ecrfStatusResend: ECRF_STATUS_RESEND, java.lang.Boolean as BOOLEAN by boolean, not null
 property femaleSalutation: FEMALE_SALUTATION, java.lang.String as VARCHAR by string
 property fromAddress: FROM_ADDRESS, java.lang.String as VARCHAR by string, not null
@@ -1213,7 +1213,7 @@ property locale: LOCALE, java.lang.String as VARCHAR by string, not null
 property lockAfterSending: LOCK_AFTER_SENDING, java.lang.Boolean as BOOLEAN by boolean, not null
 property maleSalutation: MALE_SALUTATION, java.lang.String as VARCHAR by string
 property massMailFilesLogicalPath: MASS_MAIL_FILES_LOGICAL_PATH, java.lang.String as VARCHAR by string
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property name: NAME, java.lang.String as VARCHAR by string, not null
 property otherTo: OTHER_TO, java.lang.String as VARCHAR by string
 property phoneToEmailFormat: PHONE_TO_EMAIL_FORMAT, java.lang.String as VARCHAR by string
@@ -1225,10 +1225,10 @@ property reminderPeriod: REMINDER_PERIOD, org.phoenixctms.ctsms.enumeration.Vari
 property reminderPeriodDays: REMINDER_PERIOD_DAYS, java.lang.Long as BIGINT by long
 property replyToAddress: REPLY_TO_ADDRESS, java.lang.String as VARCHAR by string, not null
 property replyToName: REPLY_TO_NAME, java.lang.String as VARCHAR by string
-property start: START, java.util.Date as TIMESTAMP by timestamp, not null
+property start: START, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property storeMessages: STORE_MESSAGES, java.lang.Boolean as BOOLEAN by boolean, not null
 property subjectFormat: SUBJECT_FORMAT, java.lang.String as VARCHAR by string
-property textTemplate: TEXT_TEMPLATE, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType, not null
+property textTemplate: TEXT_TEMPLATE, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType, not null
 property trialFilesLogicalPath: TRIAL_FILES_LOGICAL_PATH, java.lang.String as VARCHAR by string
 property trialTeamTo: TRIAL_TEAM_TO, java.lang.Boolean as BOOLEAN by boolean, not null
 property useBeacon: USE_BEACON, java.lang.Boolean as BOOLEAN by boolean, not null
@@ -1244,21 +1244,21 @@ many-to-one proband: ProbandImpl, PROBAND_FK, lazy, fetch select
 property beacon: BEACON, java.lang.String as VARCHAR by string, not null
 property cancelled: CANCELLED, java.lang.Boolean as BOOLEAN by boolean, not null
 property confirmed: CONFIRMED, java.lang.Long as BIGINT by long, not null
-property confirmedTimestamp: CONFIRMED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp
-property encryptedMimeMessageData: ENCRYPTED_MIME_MESSAGE_DATA, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, lazy
+property confirmedTimestamp: CONFIRMED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp
+property encryptedMimeMessageData: ENCRYPTED_MIME_MESSAGE_DATA, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, lazy
 property errorMessage: ERROR_MESSAGE, java.lang.String as VARCHAR by string
-property mimeMessageDataIv: MIME_MESSAGE_DATA_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property mimeMessageDataIv: MIME_MESSAGE_DATA_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
 property mimeMessageSize: MIME_MESSAGE_SIZE, java.lang.Long as BIGINT by long, not null
-property mimeMessageTimestamp: MIME_MESSAGE_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
-property processedTimestamp: PROCESSED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp
+property mimeMessageTimestamp: MIME_MESSAGE_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
+property processedTimestamp: PROCESSED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp
 property read: READ, java.lang.Long as BIGINT by long, not null
-property readTimestamp: READ_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp
+property readTimestamp: READ_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp
 property sent: SENT, java.lang.Boolean as BOOLEAN by boolean, not null
 property timesProcessed: TIMES_PROCESSED, java.lang.Long as BIGINT by long, not null
 property token: TOKEN, java.lang.String as VARCHAR by string
 property unsubscribed: UNSUBSCRIBED, java.lang.Long as BIGINT by long, not null
-property unsubscribedTimestamp: UNSUBSCRIBED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp
+property unsubscribedTimestamp: UNSUBSCRIBED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 
 == entity MassMailStatusTypeImpl
@@ -1295,14 +1295,14 @@ many-to-one diagnosis: DiagnosisImpl, DIAGNOSIS_FK, lazy, fetch select
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
 many-to-one proband: ProbandImpl, PROBAND_FK, lazy, fetch select, not null
 many-to-one procedure: ProcedureImpl, PROCEDURE_FK, lazy, fetch select
-property commentHash: COMMENT_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property commentIv: COMMENT_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property commentHash: COMMENT_HASH, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property commentIv: COMMENT_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
 property doseUnit: DOSE_UNIT, java.lang.String as VARCHAR by string
-property doseValue: DOSE_VALUE, java.lang.Double as DOUBLE by double
-property encryptedComment: ENCRYPTED_COMMENT, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
-property start: START, java.util.Date as TIMESTAMP by timestamp
-property stop: STOP, java.util.Date as TIMESTAMP by timestamp
+property doseValue: DOSE_VALUE, java.lang.Double as FLOAT by double
+property encryptedComment: ENCRYPTED_COMMENT, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
+property start: START, java.sql.Timestamp as TIMESTAMP by sql_timestamp
+property stop: STOP, java.sql.Timestamp as TIMESTAMP by sql_timestamp
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 
 == entity MimeTypeImpl
@@ -1323,18 +1323,18 @@ many-to-one bankAccount: BankAccountImpl, BANK_ACCOUNT_FK, lazy, fetch select
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
 many-to-one proband: ProbandImpl, PROBAND_FK, lazy, fetch select, not null
 many-to-one trial: TrialImpl, TRIAL_FK, lazy, fetch select
-property amount: AMOUNT, java.lang.Double as DOUBLE by double, not null
-property commentHash: COMMENT_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property commentIv: COMMENT_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property amount: AMOUNT, java.lang.Double as FLOAT by double, not null
+property commentHash: COMMENT_HASH, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property commentIv: COMMENT_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
 property costType: COST_TYPE, java.lang.String as VARCHAR by string
-property encryptedComment: ENCRYPTED_COMMENT, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property encryptedComment: ENCRYPTED_COMMENT, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
 property method: METHOD, org.phoenixctms.ctsms.enumeration.PaymentMethod as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property paid: PAID, java.lang.Boolean as BOOLEAN by boolean, not null
 property reasonForPayment: REASON_FOR_PAYMENT, java.lang.String as VARCHAR by string
 property reference: REFERENCE, java.lang.String as VARCHAR by string
 property showComment: SHOW_COMMENT, java.lang.Boolean as BOOLEAN by boolean, not null
-property transactionTimestamp: TRANSACTION_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property transactionTimestamp: TRANSACTION_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 property voucherCode: VOUCHER_CODE, java.lang.String as VARCHAR by string
 
@@ -1364,9 +1364,9 @@ many-to-one type: NotificationTypeImpl, TYPE_FK, lazy, fetch select, not null
 many-to-one user: UserImpl, USER_FK, lazy, fetch select
 many-to-one visitScheduleItem: VisitScheduleItemImpl, VISIT_SCHEDULE_ITEM_FK, lazy, fetch select
 property date: DATE, java.util.Date as TIMESTAMP by timestamp, not null
-property message: MESSAGE, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property message: MESSAGE, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property obsolete: OBSOLETE, java.lang.Boolean as BOOLEAN by boolean, not null
-property smsMessage: SMS_MESSAGE, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property smsMessage: SMS_MESSAGE, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property subject: SUBJECT, java.lang.String as VARCHAR by string
 
 == entity NotificationRecipientImpl
@@ -1379,7 +1379,7 @@ property dropped: DROPPED, java.lang.Boolean as BOOLEAN by boolean, not null
 property errorMessage: ERROR_MESSAGE, java.lang.String as VARCHAR by string
 property sent: SENT, java.lang.Boolean as BOOLEAN by boolean, not null
 property timesProcessed: TIMES_PROCESSED, java.lang.Long as BIGINT by long, not null
-property timestamp: TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property timestamp: TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 
 == entity NotificationTypeImpl
 table: NOTIFICATION_TYPE
@@ -1468,39 +1468,39 @@ bag trustedDevices: one-to-many TrustedDeviceImpl, table TRUSTED_DEVICE, key PAS
 many-to-one previousPassword: PasswordImpl, PREVIOUS_PASSWORD_FK, not lazy, fetch select, cascade delete
 many-to-one user: UserImpl, USER_FK, lazy, fetch select, not null
 property cryptoVersion: CRYPTO_VERSION, java.lang.Long as BIGINT by long, not null
-property departmentPasswordIv: DEPARTMENT_PASSWORD_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property departmentPasswordSalt: DEPARTMENT_PASSWORD_SALT, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property departmentPasswordIv: DEPARTMENT_PASSWORD_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property departmentPasswordSalt: DEPARTMENT_PASSWORD_SALT, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
 property enable2fa: ENABLE2FA, java.lang.Boolean as BOOLEAN by boolean, not null
-property encryptedDepartmentPassword: ENCRYPTED_DEPARTMENT_PASSWORD, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property encryptedOtpSecret: ENCRYPTED_OTP_SECRET, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property encryptedPassword: ENCRYPTED_PASSWORD, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property encryptedDepartmentPassword: ENCRYPTED_DEPARTMENT_PASSWORD, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property encryptedOtpSecret: ENCRYPTED_OTP_SECRET, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property encryptedPassword: ENCRYPTED_PASSWORD, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
 property expires: EXPIRES, java.lang.Boolean as BOOLEAN by boolean, not null
 property lastLogonAttemptHost: LAST_LOGON_ATTEMPT_HOST, java.lang.String as VARCHAR by string
-property lastLogonAttemptTimestamp: LAST_LOGON_ATTEMPT_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp
+property lastLogonAttemptTimestamp: LAST_LOGON_ATTEMPT_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp
 property lastSuccessfulLogonHost: LAST_SUCCESSFUL_LOGON_HOST, java.lang.String as VARCHAR by string
-property lastSuccessfulLogonTimestamp: LAST_SUCCESSFUL_LOGON_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp
+property lastSuccessfulLogonTimestamp: LAST_SUCCESSFUL_LOGON_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp
 property limitLogons: LIMIT_LOGONS, java.lang.Boolean as BOOLEAN by boolean, not null
 property limitWrongPasswordAttempts: LIMIT_WRONG_PASSWORD_ATTEMPTS, java.lang.Boolean as BOOLEAN by boolean, not null
 property maxSuccessfulLogons: MAX_SUCCESSFUL_LOGONS, java.lang.Long as BIGINT by long
 property maxWrongPasswordAttemptsSinceLastSuccessfulLogon: MAX_WRONG_PASSWORD_ATTEMPTS_SINCE_LAST_SUCCESSFUL_LOGON, java.lang.Long as BIGINT by long
 property otpCodeHash: OTP_CODE_HASH, java.lang.String as VARCHAR by string
-property otpCodeTimestamp: OTP_CODE_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp
+property otpCodeTimestamp: OTP_CODE_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp
 property otpCodeToken: OTP_CODE_TOKEN, java.lang.String as VARCHAR by string
-property otpSecretIv: OTP_SECRET_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property otpSecretSalt: OTP_SECRET_SALT, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property otpSecretIv: OTP_SECRET_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property otpSecretSalt: OTP_SECRET_SALT, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
 property otpType: OTP_TYPE, org.phoenixctms.ctsms.enumeration.OTPAuthenticatorType as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType
-property passwordHash: PASSWORD_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property passwordHashSalt: PASSWORD_HASH_SALT, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property passwordIv: PASSWORD_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property passwordSalt: PASSWORD_SALT, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property passwordHash: PASSWORD_HASH, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property passwordHashSalt: PASSWORD_HASH_SALT, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property passwordIv: PASSWORD_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property passwordSalt: PASSWORD_SALT, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
 property prolongable: PROLONGABLE, java.lang.Boolean as BOOLEAN by boolean, not null
 property resetCodeHash: RESET_CODE_HASH, java.lang.String as VARCHAR by string
-property resetCodeTimestamp: RESET_CODE_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp
+property resetCodeTimestamp: RESET_CODE_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp
 property resetCodeToken: RESET_CODE_TOKEN, java.lang.String as VARCHAR by string
 property showOtpRegistrationInfo: SHOW_OTP_REGISTRATION_INFO, java.lang.Boolean as BOOLEAN by boolean, not null
 property successfulLogons: SUCCESSFUL_LOGONS, java.lang.Long as BIGINT by long, not null
-property timestamp: TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
-property tokenKey: TOKEN_KEY, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property timestamp: TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
+property tokenKey: TOKEN_KEY, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
 property validityPeriod: VALIDITY_PERIOD, org.phoenixctms.ctsms.enumeration.VariablePeriod as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType
 property validityPeriodDays: VALIDITY_PERIOD_DAYS, java.lang.Long as BIGINT by long
 property wrongPasswordAttemptsSinceLastSuccessfulLogon: WRONG_PASSWORD_ATTEMPTS_SINCE_LAST_SUCCESSFUL_LOGON, java.lang.Long as BIGINT by long, not null
@@ -1510,13 +1510,13 @@ table: PASSWORD_UNLOCK
 id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, increment 1
 cache: read-write
 many-to-one password: PasswordImpl, PASSWORD_FK, lazy, fetch select, not null
-property created: CREATED, java.util.Date as TIMESTAMP by timestamp, not null
+property created: CREATED, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property cryptoVersion: CRYPTO_VERSION, java.lang.Long as BIGINT by long, not null
-property encryptedPassword: ENCRYPTED_PASSWORD, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property iv: IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property encryptedPassword: ENCRYPTED_PASSWORD, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property iv: IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
 property keyHash: KEY_HASH, java.lang.String as VARCHAR by string, not null
-property lastUsed: LAST_USED, java.util.Date as TIMESTAMP by timestamp
-property salt: SALT, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property lastUsed: LAST_USED, java.sql.Timestamp as TIMESTAMP by sql_timestamp
+property salt: SALT, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
 
 == entity PermissionImpl
 table: PERMISSION
@@ -1539,11 +1539,11 @@ cache: read-write
 many-to-one contentType: MimeTypeImpl, CONTENT_TYPE_FK, lazy, fetch select
 property citizenship: CITIZENSHIP, java.lang.String as VARCHAR by string
 property cvAcademicTitle: CV_ACADEMIC_TITLE, java.lang.String as VARCHAR by string
-property data: DATA, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, lazy
+property data: DATA, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, lazy
 property dateOfBirth: DATE_OF_BIRTH, java.util.Date as TIMESTAMP by timestamp
 property fileName: FILE_NAME, java.lang.String as VARCHAR by string
 property fileSize: FILE_SIZE, java.lang.Long as BIGINT by long
-property fileTimestamp: FILE_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp
+property fileTimestamp: FILE_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp
 property firstName: FIRST_NAME, java.lang.String as VARCHAR by string, not null
 property firstNameNormalized: FIRST_NAME_NORMALIZED, java.lang.String as VARCHAR by string, not null
 property gender: GENDER, org.phoenixctms.ctsms.enumeration.Sex as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
@@ -1578,37 +1578,37 @@ many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not nu
 many-to-one proband: ProbandImpl, PROBAND_FK, lazy, fetch select, not null
 many-to-one type: AddressTypeImpl, TYPE_FK, lazy, fetch select, not null
 property afnus: AFNUS, java.lang.Boolean as BOOLEAN by boolean, not null
-property careOfHash: CARE_OF_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property careOfIv: CARE_OF_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property cityNameHash: CITY_NAME_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property cityNameIv: CITY_NAME_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property countryNameHash: COUNTRY_NAME_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property countryNameIv: COUNTRY_NAME_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property careOfHash: CARE_OF_HASH, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property careOfIv: CARE_OF_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property cityNameHash: CITY_NAME_HASH, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property cityNameIv: CITY_NAME_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property countryNameHash: COUNTRY_NAME_HASH, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property countryNameIv: COUNTRY_NAME_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
 property deliver: DELIVER, java.lang.Boolean as BOOLEAN by boolean, not null
-property doorNumberHash: DOOR_NUMBER_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property doorNumberIv: DOOR_NUMBER_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property encryptedCareOf: ENCRYPTED_CARE_OF, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property encryptedCityName: ENCRYPTED_CITY_NAME, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property encryptedCountryName: ENCRYPTED_COUNTRY_NAME, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property encryptedDoorNumber: ENCRYPTED_DOOR_NUMBER, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property encryptedEntrance: ENCRYPTED_ENTRANCE, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property encryptedHouseNumber: ENCRYPTED_HOUSE_NUMBER, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property encryptedProvince: ENCRYPTED_PROVINCE, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property encryptedStreetName: ENCRYPTED_STREET_NAME, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property encryptedZipCode: ENCRYPTED_ZIP_CODE, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property entranceHash: ENTRANCE_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property entranceIv: ENTRANCE_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property houseNumberHash: HOUSE_NUMBER_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property houseNumberIv: HOUSE_NUMBER_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
-property provinceHash: PROVINCE_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property provinceIv: PROVINCE_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property streetNameHash: STREET_NAME_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property streetNameIv: STREET_NAME_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property doorNumberHash: DOOR_NUMBER_HASH, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property doorNumberIv: DOOR_NUMBER_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property encryptedCareOf: ENCRYPTED_CARE_OF, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property encryptedCityName: ENCRYPTED_CITY_NAME, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property encryptedCountryName: ENCRYPTED_COUNTRY_NAME, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property encryptedDoorNumber: ENCRYPTED_DOOR_NUMBER, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property encryptedEntrance: ENCRYPTED_ENTRANCE, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property encryptedHouseNumber: ENCRYPTED_HOUSE_NUMBER, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property encryptedProvince: ENCRYPTED_PROVINCE, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property encryptedStreetName: ENCRYPTED_STREET_NAME, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property encryptedZipCode: ENCRYPTED_ZIP_CODE, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property entranceHash: ENTRANCE_HASH, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property entranceIv: ENTRANCE_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property houseNumberHash: HOUSE_NUMBER_HASH, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property houseNumberIv: HOUSE_NUMBER_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
+property provinceHash: PROVINCE_HASH, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property provinceIv: PROVINCE_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property streetNameHash: STREET_NAME_HASH, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property streetNameIv: STREET_NAME_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 property wireTransfer: WIRE_TRANSFER, java.lang.Boolean as BOOLEAN by boolean, not null
-property zipCodeHash: ZIP_CODE_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property zipCodeIv: ZIP_CODE_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property zipCodeHash: ZIP_CODE_HASH, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property zipCodeIv: ZIP_CODE_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
 
 == entity ProbandCategoryImpl
 table: PROBAND_CATEGORY
@@ -1632,15 +1632,15 @@ cache: read-write
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
 many-to-one proband: ProbandImpl, PROBAND_FK, lazy, fetch select, not null
 many-to-one type: ContactDetailTypeImpl, TYPE_FK, lazy, fetch select, not null
-property commentHash: COMMENT_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property commentIv: COMMENT_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property encryptedComment: ENCRYPTED_COMMENT, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property encryptedValue: ENCRYPTED_VALUE, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property commentHash: COMMENT_HASH, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property commentIv: COMMENT_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property encryptedComment: ENCRYPTED_COMMENT, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property encryptedValue: ENCRYPTED_VALUE, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property na: NA, java.lang.Boolean as BOOLEAN by boolean, not null
 property notify: NOTIFY, java.lang.Boolean as BOOLEAN by boolean, not null
-property valueHash: VALUE_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property valueIv: VALUE_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property valueHash: VALUE_HASH, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property valueIv: VALUE_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 
 == entity ProbandContactParticularsImpl
@@ -1650,46 +1650,46 @@ cache: read-write
 many-to-one contentType: MimeTypeImpl, CONTENT_TYPE_FK, lazy, fetch select
 property alias: ALIAS, java.lang.String as VARCHAR by string
 property aliasNormalized: ALIAS_NORMALIZED, java.lang.String as VARCHAR by string
-property citizenshipHash: CITIZENSHIP_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property citizenshipIv: CITIZENSHIP_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property commentHash: COMMENT_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property commentIv: COMMENT_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property dataHash: DATA_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property dataIv: DATA_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property dateOfBirthHash: DATE_OF_BIRTH_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property dateOfBirthIv: DATE_OF_BIRTH_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property encryptedCitizenship: ENCRYPTED_CITIZENSHIP, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property encryptedComment: ENCRYPTED_COMMENT, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property encryptedData: ENCRYPTED_DATA, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, lazy, not null
-property encryptedDateOfBirth: ENCRYPTED_DATE_OF_BIRTH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property encryptedFileName: ENCRYPTED_FILE_NAME, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property encryptedFirstName: ENCRYPTED_FIRST_NAME, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property encryptedLastName: ENCRYPTED_LAST_NAME, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property encryptedPostpositionedTitle1: ENCRYPTED_POSTPOSITIONED_TITLE1, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property encryptedPostpositionedTitle2: ENCRYPTED_POSTPOSITIONED_TITLE2, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property encryptedPostpositionedTitle3: ENCRYPTED_POSTPOSITIONED_TITLE3, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property encryptedPrefixedTitle1: ENCRYPTED_PREFIXED_TITLE1, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property encryptedPrefixedTitle2: ENCRYPTED_PREFIXED_TITLE2, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property encryptedPrefixedTitle3: ENCRYPTED_PREFIXED_TITLE3, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property fileNameHash: FILE_NAME_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property fileNameIv: FILE_NAME_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property citizenshipHash: CITIZENSHIP_HASH, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property citizenshipIv: CITIZENSHIP_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property commentHash: COMMENT_HASH, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property commentIv: COMMENT_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property dataHash: DATA_HASH, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property dataIv: DATA_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property dateOfBirthHash: DATE_OF_BIRTH_HASH, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property dateOfBirthIv: DATE_OF_BIRTH_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property encryptedCitizenship: ENCRYPTED_CITIZENSHIP, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property encryptedComment: ENCRYPTED_COMMENT, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property encryptedData: ENCRYPTED_DATA, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, lazy, not null
+property encryptedDateOfBirth: ENCRYPTED_DATE_OF_BIRTH, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property encryptedFileName: ENCRYPTED_FILE_NAME, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property encryptedFirstName: ENCRYPTED_FIRST_NAME, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property encryptedLastName: ENCRYPTED_LAST_NAME, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property encryptedPostpositionedTitle1: ENCRYPTED_POSTPOSITIONED_TITLE1, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property encryptedPostpositionedTitle2: ENCRYPTED_POSTPOSITIONED_TITLE2, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property encryptedPostpositionedTitle3: ENCRYPTED_POSTPOSITIONED_TITLE3, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property encryptedPrefixedTitle1: ENCRYPTED_PREFIXED_TITLE1, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property encryptedPrefixedTitle2: ENCRYPTED_PREFIXED_TITLE2, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property encryptedPrefixedTitle3: ENCRYPTED_PREFIXED_TITLE3, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property fileNameHash: FILE_NAME_HASH, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property fileNameIv: FILE_NAME_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
 property fileSize: FILE_SIZE, java.lang.Long as BIGINT by long
-property fileTimestamp: FILE_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp
-property firstNameHash: FIRST_NAME_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property firstNameIv: FIRST_NAME_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property firstNameNormalizedHash: FIRST_NAME_NORMALIZED_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property fileTimestamp: FILE_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp
+property firstNameHash: FIRST_NAME_HASH, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property firstNameIv: FIRST_NAME_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property firstNameNormalizedHash: FIRST_NAME_NORMALIZED_HASH, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
 property gender: GENDER, org.phoenixctms.ctsms.enumeration.Sex as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType
 property height: HEIGHT, java.lang.Long as BIGINT by long
-property lastNameHash: LAST_NAME_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property lastNameHash: LAST_NAME_HASH, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
 property lastNameIndex: LAST_NAME_INDEX, java.lang.String as VARCHAR by string
-property lastNameIv: LAST_NAME_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property lastNameNormalizedHash: LAST_NAME_NORMALIZED_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property postpositionedTitle1Iv: POSTPOSITIONED_TITLE1_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property postpositionedTitle2Iv: POSTPOSITIONED_TITLE2_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property postpositionedTitle3Iv: POSTPOSITIONED_TITLE3_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property prefixedTitle1Iv: PREFIXED_TITLE1_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property prefixedTitle2Iv: PREFIXED_TITLE2_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property prefixedTitle3Iv: PREFIXED_TITLE3_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property lastNameIv: LAST_NAME_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property lastNameNormalizedHash: LAST_NAME_NORMALIZED_HASH, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property postpositionedTitle1Iv: POSTPOSITIONED_TITLE1_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property postpositionedTitle2Iv: POSTPOSITIONED_TITLE2_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property postpositionedTitle3Iv: POSTPOSITIONED_TITLE3_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property prefixedTitle1Iv: PREFIXED_TITLE1_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property prefixedTitle2Iv: PREFIXED_TITLE2_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property prefixedTitle3Iv: PREFIXED_TITLE3_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
 property width: WIDTH, java.lang.Long as BIGINT by long
 property yearOfBirth: YEAR_OF_BIRTH, java.lang.Long as BIGINT by long
 
@@ -1702,8 +1702,8 @@ bag probandListEntries: one-to-many ProbandListEntryImpl, table PROBAND_LIST_ENT
 bag visitScheduleItems: one-to-many VisitScheduleItemImpl, table VISIT_SCHEDULE_ITEM, key GROUP_FK, inverse, lazy, fetch select, cache read-write
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
 many-to-one trial: TrialImpl, TRIAL_FK, lazy, fetch select, not null
-property description: DESCRIPTION, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property description: DESCRIPTION, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property randomize: RANDOMIZE, java.lang.Boolean as BOOLEAN by boolean, not null
 property title: TITLE, java.lang.String as VARCHAR by string, not null
 property token: TOKEN, java.lang.String as VARCHAR by string, not null
@@ -1741,8 +1741,8 @@ property autoDeleteDeadline: AUTO_DELETE_DEADLINE, java.util.Date as TIMESTAMP b
 property beacon: BEACON, java.lang.String as VARCHAR by string, not null
 property blinded: BLINDED, java.lang.Boolean as BOOLEAN by boolean, not null
 property deferredDelete: DEFERRED_DELETE, java.lang.Boolean as BOOLEAN by boolean, not null
-property deferredDeleteReason: DEFERRED_DELETE_REASON, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property deferredDeleteReason: DEFERRED_DELETE_REASON, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property person: PERSON, java.lang.Boolean as BOOLEAN by boolean, not null
 property rating: RATING, java.lang.Long as BIGINT by long
 property ratingMax: RATING_MAX, java.lang.Long as BIGINT by long
@@ -1765,7 +1765,7 @@ many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not nu
 many-to-one proband: ProbandImpl, PROBAND_FK, lazy, fetch select, not null
 many-to-one trial: TrialImpl, TRIAL_FK, lazy, fetch select, not null
 property beacon: BEACON, java.lang.String as VARCHAR by string, not null
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property position: POSITION, java.lang.Long as BIGINT by long, not null
 property randomized: RANDOMIZED, java.lang.Boolean as BOOLEAN by boolean, not null
 property rating: RATING, java.lang.Long as BIGINT by long
@@ -1782,16 +1782,16 @@ bag tagValues: one-to-many ProbandListEntryTagValueImpl, table PROBAND_LIST_ENTR
 many-to-one field: InputFieldImpl, FIELD_FK, lazy, fetch select, not null
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
 many-to-one trial: TrialImpl, TRIAL_FK, lazy, fetch select, not null
-property commentL10nKey: COMMENT_L10N_KEY, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property commentL10nKey: COMMENT_L10N_KEY, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property disabled: DISABLED, java.lang.Boolean as BOOLEAN by boolean, not null
 property ecrfValue: ECRF_VALUE, java.lang.Boolean as BOOLEAN by boolean, not null
 property excelDate: EXCEL_DATE, java.lang.Boolean as BOOLEAN by boolean, not null
 property excelValue: EXCEL_VALUE, java.lang.Boolean as BOOLEAN by boolean, not null
 property externalId: EXTERNAL_ID, java.lang.String as VARCHAR by string
-property jsOutputExpression: JS_OUTPUT_EXPRESSION, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
-property jsValueExpression: JS_VALUE_EXPRESSION, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property jsOutputExpression: JS_OUTPUT_EXPRESSION, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property jsValueExpression: JS_VALUE_EXPRESSION, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property jsVariableName: JS_VARIABLE_NAME, java.lang.String as VARCHAR by string
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property optional: OPTIONAL, java.lang.Boolean as BOOLEAN by boolean, not null
 property position: POSITION, java.lang.Long as BIGINT by long, not null
 property randomize: RANDOMIZE, java.lang.Boolean as BOOLEAN by boolean, not null
@@ -1808,7 +1808,7 @@ many-to-one listEntry: ProbandListEntryImpl, LIST_ENTRY_FK, lazy, fetch select, 
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
 many-to-one tag: ProbandListEntryTagImpl, TAG_FK, lazy, fetch select, not null
 many-to-one value: InputFieldValueImpl, VALUE_FK, not lazy, fetch select, not null, cascade delete
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 
 == entity ProbandListStatusEntryImpl
@@ -1819,12 +1819,12 @@ bag visitScheduleItems: many-to-many VisitScheduleItemImpl by VISIT_SCHEDULE_ITE
 many-to-one listEntry: ProbandListEntryImpl, LIST_ENTRY_FK, lazy, fetch select, not null
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
 many-to-one status: ProbandListStatusTypeImpl, STATUS_FK, lazy, fetch select, not null
-property encryptedReason: ENCRYPTED_REASON, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
-property realTimestamp: REAL_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
-property reason: REASON, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
-property reasonHash: REASON_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property reasonIv: REASON_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property encryptedReason: ENCRYPTED_REASON, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
+property realTimestamp: REAL_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
+property reason: REASON, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property reasonHash: REASON_HASH, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property reasonIv: REASON_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 
 == entity ProbandListStatusLogLevelImpl
@@ -1859,12 +1859,12 @@ bag notifications: one-to-many NotificationImpl, table NOTIFICATION, key PROBAND
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
 many-to-one proband: ProbandImpl, PROBAND_FK, lazy, fetch select, not null
 many-to-one type: ProbandStatusTypeImpl, TYPE_FK, lazy, fetch select, not null
-property commentHash: COMMENT_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property commentIv: COMMENT_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property encryptedComment: ENCRYPTED_COMMENT, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
-property start: START, java.util.Date as TIMESTAMP by timestamp, not null
-property stop: STOP, java.util.Date as TIMESTAMP by timestamp
+property commentHash: COMMENT_HASH, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property commentIv: COMMENT_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property encryptedComment: ENCRYPTED_COMMENT, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
+property start: START, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
+property stop: STOP, java.sql.Timestamp as TIMESTAMP by sql_timestamp
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 
 == entity ProbandStatusTypeImpl
@@ -1896,10 +1896,10 @@ cache: read-write
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
 many-to-one proband: ProbandImpl, PROBAND_FK, lazy, fetch select, not null
 many-to-one tag: ProbandTagImpl, TAG_FK, lazy, fetch select, not null
-property encryptedValue: ENCRYPTED_VALUE, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
-property valueHash: VALUE_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property valueIv: VALUE_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property encryptedValue: ENCRYPTED_VALUE, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
+property valueHash: VALUE_HASH, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property valueIv: VALUE_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 
 == entity ProcedureImpl
@@ -1910,12 +1910,12 @@ bag medications: one-to-many MedicationImpl, table MEDICATION, key PROCEDURE_FK,
 many-to-one code: OpsCodeImpl, CODE_FK, lazy, fetch select, not null
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
 many-to-one proband: ProbandImpl, PROBAND_FK, lazy, fetch select, not null
-property commentHash: COMMENT_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property commentIv: COMMENT_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property encryptedComment: ENCRYPTED_COMMENT, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
-property start: START, java.util.Date as TIMESTAMP by timestamp
-property stop: STOP, java.util.Date as TIMESTAMP by timestamp
+property commentHash: COMMENT_HASH, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property commentIv: COMMENT_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property encryptedComment: ENCRYPTED_COMMENT, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
+property start: START, java.sql.Timestamp as TIMESTAMP by sql_timestamp
+property stop: STOP, java.sql.Timestamp as TIMESTAMP by sql_timestamp
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 
 == entity ProfilePermissionImpl
@@ -1935,11 +1935,11 @@ many-to-one breakUser: UserImpl, BREAK_USER_FK, lazy, fetch select
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
 many-to-one randomizationList: StratificationRandomizationListImpl, RANDOMIZATION_LIST_FK, lazy, fetch select
 many-to-one trial: TrialImpl, TRIAL_FK, lazy, fetch select
-property breakTimestamp: BREAK_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp
+property breakTimestamp: BREAK_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp
 property broken: BROKEN, java.lang.Boolean as BOOLEAN by boolean, not null
 property code: CODE, java.lang.String as VARCHAR by string, not null
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
-property reasonForBreak: REASON_FOR_BREAK, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
+property reasonForBreak: REASON_FOR_BREAK, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 
 == entity RandomizationListCodeValueImpl
@@ -1960,27 +1960,27 @@ many-to-one keyPair: KeyPairImpl, KEY_PAIR_FK, lazy, fetch select, not null
 many-to-one signee: UserImpl, SIGNEE_FK, lazy, fetch select, not null
 many-to-one trial: TrialImpl, TRIAL_FK, lazy, fetch select
 property algorithm: ALGORITHM, org.phoenixctms.ctsms.enumeration.SignatureAlgorithm as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
-property contentDigest: CONTENT_DIGEST, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property encryptedSubjectSalt: ENCRYPTED_SUBJECT_SALT, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property contentDigest: CONTENT_DIGEST, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property encryptedSubjectSalt: ENCRYPTED_SUBJECT_SALT, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
 property module: MODULE, org.phoenixctms.ctsms.enumeration.SignatureModule as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
-property signatureData: SIGNATURE_DATA, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property subjectDigest: SUBJECT_DIGEST, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property subjectSaltIv: SUBJECT_SALT_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property timestamp: TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property signatureData: SIGNATURE_DATA, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
+property subjectDigest: SUBJECT_DIGEST, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property subjectSaltIv: SUBJECT_SALT_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
+property timestamp: TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 
 == entity SignupInstanceImpl
 table: SIGNUP_INSTANCE
 id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, increment 1
 cache: read-write
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property name: NAME, java.lang.String as VARCHAR by string, not null
-property reportMessage: REPORT_MESSAGE, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
-property reportTimestamp: REPORT_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp
-property reportedSiteList: REPORTED_SITE_LIST, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property reportMessage: REPORT_MESSAGE, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property reportTimestamp: REPORT_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp
+property reportedSiteList: REPORTED_SITE_LIST, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property reportedVersion: REPORTED_VERSION, java.lang.Long as BIGINT by long
 property reporter: REPORTER, java.lang.String as VARCHAR by string
-property settings: SETTINGS, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType, not null
+property settings: SETTINGS, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType, not null
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 
 == entity SponsoringTypeImpl
@@ -2006,7 +2006,7 @@ property deliver: DELIVER, java.lang.Boolean as BOOLEAN by boolean, not null
 property doorNumber: DOOR_NUMBER, java.lang.String as VARCHAR by string
 property entrance: ENTRANCE, java.lang.String as VARCHAR by string
 property houseNumber: HOUSE_NUMBER, java.lang.String as VARCHAR by string, not null
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property province: PROVINCE, java.lang.String as VARCHAR by string
 property streetName: STREET_NAME, java.lang.String as VARCHAR by string, not null
 property version: VERSION, java.lang.Long as BIGINT by long, not null
@@ -2030,8 +2030,8 @@ cache: read-write
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
 many-to-one staff: StaffImpl, STAFF_FK, lazy, fetch select, not null
 many-to-one type: ContactDetailTypeImpl, TYPE_FK, lazy, fetch select, not null
-property comment: COMMENT, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property comment: COMMENT, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property na: NA, java.lang.Boolean as BOOLEAN by boolean, not null
 property notify: NOTIFY, java.lang.Boolean as BOOLEAN by boolean, not null
 property value: VALUE, java.lang.String as VARCHAR by string
@@ -2075,10 +2075,10 @@ many-to-one parent: StaffImpl, PARENT_FK, lazy, fetch select
 many-to-one personParticulars: PersonContactParticularsImpl, PERSON_PARTICULARS_FK, not lazy, fetch select, cascade delete
 property allocatable: ALLOCATABLE, java.lang.Boolean as BOOLEAN by boolean, not null
 property deferredDelete: DEFERRED_DELETE, java.lang.Boolean as BOOLEAN by boolean, not null
-property deferredDeleteReason: DEFERRED_DELETE_REASON, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property deferredDeleteReason: DEFERRED_DELETE_REASON, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property employee: EMPLOYEE, java.lang.Boolean as BOOLEAN by boolean, not null
 property maxOverlappingShifts: MAX_OVERLAPPING_SHIFTS, java.lang.Long as BIGINT by long, not null
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property person: PERSON, java.lang.Boolean as BOOLEAN by boolean, not null
 property supervisor: SUPERVISOR, java.lang.Boolean as BOOLEAN by boolean, not null
 property version: VERSION, java.lang.Long as BIGINT by long, not null
@@ -2091,10 +2091,10 @@ bag notifications: one-to-many NotificationImpl, table NOTIFICATION, key STAFF_S
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
 many-to-one staff: StaffImpl, STAFF_FK, lazy, fetch select, not null
 many-to-one type: StaffStatusTypeImpl, TYPE_FK, lazy, fetch select, not null
-property comment: COMMENT, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
-property start: START, java.util.Date as TIMESTAMP by timestamp, not null
-property stop: STOP, java.util.Date as TIMESTAMP by timestamp
+property comment: COMMENT, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
+property start: START, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
+property stop: STOP, java.sql.Timestamp as TIMESTAMP by sql_timestamp
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 
 == entity StaffStatusTypeImpl
@@ -2126,7 +2126,7 @@ cache: read-write
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
 many-to-one staff: StaffImpl, STAFF_FK, lazy, fetch select, not null
 many-to-one tag: StaffTagImpl, TAG_FK, lazy, fetch select, not null
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property value: VALUE, java.lang.String as VARCHAR by string, not null
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 
@@ -2138,8 +2138,8 @@ bag randomizationCodes: one-to-many RandomizationListCodeImpl, table RANDOMIZATI
 bag selectionSetValues: many-to-many InputFieldSelectionSetValueImpl by SELECTION_SET_VALUES_FK, fetch of the other end join, table stratification_randomization_list_selection_set_value, key RANDOMIZATION_LISTS_FK, lazy, fetch select, cache null
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
 many-to-one trial: TrialImpl, TRIAL_FK, lazy, fetch select, not null
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
-property randomizationList: RANDOMIZATION_LIST, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType, lazy, not null
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
+property randomizationList: RANDOMIZATION_LIST, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType, lazy, not null
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 
 == entity StreetImpl
@@ -2170,7 +2170,7 @@ many-to-one trial: TrialImpl, TRIAL_FK, lazy, fetch select, not null
 property access: ACCESS, java.lang.Boolean as BOOLEAN by boolean, not null
 property ecrfDesign: ECRF_DESIGN, java.lang.Boolean as BOOLEAN by boolean, not null
 property ecrfEntry: ECRF_ENTRY, java.lang.Boolean as BOOLEAN by boolean, not null
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property notifyEcrfFieldStatus: NOTIFY_ECRF_FIELD_STATUS, java.lang.Boolean as BOOLEAN by boolean, not null
 property notifyEcrfReviewStatus: NOTIFY_ECRF_REVIEW_STATUS, java.lang.Boolean as BOOLEAN by boolean, not null
 property notifyEcrfValidatedStatus: NOTIFY_ECRF_VALIDATED_STATUS, java.lang.Boolean as BOOLEAN by boolean, not null
@@ -2202,11 +2202,11 @@ many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not nu
 many-to-one parent: TimelineEventImpl, PARENT_FK, lazy, fetch select
 many-to-one trial: TrialImpl, TRIAL_FK, lazy, fetch select, not null
 many-to-one type: TimelineEventTypeImpl, TYPE_FK, lazy, fetch select, not null
-property description: DESCRIPTION, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property description: DESCRIPTION, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property dismissed: DISMISSED, java.lang.Boolean as BOOLEAN by boolean, not null
-property dismissedTimestamp: DISMISSED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property dismissedTimestamp: DISMISSED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property importance: IMPORTANCE, org.phoenixctms.ctsms.enumeration.EventImportance as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property notify: NOTIFY, java.lang.Boolean as BOOLEAN by boolean, not null
 property reminderPeriod: REMINDER_PERIOD, org.phoenixctms.ctsms.enumeration.VariablePeriod as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
 property reminderPeriodDays: REMINDER_PERIOD_DAYS, java.lang.Long as BIGINT by long
@@ -2286,29 +2286,29 @@ many-to-one type: TrialTypeImpl, TYPE_FK, lazy, fetch select, not null
 property blockingPeriod: BLOCKING_PERIOD, org.phoenixctms.ctsms.enumeration.VariablePeriod as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType
 property blockingPeriodDays: BLOCKING_PERIOD_DAYS, java.lang.Long as BIGINT by long
 property deferredDelete: DEFERRED_DELETE, java.lang.Boolean as BOOLEAN by boolean, not null
-property deferredDeleteReason: DEFERRED_DELETE_REASON, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
-property description: DESCRIPTION, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property deferredDeleteReason: DEFERRED_DELETE_REASON, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property description: DESCRIPTION, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property dutySelfAllocationLocked: DUTY_SELF_ALLOCATION_LOCKED, java.lang.Boolean as BOOLEAN by boolean, not null
-property dutySelfAllocationLockedFrom: DUTY_SELF_ALLOCATION_LOCKED_FROM, java.util.Date as TIMESTAMP by timestamp
-property dutySelfAllocationLockedUntil: DUTY_SELF_ALLOCATION_LOCKED_UNTIL, java.util.Date as TIMESTAMP by timestamp
+property dutySelfAllocationLockedFrom: DUTY_SELF_ALLOCATION_LOCKED_FROM, java.sql.Timestamp as TIMESTAMP by sql_timestamp
+property dutySelfAllocationLockedUntil: DUTY_SELF_ALLOCATION_LOCKED_UNTIL, java.sql.Timestamp as TIMESTAMP by sql_timestamp
 property ecrfValueInputEnabled: ECRF_VALUE_INPUT_ENABLED, java.lang.Boolean as BOOLEAN by boolean, not null
 property exclusiveProbands: EXCLUSIVE_PROBANDS, java.lang.Boolean as BOOLEAN by boolean, not null
 property inquiryValueInputEnabled: INQUIRY_VALUE_INPUT_ENABLED, java.lang.Boolean as BOOLEAN by boolean, not null
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property name: NAME, java.lang.String as VARCHAR by string, not null
 property probandAliasFormat: PROBAND_ALIAS_FORMAT, java.lang.String as VARCHAR by string
-property random: RANDOM, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, lazy
+property random: RANDOM, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, lazy
 property randomization: RANDOMIZATION, org.phoenixctms.ctsms.enumeration.RandomizationMode as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType
-property randomizationList: RANDOMIZATION_LIST, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType, lazy
+property randomizationList: RANDOMIZATION_LIST, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType, lazy
 property randomizationLocked: RANDOMIZATION_LOCKED, java.lang.Boolean as BOOLEAN by boolean, not null
 property recruitmentEnd: RECRUITMENT_END, java.util.Date as TIMESTAMP by timestamp
 property recruitmentStart: RECRUITMENT_START, java.util.Date as TIMESTAMP by timestamp
 property recruitmentTarget: RECRUITMENT_TARGET, java.lang.Long as BIGINT by long
-property signupDescription: SIGNUP_DESCRIPTION, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property signupDescription: SIGNUP_DESCRIPTION, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property signupInquiries: SIGNUP_INQUIRIES, java.lang.Boolean as BOOLEAN by boolean, not null
 property signupProbandList: SIGNUP_PROBAND_LIST, java.lang.Boolean as BOOLEAN by boolean, not null
 property signupRandomize: SIGNUP_RANDOMIZE, java.lang.Boolean as BOOLEAN by boolean, not null
-property title: TITLE, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType, not null
+property title: TITLE, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType, not null
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 
 == entity TrialStatusActionImpl
@@ -2351,7 +2351,7 @@ cache: read-write
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
 many-to-one tag: TrialTagImpl, TAG_FK, lazy, fetch select, not null
 many-to-one trial: TrialImpl, TRIAL_FK, lazy, fetch select, not null
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property value: VALUE, java.lang.String as VARCHAR by string, not null
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 
@@ -2368,10 +2368,10 @@ table: TRUSTED_DEVICE
 id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, increment 1
 cache: read-write
 many-to-one password: PasswordImpl, PASSWORD_FK, lazy, fetch select, not null
-property created: CREATED, java.util.Date as TIMESTAMP by timestamp, not null
+property created: CREATED, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property createdHost: CREATED_HOST, java.lang.String as VARCHAR by string
 property deviceToken: DEVICE_TOKEN, java.lang.String as VARCHAR by string, not null
-property lastUsed: LAST_USED, java.util.Date as TIMESTAMP by timestamp
+property lastUsed: LAST_USED, java.sql.Timestamp as TIMESTAMP by sql_timestamp
 property lastUsedHost: LAST_USED_HOST, java.lang.String as VARCHAR by string
 property userAgent: USER_AGENT, java.lang.String as VARCHAR by string
 
@@ -2400,7 +2400,7 @@ property decimalSeparator: DECIMAL_SEPARATOR, java.lang.String as VARCHAR by str
 property decrypt: DECRYPT, java.lang.Boolean as BOOLEAN by boolean, not null
 property decryptUntrusted: DECRYPT_UNTRUSTED, java.lang.Boolean as BOOLEAN by boolean, not null
 property deferredDelete: DEFERRED_DELETE, java.lang.Boolean as BOOLEAN by boolean, not null
-property deferredDeleteReason: DEFERRED_DELETE_REASON, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property deferredDeleteReason: DEFERRED_DELETE_REASON, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property enableCourseModule: ENABLE_COURSE_MODULE, java.lang.Boolean as BOOLEAN by boolean, not null
 property enableDepartmentModule: ENABLE_DEPARTMENT_MODULE, java.lang.Boolean as BOOLEAN by boolean, not null
 property enableInputFieldModule: ENABLE_INPUT_FIELD_MODULE, java.lang.Boolean as BOOLEAN by boolean, not null
@@ -2415,7 +2415,7 @@ property inheritedPropertyList: INHERITED_PROPERTY_LIST, java.lang.String as VAR
 property locale: LOCALE, java.lang.String as VARCHAR by string, not null
 property locked: LOCKED, java.lang.Boolean as BOOLEAN by boolean, not null
 property lockedUntrusted: LOCKED_UNTRUSTED, java.lang.Boolean as BOOLEAN by boolean, not null
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property name: NAME, java.lang.String as VARCHAR by string, not null
 property showTooltips: SHOW_TOOLTIPS, java.lang.Boolean as BOOLEAN by boolean, not null
 property tabOrientation: TAB_ORIENTATION, java.lang.String as VARCHAR by string
@@ -2439,7 +2439,7 @@ cache: read-write
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select
 many-to-one user: UserImpl, USER_FK, lazy, fetch select, not null
 property active: ACTIVE, java.lang.Boolean as BOOLEAN by boolean, not null
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property profile: PROFILE, org.phoenixctms.ctsms.enumeration.PermissionProfile as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 
@@ -2457,9 +2457,9 @@ bag visitScheduleItems: one-to-many VisitScheduleItemImpl, table VISIT_SCHEDULE_
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
 many-to-one trial: TrialImpl, TRIAL_FK, lazy, fetch select, not null
 many-to-one type: VisitTypeImpl, TYPE_FK, lazy, fetch select, not null
-property description: DESCRIPTION, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
-property reimbursement: REIMBURSEMENT, java.lang.Double as DOUBLE by double, not null
+property description: DESCRIPTION, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
+property reimbursement: REIMBURSEMENT, java.lang.Double as FLOAT by double, not null
 property title: TITLE, java.lang.String as VARCHAR by string, not null
 property token: TOKEN, java.lang.String as VARCHAR by string, not null
 property version: VERSION, java.lang.Long as BIGINT by long, not null
@@ -2478,15 +2478,15 @@ many-to-one startTag: ProbandListEntryTagImpl, START_TAG_FK, lazy, fetch select
 many-to-one stopTag: ProbandListEntryTagImpl, STOP_TAG_FK, lazy, fetch select
 many-to-one trial: TrialImpl, TRIAL_FK, lazy, fetch select, not null
 many-to-one visit: VisitImpl, VISIT_FK, lazy, fetch select
-property description: DESCRIPTION, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
+property description: DESCRIPTION, java.lang.String as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property duration: DURATION, java.lang.Integer as INTEGER by integer
 property internal: INTERNAL, java.lang.Boolean as BOOLEAN by boolean, not null
 property mode: MODE, org.phoenixctms.ctsms.enumeration.VisitScheduleDateMode as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
-property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
+property modifiedTimestamp: MODIFIED_TIMESTAMP, java.sql.Timestamp as TIMESTAMP by sql_timestamp, not null
 property notify: NOTIFY, java.lang.Boolean as BOOLEAN by boolean, not null
 property offsetSeconds: OFFSET_SECONDS, java.lang.Integer as INTEGER by integer
-property start: START, java.util.Date as TIMESTAMP by timestamp
-property stop: STOP, java.util.Date as TIMESTAMP by timestamp
+property start: START, java.sql.Timestamp as TIMESTAMP by sql_timestamp
+property stop: STOP, java.sql.Timestamp as TIMESTAMP by sql_timestamp
 property token: TOKEN, java.lang.String as VARCHAR by string
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 

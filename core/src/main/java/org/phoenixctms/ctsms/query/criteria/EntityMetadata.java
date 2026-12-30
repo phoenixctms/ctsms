@@ -3,7 +3,9 @@
 //
 package org.phoenixctms.ctsms.query.criteria;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 import org.hibernate.MappingException;
 import org.hibernate.QueryException;
@@ -32,15 +34,20 @@ class EntityMetadata {
 		 * @param entityClass an entity or its interface
 		 */
 		EntityMetadata getEntity(Class<?> entityClass) {
-			String[] implementors = sessionFactory.getMetamodel().getImplementors(entityClass.getName());
-			if (implementors.length != 1) {
-				throw new QueryException(implementors.length + " entities of " + entityClass.getName());
+			List<String> implementors = new ArrayList<String>();
+			sessionFactory.getMappingMetamodel().forEachEntityDescriptor(entity -> {
+				if (entityClass.isAssignableFrom(entity.getMappedClass())) {
+					implementors.add(entity.getEntityName());
+				}
+			});
+			if (implementors.size() != 1) {
+				throw new QueryException(implementors.size() + " entities of " + entityClass.getName());
 			}
-			return getEntity(implementors[0]);
+			return getEntity(implementors.get(0));
 		}
 
 		private EntityMetadata getEntity(String entityName) {
-			return new EntityMetadata(this, (AbstractEntityPersister) sessionFactory.getMetamodel().entityPersister(entityName));
+			return new EntityMetadata(this, (AbstractEntityPersister) sessionFactory.getMappingMetamodel().getEntityDescriptor(entityName));
 		}
 	}
 
@@ -71,17 +78,15 @@ class EntityMetadata {
 		if (propertyName.equals(getIdName())) {
 			return persister.getIdentifierType();
 		}
-		int index = getPropertyIndex(propertyName);
+		int index = Arrays.asList(persister.getPropertyNames()).indexOf(propertyName);
 		return index >= 0 ? persister.getPropertyTypes()[index] : null;
 	}
 
 	/**
-	 * Hibernate 6 and later sort the properties by name, the position has to be read from the mapping then.
-	 *
 	 * @return the position in the mapping, -1 if there is no such property (or it is the id)
 	 */
 	int getPropertyIndex(String propertyName) {
-		return Arrays.asList(persister.getPropertyNames()).indexOf(propertyName);
+		return PropertyOrder.of(factory.sessionFactory).getPropertyNames(getEntityName()).indexOf(propertyName);
 	}
 
 	boolean hasProperty(String propertyName) {
@@ -112,7 +117,7 @@ class EntityMetadata {
 	}
 
 	private AbstractCollectionPersister getCollection(String propertyName) {
-		return (AbstractCollectionPersister) factory.sessionFactory.getMetamodel().collectionPersister(((CollectionType) getType(propertyName)).getRole());
+		return (AbstractCollectionPersister) factory.sessionFactory.getMappingMetamodel().getCollectionDescriptor(((CollectionType) getType(propertyName)).getRole());
 	}
 
 	boolean isManyToMany(String collectionName) {
@@ -147,7 +152,7 @@ class EntityMetadata {
 		}
 		for (String propertyName : persister.getPropertyNames()) {
 			Type type = getType(propertyName);
-			if (!type.isCollectionType() && type.getColumnSpan(factory.sessionFactory) == 1 && column.equalsIgnoreCase(getColumn(propertyName))) {
+			if (!type.isCollectionType() && type.getColumnSpan(factory.sessionFactory.getRuntimeMetamodels()) == 1 && column.equalsIgnoreCase(getColumn(propertyName))) {
 				return type.isAssociationType() ? propertyName + "." + getAssociatedEntity(propertyName).getIdName() : propertyName;
 			}
 		}

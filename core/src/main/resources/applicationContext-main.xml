@@ -17,10 +17,12 @@
 		factory-bean="applicationContextBundle"
 		factory-method="getProperties" />
 	<bean
-		class="org.springframework.beans.factory.config.PropertyPlaceholderConfigurer">
+		class="org.springframework.context.support.PropertySourcesPlaceholderConfigurer">
 		<property name="properties">
 			<ref bean="applicationContextProperties" />
 		</property>
+		<!-- the file comes before the variables of the JVM and the environment -->
+		<property name="localOverride" value="true" />
 	</bean>
 	<import resource="applicationContext-localDataSource.xml" />
 	<bean

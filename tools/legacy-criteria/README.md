@@ -4,19 +4,12 @@
 `PropertySearch.java.vsl`) and the helpers `CriteriaUtil`, `SubCriteriaMap` and `CategoryCriterion` make their queries with `org.phoenixctms.ctsms.query.criteria`, which has the same class
 names and calls and renders HQL.
 
-Nothing uses the legacy API any more. The build of core fails if a class does again (`LegacyCriteriaCheck`, which also names the class). This happens when a finder made for the legacy API
-comes in with a merge. Then:
+A finder made for the legacy API that comes in with a merge does not compile. It needs the imports of the builder, `this.createCriteria(...)` instead of
+`this.getSession().createCriteria(...)`, and the changes listed below. After that `tools/finder-tests/run.sh results` (nothing may differ), then `tools/finder-tests/sqldiff.py` for the SQL,
+and only then record the snapshots again.
 
-    python tools/legacy-criteria/move.py core/src/main/java/org/phoenixctms/ctsms/domain/ProbandDaoImpl.java
-
-moves the DAO: imports, names, and `this.getSession().createCriteria(...)` to `this.createCriteria(...)`. After a move: `tools/finder-tests/run.sh results` (nothing may differ), then
-`tools/finder-tests/sqldiff.py` for the SQL, and only then record the snapshots again.
-
-Left for Hibernate 7: `QueryUtil` (the criteria searches) does not use the criteria API, but the classes Hibernate 5 translates HQL to SQL with (`QueryTranslator`,
-`ASTQueryTranslatorFactory`), `ClassMetadata` and `SQLQuery`. They are gone in Hibernate 6 too. The names of tables and columns come from `AbstractEntityPersister`, also in
-`EntityMetadata` of the builder; Hibernate 6 has another way to it.
-
-The joins of the statement are in the order of the mapping, as before, not in the one of the calls. This matters: PostgreSQL is set up with `join_collapse_limit = 1`, so it joins
+The joins of the statement are in the order of the mapping, as before, not in the one of the calls. Hibernate 7 sorts the properties by name, so the builder keeps
+their order from the mapping (`PropertyOrder`). This matters: PostgreSQL is set up with `join_collapse_limit = 1`, so it joins
 in the order of the statement.
 
 What differs from the legacy API:

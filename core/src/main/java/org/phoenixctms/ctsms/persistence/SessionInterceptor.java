@@ -5,19 +5,22 @@ package org.phoenixctms.ctsms.persistence;
 
 import org.aopalliance.intercept.MethodInterceptor;
 import org.aopalliance.intercept.MethodInvocation;
+import org.hibernate.FlushMode;
 import org.hibernate.HibernateException;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
-import org.hibernate.Transaction;
 import org.springframework.dao.DataAccessResourceFailureException;
-import org.springframework.orm.hibernate5.SessionFactoryUtils;
-import org.springframework.orm.hibernate5.SessionHolder;
+import org.springframework.orm.jpa.hibernate.SessionHolder;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionStatus;
+import org.springframework.transaction.support.DefaultTransactionDefinition;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
- * Stands in front of each DAO and service (applicationContext.xml.vsl). A call with a session on the thread, usually that of a transaction, uses it. Any other call gets a session
- * and a transaction for its duration, as Hibernate writes nothing without one: dbtool calls many DAOs without a transaction. The methods named ...Txn begin and end a transaction
- * themselves. They get a session of their own even within a transaction, whose changes they must neither commit nor depend on (ErrorDao.createTxn).
+ * Stands in front of each DAO and service (applicationContext.xml.vsl). A call with a session on the thread, usually that of a transaction, uses it. Any other call gets a
+ * transaction (and with it a session) for its duration, as Hibernate writes nothing without one: dbtool calls many DAOs without a transaction. It is one of the transaction manager,
+ * so what is registered to run after the commit does so. The methods named ...Txn begin and end a transaction themselves. They get a session of their own even within a
+ * transaction, whose changes they must neither commit nor depend on (ErrorDao.createTxn).
  */
 public class SessionInterceptor implements MethodInterceptor {
 
@@ -28,11 +31,16 @@ public class SessionInterceptor implements MethodInterceptor {
 	}
 
 	private SessionFactory sessionFactory;
+	private PlatformTransactionManager transactionManager;
 	private HibernateExceptionConverter exceptionConverter;
 
 	public void setSessionFactory(SessionFactory sessionFactory) {
 		this.sessionFactory = sessionFactory;
 		exceptionConverter = new HibernateExceptionConverter(sessionFactory);
+	}
+
+	public void setTransactionManager(PlatformTransactionManager transactionManager) {
+		this.transactionManager = transactionManager;
 	}
 
 	@Override
@@ -42,13 +50,41 @@ public class SessionInterceptor implements MethodInterceptor {
 			if (!ownTransaction && TransactionSynchronizationManager.hasResource(sessionFactory)) {
 				return invocation.proceed();
 			}
-			return invokeWithNewSession(invocation, !ownTransaction);
+			return ownTransaction ? invokeWithNewSession(invocation) : invokeWithNewTransaction(invocation);
 		} catch (RuntimeException ex) {
 			throw exceptionConverter.convert(ex);
 		}
 	}
 
-	private Object invokeWithNewSession(MethodInvocation invocation, boolean beginTransaction) throws Throwable {
+	private Object invokeWithNewTransaction(MethodInvocation invocation) throws Throwable {
+		TransactionStatus transaction = transactionManager.getTransaction(new DefaultTransactionDefinition());
+		boolean completed = false;
+		try {
+			Object result = invocation.proceed();
+			flush();
+			completed = true;
+			return result;
+		} finally {
+			if (completed) {
+				transactionManager.commit(transaction);
+			} else {
+				rollback(transaction);
+			}
+		}
+	}
+
+	/**
+	 * Not left to the commit: after an exception there, the transaction manager does not tell what was registered with the transaction that it was rolled back, and it converts the
+	 * exception in its own way.
+	 */
+	private void flush() {
+		Session session = sessionFactory.getCurrentSession();
+		session.flush();
+		// the commit need not look for changes again
+		session.setHibernateFlushMode(FlushMode.MANUAL);
+	}
+
+	private Object invokeWithNewSession(MethodInvocation invocation) throws Throwable {
 		Session session = openSession();
 		SessionHolder sessionHolder = new SessionHolder(session);
 		// it is closed here, not at the end of a transaction around the call:
@@ -56,35 +92,19 @@ public class SessionInterceptor implements MethodInterceptor {
 		Object suspended = TransactionSynchronizationManager.unbindResourceIfPossible(sessionFactory);
 		TransactionSynchronizationManager.bindResource(sessionFactory, sessionHolder);
 		try {
-			if (!beginTransaction) {
-				return invocation.proceed();
-			}
-			Transaction transaction = session.beginTransaction();
-			sessionHolder.setTransaction(transaction);
-			boolean completed = false;
-			try {
-				Object result = invocation.proceed();
-				// the holder has another one after commitAndResumeTransaction()
-				sessionHolder.getTransaction().commit();
-				completed = true;
-				return result;
-			} finally {
-				if (!completed) {
-					rollback(sessionHolder.getTransaction());
-				}
-			}
+			return invocation.proceed();
 		} finally {
 			TransactionSynchronizationManager.unbindResource(sessionFactory);
 			if (suspended != null) {
 				TransactionSynchronizationManager.bindResource(sessionFactory, suspended);
 			}
-			SessionFactoryUtils.closeSession(session);
+			session.close();
 		}
 	}
 
-	private static void rollback(Transaction transaction) {
+	private void rollback(TransactionStatus transaction) {
 		try {
-			transaction.rollback();
+			transactionManager.rollback(transaction);
 		} catch (RuntimeException ex) {
 			// the exception that led to it is the one to report
 		}

@@ -4,10 +4,12 @@
 package org.phoenixctms.ctsms.finder;
 
 import java.lang.reflect.Array;
+import java.sql.SQLException;
 import java.sql.Time;
 import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Date;
@@ -31,9 +33,9 @@ final class FinderCallFormat {
 	// column aliases Hibernate makes from the column name and the number of the table: "this_.NAME as NAME34_0_"
 	private static final Pattern COLUMN_ALIAS_REGEXP = Pattern.compile(" as (?!y\\d+_|col_)\\w+(?=,| from |$)");
 	// four or more columns of the same table
-	private static final Pattern COLUMN_RUN_REGEXP = Pattern.compile("\\b(\\w+)\\.\\w+(?:, \\1\\.\\w+){3,}");
+	private static final Pattern COLUMN_RUN_REGEXP = Pattern.compile("\\b(\\w+)\\.\\w+(?:, ?\\1\\.\\w+){3,}");
 	private static final Pattern IN_LIST_REGEXP = Pattern.compile("\\bin \\((\\?(?: ?, ?\\?)+)\\)");
-	private static final Pattern CLAUSE_REGEXP = Pattern.compile(" (?=(from|inner join|left outer join|cross join|where|group by|order by|limit|offset) )");
+	private static final Pattern CLAUSE_REGEXP = Pattern.compile(" (?=(from|(?<!left )join|left join|cross join|where|group by|order by|offset|fetch first) )");
 
 	/**
 	 * Entities as their class and ids, in the order of the finder if the finder sorts, else sorted by id: the order of rows of a statement without "order by" means nothing.
@@ -185,7 +187,7 @@ final class FinderCallFormat {
 			result.append(sql, end, select);
 			int from = sql.indexOf(" from ", select);
 			end = from >= 0 ? from : sql.length();
-			result.append(COLUMN_RUN_REGEXP.matcher(sql.substring(select, end)).replaceAll(run -> run.group(1) + ".{" + run.group().split(", ").length + " columns}"));
+			result.append(COLUMN_RUN_REGEXP.matcher(sql.substring(select, end)).replaceAll(run -> run.group(1) + ".{" + run.group().split(",").length + " columns}"));
 		}
 		return result.append(sql.substring(end)).toString();
 	}
@@ -199,6 +201,13 @@ final class FinderCallFormat {
 			return formatDate((Date) value);
 		} else if (value != null && value.getClass().isArray()) {
 			return value.getClass().getComponentType().getSimpleName() + "[" + Array.getLength(value) + "]";
+		} else if (value instanceof java.sql.Array) {
+			// the ids of a batch
+			try {
+				return "array" + Arrays.toString((Object[]) ((java.sql.Array) value).getArray());
+			} catch (SQLException e) {
+				throw new IllegalArgumentException(e);
+			}
 		} else if (value == null || value instanceof Number || value instanceof Boolean) {
 			return String.valueOf(value);
 		}
@@ -210,7 +219,11 @@ final class FinderCallFormat {
 		if (period != null && (value instanceof java.sql.Date || value instanceof Timestamp)) {
 			Date runStart = new Date(RUN_START);
 			Date now = new Date();
-			if (isBetween((Date) value, DateCalc.addInterval(runStart, period, null), DateCalc.addInterval(now, period, null))) {
+			if (value instanceof Timestamp && ((Date) value).getTime() == DateCalc.addInterval(DateCalc.getStartOfDay(now), period, null).getTime()) {
+				return "<today + " + period + ">";
+			} else if (value instanceof Timestamp && ((Date) value).getTime() == DateCalc.subInterval(DateCalc.getStartOfDay(now), period, null).getTime()) {
+				return "<today - " + period + ">";
+			} else if (isBetween((Date) value, DateCalc.addInterval(runStart, period, null), DateCalc.addInterval(now, period, null))) {
 				return value instanceof Timestamp ? "<now + " + period + ">" : "<today + " + period + ">";
 			} else if (isBetween((Date) value, DateCalc.subInterval(runStart, period, null), DateCalc.subInterval(now, period, null))) {
 				return value instanceof Timestamp ? "<now - " + period + ">" : "<today - " + period + ">";

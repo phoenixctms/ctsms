@@ -17,7 +17,7 @@ import java.util.TimeZone;
 import java.util.regex.Pattern;
 
 import org.hibernate.type.StandardBasicTypes;
-import org.hibernate.type.Type;
+import org.hibernate.type.BindableType;
 import org.phoenixctms.ctsms.adapt.ExpirationEntityAdapter;
 import org.phoenixctms.ctsms.adapt.ReminderEntityAdapter;
 import org.phoenixctms.ctsms.domain.Department;
@@ -486,7 +486,7 @@ public final class CriteriaUtil {
 		}
 		return Restrictions.sqlRestriction(SearchHashColumn.getPositionSql("?", "?", "{alias}." + criteria.getColumn(propertyName)) + " > 0",
 				new Object[] { CryptoUtil.legacyHashForSearchFilter(value), CryptoUtil.hashForSearchFilter(column, value) },
-				new Type[] { StandardBasicTypes.BINARY, StandardBasicTypes.BINARY });
+				new BindableType[] { StandardBasicTypes.BINARY, StandardBasicTypes.BINARY });
 	}
 
 	private static void addHashForSearchContains(Junction junction, Criteria filterCriteria, String propertyName, Serializable value) throws Exception {
@@ -598,7 +598,7 @@ public final class CriteriaUtil {
 	}
 
 	private static Criterion getRestrictionCriterion(RestrictionCriterionTypes restriction, String propertyName, Object value,
-			Type type) {
+			BindableType type) {
 		if (PROPERTY_NAME_REGEXP.matcher(propertyName).find()) {
 			switch (restriction) {
 				case GT:
@@ -616,7 +616,7 @@ public final class CriteriaUtil {
 			return Restrictions.sqlRestriction(MessageFormat.format(restriction.toString(), propertyName),
 					//"  "substr({alias}.logical_path, 1, length(?)) = ?",
 					new Object[] { value },
-					new Type[] { type });
+					new BindableType[] { type });
 		}
 	}
 

@@ -10,15 +10,21 @@ import static org.testng.Assert.assertTrue;
 import static org.testng.Assert.expectThrows;
 
 import java.io.File;
+import java.io.StringReader;
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
 
 import org.hibernate.QueryException;
 import org.hibernate.Session;
@@ -28,7 +34,13 @@ import org.hibernate.boot.registry.StandardServiceRegistryBuilder;
 import org.hibernate.engine.spi.SessionFactoryImplementor;
 import org.hibernate.persister.entity.EntityPersister;
 import org.hibernate.type.StandardBasicTypes;
-import org.hibernate.type.Type;
+import org.hibernate.engine.spi.LoadQueryInfluencers;
+import org.hibernate.query.spi.HqlInterpretation;
+import org.hibernate.query.spi.QueryOptions;
+import org.hibernate.query.sqm.internal.DomainParameterXref;
+import org.hibernate.query.sqm.tree.select.SqmSelectStatement;
+import org.hibernate.sql.ast.tree.select.SelectStatement;
+import org.hibernate.type.BindableType;
 import org.phoenixctms.ctsms.PostgreSQLDialect;
 import org.phoenixctms.ctsms.domain.ECRF;
 import org.phoenixctms.ctsms.domain.ECRFField;
@@ -47,6 +59,9 @@ import org.phoenixctms.ctsms.domain.VisitScheduleItem;
 import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
+import org.w3c.dom.Element;
+import org.w3c.dom.Node;
+import org.xml.sax.InputSource;
 
 /**
  * The HQL of each construct of the criteria builder, and that Hibernate can translate it with the mappings of all entities. Needs no database.
@@ -56,6 +71,7 @@ public class CriteriaRenderingTest {
 	private static final String DOMAIN = "org.phoenixctms.ctsms.domain.";
 	private static final String GROUP = " from " + DOMAIN + "ProbandGroupImpl this_";
 	private static final String JOURNAL = " from " + DOMAIN + "JournalEntryImpl this_";
+	private File[] mappings;
 	private StandardServiceRegistry registry;
 	private SessionFactoryImplementor sessionFactory;
 	private Session session;
@@ -68,7 +84,7 @@ public class CriteriaRenderingTest {
 				.applySetting("hibernate.cache.use_second_level_cache", "false")
 				.build();
 		MetadataSources sources = new MetadataSources(registry);
-		File[] mappings = new File(ProbandGroup.class.getResource("ProbandGroup.hbm.xml").toURI()).getParentFile().listFiles((directory, name) -> name.endsWith(".hbm.xml"));
+		mappings = new File(ProbandGroup.class.getResource("ProbandGroup.hbm.xml").toURI()).getParentFile().listFiles((directory, name) -> name.endsWith(".hbm.xml"));
 		Arrays.sort(mappings);
 		for (File mapping : mappings) {
 			sources.addFile(mapping);
@@ -91,7 +107,14 @@ public class CriteriaRenderingTest {
 	}
 
 	private String translate(String hql) {
-		return sessionFactory.getQueryPlanCache().getHQLQueryPlan(hql, false, Collections.emptyMap()).getSqlStrings()[0];
+		HqlInterpretation<Object> query = sessionFactory.getQueryEngine().interpretHql(hql, Object.class);
+		SqmSelectStatement<?> statement = (SqmSelectStatement<?>) query.getSqmStatement();
+		SelectStatement select = sessionFactory.getQueryEngine().getSqmTranslatorFactory()
+				.createSelectTranslator(statement, QueryOptions.NONE, DomainParameterXref.from(statement), query.getParameterMetadata().createBindings(sessionFactory),
+						new LoadQueryInfluencers(sessionFactory), sessionFactory.getSqlTranslationEngine(), false)
+				.translate().getSqlAst();
+		return sessionFactory.getJdbcServices().getJdbcEnvironment().getSqlAstTranslatorFactory().buildSelectTranslator(sessionFactory, select)
+				.translate(null, QueryOptions.NONE).getSqlString();
 	}
 
 	/**
@@ -112,7 +135,7 @@ public class CriteriaRenderingTest {
 
 	private void checkSqlCondition(Criterion criterion, String condition, String sqlCondition) {
 		String sql = check(groups().add(criterion), "select this_" + GROUP + " where " + condition);
-		assertTrue(sql.replaceAll("probandgro\\d+_", "g").endsWith(" where " + sqlCondition), sql);
+		assertTrue(sql.replaceAll("pgi1_\\d+", "g").endsWith(" where " + sqlCondition), sql);
 	}
 
 	private void checkProjection(Projection projection, String select) {
@@ -143,7 +166,7 @@ public class CriteriaRenderingTest {
 		checkCondition(Restrictions.between("id", 1L, 2L), "this_.id between :p1 and :p2");
 		checkCondition(Restrictions.in("id", 1L, 2L), "this_.id in (:p1)");
 		checkCondition(Restrictions.isNull("title"), "this_.title is null");
-		checkCondition(Restrictions.isNotNull("trial"), "this_.trial is not null");
+		checkCondition(Restrictions.isNotNull("trial"), "fk(this_.trial) is not null");
 		checkCondition(Restrictions.idEq(1L), "this_.id = :p1");
 		checkCondition(Restrictions.eqProperty("title", "this.token"), "this_.title = this_.token");
 	}
@@ -210,7 +233,7 @@ public class CriteriaRenderingTest {
 		String from = "select ecrf_ from " + DOMAIN + "ECRFImpl ecrf_ where ";
 		String sql = check(new Criteria(session, ECRF.class, "ecrf").add(Restrictions.isEmpty("groups")),
 				from + "not exists elements(ecrf_.groups)");
-		assertTrue(sql.matches("select .* from ecrf (\\w+) where  not \\(exists \\(select (\\w+)\\.GROUPS_FK from ecrf_group \\2 where \\1\\.ID=\\2\\.ECRFS_FK\\)\\)"), sql);
+		assertTrue(sql.matches("select .* from ecrf (\\w+) where not exists\\(select 1 from ecrf_group (\\w+) where \\1\\.ID=\\2\\.ECRFS_FK\\)"), sql);
 		check(new Criteria(session, ECRF.class, "ecrf").add(Restrictions.isNotEmpty("ecrf.groups")),
 				from + "exists elements(ecrf_.groups)");
 		// one of the outer query:
@@ -227,12 +250,12 @@ public class CriteriaRenderingTest {
 		Criteria criteria = new Criteria(session, ECRFField.class, "field").addOrder(Order.asc("value.index"));
 		criteria.createCriteria("fieldValues", "value", CriteriaSpecification.LEFT_JOIN, Restrictions.isNull("value.visit.id"));
 		String sql = check(criteria, "select field_, value_ from " + DOMAIN + "ECRFFieldImpl field_ left join " + DOMAIN
-				+ "ECRFFieldValueImpl value_ with field_.id = value_.ecrfField.id and value_.visit.id is null order by value_.index asc");
-		assertTrue(sql.matches("select .* from ecrf_field (\\w+) left outer join ecrf_field_value (\\w+) on \\(\\1\\.ID=\\2\\.ECRF_FIELD_FK and \\(\\2\\.VISIT_FK is null\\)\\) order by \\2\\.INDEX asc"),
+				+ "ECRFFieldValueImpl value_ with field_.id = fk(value_.ecrfField) and fk(value_.visit) is null order by value_.index asc");
+		assertTrue(sql.matches("select .* from ecrf_field (\\w+) left join ecrf_field_value (\\w+) on \\1\\.ID=\\2\\.ECRF_FIELD_FK and \\2\\.VISIT_FK is null order by \\2\\.INDEX"),
 				sql);
 		criteria = new Criteria(session, ECRFField.class, "field");
 		criteria.createCriteria("fieldValues", "value");
-		check(criteria, "select field_, value_ from " + DOMAIN + "ECRFFieldImpl field_ inner join " + DOMAIN + "ECRFFieldValueImpl value_ with field_.id = value_.ecrfField.id");
+		check(criteria, "select field_, value_ from " + DOMAIN + "ECRFFieldImpl field_ inner join " + DOMAIN + "ECRFFieldValueImpl value_ with field_.id = fk(value_.ecrfField)");
 	}
 
 	@Test
@@ -255,7 +278,7 @@ public class CriteriaRenderingTest {
 		// columns become paths, in the order of the text:
 		checkSqlCondition(
 				Restrictions.sqlRestriction("lower(concat((select t.name from trial t where t.id = {alias}.trial_fk), ' - ', {alias}.TITLE)) like ?", "a", StandardBasicTypes.STRING),
-				"sql_restriction('lower(concat((select t.name from trial t where t.id = ?), '' - '', ?)) like ?', this_.trial.id, this_.title, :p1) = true",
+				"sql_restriction('lower(concat((select t.name from trial t where t.id = ?), '' - '', ?)) like ?', fk(this_.trial), this_.title, :p1) = true",
 				"(lower(concat((select t.name from trial t where t.id = g.TRIAL_FK), ' - ', g.TITLE)) like ?)=true");
 		checkSqlCondition(Restrictions.sqlRestriction("? < {alias}.id", 1L, StandardBasicTypes.LONG), "sql_restriction('? < ?', :p1, this_.id) = true", "(? < g.ID)=true");
 		// with "$" and "\", which mean something in regular expressions:
@@ -265,7 +288,7 @@ public class CriteriaRenderingTest {
 		expectThrows(IllegalArgumentException.class, groups().add(Restrictions.sqlRestriction("{alias}.title = '?'"))::toHql);
 		expectThrows(IllegalArgumentException.class, groups().add(Restrictions.sqlRestriction("{alias}.title = ?"))::toHql);
 		expectThrows(IllegalArgumentException.class, groups().add(Restrictions.sqlRestriction("1 = 1", "a", StandardBasicTypes.STRING))::toHql);
-		expectThrows(IllegalArgumentException.class, () -> Restrictions.sqlRestriction("? = ?", new Object[] { 1L, 2L }, new Type[] { StandardBasicTypes.LONG }));
+		expectThrows(IllegalArgumentException.class, () -> Restrictions.sqlRestriction("? = ?", new Object[] { 1L, 2L }, new BindableType[] { StandardBasicTypes.LONG }));
 	}
 
 	@Test
@@ -287,7 +310,7 @@ public class CriteriaRenderingTest {
 		criteria.add(Restrictions.eq("trial0.name", "c"));
 		criteria.add(Restrictions.eq("trial0.department.id", 2L));
 		String from = GROUP + " inner join this_.trial trial0_ left join trial0_.department department_ inner join this_.probandListEntries probandListEntries_"
-				+ " where department_.nameL10nKey = :p1 and probandListEntries_.proband.id = :p2 and trial0_.name = :p3 and trial0_.name = :p4 and trial0_.department.id = :p5";
+				+ " where department_.nameL10nKey = :p1 and fk(probandListEntries_.proband) = :p2 and trial0_.name = :p3 and trial0_.name = :p4 and fk(trial0_.department) = :p5";
 		check(criteria, "select this_, trial0_, department_, probandListEntries_" + from);
 		// settings of a join are those of the query:
 		check(trial.setProjection(Projections.rowCount()), "select count(*)" + from);
@@ -312,17 +335,46 @@ public class CriteriaRenderingTest {
 				+ " inner join this_.trialParticipations entry_ inner join entry_.trial trial_ inner join this_.department department_");
 	}
 
+	/**
+	 * For all entities, as Hibernate sorts the properties by name when it makes the session factory.
+	 */
+	@Test
+	public void propertyOrder() throws Exception {
+		Set<String> tags = Set.of("property", "many-to-one", "one-to-one", "set", "bag");
+		DocumentBuilder parser = DocumentBuilderFactory.newInstance().newDocumentBuilder();
+		// not the DTD from the web
+		parser.setEntityResolver((publicId, systemId) -> new InputSource(new StringReader("")));
+		int sorted = 0;
+		for (File mapping : mappings) {
+			Element entity = (Element) parser.parse(mapping).getElementsByTagName("class").item(0);
+			List<String> names = new ArrayList<String>();
+			for (Node node = entity.getFirstChild(); node != null; node = node.getNextSibling()) {
+				if (tags.contains(node.getNodeName())) {
+					names.add(((Element) node).getAttribute("name"));
+				}
+			}
+			assertEquals(PropertyOrder.of(sessionFactory).getPropertyNames(entity.getAttribute("name")), names, mapping.getName());
+			List<String> namesOfHibernate = Arrays.asList(sessionFactory.getMappingMetamodel().getEntityDescriptor(entity.getAttribute("name")).getPropertyNames());
+			assertEquals(new HashSet<String>(namesOfHibernate), new HashSet<String>(names), mapping.getName());
+			if (names.equals(namesOfHibernate)) {
+				sorted++;
+			}
+		}
+		// otherwise the test shows nothing
+		assertTrue(sorted < mappings.length / 2, sorted + " of " + mappings.length);
+	}
+
 	@Test
 	public void joinConditions() {
 		Criteria criteria = new Criteria(session, ProbandListEntryTag.class, "tag");
 		criteria.createCriteria("tagValues", "value", CriteriaSpecification.LEFT_JOIN, Restrictions.eq("listEntry.id", 1L));
-		check(criteria, "select tag_, value_ from " + DOMAIN + "ProbandListEntryTagImpl tag_ left join tag_.tagValues value_ with value_.listEntry.id = :p1");
+		check(criteria, "select tag_, value_ from " + DOMAIN + "ProbandListEntryTagImpl tag_ left join tag_.tagValues value_ with fk(value_.listEntry) = :p1");
 		// with a join before it:
 		criteria = new Criteria(session, ECRF.class);
 		criteria.createCriteria("visits", "visit", CriteriaSpecification.LEFT_JOIN);
 		criteria.createCriteria("ecrfStatusEntries", "entry", CriteriaSpecification.LEFT_JOIN, Restrictions.eqProperty("entry.visit.id", "visit.id"));
 		check(criteria, "select this_, visit_, entry_ from " + DOMAIN
-				+ "ECRFImpl this_ left join this_.visits visit_ left join this_.ecrfStatusEntries entry_ with entry_.visit.id = visit_.id");
+				+ "ECRFImpl this_ left join this_.visits visit_ left join this_.ecrfStatusEntries entry_ with fk(entry_.visit) = visit_.id");
 	}
 
 	@Test
@@ -407,7 +459,7 @@ public class CriteriaRenderingTest {
 	public void selectedAssociations() {
 		String sql = check(new Criteria(session, JournalEntry.class).setProjection(Projections.distinct(Projections.property("modifiedUser"))),
 				"select distinct this_.modifiedUser.id" + JOURNAL);
-		assertTrue(sql.matches("select distinct (\\w+)\\.MODIFIED_USER_FK as \\w+ from JOURNAL_ENTRY \\1"), sql);
+		assertTrue(sql.matches("select distinct (\\w+)\\.MODIFIED_USER_FK from JOURNAL_ENTRY \\1"), sql);
 		Criteria criteria = groups();
 		criteria.createCriteria("probandListEntries", "entry");
 		criteria.setProjection(Projections.projectionList().add(Projections.property("title")).add(Projections.property("trial")).add(Projections.property("entry.proband"))
@@ -430,12 +482,12 @@ public class CriteriaRenderingTest {
 		criteria.createAlias("criteria", "criteria", CriteriaSpecification.LEFT_JOIN);
 		criteria.setProjection(Projections.projectionList()
 				.add(Projections.sqlGroupProjection("date_trunc('hour', {alias}.modified_timestamp) as modifiedHour", "date_trunc('hour', {alias}.modified_timestamp)",
-						new String[] { "modifiedHour" }, new Type[] { StandardBasicTypes.TIMESTAMP }))
+						new String[] { "modifiedHour" }, new BindableType[] { StandardBasicTypes.TIMESTAMP }))
 				.add(Projections.groupProperty("systemMessage"))
 				.add(Projections.groupProperty("criteria.module"))
 				.add(Projections.rowCount())
 				.add(Projections.sqlProjection("sum(case when {alias}.system_message_code = 'logon' then 1 else 0 end) as logonCount", new String[] { "logonCount" },
-						new Type[] { StandardBasicTypes.LONG })));
+						new BindableType[] { StandardBasicTypes.LONG })));
 		String sql = check(criteria,
 				"select cast(sql('date_trunc(''hour'', ?)', this_.modifiedTimestamp) as timestamp), this_.systemMessage, criteria_.module, count(*),"
 						+ " cast(sql('sum(case when ? = ''logon'' then 1 else 0 end)', this_.systemMessageCode) as long)" + JOURNAL
@@ -443,10 +495,10 @@ public class CriteriaRenderingTest {
 		assertTrue(sql.startsWith("select cast(date_trunc('hour', "), sql);
 		assertTrue(sql.contains("cast(sum(case when "), sql);
 		assertTrue(sql.contains(" group by date_trunc('hour', "), sql);
-		checkProjection(Projections.sqlProjection("max({alias}.id) as maxId", new String[] { "maxId" }, new Type[] { StandardBasicTypes.LONG }),
+		checkProjection(Projections.sqlProjection("max({alias}.id) as maxId", new String[] { "maxId" }, new BindableType[] { StandardBasicTypes.LONG }),
 				"cast(sql('max(?)', this_.id) as long)" + JOURNAL);
 		expectThrows(IllegalArgumentException.class,
-				() -> Projections.sqlProjection("max({alias}.id)", new String[] { "maxId" }, new Type[] { StandardBasicTypes.LONG }));
+				() -> Projections.sqlProjection("max({alias}.id)", new String[] { "maxId" }, new BindableType[] { StandardBasicTypes.LONG }));
 	}
 
 	/**
@@ -464,7 +516,7 @@ public class CriteriaRenderingTest {
 		expectThrows(QueryException.class, () -> tag.getSqlColumn("title"));
 		expectThrows(QueryException.class, () -> new Criteria(session, VisitScheduleItem.class, "alias").getSqlColumn("start"));
 		String start = value.getSqlColumn("timestampValue") + " + coalesce(" + criteria.getSqlColumn("offsetSeconds") + ",0) * interval '1 seconds'";
-		SqlProjection projection = (SqlProjection) Projections.sqlProjection(start + " as tagStart", new String[] { "tagStart" }, new Type[] { StandardBasicTypes.TIMESTAMP });
+		SqlProjection projection = (SqlProjection) Projections.sqlProjection(start + " as tagStart", new String[] { "tagStart" }, new BindableType[] { StandardBasicTypes.TIMESTAMP });
 		assertEquals(projection.getSql(), start);
 		criteria.add(Restrictions.sqlRestriction("(" + start + ") >= ?", new Timestamp(0L), StandardBasicTypes.TIMESTAMP));
 		criteria.setProjection(Projections.projectionList().add(Projections.id()).add(projection));
@@ -483,14 +535,14 @@ public class CriteriaRenderingTest {
 		DetachedCriteria entries = DetachedCriteria.forClass(ProbandListEntryImpl.class, "entry").setProjection(Projections.id())
 				.add(Restrictions.sqlRestriction("{alias}.group_fk = {group}.id"));
 		check(new Criteria(session, ProbandGroup.class, "group").add(Subqueries.exists(entries)), "select group_ from " + DOMAIN
-				+ "ProbandGroupImpl group_ where exists (select entry_.id from " + DOMAIN + "ProbandListEntryImpl entry_ where sql_restriction('? = ?', entry_.group.id, group_.id) = true)");
+				+ "ProbandGroupImpl group_ where exists (select entry_.id from " + DOMAIN + "ProbandListEntryImpl entry_ where sql_restriction('? = ?', fk(entry_.group), group_.id) = true)");
 	}
 
 	@Test
 	public void sqlOrders() {
 		String sql = check(groups().addOrder(Order.asc("title")).addOrder(new SqlOrder("lower({alias}.token) asc, {alias}.id desc")),
 				"select this_" + GROUP + " order by this_.title asc, sql('lower(?) asc, ? desc', this_.token, this_.id)");
-		assertTrue(sql.matches(".* order by (\\w+)\\.TITLE asc, lower\\(\\1\\.TOKEN\\) asc, \\1\\.ID desc"), sql);
+		assertTrue(sql.matches(".* order by (\\w+)\\.TITLE,lower\\(\\1\\.TOKEN\\) asc, \\1\\.ID desc"), sql);
 	}
 
 	@Test
@@ -501,7 +553,7 @@ public class CriteriaRenderingTest {
 		String sql = check(criteria.addOrder(Order.desc("entryCount")).addOrder(Order.asc("trial.id")),
 				"select this_.trial.id, count(entries_.id) as entryCount_" + GROUP
 						+ " inner join this_.probandListEntries entries_ group by this_.trial.id order by entryCount_ desc, this_.trial.id asc");
-		assertTrue(sql.matches("select .* count\\(\\w+\\.ID\\) as (\\w+) from .* order by \\1 desc, \\w+\\.TRIAL_FK asc"), sql);
+		assertTrue(sql.matches("select .*,count\\(\\w+\\.ID\\) from .* order by 2 desc,\\w+\\.TRIAL_FK"), sql);
 		// before a property of the same name, and beside a join of the same name:
 		criteria = groups();
 		criteria.createCriteria("trial", "title");
@@ -512,24 +564,24 @@ public class CriteriaRenderingTest {
 	}
 
 	private static Projection sqlMax(String sql, String groupBy) {
-		return Projections.sqlGroupProjection(sql, groupBy, new String[] { "maxId" }, new Type[] { StandardBasicTypes.LONG });
+		return Projections.sqlGroupProjection(sql, groupBy, new String[] { "maxId" }, new BindableType[] { StandardBasicTypes.LONG });
 	}
 
 	@Test
 	public void sqlGroupProjections() {
 		String sql = check(groups().setProjection(Projections.projectionList().add(Projections.max("id")).add(sqlMax("max({alias}.id) as maxId", "{alias}.trial_fk"))),
-				"select max(this_.id), cast(sql('max(?)', this_.id) as long)" + GROUP + " group by sql('?', this_.trial.id)");
-		assertTrue(sql.matches("select max\\((\\w+)\\.ID\\) as \\w+, cast\\(max\\(\\1\\.ID\\) as int8\\) as \\w+ from PROBAND_GROUP \\1 group by \\1\\.TRIAL_FK"), sql);
+				"select max(this_.id), cast(sql('max(?)', this_.id) as long)" + GROUP + " group by sql('?', fk(this_.trial))");
+		assertTrue(sql.matches("select max\\((\\w+)\\.ID\\),cast\\(max\\(\\1\\.ID\\) as bigint\\) from PROBAND_GROUP \\1 group by \\1\\.TRIAL_FK"), sql);
 		// as a subquery, its columns are those of its own root:
 		DetachedCriteria last = DetachedCriteria.forClass(ECRFFieldStatusEntryImpl.class, "entry1").setProjection(Projections.projectionList().add(sqlMax("max({alias}.id) as maxId", "{alias}.queue")));
 		last.add(Restrictions.eqProperty("listEntry.id", "entry0.listEntry.id"));
 		check(new Criteria(session, ECRFFieldStatusEntry.class, "entry0").add(Subqueries.propertyIn("id", last)),
 				"select entry0_ from " + DOMAIN + "ECRFFieldStatusEntryImpl entry0_ where entry0_.id in (select cast(sql('max(?)', entry1_.id) as long) from " + DOMAIN
-						+ "ECRFFieldStatusEntryImpl entry1_ where entry1_.listEntry.id = entry0_.listEntry.id group by sql('?', entry1_.queue))");
+						+ "ECRFFieldStatusEntryImpl entry1_ where fk(entry1_.listEntry) = fk(entry0_.listEntry) group by sql('?', entry1_.queue))");
 		expectThrows(IllegalArgumentException.class, () -> sqlMax("max({alias}.id)", "{alias}.title"));
 		expectThrows(IllegalArgumentException.class,
 				() -> Projections.sqlGroupProjection("max({alias}.id) as a, min({alias}.id) as b", "{alias}.title", new String[] { "a", "b" },
-						new Type[] { StandardBasicTypes.LONG, StandardBasicTypes.LONG }));
+						new BindableType[] { StandardBasicTypes.LONG, StandardBasicTypes.LONG }));
 	}
 
 	@Test
@@ -539,7 +591,7 @@ public class CriteriaRenderingTest {
 		entries.add(Restrictions.eqProperty("group.id", "group0.id"));
 		entries.createCriteria("lastStatus").createCriteria("status", "status").add(Restrictions.eq("count", true));
 		String subquery = "(select entry_.id from " + DOMAIN + "ProbandListEntryImpl entry_ inner join entry_.lastStatus lastStatus_ inner join lastStatus_.status status_"
-				+ " where entry_.group.id = group0_.id and status_.count = :p2)";
+				+ " where fk(entry_.group) = group0_.id and status_.count = :p2)";
 		String outer = "select group0_ from " + DOMAIN + "ProbandGroupImpl group0_ where group0_.title = :p1 and ";
 		check(new Criteria(session, ProbandGroup.class, "group0").add(Restrictions.eq("title", "a")).add(Subqueries.exists(entries)), outer + "exists " + subquery);
 		check(new Criteria(session, ProbandGroup.class, "group0").add(Restrictions.eq("title", "a")).add(Subqueries.notExists(entries)), outer + "not exists " + subquery);
@@ -573,10 +625,12 @@ public class CriteriaRenderingTest {
 	 */
 	@Test
 	public void allProperties() {
-		for (EntityPersister persister : sessionFactory.getMetamodel().entityPersisters().values()) {
+		List<EntityPersister> persisters = new ArrayList<EntityPersister>();
+		sessionFactory.getMappingMetamodel().forEachEntityDescriptor(persisters::add);
+		for (EntityPersister persister : persisters) {
 			Criteria criteria = new Criteria(session, persister.getMappedClass());
 			String[] names = persister.getPropertyNames();
-			Type[] types = persister.getPropertyTypes();
+			org.hibernate.type.Type[] types = persister.getPropertyTypes();
 			for (int i = 0; i < names.length; i++) {
 				if (types[i].isCollectionType()) {
 					criteria.add(Restrictions.isEmpty(names[i]));

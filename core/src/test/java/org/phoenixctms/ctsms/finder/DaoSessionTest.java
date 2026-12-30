@@ -3,14 +3,17 @@
 //
 package org.phoenixctms.ctsms.finder;
 
+import java.io.IOException;
 import java.sql.BatchUpdateException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.sql.Timestamp;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.concurrent.Callable;
 
 import org.hibernate.LockMode;
 import org.phoenixctms.ctsms.domain.Asp;
@@ -22,6 +25,8 @@ import org.phoenixctms.ctsms.domain.CountryDao;
 import org.phoenixctms.ctsms.domain.ErrorDao;
 import org.phoenixctms.ctsms.domain.IcdSystDao;
 import org.phoenixctms.ctsms.domain.OpsSystDao;
+import org.phoenixctms.ctsms.persistence.SessionInterceptor;
+import org.springframework.aop.framework.ProxyFactory;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.InvalidDataAccessApiUsageException;
@@ -29,6 +34,7 @@ import org.springframework.jdbc.UncategorizedSQLException;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.orm.ObjectRetrievalFailureException;
 import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.testng.Assert;
@@ -256,8 +262,9 @@ public class DaoSessionTest {
 		// flushed by the DAO, as BundleTextRevisions does, with and without a transaction:
 		assertThrowsInAndWithoutTransaction(DataIntegrityViolationException.class, () -> dao.create(newCountry("x".repeat(1025)), LockMode.NONE));
 		assertThrowsInAndWithoutTransaction(ObjectOptimisticLockingFailureException.class, () -> dao.update(newMissingCountry()));
-		assertThrowsInAndWithoutTransaction(ObjectOptimisticLockingFailureException.class, () -> dao.lock(newMissingCountry(), LockMode.PESSIMISTIC_WRITE));
-		assertThrowsInAndWithoutTransaction(ObjectRetrievalFailureException.class, () -> dao.refresh(newMissingCountry()));
+		// a record that is not of the session:
+		assertThrowsInAndWithoutTransaction(InvalidDataAccessApiUsageException.class, () -> dao.lock(newMissingCountry(), LockMode.PESSIMISTIC_WRITE));
+		assertThrowsInAndWithoutTransaction(InvalidDataAccessApiUsageException.class, () -> dao.refresh(newMissingCountry()));
 		// a new record that refers to another new one:
 		assertThrowsInAndWithoutTransaction(InvalidDataAccessApiUsageException.class, () -> {
 			AspAtcCode code = AspAtcCode.Factory.newInstance();
@@ -266,6 +273,126 @@ public class DaoSessionTest {
 			FinderTestBase.getDao(AspAtcCodeDao.class).create(code, LockMode.NONE);
 		});
 		Assert.assertEquals(count("country", "country_code = '" + CODE + "'"), 0);
+	}
+
+	/**
+	 * Another user removes the record after it was read.
+	 */
+	@Test
+	public void testRemovedMeanwhile() throws Exception {
+		assertThrowsWhenRemoved(ObjectOptimisticLockingFailureException.class, country -> getCountryDao().lock(country, LockMode.PESSIMISTIC_WRITE));
+		assertThrowsWhenRemoved(ObjectOptimisticLockingFailureException.class, country -> getCountryDao().lock(country, LockMode.UPGRADE_NOWAIT));
+		assertThrowsWhenRemoved(ObjectRetrievalFailureException.class, country -> getCountryDao().refresh(country));
+		assertThrowsWhenRemoved(ObjectRetrievalFailureException.class, country -> getCountryDao().refresh(country, LockMode.PESSIMISTIC_WRITE));
+		assertThrowsWhenRemoved(ObjectOptimisticLockingFailureException.class, country -> country.setCountryName("changed"));
+	}
+
+	private interface CountryCall {
+
+		void call(Country country) throws Exception;
+	}
+
+	private static void assertThrowsWhenRemoved(Class<? extends DataAccessException> exceptionClass, CountryCall call) throws Exception {
+		execute("insert into country (id, country_name, country_code) values (" + ID + ", 'removed', '" + CODE + "')");
+		TransactionTemplate transaction = newTransaction();
+		Assert.assertThrows(exceptionClass, () -> transaction.execute(status -> {
+			try {
+				Country country = getCountryDao().load(ID);
+				execute("delete from country where id = " + ID);
+				call.call(country);
+			} catch (RuntimeException e) {
+				throw e;
+			} catch (Exception e) {
+				throw new IllegalStateException(e);
+			}
+			return null;
+		}));
+		assertNothingBound();
+	}
+
+	/**
+	 * A call through the interceptor of the DAOs and services.
+	 */
+	private static <T> T callIntercepted(Callable<T> call) throws Exception {
+		ProxyFactory proxyFactory = new ProxyFactory(Callable.class, FinderTestBase.getBean(SessionInterceptor.class));
+		proxyFactory.setTarget(call);
+		return ((Callable<T>) proxyFactory.getProxy()).call();
+	}
+
+	/**
+	 * What runs after a commit, for a call without a transaction: it sees what was stored.
+	 */
+	@Test
+	public void testHooksWithoutTransaction() throws Exception {
+		ArrayList<String> hooks = new ArrayList<String>();
+		callIntercepted(() -> {
+			register(hooks);
+			getCountryDao().create(newCountry("hook"));
+			// the calls in it have the same session:
+			Country country = getCountryDao().load(ID);
+			Assert.assertNull(country);
+			Assert.assertEquals(countCountries("hook"), 0);
+			return null;
+		});
+		assertNothingBound();
+		Assert.assertEquals(hooks, Arrays.asList("committed 1", "completed " + TransactionSynchronization.STATUS_COMMITTED));
+	}
+
+	@Test
+	public void testHooksOfFailedCallWithoutTransaction() throws Exception {
+		ArrayList<String> hooks = new ArrayList<String>();
+		// the database refuses it when it is written, after the call:
+		Assert.assertThrows(DataIntegrityViolationException.class, () -> callIntercepted(() -> {
+			register(hooks);
+			getCountryDao().create(newCountry("hook"));
+			return getCountryDao().create(newCountry("x".repeat(1025)));
+		}));
+		assertNothingBound();
+		// also a checked exception of the call:
+		IOException error = new IOException();
+		Assert.assertSame(Assert.expectThrows(IOException.class, () -> callIntercepted(() -> {
+			register(hooks);
+			getCountryDao().create(newCountry("hook"));
+			throw error;
+		})), error);
+		assertNothingBound();
+		Assert.assertEquals(hooks, Collections.nCopies(2, "completed " + TransactionSynchronization.STATUS_ROLLED_BACK));
+		Assert.assertEquals(count("country", "country_code = '" + CODE + "'"), 0);
+	}
+
+	private static void register(ArrayList<String> hooks) {
+		TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+
+			@Override
+			public void afterCommit() {
+				try {
+					hooks.add("committed " + countCountries("hook"));
+				} catch (Exception e) {
+					throw new IllegalStateException(e);
+				}
+			}
+
+			@Override
+			public void afterCompletion(int status) {
+				hooks.add("completed " + status);
+			}
+		});
+	}
+
+	@Test
+	public void testCommitAndResumeWithoutTransaction() throws Exception {
+		CountryDao dao = getCountryDao();
+		dao.commitAndResumeTransaction();
+		assertNothingBound();
+		Assert.assertThrows(DataIntegrityViolationException.class, () -> callIntercepted(() -> {
+			dao.create(newCountry("before"));
+			dao.commitAndResumeTransaction();
+			dao.create(newCountry("after"));
+			return dao.create(newCountry("x".repeat(1025)));
+		}));
+		assertNothingBound();
+		Assert.assertEquals(countCountries("before"), 1);
+		Assert.assertEquals(countCountries("after"), 0);
 	}
 
 	@Test

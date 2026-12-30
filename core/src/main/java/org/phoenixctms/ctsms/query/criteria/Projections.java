@@ -6,7 +6,7 @@ package org.phoenixctms.ctsms.query.criteria;
 import java.util.Collections;
 import java.util.List;
 
-import org.hibernate.type.Type;
+import org.hibernate.type.BindableType;
 
 public final class Projections {
 
@@ -161,14 +161,14 @@ public final class Projections {
 	 * An expression in SQL, one column with an alias ("sum({alias}.size) as total"). "{alias}.column" is a column of the root of the query, "{name}.column" one of the
 	 * criteria with this alias.
 	 */
-	public static Projection sqlProjection(String sql, String[] columnAliases, Type[] types) {
+	public static Projection sqlProjection(String sql, String[] columnAliases, BindableType[] types) {
 		return new SqlProjection(sql, columnAliases, types);
 	}
 
 	/**
 	 * An aggregate in SQL, one column with an alias ("max({alias}.id) as maxId"). "{alias}.column" is a column of the root of the query.
 	 */
-	public static Projection sqlGroupProjection(String sql, String groupBy, String[] columnAliases, Type[] types) {
+	public static Projection sqlGroupProjection(String sql, String groupBy, String[] columnAliases, BindableType[] types) {
 		return new SqlGroupProjection(sql, groupBy, columnAliases, types);
 	}
 

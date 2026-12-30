@@ -1,6 +1,6 @@
 package org.phoenixctms.ctsms.service;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 import org.springframework.aop.framework.Advised;
 import org.springframework.test.context.ContextConfiguration;

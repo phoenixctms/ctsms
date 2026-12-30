@@ -11,13 +11,11 @@ import org.hibernate.FlushMode;
 import org.hibernate.LockMode;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
-import org.hibernate.Transaction;
+import org.hibernate.Timeouts;
 import org.phoenixctms.ctsms.PrincipalStore;
 import org.phoenixctms.ctsms.VOCacheContext;
 import org.phoenixctms.ctsms.query.criteria.Criteria;
 import org.springframework.dao.InvalidDataAccessApiUsageException;
-import org.springframework.orm.hibernate5.SessionHolder;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
  * Superclass of the generated DAO base classes (SpringHibernateDaoBase.vsl): all they do with a Hibernate session. The session is the one of the thread, opened by the transaction
@@ -84,23 +82,34 @@ public abstract class AbstractDao {
 	 * @return null if there is no such row
 	 */
 	protected final <T> T getEntity(Class<T> entityClass, Serializable id, LockMode lockMode) {
-		return entityClass.cast(execute(session -> lockMode != null ? session.get(entityClass, id, lockMode) : session.get(entityClass, id)));
+		return execute(session -> {
+			if (lockMode == null) {
+				return session.find(entityClass, id);
+			}
+			// Hibernate 7 waits for the lock with UPGRADE_NOWAIT here
+			return lockMode == LockMode.UPGRADE_NOWAIT ? session.find(entityClass, id, LockMode.PESSIMISTIC_WRITE, Timeouts.NO_WAIT) : session.find(entityClass, id, lockMode);
+		});
 	}
 
 	protected final void saveEntity(Object entity) {
-		write(session -> session.save(entity));
+		write(session -> {
+			session.persist(entity);
+			return null;
+		});
 	}
 
 	protected final void updateEntity(Object entity) {
 		write(session -> {
-			session.update(entity);
+			if (!session.contains(entity)) {
+				session.merge(entity);
+			}
 			return null;
 		});
 	}
 
 	protected final void deleteEntity(Object entity) {
 		write(session -> {
-			session.delete(entity);
+			session.remove(entity);
 			return null;
 		});
 	}
@@ -108,7 +117,7 @@ public abstract class AbstractDao {
 	protected final void deleteEntities(Collection<?> entities) {
 		write(session -> {
 			for (Object entity : entities) {
-				session.delete(entity);
+				session.remove(entity);
 			}
 			return null;
 		});
@@ -133,7 +142,9 @@ public abstract class AbstractDao {
 	 */
 	protected final void refreshEntity(Object entity, LockMode lockMode) {
 		execute(session -> {
-			if (lockMode != null) {
+			if (lockMode == LockMode.UPGRADE_NOWAIT) {
+				session.refresh(entity, LockMode.PESSIMISTIC_WRITE, Timeouts.NO_WAIT);
+			} else if (lockMode != null) {
 				session.refresh(entity, lockMode);
 			} else {
 				session.refresh(entity);
@@ -156,11 +167,8 @@ public abstract class AbstractDao {
 		// http://forum.spring.io/forum/spring-projects/data/70262-how-to-have-multiple-commits-within-a-spring-transaction-with-hibernate
 		Session session = getSession();
 		session.getTransaction().commit();
-		// a Hibernate transaction cannot be used again
-		Transaction transaction = session.beginTransaction();
-		// the one Spring commits or rolls back at the end:
-		SessionHolder sessionHolder = (SessionHolder) TransactionSynchronizationManager.getResource(sessionFactory);
-		sessionHolder.setTransaction(transaction);
+		// the same object again, which Spring commits or rolls back at the end
+		session.beginTransaction();
 		VOCacheContext cache = (VOCacheContext) PrincipalStore.get();
 		if (cache != null) {
 			cache.voMapClear();

@@ -3,23 +3,25 @@
 //
 package org.phoenixctms.ctsms.query.criteria;
 
-import org.hibernate.type.BasicType;
-import org.hibernate.type.Type;
+import org.hibernate.type.BasicTypeReference;
+import org.hibernate.type.BindableType;
 
 /**
  * An expression in SQL to select. "{alias}.column" is a column of the root of the query, "{name}.column" one of the criteria with this alias.
  */
 public class SqlProjection implements Projection {
 
+	/** of Hibernate: SQL with the arguments in place of the question marks */
+	private final static String SQL_FUNCTION = "sql";
 	private final static Object[] NO_VALUES = new Object[0];
-	private final static Type[] NO_TYPES = new Type[0];
+	private final static BindableType[] NO_TYPES = new BindableType[0];
 	private final String sql;
-	private final Type type;
+	private final BasicTypeReference<?> type;
 
 	/**
 	 * @param sql with " as " and the alias of the column at its end
 	 */
-	SqlProjection(String sql, String[] columnAliases, Type[] types) {
+	SqlProjection(String sql, String[] columnAliases, BindableType[] types) {
 		if (columnAliases.length != 1 || types.length != 1) {
 			throw new IllegalArgumentException("not one column: " + sql);
 		}
@@ -27,12 +29,12 @@ public class SqlProjection implements Projection {
 		if (!sql.endsWith(suffix)) {
 			throw new IllegalArgumentException("no column " + columnAliases[0] + ": " + sql);
 		}
-		if (!(types[0] instanceof BasicType)) {
+		if (!(types[0] instanceof BasicTypeReference)) {
 			throw new IllegalArgumentException("no basic type: " + types[0]);
 		}
 		// HQL names the columns itself:
 		this.sql = sql.substring(0, sql.length() - suffix.length());
-		this.type = types[0];
+		this.type = (BasicTypeReference<?>) types[0];
 	}
 
 	/**
@@ -43,7 +45,7 @@ public class SqlProjection implements Projection {
 	}
 
 	static String toHql(String sql, AbstractCriteria<?> criteria, HqlRenderer renderer) {
-		return new SqlRestriction(sql, NO_VALUES, NO_TYPES).toCall(SqlExpressionFunction.NAME, criteria, renderer);
+		return new SqlRestriction(sql, NO_VALUES, NO_TYPES).toCall(SQL_FUNCTION, criteria, renderer);
 	}
 
 	@Override

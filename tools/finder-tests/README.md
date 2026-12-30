@@ -42,14 +42,14 @@ count: 1
 ProbandGroup in this order: 402
 row count: 3
 sql, executed 1x:
-  select count(distinct this_.ID) as y0_
-  from PROBAND_GROUP this_
-  where this_.TRIAL_FK=?
+  select count(distinct pgi1_0.ID)
+  from PROBAND_GROUP pgi1_0
+  where pgi1_0.TRIAL_FK=?
   -- 321
 ```
 
 - `in this order` if a statement has an `order by`, else `in any order` (sorted by id: such an order means nothing).
-- The aliases of the columns are left out, and four or more columns of a table are only counted (`this_.{9 columns}`).
+- The aliases of the columns are left out, and four or more columns of a table are only counted (`pgi1_0.{9 columns}`).
 - The lines with `--` are the parameters, a line for each time the statement was executed. The values of an `in (?, ?)` list are sorted: the order of the ids of a batch fetch differs from run to run.
 - Times of the test run are `<now>`, `<today>` (its start) or `<a day ago>` (`recent_journal_entry_period` in the settings).
 - `<now + MONTH>` or `<today - MONTH>`: a time a period before or after the test run, in the parameters of a search. Only for calls after `setPeriod`, so that a date of the dataset does
@@ -57,9 +57,11 @@ sql, executed 1x:
 
 ### SQL text that changes on purpose
 
-When a DAO moves to another query API, the text of its SQL changes and nothing else may. `python tools/finder-tests/sqldiff.py core/src/test/finder-snapshots <new snapshots>`
+When a DAO moves to another query API, or Hibernate to another version, the text of the SQL changes and nothing else may. `python tools/finder-tests/sqldiff.py core/src/test/finder-snapshots <new snapshots>`
 compares the recorded snapshots with new ones (after a run with `compare`, those are in `core/target/finder-snapshots`), sorts the differences into kinds (names of aliases,
-brackets, ...) and prints an example of each. It fails if there is a difference of no known kind, or if results, values or the number of statements differ.
+brackets, ...) and prints an example of each. It fails if there is a difference of no known kind, or if results, values or the number of statements differ. The order of the joins is
+a difference it does not accept, as it is the plan. Results that change on purpose are listed in a file (third argument, see the head of the script). Record the snapshots again only
+after it passes, in a commit of its own.
 
 ## A test for another DAO
 

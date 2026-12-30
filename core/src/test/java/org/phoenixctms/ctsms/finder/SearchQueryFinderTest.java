@@ -112,7 +112,7 @@ public class SearchQueryFinderTest extends SearchTestBase {
 		searchAndCount("of the terms", DBModule.PROBAND_DB, () -> new CriterionInstantVO[] { tie(LEFT_PARENTHESIS), proband(PROBAND_ANNA), or(proband(PROBAND_CARL)),
 				tie(RIGHT_PARENTHESIS), tie(UNION), tie(LEFT_PARENTHESIS), proband(PROBAND_BERTA), tie(RIGHT_PARENTHESIS) });
 		searchFails("unbalanced at the end", DBModule.PROBAND_DB, proband(PROBAND_ANNA), tie(UNION), tie(LEFT_PARENTHESIS), proband(PROBAND_CARL));
-		callFails("unbalanced at the begin", SQLException.class,
+		callFails("unbalanced at the begin", RuntimeException.class,
 				() -> find(DBModule.PROBAND_DB, criteria(tie(LEFT_PARENTHESIS), proband(PROBAND_ANNA), tie(UNION), proband(PROBAND_CARL)), null));
 		// a set without terms is all records, the syntax check of the parser does not let it through:
 		search("without terms", DBModule.PROBAND_DB, proband(PROBAND_ANNA), tie(UNION));
@@ -166,8 +166,15 @@ public class SearchQueryFinderTest extends SearchTestBase {
 		search("no field", DBModule.PROBAND_DB, psf(null, null, "", true), where("proband.person", EQ, true));
 		search("key of the other record, page", DBModule.STAFF_DB, psf(0, 1, "personParticulars.id", true));
 		search("sorted set", DBModule.PROBAND_DB, psf(null, null, "rating", true), proband(PROBAND_ANNA), tie(UNION), where("proband.id", GE, PROBAND_CARL));
-		callFails("property of the other record", RuntimeException.class, () -> find(DBModule.TRIAL_DB, criteria(), psf(null, null, "department.nameL10nKey", true)));
+		search("property of the other record", DBModule.TRIAL_DB, psf(null, null, "department.nameL10nKey", true));
 		callFails("unknown property", RuntimeException.class, () -> find(DBModule.TRIAL_DB, criteria(), psf(null, null, "unknown", true)));
+		callFails("unknown property of the other record", RuntimeException.class, () -> find(DBModule.TRIAL_DB, criteria(), psf(null, null, "department.unknown", true)));
+		callFails("property of a value", RuntimeException.class, () -> find(DBModule.TRIAL_DB, criteria(), psf(null, null, "title.length", true)));
+		callFails("collection", RuntimeException.class, () -> find(DBModule.TRIAL_DB, criteria(), psf(null, null, "members.staff", true)));
+		callFails("no property", RuntimeException.class,
+				() -> find(DBModule.TRIAL_DB, criteria(), psf(null, null, "id, (select count(u.id) from UserImpl u)", true)));
+		callFails("no property in a path", RuntimeException.class,
+				() -> find(DBModule.TRIAL_DB, criteria(), psf(null, null, "department where 1 = 1 or _root.title", true)));
 	}
 
 	private void sortByColumns(DBModule module, String key, long id, String... fields) throws Exception {
@@ -197,7 +204,7 @@ public class SearchQueryFinderTest extends SearchTestBase {
 				"validateAllPendingEcrfsJob", "visible");
 		// a value of another record:
 		for (String field : List.of("personParticulars.yearOfBirth", "animalParticulars.animalName", "animalParticulars.dateOfBirth", "category.locked")) {
-			callFails(field, RuntimeException.class, () -> find(DBModule.PROBAND_DB, criteria(), psf(null, null, field, true)));
+			search(field, DBModule.PROBAND_DB, psf(null, null, field, true));
 		}
 	}
 

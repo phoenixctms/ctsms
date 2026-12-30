@@ -5,16 +5,20 @@ package org.phoenixctms.ctsms.finder;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.regex.Pattern;
 
+import org.hibernate.Hibernate;
 import org.hibernate.SessionFactory;
 import org.hibernate.engine.spi.SessionFactoryImplementor;
 import org.hibernate.persister.entity.EntityPersister;
 import org.phoenixctms.ctsms.domain.InputField;
 import org.phoenixctms.ctsms.domain.InputFieldDao;
 import org.phoenixctms.ctsms.domain.InputFieldSelectionSetValueDao;
+import org.phoenixctms.ctsms.domain.Proband;
+import org.phoenixctms.ctsms.domain.ProbandDao;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.testng.Assert;
@@ -121,6 +125,32 @@ public class LazyPropertyTest {
 		});
 	}
 
+	/**
+	 * The contact details of all probands with one statement, and complete when the session is closed.
+	 */
+	@Test
+	public void testReadInBatches() throws Exception {
+		ProbandDao dao = FinderTestBase.getDao(ProbandDao.class);
+		List<Proband> probands = new ArrayList<Proband>();
+		SqlRecorder.start();
+		List<SqlRecorder.Execution> executions;
+		try {
+			inTransaction(() -> probands.addAll(dao.loadAll()));
+		} finally {
+			executions = SqlRecorder.stop();
+		}
+		Assert.assertEquals(executions.stream().filter(execution -> execution.getSql().contains("PROBAND_CONTACT_PARTICULARS")).count(), 1);
+		int count = 0;
+		for (Proband proband : probands) {
+			if (proband.getPersonParticulars() != null) {
+				Assert.assertTrue(Hibernate.isInitialized(proband.getPersonParticulars()));
+				Assert.assertNotNull(proband.getPersonParticulars().getGender());
+				count++;
+			}
+		}
+		Assert.assertTrue(count > 1);
+	}
+
 	@Test
 	public void testKeptByUpdate() throws Exception {
 		InputFieldDao dao = FinderTestBase.getDao(InputFieldDao.class);
@@ -144,8 +174,10 @@ public class LazyPropertyTest {
 	@Test
 	public void testAllEntitiesWithLazyPropertyAreEnhanced() throws Exception {
 		int count = 0;
-		for (EntityPersister persister : ((SessionFactoryImplementor) FinderTestBase.getBean(SessionFactory.class)).getMetamodel().entityPersisters().values()) {
-			if (persister.getEntityMetamodel().hasLazyProperties()) {
+		List<EntityPersister> persisters = new ArrayList<EntityPersister>();
+		((SessionFactoryImplementor) FinderTestBase.getBean(SessionFactory.class)).getMappingMetamodel().forEachEntityDescriptor(persisters::add);
+		for (EntityPersister persister : persisters) {
+			if (persister.hasLazyProperties()) {
 				Assert.assertTrue(persister.getBytecodeEnhancementMetadata().isEnhancedForLazyLoading(), persister.getEntityName());
 				count++;
 			}
