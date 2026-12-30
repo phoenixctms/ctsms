@@ -115,15 +115,20 @@
 			<artifactId>el-impl</artifactId>
 			<version>2.2</version>
 		</dependency>
+		<!-- without the jars whose classes the war has already: javax.annotation-api (jakarta.annotation-api 3 is the jakarta one),
+			validation-api, spring-aop -->
 		<dependency>
 			<groupId>org.glassfish.jersey.containers</groupId>
 			<artifactId>jersey-container-servlet-core</artifactId>
 			<version>${jersey.version}</version>
 			<exclusions>
-				<!-- the same artifact is the jakarta one in version 3, javax.annotation-api has the classes too -->
 				<exclusion>
 					<groupId>jakarta.annotation</groupId>
 					<artifactId>jakarta.annotation-api</artifactId>
+				</exclusion>
+				<exclusion>
+					<groupId>jakarta.validation</groupId>
+					<artifactId>jakarta.validation-api</artifactId>
 				</exclusion>
 			</exclusions>
 		</dependency>
@@ -132,10 +137,17 @@
 			<artifactId>jersey-hk2</artifactId>
 			<version>${jersey.version}</version>
 			<exclusions>
-				<!-- the same artifact is the jakarta one in version 3, javax.annotation-api has the classes too -->
 				<exclusion>
 					<groupId>jakarta.annotation</groupId>
 					<artifactId>jakarta.annotation-api</artifactId>
+				</exclusion>
+				<exclusion>
+					<groupId>jakarta.validation</groupId>
+					<artifactId>jakarta.validation-api</artifactId>
+				</exclusion>
+				<exclusion>
+					<groupId>org.glassfish.hk2.external</groupId>
+					<artifactId>aopalliance-repackaged</artifactId>
 				</exclusion>
 			</exclusions>
 		</dependency>
@@ -144,10 +156,13 @@
 			<artifactId>jersey-media-multipart</artifactId>
 			<version>${jersey.version}</version>
 			<exclusions>
-				<!-- the same artifact is the jakarta one in version 3, javax.annotation-api has the classes too -->
 				<exclusion>
 					<groupId>jakarta.annotation</groupId>
 					<artifactId>jakarta.annotation-api</artifactId>
+				</exclusion>
+				<exclusion>
+					<groupId>jakarta.validation</groupId>
+					<artifactId>jakarta.validation-api</artifactId>
 				</exclusion>
 			</exclusions>
 		</dependency>
