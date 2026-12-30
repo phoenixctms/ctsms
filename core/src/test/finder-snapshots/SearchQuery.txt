@@ -4385,7 +4385,42 @@ sql, executed 1x:
   order by d1_0.NAME_L10N_KEY,ti1_0.ID
 
 == sorting: unknown property
-error: PathElementException
+error: MappingException
+sql, executed 1x:
+  select count(*)
+  from (select distinct ti1_0.ID
+  from TRIAL ti1_0) resultset1_0(c0)
+
+== sorting: unknown property of the other record
+error: MappingException
+sql, executed 1x:
+  select count(*)
+  from (select distinct ti1_0.ID
+  from TRIAL ti1_0) resultset1_0(c0)
+
+== sorting: property of a value
+error: MappingException
+sql, executed 1x:
+  select count(*)
+  from (select distinct ti1_0.ID
+  from TRIAL ti1_0) resultset1_0(c0)
+
+== sorting: collection
+error: MappingException
+sql, executed 1x:
+  select count(*)
+  from (select distinct ti1_0.ID
+  from TRIAL ti1_0) resultset1_0(c0)
+
+== sorting: no property
+error: MappingException
+sql, executed 1x:
+  select count(*)
+  from (select distinct ti1_0.ID
+  from TRIAL ti1_0) resultset1_0(c0)
+
+== sorting: no property in a path
+error: MappingException
 sql, executed 1x:
   select count(*)
   from (select distinct ti1_0.ID
