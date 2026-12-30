@@ -10,15 +10,21 @@ import static org.testng.Assert.assertTrue;
 import static org.testng.Assert.expectThrows;
 
 import java.io.File;
+import java.io.StringReader;
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
 
 import org.hibernate.QueryException;
 import org.hibernate.Session;
@@ -53,6 +59,9 @@ import org.phoenixctms.ctsms.domain.VisitScheduleItem;
 import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
+import org.w3c.dom.Element;
+import org.w3c.dom.Node;
+import org.xml.sax.InputSource;
 
 /**
  * The HQL of each construct of the criteria builder, and that Hibernate can translate it with the mappings of all entities. Needs no database.
@@ -62,6 +71,7 @@ public class CriteriaRenderingTest {
 	private static final String DOMAIN = "org.phoenixctms.ctsms.domain.";
 	private static final String GROUP = " from " + DOMAIN + "ProbandGroupImpl this_";
 	private static final String JOURNAL = " from " + DOMAIN + "JournalEntryImpl this_";
+	private File[] mappings;
 	private StandardServiceRegistry registry;
 	private SessionFactoryImplementor sessionFactory;
 	private Session session;
@@ -74,7 +84,7 @@ public class CriteriaRenderingTest {
 				.applySetting("hibernate.cache.use_second_level_cache", "false")
 				.build();
 		MetadataSources sources = new MetadataSources(registry);
-		File[] mappings = new File(ProbandGroup.class.getResource("ProbandGroup.hbm.xml").toURI()).getParentFile().listFiles((directory, name) -> name.endsWith(".hbm.xml"));
+		mappings = new File(ProbandGroup.class.getResource("ProbandGroup.hbm.xml").toURI()).getParentFile().listFiles((directory, name) -> name.endsWith(".hbm.xml"));
 		Arrays.sort(mappings);
 		for (File mapping : mappings) {
 			sources.addFile(mapping);
@@ -156,7 +166,7 @@ public class CriteriaRenderingTest {
 		checkCondition(Restrictions.between("id", 1L, 2L), "this_.id between :p1 and :p2");
 		checkCondition(Restrictions.in("id", 1L, 2L), "this_.id in (:p1)");
 		checkCondition(Restrictions.isNull("title"), "this_.title is null");
-		checkCondition(Restrictions.isNotNull("trial"), "this_.trial is not null");
+		checkCondition(Restrictions.isNotNull("trial"), "fk(this_.trial) is not null");
 		checkCondition(Restrictions.idEq(1L), "this_.id = :p1");
 		checkCondition(Restrictions.eqProperty("title", "this.token"), "this_.title = this_.token");
 	}
@@ -240,12 +250,12 @@ public class CriteriaRenderingTest {
 		Criteria criteria = new Criteria(session, ECRFField.class, "field").addOrder(Order.asc("value.index"));
 		criteria.createCriteria("fieldValues", "value", CriteriaSpecification.LEFT_JOIN, Restrictions.isNull("value.visit.id"));
 		String sql = check(criteria, "select field_, value_ from " + DOMAIN + "ECRFFieldImpl field_ left join " + DOMAIN
-				+ "ECRFFieldValueImpl value_ with field_.id = value_.ecrfField.id and value_.visit.id is null order by value_.index asc");
+				+ "ECRFFieldValueImpl value_ with field_.id = fk(value_.ecrfField) and fk(value_.visit) is null order by value_.index asc");
 		assertTrue(sql.matches("select .* from ecrf_field (\\w+) left outer join ecrf_field_value (\\w+) on \\(\\1\\.ID=\\2\\.ECRF_FIELD_FK and \\(\\2\\.VISIT_FK is null\\)\\) order by \\2\\.INDEX asc"),
 				sql);
 		criteria = new Criteria(session, ECRFField.class, "field");
 		criteria.createCriteria("fieldValues", "value");
-		check(criteria, "select field_, value_ from " + DOMAIN + "ECRFFieldImpl field_ inner join " + DOMAIN + "ECRFFieldValueImpl value_ with field_.id = value_.ecrfField.id");
+		check(criteria, "select field_, value_ from " + DOMAIN + "ECRFFieldImpl field_ inner join " + DOMAIN + "ECRFFieldValueImpl value_ with field_.id = fk(value_.ecrfField)");
 	}
 
 	@Test
@@ -268,7 +278,7 @@ public class CriteriaRenderingTest {
 		// columns become paths, in the order of the text:
 		checkSqlCondition(
 				Restrictions.sqlRestriction("lower(concat((select t.name from trial t where t.id = {alias}.trial_fk), ' - ', {alias}.TITLE)) like ?", "a", StandardBasicTypes.STRING),
-				"sql_restriction('lower(concat((select t.name from trial t where t.id = ?), '' - '', ?)) like ?', this_.trial.id, this_.title, :p1) = true",
+				"sql_restriction('lower(concat((select t.name from trial t where t.id = ?), '' - '', ?)) like ?', fk(this_.trial), this_.title, :p1) = true",
 				"(lower(concat((select t.name from trial t where t.id = g.TRIAL_FK), ' - ', g.TITLE)) like ?)=true");
 		checkSqlCondition(Restrictions.sqlRestriction("? < {alias}.id", 1L, StandardBasicTypes.LONG), "sql_restriction('? < ?', :p1, this_.id) = true", "(? < g.ID)=true");
 		// with "$" and "\", which mean something in regular expressions:
@@ -300,7 +310,7 @@ public class CriteriaRenderingTest {
 		criteria.add(Restrictions.eq("trial0.name", "c"));
 		criteria.add(Restrictions.eq("trial0.department.id", 2L));
 		String from = GROUP + " inner join this_.trial trial0_ left join trial0_.department department_ inner join this_.probandListEntries probandListEntries_"
-				+ " where department_.nameL10nKey = :p1 and probandListEntries_.proband.id = :p2 and trial0_.name = :p3 and trial0_.name = :p4 and trial0_.department.id = :p5";
+				+ " where department_.nameL10nKey = :p1 and fk(probandListEntries_.proband) = :p2 and trial0_.name = :p3 and trial0_.name = :p4 and fk(trial0_.department) = :p5";
 		check(criteria, "select this_, trial0_, department_, probandListEntries_" + from);
 		// settings of a join are those of the query:
 		check(trial.setProjection(Projections.rowCount()), "select count(*)" + from);
@@ -325,17 +335,46 @@ public class CriteriaRenderingTest {
 				+ " inner join this_.trialParticipations entry_ inner join entry_.trial trial_ inner join this_.department department_");
 	}
 
+	/**
+	 * For all entities, as Hibernate sorts the properties by name when it makes the session factory.
+	 */
+	@Test
+	public void propertyOrder() throws Exception {
+		Set<String> tags = Set.of("property", "many-to-one", "one-to-one", "set", "bag");
+		DocumentBuilder parser = DocumentBuilderFactory.newInstance().newDocumentBuilder();
+		// not the DTD from the web
+		parser.setEntityResolver((publicId, systemId) -> new InputSource(new StringReader("")));
+		int sorted = 0;
+		for (File mapping : mappings) {
+			Element entity = (Element) parser.parse(mapping).getElementsByTagName("class").item(0);
+			List<String> names = new ArrayList<String>();
+			for (Node node = entity.getFirstChild(); node != null; node = node.getNextSibling()) {
+				if (tags.contains(node.getNodeName())) {
+					names.add(((Element) node).getAttribute("name"));
+				}
+			}
+			assertEquals(PropertyOrder.of(sessionFactory).getPropertyNames(entity.getAttribute("name")), names, mapping.getName());
+			List<String> namesOfHibernate = Arrays.asList(sessionFactory.getMappingMetamodel().getEntityDescriptor(entity.getAttribute("name")).getPropertyNames());
+			assertEquals(new HashSet<String>(namesOfHibernate), new HashSet<String>(names), mapping.getName());
+			if (names.equals(namesOfHibernate)) {
+				sorted++;
+			}
+		}
+		// otherwise the test shows nothing
+		assertTrue(sorted < mappings.length / 2, sorted + " of " + mappings.length);
+	}
+
 	@Test
 	public void joinConditions() {
 		Criteria criteria = new Criteria(session, ProbandListEntryTag.class, "tag");
 		criteria.createCriteria("tagValues", "value", CriteriaSpecification.LEFT_JOIN, Restrictions.eq("listEntry.id", 1L));
-		check(criteria, "select tag_, value_ from " + DOMAIN + "ProbandListEntryTagImpl tag_ left join tag_.tagValues value_ with value_.listEntry.id = :p1");
+		check(criteria, "select tag_, value_ from " + DOMAIN + "ProbandListEntryTagImpl tag_ left join tag_.tagValues value_ with fk(value_.listEntry) = :p1");
 		// with a join before it:
 		criteria = new Criteria(session, ECRF.class);
 		criteria.createCriteria("visits", "visit", CriteriaSpecification.LEFT_JOIN);
 		criteria.createCriteria("ecrfStatusEntries", "entry", CriteriaSpecification.LEFT_JOIN, Restrictions.eqProperty("entry.visit.id", "visit.id"));
 		check(criteria, "select this_, visit_, entry_ from " + DOMAIN
-				+ "ECRFImpl this_ left join this_.visits visit_ left join this_.ecrfStatusEntries entry_ with entry_.visit.id = visit_.id");
+				+ "ECRFImpl this_ left join this_.visits visit_ left join this_.ecrfStatusEntries entry_ with fk(entry_.visit) = visit_.id");
 	}
 
 	@Test
@@ -382,7 +421,7 @@ public class CriteriaRenderingTest {
 	@Test
 	public void orders() {
 		check(groups().addOrder(Order.asc("title")).addOrder(Order.desc("trial.id")).addOrder(Order.asc("trial")),
-				"select this_" + GROUP + " order by this_.title asc, this_.trial.id desc, this_.trial asc");
+				"select this_" + GROUP + " order by this_.title asc, fk(this_.trial) desc, fk(this_.trial) asc");
 		Criteria criteria = groups();
 		criteria.createCriteria("trial", CriteriaSpecification.LEFT_JOIN).addOrder(Order.desc("name"));
 		check(criteria, "select this_, trial_" + GROUP + " left join this_.trial trial_ order by trial_.name desc");
@@ -399,7 +438,7 @@ public class CriteriaRenderingTest {
 	public void projections() {
 		checkProjection(Projections.id(), "this_.id" + JOURNAL);
 		checkProjection(Projections.property("title"), "this_.title" + JOURNAL);
-		checkProjection(Projections.property("trial.id"), "this_.trial.id" + JOURNAL);
+		checkProjection(Projections.property("trial.id"), "fk(this_.trial)" + JOURNAL);
 		checkProjection(Projections.rowCount(), "count(*)" + JOURNAL);
 		checkProjection(Projections.count("id"), "count(this_.id)" + JOURNAL);
 		checkProjection(Projections.countDistinct("id"), "count(distinct this_.id)" + JOURNAL);
@@ -408,7 +447,7 @@ public class CriteriaRenderingTest {
 		checkProjection(Projections.sum("id"), "sum(this_.id)" + JOURNAL);
 		checkProjection(Projections.distinct(Projections.projectionList().add(Projections.id()).add(Projections.property("title"))), "distinct this_.id, this_.title" + JOURNAL);
 		checkProjection(Projections.projectionList().add(Projections.groupProperty("trial.id")).add(Projections.max("id")).add(Projections.groupProperty("title")),
-				"this_.trial.id, max(this_.id), this_.title" + JOURNAL + " group by this_.trial.id, this_.title");
+				"fk(this_.trial), max(this_.id), this_.title" + JOURNAL + " group by fk(this_.trial), this_.title");
 		// back to the entities:
 		check(groups().setProjection(Projections.rowCount()).setProjection(null), "select this_" + GROUP);
 	}
@@ -419,13 +458,13 @@ public class CriteriaRenderingTest {
 	@Test
 	public void selectedAssociations() {
 		String sql = check(new Criteria(session, JournalEntry.class).setProjection(Projections.distinct(Projections.property("modifiedUser"))),
-				"select distinct this_.modifiedUser.id" + JOURNAL);
+				"select distinct fk(this_.modifiedUser)" + JOURNAL);
 		assertTrue(sql.matches("select distinct (\\w+)\\.MODIFIED_USER_FK as \\w+ from JOURNAL_ENTRY \\1"), sql);
 		Criteria criteria = groups();
 		criteria.createCriteria("probandListEntries", "entry");
 		criteria.setProjection(Projections.projectionList().add(Projections.property("title")).add(Projections.property("trial")).add(Projections.property("entry.proband"))
 				.add(Projections.property("entry.proband.id")));
-		check(criteria, "select this_.title, this_.trial.id, entry_.proband.id, entry_.proband.id" + GROUP + " inner join this_.probandListEntries entry_");
+		check(criteria, "select this_.title, fk(this_.trial), fk(entry_.proband), fk(entry_.proband)" + GROUP + " inner join this_.probandListEntries entry_");
 		List<EntityMetadata> entities = new HqlRenderer(criteria.query, new EntityMetadata.Factory(sessionFactory)).getSelectedEntities();
 		assertEquals(entities.size(), 4);
 		assertNull(entities.get(0));
@@ -496,7 +535,7 @@ public class CriteriaRenderingTest {
 		DetachedCriteria entries = DetachedCriteria.forClass(ProbandListEntryImpl.class, "entry").setProjection(Projections.id())
 				.add(Restrictions.sqlRestriction("{alias}.group_fk = {group}.id"));
 		check(new Criteria(session, ProbandGroup.class, "group").add(Subqueries.exists(entries)), "select group_ from " + DOMAIN
-				+ "ProbandGroupImpl group_ where exists (select entry_.id from " + DOMAIN + "ProbandListEntryImpl entry_ where sql_restriction('? = ?', entry_.group.id, group_.id) = true)");
+				+ "ProbandGroupImpl group_ where exists (select entry_.id from " + DOMAIN + "ProbandListEntryImpl entry_ where sql_restriction('? = ?', fk(entry_.group), group_.id) = true)");
 	}
 
 	@Test
@@ -512,8 +551,8 @@ public class CriteriaRenderingTest {
 		criteria.createCriteria("probandListEntries", "entries");
 		criteria.setProjection(Projections.projectionList().add(Projections.groupProperty("trial.id")).add(Projections.alias(Projections.count("entries.id"), "entryCount")));
 		String sql = check(criteria.addOrder(Order.desc("entryCount")).addOrder(Order.asc("trial.id")),
-				"select this_.trial.id, count(entries_.id) as entryCount_" + GROUP
-						+ " inner join this_.probandListEntries entries_ group by this_.trial.id order by entryCount_ desc, this_.trial.id asc");
+				"select fk(this_.trial), count(entries_.id) as entryCount_" + GROUP
+						+ " inner join this_.probandListEntries entries_ group by fk(this_.trial) order by entryCount_ desc, fk(this_.trial) asc");
 		assertTrue(sql.matches("select .* count\\(\\w+\\.ID\\) as (\\w+) from .* order by \\1 desc, \\w+\\.TRIAL_FK asc"), sql);
 		// before a property of the same name, and beside a join of the same name:
 		criteria = groups();
@@ -531,14 +570,14 @@ public class CriteriaRenderingTest {
 	@Test
 	public void sqlGroupProjections() {
 		String sql = check(groups().setProjection(Projections.projectionList().add(Projections.max("id")).add(sqlMax("max({alias}.id) as maxId", "{alias}.trial_fk"))),
-				"select max(this_.id), cast(sql('max(?)', this_.id) as long)" + GROUP + " group by sql('?', this_.trial.id)");
+				"select max(this_.id), cast(sql('max(?)', this_.id) as long)" + GROUP + " group by sql('?', fk(this_.trial))");
 		assertTrue(sql.matches("select max\\((\\w+)\\.ID\\) as \\w+, cast\\(max\\(\\1\\.ID\\) as int8\\) as \\w+ from PROBAND_GROUP \\1 group by \\1\\.TRIAL_FK"), sql);
 		// as a subquery, its columns are those of its own root:
 		DetachedCriteria last = DetachedCriteria.forClass(ECRFFieldStatusEntryImpl.class, "entry1").setProjection(Projections.projectionList().add(sqlMax("max({alias}.id) as maxId", "{alias}.queue")));
 		last.add(Restrictions.eqProperty("listEntry.id", "entry0.listEntry.id"));
 		check(new Criteria(session, ECRFFieldStatusEntry.class, "entry0").add(Subqueries.propertyIn("id", last)),
 				"select entry0_ from " + DOMAIN + "ECRFFieldStatusEntryImpl entry0_ where entry0_.id in (select cast(sql('max(?)', entry1_.id) as long) from " + DOMAIN
-						+ "ECRFFieldStatusEntryImpl entry1_ where entry1_.listEntry.id = entry0_.listEntry.id group by sql('?', entry1_.queue))");
+						+ "ECRFFieldStatusEntryImpl entry1_ where fk(entry1_.listEntry) = fk(entry0_.listEntry) group by sql('?', entry1_.queue))");
 		expectThrows(IllegalArgumentException.class, () -> sqlMax("max({alias}.id)", "{alias}.title"));
 		expectThrows(IllegalArgumentException.class,
 				() -> Projections.sqlGroupProjection("max({alias}.id) as a, min({alias}.id) as b", "{alias}.title", new String[] { "a", "b" },
@@ -552,7 +591,7 @@ public class CriteriaRenderingTest {
 		entries.add(Restrictions.eqProperty("group.id", "group0.id"));
 		entries.createCriteria("lastStatus").createCriteria("status", "status").add(Restrictions.eq("count", true));
 		String subquery = "(select entry_.id from " + DOMAIN + "ProbandListEntryImpl entry_ inner join entry_.lastStatus lastStatus_ inner join lastStatus_.status status_"
-				+ " where entry_.group.id = group0_.id and status_.count = :p2)";
+				+ " where fk(entry_.group) = group0_.id and status_.count = :p2)";
 		String outer = "select group0_ from " + DOMAIN + "ProbandGroupImpl group0_ where group0_.title = :p1 and ";
 		check(new Criteria(session, ProbandGroup.class, "group0").add(Restrictions.eq("title", "a")).add(Subqueries.exists(entries)), outer + "exists " + subquery);
 		check(new Criteria(session, ProbandGroup.class, "group0").add(Restrictions.eq("title", "a")).add(Subqueries.notExists(entries)), outer + "not exists " + subquery);
