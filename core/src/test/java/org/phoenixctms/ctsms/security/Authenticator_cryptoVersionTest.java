@@ -180,7 +180,11 @@ public class Authenticator_cryptoVersionTest {
 	private String authenticationError(AuthenticationVO auth, boolean logon) throws Exception {
 		CoreUtil.clearUserContext();
 		try {
-			authenticator.authenticate(auth, logon, METHOD);
+			if (logon) {
+				authenticator.logon(auth, METHOD).count();
+			} else {
+				authenticator.authenticate(auth, METHOD);
+			}
 		} catch (AuthenticationException e) {
 			return e.getErrorCode();
 		}

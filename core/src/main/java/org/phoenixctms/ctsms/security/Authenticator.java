@@ -348,20 +348,20 @@ public class Authenticator {
 		/**
 		 * Locks the password until the login is saved, and notes the attempt.
 		 * <p>
-		 * The user is locked before the password, like by a password change. Shared if the login stores no new password: that
-		 * keeps password changes out, but neither waits for other logins nor for a long call of the user, whose new rows refer
-		 * to the user.
+		 * The user is locked before the password, like by a password change. Shared if the login does not change the user after
+		 * it: that keeps password changes out, but neither waits for other logins nor for a long call of the user, whose new
+		 * rows refer to the user.
 		 *
-		 * @param storePassword whether the login is going to store a new password
+		 * @param changesUser whether the login is going to store a new password or key pair after it
 		 * @return false if the password is not the one that was checked any more: it has to be checked again
 		 */
-		private boolean lock(boolean storePassword) {
+		private boolean lock(boolean changesUser) {
 			if (locked) {
 				return true;
 			}
 			byte[] passwordHash = password.getPasswordHash();
 			byte[] encryptedDepartmentPassword = password.getEncryptedDepartmentPassword();
-			if (storePassword) {
+			if (changesUser) {
 				userDao.refresh(user, LockMode.PESSIMISTIC_WRITE);
 			} else {
 				userDao.lock(user, LockMode.PESSIMISTIC_READ);
@@ -531,7 +531,8 @@ public class Authenticator {
 			// the stored password was checked when it was unlocked; here it gets its keys:
 			PasswordKeys keys = plainPassword != null ? checkLocalPassword(login.password, plainPassword) : null;
 			if (typed) {
-				if (!login.lock(false)) {
+				// see replaceOutdatedKeyPair
+				if (!login.lock(user.getKeyPair() != null && CryptoUtil.isOutdated(user.getKeyPair()))) {
 					keys = checkLocalPassword(login.password, plainPassword);
 				}
 				checkLogonLimitations(login.password, true);
