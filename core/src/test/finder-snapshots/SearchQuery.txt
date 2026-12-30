@@ -1465,6 +1465,218 @@ sql, executed 1x:
   where pcpi1_0.ID = any (?)
   -- array[1103, 1101]
 
+== items: item of an inquiry
+count: 1
+Proband in this order: 1001
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join INQUIRY_VALUE iv1_0 on pi2_0.ID=iv1_0.PROBAND_FK
+  where (iv1_0.INQUIRY_FK=? and cast(exists (select 1
+  from input_field_value_selection _i
+  where _i.INPUT_FIELD_VALUES_FK = iv1_0.VALUE_FK and _i.SELECTION_VALUES_FK = ?) as boolean)))
+  order by pi1_0.ID
+  -- 7022, 7013
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
+  -- 1101
+
+== items: item, or a number
+count: 2
+Proband in this order: 1004 1008
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join INQUIRY_VALUE iv1_0 on pi2_0.ID=iv1_0.PROBAND_FK
+  left join INPUT_FIELD_VALUE v1_0 on v1_0.ID=iv1_0.VALUE_FK
+  left join input_field_value_selection sv1_0 on v1_0.ID=sv1_0.INPUT_FIELD_VALUES_FK
+  where (sv1_0.SELECTION_VALUES_FK=? or v1_0.FLOAT_VALUE>?))
+  order by pi1_0.ID
+  -- 7011, 75.0
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1108, 1104]
+
+== items: item, or another inquiry
+count: 4
+Proband in this order: 1001 1002 1004 1008
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join INQUIRY_VALUE iv1_0 on pi2_0.ID=iv1_0.PROBAND_FK
+  where (cast(exists (select 1
+  from input_field_value_selection _i
+  where _i.INPUT_FIELD_VALUES_FK = iv1_0.VALUE_FK and _i.SELECTION_VALUES_FK = ?) as boolean) or iv1_0.INQUIRY_FK=?))
+  order by pi1_0.ID
+  -- 7011, 7023
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1102, 1101, 1104, 1108]
+
+== items: two items
+count: 0
+in this order: 
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join INQUIRY_VALUE iv1_0 on pi2_0.ID=iv1_0.PROBAND_FK
+  left join INPUT_FIELD_VALUE v1_0 on v1_0.ID=iv1_0.VALUE_FK
+  left join input_field_value_selection sv1_0 on v1_0.ID=sv1_0.INPUT_FIELD_VALUES_FK
+  where (sv1_0.SELECTION_VALUES_FK<>? and sv1_0.SELECTION_VALUES_FK<>?))
+  order by pi1_0.ID
+  -- 7013, 7011
+
+== items: one of two items
+count: 2
+Proband in this order: 1001 1008
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join INQUIRY_VALUE iv1_0 on pi2_0.ID=iv1_0.PROBAND_FK
+  left join INPUT_FIELD_VALUE v1_0 on v1_0.ID=iv1_0.VALUE_FK
+  left join input_field_value_selection sv1_0 on v1_0.ID=sv1_0.INPUT_FIELD_VALUES_FK
+  where (sv1_0.SELECTION_VALUES_FK=? or sv1_0.SELECTION_VALUES_FK=?))
+  order by pi1_0.ID
+  -- 7013, 7011
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1101, 1108]
+
+== items: item and its value
+count: 1
+Proband in this order: 1001
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join INQUIRY_VALUE iv1_0 on pi2_0.ID=iv1_0.PROBAND_FK
+  left join INPUT_FIELD_VALUE v1_0 on v1_0.ID=iv1_0.VALUE_FK
+  left join input_field_value_selection sv1_0 on v1_0.ID=sv1_0.INPUT_FIELD_VALUES_FK
+  left join INPUT_FIELD_SELECTION_SET_VALUE sv1_1 on sv1_1.ID=sv1_0.SELECTION_VALUES_FK
+  where (sv1_0.SELECTION_VALUES_FK=? and sv1_1.VALUE<>?))
+  order by pi1_0.ID
+  -- 7013, 'x'
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
+  -- 1101
+
+== items: no other item
+count: 1
+Proband in this order: 1008
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join INQUIRY_VALUE iv1_0 on pi2_0.ID=iv1_0.PROBAND_FK
+  where (cast(exists (select 1
+  from input_field_value_selection _i
+  where _i.INPUT_FIELD_VALUES_FK = iv1_0.VALUE_FK and _i.SELECTION_VALUES_FK != ?) as boolean) and cast((select count(*)
+  from input_field_value_selection _i
+  where _i.INPUT_FIELD_VALUES_FK = iv1_0.VALUE_FK) as bigint)=?))
+  order by pi1_0.ID
+  -- 7013, 1
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
+  -- 1108
+
+== items: number of items
+count: 3
+Proband in this order: 1001 1002 1004
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join INQUIRY_VALUE iv1_0 on pi2_0.ID=iv1_0.PROBAND_FK
+  where (iv1_0.INQUIRY_FK=? and cast((select count(*)
+  from input_field_value_selection _i
+  where _i.INPUT_FIELD_VALUES_FK = iv1_0.VALUE_FK) as bigint)<?))
+  order by pi1_0.ID
+  -- 7023, 1
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1102, 1101, 1104]
+
+== items: no items
+count: 10
+Proband in this order: 1001 1002 1003 1004 1005 1006 1007 1008 1009 1010
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join INQUIRY_VALUE iv1_0 on pi2_0.ID=iv1_0.PROBAND_FK
+  where (cast(not exists (select 1
+  from input_field_value_selection _i
+  where _i.INPUT_FIELD_VALUES_FK = iv1_0.VALUE_FK) as boolean)))
+  order by pi1_0.ID
+sql, executed 1x:
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID = any (?)
+  -- array[1110, 1109]
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1101, 1102, 1103, 1104, 1105, 1107, 1108]
+
+== items: no items, sets
+count: 1
+Proband in this order: 1008
+sql, executed 1x:
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in ((select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join INQUIRY_VALUE iv1_0 on pi2_0.ID=iv1_0.PROBAND_FK
+  where (cast(exists (select 1
+  from input_field_value_selection _i
+  where _i.INPUT_FIELD_VALUES_FK = iv1_0.VALUE_FK) as boolean)) except select distinct pi3_0.ID
+  from PROBAND pi3_0
+  left join INQUIRY_VALUE iv2_0 on pi3_0.ID=iv2_0.PROBAND_FK
+  where (cast(not exists (select 1
+  from input_field_value_selection _i
+  where _i.INPUT_FIELD_VALUES_FK = iv2_0.VALUE_FK) as boolean))) union select distinct pi4_0.ID
+  from PROBAND pi4_0
+  left join INQUIRY_VALUE iv3_0 on pi4_0.ID=iv3_0.PROBAND_FK
+  where (cast(exists (select 1
+  from input_field_value_selection _i
+  where _i.INPUT_FIELD_VALUES_FK = iv3_0.VALUE_FK and _i.SELECTION_VALUES_FK = ?) as boolean)))
+  order by pi1_0.ID
+  -- 7011
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
+  -- 1108
+
 == joins: same path twice
 count: 4
 Proband in this order: 1001 1002 1003 1009
