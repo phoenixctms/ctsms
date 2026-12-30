@@ -175,8 +175,17 @@ public class DaoConcurrencyTest {
 
 	private Future<?> start(Step step) {
 		return threads.submit(() -> FinderDataSource.callWithOwnConnections(() -> {
-			step.run();
-			Assert.assertEquals(TransactionSynchronizationManager.getResourceMap(), Collections.emptyMap(), "session left on the thread");
+			Throwable failure = null;
+			try {
+				step.run();
+			} catch (Throwable e) {
+				failure = e;
+				throw e;
+			} finally {
+				if (!TransactionSynchronizationManager.getResourceMap().isEmpty()) {
+					throw new AssertionError("session left on the thread: " + TransactionSynchronizationManager.getResourceMap(), failure);
+				}
+			}
 			return null;
 		}));
 	}
