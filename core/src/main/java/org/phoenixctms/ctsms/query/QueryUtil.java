@@ -182,8 +182,6 @@ public final class QueryUtil {
 	}
 	private final static String HQL_ALIAS_PREFIX = "_";
 	private final static String ITEM_ID_REGEXP = "\\.id (!?=) \\?";
-	// not the plain ID: for a page, PostgreSQL would read the records in the order of the index and look each up in the result set, until the page is full
-	private final static String ORDER_BY_ID_HQL = "_root.id + 0";
 	private final static String HQL_ALIAS_START = "(?<![\\w.])";
 	private final static String HQL_ASSOCIATION_PATH_SEPARATOR = ".";
 	private final static String ID_PROPERTY_NAME = "id";
@@ -1195,6 +1193,8 @@ public final class QueryUtil {
 		}
 		StringBuilder hqlQuery = new StringBuilder("select _root from ").append(rootEntityClass.getName()).append(" _root");
 		String sortField = psf != null ? psf.getSortField() : null;
+		// not the plain ID with set operations: for a page, PostgreSQL would read the records in the order of the index and look each up in the result set, until the page is full
+		String idOrder = criteriaInstantVO != null && criteriaInstantVO.getSelectStatementCount() > 1 ? "_root.id + 0" : "_root.id";
 		String orderBy;
 		if (sortField != null && sortField.length() > 0) {
 			String direction = psf.getSortOrder() ? " asc" : " desc";
@@ -1211,12 +1211,12 @@ public final class QueryUtil {
 				hqlQuery.append(" left join _root.").append(sortField, 0, path).append(" _sort");
 				orderBy = "_sort" + sortField.substring(path) + direction + ", _root.id";
 			} else if (ID_PROPERTY_NAME.equals(sortField)) {
-				orderBy = ORDER_BY_ID_HQL + direction;
+				orderBy = idOrder + direction;
 			} else {
 				orderBy = "_root." + sortField + direction + ", _root.id";
 			}
 		} else {
-			orderBy = ORDER_BY_ID_HQL;
+			orderBy = idOrder;
 		}
 		hqlQuery.append(" where _root.id in (").append(idQuery).append(") order by ").append(orderBy);
 		Query query = session.createQuery(numberParameters(hqlQuery.toString()), rootEntityClass);
