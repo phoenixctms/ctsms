@@ -1164,11 +1164,7 @@ public final class QueryUtil {
 		String property = sortField.substring(0, index);
 		String entityName = ((EntityType) getPropertyType(rootEntityClass, new AssociationPath(property), sessionFactory)).getAssociatedEntityName();
 		String value = "_sort" + sortField.substring(index);
-		Type type = getPropertyType(rootEntityClass, new AssociationPath(sortField), sessionFactory);
-		if (type instanceof ManyToOneType) {
-			value = "fk(" + value + ")";
-		} else if (type instanceof EntityType) {
-			// the other side has the foreign key
+		if (getPropertyType(rootEntityClass, new AssociationPath(sortField), sessionFactory) instanceof EntityType) {
 			value += ".id";
 		}
 		return "(select " + value + " from " + entityName + " _sort where _sort.id = fk(" + alias + "." + property + "))";
