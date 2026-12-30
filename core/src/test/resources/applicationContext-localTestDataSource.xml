@@ -27,7 +27,7 @@
 	<!-- (local) Transaction Manager -->
 	<bean
 		id="transactionManager"
-		class="org.springframework.orm.jpa.hibernate.HibernateTransactionManager">
+		class="org.phoenixctms.ctsms.persistence.HibernateTransactionManager">
 		<property
 			name="sessionFactory"
 			ref="sessionFactory" />

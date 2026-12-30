@@ -14,8 +14,11 @@ import org.hibernate.HibernateException;
 import org.hibernate.JDBCException;
 import org.hibernate.SessionFactory;
 import org.hibernate.cfg.AvailableSettings;
+import org.hibernate.dialect.lock.PessimisticEntityLockException;
 import org.hibernate.exception.GenericJDBCException;
+import org.springframework.dao.CannotAcquireLockException;
 import org.springframework.dao.DataAccessException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.InvalidDataAccessApiUsageException;
 import org.springframework.jdbc.UncategorizedSQLException;
 import org.springframework.jdbc.support.SQLErrorCodeSQLExceptionTranslator;
@@ -47,6 +50,25 @@ class HibernateExceptionConverter {
 	}
 
 	private static final HibernateExceptionTranslator HIBERNATE_EXCEPTION_TRANSLATOR = new HibernateExceptionTranslator();
+
+	/**
+	 * The same exception without the message of the database in its text, which would get to the user: for a batch this is the statement with the values of the row. It stays in
+	 * the cause.
+	 */
+	static DataAccessException removeValues(DataAccessException ex) {
+		if (ex.getCause() instanceof JDBCException) {
+			JDBCException cause = (JDBCException) ex.getCause();
+			String message = String.valueOf(ex.getMessage()).replace(" [" + cause.getSQLException().getMessage() + "]", "");
+			if (ex.getClass() == DataIntegrityViolationException.class) {
+				return new DataIntegrityViolationException(message, cause);
+			}
+			if (ex.getClass() == CannotAcquireLockException.class) {
+				return new CannotAcquireLockException(message, cause);
+			}
+		}
+		return ex;
+	}
+
 	private final SessionFactory sessionFactory;
 	private SQLExceptionTranslator jdbcExceptionTranslator;
 
@@ -63,6 +85,10 @@ class HibernateExceptionConverter {
 	}
 
 	private DataAccessException convertHibernateException(HibernateException ex) {
+		if (ex instanceof PessimisticEntityLockException && ex.getCause() instanceof JDBCException) {
+			// a record that is loaded already could not be locked. The text has all of its values, and the cause is the exception of any other lock:
+			return convertHibernateException((JDBCException) ex.getCause());
+		}
 		if (GenericJDBCException.class == ex.getClass() || ex instanceof JDBCException && LOCK_SQL_STATES.contains(((JDBCException) ex).getSQLState())) {
 			// Hibernate does not know what the error is, but Spring may know the code of the database. And Spring tells a lock that is not free from a deadlock by it:
 			JDBCException jdbcException = (JDBCException) ex;
@@ -75,7 +101,7 @@ class HibernateExceptionConverter {
 			// Spring does not know it. Like the other wrong uses of a session
 			return new InvalidDataAccessApiUsageException(ex.getMessage(), ex);
 		}
-		return HIBERNATE_EXCEPTION_TRANSLATOR.translateExceptionIfPossible(ex);
+		return removeValues(HIBERNATE_EXCEPTION_TRANSLATOR.translateExceptionIfPossible(ex));
 	}
 
 	// made when needed, as it asks the database for its name:

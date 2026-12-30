@@ -120,9 +120,9 @@
                 <property name="hibernateQueryUseNamedParameters">true</property>
                 <property name="hibernateEnableCache">true</property>
                 <property name="sessionFactory">org.phoenixctms.ctsms.persistence.SessionFactoryBean</property>
-                <property name="localTransactionManager">org.springframework.orm.jpa.hibernate.HibernateTransactionManager</property>
+                <property name="localTransactionManager">org.phoenixctms.ctsms.persistence.HibernateTransactionManager</property>
                 <property name="mergeMappingsUri">file:${conf.dir}/mappings/SpringMergeMappings.xml</property>
-                <property name="transactionManager">org.springframework.orm.jpa.hibernate.HibernateTransactionManager</property>
+                <property name="transactionManager">org.phoenixctms.ctsms.persistence.HibernateTransactionManager</property>
                 <property name="hibernateInheritanceStrategy">${hibernate.inheritance.strategy}</property>
                 <property name="springTypesPackage">${application.package}</property>
                 <property name="daos">${core.generated.dir}</property>
