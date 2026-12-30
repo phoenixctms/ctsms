@@ -752,11 +752,6 @@
 				<skipTests>
 					true
 				</skipTests>
-				<!-- Change driver path and jar for appropriate database For MySQL use:
-					mysql-connector-java-X-bin.jar For Hypersonic use: hsqldb.jar -->
-				<jdbc.driver.jar>
-					/path/to/postgres/lib/postgresql.jar
-				</jdbc.driver.jar>
 				<!-- Change driver for appropriate database For MySQL use: com.mysql.jdbc.Driver
 					For H2 use: org.h2.Driver For Hypersonic use: org.hsqldb.jdbcDriver For Oracle9i
 					use: oracle.jdbc.driver.OracleDriver For DB2 use: COM.ibm.db2.jdbc.app.DB2Driver

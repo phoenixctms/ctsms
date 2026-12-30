@@ -5,7 +5,7 @@
 -->
 <config xmlns="http://www.ehcache.org/v3">
     <cache alias="default-query-results-region">
-        <expiry><ttl unit="seconds">86400</ttl></expiry>
+        <expiry><ttl unit="seconds">300</ttl></expiry>
         <heap unit="entries">30000</heap>
     </cache>
     <!-- must not expire -->

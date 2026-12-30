@@ -11,6 +11,8 @@ import org.hibernate.type.BindableType;
  */
 public class SqlProjection implements Projection {
 
+	/** of Hibernate: SQL with the arguments in place of the question marks */
+	private final static String SQL_FUNCTION = "sql";
 	private final static Object[] NO_VALUES = new Object[0];
 	private final static BindableType[] NO_TYPES = new BindableType[0];
 	private final String sql;
@@ -43,7 +45,7 @@ public class SqlProjection implements Projection {
 	}
 
 	static String toHql(String sql, AbstractCriteria<?> criteria, HqlRenderer renderer) {
-		return new SqlRestriction(sql, NO_VALUES, NO_TYPES).toCall(SqlExpressionFunction.NAME, criteria, renderer);
+		return new SqlRestriction(sql, NO_VALUES, NO_TYPES).toCall(SQL_FUNCTION, criteria, renderer);
 	}
 
 	@Override
