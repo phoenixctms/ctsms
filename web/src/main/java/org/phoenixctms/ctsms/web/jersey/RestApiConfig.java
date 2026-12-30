@@ -16,6 +16,7 @@ import javax.ws.rs.HttpMethod;
 import javax.ws.rs.Path;
 import javax.ws.rs.core.MediaType;
 
+import io.swagger.jaxrs.Reader;
 import io.swagger.jaxrs.config.BeanConfig;
 import io.swagger.models.Model;
 import io.swagger.models.Operation;
@@ -75,13 +76,20 @@ public class RestApiConfig extends BeanConfig {
 				.orElse(null);
 	}
 
+	/**
+	 * Called with the document the classes were read into, before it is served.
+	 */
 	@Override
-	public void scanAndRead() {
-		super.scanAndRead();
-		Swagger swagger = getSwagger();
-		if (swagger == null || swagger.getPaths() == null) {
-			return;
+	public Swagger configure(Swagger swagger) {
+		Swagger result = super.configure(swagger);
+		if (result != null && result.getPaths() != null) {
+			complete(result);
 		}
+		return result;
+	}
+
+	private void complete(Swagger swagger) {
+		Reader reader = new Reader(swagger);
 		for (Class<?> resourceClass : classes()) {
 			// the operations of the class by path and HTTP method:
 			TreeMap<String, List<Method>> operations = new TreeMap<String, List<Method>>();
@@ -93,7 +101,7 @@ public class RestApiConfig extends BeanConfig {
 			}
 			for (List<Method> methods : operations.values()) {
 				if (methods.size() > 1) {
-					addMultipartOperation(swagger, resourceClass, methods);
+					addMultipartOperation(reader, swagger, resourceClass, methods);
 				}
 			}
 			sortOperationIds(swagger, resourceClass, operations);
@@ -104,7 +112,7 @@ public class RestApiConfig extends BeanConfig {
 		}
 	}
 
-	private void addMultipartOperation(Swagger swagger, Class<?> resourceClass, List<Method> methods) {
+	private static void addMultipartOperation(Reader reader, Swagger swagger, Class<?> resourceClass, List<Method> methods) {
 		Method multipartMethod = methods.stream().filter(RestApiConfig::isMultipart).findFirst().orElse(null);
 		Method method = methods.stream().filter(otherMethod -> !isMultipart(otherMethod)).findFirst().orElse(null);
 		if (multipartMethod == null || method == null) {
@@ -121,13 +129,13 @@ public class RestApiConfig extends BeanConfig {
 		if (swagger.getPath(multipartPath) == null) {
 			swagger.path(multipartPath, new io.swagger.models.Path());
 		}
-		swagger.getPath(path).set(httpMethod, read(method, listed, method.getName()));
+		swagger.getPath(path).set(httpMethod, read(reader, method, listed, method.getName()));
 		String operationId = multipartMethod.getName();
 		swagger.getPath(multipartPath).set(httpMethod,
-				read(multipartMethod, listed, operationId.endsWith(MULTIPART_OPERATION_ID_SUFFIX) ? operationId : operationId + MULTIPART_OPERATION_ID_SUFFIX));
+				read(reader, multipartMethod, listed, operationId.endsWith(MULTIPART_OPERATION_ID_SUFFIX) ? operationId : operationId + MULTIPART_OPERATION_ID_SUFFIX));
 	}
 
-	private Operation read(Method method, Operation listed, String operationId) {
+	private static Operation read(Reader reader, Method method, Operation listed, String operationId) {
 		Operation result = reader.parseMethod(method);
 		// of the class, not of the method:
 		result.setTags(listed.getTags());
