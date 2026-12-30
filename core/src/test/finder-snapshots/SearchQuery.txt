@@ -24,8 +24,7 @@ sql, executed 1x:
   select count(*)
   from (select distinct pi1_0.ID
   from PROBAND pi1_0
-  left join DEPARTMENT d1_0 on d1_0.ID=pi1_0.DEPARTMENT_FK
-  where (pi1_0.PERSON=?) and (d1_0.ID=?)) resultset1_0(c0)
+  where (pi1_0.PERSON=?) and (pi1_0.DEPARTMENT_FK=?)) resultset1_0(c0)
   -- true, 102
 
 == filterDepartment: name
@@ -1382,16 +1381,14 @@ sql, executed 1x:
   select count(*)
   from (select distinct ti1_0.ID
   from TRIAL ti1_0
-  left join DEPARTMENT d1_0 on d1_0.ID=ti1_0.DEPARTMENT_FK
-  where (lower(ti1_0.NAME) like (('%'||lower(?))||'%') escape '\' and d1_0.ID=?)) resultset1_0(c0)
+  where (lower(ti1_0.NAME) like (('%'||lower(?))||'%') escape '\' and ti1_0.DEPARTMENT_FK=?)) resultset1_0(c0)
   -- 'trial', 101
 sql, executed 1x:
   select ti1_0.{32 columns}
   from TRIAL ti1_0
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
-  left join DEPARTMENT d2_0 on d2_0.ID=ti2_0.DEPARTMENT_FK
-  where (lower(ti2_0.NAME) like (('%'||lower(?))||'%') escape '\' and d2_0.ID=?))
+  where (lower(ti2_0.NAME) like (('%'||lower(?))||'%') escape '\' and ti2_0.DEPARTMENT_FK=?))
   order by ti1_0.ID
   -- 'trial', 101
 
@@ -1406,16 +1403,14 @@ sql, executed 1x:
   select count(*)
   from (select distinct ti1_0.ID
   from TRIAL ti1_0
-  left join DEPARTMENT d1_0 on d1_0.ID=ti1_0.DEPARTMENT_FK
-  where (d1_0.ID=?) and (lower(ti1_0.NAME) like (('%'||lower(?))||'%') escape '\')) resultset1_0(c0)
+  where (ti1_0.DEPARTMENT_FK=?) and (lower(ti1_0.NAME) like (('%'||lower(?))||'%') escape '\')) resultset1_0(c0)
   -- 101, 'o'
 sql, executed 1x:
   select ti1_0.{32 columns}
   from TRIAL ti1_0
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
-  left join DEPARTMENT d2_0 on d2_0.ID=ti2_0.DEPARTMENT_FK
-  where (d2_0.ID=?) and (lower(ti2_0.NAME) like (('%'||lower(?))||'%') escape '\'))
+  where (ti2_0.DEPARTMENT_FK=?) and (lower(ti2_0.NAME) like (('%'||lower(?))||'%') escape '\'))
   order by ti1_0.ID
   -- 101, 'o'
 
@@ -1451,9 +1446,8 @@ sql, executed 1x:
   from (select distinct pi1_0.ID
   from PROBAND pi1_0
   left join PROBAND_LIST_ENTRY tp1_0 on pi1_0.ID=tp1_0.PROBAND_FK
-  left join TRIAL t1_0 on t1_0.ID=tp1_0.TRIAL_FK
   left join PROBAND_GROUP g1_0 on g1_0.ID=tp1_0.GROUP_FK
-  where (t1_0.ID=?) and (lower(g1_0.TOKEN) like (('%'||lower(?))||'%') escape '\')) resultset1_0(c0)
+  where (tp1_0.TRIAL_FK=?) and (lower(g1_0.TOKEN) like (('%'||lower(?))||'%') escape '\')) resultset1_0(c0)
   -- 321, 'a'
 sql, executed 1x:
   select pi1_0.{18 columns}
@@ -1461,9 +1455,8 @@ sql, executed 1x:
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   left join PROBAND_LIST_ENTRY tp1_0 on pi2_0.ID=tp1_0.PROBAND_FK
-  left join TRIAL t1_0 on t1_0.ID=tp1_0.TRIAL_FK
   left join PROBAND_GROUP g1_0 on g1_0.ID=tp1_0.GROUP_FK
-  where (t1_0.ID=?) and (lower(g1_0.TOKEN) like (('%'||lower(?))||'%') escape '\'))
+  where (tp1_0.TRIAL_FK=?) and (lower(g1_0.TOKEN) like (('%'||lower(?))||'%') escape '\'))
   order by pi1_0.ID
   -- 321, 'a'
 sql, executed 1x:
@@ -1481,9 +1474,7 @@ sql, executed 1x:
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   left join PROBAND_LIST_ENTRY tp1_0 on pi2_0.ID=tp1_0.PROBAND_FK
-  left join TRIAL t1_0 on t1_0.ID=tp1_0.TRIAL_FK
-  left join PROBAND_GROUP g1_0 on g1_0.ID=tp1_0.GROUP_FK
-  where (t1_0.ID=? and g1_0.ID is not null))
+  where (tp1_0.TRIAL_FK=? and tp1_0.GROUP_FK is not null))
   order by pi1_0.ID
   -- 321
 sql, executed 1x:
@@ -1506,10 +1497,9 @@ sql, executed 1x:
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   left join PROBAND_LIST_ENTRY tp1_0 on pi2_0.ID=tp1_0.PROBAND_FK
-  left join TRIAL t1_0 on t1_0.ID=tp1_0.TRIAL_FK
   left join PROBAND_LIST_ENTRY_TAG_VALUE tv1_0 on tp1_0.ID=tv1_0.LIST_ENTRY_FK
   left join INPUT_FIELD_VALUE v1_0 on v1_0.ID=tv1_0.VALUE_FK
-  where (t1_0.ID=? and v1_0.TIMESTAMP_VALUE>?))
+  where (tp1_0.TRIAL_FK=? and v1_0.TIMESTAMP_VALUE>?))
   order by pi1_0.ID
   -- 321, 2026-06-12 00:00:00.000
 sql, executed 1x:
@@ -1527,10 +1517,8 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   left join TEAM_MEMBER m1_0 on ti2_0.ID=m1_0.TRIAL_FK
-  left join STAFF s3_0 on s3_0.ID=m1_0.STAFF_FK
   left join PROBAND_LIST_ENTRY ple1_0 on ti2_0.ID=ple1_0.TRIAL_FK
-  left join PROBAND p1_0 on p1_0.ID=ple1_0.PROBAND_FK
-  where (s3_0.ID=? or p1_0.ID=?))
+  where (m1_0.STAFF_FK=? or ple1_0.PROBAND_FK=?))
   order by ti1_0.ID
   -- 141, 1001
 
@@ -1543,12 +1531,10 @@ sql, executed 1x:
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   left join PROBAND_LIST_ENTRY tp1_0 on pi2_0.ID=tp1_0.PROBAND_FK
-  left join TRIAL t1_0 on t1_0.ID=tp1_0.TRIAL_FK
-  where (t1_0.ID=?) intersect select distinct pi3_0.ID
+  where (tp1_0.TRIAL_FK=?) intersect select distinct pi3_0.ID
   from PROBAND pi3_0
   left join PROBAND_LIST_ENTRY tp2_0 on pi3_0.ID=tp2_0.PROBAND_FK
-  left join TRIAL t2_0 on t2_0.ID=tp2_0.TRIAL_FK
-  where (t2_0.ID=?))
+  where (tp2_0.TRIAL_FK=?))
   order by pi1_0.ID
   -- 321, 322
 sql, executed 1x:
@@ -1566,8 +1552,7 @@ sql, executed 1x:
   from (select distinct pi1_0.ID
   from PROBAND pi1_0
   left join PROBAND_LIST_ENTRY tp1_0 on pi1_0.ID=tp1_0.PROBAND_FK
-  left join TRIAL t1_0 on t1_0.ID=tp1_0.TRIAL_FK
-  where (t1_0.ID<>?)) resultset1_0(c0)
+  where (tp1_0.TRIAL_FK<>?)) resultset1_0(c0)
   -- 0
 sql, executed 1x:
   select pi1_0.{18 columns}
@@ -1575,8 +1560,7 @@ sql, executed 1x:
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   left join PROBAND_LIST_ENTRY tp1_0 on pi2_0.ID=tp1_0.PROBAND_FK
-  left join TRIAL t1_0 on t1_0.ID=tp1_0.TRIAL_FK
-  where (t1_0.ID<>?))
+  where (tp1_0.TRIAL_FK<>?))
   order by pi1_0.ID
   offset ? rows
   fetch first ? rows only

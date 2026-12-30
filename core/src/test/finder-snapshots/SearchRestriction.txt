@@ -231,8 +231,7 @@ sql, executed 1x:
   from PROBAND pi1_0
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
-  left join STAFF p2_0 on p2_0.ID=pi2_0.PHYSICIAN_FK
-  where (p2_0.ID=?))
+  where (pi2_0.PHYSICIAN_FK=?))
   order by pi1_0.ID
   -- 141
 sql, executed 1x:
@@ -249,8 +248,7 @@ sql, executed 1x:
   from PROBAND pi1_0
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
-  left join STAFF p2_0 on p2_0.ID=pi2_0.PHYSICIAN_FK
-  where (p2_0.ID<>?))
+  where (pi2_0.PHYSICIAN_FK<>?))
   order by pi1_0.ID
   -- 141
 sql, executed 1x:
@@ -302,8 +300,7 @@ sql, executed 1x:
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   left join STAFF p2_0 on p2_0.ID=pi2_0.PHYSICIAN_FK
-  left join DEPARTMENT d2_0 on d2_0.ID=p2_0.DEPARTMENT_FK
-  where (d2_0.ID=?))
+  where (p2_0.DEPARTMENT_FK=?))
   order by pi1_0.ID
   -- 101
 sql, executed 1x:
@@ -321,8 +318,7 @@ sql, executed 1x:
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   left join STAFF p2_0 on p2_0.ID=pi2_0.PHYSICIAN_FK
-  left join DEPARTMENT d2_0 on d2_0.ID=p2_0.DEPARTMENT_FK
-  where (d2_0.ID<>?))
+  where (p2_0.DEPARTMENT_FK<>?))
   order by pi1_0.ID
   -- 101
 sql, executed 1x:
@@ -375,8 +371,7 @@ sql, executed 1x:
   from PROBAND pi1_0
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
-  left join STAFF p2_0 on p2_0.ID=pi2_0.PHYSICIAN_FK
-  where (p2_0.ID=? or p2_0.ID=?))
+  where (pi2_0.PHYSICIAN_FK=? or pi2_0.PHYSICIAN_FK=?))
   order by pi1_0.ID
   -- 141, 141
 sql, executed 1x:
@@ -399,8 +394,7 @@ sql, executed 1x:
   from PROBAND pi1_0
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
-  left join DEPARTMENT d2_0 on d2_0.ID=pi2_0.DEPARTMENT_FK
-  where (pi2_0.ID=? or d2_0.ID=?))
+  where (pi2_0.ID=? or pi2_0.DEPARTMENT_FK=?))
   order by pi1_0.ID
   -- 121, 121
 
@@ -412,8 +406,7 @@ sql, executed 1x:
   from PROBAND pi1_0
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
-  left join DEPARTMENT d2_0 on d2_0.ID=pi2_0.DEPARTMENT_FK
-  where (pi2_0.ID=? or d2_0.ID=?))
+  where (pi2_0.ID=? or pi2_0.DEPARTMENT_FK=?))
   order by pi1_0.ID
   -- 101, 101
 sql, executed 1x:
@@ -435,8 +428,7 @@ sql, executed 1x:
   from PROBAND pi1_0
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
-  left join DEPARTMENT d2_0 on d2_0.ID=pi2_0.DEPARTMENT_FK
-  where (pi2_0.ID=? or d2_0.ID=?))
+  where (pi2_0.ID=? or pi2_0.DEPARTMENT_FK=?))
   order by pi1_0.ID
   -- 141, 141
 
@@ -448,8 +440,7 @@ sql, executed 1x:
   from PROBAND pi1_0
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
-  left join DEPARTMENT d2_0 on d2_0.ID=pi2_0.DEPARTMENT_FK
-  where (pi2_0.ID=? or d2_0.ID=?))
+  where (pi2_0.ID=? or pi2_0.DEPARTMENT_FK=?))
   order by pi1_0.ID
   -- 101, 101
 sql, executed 1x:
@@ -489,8 +480,7 @@ sql, executed 1x:
   from PROBAND pi1_0
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
-  left join users mu2_0 on mu2_0.ID=pi2_0.MODIFIED_USER_FK
-  where (mu2_0.ID=?))
+  where (pi2_0.MODIFIED_USER_FK=?))
   order by pi1_0.ID
   -- 121
 sql, executed 1x:
@@ -507,8 +497,7 @@ sql, executed 1x:
   from PROBAND pi1_0
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
-  left join users mu2_0 on mu2_0.ID=pi2_0.MODIFIED_USER_FK
-  where (mu2_0.ID<>?))
+  where (pi2_0.MODIFIED_USER_FK<>?))
   order by pi1_0.ID
   -- 121
 sql, executed 1x:
@@ -569,8 +558,7 @@ sql, executed 1x:
   from PROBAND pi1_0
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
-  left join DEPARTMENT d2_0 on d2_0.ID=pi2_0.DEPARTMENT_FK
-  where (d2_0.ID=?))
+  where (pi2_0.DEPARTMENT_FK=?))
   order by pi1_0.ID
   -- 101
 sql, executed 1x:
@@ -592,8 +580,7 @@ sql, executed 1x:
   from PROBAND pi1_0
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
-  left join DEPARTMENT d2_0 on d2_0.ID=pi2_0.DEPARTMENT_FK
-  where (d2_0.ID<>?))
+  where (pi2_0.DEPARTMENT_FK<>?))
   order by pi1_0.ID
   -- 101
 sql, executed 1x:
@@ -1470,8 +1457,7 @@ sql, executed 1x:
   from PROBAND pi1_0
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
-  left join DEPARTMENT d2_0 on d2_0.ID=pi2_0.DEPARTMENT_FK
-  where (d2_0.ID=?))
+  where (pi2_0.DEPARTMENT_FK=?))
   order by pi1_0.ID
   -- 102
 sql, executed 1x:
@@ -1493,8 +1479,7 @@ sql, executed 1x:
   from PROBAND pi1_0
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
-  left join DEPARTMENT d2_0 on d2_0.ID=pi2_0.DEPARTMENT_FK
-  where (d2_0.ID<>?))
+  where (pi2_0.DEPARTMENT_FK<>?))
   order by pi1_0.ID
   -- 102
 sql, executed 1x:
@@ -1560,8 +1545,7 @@ sql, executed 1x:
   from INVENTORY ii1_0
   where ii1_0.ID in (select distinct ii2_0.ID
   from INVENTORY ii2_0
-  left join INVENTORY p2_0 on p2_0.ID=ii2_0.PARENT_FK
-  where (p2_0.ID is null))
+  where (ii2_0.PARENT_FK is null))
   order by ii1_0.ID
 
 == id: with the other record
@@ -1572,8 +1556,7 @@ sql, executed 1x:
   from INVENTORY ii1_0
   where ii1_0.ID in (select distinct ii2_0.ID
   from INVENTORY ii2_0
-  left join INVENTORY p2_0 on p2_0.ID=ii2_0.PARENT_FK
-  where (p2_0.ID is not null))
+  where (ii2_0.PARENT_FK is not null))
   order by ii1_0.ID
 
 == id: without the record of the other record
@@ -1585,8 +1568,7 @@ sql, executed 1x:
   where ui1_0.ID in (select distinct ui2_0.ID
   from users ui2_0
   left join STAFF i2_0 on i2_0.ID=ui2_0.IDENTITY_FK
-  left join STAFF_CATEGORY c1_0 on c1_0.ID=i2_0.CATEGORY_FK
-  where (c1_0.ID<>?))
+  where (i2_0.CATEGORY_FK<>?))
   order by ui1_0.ID
   -- 0
 sql, executed 1x:

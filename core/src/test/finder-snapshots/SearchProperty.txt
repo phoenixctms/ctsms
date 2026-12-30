@@ -18,8 +18,7 @@ sql, executed 1x:
   from COURSE ci1_0
   where ci1_0.ID in (select distinct ci2_0.ID
   from COURSE ci2_0
-  left join DEPARTMENT d2_0 on d2_0.ID=ci2_0.DEPARTMENT_FK
-  where (d2_0.ID<>?))
+  where (ci2_0.DEPARTMENT_FK<>?))
   order by ci1_0.ID
   -- 0
 
@@ -31,8 +30,7 @@ sql, executed 1x:
   from COURSE ci1_0
   where ci1_0.ID in (select distinct ci2_0.ID
   from COURSE ci2_0
-  left join COURSE_CATEGORY c2_0 on c2_0.ID=ci2_0.CATEGORY_FK
-  where (c2_0.ID<>?))
+  where (ci2_0.CATEGORY_FK<>?))
   order by ci1_0.ID
   -- 0
 
@@ -44,8 +42,7 @@ sql, executed 1x:
   from COURSE ci1_0
   where ci1_0.ID in (select distinct ci2_0.ID
   from COURSE ci2_0
-  left join TRIAL t2_0 on t2_0.ID=ci2_0.TRIAL_FK
-  where (t2_0.ID is not null))
+  where (ci2_0.TRIAL_FK is not null))
   order by ci1_0.ID
 
 == course: course.name NE
@@ -227,8 +224,7 @@ sql, executed 1x:
   where ci1_0.ID in (select distinct ci2_0.ID
   from COURSE ci2_0
   left join LECTURER l1_0 on ci2_0.ID=l1_0.COURSE_FK
-  left join STAFF s1_0 on s1_0.ID=l1_0.STAFF_FK
-  where (s1_0.ID<>?))
+  where (l1_0.STAFF_FK<>?))
   order by ci1_0.ID
   -- 0
 
@@ -277,8 +273,7 @@ sql, executed 1x:
   from COURSE ci1_0
   where ci1_0.ID in (select distinct ci2_0.ID
   from COURSE ci2_0
-  left join users mu2_0 on mu2_0.ID=ci2_0.MODIFIED_USER_FK
-  where (mu2_0.ID<>?))
+  where (ci2_0.MODIFIED_USER_FK<>?))
   order by ci1_0.ID
   -- 0
 
@@ -358,8 +353,7 @@ sql, executed 1x:
   from COURSE ci1_0
   where ci1_0.ID in (select distinct ci2_0.ID
   from COURSE ci2_0
-  left join STAFF i2_0 on i2_0.ID=ci2_0.INSTITUTION_FK
-  where (i2_0.ID is not null))
+  where (ci2_0.INSTITUTION_FK is not null))
   order by ci1_0.ID
 
 == course: course.deferredDeleteReason IS_NOT_NULL
@@ -441,8 +435,7 @@ sql, executed 1x:
   from DEPARTMENT di1_0
   where di1_0.ID in (select distinct di2_0.ID
   from DEPARTMENT di2_0
-  left join users mu2_0 on mu2_0.ID=di2_0.MODIFIED_USER_FK
-  where (mu2_0.ID is not null))
+  where (di2_0.MODIFIED_USER_FK is not null))
   order by di1_0.ID
 
 == department: department.jobs.type.id NE
@@ -454,8 +447,7 @@ sql, executed 1x:
   where di1_0.ID in (select distinct di2_0.ID
   from DEPARTMENT di2_0
   left join JOB j1_0 on di2_0.ID=j1_0.DEPARTMENT_FK
-  left join JOB_TYPE t1_0 on t1_0.ID=j1_0.TYPE_FK
-  where (t1_0.ID<>?))
+  where (j1_0.TYPE_FK<>?))
   order by di1_0.ID
   -- 0
 
@@ -584,8 +576,7 @@ sql, executed 1x:
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
   left join INQUIRY i1_0 on ifi2_0.ID=i1_0.FIELD_FK
-  left join TRIAL t1_0 on t1_0.ID=i1_0.TRIAL_FK
-  where (t1_0.ID<>?))
+  where (i1_0.TRIAL_FK<>?))
   order by ifi1_0.ID
   -- 0
 
@@ -598,8 +589,7 @@ sql, executed 1x:
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
   left join PROBAND_LIST_ENTRY_TAG let1_0 on ifi2_0.ID=let1_0.FIELD_FK
-  left join TRIAL t1_0 on t1_0.ID=let1_0.TRIAL_FK
-  where (t1_0.ID<>?))
+  where (let1_0.TRIAL_FK<>?))
   order by ifi1_0.ID
   -- 0
 
@@ -612,8 +602,7 @@ sql, executed 1x:
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
   left join ecrf_field ef1_0 on ifi2_0.ID=ef1_0.FIELD_FK
-  left join TRIAL t1_0 on t1_0.ID=ef1_0.TRIAL_FK
-  where (t1_0.ID<>?))
+  where (ef1_0.TRIAL_FK<>?))
   order by ifi1_0.ID
   -- 0
 
@@ -800,8 +789,7 @@ sql, executed 1x:
   from INPUT_FIELD ifi1_0
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
-  left join users mu2_0 on mu2_0.ID=ifi2_0.MODIFIED_USER_FK
-  where (mu2_0.ID<>?))
+  where (ifi2_0.MODIFIED_USER_FK<>?))
   order by ifi1_0.ID
   -- 0
 
@@ -1112,8 +1100,7 @@ sql, executed 1x:
   from INVENTORY ii1_0
   where ii1_0.ID in (select distinct ii2_0.ID
   from INVENTORY ii2_0
-  left join DEPARTMENT d2_0 on d2_0.ID=ii2_0.DEPARTMENT_FK
-  where (d2_0.ID<>?))
+  where (ii2_0.DEPARTMENT_FK<>?))
   order by ii1_0.ID
   -- 0
 
@@ -1125,8 +1112,7 @@ sql, executed 1x:
   from INVENTORY ii1_0
   where ii1_0.ID in (select distinct ii2_0.ID
   from INVENTORY ii2_0
-  left join INVENTORY_CATEGORY c2_0 on c2_0.ID=ii2_0.CATEGORY_FK
-  where (c2_0.ID<>?))
+  where (ii2_0.CATEGORY_FK<>?))
   order by ii1_0.ID
   -- 0
 
@@ -1174,8 +1160,7 @@ sql, executed 1x:
   from INVENTORY ii1_0
   where ii1_0.ID in (select distinct ii2_0.ID
   from INVENTORY ii2_0
-  left join INVENTORY p2_0 on p2_0.ID=ii2_0.PARENT_FK
-  where (p2_0.ID is not null))
+  where (ii2_0.PARENT_FK is not null))
   order by ii1_0.ID
 
 == inventory: inventory.owner.id IS_NOT_NULL
@@ -1186,8 +1171,7 @@ sql, executed 1x:
   from INVENTORY ii1_0
   where ii1_0.ID in (select distinct ii2_0.ID
   from INVENTORY ii2_0
-  left join STAFF o2_0 on o2_0.ID=ii2_0.OWNER_FK
-  where (o2_0.ID is not null))
+  where (ii2_0.OWNER_FK is not null))
   order by ii1_0.ID
 
 == inventory: inventory.tagValues.value NE
@@ -1212,8 +1196,7 @@ sql, executed 1x:
   where ii1_0.ID in (select distinct ii2_0.ID
   from INVENTORY ii2_0
   left join INVENTORY_TAG_VALUE tv1_0 on ii2_0.ID=tv1_0.INVENTORY_FK
-  left join INVENTORY_TAG t1_0 on t1_0.ID=tv1_0.TAG_FK
-  where (t1_0.ID<>?))
+  where (tv1_0.TAG_FK<>?))
   order by ii1_0.ID
   -- 0
 
@@ -1239,8 +1222,7 @@ sql, executed 1x:
   where ii1_0.ID in (select distinct ii2_0.ID
   from INVENTORY ii2_0
   left join INVENTORY_BOOKING b1_0 on ii2_0.ID=b1_0.INVENTORY_FK
-  left join STAFF obo1_0 on obo1_0.ID=b1_0.ON_BEHALF_OF_FK
-  where (obo1_0.ID<>?))
+  where (b1_0.ON_BEHALF_OF_FK<>?))
   order by ii1_0.ID
   -- 0
 
@@ -1253,8 +1235,7 @@ sql, executed 1x:
   where ii1_0.ID in (select distinct ii2_0.ID
   from INVENTORY ii2_0
   left join INVENTORY_BOOKING b1_0 on ii2_0.ID=b1_0.INVENTORY_FK
-  left join PROBAND p2_0 on p2_0.ID=b1_0.PROBAND_FK
-  where (p2_0.ID is not null))
+  where (b1_0.PROBAND_FK is not null))
   order by ii1_0.ID
 
 == inventory: inventory.bookings.trial.id IS_NOT_NULL
@@ -1266,8 +1247,7 @@ sql, executed 1x:
   where ii1_0.ID in (select distinct ii2_0.ID
   from INVENTORY ii2_0
   left join INVENTORY_BOOKING b1_0 on ii2_0.ID=b1_0.INVENTORY_FK
-  left join TRIAL t1_0 on t1_0.ID=b1_0.TRIAL_FK
-  where (t1_0.ID is not null))
+  where (b1_0.TRIAL_FK is not null))
   order by ii1_0.ID
 
 == inventory: inventory.bookings.course.id IS_NOT_NULL
@@ -1279,8 +1259,7 @@ sql, executed 1x:
   where ii1_0.ID in (select distinct ii2_0.ID
   from INVENTORY ii2_0
   left join INVENTORY_BOOKING b1_0 on ii2_0.ID=b1_0.INVENTORY_FK
-  left join COURSE c2_0 on c2_0.ID=b1_0.COURSE_FK
-  where (c2_0.ID is not null))
+  where (b1_0.COURSE_FK is not null))
   order by ii1_0.ID
 
 == inventory: inventory.statusEntries.start NE
@@ -1343,8 +1322,7 @@ sql, executed 1x:
   where ii1_0.ID in (select distinct ii2_0.ID
   from INVENTORY ii2_0
   left join INVENTORY_STATUS_ENTRY se1_0 on ii2_0.ID=se1_0.INVENTORY_FK
-  left join INVENTORY_STATUS_TYPE t1_0 on t1_0.ID=se1_0.TYPE_FK
-  where (t1_0.ID<>?))
+  where (se1_0.TYPE_FK<>?))
   order by ii1_0.ID
   -- 0
 
@@ -1394,8 +1372,7 @@ sql, executed 1x:
   from INVENTORY ii1_0
   where ii1_0.ID in (select distinct ii2_0.ID
   from INVENTORY ii2_0
-  left join users mu2_0 on mu2_0.ID=ii2_0.MODIFIED_USER_FK
-  where (mu2_0.ID<>?))
+  where (ii2_0.MODIFIED_USER_FK<>?))
   order by ii1_0.ID
   -- 0
 
@@ -1454,8 +1431,7 @@ sql, executed 1x:
   from MASS_MAIL mmi1_0
   where mmi1_0.ID in (select distinct mmi2_0.ID
   from MASS_MAIL mmi2_0
-  left join DEPARTMENT d2_0 on d2_0.ID=mmi2_0.DEPARTMENT_FK
-  where (d2_0.ID<>?))
+  where (mmi2_0.DEPARTMENT_FK<>?))
   order by mmi1_0.ID
   -- 0
 
@@ -1503,8 +1479,7 @@ sql, executed 1x:
   from MASS_MAIL mmi1_0
   where mmi1_0.ID in (select distinct mmi2_0.ID
   from MASS_MAIL mmi2_0
-  left join MASS_MAIL_STATUS_TYPE s2_0 on s2_0.ID=mmi2_0.STATUS_FK
-  where (s2_0.ID<>?))
+  where (mmi2_0.STATUS_FK<>?))
   order by mmi1_0.ID
   -- 0
 
@@ -1516,8 +1491,7 @@ sql, executed 1x:
   from MASS_MAIL mmi1_0
   where mmi1_0.ID in (select distinct mmi2_0.ID
   from MASS_MAIL mmi2_0
-  left join MASS_MAIL_TYPE t3_0 on t3_0.ID=mmi2_0.TYPE_FK
-  where (t3_0.ID<>?))
+  where (mmi2_0.TYPE_FK<>?))
   order by mmi1_0.ID
   -- 0
 
@@ -1529,8 +1503,7 @@ sql, executed 1x:
   from MASS_MAIL mmi1_0
   where mmi1_0.ID in (select distinct mmi2_0.ID
   from MASS_MAIL mmi2_0
-  left join TRIAL t3_0 on t3_0.ID=mmi2_0.TRIAL_FK
-  where (t3_0.ID is not null))
+  where (mmi2_0.TRIAL_FK is not null))
   order by mmi1_0.ID
 
 == massMail: massMail.probandListStates.id NE
@@ -1675,8 +1648,7 @@ sql, executed 1x:
   where mmi1_0.ID in (select distinct mmi2_0.ID
   from MASS_MAIL mmi2_0
   left join MASS_MAIL_RECIPIENT r1_0 on mmi2_0.ID=r1_0.MASS_MAIL_FK
-  left join PROBAND p1_0 on p1_0.ID=r1_0.PROBAND_FK
-  where (p1_0.ID is not null))
+  where (r1_0.PROBAND_FK is not null))
   order by mmi1_0.ID
 
 == massMail: massMail.description IS_NOT_NULL
@@ -2042,8 +2014,7 @@ sql, executed 1x:
   from MASS_MAIL mmi1_0
   where mmi1_0.ID in (select distinct mmi2_0.ID
   from MASS_MAIL mmi2_0
-  left join users mu2_0 on mu2_0.ID=mmi2_0.MODIFIED_USER_FK
-  where (mu2_0.ID<>?))
+  where (mmi2_0.MODIFIED_USER_FK<>?))
   order by mmi1_0.ID
   -- 0
 
@@ -2088,8 +2059,7 @@ sql, executed 1x:
   from PROBAND pi1_0
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
-  left join DEPARTMENT d2_0 on d2_0.ID=pi2_0.DEPARTMENT_FK
-  where (d2_0.ID<>?))
+  where (pi2_0.DEPARTMENT_FK<>?))
   order by pi1_0.ID
   -- 0
 sql, executed 1x:
@@ -2111,8 +2081,7 @@ sql, executed 1x:
   from PROBAND pi1_0
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
-  left join PROBAND_CATEGORY c2_0 on c2_0.ID=pi2_0.CATEGORY_FK
-  where (c2_0.ID<>?))
+  where (pi2_0.CATEGORY_FK<>?))
   order by pi1_0.ID
   -- 0
 sql, executed 1x:
@@ -2386,8 +2355,7 @@ sql, executed 1x:
   from PROBAND pi1_0
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
-  left join STAFF p2_0 on p2_0.ID=pi2_0.PHYSICIAN_FK
-  where (p2_0.ID is not null))
+  where (pi2_0.PHYSICIAN_FK is not null))
   order by pi1_0.ID
 sql, executed 1x:
   select pcpi1_0.{45 columns}
@@ -2438,8 +2406,7 @@ sql, executed 1x:
   from PROBAND pi1_0
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
-  left join PRIVACY_CONSENT_STATUS_TYPE pcs2_0 on pcs2_0.ID=pi2_0.PRIVACY_CONSENT_STATUS_FK
-  where (pcs2_0.ID<>?))
+  where (pi2_0.PRIVACY_CONSENT_STATUS_FK<>?))
   order by pi1_0.ID
   -- 0
 sql, executed 1x:
@@ -2959,8 +2926,7 @@ sql, executed 1x:
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   left join PROBAND_ADDRESS a1_0 on pi2_0.ID=a1_0.PROBAND_FK
-  left join ADDRESS_TYPE t1_0 on t1_0.ID=a1_0.TYPE_FK
-  where (t1_0.ID<>?))
+  where (a1_0.TYPE_FK<>?))
   order by pi1_0.ID
   -- 0
 sql, executed 1x:
@@ -3020,8 +2986,7 @@ sql, executed 1x:
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   left join INQUIRY_VALUE iv1_0 on pi2_0.ID=iv1_0.PROBAND_FK
-  left join INQUIRY i1_0 on i1_0.ID=iv1_0.INQUIRY_FK
-  where (i1_0.ID<>?))
+  where (iv1_0.INQUIRY_FK<>?))
   order by pi1_0.ID
   -- 0
 sql, executed 1x:
@@ -3040,8 +3005,7 @@ sql, executed 1x:
   from PROBAND pi2_0
   left join INQUIRY_VALUE iv1_0 on pi2_0.ID=iv1_0.PROBAND_FK
   left join INQUIRY i1_0 on i1_0.ID=iv1_0.INQUIRY_FK
-  left join INPUT_FIELD f1_0 on f1_0.ID=i1_0.FIELD_FK
-  where (f1_0.ID<>?))
+  where (i1_0.FIELD_FK<>?))
   order by pi1_0.ID
   -- 0
 sql, executed 1x:
@@ -3078,8 +3042,7 @@ sql, executed 1x:
   from PROBAND pi2_0
   left join INQUIRY_VALUE iv1_0 on pi2_0.ID=iv1_0.PROBAND_FK
   left join INQUIRY i1_0 on i1_0.ID=iv1_0.INQUIRY_FK
-  left join TRIAL t1_0 on t1_0.ID=i1_0.TRIAL_FK
-  where (t1_0.ID<>?))
+  where (i1_0.TRIAL_FK<>?))
   order by pi1_0.ID
   -- 0
 sql, executed 1x:
@@ -3097,8 +3060,7 @@ sql, executed 1x:
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   left join INQUIRY_VALUE iv1_0 on pi2_0.ID=iv1_0.PROBAND_FK
-  left join VISIT v1_0 on v1_0.ID=iv1_0.VISIT_FK
-  where (v1_0.ID is not null))
+  where (iv1_0.VISIT_FK is not null))
   order by pi1_0.ID
 sql, executed 1x:
   select pcpi1_0.{45 columns}
@@ -3146,8 +3108,7 @@ sql, executed 1x:
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   left join INQUIRY_VALUE iv1_0 on pi2_0.ID=iv1_0.PROBAND_FK
-  left join users mu2_0 on mu2_0.ID=iv1_0.MODIFIED_USER_FK
-  where (mu2_0.ID<>?))
+  where (iv1_0.MODIFIED_USER_FK<>?))
   order by pi1_0.ID
   -- 0
 sql, executed 1x:
@@ -3334,9 +3295,9 @@ sql, executed 1x:
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   left join INQUIRY_VALUE iv1_0 on pi2_0.ID=iv1_0.PROBAND_FK
-  left join INPUT_FIELD_VALUE v1_0 on v1_0.ID=iv1_0.VALUE_FK
-  left join input_field_value_selection sv1_0 on v1_0.ID=sv1_0.INPUT_FIELD_VALUES_FK
-  where (sv1_0.SELECTION_VALUES_FK<>?))
+  where (cast(exists (select 1
+  from input_field_value_selection _i
+  where _i.INPUT_FIELD_VALUES_FK = iv1_0.VALUE_FK and _i.SELECTION_VALUES_FK != ?) as boolean)))
   order by pi1_0.ID
   -- 0
 sql, executed 1x:
@@ -3375,10 +3336,9 @@ sql, executed 1x:
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   left join INQUIRY_VALUE iv1_0 on pi2_0.ID=iv1_0.PROBAND_FK
-  left join INPUT_FIELD_VALUE v1_0 on v1_0.ID=iv1_0.VALUE_FK
-  where (exists(select 1
-  from input_field_value_selection sv1_0
-  where v1_0.ID=sv1_0.INPUT_FIELD_VALUES_FK)))
+  where (cast(exists (select 1
+  from input_field_value_selection _i
+  where _i.INPUT_FIELD_VALUES_FK = iv1_0.VALUE_FK) as boolean)))
   order by pi1_0.ID
 sql, executed 1x:
   select pcpi1_0.{45 columns}
@@ -3396,8 +3356,7 @@ sql, executed 1x:
   from PROBAND pi2_0
   left join INQUIRY_VALUE iv1_0 on pi2_0.ID=iv1_0.PROBAND_FK
   left join INPUT_FIELD_VALUE v1_0 on v1_0.ID=iv1_0.VALUE_FK
-  left join FILE fv1_0 on fv1_0.ID=v1_0.FILE_VALUE_FK
-  where (fv1_0.ID is not null))
+  where (v1_0.FILE_VALUE_FK is not null))
   order by pi1_0.ID
 sql, executed 1x:
   select pcpi1_0.{45 columns}
@@ -3490,8 +3449,7 @@ sql, executed 1x:
   from PROBAND pi2_0
   left join PROBAND_LIST_ENTRY tp1_0 on pi2_0.ID=tp1_0.PROBAND_FK
   left join PROBAND_LIST_ENTRY_TAG_VALUE tv1_0 on tp1_0.ID=tv1_0.LIST_ENTRY_FK
-  left join PROBAND_LIST_ENTRY_TAG t1_0 on t1_0.ID=tv1_0.TAG_FK
-  where (t1_0.ID<>?))
+  where (tv1_0.TAG_FK<>?))
   order by pi1_0.ID
   -- 0
 sql, executed 1x:
@@ -3516,8 +3474,7 @@ sql, executed 1x:
   left join PROBAND_LIST_ENTRY tp1_0 on pi2_0.ID=tp1_0.PROBAND_FK
   left join PROBAND_LIST_ENTRY_TAG_VALUE tv1_0 on tp1_0.ID=tv1_0.LIST_ENTRY_FK
   left join PROBAND_LIST_ENTRY_TAG t1_0 on t1_0.ID=tv1_0.TAG_FK
-  left join INPUT_FIELD f1_0 on f1_0.ID=t1_0.FIELD_FK
-  where (f1_0.ID<>?))
+  where (t1_0.FIELD_FK<>?))
   order by pi1_0.ID
   -- 0
 sql, executed 1x:
@@ -3603,8 +3560,7 @@ sql, executed 1x:
   from PROBAND pi2_0
   left join PROBAND_LIST_ENTRY tp1_0 on pi2_0.ID=tp1_0.PROBAND_FK
   left join PROBAND_LIST_ENTRY_TAG_VALUE tv1_0 on tp1_0.ID=tv1_0.LIST_ENTRY_FK
-  left join users mu2_0 on mu2_0.ID=tv1_0.MODIFIED_USER_FK
-  where (mu2_0.ID<>?))
+  where (tv1_0.MODIFIED_USER_FK<>?))
   order by pi1_0.ID
   -- 0
 sql, executed 1x:
@@ -3808,9 +3764,9 @@ sql, executed 1x:
   from PROBAND pi2_0
   left join PROBAND_LIST_ENTRY tp1_0 on pi2_0.ID=tp1_0.PROBAND_FK
   left join PROBAND_LIST_ENTRY_TAG_VALUE tv1_0 on tp1_0.ID=tv1_0.LIST_ENTRY_FK
-  left join INPUT_FIELD_VALUE v1_0 on v1_0.ID=tv1_0.VALUE_FK
-  left join input_field_value_selection sv1_0 on v1_0.ID=sv1_0.INPUT_FIELD_VALUES_FK
-  where (sv1_0.SELECTION_VALUES_FK<>?))
+  where (cast(exists (select 1
+  from input_field_value_selection _i
+  where _i.INPUT_FIELD_VALUES_FK = tv1_0.VALUE_FK and _i.SELECTION_VALUES_FK != ?) as boolean)))
   order by pi1_0.ID
   -- 0
 sql, executed 1x:
@@ -3861,10 +3817,9 @@ sql, executed 1x:
   from PROBAND pi2_0
   left join PROBAND_LIST_ENTRY tp1_0 on pi2_0.ID=tp1_0.PROBAND_FK
   left join PROBAND_LIST_ENTRY_TAG_VALUE tv1_0 on tp1_0.ID=tv1_0.LIST_ENTRY_FK
-  left join INPUT_FIELD_VALUE v1_0 on v1_0.ID=tv1_0.VALUE_FK
-  where (exists(select 1
-  from input_field_value_selection sv1_0
-  where v1_0.ID=sv1_0.INPUT_FIELD_VALUES_FK)))
+  where (cast(exists (select 1
+  from input_field_value_selection _i
+  where _i.INPUT_FIELD_VALUES_FK = tv1_0.VALUE_FK) as boolean)))
   order by pi1_0.ID
 sql, executed 1x:
   select acpi1_0.{12 columns}
@@ -3888,8 +3843,7 @@ sql, executed 1x:
   left join PROBAND_LIST_ENTRY tp1_0 on pi2_0.ID=tp1_0.PROBAND_FK
   left join PROBAND_LIST_ENTRY_TAG_VALUE tv1_0 on tp1_0.ID=tv1_0.LIST_ENTRY_FK
   left join INPUT_FIELD_VALUE v1_0 on v1_0.ID=tv1_0.VALUE_FK
-  left join FILE fv1_0 on fv1_0.ID=v1_0.FILE_VALUE_FK
-  where (fv1_0.ID is not null))
+  where (v1_0.FILE_VALUE_FK is not null))
   order by pi1_0.ID
 
 == proband: proband.trialParticipations.tagValues.value.fileValue.fileName IS_NOT_NULL
@@ -3977,8 +3931,7 @@ sql, executed 1x:
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   left join PROBAND_TAG_VALUE tv1_0 on pi2_0.ID=tv1_0.PROBAND_FK
-  left join PROBAND_TAG t1_0 on t1_0.ID=tv1_0.TAG_FK
-  where (t1_0.ID<>?))
+  where (tv1_0.TAG_FK<>?))
   order by pi1_0.ID
   -- 0
 sql, executed 1x:
@@ -4015,8 +3968,7 @@ sql, executed 1x:
   from PROBAND pi2_0
   left join PROBAND_LIST_ENTRY tp1_0 on pi2_0.ID=tp1_0.PROBAND_FK
   left join ecrf_field_value ev1_0 on tp1_0.ID=ev1_0.LIST_ENTRY_FK
-  left join ecrf_field ef1_0 on ef1_0.ID=ev1_0.ECRF_FIELD_FK
-  where (ef1_0.ID<>?))
+  where (ev1_0.ECRF_FIELD_FK<>?))
   order by pi1_0.ID
   -- 0
 sql, executed 1x:
@@ -4036,8 +3988,7 @@ sql, executed 1x:
   left join PROBAND_LIST_ENTRY tp1_0 on pi2_0.ID=tp1_0.PROBAND_FK
   left join ecrf_field_value ev1_0 on tp1_0.ID=ev1_0.LIST_ENTRY_FK
   left join ecrf_field ef1_0 on ef1_0.ID=ev1_0.ECRF_FIELD_FK
-  left join INPUT_FIELD f1_0 on f1_0.ID=ef1_0.FIELD_FK
-  where (f1_0.ID<>?))
+  where (ef1_0.FIELD_FK<>?))
   order by pi1_0.ID
   -- 0
 sql, executed 1x:
@@ -4056,8 +4007,7 @@ sql, executed 1x:
   from PROBAND pi2_0
   left join PROBAND_LIST_ENTRY tp1_0 on pi2_0.ID=tp1_0.PROBAND_FK
   left join ecrf_field_value ev1_0 on tp1_0.ID=ev1_0.LIST_ENTRY_FK
-  left join VISIT v1_0 on v1_0.ID=ev1_0.VISIT_FK
-  where (v1_0.ID is not null))
+  where (ev1_0.VISIT_FK is not null))
   order by pi1_0.ID
 sql, executed 1x:
   select pcpi1_0.{45 columns}
@@ -4127,8 +4077,7 @@ sql, executed 1x:
   from PROBAND pi2_0
   left join PROBAND_LIST_ENTRY tp1_0 on pi2_0.ID=tp1_0.PROBAND_FK
   left join ecrf_field_value ev1_0 on tp1_0.ID=ev1_0.LIST_ENTRY_FK
-  left join users mu2_0 on mu2_0.ID=ev1_0.MODIFIED_USER_FK
-  where (mu2_0.ID<>?))
+  where (ev1_0.MODIFIED_USER_FK<>?))
   order by pi1_0.ID
   -- 0
 sql, executed 1x:
@@ -4312,9 +4261,9 @@ sql, executed 1x:
   from PROBAND pi2_0
   left join PROBAND_LIST_ENTRY tp1_0 on pi2_0.ID=tp1_0.PROBAND_FK
   left join ecrf_field_value ev1_0 on tp1_0.ID=ev1_0.LIST_ENTRY_FK
-  left join INPUT_FIELD_VALUE v1_0 on v1_0.ID=ev1_0.VALUE_FK
-  left join input_field_value_selection sv1_0 on v1_0.ID=sv1_0.INPUT_FIELD_VALUES_FK
-  where (sv1_0.SELECTION_VALUES_FK<>?))
+  where (cast(exists (select 1
+  from input_field_value_selection _i
+  where _i.INPUT_FIELD_VALUES_FK = ev1_0.VALUE_FK and _i.SELECTION_VALUES_FK != ?) as boolean)))
   order by pi1_0.ID
   -- 0
 
@@ -4345,10 +4294,9 @@ sql, executed 1x:
   from PROBAND pi2_0
   left join PROBAND_LIST_ENTRY tp1_0 on pi2_0.ID=tp1_0.PROBAND_FK
   left join ecrf_field_value ev1_0 on tp1_0.ID=ev1_0.LIST_ENTRY_FK
-  left join INPUT_FIELD_VALUE v1_0 on v1_0.ID=ev1_0.VALUE_FK
-  where (exists(select 1
-  from input_field_value_selection sv1_0
-  where v1_0.ID=sv1_0.INPUT_FIELD_VALUES_FK)))
+  where (cast(exists (select 1
+  from input_field_value_selection _i
+  where _i.INPUT_FIELD_VALUES_FK = ev1_0.VALUE_FK) as boolean)))
   order by pi1_0.ID
 
 == proband: proband.trialParticipations.ecrfValues.value.fileValue.id IS_NOT_NULL
@@ -4362,8 +4310,7 @@ sql, executed 1x:
   left join PROBAND_LIST_ENTRY tp1_0 on pi2_0.ID=tp1_0.PROBAND_FK
   left join ecrf_field_value ev1_0 on tp1_0.ID=ev1_0.LIST_ENTRY_FK
   left join INPUT_FIELD_VALUE v1_0 on v1_0.ID=ev1_0.VALUE_FK
-  left join FILE fv1_0 on fv1_0.ID=v1_0.FILE_VALUE_FK
-  where (fv1_0.ID is not null))
+  where (v1_0.FILE_VALUE_FK is not null))
   order by pi1_0.ID
 
 == proband: proband.trialParticipations.ecrfValues.value.fileValue.fileName IS_NOT_NULL
@@ -4451,8 +4398,7 @@ sql, executed 1x:
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   left join PROBAND_CONTACT_DETAIL_VALUE cdv1_0 on pi2_0.ID=cdv1_0.PROBAND_FK
-  left join CONTACT_DETAIL_TYPE t1_0 on t1_0.ID=cdv1_0.TYPE_FK
-  where (t1_0.ID<>?))
+  where (cdv1_0.TYPE_FK<>?))
   order by pi1_0.ID
   -- 0
 sql, executed 1x:
@@ -4506,8 +4452,7 @@ sql, executed 1x:
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   left join MASS_MAIL_RECIPIENT mmr1_0 on pi2_0.ID=mmr1_0.PROBAND_FK
-  left join MASS_MAIL mm1_0 on mm1_0.ID=mmr1_0.MASS_MAIL_FK
-  where (mm1_0.ID<>?))
+  where (mmr1_0.MASS_MAIL_FK<>?))
   order by pi1_0.ID
   -- 0
 sql, executed 1x:
@@ -4530,8 +4475,7 @@ sql, executed 1x:
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   left join PROBAND_LIST_ENTRY tp1_0 on pi2_0.ID=tp1_0.PROBAND_FK
-  left join TRIAL t1_0 on t1_0.ID=tp1_0.TRIAL_FK
-  where (t1_0.ID<>?))
+  where (tp1_0.TRIAL_FK<>?))
   order by pi1_0.ID
   -- 0
 sql, executed 1x:
@@ -4554,8 +4498,7 @@ sql, executed 1x:
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   left join PROBAND_LIST_ENTRY tp1_0 on pi2_0.ID=tp1_0.PROBAND_FK
-  left join PROBAND_GROUP g1_0 on g1_0.ID=tp1_0.GROUP_FK
-  where (g1_0.ID is not null))
+  where (tp1_0.GROUP_FK is not null))
   order by pi1_0.ID
 sql, executed 1x:
   select acpi1_0.{12 columns}
@@ -4578,8 +4521,7 @@ sql, executed 1x:
   from PROBAND pi2_0
   left join PROBAND_LIST_ENTRY tp1_0 on pi2_0.ID=tp1_0.PROBAND_FK
   left join PROBAND_LIST_STATUS_ENTRY ls1_0 on ls1_0.ID=tp1_0.LAST_STATUS_FK
-  left join PROBAND_LIST_STATUS_TYPE s1_0 on s1_0.ID=ls1_0.STATUS_FK
-  where (s1_0.ID<>?))
+  where (ls1_0.STATUS_FK<>?))
   order by pi1_0.ID
   -- 0
 sql, executed 1x:
@@ -4774,8 +4716,7 @@ sql, executed 1x:
   from PROBAND pi1_0
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
-  left join users mu2_0 on mu2_0.ID=pi2_0.MODIFIED_USER_FK
-  where (mu2_0.ID<>?))
+  where (pi2_0.MODIFIED_USER_FK<>?))
   order by pi1_0.ID
   -- 0
 sql, executed 1x:
@@ -4862,8 +4803,7 @@ sql, executed 1x:
   from STAFF si1_0
   where si1_0.ID in (select distinct si2_0.ID
   from STAFF si2_0
-  left join DEPARTMENT d2_0 on d2_0.ID=si2_0.DEPARTMENT_FK
-  where (d2_0.ID<>?))
+  where (si2_0.DEPARTMENT_FK<>?))
   order by si1_0.ID
   -- 0
 sql, executed 1x:
@@ -4885,8 +4825,7 @@ sql, executed 1x:
   from STAFF si1_0
   where si1_0.ID in (select distinct si2_0.ID
   from STAFF si2_0
-  left join STAFF_CATEGORY c2_0 on c2_0.ID=si2_0.CATEGORY_FK
-  where (c2_0.ID<>?))
+  where (si2_0.CATEGORY_FK<>?))
   order by si1_0.ID
   -- 0
 sql, executed 1x:
@@ -5108,8 +5047,7 @@ sql, executed 1x:
   from STAFF si1_0
   where si1_0.ID in (select distinct si2_0.ID
   from STAFF si2_0
-  left join STAFF p2_0 on p2_0.ID=si2_0.PARENT_FK
-  where (p2_0.ID is not null))
+  where (si2_0.PARENT_FK is not null))
   order by si1_0.ID
 sql, executed 1x:
   select ocpi1_0.{4 columns}
@@ -5131,8 +5069,7 @@ sql, executed 1x:
   where si1_0.ID in (select distinct si2_0.ID
   from STAFF si2_0
   left join TEAM_MEMBER tm1_0 on si2_0.ID=tm1_0.STAFF_FK
-  left join TRIAL t1_0 on t1_0.ID=tm1_0.TRIAL_FK
-  where (t1_0.ID<>?))
+  where (tm1_0.TRIAL_FK<>?))
   order by si1_0.ID
   -- 0
 sql, executed 1x:
@@ -5150,8 +5087,7 @@ sql, executed 1x:
   where si1_0.ID in (select distinct si2_0.ID
   from STAFF si2_0
   left join COURSE_PARTICIPATION_STATUS_ENTRY p2_0 on si2_0.ID=p2_0.STAFF_FK
-  left join COURSE c2_0 on c2_0.ID=p2_0.COURSE_FK
-  where (c2_0.ID<>?))
+  where (p2_0.COURSE_FK<>?))
   order by si1_0.ID
   -- 0
 sql, executed 1x:
@@ -5170,8 +5106,7 @@ sql, executed 1x:
   from STAFF si2_0
   left join COURSE_PARTICIPATION_STATUS_ENTRY p2_0 on si2_0.ID=p2_0.STAFF_FK
   left join COURSE c2_0 on c2_0.ID=p2_0.COURSE_FK
-  left join COURSE_CATEGORY c3_0 on c3_0.ID=c2_0.CATEGORY_FK
-  where (c3_0.ID<>?))
+  where (c2_0.CATEGORY_FK<>?))
   order by si1_0.ID
   -- 0
 sql, executed 1x:
@@ -5190,8 +5125,7 @@ sql, executed 1x:
   from STAFF si2_0
   left join COURSE_PARTICIPATION_STATUS_ENTRY p2_0 on si2_0.ID=p2_0.STAFF_FK
   left join COURSE c2_0 on c2_0.ID=p2_0.COURSE_FK
-  left join TRIAL t1_0 on t1_0.ID=c2_0.TRIAL_FK
-  where (t1_0.ID is not null))
+  where (c2_0.TRIAL_FK is not null))
   order by si1_0.ID
 sql, executed 1x:
   select pcpi1_0.{22 columns}
@@ -5277,8 +5211,7 @@ sql, executed 1x:
   where si1_0.ID in (select distinct si2_0.ID
   from STAFF si2_0
   left join CV_POSITION cp1_0 on si2_0.ID=cp1_0.STAFF_FK
-  left join CV_SECTION s1_0 on s1_0.ID=cp1_0.SECTION_FK
-  where (s1_0.ID<>?))
+  where (cp1_0.SECTION_FK<>?))
   order by si1_0.ID
   -- 0
 sql, executed 1x:
@@ -5314,8 +5247,7 @@ sql, executed 1x:
   where si1_0.ID in (select distinct si2_0.ID
   from STAFF si2_0
   left join STAFF_TAG_VALUE tv1_0 on si2_0.ID=tv1_0.STAFF_FK
-  left join STAFF_TAG t1_0 on t1_0.ID=tv1_0.TAG_FK
-  where (t1_0.ID<>?))
+  where (tv1_0.TAG_FK<>?))
   order by si1_0.ID
   -- 0
 sql, executed 1x:
@@ -5363,8 +5295,7 @@ sql, executed 1x:
   where si1_0.ID in (select distinct si2_0.ID
   from STAFF si2_0
   left join STAFF_CONTACT_DETAIL_VALUE cdv1_0 on si2_0.ID=cdv1_0.STAFF_FK
-  left join CONTACT_DETAIL_TYPE t1_0 on t1_0.ID=cdv1_0.TYPE_FK
-  where (t1_0.ID<>?))
+  where (cdv1_0.TYPE_FK<>?))
   order by si1_0.ID
   -- 0
 sql, executed 1x:
@@ -5497,8 +5428,7 @@ sql, executed 1x:
   where si1_0.ID in (select distinct si2_0.ID
   from STAFF si2_0
   left join STAFF_STATUS_ENTRY se1_0 on si2_0.ID=se1_0.STAFF_FK
-  left join STAFF_STATUS_TYPE t1_0 on t1_0.ID=se1_0.TYPE_FK
-  where (t1_0.ID<>?))
+  where (se1_0.TYPE_FK<>?))
   order by si1_0.ID
   -- 0
 sql, executed 1x:
@@ -5535,8 +5465,7 @@ sql, executed 1x:
   where si1_0.ID in (select distinct si2_0.ID
   from STAFF si2_0
   left join DUTY_ROSTER_TURN drt1_0 on si2_0.ID=drt1_0.STAFF_FK
-  left join TRIAL t1_0 on t1_0.ID=drt1_0.TRIAL_FK
-  where (t1_0.ID is not null))
+  where (drt1_0.TRIAL_FK is not null))
   order by si1_0.ID
 sql, executed 1x:
   select pcpi1_0.{22 columns}
@@ -5648,8 +5577,7 @@ sql, executed 1x:
   from STAFF si1_0
   where si1_0.ID in (select distinct si2_0.ID
   from STAFF si2_0
-  left join users mu2_0 on mu2_0.ID=si2_0.MODIFIED_USER_FK
-  where (mu2_0.ID<>?))
+  where (si2_0.MODIFIED_USER_FK<>?))
   order by si1_0.ID
   -- 0
 sql, executed 1x:
@@ -5706,8 +5634,7 @@ sql, executed 1x:
   from TRIAL ti1_0
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
-  left join DEPARTMENT d2_0 on d2_0.ID=ti2_0.DEPARTMENT_FK
-  where (d2_0.ID<>?))
+  where (ti2_0.DEPARTMENT_FK<>?))
   order by ti1_0.ID
   -- 0
 
@@ -5731,8 +5658,7 @@ sql, executed 1x:
   from TRIAL ti1_0
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
-  left join TRIAL_STATUS_TYPE s3_0 on s3_0.ID=ti2_0.STATUS_FK
-  where (s3_0.ID<>?))
+  where (ti2_0.STATUS_FK<>?))
   order by ti1_0.ID
   -- 0
 
@@ -5744,8 +5670,7 @@ sql, executed 1x:
   from TRIAL ti1_0
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
-  left join TRIAL_TYPE t2_0 on t2_0.ID=ti2_0.TYPE_FK
-  where (t2_0.ID<>?))
+  where (ti2_0.TYPE_FK<>?))
   order by ti1_0.ID
   -- 0
 
@@ -5757,8 +5682,7 @@ sql, executed 1x:
   from TRIAL ti1_0
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
-  left join SPONSORING_TYPE s3_0 on s3_0.ID=ti2_0.SPONSORING_FK
-  where (s3_0.ID<>?))
+  where (ti2_0.SPONSORING_FK<>?))
   order by ti1_0.ID
   -- 0
 
@@ -5887,8 +5811,7 @@ sql, executed 1x:
   from TRIAL ti1_0
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
-  left join SURVEY_STATUS_TYPE ss2_0 on ss2_0.ID=ti2_0.SURVEY_STATUS_FK
-  where (ss2_0.ID<>?))
+  where (ti2_0.SURVEY_STATUS_FK<>?))
   order by ti1_0.ID
   -- 0
 
@@ -5901,8 +5824,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   left join TEAM_MEMBER m1_0 on ti2_0.ID=m1_0.TRIAL_FK
-  left join STAFF s3_0 on s3_0.ID=m1_0.STAFF_FK
-  where (s3_0.ID<>?))
+  where (m1_0.STAFF_FK<>?))
   order by ti1_0.ID
   -- 0
 
@@ -5915,8 +5837,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   left join TEAM_MEMBER m1_0 on ti2_0.ID=m1_0.TRIAL_FK
-  left join TEAM_MEMBER_ROLE r1_0 on r1_0.ID=m1_0.ROLE_FK
-  where (r1_0.ID<>?))
+  where (m1_0.ROLE_FK<>?))
   order by ti1_0.ID
   -- 0
 
@@ -5981,8 +5902,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   left join PROBAND_LIST_ENTRY ple1_0 on ti2_0.ID=ple1_0.TRIAL_FK
-  left join PROBAND p1_0 on p1_0.ID=ple1_0.PROBAND_FK
-  where (p1_0.ID<>?))
+  where (ple1_0.PROBAND_FK<>?))
   order by ti1_0.ID
   -- 0
 
@@ -6021,8 +5941,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   left join TRIAL_TAG_VALUE tv1_0 on ti2_0.ID=tv1_0.TRIAL_FK
-  left join TRIAL_TAG t2_0 on t2_0.ID=tv1_0.TAG_FK
-  where (t2_0.ID<>?))
+  where (tv1_0.TAG_FK<>?))
   order by ti1_0.ID
   -- 0
 
@@ -6097,8 +6016,7 @@ sql, executed 1x:
   from TRIAL ti1_0
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
-  left join users mu2_0 on mu2_0.ID=ti2_0.MODIFIED_USER_FK
-  where (mu2_0.ID<>?))
+  where (ti2_0.MODIFIED_USER_FK<>?))
   order by ti1_0.ID
   -- 0
 
@@ -6239,8 +6157,7 @@ sql, executed 1x:
   from users ui1_0
   where ui1_0.ID in (select distinct ui2_0.ID
   from users ui2_0
-  left join DEPARTMENT d2_0 on d2_0.ID=ui2_0.DEPARTMENT_FK
-  where (d2_0.ID<>?))
+  where (ui2_0.DEPARTMENT_FK<>?))
   order by ui1_0.ID
   -- 0
 sql, executed 1x:
@@ -6314,8 +6231,7 @@ sql, executed 1x:
   from users ui1_0
   where ui1_0.ID in (select distinct ui2_0.ID
   from users ui2_0
-  left join users p2_0 on p2_0.ID=ui2_0.PARENT_FK
-  where (p2_0.ID is not null))
+  where (ui2_0.PARENT_FK is not null))
   order by ui1_0.ID
 sql, executed 1x:
   select kpi1_0.{10 columns}
@@ -6455,8 +6371,7 @@ sql, executed 1x:
   from users ui1_0
   where ui1_0.ID in (select distinct ui2_0.ID
   from users ui2_0
-  left join STAFF i2_0 on i2_0.ID=ui2_0.IDENTITY_FK
-  where (i2_0.ID is not null))
+  where (ui2_0.IDENTITY_FK is not null))
   order by ui1_0.ID
 sql, executed 1x:
   select kpi1_0.{10 columns}
@@ -6479,8 +6394,7 @@ sql, executed 1x:
   where ui1_0.ID in (select distinct ui2_0.ID
   from users ui2_0
   left join STAFF i2_0 on i2_0.ID=ui2_0.IDENTITY_FK
-  left join STAFF_CATEGORY c1_0 on c1_0.ID=i2_0.CATEGORY_FK
-  where (c1_0.ID<>?))
+  where (i2_0.CATEGORY_FK<>?))
   order by ui1_0.ID
   -- 0
 sql, executed 1x:
@@ -6703,8 +6617,7 @@ sql, executed 1x:
   from users ui1_0
   where ui1_0.ID in (select distinct ui2_0.ID
   from users ui2_0
-  left join users mu2_0 on mu2_0.ID=ui2_0.MODIFIED_USER_FK
-  where (mu2_0.ID is not null))
+  where (ui2_0.MODIFIED_USER_FK is not null))
   order by ui1_0.ID
 
 == user: user.locale NE

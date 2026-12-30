@@ -20,8 +20,7 @@ sql, executed 1x:
   from COURSE ci1_0
   where ci1_0.ID in (select distinct ci2_0.ID
   from COURSE ci2_0
-  left join COURSE_CATEGORY c2_0 on c2_0.ID=ci2_0.CATEGORY_FK
-  where (c2_0.ID=? or ci2_0.ID=?))
+  where (ci2_0.CATEGORY_FK=? or ci2_0.ID=?))
   order by ci1_0.ID
   -- 6003, 5003
 
@@ -47,16 +46,14 @@ sql, executed 1x:
   select count(*)
   from (select distinct ci1_0.ID
   from COURSE ci1_0
-  left join COURSE_CATEGORY c1_0 on c1_0.ID=ci1_0.CATEGORY_FK
-  where (c1_0.ID=? or ci1_0.ID=?)) resultset1_0(c0)
+  where (ci1_0.CATEGORY_FK=? or ci1_0.ID=?)) resultset1_0(c0)
   -- 6003, 5003
 sql, executed 1x:
   select ci1_0.{29 columns}
   from COURSE ci1_0
   where ci1_0.ID in (select distinct ci2_0.ID
   from COURSE ci2_0
-  left join COURSE_CATEGORY c2_0 on c2_0.ID=ci2_0.CATEGORY_FK
-  where (c2_0.ID=? or ci2_0.ID=?))
+  where (ci2_0.CATEGORY_FK=? or ci2_0.ID=?))
   order by ci1_0.NAME,ci1_0.ID
   offset ? rows
   fetch first ? rows only
@@ -534,8 +531,7 @@ sql, executed 1x:
   select count(*)
   from (select distinct ci1_0.ID
   from COURSE ci1_0
-  left join COURSE_CATEGORY c1_0 on c1_0.ID=ci1_0.CATEGORY_FK
-  where (c1_0.ID=? or ci1_0.ID=?)) resultset1_0(c0)
+  where (ci1_0.CATEGORY_FK=? or ci1_0.ID=?)) resultset1_0(c0)
   -- 6003, 5003
 
 == getPrecedingCoursesCount: two
