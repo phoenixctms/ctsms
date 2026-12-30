@@ -376,19 +376,7 @@ public class LogonConcurrencyTest {
 	public void testLogonWithReplacedPassword() throws Exception {
 		CountDownLatch locked = new CountDownLatch(1);
 		CountDownLatch waiting = new CountDownLatch(1);
-		Future<?> change = startTransaction(() -> {
-			User user = FinderTestBase.getDao(UserDao.class).load(USER, LockMode.PESSIMISTIC_WRITE);
-			locked.countDown();
-			await(waiting);
-			Password former = FinderTestBase.getDao(PasswordDao.class).findLastPassword(USER);
-			Password password = Password.Factory.newInstance();
-			CryptoUtil.encryptPasswords(password, "another", CryptoUtil.getDepartmentPasswordKey(user.getDepartment(), DEPARTMENT_PASSWORD), null);
-			password.setTimestamp(new Timestamp(System.currentTimeMillis()));
-			password.setUser(user);
-			password.setPreviousPassword(former);
-			FinderTestBase.getDao(PasswordDao.class).create(password);
-			CryptoUtil.clearFormerPassword(former);
-		});
+		Future<?> change = replacePassword(locked, waiting);
 		await(locked);
 		Future<?> logon = startTransaction(() -> Assert.assertEquals(logon(USER, RIGHT), AuthenticationExceptionCodes.WRONG_PASSWORD));
 		awaitWaiting();
@@ -445,5 +433,49 @@ public class LogonConcurrencyTest {
 		Assert.assertEquals(Collections.frequency(outcome, "null"), LIMIT, outcome.toString());
 		Assert.assertEquals(Collections.frequency(outcome, AuthenticationExceptionCodes.SUCCESSFUL_LOGON_LIMIT_EXCEEDED), CALLS - LIMIT, outcome.toString());
 		Assert.assertEquals(getCount("successful_logons"), LIMIT);
+	}
+
+	private Future<?> replacePassword(CountDownLatch locked, CountDownLatch waiting) throws Exception {
+		return startTransaction(() -> {
+			User user = FinderTestBase.getDao(UserDao.class).load(USER, LockMode.PESSIMISTIC_WRITE);
+			locked.countDown();
+			await(waiting);
+			Password former = FinderTestBase.getDao(PasswordDao.class).findLastPassword(USER);
+			Password password = Password.Factory.newInstance();
+			CryptoUtil.encryptPasswords(password, "another", CryptoUtil.getDepartmentPasswordKey(user.getDepartment(), DEPARTMENT_PASSWORD), null);
+			password.setTimestamp(new Timestamp(System.currentTimeMillis()));
+			password.setUser(user);
+			password.setPreviousPassword(former);
+			FinderTestBase.getDao(PasswordDao.class).create(password);
+			CryptoUtil.clearFormerPassword(former);
+		});
+	}
+
+	/**
+	 * The limit is reached for the password of the JWT, and the password is replaced while the logon waits to be sure: the
+	 * JWT is not one of the new password.
+	 */
+	@Test
+	public void testLogonWithTokenOfReplacedPassword() throws Exception {
+		AuthenticationVO auth = getAuth(USER, null);
+		auth.setUsername(null);
+		complete(startTransaction(() -> auth.setJwt(FinderTestBase.getBean(ToolsServiceImpl.class).issueJwt(getAuth(USER, RIGHT), 60l, null))));
+		execute("update password set limit_logons = true, max_successful_logons = 1 where user_fk = " + USER);
+		CountDownLatch locked = new CountDownLatch(1);
+		CountDownLatch waiting = new CountDownLatch(1);
+		Future<?> change = replacePassword(locked, waiting);
+		await(locked);
+		Future<?> logon = startTransaction(() -> {
+			try {
+				FinderTestBase.getBean(ToolsServiceImpl.class).logon(auth, false, null);
+				Assert.fail("logon with the JWT of the former password");
+			} catch (AuthenticationException e) {
+				Assert.assertEquals(e.getErrorCode(), AuthenticationExceptionCodes.INVALID_JWT);
+			}
+		});
+		awaitWaiting();
+		waiting.countDown();
+		complete(change, logon);
+		Assert.assertEquals(query("select successful_logons from password where user_fk = " + USER + " and previous_password_fk is not null"), 0);
 	}
 }

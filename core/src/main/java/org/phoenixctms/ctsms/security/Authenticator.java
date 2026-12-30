@@ -359,24 +359,17 @@ public class Authenticator {
 		public Password count() throws AuthenticationException {
 			UserContext userContext = CoreUtil.getUserContext();
 			AuthenticationType authMethod = user.getAuthMethod();
-			Password checkedPassword = password;
-			if (!lock(false)) {
-				if (userContext.isJwtLogin()) {
-					if (!checkedPassword.equals(password)) {
-						throw createInvalidJwtException(auth);
+			if (!lock(false) && !userContext.isJwtLogin()) {
+				PasswordKeys keys = checkLocalPassword(password, userContext.getPlainPassword());
+				if (keys == null) {
+					if (!AuthenticationType.LDAP.equals(authMethod)) {
+						checkLogonLimitations(password, true);
+						countWrongPassword();
 					}
-				} else {
-					PasswordKeys keys = checkLocalPassword(password, userContext.getPlainPassword());
-					if (keys == null) {
-						if (!AuthenticationType.LDAP.equals(authMethod)) {
-							checkLogonLimitations(password, true);
-							countWrongPassword();
-						}
-						throw L10nUtil.initAuthenticationException(AuthenticationType.LOCAL.equals(authMethod) ? AuthenticationExceptionCodes.WRONG_PASSWORD
-								: AuthenticationExceptionCodes.WRONG_LOCAL_PASSWORD, obfuscateWrongPassword(userContext.getPlainPassword()));
-					}
-					userContext.setPasswordKeys(keys);
+					throw L10nUtil.initAuthenticationException(AuthenticationType.LOCAL.equals(authMethod) ? AuthenticationExceptionCodes.WRONG_PASSWORD
+							: AuthenticationExceptionCodes.WRONG_LOCAL_PASSWORD, obfuscateWrongPassword(userContext.getPlainPassword()));
 				}
+				userContext.setPasswordKeys(keys);
 			}
 			if (!AuthenticationType.LDAP.equals(authMethod)) {
 				checkLogonLimitations(password, true);
@@ -411,7 +404,7 @@ public class Authenticator {
 		 * @param changesUser whether the login is going to store a new password or key pair after it
 		 * @return false if the password is not the one that was checked any more: it has to be checked again
 		 */
-		private boolean lock(boolean changesUser) {
+		private boolean lock(boolean changesUser) throws AuthenticationException {
 			if (locked) {
 				return true;
 			}
@@ -426,7 +419,11 @@ public class Authenticator {
 			boolean unchanged = Arrays.equals(passwordHash, password.getPasswordHash())
 					&& Arrays.equals(encryptedDepartmentPassword, password.getEncryptedDepartmentPassword());
 			if (!unchanged && CryptoUtil.isCleared(password)) {
-				// not the last one any more, see CryptoUtil.clearFormerPassword
+				// not the last one any more, see CryptoUtil.clearFormerPassword. A JWT and a remembered device belong to that one
+				if (CoreUtil.getUserContext().isJwtLogin()) {
+					throw createInvalidJwtException(auth);
+				}
+				CoreUtil.getUserContext().setTrustedDevice(false);
 				password = passwordDao.findLastPassword(user.getId());
 				passwordDao.refresh(password, LockMode.PESSIMISTIC_WRITE);
 				CoreUtil.getUserContext().setLastPassword(password);
@@ -872,7 +869,7 @@ public class Authenticator {
 			// not if the password was changed during this login, which seals the key pairs again: once more under the lock that
 			// takes. A query on the users saves the pending changes first (see replaceOutdatedKeyPair)
 			userDao.searchUniqueName(UserDao.TRANSFORM_NONE, user.getName());
-			userDao.refresh(user, LockMode.PESSIMISTIC_WRITE);
+			userDao.refresh(user, LockMode.PESSIMISTIC_READ);
 			if (!lastPassword.equals(passwordDao.findLastPassword(user.getId()))) {
 				return true;
 			}
