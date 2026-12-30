@@ -182,6 +182,8 @@ public final class QueryUtil {
 	}
 	private final static String HQL_ALIAS_PREFIX = "_";
 	private final static String ITEM_ID_REGEXP = "\\.id (!?=) \\?";
+	// not the plain ID: for a page, PostgreSQL would read the records in the order of the index and look each up in the result set, until the page is full
+	private final static String ORDER_BY_ID_HQL = "_root.id + 0";
 	private final static String HQL_ALIAS_START = "(?<![\\w.])";
 	private final static String HQL_ASSOCIATION_PATH_SEPARATOR = ".";
 	private final static String ID_PROPERTY_NAME = "id";
@@ -1208,11 +1210,13 @@ public final class QueryUtil {
 				// a path in the "order by" alone is an inner join, without the records that have no such other record:
 				hqlQuery.append(" left join _root.").append(sortField, 0, path).append(" _sort");
 				orderBy = "_sort" + sortField.substring(path) + direction + ", _root.id";
+			} else if (ID_PROPERTY_NAME.equals(sortField)) {
+				orderBy = ORDER_BY_ID_HQL + direction;
 			} else {
-				orderBy = "_root." + sortField + direction + (ID_PROPERTY_NAME.equals(sortField) ? "" : ", _root.id");
+				orderBy = "_root." + sortField + direction + ", _root.id";
 			}
 		} else {
-			orderBy = "_root.id";
+			orderBy = ORDER_BY_ID_HQL;
 		}
 		hqlQuery.append(" where _root.id in (").append(idQuery).append(") order by ").append(orderBy);
 		Query query = session.createQuery(numberParameters(hqlQuery.toString()), rootEntityClass);
