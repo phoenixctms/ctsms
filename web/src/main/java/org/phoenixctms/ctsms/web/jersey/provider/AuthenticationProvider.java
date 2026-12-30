@@ -1,12 +1,12 @@
 package org.phoenixctms.ctsms.web.jersey.provider;
 
-import java.lang.reflect.Type;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Supplier;
 
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.HttpHeaders;
-import javax.ws.rs.ext.Provider;
+import javax.ws.rs.core.UriInfo;
 
 import org.phoenixctms.ctsms.js.JsUtil;
 import org.phoenixctms.ctsms.util.CommonUtil;
@@ -18,45 +18,27 @@ import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 
-import com.sun.jersey.api.core.HttpContext;
-import com.sun.jersey.core.spi.component.ComponentContext;
-import com.sun.jersey.core.spi.component.ComponentScope;
-import com.sun.jersey.server.impl.inject.AbstractHttpContextInjectable;
-import com.sun.jersey.spi.inject.Injectable;
-import com.sun.jersey.spi.inject.InjectableProvider;
 
-@Provider
-public class AuthenticationProvider
-		extends AbstractHttpContextInjectable<AuthenticationVO>
-		implements InjectableProvider<Context, Type> {
+/**
+ * The user of a call, for the fields and parameters of the resources annotated with @Context.
+ */
+public class AuthenticationProvider implements Supplier<AuthenticationVO> {
 
 	private final static String BASIC_AUTHENTICATION_SCHEME = "Basic";
 	private final static String BEARER_AUTHENTICATION_SCHEME = "Bearer";
 	@Context
 	javax.servlet.http.HttpServletRequest request;
+	@Context
+	HttpHeaders headers;
+	@Context
+	UriInfo uriInfo;
 
-	@Override
-	public Injectable<AuthenticationVO> getInjectable(ComponentContext ic, Context a, Type c) {
-		if (c.equals(AuthenticationVO.class)) {
-			return this;
-		}
-		return null;
-	}
-
-	@Override
-	public ComponentScope getScope() {
-		return ComponentScope.PerRequest;
-	}
-
-	private static String getDutyRosterIcsJwtQueryParam(HttpContext c) {
-		if (c == null || c.getUriInfo() == null) {
-			return null;
-		}
-		String path = c.getUriInfo().getPath();
+	private String getDutyRosterIcsJwtQueryParam() {
+		String path = uriInfo.getPath();
 		if (path == null || !path.contains("dutyrosterturn") || !path.endsWith("ics")) {
 			return null;
 		}
-		return c.getUriInfo().getQueryParameters().getFirst(WebUtil.JWT_QUERY_PARAM);
+		return uriInfo.getQueryParameters().getFirst(WebUtil.JWT_QUERY_PARAM);
 	}
 
 	/**
@@ -64,10 +46,10 @@ public class AuthenticationProvider
 	 * (status types etc.) in place of the user's locale. A header without a supported
 	 * language (or a malformed one) is ignored, so the user's locale applies.
 	 */
-	private static String getAcceptLanguage(HttpContext c) {
+	private String getAcceptLanguage() {
 		List<Locale> locales;
 		try {
-			locales = c.getRequest().getAcceptableLanguages();
+			locales = headers.getAcceptableLanguages();
 		} catch (RuntimeException e) {
 			return null;
 		}
@@ -75,14 +57,14 @@ public class AuthenticationProvider
 	}
 
 	@Override
-	public AuthenticationVO getValue(HttpContext c) {
-		AuthenticationVO result = getAuthentication(c);
-		result.setLocale(getAcceptLanguage(c));
+	public AuthenticationVO get() {
+		AuthenticationVO result = getAuthentication();
+		result.setLocale(getAcceptLanguage());
 		return result;
 	}
 
-	private AuthenticationVO getAuthentication(HttpContext c) {
-		String authHeaderValue = c.getRequest().getHeaderValue(HttpHeaders.AUTHORIZATION);
+	private AuthenticationVO getAuthentication() {
+		String authHeaderValue = headers.getHeaderString(HttpHeaders.AUTHORIZATION);
 		String host = WebUtil.getRemoteHost(request);
 		boolean otpRequired = Settings.getBoolean(SettingCodes.API_TRUSTED_HOST_2FA_REQUIRED, Bundle.SETTINGS, DefaultSettings.API_TRUSTED_HOST_2FA_REQUIRED)
 				|| !WebUtil.isTrustedHost(request);
@@ -101,7 +83,7 @@ public class AuthenticationProvider
 				return result;
 			}
 		}
-		String jwt = getDutyRosterIcsJwtQueryParam(c);
+		String jwt = getDutyRosterIcsJwtQueryParam();
 		if (!CommonUtil.isEmptyString(jwt)) {
 			AuthenticationVO result = new AuthenticationVO();
 			result.setHost(host);

@@ -13,7 +13,7 @@
 	<name>Clinical Trial Site Management System Web</name>
 	<properties>
 		<theme.version>1.0.6</theme.version>
-		<jersey.version>1.20-SNAPSHOT</jersey.version>
+		<jersey.version>2.48</jersey.version>
 		<langchain4j.version>1.22.0</langchain4j.version>
 		<jackson.version>2.22.1</jackson.version>
 		<sonar.projectKey>phoenixctms_ctsms_web</sonar.projectKey>
@@ -116,28 +116,44 @@
 			<version>2.2</version>
 		</dependency>
 		<dependency>
-			<groupId>com.sun.jersey</groupId>
-			<artifactId>jersey-server</artifactId>
+			<groupId>org.glassfish.jersey.containers</groupId>
+			<artifactId>jersey-container-servlet-core</artifactId>
 			<version>${jersey.version}</version>
+			<exclusions>
+				<!-- the same artifact is the jakarta one in version 3, javax.annotation-api has the classes too -->
+				<exclusion>
+					<groupId>jakarta.annotation</groupId>
+					<artifactId>jakarta.annotation-api</artifactId>
+				</exclusion>
+			</exclusions>
 		</dependency>
 		<dependency>
-			<groupId>com.sun.jersey</groupId>
-			<artifactId>jersey-servlet</artifactId>
+			<groupId>org.glassfish.jersey.inject</groupId>
+			<artifactId>jersey-hk2</artifactId>
 			<version>${jersey.version}</version>
+			<exclusions>
+				<!-- the same artifact is the jakarta one in version 3, javax.annotation-api has the classes too -->
+				<exclusion>
+					<groupId>jakarta.annotation</groupId>
+					<artifactId>jakarta.annotation-api</artifactId>
+				</exclusion>
+			</exclusions>
 		</dependency>
 		<dependency>
-			<groupId>com.sun.jersey.contribs</groupId>
-			<artifactId>jersey-multipart</artifactId>
+			<groupId>org.glassfish.jersey.media</groupId>
+			<artifactId>jersey-media-multipart</artifactId>
 			<version>${jersey.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.jvnet.mimepull</groupId>
-			<artifactId>mimepull</artifactId>
-			<version>1.9.3</version>
+			<exclusions>
+				<!-- the same artifact is the jakarta one in version 3, javax.annotation-api has the classes too -->
+				<exclusion>
+					<groupId>jakarta.annotation</groupId>
+					<artifactId>jakarta.annotation-api</artifactId>
+				</exclusion>
+			</exclusions>
 		</dependency>
 		<dependency>
 			<groupId>io.swagger</groupId>
-			<artifactId>swagger-jersey-jaxrs</artifactId>
+			<artifactId>swagger-jersey2-jaxrs</artifactId>
 			<version>1.6.16</version>
 			<exclusions>
 				<!-- jaxb-api and activation are already provided above -->
@@ -377,13 +393,6 @@
 			<groupId>com.github.vlsi.mxgraph</groupId>
 			<artifactId>jgraphx</artifactId>
 			<version>4.2.2</version>
-		</dependency>
-
-		<!-- required by the jersey-core OSGi registry, the Jersey servlet does not start without it -->
-		<dependency>
-			<groupId>org.osgi</groupId>
-			<artifactId>org.osgi.core</artifactId>
-			<version>4.2.0</version>
 		</dependency>
 	</dependencies>
 	<build>

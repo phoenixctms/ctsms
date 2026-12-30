@@ -2,14 +2,13 @@ package org.phoenixctms.ctsms.web.jersey.compare;
 
 import java.util.Comparator;
 
+import org.glassfish.jersey.server.model.ResourceMethod;
 import org.phoenixctms.ctsms.compare.AlphanumComparatorBase;
 
-import com.sun.jersey.api.model.AbstractResourceMethod;
-
-public class ResourceMethodComparator implements Comparator<AbstractResourceMethod> {
+public class ResourceMethodComparator implements Comparator<ResourceMethod> {
 
 	@Override
-	public int compare(AbstractResourceMethod a, AbstractResourceMethod b) {
+	public int compare(ResourceMethod a, ResourceMethod b) {
 		return AlphanumComparatorBase.cmp(a.getHttpMethod(), b.getHttpMethod());
 	}
 }

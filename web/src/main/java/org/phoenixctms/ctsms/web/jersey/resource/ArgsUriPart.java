@@ -76,7 +76,7 @@ public class ArgsUriPart {
 	}
 
 	public Object[] getArgs(UriInfo uriInfo) throws Exception {
-		return getArgs(uriInfo.getQueryParameters(true));
+		return getArgs(ResourceUtils.getQueryParameters(uriInfo));
 	}
 
 	private Object getArgumentValue(String parameterName, MultivaluedMap<String, String> queryParameters, Type type) throws Exception {

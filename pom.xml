@@ -250,7 +250,7 @@
 				<artifactId>jaxb-runtime</artifactId>
 				<version>4.0.7</version>
 			</dependency>
-			<!-- JAXB in the javax.xml.bind namespace for Jersey 1.x: other packages than jaxb-runtime 4 -->
+			<!-- JAXB in the javax.xml.bind namespace for Jersey 2 (WADL): other packages than jaxb-runtime 4 -->
 			<dependency>
 				<groupId>com.sun.xml.bind</groupId>
 				<artifactId>jaxb-impl</artifactId>
@@ -274,7 +274,7 @@
 				<version>1.18.14</version>
 			</dependency>
 			<dependency>
-				<!-- for Jersey 1.x -->
+				<!-- for Jersey 2 -->
 				<groupId>javax.xml.bind</groupId>
 				<artifactId>jaxb-api</artifactId>
 				<version>2.3.1</version>

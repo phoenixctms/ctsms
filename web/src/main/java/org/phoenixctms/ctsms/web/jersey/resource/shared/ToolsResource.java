@@ -56,7 +56,7 @@ import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 
 import com.google.gson.JsonElement;
-import com.sun.jersey.api.NotFoundException;
+import javax.ws.rs.NotFoundException;
 
 import io.swagger.annotations.Api;
 

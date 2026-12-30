@@ -3,6 +3,9 @@ package org.phoenixctms.ctsms.web.jersey.provider;
 import java.util.regex.Pattern;
 
 import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.container.ContainerRequestContext;
+import javax.ws.rs.container.ContainerRequestFilter;
+import javax.ws.rs.container.PreMatching;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.ext.Provider;
 
@@ -16,26 +19,23 @@ import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 
-import com.sun.jersey.spi.container.ContainerRequest;
-import com.sun.jersey.spi.container.ContainerRequestFilter;
-
 @Provider
+@PreMatching // also for paths that do not exist
 public class TrustedHostFilter extends ExceptionMapperBase implements ContainerRequestFilter {
 
 	@Context
 	javax.servlet.http.HttpServletRequest request;
 
 	@Override
-	public ContainerRequest filter(ContainerRequest request) {
+	public void filter(ContainerRequestContext request) {
 		if (Settings.getBoolean(SettingCodes.API_TRUSTED_HOSTS_ONLY, Bundle.SETTINGS, DefaultSettings.API_TRUSTED_HOSTS_ONLY) && !WebUtil.isTrustedHost(this.request)) {
 			Pattern whitelistRegExp = Settings.getRegexp(SettingCodes.API_TRUSTED_HOSTS_ONLY_WHITELIST_PATH_REGEXP, Bundle.SETTINGS,
 					DefaultSettings.API_TRUSTED_HOSTS_ONLY_WHITELIST_REGEXP);
-			if (whitelistRegExp == null || !whitelistRegExp.matcher(request.getRequestUri().getPath()).find()) {
+			if (whitelistRegExp == null || !whitelistRegExp.matcher(request.getUriInfo().getRequestUri().getPath()).find()) {
 				AuthorisationException ex = new AuthorisationException(Messages.getMessage(MessageCodes.HOST_NOT_ALLOWED_OR_UNKNOWN_HOST, WebUtil.getRemoteHost(this.request)));
 				ex.setErrorCode(AuthorisationExceptionCodes.HOST_NOT_ALLOWED_OR_UNKNOWN_HOST);
 				throw new WebApplicationException(ex);
 			}
 		}
-		return request;
 	}
 }
