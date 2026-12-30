@@ -1,0 +1,41 @@
+Moien $user_identity_firstname,
+
+Äre Benotzerkont fir ${application.abbreviation} gouf #if($new_user)ugeluecht#{else}geännert#end.
+
+   • Benotzernumm: $user_name
+#if($local_auth_method)
+#if($new_user)
+   • En Administrateur deelt Iech dat aktuellt Passwuert mat.
+#else
+   • D'Passwuert bleift onverännert.
+#end
+#elseif($ldap_auth_method || $oidc_auth_method)
+#if($ldap_auth_method)
+   • Als Passwuert benotzt Dir Äert MUG-Passwuert.
+#else
+   • Mellt Iech op der Umeldesäit mat "$auth_provider_name" un.
+#end
+
+#if($new_user)
+Bei der éischter Umeldung gitt Dir dat Passwuert, dat Dir vum Administrateur kritt hutt, als obligatorescht "lokaalt Passwuert" an.
+#else
+Bei der nächster Umeldung gitt Dir Äert aktuellt Passwuert als obligatorescht "lokaalt Passwuert" an.
+#end
+#end
+
+#if($new_user)
+De System ass op dëser Säit erreechbar:
+
+   $http_base_url
+
+#end
+WICHTEG: Mat dësem Benotzerkont kënnt Dir perséinlech identifizéierbar Informatioune vu Participanten liesen, déi vu Benotzer vum Zentrum "$user_department" registréiert goufen. Fir den Dateschutz ze garantéieren, mussen d'Zougangsdonnéeë geheim gehale ginn. Dir gitt ni opgefuerdert, Zougangsdonnéeën per E-Mail matzedeelen oder op anere Servere wéi "$http_domain_name#if($oidc_auth_method) / $auth_provider_name#end" anzeginn.
+
+Merci!
+
+Dëst ass eng E-Mail, déi den $generated_on automatesch vum System erstallt gouf; den Inhalt kéint zwëschenzäitlech net méi aktuell sinn. Äntwert w.e.g. net op dës E-Mail.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instanz: $instance_name

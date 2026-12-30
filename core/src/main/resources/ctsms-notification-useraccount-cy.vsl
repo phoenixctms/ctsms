@@ -1,0 +1,41 @@
+Helo $user_identity_firstname,
+
+mae eich cyfrif ${application.abbreviation} wedi'i #if($new_user)greu#{else}newid#end.
+
+   • Enw defnyddiwr: $user_name
+#if($local_auth_method)
+#if($new_user)
+   • Bydd gweinyddwr yn rhoi gwybod i chi beth yw'r cyfrinair.
+#else
+   • Nid yw'r cyfrinair wedi newid.
+#end
+#elseif($ldap_auth_method || $oidc_auth_method)
+#if($ldap_auth_method)
+   • Defnyddiwch eich cyfrinair MUG.
+#else
+   • Ar y dudalen mewngofnodi, dewiswch yr opsiwn “$auth_provider_name”.
+#end
+
+#if($new_user)
+Wrth fewngofnodi am y tro cyntaf, rhowch y cyfrinair a gawsoch gan y gweinyddwr fel y “cyfrinair lleol” gorfodol.
+#else
+Wrth fewngofnodi y tro nesaf, rhowch eich cyfrinair presennol fel y “cyfrinair lleol” gorfodol.
+#end
+#end
+
+#if($new_user)
+Mae'r system ar gael yn y cyfeiriad isod:
+
+   $http_base_url
+
+#end
+PWYSIG: Mae'r cyfrif yn caniatáu i chi ddarllen gwybodaeth bersonol adnabyddadwy am gyfranogwyr a gofrestrwyd gan ddefnyddwyr y safle “$user_department”. Er mwyn diogelu preifatrwydd data, rhaid cadw manylion mewngofnodi'r cyfrif yn gyfrinachol. Ni fydd neb byth yn gofyn i chi roi manylion mewngofnodi drwy e-bost na thrwy weinyddion heblaw “$http_domain_name#if($oidc_auth_method) / $auth_provider_name#end”.
+
+Diolch!
+
+E-bost a gynhyrchwyd gan y system yw hwn (crëwyd: $generated_on); gall fod wedi dyddio erbyn hyn. Peidiwch ag ateb.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+System: $instance_name

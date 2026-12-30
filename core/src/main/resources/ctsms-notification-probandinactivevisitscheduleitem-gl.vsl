@@ -1,0 +1,30 @@
+Estimado/a membro do equipo do ensaio $visitscheduleitem_trial_name ou do centro $probandstatusentry_proband_department:
+
+Esta é unha notificación do seguinte evento:
+
+   $type
+
+   • Participante:       #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
+
+   • Centro do participante: $probandstatusentry_proband_department
+   • Categoría do participante: $probandstatusentry_proband_category
+
+   • Tipo de estado:     $probandstatusentry_type
+   • Estado desde:       $probandstatusentry_start
+   • Estado ata:         $probandstatusentry_stop
+
+   • Ensaio:             $visitscheduleitem_trial_name
+   • Visita:             $visitscheduleitem_name
+   • Visita desde:       $visitscheduleitem_start
+   • Visita ata:         $visitscheduleitem_stop
+
+Faga os preparativos e/ou tome as medidas oportunas.
+
+Grazas!
+
+Este é un correo electrónico xerado polo sistema o $generated_on; entretanto pode estar desactualizado. Non responda.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instancia: $instance_name

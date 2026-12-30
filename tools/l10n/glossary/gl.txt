@@ -1,0 +1,235 @@
+# English term | Galician term(s) | note on usage (gender m./f., definite and plural forms, when to keep the English word)
+# Language: standard Galician (normativa oficial da Real Academia Galega, 2003), Proxecto Trasno / Mancomún / Xunta de Galicia software conventions, Termigal / Portal das Palabras terminology. Correct accents (á é í ó ú), ñ, Galician spelling: -ción (pl. -cións), ll, ñ, x (páxina, xestión, imaxe, rexistro, xerar, xeral, usuario); NEVER Portuguese spellings (-ção, lh, nh, ç, "não", "sim") and NEVER Spanish words or calques.
+# Genuine Galician, not Spanish: gardar (NOT guardar), eliminar (delete), engadir (NOT añadir/agregar), ficheiro (NOT archivo), contrasinal (m., NOT contraseña), data (f., a date; NOT fecha), datos (m. pl., data), configuración, conta de usuario, enderezo (address, NOT dirección), ligazón (f., link), lapela (f., tab), xanela (f., window), táboa (f., table), caixa de verificación (checkbox), despregable (dropdown), amosar (show), agochar (hide), escoller / seleccionar, premer (press), atopar (find, NOT encontrar), obter, conter, manter, ter, facer, requirir, xerar, erro (m., NOT error), aviso, mensaxe (f., "a mensaxe"), orixe (f.), baleiro (empty, NOT vacío), novo, último, seguinte, ata (until, NOT hasta), desde, tamén, hai, xa, aínda, entón, despois, agora, mentres, sen, calquera, algún/algunha, ningún/ningunha, cada, polo/pola, non, si (yes, no accent).
+# Months and days lowercase: xaneiro, febreiro, marzo, abril, maio, xuño, xullo, agosto, setembro, outubro, novembro, decembro; luns, martes, mércores, xoves, venres, sábado, domingo.
+# Clinical-trial wording of the AEMPS (RD 1090/2015) and of SERGAS / Consellería de Sanidade in Galician: "ensaio clínico", "participante" (suxeito do ensaio), "investigador principal", "promotor", "consentimento informado" (CI), "comité de ética da investigación (CEI)", "medicamento en investigación", "cribado", "aleatorización", "enmascaramento".
+# Form of address: formal "vostede" (3rd person singular verb forms, possessive "o seu / a súa / os seus / as súas") in tooltips, messages, e-mails and instructions: "Prema", "Faga clic", "Introduza", "Seleccione", "Indique", "Especifique", "Comprobe", "Garde", "Vexa", "Pode", "Ten". Never "ti" forms ("Preme", "Introduce", "Selecciona" as a sentence instruction are wrong here). Questions gender-neutral: "Quere realmente eliminar este rexistro?" (never "Está seguro/a"). E-mails: greeting "Estimado usuario:" / "Estimado/a ...:" with the carrier noun; closing "Atentamente,".
+# Buttons, menu entries and short commands: the infinitive of Galician software: Gardar, Eliminar, Engadir, Quitar, Crear, Editar, Modificar, Actualizar, Abrir, Pechar, Cancelar, Volver, Seleccionar, Escoller, Buscar, Filtrar, Exportar, Importar, Descargar, Cargar, Imprimir, Copiar, Clonar, Enviar, Amosar, Agochar, Aplicar, Confirmar, Restablecer, Limpar, Bloquear, Desbloquear, Asinar, Verificar, Iniciar, Deter. Permission names and headings use nouns ("Creación/edición/eliminación").
+# Sentence case: no English Title Case in headers ("Crear un ensaio novo", not "Crear Un Ensaio Novo"); common nouns lowercase. EN messages that start lowercase stay lowercase (they are composed into sentences).
+# Articles and contractions: articles o/a/os/as; compulsory contractions before a NOUN: de+o = do, de+a = da, en+o = no, en+a = na, a+o = ao, a+a = á, a+os = aos, a+as = ás, con+o = co, con+a = coa, por+o = polo, por+a = pola, en+un = nun, en+unha = nunha, de+un = dun, de+unha = dunha, en+este = neste, de+este = deste. Abbreviations read as letters take the masculine: "o eCRF", "do eCRF", "no eCRF", pl. "os eCRF" (invariable), "o ID", "o PDF", "en PDF", "o CV".
+# Pronoun placement: enclisis in main affirmative clauses ("Produciuse un erro", "Gardouse o rexistro", "Elimináronse os datos"); proclisis after negation, interrogatives and subordinators ("Non se pode modificar", "que se gardou"). Impersonal reflexive "pódese", "débese".
+# Plurals: -ción -> -cións ("notificacións", "comprobacións"); -al -> -ais ("adicionais", "animais"); -el -> -eis; -il (stressed) -> -ís ("fusís"), unstressed -il -> -iles ("útiles"); -n -> -ns ("botóns", "ligazóns"); -r/-z -> -es ("valores", "luces").
+# Agreement: adjectives and participles agree with their noun ("eCRF bloqueado", "visita bloqueada", "campos bloqueados", "entradas bloqueadas"; "obrigatorio/obrigatoria", "non válido/válida"). Watch gender differences from Spanish: "o contrasinal", "a mensaxe", "a orixe", "o erro", "a cor".
+# Apostrophes (BRIEF.md rule 2): standard Galician needs no apostrophes (no elision: "de o" -> "do", never "d'"). If an apostrophe is ever written, in items marked MF it is doubled (''), in items WITHOUT MF written once; never the typographic ’.
+# Placeholders: a contraction (do, da, no, na, ao, coa) is fine before a NOUN, but NEVER contract or agree onto a placeholder ("do {0}", "ao {0}", "{0} eliminada" assume a gender: wrong). NEVER attach an ending to a placeholder ("{0}s"). NEVER make a placeholder the target of gender/number agreement. Instead: put a noun before it ("o ensaio {0}", "do participante {0}", "co ID {0}", "o ficheiro {0}"), use a label with a colon ("Ensaio: {0}", "Eliminado: {0}"), or a construction where the value stands alone ("Eliminouse: {0}").
+# Counts in choice formats: "{1,choice,0#ningunha visita|1#1 visita|1<{1,number,integer} visitas}"; "ningún/ningunha" + singular for zero (agree with the noun).
+# Punctuation: trailing colons are the ASCII ":" with no space before; keep "*:", " (", "...", "\n" exactly as EN. Quotation marks « » for quoted labels and natural-language examples (no doubling needed); EN ''{0}'' in MF items may stay ''{0}'' or become «{0}». Code, JSON, CSS and separators keep straight quotes. Decimal comma and thousands point in running text ("0,0", "1.000"); number formats inside placeholders verbatim. Question marks only at the end (no "¿").
+# Abbreviations: "e.g." = "p. ex.", "i.e." = "é dicir", "etc." = "etc.", "approx." = "aprox.", "no." = "n.º", "max./min." = "máx./mín.", "h" for hours.
+# Keep unchanged (Latin abbreviations and product names): Phoenix CTMS, Signup, Sign-Up, eCRF, ePRO, ID, PDF, CSV, XLS, XLSX, JSON, REST, JWT, OTP, LDAP, SMTP, ICD-10, OPS, ATC, MIME, CC, BCC, PII, L10n, IBAN, BIC, URL, SPSS, SAS, SMS.
+# Fixed rules: "Signup" / "Sign-Up" is a product/site name: keep it exactly as the EN text spells it ("Signup" stays "Signup", "Sign-Up"/"sign-up" stays as written), never translate it; carrier noun in front if needed ("o portal Signup", "a páxina Sign-Up"). Trailing colons are the ASCII ":". In the query agent prompts, checkbox values stay the literals true / false (the parser only reads those). Never attach an ending to a placeholder. Status names quoted in other texts (tooltips, job descriptions, prompts) are written exactly like the status itself (same words, same case, same hyphens). {article} in *_prompt_template items is left out (BRIEF rule 8).
+Phoenix CTMS | Phoenix CTMS | product name, never translate ("o sistema Phoenix CTMS" if needed)
+clinical trial / trial | ensaio; ensaio clínico | m., "o ensaio", pl. "os ensaios", "do ensaio", "no ensaio"; "ensaio" in all UI labels, "ensaio clínico" where EN says clinical trial (AEMPS term); EN "study" in free text = "ensaio" too; "Trial ID" = "ID do ensaio", trial status = "estado do ensaio", trial team = "equipo do ensaio"; never "estudo" in labels, never "proba/xuízo"
+proband | participante | m. (generic masculine, also for animals), "o participante", pl. "os participantes"; the trial subject, patient or healthy volunteer (AEMPS/SERGAS: participante, suxeito do ensaio); "suxeito do ensaio" only in long regulatory texts; "Proband ID" = "ID do participante", proband data = "datos do participante", proband group = "grupo de participantes"; course participants are ALWAYS "asistente ao curso"; never "probando/candidato/proponente"; "paciente" only where EN says patient
+site | centro | m., "o centro", pl. "os centros"; study site / centre that owns users, staff, participants, trials; "site's password" = "contrasinal do centro"; "all sites" = "todos os centros"; NEVER "departamento/servizo/sitio/sede"
+staff | persoal; persoa / organización | "persoal" (m., uncountable; NOT "personal") for the module and lists ("lista do persoal", "datos do persoal"); one staff record = "persoa ou organización" (f.); staff member in running text = "membro do persoal"
+employee (staff flag) | empregado | m., label "Empregado:"; distinct from "membro do persoal"
+person / organisation | persoa / organización | f. / f.; "Create new person" = "Crear unha persoa nova", "Create new organisation" = "Crear unha organización nova"
+user | usuario | m., "o usuario", pl. "os usuarios"; login account = "conta de usuario" (f.) where EN says account; bank account = "conta bancaria"; user name / login name = "nome de usuario"
+team member | membro do equipo | m., pl. "membros do equipo"; staff assigned to a trial with a role; role = "rol" (m., pl. "roles")
+investigator / study nurse / sponsor | investigador / enfermeiro de investigación / promotor | m.; principal investigator = "investigador principal"; sponsor ALWAYS "promotor" (RD 1090/2015), never "patrocinador"
+physician | médico | m., pl. "médicos"; family doctor = "médico de familia"; "salutation (physician)" = "tratamento (médico)"; never "doutor" for the profession
+informed consent | consentimento informado | m. (NOT "consentimiento"); abbreviation "CI" in the enrollment status names ("CI asinado")
+eCRF | eCRF | m., keep the token exactly: "o eCRF", "do eCRF", "no eCRF", pl. "os eCRF" (no -s); agreeing adjectives masculine ("eCRF bloqueado", "eCRF repetible"); "this eCRF" = "este eCRF"
+eCRF field | campo do eCRF | m., pl. "campos do eCRF"; short "campo" when the context is clear; "field" = "campo" throughout
+eCRF section | sección do eCRF | f., pl. "seccións"; "section" = "sección" throughout
+series (repeatable section group of an eCRF) | serie | f., pl. "series"; "series index" = "índice da serie", "series section" = "sección da serie", "delete index" = "Eliminar o índice da serie"; distinct from "stratum" (estrato) and from a table row (fila)
+eCRF issue | solicitude de aclaración | f., pl. "solicitudes de aclaración" (Galician "solicitude", NOT "solicitud"); umbrella for data-clarification items on an eCRF field value (input validation, failed validation check, Queries, annotation); "solicitude de aclaración do eCRF" where the eCRF must be named; bare EN "issue" = "solicitude de aclaración"; raise = "abrir", resolve = "resolver", resolved = "resolto/resolta"; never "incidencia/problema/consulta" for the umbrella
+Queries (eCRF issue type/column/queue, DE Rückfragen) | consulta | f., pl. "consultas"; column/queue/sheet "Consultas"; status names (quoted elsewhere exactly): "nova consulta", "actualización da consulta", "resolución da consulta", "consulta - corrixida", "consulta - datos non dispoñibles", "consulta pechada"; "consulta" is reserved for this issue type, never for a search query (busca) or an inquiry (cuestionario)
+failed validation check | comprobación de validación fallida | f.; status names: "nova comprobación de validación fallida", "comprobación de validación fallida actualizada", "resolución da comprobación de validación fallida", "comprobación de validación fallida - corrixida", "comprobación de validación fallida - datos non dispoñibles", "comprobación de validación fallida pechada"; "validation checks passed" = "comprobacións de validación superadas"; "error occurred" = "produciuse un erro"; validation = "validación", validation check = "comprobación de validación"
+input validation / annotation (issue types) | validación da entrada / anotación | f. / f. (pl. "anotacións"); "anotación" keeps annotation apart from "comentario"
+search query (criteria) | busca | f., pl. "buscas"; saved query = "busca gardada"; query terms = "termos de busca"; Query Builder / query designer = "Deseñador de buscas", Query Agent = "Axente de busca"; never "consulta" (Queries type) or "cuestionario" (inquiry); verb "Buscar"
+eCRF status | estado do eCRF | m.; "status" = "estado" (m., pl. "estados") throughout; status type = "tipo de estado"; eCRF status names (masculine, agree with eCRF; quoted elsewhere exactly): "en curso", "completo - revisión", "completo - verificado", "completo - asinado", "incompleto - revisión", "incompleto - verificado", "incompleto - asinado", "baleiro/omitido - revisión", "baleiro/omitido - verificado", "baleiro/omitido - asinado", "validación da entrada"
+casebook | caderno de datos | m., "o caderno de datos do participante"; all eCRFs of one participant; "Casebook PDF" = "caderno de datos en PDF", "All eCRFs (casebook) - blank" = "Todos os eCRF (caderno de datos) - en branco"; never "casebook/libro de casos"
+input field | campo de entrada | m., pl. "campos de entrada"; reusable field definition; input = "entrada" (f.); "Input field title" = "Título do campo de entrada"
+selection set value | valor de selección | m., pl. "valores de selección"; one option of a single/multiple choice field; "opción" (f., pl. "opcións") acceptable in tooltips; selection set = "conxunto de valores de selección"
+inquiry | cuestionario | m., pl. "cuestionarios"; trial-specific questionnaire per participant outside the visits; inquiry value = "resposta do cuestionario"; never "consulta/enquisa/investigación"
+survey status (customer survey of a trial, DE Umfragestatus) | estado da enquisa | m.; label "Estado da enquisa"; survey = "enquisa" (f.); values "pendente", "si", "non dispoñible"; distinct from inquiry (cuestionario)
+proband list | lista de participantes | f., pl. "listas de participantes"
+proband list entry | entrada da lista de participantes | f., pl. "entradas"; short "entrada" when the context is clear
+proband list attribute | atributo da lista de participantes | m., pl. "atributos"; never "dato adicional" (that is the tag)
+proband list status / enrollment status | estado de inclusión | m.; enrollment = "inclusión" (f.), enroll = "incluír", enrolled = "incluído/incluída"; never "inscrición" (registration) or "rexistro" (log/record)
+enrollment status names (quoted elsewhere exactly like this) | candidato, contactado, inscrición sign-up, cancelación/non elixible, aceptación, CI asinado, CI non asinado, resultado do cribado pendente, cribado correcto, cribado fallido, novo cribado, ensaio en curso, ensaio en curso (aleatorizado), abandono, completado | "Re-Screening" = "Novo cribado", "(Re-Screening)" variants "(novo cribado)": "CI asinado (novo cribado)", "CI non asinado (novo cribado)"; "re-screening result pending" = "resultado do novo cribado pendente"; animal variants "en proba (animal)", "abandono (animal)", "completado (animal)"; drop out quoted in diagrams = "abandono"
+trial status names (quoted elsewhere exactly like this) | Iniciación, Deseño, Execución, Fase de peche, cancelado, interrompido, arquivado | "Inquiry/legacy data: open/closed" = "Cuestionario/datos antigos: aberto" / "Cuestionario/datos antigos: pechado"; "such as 'cancelled' or 'archived'" = «cancelado» ou «arquivado»
+visit | visita | f., "a visita", pl. "as visitas"; screening visit = "visita de cribado"; "Group \ Visit" = "Grupo \ Visita"
+visit schedule | calendario de visitas | m.
+visit schedule item | elemento do calendario de visitas | m., pl. "elementos"; short "elemento do calendario"
+visit plan (proband appointment document) | plan de visitas | m.; visit plan export, mass mail attachment and menu; distinct from "calendario de visitas"
+group (proband group) | grupo | m., pl. "grupos"; proband group = "grupo de participantes"; trial arm = "brazo" only where EN says arm; "no group" = "sen grupo"
+token (visit / proband group / visit schedule item token, DE Kürzel) | abreviatura | f., pl. "abreviaturas"; column/label "Abreviatura"; the short code of a visit/group, NOT a security token; never "token/código/ID" here; mass mail recipient token = "código de seguimento" (m.); auth token = "token" (m.); LLM tokens = "token" (m., pl. "tokens"); OTP/JWT unchanged
+randomization | aleatorización | f.; verb "aleatorizar", adj. "aleatorizado/aleatorizada"; randomization list = "lista de aleatorización"; randomization code = "código de aleatorización"; never "randomización"
+stratification / stratum | estratificación / estrato | f. / m. (pl. "estratos"); stratified randomization list = "lista de aleatorización estratificada"; stratification variable = "variable de estratificación"; stratum is never "serie"
+unblinding / unblinded / code break | desenmascaramento / desenmascarado / apertura do código | m.; verb "desenmascarar"; "Unblinding reason" = "Motivo do desenmascaramento", "Unblinding user" = "Desenmascarado por (usuario)", "Unblind (code break)" = "Desenmascarar (apertura do código)", "Unblind Randomization Code" = "Desenmascarar o código de aleatorización", "randomization unblinded" = "código de aleatorización desenmascarado"; never "desbloqueo/descegamento"
+blinded (proband) | pseudonimizado | participant record without names (pseudonym/ID only), same as EN "pseudonymous"; agrees: "participante pseudonimizado", "entrada pseudonimizada"; "<blinded>" = "<pseudonimizado>"; never "cego/enmascarado" here; blinding of randomization data stays "enmascaramento/enmascarado"
+screening | cribado | m. (SERGAS term); rescreening = "novo cribado"; screening failure = "cribado fallido"; pre-screening = "precribado"; never "screening/selección"
+timeline / timeline event | cronoloxía / evento da cronoloxía | f. / m. (pl. "eventos"); short "evento"
+duty roster / duty roster turn | cadro de quendas / quenda | m. / f. (pl. "quendas"); duty AND shift = "quenda" throughout (genuine Galician, NOT "turno"); shift summary = "resumo de quendas"; self-allocation = "autoasignación de quendas"; allocable = "asignable"; "duties fixed until/from" = "Quendas fixadas ata / desde"; never "servizo/garda/deber"
+journal / journal entry | diario / entrada do diario | m. / f. (pl. "entradas do diario"); change log and notes kept per record; "Journal ({0})" = "Diario ({0})", "Journal entry ID" = "ID da entrada do diario"
+audit trail | pista de auditoría | f.; eCRF data change history; export button "Exportar a pista de auditoría do eCRF"; never "rexistro de auditoría" (rexistro = record)
+mass mail | correo masivo | m., pl. "correos masivos"; recipient = "destinatario" (m., pl. "destinatarios"); sending = "envío"
+web beacon (mass mail) | píxel de seguimento | m. (Galician "seguimento", NOT "seguimiento"); label "Píxel de seguimento"; technical beacon IDs in error messages stay "beacon" ("beacon de participante descoñecido {0}")
+undeliverable (address) | non entregable | label "Non entregable"; invariable in gender ("enderezo de correo electrónico non entregable")
+course / course participation | curso / participación no curso | m. (pl. "cursos") / f.; course participant = "asistente ao curso" (m./f., pl. "asistentes"); preceding course = "curso anterior"; renewal course = "curso de renovación"; validity period = "período de validez"; course participation status = "estado da participación no curso"
+lecturer | relator | m., f. "relatora", pl. "relatores"; never "conferenciante/ponente"
+CV (curriculum vitae) | CV; currículo | m. ("o CV"); "Show in CV" = "Amosar no CV"; CV section = "sección do CV"; CV position = "elemento do CV"
+training record | rexistro de formación | m.; training = "formación" (f.); certificate = "certificado" (m.)
+inventory / booking | inventario / reserva | m. / f. (pl. "reservas"); inventory item = "elemento do inventario" (m.); book = "reservar", booked (inventory) = "reservado"; bookable = "Reservable"
+maintenance | mantemento | m. (NOT "mantenimiento"); maintenance schedule = "calendario de mantemento"; maintenance item / reminder = "lembrete de mantemento" (m., pl. "lembretes de mantemento")
+reimbursement / money transfer | compensación / transferencia | f. (pl. "compensacións") / f.; payments to participants; bank transfer = "transferencia bancaria"; "pagamento" (m., NOT "pago") where EN says payment; never "reembolso/devolución"
+booked / open (reimbursement) | contabilizado / pendente | "Total booked+open" = "Total contabilizado+pendente"; "open reimbursement" = "compensación pendente"; paid (cost diagram) = "contabilizado"; never "pagado/aberto/reservado" for these states
+asset / cost type (reimbursement, DE Posten) | concepto | m., pl. "conceptos"; "<no asset>" = "<sen concepto>"; never "activo/ben/recurso"
+pay-off (pay-off document / button, DE Abrechnung) | liquidación | f., pl. "liquidacións"; "Open pay-off" = "Abrir a liquidación", "All pay-offs" = "Todas as liquidacións", "pay-off PDF" = "liquidación en PDF"; a payment that took place = "pagamento"
+voucher (payment method) | vale | m., pl. "vales"; "voucher code/number" = "código/número do vale"
+sponsoring (type: commissioned / academic trial) | financiamento | m. (NOT "financiamiento"); "Sponsoring type" = "Tipo de financiamento"; values "ensaio por encarga" (commissioned trial), "ensaio académico" (academic trial), "non dispoñible" (N/A); never "patrocinio"
+originator (inventory status, DE Auftraggeber) | solicitante | m./f., pl. "solicitantes"; never "remitente/autor/promotor"
+proxy (maintenance responsible person) | suplente | m./f.; "Responsible person (proxy)" = "Persoa responsable (suplente)"; never "proxy/apoderado"
+parent (inventory/staff/user/timeline event) | superior | adjective, invariable in gender: "usuario superior", "elemento superior do inventario", "persoa/organización superior", "evento superior"; column "Parent" = "Superior"; never "pai/proxenitor"
+supervisor (staff flag, notification greeting) | supervisor | m., f. "supervisora"; label "Supervisor:"; course supervisor = "responsable do curso"; distinct from "superior" (parent record)
+conflicts / collisions (filter, column) | solapamentos | m. pl. (sg. "solapamento"); time overlaps of bookings/shifts; "Conflicts:" = "Solapamentos:"; column abbreviation "Coll." = "Sol."; never "conflitos/colisións"
+tag (proband/staff/inventory/trial tag) | dato adicional | m., pl. "datos adicionais"; typed extra attribute value of a record ("datos adicionais do participante", tab «Datos adicionais»); never "etiqueta/tag/detalle"
+privacy consent | consentimento de protección de datos | m.; status = "estado do consentimento de protección de datos"; personal data = "datos persoais" (m. pl.)
+auto-delete | eliminación automática | f.; deadline = "prazo de eliminación automática"; "pending for auto-delete" = "pendente de eliminación automática"
+permission profile | perfil de permisos | m.; permission = "permiso" (m., pl. "permisos")
+criteria / criterion | criterios / criterio | m. pl. / m.
+criterion property / tie (conjunction) / restriction (comparison operator) | propiedade / ligazón / operador de comparación | f. (pl. "propiedades") / f. (AND/OR link, pl. "ligazóns"; never "conxunción") / m. (EN UI says "comparison operator"; "restrición" only for other restrictions, e.g. service method parameter restrictions); Galician "propiedade", "restrición" (NOT "propiedad", "restricción"); like = "semellante a", e.g. "semellante a (sen distinguir maiúsculas e minúsculas)"; query agent prompts quote these names exactly
+job | tarefa | f., pl. "tarefas" (NOT "tarea"); background job = "tarefa en segundo plano"; job type = "tipo de tarefa"; never "traballo"
+notification | notificación | f., pl. "notificacións"; Notify (checkbox/column, verb) = "Notificar"
+reminder | lembrete | m., pl. "lembretes"; reminder period = "período do lembrete"; reminder period days = "Período do lembrete en días"; never "recordatorio"
+dismiss / dismissed (reminder, timeline event) | Descartar / descartado | button "Descartar"; agrees ("lembrete descartado", "notificación descartada"); never "rexeitar/pechar/ignorar"
+file / hyperlink | ficheiro / ligazón | m. (pl. "ficheiros") / f. (pl. "ligazóns"); logical file path = "ruta" (f.); directory = "directorio", folder = "cartafol" (m.); never "arquivo/archivo/vínculo/hipervínculo/link"
+signature (verify signature) | sinatura | f., pl. "sinaturas" (NOT "firma"); sign = "asinar", signed = "asinado"; signature verification = "comprobación da sinatura", button "Comprobar a sinatura", "Sinatura comprobada"
+verify (eCRF) vs confirm vs validate | verificar, verificado, verificación / confirmar, confirmado, confirmación / validar, validación | eCRF verification (SDV) = "verificación", "verificado"; password/registration/e-mail/dialog confirmation = "confirmación", "confirmado"; validation = "validación"; signature check = "comprobación"; never mix them
+verification code (2FA login) | código de verificación | m.; OTP login code; "one-time code" = "código dun só uso"
+lockdown / locked | bloqueo / bloqueado | m.; "Bloquear", "Desbloquear", "desbloqueado"; participle agrees ("eCRF bloqueado", "visita bloqueada")
+blocking period (trial) | período de exclusión | m.; "blocking period (days)" = "período de exclusión (días)"; the time a participant may not take part in another trial; never "período de bloqueo/carencia"
+alias | pseudónimo | m., pl. "pseudónimos"; pseudonym of a participant; never "alcume/sobrenome"
+Signup / Sign-Up | Signup / Sign-Up | product/site name: keep exactly as EN spells it, never translate; carrier noun in front if needed: "o portal Signup", "a páxina Sign-Up", "inscrición sign-up"
+Signup/ePRO portal | portal Signup/ePRO | m., "o portal Signup/ePRO", pl. "os portais Signup/ePRO"; portal name = "nome do portal"; never "instancia"
+Signup/ePRO settings | configuración do portal Signup/ePRO | f.
+self-registration / registration | autoinscrición / inscrición | f. (Galician "inscrición", NOT "inscripción"); verb "inscribirse" ("inscríbase"); NOT "rexistro" (record/log)
+host / trusted hosts | anfitrión / anfitrións de confianza | m.; host name = "nome do anfitrión"; SMTP host = "servidor SMTP"; "(at home)" (untrusted host lock/permission) = "(desde casa)"
+timestamp | marca de tempo | f., pl. "marcas de tempo" (Galician "tempo", NOT "tiempo"); real timestamp = "hora real"; save timestamp = "hora de gardado"; min./max. timestamp = "marca de tempo mínima/máxima"; status timestamp column = "Hora do estado"
+start / stop | inicio / fin | time-span labels "Inicio*:", "Fin:"; start/stop date = "data de inicio / data de finalización"; start/stop timestamp = "hora de inicio / hora de finalización" ("a hora de finalización debe ser posterior á hora de inicio"); as verbs (a job) "Iniciar / Deter", "iniciado / detido"; effective date (course stop) = "data de entrada en vigor"
+preset vs default | preestablecido / predeterminado | preset (input field, course, title, dialogs) = "valor preestablecido", "Enter preestablecido", criterion "Enter - preestablecido", course 'Preestablecido «Amosar no CV»'; default = "predeterminado/predeterminada" ("valor predeterminado"); "system default" = "valor predeterminado do sistema"; reset to defaults = "Restablecer os valores predeterminados"; root language label "default / English" = "predeterminado / inglés" (lowercase); never mix the two, never "por defecto"
+locale | idioma | m.; "Locale ({0})" = "Idioma ({0})", "invalid locale" = "idioma non válido", "Set the user's language (locale)." = "Estableza o idioma do usuario."; never "localización/configuración rexional"
+login / logon | inicio de sesión / iniciar sesión | m., pl. "inicios de sesión" ("inicios de sesión permitidos", "inicio de sesión fallido"); buttons "Iniciar sesión" / "Pechar sesión"; login name = "nome de usuario"; registration = "inscrición" (never mix); never "login/logon/acceso" for the act
+identity provider / authentication method | provedor de identidade / método de autenticación | m. / m. (Galician "provedor", "identidade"); single sign-on = "inicio de sesión único"; 2-factor authentication = "autenticación de dous factores (2FA)"; authenticator app = "aplicación de autenticación"
+remembered browsers (trusted devices) | navegadores lembrados | m. pl.; browser = "navegador"; "device remembered" = "dispositivo lembrado", column "Lembrado"
+chart (eCRF chart) | gráfico | m., pl. "gráficos"; line chart = "gráfico de liñas" (Galician "liña"), chart type = "tipo de gráfico"; organisational chart = "organigrama"
+form (repeatable eCRF form, inquiry/proband list form) | formulario | m., pl. "formularios"; "Add form" = "Engadir un formulario"; repeatable = "repetible"
+rating (proband, list entry) / review (eCRF) | valoración / revisión | f. / f.; never mix
+N/A | non dispoñible | NOT AVAILABLE (absent), invariable in gender, pl. "non dispoñibles": "Proband N/A" = "Participante non dispoñible", "Staff N/A" = "Persoal non dispoñible", "Inventory N/A" = "Inventario non dispoñible"; a contact or bank account marked N/A = "non dispoñible"; "data n/a" = "datos non dispoñibles"; NEVER "non aplicable/N/A/n. a."
+availability (inventory/proband status) | dispoñibilidade | f.; column "Available" = "Dispoñible"
+multiple occupancy (max. overlapping bookings/shifts) | ocupación múltiple | f.; label "Ocupación múltiple:"
+utilisation (inventory) | utilización | f.; "Utilización do inventario"
+checked / unchecked (checkbox value) | marcado / non marcado |
+true / false in query agent prompts | true / false | literal values, the query parser reads only true/false ("true ou false"); never "verdadeiro/falso/certo" there
+boolean value | valor si/non | outside query prompts; "must be set to false" = "debe estar establecido en non"; ctsms-messages true/false display values = "si" / "non"
+decimal / integer | número decimal / número enteiro | m. (Galician "enteiro", NOT "entero"); "Valor decimal", decimal separator = "separador decimal"; "decimal default 0.0" = "0,0" in running text
+Multi-language (L10n) tab | Multilingüe (L10n) | quotes of the tab use exactly this name: lapela «Multilingüe (L10n)»
+account creator (bulk-processor job) | creación de contas de usuario (account creator) | English name in brackets for admins
+credential secret | segredo de credenciais | m. (Galician "segredo", NOT "secreto"); the file on the host = "ficheiro secreto"; never "clave secreta"
+diagnosis / surgery/procedure | diagnóstico / intervención cirúrxica/procedemento | m. / f./m. (Galician "cirúrxica", "procedemento"); pl. "Intervencións cirúrxicas/procedementos"
+medication (proband) | medicación | f.; "ID da medicación"; dose value/unit = "valor da dose / unidade da dose" (Galician "a dose", f.); medicine = "medicamento" (m.); "#Medications" = "#Medicacións"
+animal | animal | m., pl. "animais"
+initiation (trial phase, deadline) | iniciación | "fase - iniciación", "prazo - iniciación"; never "inicialización"; deadline = "prazo" (m.)
+recruitment | recrutamento | m. (NOT "reclutamiento"); "Recruitment target/start/end" = "Obxectivo/Inicio/Fin do recrutamento"
+ethics committee / EC number (trial tag) | comité de ética / número de aprobación do comité de ética | m.; short "CEI" only where EN abbreviates "EC"
+SICL / subject identification code list | lista de códigos de identificación dos participantes (SICL) |
+charge (eCRF and maintenance) | custo | m. (NOT "coste"); "Custo*:", "Custo total", "o custo debe ser 0,0 ou superior"; never "compensación" (reimbursement) or "cargo"
+care of (address) / account holder | á atención de / titular da conta | label "Á atención de:"; "Nome do titular da conta"
+theme | tema | m.; "Tema:", "Estableza o tema da interface de usuario."
+PII (decrypt permission/column) | PII | "Descifrar PII", "Descifrar PII (desde casa)"; explanatory text "datos persoais (PII)"
+gender | sexo | m.; "male/female/diverse" = "masculino/feminino/diverso"
+history / medical history | historial / antecedentes médicos | m.
+holidays (ctsms-holidays) | Aninovo, Reis, Venres Santo, Luns de Pascua, Día do Traballo, Ascensión, Luns de Pentecoste, Corpus Christi, Asunción, Festa Nacional de Austria, Todos os Santos, Inmaculada Concepción, Nadal, Santo Estevo | usual Galician names; Christmas Eve = "Noiteboa", New Year's Eve = "Noitevella"
+# Recurring UI terms
+Click this button to ... | Prema este botón para ... | "Prema este botón para gardar o rexistro." / "... para abrir o ensaio."; "botón" (m., pl. "botóns")
+Click to ... | Faga clic para ... | "Faga clic para abrir o calendario."; "Click on ..." = "Faga clic en ..."
+Please enter / select / specify ... | Introduza ... / Seleccione ... / Indique ... | vostede imperative, no "por favor" in short prompts; "Please leave a reason for deletion." = "Indique o motivo da eliminación."; "Por favor," only where EN stresses please
+Do you really want to ...? / Are you sure ...? | Quere realmente ...? | "Quere realmente eliminar este rexistro?"; gender-neutral, never "Está seguro/a"; no "¿"
+Specify if ... / Optionally specify ... | Indique se ... / Opcionalmente, indique ... | Galician "se" (if), NOT "si"
+save / saved | Gardar / gardado | "Gardar como novo"; "Saved value" = "Valor gardado"; NEVER "guardar/salvar"
+delete / deleted / deletion | Eliminar / eliminado / eliminación | "Marked for deletion" = "Marcado para eliminar"; deletion reason = "motivo da eliminación"; "entered data" = "datos introducidos" ("Eliminar os datos introducidos"); NEVER "borrar/suprimir" for deleting a record
+remove | Quitar / quitado | remove from a list or selection (vs. delete a record = "Eliminar")
+add / added | Engadir / engadido | NEVER "añadir/agregar/adicionar"
+create / created | Crear / creado | "Create new ..." = "Crear un ensaio novo", "Crear un participante novo", "Crear unha visita nova"; "created by" = "creado por"
+edit / update / modified | Editar / Actualizar / modificado | "modified by" = "modificado por"; "last modified" = "última modificación"; "cannot be changed" = "non se pode modificar"; permission names "Create/Edit/Delete" = "Creación/edición/eliminación"
+view | Ver; visualización | "View inventory" (permission) = "Visualización do inventario"
+open / close / back / cancel | Abrir / Pechar / Volver / Cancelar | "Open eCRF as PDF" = "Abrir o eCRF en PDF"; NEVER "Cerrar"
+apply / confirm / reset / clear | Aplicar / Confirmar / Restablecer / Limpar | "Clear selected" = "Limpar a selección"; "clear" a field/list = "baleirar"
+pick / pick several / select | Seleccionar / Seleccionar varios / Seleccionar | picker = "selector" (m.); "<select trial>" = "<seleccione un ensaio>"; picked lists "Participantes seleccionados:"; selection (noun) = "selección" (f.); "choose" = "escoller"
+show / hide | Amosar / Agochar | "Show/hide table columns" = "Amosar/agochar as columnas da táboa"; column = "columna" (f.), table = "táboa" (f.), row = "fila" (f.); NEVER "mostrar/ocultar" mixed in
+search / search results / filter | Buscar / resultados da busca | noun "busca" (f.); filter = "filtro" (m.), verb "Filtrar"; "Filter for ..." = "Filtrar por ..."; find = "atopar"
+export / import | Exportar / Importar | nouns "exportación / importación" (f.) ("exportación XLS", "importación CSV"); "export search results (now)" = "exportar os resultados da busca (agora)"
+load / loading / refresh | Cargar / Cargando... / Actualizar | "Error loading trials" = "Erro ao cargar os ensaios" (a + o + infinitive = "ao cargar")
+download / upload | Descargar / Cargar | nouns "descarga / carga" (f.); "Upload file" = "Cargar un ficheiro"; NEVER "subir/baixar" for files
+copy / clone / print / send | Copiar / Clonar / Imprimir / Enviar | "Send e-mail" = "Enviar un correo electrónico"
+record (noun) | rexistro | m., pl. "rexistros"; any stored data set ("rexistro do participante", "rexistro do persoal"); "datos" in short labels if more natural; never "ficha/expediente"
+entry / item | entrada / elemento | "entrada" (f.) for log/list rows ("entrada do diario", "entrada da lista"); "elemento" (m.) for schedule/inventory items; table row = "fila"; status item = "entrada de estado" (f., pl. "entradas de estado"), "Suppress permanent status items" = "Agochar as entradas de estado permanentes"
+ID / external ID | ID / ID externo | m., invariable; "o ID", "do ID"; "ID do participante", "ID do ensaio", "ID do usuario"; "with ID {0}" = "co ID {0}"
+details / overview | detalles / resumo | "datos" where EN details means data of a record; "resumo" (m., NOT "resumen")
+comment / description / reason | comentario / descrición / motivo | m. / f. (Galician "descrición", NOT "descripción") / m.; "Comment:" = "Comentario:"; "Reason" = "Motivo" (not "razón")
+title / name / first name / last name | título / nome / nome / apelidos | academic title of a person = "título académico" ("títulos anteriores/posteriores ao nome"); site name key = "clave do nome"
+date of birth / zip code / city / street / country / state | data de nacemento / código postal / localidade / rúa / país / estado/provincia | Galician "nacemento", "rúa"; address = "enderezo" (m.)
+e-mail / e-mail address / password | correo electrónico / enderezo de correo electrónico / contrasinal | m. / m. / m. ("o contrasinal", "contrasinal novo"); one message = "mensaxe de correo electrónico" (f.); sender = "remitente", addressee = "destinatario", subject (mail) = "asunto"; unsubscribed = "dado de baixa da lista de correo"; deliver (address flag) = "Entregar a" (label "Entregar a:")
+phone / mobile / contact | teléfono / móbil / contacto | Galician "móbil"
+status / status type / category / type | estado / tipo de estado / categoría / tipo | "Status type*:" = "Tipo de estado*:"; trial type = "Tipo de ensaio"; status user column = "Estado modificado por"
+position (sort position) / value | posición / valor | f. / m.; value / output expression = "expresión do valor / expresión de saída"
+active / inactive | activo / inactivo | agrees ("activa", "inactiva"); "active user" = "usuario activo", "site of active user" = "centro do usuario activo"
+template / preview / calendar | modelo / vista previa / calendario | m. / f. / m.; NEVER "plantilla"
+date / due date / period / duration / distance | data / data de vencemento / período / duración / distancia | Galician "vencemento"; "due in" = "Vence en"; courses "Caduca en"
+settings | configuración | f.; "na configuración"; never "axustes/parámetros" mixed in
+... required / invalid ... | ... é obrigatorio/obrigatoria / non válido/válida ... | agrees with the noun: "o ficheiro é obrigatorio", "a data é obrigatoria", "visita non válida"; Galician "obrigatorio" (NOT "obligatorio"); never "inválido"; lowercase messages stay lowercase
+error / warning / information | erro / aviso / información | m. / m. / f.; NEVER "error/advertencia" for UI warnings
+system message | mensaxe do sistema | f. ("a mensaxe")
+Page {0} of {1} | Páxina {0} de {1} |
+optional: | opcional: | keep the EN trailing ":" exactly
+(none) / <select ...> / <no file> / empty | (ningún) / <seleccione ...> / <sen ficheiro> / <baleiro> | keep brackets; agree "(ningunha)" with a feminine noun
+yes / no | si / non | buttons "Si" / "Non"; no accent on "si"; never "sí/no"
+cannot be undone | non se pode desfacer | delete confirmations
+week / month / year / thousand / percent | semana / mes / ano / milleiro / porcentaxe | Galician "ano" (NOT "año"), "porcentaxe" (f.)
+time overlaps tooltip | Active o cálculo dos solapamentos de tempo (tempo de resposta máis longo). | vostede imperative in every tooltip
+eCRF data capture tab quoted | lapela «Entrada de datos do eCRF» | tab = "lapela" (f.); quoted labels equal the real tab labels («Ficheiros», «Datos adicionais», «Multilingüe (L10n)»)
+set new password | Establecer un contrasinal novo | button and title; e-mail "Estableza un contrasinal novo:"
+setup (eCRF/inquiry/proband list attribute setup, job category Setup) | configuración | "configuración dos eCRF", "importar a configuración do cuestionario", job category "Configuración"
+placeholder (format/prompt placeholder) | marcador de posición | m., pl. "marcadores de posición"; mass mail format tooltip and query agent prompts ({F1})
+log (enrollment/screening/pre-screening log) | rexistro | m.; "rexistro de inclusión", "rexistro de cribado", "rexistro de precribado"; history = "historial" ("Historial do estado de inclusión")
+tool lookups / lookup (query agent step counts) | chamada a ferramentas | f., pl. "chamadas a ferramentas"; tool = "ferramenta" (f., NOT "herramienta"); "consulta" stays reserved for the Queries issue type
+count headers ("course(s)", "trial(s)", "proband(s) picked:") | plain plural | "cursos", "ensaios", "participantes seleccionados:"; no "curso(s)" markers in headers; running texts with a count may keep "(s)"
+null (exception messages) | nulo / nula / nulos / nulas | agrees with the subject ("o ID é nulo", "a posición non é nula")
+from {0} to {1} (dates) | de {0} a {1} | no contraction onto the placeholder ("do {0} ao {1}" is wrong); "(until {0})" = "(ata {0})", "(from {0})" = "(desde {0})"
+offset (visit schedule) | desprazamento temporal | m. (Galician "desprazamento"); distinct from travel "Desprazamento"
+deceased (proband status) | falecido | quoted as «falecido» exactly
+Pieces (inventory) | Unidades |
+Attachments | Anexos | m. pl.; attachment = "anexo"
+Visit appointments | Citas das visitas |
+Time zone | Fuso horario |
+Bank code number | Código bancario |
+social security number | número da Seguridade Social |
+window / dialog / box / checkbox / dropdown | xanela / diálogo / caixa / caixa de verificación / despregable | f. / m. / f. / f. / m.
+# count prefix | # | keep the leading "#" as is (e.g. "#visitas")
+# Review decisions (consistency review of all parts, templates and Signup gl.po)
+eCRF revision | versión | "Versión do eCRF", column "Versión", "versión máis recente do eCRF" (DE "Version", EN also says "eCRF version"); drug/OPS catalogue revision also "versión"; review (eCRF status for the monitor) stays "revisión" ("completo - revisión"); never "revisión" for a revision
+criterion tie / conjunction | ligazón | also in exception messages ("espérase unha ligazón", "Ligazón descoñecida") and the query agent prompts (heading "Ligazóns:"); never "conxunción"
+criterion restriction / comparison operator | operador de comparación | also in the JSON prompt ("o operador de comparación"); like operators = "operadores semellante a"
+Queries (eCRF issue type) vs eCRF issue | consulta / solicitude de aclaración | "solicitudes de aclaración do eCRF (p. ex. validación da entrada, consultas)"; "consulta" never for a search query
+query / Query Builder / Query Agent | busca / Deseñador de buscas / Axente de busca |
+proband parents / children (family relation) | proxenitores / fillos | "Proxenitores:", "Fillos:", "proxenitor quitado", tree "Ascendentes e descendentes"; parent records stay "superior"
+token meanings | abreviatura / token / código de seguimento | visit, group and visit schedule item token = "abreviatura"; auth token and LLM tokens = "token" (m., pl. "tokens"); mass mail recipient token = "código de seguimento" (column and format placeholder)
+true / false display values (ctsms-messages) | si / non | same as "valor si/non" and "establecido en non"; query agent prompts keep the literals true / false
+tooltips | vostede imperative | also checkbox and filter tooltips: "Filtre", "Amose", "Agoche", "Amose/agoche", "Active", "Envíe", "Notifique", "Xere", "Anexe", "Estableza", "Herde", "Reenvíe", "Aleatorice", "Limite", "Resalte", "Garde", "Insira", "Desprace"; buttons and menu entries stay infinitive
+Are you sure? | Quere realmente continuar? | in every confirmation dialog
+maintenance reminder | lembrete de mantemento | tab, menu, dialog title and "Crear un lembrete de mantemento novo"
+enrollment status timestamp | hora do estado de inclusión | criterion label, export column and tooltip quotes
+dates "on {0}" / "from {0}" (dated) | na data {0} / con data {0} | "O contrasinal caducará na data {0}", "asinado por {1} con data {2}"; never an article on the placeholder ("o {0}")
+placeholder agreement | label with colon | "{0}: contabilizado", "{0}: pendente", "{0} con atraso"
+shuffle (bulk add) | orde aleatoria | label "Orde aleatoria:", system message "en orde aleatoria"
+CV title / CV address | título no CV / enderezo para o CV |
+trial team membership | pertenza ao equipo do ensaio | tab "Pertenza a equipos de ensaios"
+registration number (medication) | número de rexistro |
+money transfer ID | ID da compensación |
+JavaScript / internet | JavaScript / internet | product name capitalised in running text; "internet" lowercase inside a sentence
+legal department | servizo xurídico | "informar o servizo xurídico" (informar + direct object)
+Signup registration (public site and UI) | inscrición / inscribirse | gl.po: "inscríbase", "Inscrición", "Grazas por inscribirse"; notify checkbox "notificar"; sketch tooltips equal the UI ("debuxar/limpar as rexións...", "limpar todos os trazos")
+app store badge alt texts (ctsms-otpinfo-totp) | Dispoñible en Google Play / Descargar na App Store | like the other languages
+eCRF data capture tab quoted | lapela «Entrada de datos do eCRF» | equals the real tab label; inventory tags tab quoted as «Datos adicionais»

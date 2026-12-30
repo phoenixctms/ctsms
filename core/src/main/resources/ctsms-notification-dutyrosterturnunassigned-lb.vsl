@@ -1,0 +1,40 @@
+Moien $staff_firstname,
+
+dëst ass eng Benoriichtegung fir dat follgend Evenement:
+
+   $type
+
+   • Studie:             $dutyrosterturn_trial_name
+   • Déngscht vun:       $dutyrosterturn_start
+   • Déngscht bis:       $dutyrosterturn_stop
+
+   • Kalenner:           $dutyrosterturn_calendar
+   • Titel vum Déngscht: $dutyrosterturn_title
+   • Visite:             $dutyrosterturn_visitscheduleitem_name
+
+   • Neie Mataarbechter: $dutyrosterturn_staff_name
+#if($notification.dutyRosterTurn.selfAllocatable)
+   • Selwer iwwerhuele méiglech.
+#else
+   • Selwer iwwerhuelen net méiglech.
+#end
+
+   • Geännert:           #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
+
+
+Kommentar zum Déngscht:
+
+$dutyrosterturn_comment
+
+Déngschtzouweisunge sinn obligatoresch a kënne sech änneren, bis se definitiv fixéiert sinn. Déi aktuell Iwwersiicht fannt Dir op dëser Säit:
+
+   $http_base_url/trial/dutyRosterSchedule.jsf
+
+Merci!
+
+Dëst ass eng E-Mail, déi den $generated_on automatesch vum System erstallt gouf; den Inhalt kéint zwëschenzäitlech net méi aktuell sinn. Äntwert w.e.g. net op dës E-Mail.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instanz: $instance_name

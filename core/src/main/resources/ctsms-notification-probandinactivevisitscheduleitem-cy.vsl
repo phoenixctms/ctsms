@@ -1,0 +1,30 @@
+Annwyl aelod o dîm y treial $visitscheduleitem_trial_name neu aelod o'r safle $probandstatusentry_proband_department,
+
+dyma hysbysiad am y digwyddiad canlynol:
+
+   $type
+
+   • Cyfranogwr:            #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
+
+   • Safle'r cyfranogwr:    $probandstatusentry_proband_department
+   • Categori'r cyfranogwr: $probandstatusentry_proband_category
+
+   • Math o statws:         $probandstatusentry_type
+   • Dechrau'r statws:      $probandstatusentry_start
+   • Diwedd y statws:       $probandstatusentry_stop
+
+   • Treial:                $visitscheduleitem_trial_name
+   • Ymweliad:              $visitscheduleitem_name
+   • Dechrau'r ymweliad:    $visitscheduleitem_start
+   • Diwedd yr ymweliad:    $visitscheduleitem_stop
+
+Paratowch a/neu cymerwch gamau priodol.
+
+Diolch!
+
+E-bost a gynhyrchwyd gan y system yw hwn (crëwyd: $generated_on); gall fod wedi dyddio erbyn hyn. Peidiwch ag ateb.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+System: $instance_name

@@ -1,0 +1,40 @@
+Estimado/a $staff_firstname:
+
+Esta é unha notificación do seguinte evento:
+
+   $type
+
+   • Ensaio:            $dutyrosterturn_trial_name
+   • Quenda desde:      $dutyrosterturn_start
+   • Quenda ata:        $dutyrosterturn_stop
+
+   • Calendario:        $dutyrosterturn_calendar
+   • Título da quenda:  $dutyrosterturn_title
+   • Visita:            $dutyrosterturn_visitscheduleitem_name
+
+   • Novo persoal:      $dutyrosterturn_staff_name
+#if($notification.dutyRosterTurn.selfAllocatable)
+   • Autoasignable.
+#else
+   • Sen autoasignación.
+#end
+
+   • Modificado por:    #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
+
+
+Comentario da quenda:
+
+$dutyrosterturn_comment
+
+As asignacións de quendas son obrigatorias e poden cambiar ata que se conxelen definitivamente. A vista xeral actualizada está dispoñible no seguinte enderezo:
+
+   $http_base_url/trial/dutyRosterSchedule.jsf
+
+Grazas!
+
+Este é un correo electrónico xerado polo sistema o $generated_on; entretanto pode estar desactualizado. Non responda.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instancia: $instance_name

@@ -1,0 +1,46 @@
+Estimado/a membro do equipo do ensaio $ecrfstatusentry_listentry_trial_name ou do centro $ecrfstatusentry_listentry_trial_department:
+
+Esta é unha notificación do seguinte evento:
+
+   $type
+
+   • Ensaio:                   $ecrfstatusentry_listentry_trial_name
+   • Centro do ensaio:         $ecrfstatusentry_listentry_trial_department
+   • Participante:             #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
+
+   • eCRF:                     $ecrf_repeat_name
+#if($notification.ecrfStatusEntry.listEntry.group)
+   • Grupo de participantes:   $notification.ecrfStatusEntry.listEntry.group.title
+#end
+#if($notification.ecrfStatusEntry.visit)
+   • Visita:                   $notification.ecrfStatusEntry.visit.title
+#end
+
+   • Estado do eCRF:           $ecrfstatusentry_status
+#if($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "OK")
+   • Validación da entrada:    $ecrfstatusentry_validationresponsemsg
+   • Marca de tempo da validación: $ecrfstatusentry_validationtimestamp
+#elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "FAILED")
+   • $ecrfstatusentry_validationresponsemsg
+   • Marca de tempo:          $ecrfstatusentry_validationtimestamp
+#elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "PENDING")
+   • Validación da entrada pendente.
+#end
+
+   • Modificado por:           #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
+
+
+#if(!$notification.ecrfStatusEntry.status.done)
+Continúe cos seguintes pasos para completar a introdución de datos do eCRF.
+#else
+A introdución de datos do eCRF está completada.
+#end
+
+Grazas!
+
+Este é un correo electrónico xerado polo sistema o $generated_on; entretanto pode estar desactualizado. Non responda.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instancia: $instance_name

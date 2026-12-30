@@ -1,0 +1,31 @@
+Annwyl aelod o'r safle $inventorystatusentry_inventory_department,
+
+dyma hysbysiad am y digwyddiad canlynol:
+
+   $type
+
+   • Eitem eiddo:            $inventorystatusentry_inventory_name
+   • Safle'r eitem eiddo:    $inventorystatusentry_inventory_department
+   • Categori'r eitem eiddo: $inventorystatusentry_inventory_category
+
+   • Math:                   $inventorystatusentry_type
+#if($notification.inventoryStatusEntry.originator)
+   • Comisiynydd:            $inventorystatusentry_originator_name
+#end
+   • Dechrau:                $inventorystatusentry_start
+   • Diwedd:                 $inventorystatusentry_stop
+
+Sylw:
+
+$inventorystatusentry_comment
+
+Paratowch a/neu cymerwch gamau priodol.
+
+Diolch!
+
+E-bost a gynhyrchwyd gan y system yw hwn (crëwyd: $generated_on); gall fod wedi dyddio erbyn hyn. Peidiwch ag ateb.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+System: $instance_name

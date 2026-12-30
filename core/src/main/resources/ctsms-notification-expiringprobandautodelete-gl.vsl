@@ -1,0 +1,32 @@
+Estimado/a membro do centro $proband_department:
+
+Esta é unha notificación do seguinte evento:
+
+   $type
+
+   • Participante:                #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+
+   • Centro do participante:      $proband_department
+   • Categoría do participante:   $proband_category
+
+   • Eliminación programada:      $proband_autodeletedeadline
+#if($proband_auto_delete_prevented)
+     $proband_auto_delete_prevented
+#end
+
+   • Hora da última modificación: $proband_modifiedtimestamp
+   • Usuario da última modificación: #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end
+
+
+Sen o consentimento informado do participante, a eliminación do rexistro é obrigatoria para garantir a protección de datos, protexer os datos sensibles do participante e eliminar a información de identificación persoal. Por iso, unha eliminación non se pode desfacer.
+
+Faga os preparativos e/ou tome as medidas oportunas.
+
+Grazas!
+
+Este é un correo electrónico xerado polo sistema o $generated_on; entretanto pode estar desactualizado. Non responda.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instancia: $instance_name
