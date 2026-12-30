@@ -28,6 +28,7 @@ import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.security.Authenticator;
 import org.phoenixctms.ctsms.security.CryptoUtil;
 import org.phoenixctms.ctsms.service.shared.ToolsServiceImpl;
+import org.phoenixctms.ctsms.util.SystemMessageCodes;
 import org.phoenixctms.ctsms.util.AuthenticationExceptionCodes;
 import org.phoenixctms.ctsms.util.CoreUtil;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
@@ -243,6 +244,10 @@ public class LogonConcurrencyTest {
 		execute("update password set successful_logons = 0, limit_logons = true, max_successful_logons = " + LIMIT + " where user_fk = " + USER);
 		assertOutcome(runAtOnce(true, RIGHT), null, LIMIT, AuthenticationExceptionCodes.SUCCESSFUL_LOGON_LIMIT_EXCEEDED);
 		Assert.assertEquals(getCount("successful_logons"), LIMIT);
+		// journaled as what they were in the end
+		String journaled = "select count(*) from journal_entry where user_fk = " + USER;
+		Assert.assertEquals(query(journaled), 2 * CALLS);
+		Assert.assertEquals(query(journaled + " and system_message_code = '" + SystemMessageCodes.SUCCESSFUL_LOGON + "'"), CALLS + LIMIT);
 	}
 
 	/**

@@ -314,14 +314,15 @@ public class Authenticator {
 		 *
 		 * @return false if it was not counted: {@link #count()} has to decide
 		 */
-		public boolean countOnly() {
+		public boolean countOnly(Timestamp now) {
 			if (locked || password.getTokenKey() == null) {
 				return false;
 			}
+			Session session = sessionFactory.getCurrentSession();
+			// what the login has stored so far, before others wait
+			session.flush();
 			// see lock
 			userDao.lock(user, LockMode.PESSIMISTIC_READ);
-			now = new Timestamp(System.currentTimeMillis());
-			Session session = sessionFactory.getCurrentSession();
 			CriteriaBuilder builder = session.getCriteriaBuilder();
 			CriteriaUpdate<PasswordImpl> update = builder.createCriteriaUpdate(PasswordImpl.class);
 			Root<PasswordImpl> root = update.from(PasswordImpl.class);
@@ -348,10 +349,6 @@ public class Authenticator {
 			}
 			update.where(unchanged.toArray(new Predicate[0]));
 			return session.createMutationQuery(update).executeUpdate() == 1;
-		}
-
-		public Timestamp getTimestamp() {
-			return now;
 		}
 
 		/**
