@@ -1,6 +1,7 @@
 package org.phoenixctms.ctsms.security;
 
 import java.sql.Timestamp;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.HashSet;
@@ -9,12 +10,15 @@ import java.util.List;
 
 import org.phoenixctms.ctsms.UserContext;
 import org.hibernate.LockMode;
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
 import org.phoenixctms.ctsms.domain.Department;
 import org.phoenixctms.ctsms.domain.DepartmentDao;
 import org.phoenixctms.ctsms.domain.JournalEntryDao;
 import org.phoenixctms.ctsms.domain.KeyPairDao;
 import org.phoenixctms.ctsms.domain.Password;
 import org.phoenixctms.ctsms.domain.PasswordDao;
+import org.phoenixctms.ctsms.domain.PasswordImpl;
 import org.phoenixctms.ctsms.domain.SignatureDao;
 import org.phoenixctms.ctsms.domain.TrustedDevice;
 import org.phoenixctms.ctsms.domain.TrustedDeviceDao;
@@ -47,6 +51,12 @@ import org.phoenixctms.ctsms.vo.PasswordOutVO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaUpdate;
+import jakarta.persistence.criteria.Path;
+import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
+
 
 public class Authenticator {
 
@@ -57,6 +67,7 @@ public class Authenticator {
 	}
 
 	private PasswordDao passwordDao;
+	private SessionFactory sessionFactory;
 	private TrustedDeviceDao trustedDeviceDao;
 	private UserDao userDao;
 	private DepartmentDao departmentDao;
@@ -296,7 +307,55 @@ public class Authenticator {
 		}
 
 		/**
-		 * Counts the successful login.
+		 * Counts the successful login with a single statement, if the password is still the one that was checked and no limit is
+		 * reached. So other logins of the user wait for the end of this one only, not for reading the row as well.
+		 * <p>
+		 * The password is not read again: afterwards it must not be changed any more, and its counters are those before.
+		 *
+		 * @return false if it was not counted: {@link #count()} has to decide
+		 */
+		public boolean countOnly() {
+			if (locked || password.getTokenKey() == null) {
+				return false;
+			}
+			// see lock
+			userDao.lock(user, LockMode.PESSIMISTIC_READ);
+			now = new Timestamp(System.currentTimeMillis());
+			Session session = sessionFactory.getCurrentSession();
+			CriteriaBuilder builder = session.getCriteriaBuilder();
+			CriteriaUpdate<PasswordImpl> update = builder.createCriteriaUpdate(PasswordImpl.class);
+			Root<PasswordImpl> root = update.from(PasswordImpl.class);
+			Path<Long> successfulLogons = root.get("successfulLogons");
+			update.set(successfulLogons, builder.sum(successfulLogons, 1l));
+			update.set(root.<Long> get("wrongPasswordAttemptsSinceLastSuccessfulLogon"), 0l);
+			update.set(root.<String> get("lastLogonAttemptHost"), auth.getHost());
+			update.set(root.<Date> get("lastLogonAttemptTimestamp"), now);
+			update.set(root.<String> get("lastSuccessfulLogonHost"), auth.getHost());
+			update.set(root.<Date> get("lastSuccessfulLogonTimestamp"), now);
+			List<Predicate> unchanged = new ArrayList<Predicate>();
+			unchanged.add(builder.equal(root.get("id"), password.getId()));
+			unchanged.add(builder.equal(root.get("passwordHash"), password.getPasswordHash()));
+			unchanged.add(builder.equal(root.get("encryptedDepartmentPassword"), password.getEncryptedDepartmentPassword()));
+			if (!AuthenticationType.LDAP.equals(user.getAuthMethod())) {
+				// see checkLogonLimitations
+				if (password.isLimitLogons()) {
+					unchanged.add(builder.lt(successfulLogons, password.getMaxSuccessfulLogons()));
+				}
+				if (password.isLimitWrongPasswordAttempts()) {
+					unchanged.add(builder.lt(root.<Long> get("wrongPasswordAttemptsSinceLastSuccessfulLogon"),
+							password.getMaxWrongPasswordAttemptsSinceLastSuccessfulLogon()));
+				}
+			}
+			update.where(unchanged.toArray(new Predicate[0]));
+			return session.createMutationQuery(update).executeUpdate() == 1;
+		}
+
+		public Timestamp getTimestamp() {
+			return now;
+		}
+
+		/**
+		 * Counts the successful login, with the password read again under the lock.
 		 *
 		 * @return the password, which stays locked: changes of it are saved with the login
 		 */
@@ -877,6 +936,10 @@ public class Authenticator {
 
 	public void setPasswordUnlocker(PasswordUnlocker passwordUnlocker) {
 		this.passwordUnlocker = passwordUnlocker;
+	}
+
+	public void setSessionFactory(SessionFactory sessionFactory) {
+		this.sessionFactory = sessionFactory;
 	}
 
 	public void setPasswordDao(PasswordDao passwordDao) {

@@ -182,7 +182,7 @@ public class Authenticator_cryptoVersionTest {
 		CoreUtil.clearUserContext();
 		try {
 			if (logon) {
-				authenticator.logon(auth, METHOD).count();
+				authenticator.logon(auth, METHOD).count(); // countOnly: see LogonConcurrencyTest
 			} else {
 				authenticator.authenticate(auth, METHOD);
 			}

@@ -393,4 +393,52 @@ public class LogonConcurrencyTest {
 		Assert.assertEquals(query("select wrong_password_attempts_since_last_successful_logon from password where user_fk = " + USER + " and previous_password_fk is not null"), 1);
 		Assert.assertEquals(query("select wrong_password_attempts_since_last_successful_logon from password where user_fk = " + USER + " and previous_password_fk is null"), 0);
 	}
+
+	private static String issueJwt(String password) throws Exception {
+		try {
+			FinderTestBase.getBean(ToolsServiceImpl.class).issueJwt(getAuth(USER, password), 60l, null);
+			return null;
+		} catch (AuthenticationException e) {
+			return e.getErrorCode();
+		}
+	}
+
+	private List<String> issueJwtsAtOnce(int count) throws Exception {
+		List<String> result = Collections.synchronizedList(new ArrayList<String>());
+		CountDownLatch started = new CountDownLatch(count);
+		Future<?>[] calls = new Future<?>[count];
+		for (int i = 0; i < count; i++) {
+			calls[i] = startTransaction(() -> {
+				started.countDown();
+				await(started);
+				result.add(String.valueOf(issueJwt(RIGHT)));
+			});
+		}
+		complete(calls);
+		return result;
+	}
+
+	/**
+	 * Like the pages of the signup, each with its own JWT. The second level cache has to follow: the counting goes around it.
+	 */
+	@Test
+	public void testManyJwtsAtOnce() throws Exception {
+		complete(startTransaction(() -> Assert.assertNull(issueJwt(RIGHT))));
+		execute("update password set wrong_password_attempts_since_last_successful_logon = 1 where user_fk = " + USER);
+		List<String> outcome = issueJwtsAtOnce(MANY_CALLS);
+		Assert.assertEquals(Collections.frequency(outcome, "null"), MANY_CALLS, outcome.toString());
+		Assert.assertEquals(getCount("successful_logons"), MANY_CALLS + 1);
+		Assert.assertEquals(getCount("wrong_password_attempts_since_last_successful_logon"), 0);
+		long id = query("select id from password where user_fk = " + USER);
+		complete(startTransaction(() -> Assert.assertEquals(FinderTestBase.getDao(PasswordDao.class).load(id).getSuccessfulLogons(), MANY_CALLS + 1)));
+	}
+
+	@Test
+	public void testLimitOfLogonsWithJwtsAtOnce() throws Exception {
+		execute("update password set limit_logons = true, max_successful_logons = " + LIMIT + " where user_fk = " + USER);
+		List<String> outcome = issueJwtsAtOnce(CALLS);
+		Assert.assertEquals(Collections.frequency(outcome, "null"), LIMIT, outcome.toString());
+		Assert.assertEquals(Collections.frequency(outcome, AuthenticationExceptionCodes.SUCCESSFUL_LOGON_LIMIT_EXCEEDED), CALLS - LIMIT, outcome.toString());
+		Assert.assertEquals(getCount("successful_logons"), LIMIT);
+	}
 }

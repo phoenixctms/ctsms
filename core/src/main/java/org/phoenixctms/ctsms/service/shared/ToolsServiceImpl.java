@@ -1237,29 +1237,32 @@ public class ToolsServiceImpl
 			Password checkedPassword = logon.getPassword();
 			boolean keyPairCheckFailed = !authenticator.checkKeyPairs(checkedPassword);
 			lastPasswordVO = passwordDao.toPasswordOutVO(checkedPassword);
-			// other logins of the user wait from here on
-			lastPassword = logon.count();
-			user = lastPassword.getUser();
-			now = lastPassword.getLastSuccessfulLogonTimestamp();
 			UserContext userContext = CoreUtil.getUserContext();
-			// an old password without authenticator secret gets it now (saved below):
-			boolean otpSecretCreated = ServiceUtil.createMissingOtpSecret(lastPassword, userContext.getPlainPassword());
-			if (otpSecretCreated) {
-				logger.info("authenticator secret created for the password of user {} (it had none)", user.getName());
-			}
-			if (otpSecretCreated || !lastPassword.equals(checkedPassword)) {
-				lastPasswordVO = passwordDao.toPasswordOutVO(lastPassword);
-			} else {
-				// what the login has counted
-				lastPasswordVO.setSuccessfulLogons(lastPassword.getSuccessfulLogons());
-				lastPasswordVO.setWrongPasswordAttemptsSinceLastSuccessfulLogon(lastPassword.getWrongPasswordAttemptsSinceLastSuccessfulLogon());
-				lastPasswordVO.setLastLogonAttemptHost(lastPassword.getLastLogonAttemptHost());
-				lastPasswordVO.setLastLogonAttemptTimestamp(lastPassword.getLastLogonAttemptTimestamp());
-				lastPasswordVO.setLastSuccessfulLogonHost(lastPassword.getLastSuccessfulLogonHost());
-				lastPasswordVO.setLastSuccessfulLogonTimestamp(lastPassword.getLastSuccessfulLogonTimestamp());
-			}
 			// a remembered device of the user needs no 2FA:
-			boolean effectiveOtp = lastPassword.isEnable2fa() && auth.isOtpRequired() && !userContext.isTrustedDevice();
+			boolean effectiveOtp = checkedPassword.isEnable2fa() && auth.isOtpRequired() && !userContext.isTrustedDevice();
+			// other logins of the user wait from here on
+			if (!effectiveOtp && !ServiceUtil.isOtpSecretMissing(checkedPassword, userContext.getPlainPassword()) && logon.countOnly()) {
+				lastPassword = checkedPassword;
+				user = lastPassword.getUser();
+				now = logon.getTimestamp();
+				// without what other logins have counted at the same time
+				lastPasswordVO.setSuccessfulLogons(lastPassword.getSuccessfulLogons() + 1);
+				lastPasswordVO.setWrongPasswordAttemptsSinceLastSuccessfulLogon(0);
+				lastPasswordVO.setLastLogonAttemptHost(auth.getHost());
+				lastPasswordVO.setLastLogonAttemptTimestamp(now);
+				lastPasswordVO.setLastSuccessfulLogonHost(auth.getHost());
+				lastPasswordVO.setLastSuccessfulLogonTimestamp(now);
+			} else {
+				lastPassword = logon.count();
+				user = lastPassword.getUser();
+				now = lastPassword.getLastSuccessfulLogonTimestamp();
+				// an old password without authenticator secret gets it now (saved below):
+				if (ServiceUtil.createMissingOtpSecret(lastPassword, userContext.getPlainPassword())) {
+					logger.info("authenticator secret created for the password of user {} (it had none)", user.getName());
+				}
+				lastPasswordVO = passwordDao.toPasswordOutVO(lastPassword);
+				effectiveOtp = lastPassword.isEnable2fa() && auth.isOtpRequired() && !userContext.isTrustedDevice();
+			}
 			lastPasswordVO.setOtpRequired(effectiveOtp);
 			lastPasswordVO.setTrustedHost(userContext.isTrustedHost());
 			lastPasswordVO.setKeyPairCheckFailed(keyPairCheckFailed);
@@ -1679,8 +1682,10 @@ public class ToolsServiceImpl
 		Authenticator.Logon logon = authenticator.logon(auth, CoreUtil.getServiceMethodName(ToolsService.class, "issueJwt"));
 		// journaled only, the token is issued
 		authenticator.checkKeyPairs(logon.getPassword());
-		// other logins of the user wait from here on
-		logon.count();
+		// other logins of the user wait from here on. A JWT without expiry is journaled with the password
+		if (validityPeriodSecs == null || !logon.countOnly()) {
+			logon.count();
+		}
 		return authenticator.issueJwt(validityPeriodSecs, description);
 	}
 
