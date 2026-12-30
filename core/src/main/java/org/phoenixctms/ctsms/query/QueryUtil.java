@@ -30,7 +30,9 @@ import org.hibernate.metamodel.spi.MappingMetamodelImplementor;
 import org.hibernate.persister.entity.EntityPersister;
 import org.hibernate.query.Query;
 import org.hibernate.type.BasicTypeReference;
+import org.hibernate.type.CollectionType;
 import org.hibernate.type.EntityType;
+import org.hibernate.type.ManyToOneType;
 import org.hibernate.type.StandardBasicTypes;
 import org.hibernate.type.Type;
 import org.phoenixctms.ctsms.compare.JoinComparator;
@@ -178,6 +180,7 @@ public final class QueryUtil {
 		ENTITY_NAMES.put(DBModule.DEPARTMENT_DB, "department");
 	}
 	private final static String HQL_ALIAS_PREFIX = "_";
+	private final static String HQL_ALIAS_START = "(?<![\\w.])";
 	private final static String HQL_ASSOCIATION_PATH_SEPARATOR = ".";
 	private final static String ID_PROPERTY_NAME = "id";
 	// the default of PostgreSQL, which Hibernate 6 and later switch off:
@@ -311,6 +314,76 @@ public final class QueryUtil {
 			}
 		}
 		return filterFieldAssociationPath;
+	}
+
+	/**
+	 * Leaves out the joins of a record which are needed for its ID only, as the record that refers to it has the ID already. This also counts for a record that is only the way to
+	 * its collection, for example the value of an inquiry with its selected items: the items are counted by a subquery then. PostgreSQL joins in the order of the statement, and
+	 * reads all of the values if there are many inquiry values to find.
+	 */
+	private static StringBuilder leaveOutJoins(StringBuilder hqlWhereClause, HashMap<String, AssociationPath> explicitJoinsMap, Class rootEntityClass, SessionFactory sessionFactory) {
+		ArrayList<AssociationPath> joins = new ArrayList<AssociationPath>(explicitJoinsMap.values());
+		// a record that is left out does not need the one before for more than its ID any more:
+		Collections.sort(joins, new JoinComparator().reversed());
+		for (AssociationPath join : joins) {
+			Type type = getPropertyType(rootEntityClass, join.dropFirst(), sessionFactory);
+			if (type instanceof ManyToOneType) {
+				String foreignKey = "fk(" + join.getAliasedPathString() + ")";
+				String alias = Pattern.quote(join.getJoinAlias());
+				String itemsHql = "(select count(*) from " + ((ManyToOneType) type).getAssociatedEntityName() + " _r join _r.$1 _i where _r.id = "
+						+ Matcher.quoteReplacement(foreignKey);
+				String whereClause = hqlWhereClause.toString();
+				ArrayList<AssociationPath> itemJoins = getItemJoins(whereClause, join, explicitJoinsMap, rootEntityClass, sessionFactory);
+				if (itemJoins == null) {
+					continue;
+				}
+				for (AssociationPath itemJoin : itemJoins) {
+					whereClause = whereClause.replaceAll(HQL_ALIAS_START + Pattern.quote(itemJoin.getJoinAlias()) + "\\.id (!?=) \\?",
+							itemsHql.replace("$1", itemJoin.getPropertyName()) + " and _i.id $1 ?) > 0");
+				}
+				whereClause = whereClause.replaceAll("\\bsize\\(" + alias + "\\.(\\w+)\\)", itemsHql + ")");
+				whereClause = whereClause.replaceAll(HQL_ALIAS_START + alias + "\\.(\\w+) is empty\\b", itemsHql + ") = 0");
+				whereClause = whereClause.replaceAll(HQL_ALIAS_START + alias + "\\.(\\w+) is not empty\\b", itemsHql + ") > 0");
+				whereClause = whereClause.replaceAll(HQL_ALIAS_START + alias + "\\.id\\b(?!\\.)", Matcher.quoteReplacement(foreignKey));
+				if (countAlias(whereClause, join) == 0) {
+					hqlWhereClause = new StringBuilder(whereClause);
+					explicitJoinsMap.values().remove(join);
+					explicitJoinsMap.values().removeAll(itemJoins);
+				}
+			}
+		}
+		return hqlWhereClause;
+	}
+
+	/**
+	 * The joined collections of a record, if a subquery can replace each: a condition on the ID of the item is all there is. Two conditions are for the same item.
+	 * @return null if not
+	 */
+	private static ArrayList<AssociationPath> getItemJoins(String whereClause, AssociationPath join, HashMap<String, AssociationPath> explicitJoinsMap, Class rootEntityClass,
+			SessionFactory sessionFactory) {
+		ArrayList<AssociationPath> itemJoins = getJoinsOf(join, explicitJoinsMap);
+		for (AssociationPath itemJoin : itemJoins) {
+			if (!getPropertyType(rootEntityClass, itemJoin.dropFirst(), sessionFactory).isCollectionType() || !getJoinsOf(itemJoin, explicitJoinsMap).isEmpty()
+					|| countAlias(whereClause, itemJoin) != 1
+					|| !Pattern.compile(HQL_ALIAS_START + Pattern.quote(itemJoin.getJoinAlias()) + "\\.id !?= \\?").matcher(whereClause).find()) {
+				return null;
+			}
+		}
+		return itemJoins;
+	}
+
+	private static ArrayList<AssociationPath> getJoinsOf(AssociationPath join, HashMap<String, AssociationPath> explicitJoinsMap) {
+		ArrayList<AssociationPath> result = new ArrayList<AssociationPath>();
+		for (AssociationPath otherJoin : explicitJoinsMap.values()) {
+			if (otherJoin.getAliasedPathString().startsWith(join.getJoinAlias() + HQL_ASSOCIATION_PATH_SEPARATOR)) {
+				result.add(otherJoin);
+			}
+		}
+		return result;
+	}
+
+	private static long countAlias(String hql, AssociationPath join) {
+		return Pattern.compile(HQL_ALIAS_START + Pattern.quote(join.getJoinAlias()) + "\\b").matcher(hql).results().count();
 	}
 
 	private static void appendJoins(StringBuilder statement, HashMap<String, AssociationPath> explicitJoinsMap) {
@@ -1053,19 +1126,37 @@ public final class QueryUtil {
 	 * the way would list the record several times.
 	 */
 	private static void checkSortField(Class rootEntityClass, String sortField, SessionFactory sessionFactory) {
-		MappingMetamodelImplementor metamodel = sessionFactory.unwrap(SessionFactoryImplementor.class).getMappingMetamodel();
+		AssociationPath path = new AssociationPath(sortField);
+		for (AssociationPath property = path; property.isValid(); property = property.dropLast()) {
+			Type type = getPropertyType(rootEntityClass, property, sessionFactory);
+			if (type == null || type.isCollectionType()) {
+				throw new MappingException("unknown property: " + sortField);
+			}
+		}
+		if (!path.isValid()) {
+			throw new MappingException("unknown property: " + sortField);
+		}
+	}
+
+	/**
+	 * @param path from the root entity, without its name
+	 * @return null if the mapping has no such property
+	 */
+	private static Type getPropertyType(Class rootEntityClass, AssociationPath path, SessionFactory sessionFactory) {
+		SessionFactoryImplementor factory = sessionFactory.unwrap(SessionFactoryImplementor.class);
+		MappingMetamodelImplementor metamodel = factory.getMappingMetamodel();
 		EntityPersister entity = metamodel.getEntityDescriptor(rootEntityClass);
-		for (String property : sortField.split(Pattern.quote(HQL_ASSOCIATION_PATH_SEPARATOR), -1)) {
-			Type type = null;
+		Type type = null;
+		for (String property : path.getFullPath()) {
+			type = null;
 			if (entity != null) {
 				int index = Arrays.asList(entity.getPropertyNames()).indexOf(property);
 				type = property.equals(entity.getIdentifierPropertyName()) ? entity.getIdentifierType() : index >= 0 ? entity.getPropertyTypes()[index] : null;
 			}
-			if (type == null || type.isCollectionType()) {
-				throw new MappingException("unknown property: " + sortField);
-			}
-			entity = type instanceof EntityType ? metamodel.getEntityDescriptor(((EntityType) type).getAssociatedEntityName()) : null;
+			Type elementType = type instanceof CollectionType ? ((CollectionType) type).getElementType(factory) : type;
+			entity = elementType instanceof EntityType ? metamodel.getEntityDescriptor(((EntityType) elementType).getAssociatedEntityName()) : null;
 		}
+		return type;
 	}
 
 	public static Query createSearchQuery(CriteriaInstantVO criteriaInstantVO, DBModule module, PSFVO psf, SessionFactory sessionFactory,
@@ -1837,6 +1928,7 @@ public final class QueryUtil {
 				}
 			}
 		}
+		hqlWhereClause = leaveOutJoins(hqlWhereClause, explicitJoinsMap, entityClass, sessionFactory);
 		appendJoins(hqlStatement, explicitJoinsMap);
 		hqlStatement.append(hqlWhereClause);
 		return hqlStatement.toString();
