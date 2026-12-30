@@ -514,6 +514,18 @@ value: ('syntax error', 'INCOMPATIBLE_SECOND_OPERAND_TYPE', 'AND')
 == syntaxErrors: terms of a set after it
 value: ('syntax error', 'INCOMPATIBLE_FIRST_OPERAND_TYPE', 'AND')
 
+== text: tie at the end
+value: ('syntax error', 'OPERATOR_AT_END', 'AND')
+
+== text: tie at the end, obfuscated
+value: ('syntax error', 'OPERATOR_AT_END', 'AND')
+
+== text: tie at the end, to edit
+value: '1:ID = 1001\n2:∧'
+
+== text: tie at the end, JSON
+value: '[\n  {\n    "position": 1,\n    "property": "proband.id",\n    "restriction": "EQ",\n    "longValue": 1001\n  },\n  {\n    "position": 2,\n    "tie": "AND"\n  }\n]'
+
 == text: ties
 value: '1:(\n2:  Trial code like (case-sensitive) a\nb%\n3:  ∨ ID = 321\n4:)\n5:∧ Trial title is not set \n6:∪\n7:Trial modified >= 2026-06-10 10:30'
 

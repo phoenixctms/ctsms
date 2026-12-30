@@ -310,7 +310,7 @@ public abstract class CriterionParser extends ExpressionParser<CriterionInstantV
 						tokenToPrettyString(token, result, resolveCriterionValues, obfuscateCriterions, readable);
 						if (isSetOperator(token)) {
 							result.append(PRETTY_PRINT_LINE_BREAK);
-						} else if (!isValue(next)) {
+						} else if (next != null && !isValue(next)) {
 							result.append(PRETTY_PRINT_LINE_BREAK);
 						}
 					} else {

@@ -3,7 +3,12 @@
 //
 package org.phoenixctms.ctsms.finder;
 
+import static org.phoenixctms.ctsms.enumeration.CriterionRestriction.EQ;
+import static org.phoenixctms.ctsms.enumeration.CriterionTie.AND;
+import static org.phoenixctms.ctsms.enumeration.CriterionTie.UNION;
+
 import java.util.Collection;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -13,12 +18,18 @@ import org.phoenixctms.ctsms.domain.ProbandListEntry;
 import org.phoenixctms.ctsms.domain.ProbandListEntryDao;
 import org.phoenixctms.ctsms.domain.ProbandListStatusEntry;
 import org.phoenixctms.ctsms.domain.StaffDao;
+import org.phoenixctms.ctsms.enumeration.DBModule;
 import org.phoenixctms.ctsms.enumeration.ProbandListStatusLogLevel;
 import org.phoenixctms.ctsms.enumeration.VariablePeriod;
+import org.phoenixctms.ctsms.exception.ServiceException;
 import org.phoenixctms.ctsms.service.inventory.InventoryServiceImpl;
+import org.phoenixctms.ctsms.service.shared.SearchServiceImpl;
 import org.phoenixctms.ctsms.service.trial.TrialServiceImpl;
 import org.phoenixctms.ctsms.util.CoreUtil;
 import org.phoenixctms.ctsms.util.SystemMessageCodes;
+import org.phoenixctms.ctsms.vo.CriteriaInVO;
+import org.phoenixctms.ctsms.vo.CriterionInVO;
+import org.phoenixctms.ctsms.vo.CriterionInstantVO;
 import org.phoenixctms.ctsms.vo.MaintenanceScheduleItemInVO;
 import org.testng.annotations.Test;
 
@@ -26,7 +37,7 @@ import org.testng.annotations.Test;
  * Service methods on the dataset of the finder tests, called without their interceptors (logon, permissions). The results only: what a call reads on its way is a matter of the
  * finders.
  */
-public class ServiceFinderTest extends FinderTestBase {
+public class ServiceFinderTest extends SearchTestBase {
 
 	@Override
 	protected boolean isRecorded(String sql) {
@@ -87,5 +98,34 @@ public class ServiceFinderTest extends FinderTestBase {
 				return new Object[] { statusEntries.size(), statusEntries.stream().allMatch(ProbandListStatusEntry.class::isInstance) };
 			});
 		}
+	}
+
+	private void searchProband(String name, CriterionInstantVO... criterions) throws Exception {
+		LinkedHashSet<CriterionInVO> terms = new LinkedHashSet<CriterionInVO>();
+		for (CriterionInstantVO criterion : terms(criterions)) {
+			CriterionInVO term = new CriterionInVO();
+			term.setPosition(criterion.getPosition());
+			term.setTieId(criterion.getTieId());
+			term.setPropertyId(criterion.getPropertyId());
+			term.setRestrictionId(criterion.getRestrictionId());
+			term.setLongValue(criterion.getLongValue());
+			terms.add(term);
+		}
+		CriteriaInVO criteria = new CriteriaInVO();
+		criteria.setModule(DBModule.PROBAND_DB);
+		call(name, () -> {
+			try {
+				return getBean(SearchServiceImpl.class).searchProband(null, criteria, terms, null, null).stream().map(proband -> proband.getId()).collect(Collectors.toList());
+			} catch (ServiceException e) {
+				return new Object[] { e.getErrorCode(), e.getMessage(), e.getData() };
+			}
+		});
+	}
+
+	@Test
+	public void searchProband() throws Exception {
+		searchProband("term", where("proband.id", EQ, FinderDataset.PROBAND_ANNA));
+		searchProband("ends with a conjunction", where("proband.id", EQ, FinderDataset.PROBAND_ANNA), tie(AND));
+		searchProband("ends with a set operation", where("proband.id", EQ, FinderDataset.PROBAND_ANNA), tie(UNION));
 	}
 }

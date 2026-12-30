@@ -27,3 +27,13 @@ value: (10, true)
 == exportProbandList: log level ENROLLMENT
 value: (10, true)
 
+== searchProband: term
+count: 1
+in any order: 1001
+
+== searchProband: ends with a conjunction
+value: ('criterion_operator_at_end', 'conjunction at end', 2)
+
+== searchProband: ends with a set operation
+value: ('criterion_operator_at_end', 'conjunction at end', 2)
+
