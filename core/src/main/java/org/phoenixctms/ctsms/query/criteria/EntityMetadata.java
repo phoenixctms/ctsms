@@ -3,7 +3,9 @@
 //
 package org.phoenixctms.ctsms.query.criteria;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 import org.hibernate.MappingException;
 import org.hibernate.QueryException;
@@ -32,17 +34,16 @@ class EntityMetadata {
 		 * @param entityClass an entity or its interface
 		 */
 		EntityMetadata getEntity(Class<?> entityClass) {
-			java.util.List<String> names = new java.util.ArrayList<String>();
+			List<String> implementors = new ArrayList<String>();
 			sessionFactory.getMappingMetamodel().forEachEntityDescriptor(entity -> {
 				if (entityClass.isAssignableFrom(entity.getMappedClass())) {
-					names.add(entity.getEntityName());
+					implementors.add(entity.getEntityName());
 				}
 			});
-			String[] implementors = names.toArray(new String[0]);
-			if (implementors.length != 1) {
-				throw new QueryException(implementors.length + " entities of " + entityClass.getName());
+			if (implementors.size() != 1) {
+				throw new QueryException(implementors.size() + " entities of " + entityClass.getName());
 			}
-			return getEntity(implementors[0]);
+			return getEntity(implementors.get(0));
 		}
 
 		private EntityMetadata getEntity(String entityName) {
@@ -84,20 +85,8 @@ class EntityMetadata {
 	/**
 	 * @return the position in the mapping, -1 if there is no such property (or it is the id)
 	 */
-	private static final java.util.Map<Class<?>, java.util.List<String>> MAPPED_NAMES = new java.util.concurrent.ConcurrentHashMap<>();
-	/** Hibernate 7 sorts the properties by name, this is the order in the mapping file */
-	private java.util.List<String> getMappedNames() {
-		return MAPPED_NAMES.computeIfAbsent(persister.getMappedClass(), c -> {
-			java.util.List<String> names = new java.util.ArrayList<>();
-			try (java.io.InputStream in = c.getResourceAsStream("/" + c.getName().replace('.', '/').replaceAll("Impl$", "") + ".hbm.xml")) {
-				java.util.regex.Matcher m = java.util.regex.Pattern.compile("<(?:property|many-to-one|one-to-one|set|bag|list|map)\\s+(?:[a-z-]+=\"[^\"]*\"\\s+)*?name=\"([^\"]+)\"").matcher(new String(in.readAllBytes(), "UTF-8"));
-				while (m.find()) names.add(m.group(1));
-			} catch (java.io.IOException e) { throw new RuntimeException(e); }
-			return names;
-		});
-	}
 	int getPropertyIndex(String propertyName) {
-		return getMappedNames().indexOf(propertyName) >= 0 && Arrays.asList(persister.getPropertyNames()).contains(propertyName) ? getMappedNames().indexOf(propertyName) : -1;
+		return PropertyOrder.of(factory.sessionFactory).getPropertyNames(getEntityName()).indexOf(propertyName);
 	}
 
 	boolean hasProperty(String propertyName) {
