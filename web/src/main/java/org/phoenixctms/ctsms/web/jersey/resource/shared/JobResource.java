@@ -22,6 +22,7 @@ import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.AuthorisationException;
 import org.phoenixctms.ctsms.exception.ServiceException;
 import org.phoenixctms.ctsms.util.CommonUtil;
+import org.phoenixctms.ctsms.util.ServiceExceptionCodes;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
 import org.phoenixctms.ctsms.vo.JobAddVO;
 import org.phoenixctms.ctsms.vo.JobFileVO;
@@ -31,6 +32,7 @@ import org.phoenixctms.ctsms.web.jersey.index.ResourceIndex;
 import org.phoenixctms.ctsms.web.jersey.resource.PSFUriPart;
 import org.phoenixctms.ctsms.web.jersey.resource.Page;
 import org.phoenixctms.ctsms.web.jersey.resource.ResourceUtils;
+import org.phoenixctms.ctsms.web.util.MessageCodes;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 
 import com.sun.jersey.core.header.FormDataContentDisposition;
@@ -196,6 +198,7 @@ public final class JobResource {
 	@Path("{id}/file")
 	public Response getJobFile(@PathParam("id") Long id) throws AuthenticationException, AuthorisationException, ServiceException {
 		JobFileVO out = WebUtil.getServiceLocator().getJobService().getJobFile(auth, id);
+		ResourceUtils.checkDecrypted(!out.isHasFile() || out.isDecrypted(), MessageCodes.ENCRYPTED_FILE, ServiceExceptionCodes.CANNOT_DECRYPT_FILE, Long.toString(id));
 		return ResourceUtils.getFileContentResponse(out.getDatas(), out.getContentType(), out.getFileSize());
 	}
 

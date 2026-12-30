@@ -15,11 +15,13 @@ import javax.ws.rs.core.MultivaluedMap;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.Response.ResponseBuilder;
 
+import org.phoenixctms.ctsms.exception.AuthorisationException;
 import org.phoenixctms.ctsms.util.AssociationPath;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.MethodTransfilter;
 import org.phoenixctms.ctsms.vo.FileStreamOutVO;
 import org.phoenixctms.ctsms.vo.MimeTypeVO;
+import org.phoenixctms.ctsms.web.util.Messages;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 
 import com.sun.jersey.core.header.ContentDisposition;
@@ -45,6 +47,15 @@ public final class ResourceUtils {
 		ResponseBuilder response = Response.ok(new ByteArrayInputStream(datas), contentType.getMimeType());
 		response.header(HttpHeaders.CONTENT_LENGTH, fileSize);
 		return response.build();
+	}
+
+	// content the user has no key for is an error, not an empty file:
+	public static void checkDecrypted(boolean decrypted, String messageCode, String errorCode, Object... args) throws AuthorisationException {
+		if (!decrypted) {
+			AuthorisationException ex = new AuthorisationException(Messages.getMessage(messageCode, args));
+			ex.setErrorCode(errorCode);
+			throw ex;
+		}
 	}
 
 	// serve uploaded files for download only, so the browser never renders them (e.g. html, svg) under the application's origin:

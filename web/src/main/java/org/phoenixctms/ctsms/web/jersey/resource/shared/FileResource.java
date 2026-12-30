@@ -23,6 +23,7 @@ import org.phoenixctms.ctsms.enumeration.FileModule;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.AuthorisationException;
 import org.phoenixctms.ctsms.exception.ServiceException;
+import org.phoenixctms.ctsms.util.ServiceExceptionCodes;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
 import org.phoenixctms.ctsms.vo.FileInVO;
 import org.phoenixctms.ctsms.vo.FileOutVO;
@@ -32,6 +33,7 @@ import org.phoenixctms.ctsms.web.jersey.index.ResourceIndex;
 import org.phoenixctms.ctsms.web.jersey.resource.PSFUriPart;
 import org.phoenixctms.ctsms.web.jersey.resource.Page;
 import org.phoenixctms.ctsms.web.jersey.resource.ResourceUtils;
+import org.phoenixctms.ctsms.web.util.MessageCodes;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 
 import com.sun.jersey.core.header.FormDataContentDisposition;
@@ -105,6 +107,7 @@ public final class FileResource {
 	@Path("{id}")
 	public Response getFileStream(@PathParam("id") Long id) throws AuthenticationException, AuthorisationException, ServiceException {
 		FileStreamOutVO stream = WebUtil.getServiceLocator().getFileService().getFileStream(auth, id);
+		ResourceUtils.checkDecrypted(stream.isDecrypted(), MessageCodes.ENCRYPTED_FILE, ServiceExceptionCodes.CANNOT_DECRYPT_FILE, Long.toString(id));
 		ResponseBuilder response = javax.ws.rs.core.Response.ok(stream.getStream(), stream.getContentType().getMimeType());
 		response.header(HttpHeaders.CONTENT_LENGTH, stream.getSize());
 		return response.build();
