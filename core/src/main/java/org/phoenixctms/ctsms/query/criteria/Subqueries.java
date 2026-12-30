@@ -9,7 +9,7 @@ package org.phoenixctms.ctsms.query.criteria;
 public final class Subqueries {
 
 	private static Criterion property(String propertyName, String operator, DetachedCriteria subQuery) {
-		return (criteria, renderer) -> renderer.getPath(criteria, propertyName) + " " + operator + " (" + renderer.getSubquery(criteria, subQuery) + ")";
+		return (criteria, renderer) -> renderer.getConditionPath(criteria, propertyName) + " " + operator + " (" + renderer.getSubquery(criteria, subQuery) + ")";
 	}
 
 	public static Criterion exists(DetachedCriteria subQuery) {

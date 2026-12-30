@@ -421,7 +421,7 @@ public class CriteriaRenderingTest {
 	@Test
 	public void orders() {
 		check(groups().addOrder(Order.asc("title")).addOrder(Order.desc("trial.id")).addOrder(Order.asc("trial")),
-				"select this_" + GROUP + " order by this_.title asc, fk(this_.trial) desc, fk(this_.trial) asc");
+				"select this_" + GROUP + " order by this_.title asc, this_.trial.id desc, this_.trial asc");
 		Criteria criteria = groups();
 		criteria.createCriteria("trial", CriteriaSpecification.LEFT_JOIN).addOrder(Order.desc("name"));
 		check(criteria, "select this_, trial_" + GROUP + " left join this_.trial trial_ order by trial_.name desc");
@@ -438,7 +438,7 @@ public class CriteriaRenderingTest {
 	public void projections() {
 		checkProjection(Projections.id(), "this_.id" + JOURNAL);
 		checkProjection(Projections.property("title"), "this_.title" + JOURNAL);
-		checkProjection(Projections.property("trial.id"), "fk(this_.trial)" + JOURNAL);
+		checkProjection(Projections.property("trial.id"), "this_.trial.id" + JOURNAL);
 		checkProjection(Projections.rowCount(), "count(*)" + JOURNAL);
 		checkProjection(Projections.count("id"), "count(this_.id)" + JOURNAL);
 		checkProjection(Projections.countDistinct("id"), "count(distinct this_.id)" + JOURNAL);
@@ -447,7 +447,7 @@ public class CriteriaRenderingTest {
 		checkProjection(Projections.sum("id"), "sum(this_.id)" + JOURNAL);
 		checkProjection(Projections.distinct(Projections.projectionList().add(Projections.id()).add(Projections.property("title"))), "distinct this_.id, this_.title" + JOURNAL);
 		checkProjection(Projections.projectionList().add(Projections.groupProperty("trial.id")).add(Projections.max("id")).add(Projections.groupProperty("title")),
-				"fk(this_.trial), max(this_.id), this_.title" + JOURNAL + " group by fk(this_.trial), this_.title");
+				"this_.trial.id, max(this_.id), this_.title" + JOURNAL + " group by this_.trial.id, this_.title");
 		// back to the entities:
 		check(groups().setProjection(Projections.rowCount()).setProjection(null), "select this_" + GROUP);
 	}
@@ -458,13 +458,13 @@ public class CriteriaRenderingTest {
 	@Test
 	public void selectedAssociations() {
 		String sql = check(new Criteria(session, JournalEntry.class).setProjection(Projections.distinct(Projections.property("modifiedUser"))),
-				"select distinct fk(this_.modifiedUser)" + JOURNAL);
+				"select distinct this_.modifiedUser.id" + JOURNAL);
 		assertTrue(sql.matches("select distinct (\\w+)\\.MODIFIED_USER_FK as \\w+ from JOURNAL_ENTRY \\1"), sql);
 		Criteria criteria = groups();
 		criteria.createCriteria("probandListEntries", "entry");
 		criteria.setProjection(Projections.projectionList().add(Projections.property("title")).add(Projections.property("trial")).add(Projections.property("entry.proband"))
 				.add(Projections.property("entry.proband.id")));
-		check(criteria, "select this_.title, fk(this_.trial), fk(entry_.proband), fk(entry_.proband)" + GROUP + " inner join this_.probandListEntries entry_");
+		check(criteria, "select this_.title, this_.trial.id, entry_.proband.id, entry_.proband.id" + GROUP + " inner join this_.probandListEntries entry_");
 		List<EntityMetadata> entities = new HqlRenderer(criteria.query, new EntityMetadata.Factory(sessionFactory)).getSelectedEntities();
 		assertEquals(entities.size(), 4);
 		assertNull(entities.get(0));
@@ -551,8 +551,8 @@ public class CriteriaRenderingTest {
 		criteria.createCriteria("probandListEntries", "entries");
 		criteria.setProjection(Projections.projectionList().add(Projections.groupProperty("trial.id")).add(Projections.alias(Projections.count("entries.id"), "entryCount")));
 		String sql = check(criteria.addOrder(Order.desc("entryCount")).addOrder(Order.asc("trial.id")),
-				"select fk(this_.trial), count(entries_.id) as entryCount_" + GROUP
-						+ " inner join this_.probandListEntries entries_ group by fk(this_.trial) order by entryCount_ desc, fk(this_.trial) asc");
+				"select this_.trial.id, count(entries_.id) as entryCount_" + GROUP
+						+ " inner join this_.probandListEntries entries_ group by this_.trial.id order by entryCount_ desc, this_.trial.id asc");
 		assertTrue(sql.matches("select .* count\\(\\w+\\.ID\\) as (\\w+) from .* order by \\1 desc, \\w+\\.TRIAL_FK asc"), sql);
 		// before a property of the same name, and beside a join of the same name:
 		criteria = groups();

@@ -19,7 +19,7 @@ public final class Restrictions {
 	private final static int MIN_PADDED_IN_LIST_SIZE = 64;
 
 	private static Criterion compare(String propertyName, String operator, Object value) {
-		return (criteria, renderer) -> renderer.getPath(criteria, propertyName) + " " + operator + " " + renderer.addParameter(value);
+		return (criteria, renderer) -> renderer.getConditionPath(criteria, propertyName) + " " + operator + " " + renderer.addParameter(value);
 	}
 
 	private static Criterion compareSize(String propertyName, String operator, int size) {
@@ -27,12 +27,12 @@ public final class Restrictions {
 	}
 
 	private static Criterion property(String propertyName, String condition) {
-		return (criteria, renderer) -> renderer.getColumnValue(criteria, propertyName) + condition;
+		return (criteria, renderer) -> renderer.getConditionPath(criteria, propertyName) + condition;
 	}
 
 	private static Criterion match(String propertyName, String operator, String pattern) {
 		// not the "like" of HQL: Hibernate 6 and later append "escape ''" to it
-		return (criteria, renderer) -> HqlRenderer.getSqlCall(SqlRestrictionFunction.NAME, "? " + operator + " ?", renderer.getPath(criteria, propertyName),
+		return (criteria, renderer) -> HqlRenderer.getSqlCall(SqlRestrictionFunction.NAME, "? " + operator + " ?", renderer.getConditionPath(criteria, propertyName),
 				renderer.addParameter(pattern)) + " = true";
 	}
 
@@ -61,7 +61,7 @@ public final class Restrictions {
 	}
 
 	public static Criterion between(String propertyName, Object low, Object high) {
-		return (criteria, renderer) -> renderer.getPath(criteria, propertyName) + " between " + renderer.addParameter(low) + " and " + renderer.addParameter(high);
+		return (criteria, renderer) -> renderer.getConditionPath(criteria, propertyName) + " between " + renderer.addParameter(low) + " and " + renderer.addParameter(high);
 	}
 
 	public static Criterion like(String propertyName, String value) {
@@ -91,7 +91,7 @@ public final class Restrictions {
 			parts.add(pad(copy.subList(i, Math.min(i + MAX_IN_LIST_SIZE, copy.size()))));
 		}
 		return (criteria, renderer) -> {
-			String path = renderer.getPath(criteria, propertyName);
+			String path = renderer.getConditionPath(criteria, propertyName);
 			if (parts.isEmpty()) {
 				return "1 = 0"; // Hibernate 5 makes "in (null)" of it, which is not true when negated either
 			}
@@ -124,7 +124,7 @@ public final class Restrictions {
 	}
 
 	public static Criterion eqProperty(String propertyName, String otherPropertyName) {
-		return (criteria, renderer) -> renderer.getPath(criteria, propertyName) + " = " + renderer.getPath(criteria, otherPropertyName);
+		return (criteria, renderer) -> renderer.getConditionPath(criteria, propertyName) + " = " + renderer.getConditionPath(criteria, otherPropertyName);
 	}
 
 	public static Criterion idEq(Object value) {

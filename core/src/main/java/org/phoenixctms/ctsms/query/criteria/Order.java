@@ -34,7 +34,7 @@ public class Order {
 	 */
 	protected String toExpressionHql(AbstractCriteria<?> criteria, HqlRenderer renderer) {
 		String selectAlias = renderer.getSelectAlias(propertyName);
-		return selectAlias != null ? selectAlias : renderer.getColumnValue(criteria, propertyName);
+		return selectAlias != null ? selectAlias : renderer.getPath(criteria, propertyName);
 	}
 
 	String toHql(AbstractCriteria<?> criteria, HqlRenderer renderer) {

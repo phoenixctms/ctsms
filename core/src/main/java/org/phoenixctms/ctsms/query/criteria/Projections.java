@@ -39,8 +39,10 @@ public final class Projections {
 
 		@Override
 		public String toHql(AbstractCriteria<?> criteria, HqlRenderer renderer) {
-			// the id only: HQL would join the table of the entity, without the rows that have none
-			return renderer.getColumnValue(criteria, propertyName);
+			EntityMetadata entity = renderer.getAssociatedEntity(criteria, propertyName);
+			String path = renderer.getPath(criteria, propertyName);
+			// HQL would join the table of the entity, without the rows that have none
+			return entity != null ? path + "." + entity.getIdName() : path;
 		}
 
 		@Override
