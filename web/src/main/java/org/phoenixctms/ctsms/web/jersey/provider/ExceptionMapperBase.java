@@ -31,7 +31,11 @@ abstract class ExceptionMapperBase {
 					message = ((JsonSyntaxException) t).getCause().getMessage();
 				} else if (t instanceof WebApplicationException && t.getCause() != null) {
 					// the reason, instead of the text of the status:
-					message = t.getCause().toString();
+					Throwable cause = t.getCause();
+					while (cause.getCause() != null) {
+						cause = cause.getCause();
+					}
+					message = cause.toString();
 				} else {
 					message = t.getMessage();
 					try {

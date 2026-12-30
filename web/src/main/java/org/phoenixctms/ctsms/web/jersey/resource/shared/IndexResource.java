@@ -220,7 +220,7 @@ public final class IndexResource {
 			if (queryParams.size() > 0) {
 				methodNode.add(JS_QUERY_PARAMS_FIELD, createQueryParameterNode(queryParams));
 			}
-			methodNode.add(JS_PRODUCES_FIELD, createMediaTypeNode(method.getProducedTypes()));
+			methodNode.add(JS_PRODUCES_FIELD, createMediaTypeNode(method.getProducedTypes().isEmpty() ? Collections.singletonList(MediaType.WILDCARD_TYPE) : method.getProducedTypes()));
 		}
 		resourcesNode.getAsJsonObject(uriPrefix).getAsJsonArray(JS_METHODS_FIELD).add(methodNode);
 	}
