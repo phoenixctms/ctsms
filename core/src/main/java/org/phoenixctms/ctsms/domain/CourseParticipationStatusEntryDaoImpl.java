@@ -12,11 +12,6 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Set;
 
-import org.hibernate.Criteria;
-import org.hibernate.criterion.CriteriaSpecification;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.enumeration.FileModule;
 import org.phoenixctms.ctsms.enumeration.VariablePeriod;
 import org.phoenixctms.ctsms.pdf.CVPDFDefaultSettings;
@@ -24,6 +19,11 @@ import org.phoenixctms.ctsms.pdf.CVPDFLabelCodes;
 import org.phoenixctms.ctsms.pdf.CVPDFSettingCodes;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaSpecification;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
@@ -190,8 +190,8 @@ public class CourseParticipationStatusEntryDaoImpl
 		}
 	}
 
-	private org.hibernate.Criteria createCourseParticipationStatusEntryCriteria() {
-		org.hibernate.Criteria courseParticipationStatusEntryCriteria = this.getSession().createCriteria(CourseParticipationStatusEntry.class);
+	private Criteria createCourseParticipationStatusEntryCriteria() {
+		Criteria courseParticipationStatusEntryCriteria = this.createCriteria(CourseParticipationStatusEntry.class);
 		return courseParticipationStatusEntryCriteria;
 	}
 
@@ -219,7 +219,7 @@ public class CourseParticipationStatusEntryDaoImpl
 	@Override
 	protected Collection<CourseParticipationStatusEntry> handleFindByCourseSorted(
 			Long courseId) throws Exception {
-		org.hibernate.Criteria courseParticipationStatusEntryCriteria = createCourseParticipationStatusEntryCriteria();
+		Criteria courseParticipationStatusEntryCriteria = createCourseParticipationStatusEntryCriteria();
 		if (courseId != null) {
 			courseParticipationStatusEntryCriteria.add(Restrictions.eq("course.id", courseId.longValue()));
 		}
@@ -233,7 +233,7 @@ public class CourseParticipationStatusEntryDaoImpl
 	@Override
 	protected Collection<CourseParticipationStatusEntry> handleFindByStaffCourseRelevantForCourseAppointments(Long staffId, Long courseId, Boolean isRelevantForCourseAppointments)
 			throws Exception {
-		org.hibernate.Criteria courseParticipationStatusEntryCriteria = createCourseParticipationStatusEntryCriteria();
+		Criteria courseParticipationStatusEntryCriteria = createCourseParticipationStatusEntryCriteria();
 		if (staffId != null) {
 			courseParticipationStatusEntryCriteria.add(Restrictions.eq("staff.id", staffId.longValue()));
 		}
@@ -251,7 +251,7 @@ public class CourseParticipationStatusEntryDaoImpl
 	protected Collection<CourseParticipationStatusEntry> handleFindByStaffCourseStatus(
 			Long staffId, Long courseId, Long statusId, PSFVO psf)
 			throws Exception {
-		org.hibernate.Criteria courseParticipationStatusEntryCriteria = createCourseParticipationStatusEntryCriteria();
+		Criteria courseParticipationStatusEntryCriteria = createCourseParticipationStatusEntryCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(CourseParticipationStatusEntry.class, courseParticipationStatusEntryCriteria);
 		if (staffId != null) {
 			courseParticipationStatusEntryCriteria.add(Restrictions.eq("staff.id", staffId.longValue()));
@@ -272,7 +272,7 @@ public class CourseParticipationStatusEntryDaoImpl
 	@Override
 	protected Collection<CourseParticipationStatusEntry> handleFindByStaffCvSection(Long staffId, Long cvSectionId, Boolean showCv, Boolean pass, Boolean showCvPreset, PSFVO psf)
 			throws Exception {
-		org.hibernate.Criteria courseParticipationStatusEntryCriteria = createCourseParticipationStatusEntryCriteria();
+		Criteria courseParticipationStatusEntryCriteria = createCourseParticipationStatusEntryCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(CourseParticipationStatusEntry.class, courseParticipationStatusEntryCriteria);
 		if (staffId != null) {
 			courseParticipationStatusEntryCriteria.add(Restrictions.eq("staff.id", staffId.longValue()));
@@ -298,7 +298,7 @@ public class CourseParticipationStatusEntryDaoImpl
 			Boolean showTrainingRecord,
 			Boolean pass, Boolean showTrainingRecordPreset, PSFVO psf)
 			throws Exception {
-		org.hibernate.Criteria courseParticipationStatusEntryCriteria = createCourseParticipationStatusEntryCriteria();
+		Criteria courseParticipationStatusEntryCriteria = createCourseParticipationStatusEntryCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(CourseParticipationStatusEntry.class, courseParticipationStatusEntryCriteria);
 		if (staffId != null) {
 			courseParticipationStatusEntryCriteria.add(Restrictions.eq("staff.id", staffId.longValue()));
@@ -328,7 +328,7 @@ public class CourseParticipationStatusEntryDaoImpl
 			Long staffDepartmentId, Long staffCategoryId,
 			Long staffId, Boolean employee, VariablePeriod reminderPeriod, Long reminderPeriodDays, boolean includeAlreadyPassed, PSFVO psf)
 			throws Exception {
-		org.hibernate.Criteria courseParticipationStatusEntryCriteria = createCourseParticipationStatusEntryCriteria();
+		Criteria courseParticipationStatusEntryCriteria = createCourseParticipationStatusEntryCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(CourseParticipationStatusEntry.class, courseParticipationStatusEntryCriteria);
 		if (staffId != null) {
 			courseParticipationStatusEntryCriteria.add(Restrictions.eq("staff.id", staffId.longValue()));
@@ -368,7 +368,7 @@ public class CourseParticipationStatusEntryDaoImpl
 	protected long handleGetStaffCourseStatusCount(
 			Long staffId, Long courseId, Long statusId)
 			throws Exception {
-		org.hibernate.Criteria courseParticipationStatusEntryCriteria = createCourseParticipationStatusEntryCriteria();
+		Criteria courseParticipationStatusEntryCriteria = createCourseParticipationStatusEntryCriteria();
 		if (staffId != null) {
 			courseParticipationStatusEntryCriteria.add(Restrictions.eq("staff.id", staffId.longValue()));
 		}

@@ -8,10 +8,11 @@ package org.phoenixctms.ctsms.domain;
 
 import java.util.Collection;
 
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.vo.PSFVO;
 import org.phoenixctms.ctsms.vo.StaffOutVO;
 import org.phoenixctms.ctsms.vo.TeamMemberInVO;
@@ -26,15 +27,15 @@ import org.phoenixctms.ctsms.vo.UserOutVO;
 public class TeamMemberDaoImpl
 		extends TeamMemberDaoBase {
 
-	private org.hibernate.Criteria createTeamMemberCriteria() {
-		org.hibernate.Criteria teamMemberCriteria = this.getSession().createCriteria(TeamMember.class);
+	private Criteria createTeamMemberCriteria() {
+		Criteria teamMemberCriteria = this.createCriteria(TeamMember.class);
 		return teamMemberCriteria;
 	}
 
 	@Override
 	protected Collection<TeamMember> handleFindByTrialStaffRole(Long trialId, Long staffId,
 			Long roleId, Boolean allocatable, PSFVO psf) throws Exception {
-		org.hibernate.Criteria teamMemberCriteria = createTeamMemberCriteria();
+		Criteria teamMemberCriteria = createTeamMemberCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(TeamMember.class, teamMemberCriteria);
 		if (trialId != null) {
 			teamMemberCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
@@ -43,7 +44,7 @@ public class TeamMemberDaoImpl
 			teamMemberCriteria.add(Restrictions.eq("staff.id", staffId.longValue()));
 		}
 		if (allocatable != null) {
-			org.hibernate.Criteria staffCriteria = criteriaMap.createCriteria("staff");
+			Criteria staffCriteria = criteriaMap.createCriteria("staff");
 			staffCriteria.add(Restrictions.eq("allocatable", allocatable.booleanValue()));
 		}
 		if (roleId != null) {
@@ -56,7 +57,7 @@ public class TeamMemberDaoImpl
 	@Override
 	protected long handleGetCount(Long trialId, Long staffId,
 			Long roleId, Boolean allocatable) throws Exception {
-		org.hibernate.Criteria teamMemberCriteria = createTeamMemberCriteria();
+		Criteria teamMemberCriteria = createTeamMemberCriteria();
 		if (trialId != null) {
 			teamMemberCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
@@ -64,7 +65,7 @@ public class TeamMemberDaoImpl
 			teamMemberCriteria.add(Restrictions.eq("staff.id", staffId.longValue()));
 		}
 		if (allocatable != null) {
-			org.hibernate.Criteria staffCriteria = teamMemberCriteria.createCriteria("staff");
+			Criteria staffCriteria = teamMemberCriteria.createCriteria("staff");
 			staffCriteria.add(Restrictions.eq("allocatable", allocatable.booleanValue()));
 		}
 		if (roleId != null) {
@@ -75,7 +76,7 @@ public class TeamMemberDaoImpl
 
 	@Override
 	protected long handleGetSignCount(Long staffId) throws Exception {
-		org.hibernate.Criteria teamMemberCriteria = createTeamMemberCriteria();
+		Criteria teamMemberCriteria = createTeamMemberCriteria();
 		teamMemberCriteria.add(Restrictions.eq("staff.id", staffId.longValue()));
 		teamMemberCriteria.add(Restrictions.eq("sign", true));
 		return (Long) teamMemberCriteria.setProjection(Projections.rowCount()).uniqueResult();

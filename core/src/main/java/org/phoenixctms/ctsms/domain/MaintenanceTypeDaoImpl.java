@@ -9,6 +9,7 @@ package org.phoenixctms.ctsms.domain;
 import java.util.Collection;
 
 import org.phoenixctms.ctsms.query.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.vo.MaintenanceTypeVO;
@@ -22,7 +23,7 @@ public class MaintenanceTypeDaoImpl
 	@Override
 	protected Collection<MaintenanceType> handleFindByVisibleId(Boolean visible, Long typeId)
 			throws Exception {
-		org.hibernate.Criteria typeCriteria = this.getSession().createCriteria(MaintenanceType.class);
+		Criteria typeCriteria = this.createCriteria(MaintenanceType.class);
 		typeCriteria.setCacheable(true);
 		CriteriaUtil.applyVisibleIdCriterion("visible", typeCriteria, visible, typeId);
 		return typeCriteria.list();

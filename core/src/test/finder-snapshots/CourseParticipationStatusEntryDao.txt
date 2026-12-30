@@ -2,48 +2,48 @@
 count: 3
 CourseParticipationStatusEntry in this order: 6186 6183 6185
 sql, executed 1x:
-  select this_.{17 columns}, staffimpl1_.{16 columns}, personcont2_.{22 columns}
-  from COURSE_PARTICIPATION_STATUS_ENTRY this_
-  inner join STAFF staffimpl1_ on this_.STAFF_FK=staffimpl1_.ID
-  inner join PERSON_CONTACT_PARTICULARS personcont2_ on staffimpl1_.PERSON_PARTICULARS_FK=personcont2_.ID
-  where this_.COURSE_FK=?
-  order by personcont2_.LAST_NAME asc, personcont2_.FIRST_NAME asc
+  select cpsei1_0.{17 columns},s1_0.{16 columns},pp1_0.{22 columns}
+  from COURSE_PARTICIPATION_STATUS_ENTRY cpsei1_0
+  join STAFF s1_0 on s1_0.ID=cpsei1_0.STAFF_FK
+  join PERSON_CONTACT_PARTICULARS pp1_0 on pp1_0.ID=s1_0.PERSON_PARTICULARS_FK
+  where cpsei1_0.COURSE_FK=?
+  order by pp1_0.LAST_NAME,pp1_0.FIRST_NAME
   -- 837
 
 == findByCourseSorted: all
 value: 10
 sql, executed 1x:
-  select this_.{17 columns}, staffimpl1_.{16 columns}, personcont2_.{22 columns}
-  from COURSE_PARTICIPATION_STATUS_ENTRY this_
-  inner join STAFF staffimpl1_ on this_.STAFF_FK=staffimpl1_.ID
-  inner join PERSON_CONTACT_PARTICULARS personcont2_ on staffimpl1_.PERSON_PARTICULARS_FK=personcont2_.ID
-  order by personcont2_.LAST_NAME asc, personcont2_.FIRST_NAME asc
+  select cpsei1_0.{17 columns},s1_0.{16 columns},pp1_0.{22 columns}
+  from COURSE_PARTICIPATION_STATUS_ENTRY cpsei1_0
+  join STAFF s1_0 on s1_0.ID=cpsei1_0.STAFF_FK
+  join PERSON_CONTACT_PARTICULARS pp1_0 on pp1_0.ID=s1_0.PERSON_PARTICULARS_FK
+  order by pp1_0.LAST_NAME,pp1_0.FIRST_NAME
 
 == findByStaffCourseRelevantForCourseAppointments: all
 count: 10
 CourseParticipationStatusEntry in any order: 6181 6182 6183 6184 6185 6186 6187 6188 6189 6190
 sql, executed 1x:
-  select this_.{17 columns}
-  from COURSE_PARTICIPATION_STATUS_ENTRY this_
+  select cpsei1_0.{17 columns}
+  from COURSE_PARTICIPATION_STATUS_ENTRY cpsei1_0
 
 == findByStaffCourseRelevantForCourseAppointments: person, relevant
 count: 4
 CourseParticipationStatusEntry in any order: 6181 6185 6187 6188
 sql, executed 1x:
-  select this_.{17 columns}, coursepart1_.{13 columns}
-  from COURSE_PARTICIPATION_STATUS_ENTRY this_
-  inner join COURSE_PARTICIPATION_STATUS_TYPE coursepart1_ on this_.STATUS_FK=coursepart1_.ID
-  where this_.STAFF_FK=? and coursepart1_.RELEVANT_FOR_COURSE_APPOINTMENTS=?
+  select cpsei1_0.{17 columns},s1_0.{13 columns}
+  from COURSE_PARTICIPATION_STATUS_ENTRY cpsei1_0
+  join COURSE_PARTICIPATION_STATUS_TYPE s1_0 on s1_0.ID=cpsei1_0.STATUS_FK
+  where cpsei1_0.STAFF_FK=? and s1_0.RELEVANT_FOR_COURSE_APPOINTMENTS=?
   -- 142, true
 
 == findByStaffCourseRelevantForCourseAppointments: course, not relevant
 count: 1
 CourseParticipationStatusEntry in any order: 6186
 sql, executed 1x:
-  select this_.{17 columns}, coursepart1_.{13 columns}
-  from COURSE_PARTICIPATION_STATUS_ENTRY this_
-  inner join COURSE_PARTICIPATION_STATUS_TYPE coursepart1_ on this_.STATUS_FK=coursepart1_.ID
-  where this_.COURSE_FK=? and coursepart1_.RELEVANT_FOR_COURSE_APPOINTMENTS=?
+  select cpsei1_0.{17 columns},s1_0.{13 columns}
+  from COURSE_PARTICIPATION_STATUS_ENTRY cpsei1_0
+  join COURSE_PARTICIPATION_STATUS_TYPE s1_0 on s1_0.ID=cpsei1_0.STATUS_FK
+  where cpsei1_0.COURSE_FK=? and s1_0.RELEVANT_FOR_COURSE_APPOINTMENTS=?
   -- 837, false
 
 == findByStaffCourseStatus: all, first page by id
@@ -51,13 +51,13 @@ count: 2
 CourseParticipationStatusEntry in this order: 6190 6189
 row count: 10
 sql, executed 1x:
-  select count(*) as y0_
-  from COURSE_PARTICIPATION_STATUS_ENTRY this_
+  select count(*)
+  from COURSE_PARTICIPATION_STATUS_ENTRY cpsei1_0
 sql, executed 1x:
-  select this_.{17 columns}
-  from COURSE_PARTICIPATION_STATUS_ENTRY this_
-  order by this_.ID desc
-  limit ?
+  select cpsei1_0.{17 columns}
+  from COURSE_PARTICIPATION_STATUS_ENTRY cpsei1_0
+  order by cpsei1_0.ID desc
+  fetch first ? rows only
   -- 2
 
 == findByStaffCourseStatus: person, second page by course
@@ -65,54 +65,54 @@ count: 1
 CourseParticipationStatusEntry in this order: 6187
 row count: 4
 sql, executed 1x:
-  select count(*) as y0_
-  from COURSE_PARTICIPATION_STATUS_ENTRY this_
-  where this_.STAFF_FK=?
+  select count(*)
+  from COURSE_PARTICIPATION_STATUS_ENTRY cpsei1_0
+  where cpsei1_0.STAFF_FK=?
   -- 142
 sql, executed 1x:
-  select this_.{17 columns}, courseimpl1_.{29 columns}
-  from COURSE_PARTICIPATION_STATUS_ENTRY this_
-  left outer join COURSE courseimpl1_ on this_.COURSE_FK=courseimpl1_.ID
-  where this_.STAFF_FK=?
-  order by courseimpl1_.NAME asc
-  limit ?
-  offset ?
+  select cpsei1_0.{17 columns},c1_0.{29 columns}
+  from COURSE_PARTICIPATION_STATUS_ENTRY cpsei1_0
+  left join COURSE c1_0 on c1_0.ID=cpsei1_0.COURSE_FK
+  where cpsei1_0.STAFF_FK=?
+  order by c1_0.NAME
+  offset ? rows
+  fetch first ? rows only
   -- 142, 1, 1
 
 == findByStaffCourseStatus: course, status
 count: 2
 CourseParticipationStatusEntry in any order: 6183 6185
 sql, executed 1x:
-  select this_.{17 columns}
-  from COURSE_PARTICIPATION_STATUS_ENTRY this_
-  where this_.COURSE_FK=? and this_.STATUS_FK=?
+  select cpsei1_0.{17 columns}
+  from COURSE_PARTICIPATION_STATUS_ENTRY cpsei1_0
+  where cpsei1_0.COURSE_FK=? and cpsei1_0.STATUS_FK=?
   -- 837, 6162
 
 == findByStaffCvSection: all
 count: 10
 CourseParticipationStatusEntry in any order: 6181 6182 6183 6184 6185 6186 6187 6188 6189 6190
 sql, executed 1x:
-  select this_.{17 columns}
-  from COURSE_PARTICIPATION_STATUS_ENTRY this_
+  select cpsei1_0.{17 columns}
+  from COURSE_PARTICIPATION_STATUS_ENTRY cpsei1_0
 
 == findByStaffCvSection: person, section, shown
 count: 2
 CourseParticipationStatusEntry in any order: 6182 6190
 sql, executed 1x:
-  select this_.{17 columns}
-  from COURSE_PARTICIPATION_STATUS_ENTRY this_
-  where this_.STAFF_FK=? and this_.CV_SECTION_FK=? and this_.SHOW_CV=?
+  select cpsei1_0.{17 columns}
+  from COURSE_PARTICIPATION_STATUS_ENTRY cpsei1_0
+  where cpsei1_0.STAFF_FK=? and cpsei1_0.CV_SECTION_FK=? and cpsei1_0.SHOW_CV=?
   -- 141, 6171, true
 
 == findByStaffCvSection: passed, shown by default
 count: 1
 CourseParticipationStatusEntry in any order: 6182
 sql, executed 1x:
-  select this_.{17 columns}, courseimpl1_.{29 columns}, coursepart2_.{13 columns}
-  from COURSE_PARTICIPATION_STATUS_ENTRY this_
-  inner join COURSE courseimpl1_ on this_.COURSE_FK=courseimpl1_.ID
-  inner join COURSE_PARTICIPATION_STATUS_TYPE coursepart2_ on this_.STATUS_FK=coursepart2_.ID
-  where courseimpl1_.SHOW_CV_PRESET=? and coursepart2_.PASS=?
+  select cpsei1_0.{17 columns},c1_0.{29 columns},s1_0.{13 columns}
+  from COURSE_PARTICIPATION_STATUS_ENTRY cpsei1_0
+  join COURSE c1_0 on c1_0.ID=cpsei1_0.COURSE_FK
+  join COURSE_PARTICIPATION_STATUS_TYPE s1_0 on s1_0.ID=cpsei1_0.STATUS_FK
+  where c1_0.SHOW_CV_PRESET=? and s1_0.PASS=?
   -- true, true
 
 == findByStaffCvSection: not passed, not shown by default, second page by course
@@ -120,58 +120,58 @@ count: 1
 CourseParticipationStatusEntry in this order: 6190
 row count: 2
 sql, executed 1x:
-  select count(*) as y0_
-  from COURSE_PARTICIPATION_STATUS_ENTRY this_
-  inner join COURSE courseimpl1_ on this_.COURSE_FK=courseimpl1_.ID
-  inner join COURSE_PARTICIPATION_STATUS_TYPE coursepart2_ on this_.STATUS_FK=coursepart2_.ID
-  where this_.STAFF_FK=? and courseimpl1_.SHOW_CV_PRESET=? and coursepart2_.PASS=?
+  select count(*)
+  from COURSE_PARTICIPATION_STATUS_ENTRY cpsei1_0
+  join COURSE c1_0 on c1_0.ID=cpsei1_0.COURSE_FK
+  join COURSE_PARTICIPATION_STATUS_TYPE s1_0 on s1_0.ID=cpsei1_0.STATUS_FK
+  where cpsei1_0.STAFF_FK=? and c1_0.SHOW_CV_PRESET=? and s1_0.PASS=?
   -- 141, false, false
 sql, executed 1x:
-  select this_.{17 columns}, courseimpl1_.{29 columns}, coursepart2_.{13 columns}
-  from COURSE_PARTICIPATION_STATUS_ENTRY this_
-  inner join COURSE courseimpl1_ on this_.COURSE_FK=courseimpl1_.ID
-  inner join COURSE_PARTICIPATION_STATUS_TYPE coursepart2_ on this_.STATUS_FK=coursepart2_.ID
-  where this_.STAFF_FK=? and courseimpl1_.SHOW_CV_PRESET=? and coursepart2_.PASS=?
-  order by courseimpl1_.NAME asc
-  limit ?
-  offset ?
+  select cpsei1_0.{17 columns},c1_0.{29 columns},s1_0.{13 columns}
+  from COURSE_PARTICIPATION_STATUS_ENTRY cpsei1_0
+  join COURSE c1_0 on c1_0.ID=cpsei1_0.COURSE_FK
+  join COURSE_PARTICIPATION_STATUS_TYPE s1_0 on s1_0.ID=cpsei1_0.STATUS_FK
+  where cpsei1_0.STAFF_FK=? and c1_0.SHOW_CV_PRESET=? and s1_0.PASS=?
+  order by c1_0.NAME
+  offset ? rows
+  fetch first ? rows only
   -- 141, false, false, 1, 1
 
 == findByStaffTrialsTrainingRecordSection: all
 count: 10
 CourseParticipationStatusEntry in any order: 6181 6182 6183 6184 6185 6186 6187 6188 6189 6190
 sql, executed 1x:
-  select this_.{17 columns}
-  from COURSE_PARTICIPATION_STATUS_ENTRY this_
+  select cpsei1_0.{17 columns}
+  from COURSE_PARTICIPATION_STATUS_ENTRY cpsei1_0
 
 == findByStaffTrialsTrainingRecordSection: person, section, shown
 count: 1
 CourseParticipationStatusEntry in any order: 6182
 sql, executed 1x:
-  select this_.{17 columns}
-  from COURSE_PARTICIPATION_STATUS_ENTRY this_
-  where this_.STAFF_FK=? and this_.TRAINING_RECORD_SECTION_FK=? and this_.SHOW_TRAINING_RECORD=?
+  select cpsei1_0.{17 columns}
+  from COURSE_PARTICIPATION_STATUS_ENTRY cpsei1_0
+  where cpsei1_0.STAFF_FK=? and cpsei1_0.TRAINING_RECORD_SECTION_FK=? and cpsei1_0.SHOW_TRAINING_RECORD=?
   -- 141, 6173, true
 
 == findByStaffTrialsTrainingRecordSection: two trials
 count: 3
 CourseParticipationStatusEntry in any order: 6182 6187 6189
 sql, executed 1x:
-  select this_.{17 columns}, courseimpl1_.{29 columns}
-  from COURSE_PARTICIPATION_STATUS_ENTRY this_
-  inner join COURSE courseimpl1_ on this_.COURSE_FK=courseimpl1_.ID
-  where courseimpl1_.TRIAL_FK in (?, ?)
+  select cpsei1_0.{17 columns},c1_0.{29 columns}
+  from COURSE_PARTICIPATION_STATUS_ENTRY cpsei1_0
+  join COURSE c1_0 on c1_0.ID=cpsei1_0.COURSE_FK
+  where c1_0.TRIAL_FK in (?,?)
   -- 321, 322
 
 == findByStaffTrialsTrainingRecordSection: no trials, passed, shown by default
 count: 1
 CourseParticipationStatusEntry in any order: 6182
 sql, executed 1x:
-  select this_.{17 columns}, courseimpl1_.{29 columns}, coursepart2_.{13 columns}
-  from COURSE_PARTICIPATION_STATUS_ENTRY this_
-  inner join COURSE courseimpl1_ on this_.COURSE_FK=courseimpl1_.ID
-  inner join COURSE_PARTICIPATION_STATUS_TYPE coursepart2_ on this_.STATUS_FK=coursepart2_.ID
-  where courseimpl1_.SHOW_TRAINING_RECORD_PRESET=? and coursepart2_.PASS=?
+  select cpsei1_0.{17 columns},c1_0.{29 columns},s1_0.{13 columns}
+  from COURSE_PARTICIPATION_STATUS_ENTRY cpsei1_0
+  join COURSE c1_0 on c1_0.ID=cpsei1_0.COURSE_FK
+  join COURSE_PARTICIPATION_STATUS_TYPE s1_0 on s1_0.ID=cpsei1_0.STATUS_FK
+  where c1_0.SHOW_TRAINING_RECORD_PRESET=? and s1_0.PASS=?
   -- true, true
 
 == findByStaffTrialsTrainingRecordSection: person, not shown by default, second page by course
@@ -179,231 +179,231 @@ count: 1
 CourseParticipationStatusEntry in this order: 6184
 row count: 3
 sql, executed 1x:
-  select count(*) as y0_
-  from COURSE_PARTICIPATION_STATUS_ENTRY this_
-  inner join COURSE courseimpl1_ on this_.COURSE_FK=courseimpl1_.ID
-  where this_.STAFF_FK=? and courseimpl1_.SHOW_TRAINING_RECORD_PRESET=?
+  select count(*)
+  from COURSE_PARTICIPATION_STATUS_ENTRY cpsei1_0
+  join COURSE c1_0 on c1_0.ID=cpsei1_0.COURSE_FK
+  where cpsei1_0.STAFF_FK=? and c1_0.SHOW_TRAINING_RECORD_PRESET=?
   -- 141, false
 sql, executed 1x:
-  select this_.{17 columns}, courseimpl1_.{29 columns}
-  from COURSE_PARTICIPATION_STATUS_ENTRY this_
-  inner join COURSE courseimpl1_ on this_.COURSE_FK=courseimpl1_.ID
-  where this_.STAFF_FK=? and courseimpl1_.SHOW_TRAINING_RECORD_PRESET=?
-  order by courseimpl1_.NAME desc
-  limit ?
-  offset ?
+  select cpsei1_0.{17 columns},c1_0.{29 columns}
+  from COURSE_PARTICIPATION_STATUS_ENTRY cpsei1_0
+  join COURSE c1_0 on c1_0.ID=cpsei1_0.COURSE_FK
+  where cpsei1_0.STAFF_FK=? and c1_0.SHOW_TRAINING_RECORD_PRESET=?
+  order by c1_0.NAME desc
+  offset ? rows
+  fetch first ? rows only
   -- 141, false, 1, 1
 
 == findExpiring: not passed yet
 count: 3
 CourseParticipationStatusEntry in any order: 6182 6185 6189
 sql, executed 1x:
-  select this_.{17 columns}, courseimpl1_.{29 columns}
-  from COURSE_PARTICIPATION_STATUS_ENTRY this_
-  inner join COURSE courseimpl1_ on this_.COURSE_FK=courseimpl1_.ID
-  where courseimpl1_.EXPIRES=?
+  select cpsei1_0.{17 columns},c1_0.{29 columns}
+  from COURSE_PARTICIPATION_STATUS_ENTRY cpsei1_0
+  join COURSE c1_0 on c1_0.ID=cpsei1_0.COURSE_FK
+  where c1_0.EXPIRES=?
   -- true
 sql, executed 1x:
-  select staffimpl0_.{16 columns}
-  from STAFF staffimpl0_
-  where staffimpl0_.ID in (?, ?, ?, ?)
-  -- 141, 142, 6011, 6012
+  select si1_0.{16 columns}
+  from STAFF si1_0
+  where si1_0.ID = any (?)
+  -- array[141, 6012, 142, 6011]
 sql, executed 1x:
-  select personcont0_.{22 columns}
-  from PERSON_CONTACT_PARTICULARS personcont0_
-  where personcont0_.ID in (?, ?, ?)
-  -- 151, 152, 6013
-sql, executed 1x:
-  select organisati0_.{4 columns}
-  from ORGANISATION_CONTACT_PARTICULARS organisati0_
-  where organisati0_.ID=?
+  select ocpi1_0.{4 columns}
+  from ORGANISATION_CONTACT_PARTICULARS ocpi1_0
+  where ocpi1_0.ID=?
   -- 6014
 sql, executed 1x:
-  select participat0_.{19 columns}
-  from COURSE_PARTICIPATION_STATUS_ENTRY participat0_
-  where participat0_.STAFF_FK in (?, ?, ?, ?)
-  -- 141, 142, 6011, 6012
+  select pcpi1_0.{22 columns}
+  from PERSON_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[6013, 151, 152]
 sql, executed 1x:
-  select coursepart0_.{13 columns}
-  from COURSE_PARTICIPATION_STATUS_TYPE coursepart0_
-  where coursepart0_.ID in (?, ?, ?)
-  -- 6161, 6162, 6163
+  select p1_0.{17 columns}
+  from COURSE_PARTICIPATION_STATUS_ENTRY p1_0
+  where p1_0.STAFF_FK = any (?)
+  -- array[141, 142, 6011, 6012]
 sql, executed 1x:
-  select renewals0_.PRECEDING_COURSES_FK, renewals0_.RENEWALS_FK, courseimpl1_.{29 columns}
-  from course_renewal renewals0_
-  inner join COURSE courseimpl1_ on renewals0_.RENEWALS_FK=courseimpl1_.ID
-  where renewals0_.PRECEDING_COURSES_FK in (?, ?, ?)
-  -- 831, 837, 841
+  select cpsti1_0.{13 columns}
+  from COURSE_PARTICIPATION_STATUS_TYPE cpsti1_0
+  where cpsti1_0.ID = any (?)
+  -- array[6162, 6163, 6161]
 sql, executed 1x:
-  select renewals0_.PRECEDING_COURSES_FK, renewals0_.RENEWALS_FK, courseimpl1_.{29 columns}
-  from course_renewal renewals0_
-  inner join COURSE courseimpl1_ on renewals0_.RENEWALS_FK=courseimpl1_.ID
-  where renewals0_.PRECEDING_COURSES_FK=?
+  select r1_0.PRECEDING_COURSES_FK,r1_1.{29 columns}
+  from course_renewal r1_0
+  join COURSE r1_1 on r1_1.ID=r1_0.RENEWALS_FK
+  where r1_0.PRECEDING_COURSES_FK = any (?)
+  -- array[831, 837, 841]
+sql, executed 1x:
+  select r1_0.PRECEDING_COURSES_FK,r1_1.{29 columns}
+  from course_renewal r1_0
+  join COURSE r1_1 on r1_1.ID=r1_0.RENEWALS_FK
+  where r1_0.PRECEDING_COURSES_FK=?
   -- 838
 
 == findExpiring: already passed too
 count: 4
 CourseParticipationStatusEntry in any order: 6182 6185 6188 6189
 sql, executed 1x:
-  select this_.{17 columns}, courseimpl1_.{29 columns}
-  from COURSE_PARTICIPATION_STATUS_ENTRY this_
-  inner join COURSE courseimpl1_ on this_.COURSE_FK=courseimpl1_.ID
-  where courseimpl1_.EXPIRES=?
+  select cpsei1_0.{17 columns},c1_0.{29 columns}
+  from COURSE_PARTICIPATION_STATUS_ENTRY cpsei1_0
+  join COURSE c1_0 on c1_0.ID=cpsei1_0.COURSE_FK
+  where c1_0.EXPIRES=?
   -- true
 sql, executed 1x:
-  select staffimpl0_.{16 columns}
-  from STAFF staffimpl0_
-  where staffimpl0_.ID in (?, ?, ?, ?)
-  -- 141, 142, 6011, 6012
+  select si1_0.{16 columns}
+  from STAFF si1_0
+  where si1_0.ID = any (?)
+  -- array[141, 6012, 142, 6011]
 sql, executed 1x:
-  select personcont0_.{22 columns}
-  from PERSON_CONTACT_PARTICULARS personcont0_
-  where personcont0_.ID in (?, ?, ?)
-  -- 151, 152, 6013
-sql, executed 1x:
-  select organisati0_.{4 columns}
-  from ORGANISATION_CONTACT_PARTICULARS organisati0_
-  where organisati0_.ID=?
+  select ocpi1_0.{4 columns}
+  from ORGANISATION_CONTACT_PARTICULARS ocpi1_0
+  where ocpi1_0.ID=?
   -- 6014
 sql, executed 1x:
-  select participat0_.{19 columns}
-  from COURSE_PARTICIPATION_STATUS_ENTRY participat0_
-  where participat0_.STAFF_FK in (?, ?, ?, ?)
-  -- 141, 142, 6011, 6012
+  select pcpi1_0.{22 columns}
+  from PERSON_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[6013, 151, 152]
 sql, executed 1x:
-  select coursepart0_.{13 columns}
-  from COURSE_PARTICIPATION_STATUS_TYPE coursepart0_
-  where coursepart0_.ID in (?, ?, ?)
-  -- 6161, 6162, 6163
+  select p1_0.{17 columns}
+  from COURSE_PARTICIPATION_STATUS_ENTRY p1_0
+  where p1_0.STAFF_FK = any (?)
+  -- array[141, 142, 6011, 6012]
 sql, executed 1x:
-  select renewals0_.PRECEDING_COURSES_FK, renewals0_.RENEWALS_FK, courseimpl1_.{29 columns}
-  from course_renewal renewals0_
-  inner join COURSE courseimpl1_ on renewals0_.RENEWALS_FK=courseimpl1_.ID
-  where renewals0_.PRECEDING_COURSES_FK in (?, ?, ?)
-  -- 831, 837, 841
+  select cpsti1_0.{13 columns}
+  from COURSE_PARTICIPATION_STATUS_TYPE cpsti1_0
+  where cpsti1_0.ID = any (?)
+  -- array[6162, 6163, 6161]
 sql, executed 1x:
-  select renewals0_.PRECEDING_COURSES_FK, renewals0_.RENEWALS_FK, courseimpl1_.{29 columns}
-  from course_renewal renewals0_
-  inner join COURSE courseimpl1_ on renewals0_.RENEWALS_FK=courseimpl1_.ID
-  where renewals0_.PRECEDING_COURSES_FK=?
+  select r1_0.PRECEDING_COURSES_FK,r1_1.{29 columns}
+  from course_renewal r1_0
+  join COURSE r1_1 on r1_1.ID=r1_0.RENEWALS_FK
+  where r1_0.PRECEDING_COURSES_FK = any (?)
+  -- array[831, 837, 841]
+sql, executed 1x:
+  select r1_0.PRECEDING_COURSES_FK,r1_1.{29 columns}
+  from course_renewal r1_0
+  join COURSE r1_1 on r1_1.ID=r1_0.RENEWALS_FK
+  where r1_0.PRECEDING_COURSES_FK=?
   -- 838
 
 == findExpiring: person
 count: 2
 CourseParticipationStatusEntry in any order: 6185 6188
 sql, executed 1x:
-  select this_.{17 columns}, courseimpl1_.{29 columns}
-  from COURSE_PARTICIPATION_STATUS_ENTRY this_
-  inner join COURSE courseimpl1_ on this_.COURSE_FK=courseimpl1_.ID
-  where this_.STAFF_FK=? and courseimpl1_.EXPIRES=?
+  select cpsei1_0.{17 columns},c1_0.{29 columns}
+  from COURSE_PARTICIPATION_STATUS_ENTRY cpsei1_0
+  join COURSE c1_0 on c1_0.ID=cpsei1_0.COURSE_FK
+  where cpsei1_0.STAFF_FK=? and c1_0.EXPIRES=?
   -- 142, true
 sql, executed 1x:
-  select staffimpl0_.{16 columns}
-  from STAFF staffimpl0_
-  where staffimpl0_.ID=?
+  select si1_0.{16 columns}
+  from STAFF si1_0
+  where si1_0.ID=?
   -- 142
 sql, executed 1x:
-  select personcont0_.{22 columns}
-  from PERSON_CONTACT_PARTICULARS personcont0_
-  where personcont0_.ID=?
+  select pcpi1_0.{22 columns}
+  from PERSON_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 152
 sql, executed 1x:
-  select participat0_.{19 columns}
-  from COURSE_PARTICIPATION_STATUS_ENTRY participat0_
-  where participat0_.STAFF_FK=?
+  select p1_0.{17 columns}
+  from COURSE_PARTICIPATION_STATUS_ENTRY p1_0
+  where p1_0.STAFF_FK=?
   -- 142
 sql, executed 1x:
-  select coursepart0_.{13 columns}
-  from COURSE_PARTICIPATION_STATUS_TYPE coursepart0_
-  where coursepart0_.ID in (?, ?)
-  -- 6161, 6162
+  select cpsti1_0.{13 columns}
+  from COURSE_PARTICIPATION_STATUS_TYPE cpsti1_0
+  where cpsti1_0.ID = any (?)
+  -- array[6161, 6162]
 sql, executed 1x:
-  select renewals0_.PRECEDING_COURSES_FK, renewals0_.RENEWALS_FK, courseimpl1_.{29 columns}
-  from course_renewal renewals0_
-  inner join COURSE courseimpl1_ on renewals0_.RENEWALS_FK=courseimpl1_.ID
-  where renewals0_.PRECEDING_COURSES_FK in (?, ?)
-  -- 837, 841
+  select r1_0.PRECEDING_COURSES_FK,r1_1.{29 columns}
+  from course_renewal r1_0
+  join COURSE r1_1 on r1_1.ID=r1_0.RENEWALS_FK
+  where r1_0.PRECEDING_COURSES_FK = any (?)
+  -- array[837, 841]
 sql, executed 1x:
-  select renewals0_.PRECEDING_COURSES_FK, renewals0_.RENEWALS_FK, courseimpl1_.{29 columns}
-  from course_renewal renewals0_
-  inner join COURSE courseimpl1_ on renewals0_.RENEWALS_FK=courseimpl1_.ID
-  where renewals0_.PRECEDING_COURSES_FK=?
+  select r1_0.PRECEDING_COURSES_FK,r1_1.{29 columns}
+  from course_renewal r1_0
+  join COURSE r1_1 on r1_1.ID=r1_0.RENEWALS_FK
+  where r1_0.PRECEDING_COURSES_FK=?
   -- 838
 
 == findExpiring: employee, department of the person
 count: 2
 CourseParticipationStatusEntry in any order: 6185 6188
 sql, executed 1x:
-  select this_.{17 columns}, courseimpl2_.{29 columns}, staffimpl1_.{16 columns}
-  from COURSE_PARTICIPATION_STATUS_ENTRY this_
-  inner join COURSE courseimpl2_ on this_.COURSE_FK=courseimpl2_.ID
-  inner join STAFF staffimpl1_ on this_.STAFF_FK=staffimpl1_.ID
-  where staffimpl1_.EMPLOYEE=? and staffimpl1_.DEPARTMENT_FK=? and courseimpl2_.EXPIRES=?
+  select cpsei1_0.{17 columns},s1_0.{16 columns},c1_0.{29 columns}
+  from COURSE_PARTICIPATION_STATUS_ENTRY cpsei1_0
+  join COURSE c1_0 on c1_0.ID=cpsei1_0.COURSE_FK
+  join STAFF s1_0 on s1_0.ID=cpsei1_0.STAFF_FK
+  where s1_0.EMPLOYEE=? and s1_0.DEPARTMENT_FK=? and c1_0.EXPIRES=?
   -- true, 102, true
 sql, executed 1x:
-  select personcont0_.{22 columns}
-  from PERSON_CONTACT_PARTICULARS personcont0_
-  where personcont0_.ID=?
+  select pcpi1_0.{22 columns}
+  from PERSON_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 152
 sql, executed 1x:
-  select participat0_.{19 columns}
-  from COURSE_PARTICIPATION_STATUS_ENTRY participat0_
-  where participat0_.STAFF_FK=?
+  select p1_0.{17 columns}
+  from COURSE_PARTICIPATION_STATUS_ENTRY p1_0
+  where p1_0.STAFF_FK=?
   -- 142
 sql, executed 1x:
-  select coursepart0_.{13 columns}
-  from COURSE_PARTICIPATION_STATUS_TYPE coursepart0_
-  where coursepart0_.ID in (?, ?)
-  -- 6161, 6162
+  select cpsti1_0.{13 columns}
+  from COURSE_PARTICIPATION_STATUS_TYPE cpsti1_0
+  where cpsti1_0.ID = any (?)
+  -- array[6161, 6162]
 sql, executed 1x:
-  select renewals0_.PRECEDING_COURSES_FK, renewals0_.RENEWALS_FK, courseimpl1_.{29 columns}
-  from course_renewal renewals0_
-  inner join COURSE courseimpl1_ on renewals0_.RENEWALS_FK=courseimpl1_.ID
-  where renewals0_.PRECEDING_COURSES_FK in (?, ?)
-  -- 837, 841
+  select r1_0.PRECEDING_COURSES_FK,r1_1.{29 columns}
+  from course_renewal r1_0
+  join COURSE r1_1 on r1_1.ID=r1_0.RENEWALS_FK
+  where r1_0.PRECEDING_COURSES_FK = any (?)
+  -- array[837, 841]
 sql, executed 1x:
-  select renewals0_.PRECEDING_COURSES_FK, renewals0_.RENEWALS_FK, courseimpl1_.{29 columns}
-  from course_renewal renewals0_
-  inner join COURSE courseimpl1_ on renewals0_.RENEWALS_FK=courseimpl1_.ID
-  where renewals0_.PRECEDING_COURSES_FK=?
+  select r1_0.PRECEDING_COURSES_FK,r1_1.{29 columns}
+  from course_renewal r1_0
+  join COURSE r1_1 on r1_1.ID=r1_0.RENEWALS_FK
+  where r1_0.PRECEDING_COURSES_FK=?
   -- 838
 
 == findExpiring: category of the person
 count: 1
 CourseParticipationStatusEntry in any order: 6189
 sql, executed 1x:
-  select this_.{17 columns}, courseimpl2_.{29 columns}, staffimpl1_.{16 columns}
-  from COURSE_PARTICIPATION_STATUS_ENTRY this_
-  inner join COURSE courseimpl2_ on this_.COURSE_FK=courseimpl2_.ID
-  inner join STAFF staffimpl1_ on this_.STAFF_FK=staffimpl1_.ID
-  where staffimpl1_.CATEGORY_FK=? and courseimpl2_.EXPIRES=?
+  select cpsei1_0.{17 columns},s1_0.{16 columns},c1_0.{29 columns}
+  from COURSE_PARTICIPATION_STATUS_ENTRY cpsei1_0
+  join COURSE c1_0 on c1_0.ID=cpsei1_0.COURSE_FK
+  join STAFF s1_0 on s1_0.ID=cpsei1_0.STAFF_FK
+  where s1_0.CATEGORY_FK=? and c1_0.EXPIRES=?
   -- 6004, true
 sql, executed 1x:
-  select personcont0_.{22 columns}
-  from PERSON_CONTACT_PARTICULARS personcont0_
-  where personcont0_.ID=?
+  select pcpi1_0.{22 columns}
+  from PERSON_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 6013
 sql, executed 1x:
-  select participat0_.{19 columns}
-  from COURSE_PARTICIPATION_STATUS_ENTRY participat0_
-  where participat0_.STAFF_FK=?
+  select p1_0.{17 columns}
+  from COURSE_PARTICIPATION_STATUS_ENTRY p1_0
+  where p1_0.STAFF_FK=?
   -- 6011
 sql, executed 1x:
-  select coursepart0_.{13 columns}
-  from COURSE_PARTICIPATION_STATUS_TYPE coursepart0_
-  where coursepart0_.ID in (?, ?)
-  -- 6161, 6163
+  select cpsti1_0.{13 columns}
+  from COURSE_PARTICIPATION_STATUS_TYPE cpsti1_0
+  where cpsti1_0.ID = any (?)
+  -- array[6163, 6161]
 sql, executed 1x:
-  select renewals0_.PRECEDING_COURSES_FK, renewals0_.RENEWALS_FK, courseimpl1_.{29 columns}
-  from course_renewal renewals0_
-  inner join COURSE courseimpl1_ on renewals0_.RENEWALS_FK=courseimpl1_.ID
-  where renewals0_.PRECEDING_COURSES_FK in (?, ?)
-  -- 831, 837
+  select r1_0.PRECEDING_COURSES_FK,r1_1.{29 columns}
+  from course_renewal r1_0
+  join COURSE r1_1 on r1_1.ID=r1_0.RENEWALS_FK
+  where r1_0.PRECEDING_COURSES_FK = any (?)
+  -- array[831, 837]
 sql, executed 1x:
-  select renewals0_.PRECEDING_COURSES_FK, renewals0_.RENEWALS_FK, courseimpl1_.{29 columns}
-  from course_renewal renewals0_
-  inner join COURSE courseimpl1_ on renewals0_.RENEWALS_FK=courseimpl1_.ID
-  where renewals0_.PRECEDING_COURSES_FK=?
+  select r1_0.PRECEDING_COURSES_FK,r1_1.{29 columns}
+  from course_renewal r1_0
+  join COURSE r1_1 on r1_1.ID=r1_0.RENEWALS_FK
+  where r1_0.PRECEDING_COURSES_FK=?
   -- 838
 
 == findExpiring: department and category of the course, second page by id
@@ -411,61 +411,61 @@ count: 1
 CourseParticipationStatusEntry in this order: 6188
 row count: 3
 sql, executed 1x:
-  select count(*) as y0_
-  from COURSE_PARTICIPATION_STATUS_ENTRY this_
-  inner join COURSE courseimpl1_ on this_.COURSE_FK=courseimpl1_.ID
-  where courseimpl1_.EXPIRES=? and courseimpl1_.DEPARTMENT_FK=? and courseimpl1_.CATEGORY_FK=?
+  select count(*)
+  from COURSE_PARTICIPATION_STATUS_ENTRY cpsei1_0
+  join COURSE c1_0 on c1_0.ID=cpsei1_0.COURSE_FK
+  where c1_0.EXPIRES=? and c1_0.DEPARTMENT_FK=? and c1_0.CATEGORY_FK=?
   -- true, 101, 6003
 sql, executed 1x:
-  select this_.{17 columns}, courseimpl1_.{29 columns}
-  from COURSE_PARTICIPATION_STATUS_ENTRY this_
-  inner join COURSE courseimpl1_ on this_.COURSE_FK=courseimpl1_.ID
-  where courseimpl1_.EXPIRES=? and courseimpl1_.DEPARTMENT_FK=? and courseimpl1_.CATEGORY_FK=?
-  order by this_.ID desc
+  select cpsei1_0.{17 columns},c1_0.{29 columns}
+  from COURSE_PARTICIPATION_STATUS_ENTRY cpsei1_0
+  join COURSE c1_0 on c1_0.ID=cpsei1_0.COURSE_FK
+  where c1_0.EXPIRES=? and c1_0.DEPARTMENT_FK=? and c1_0.CATEGORY_FK=?
+  order by cpsei1_0.ID desc
   -- true, 101, 6003
 sql, executed 1x:
-  select staffimpl0_.{16 columns}
-  from STAFF staffimpl0_
-  where staffimpl0_.ID in (?, ?, ?, ?)
-  -- 141, 142, 6011, 6012
+  select si1_0.{16 columns}
+  from STAFF si1_0
+  where si1_0.ID = any (?)
+  -- array[6011, 6012, 142, 141]
 sql, executed 1x:
-  select personcont0_.{22 columns}
-  from PERSON_CONTACT_PARTICULARS personcont0_
-  where personcont0_.ID in (?, ?, ?)
-  -- 151, 152, 6013
-sql, executed 1x:
-  select organisati0_.{4 columns}
-  from ORGANISATION_CONTACT_PARTICULARS organisati0_
-  where organisati0_.ID=?
+  select ocpi1_0.{4 columns}
+  from ORGANISATION_CONTACT_PARTICULARS ocpi1_0
+  where ocpi1_0.ID=?
   -- 6014
 sql, executed 1x:
-  select participat0_.{19 columns}
-  from COURSE_PARTICIPATION_STATUS_ENTRY participat0_
-  where participat0_.STAFF_FK in (?, ?, ?, ?)
-  -- 141, 142, 6011, 6012
+  select pcpi1_0.{22 columns}
+  from PERSON_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[6013, 151, 152]
 sql, executed 1x:
-  select coursepart0_.{13 columns}
-  from COURSE_PARTICIPATION_STATUS_TYPE coursepart0_
-  where coursepart0_.ID in (?, ?, ?)
-  -- 6161, 6162, 6163
+  select p1_0.{17 columns}
+  from COURSE_PARTICIPATION_STATUS_ENTRY p1_0
+  where p1_0.STAFF_FK = any (?)
+  -- array[6011, 141, 142, 6012]
 sql, executed 1x:
-  select renewals0_.PRECEDING_COURSES_FK, renewals0_.RENEWALS_FK, courseimpl1_.{29 columns}
-  from course_renewal renewals0_
-  inner join COURSE courseimpl1_ on renewals0_.RENEWALS_FK=courseimpl1_.ID
-  where renewals0_.PRECEDING_COURSES_FK in (?, ?)
-  -- 831, 841
+  select cpsti1_0.{13 columns}
+  from COURSE_PARTICIPATION_STATUS_TYPE cpsti1_0
+  where cpsti1_0.ID = any (?)
+  -- array[6163, 6161, 6162]
+sql, executed 1x:
+  select r1_0.PRECEDING_COURSES_FK,r1_1.{29 columns}
+  from course_renewal r1_0
+  join COURSE r1_1 on r1_1.ID=r1_0.RENEWALS_FK
+  where r1_0.PRECEDING_COURSES_FK = any (?)
+  -- array[831, 841]
 
 == getStaffCourseStatusCount: all
 value: 10
 sql, executed 1x:
-  select count(*) as y0_
-  from COURSE_PARTICIPATION_STATUS_ENTRY this_
+  select count(*)
+  from COURSE_PARTICIPATION_STATUS_ENTRY cpsei1_0
 
 == getStaffCourseStatusCount: person, course, status
 value: 1
 sql, executed 1x:
-  select count(*) as y0_
-  from COURSE_PARTICIPATION_STATUS_ENTRY this_
-  where this_.STAFF_FK=? and this_.COURSE_FK=? and this_.STATUS_FK=?
+  select count(*)
+  from COURSE_PARTICIPATION_STATUS_ENTRY cpsei1_0
+  where cpsei1_0.STAFF_FK=? and cpsei1_0.COURSE_FK=? and cpsei1_0.STATUS_FK=?
   -- 142, 837, 6162
 

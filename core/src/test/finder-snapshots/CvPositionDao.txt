@@ -3,23 +3,23 @@ count: 2
 CvPosition in this order: 8251 8254
 row count: 4
 sql, executed 1x:
-  select count(*) as y0_
-  from CV_POSITION this_
+  select count(*)
+  from CV_POSITION cpi1_0
 sql, executed 1x:
-  select this_.{13 columns}
-  from CV_POSITION this_
-  order by this_.TITLE asc
-  limit ?
-  offset ?
+  select cpi1_0.{13 columns}
+  from CV_POSITION cpi1_0
+  order by cpi1_0.TITLE
+  offset ? rows
+  fetch first ? rows only
   -- 2, 2
 
 == findByInstitution: institution
 count: 3
 CvPosition in any order: 8251 8253 8254
 sql, executed 1x:
-  select this_.{13 columns}
-  from CV_POSITION this_
-  where this_.INSTITUTION_FK=?
+  select cpi1_0.{13 columns}
+  from CV_POSITION cpi1_0
+  where cpi1_0.INSTITUTION_FK=?
   -- 6012
 
 == findByStaffSection: all, first page by title
@@ -27,53 +27,53 @@ count: 3
 CvPosition in this order: 8254 8251 8252
 row count: 4
 sql, executed 1x:
-  select count(*) as y0_
-  from CV_POSITION this_
+  select count(*)
+  from CV_POSITION cpi1_0
 sql, executed 1x:
-  select this_.{13 columns}
-  from CV_POSITION this_
-  order by this_.TITLE desc
-  limit ?
+  select cpi1_0.{13 columns}
+  from CV_POSITION cpi1_0
+  order by cpi1_0.TITLE desc
+  fetch first ? rows only
   -- 3
 
 == findByStaffSection: person
 count: 3
 CvPosition in any order: 8251 8252 8253
 sql, executed 1x:
-  select this_.{13 columns}
-  from CV_POSITION this_
-  where this_.STAFF_FK=?
+  select cpi1_0.{13 columns}
+  from CV_POSITION cpi1_0
+  where cpi1_0.STAFF_FK=?
   -- 141
 
 == findByStaffSection: section
 count: 3
 CvPosition in any order: 8251 8252 8254
 sql, executed 1x:
-  select this_.{13 columns}
-  from CV_POSITION this_
-  where this_.SECTION_FK=?
+  select cpi1_0.{13 columns}
+  from CV_POSITION cpi1_0
+  where cpi1_0.SECTION_FK=?
   -- 6171
 
 == findByStaffSection: person, section, not shown
 count: 1
 CvPosition in any order: 8252
 sql, executed 1x:
-  select this_.{13 columns}
-  from CV_POSITION this_
-  where this_.STAFF_FK=? and this_.SECTION_FK=? and this_.SHOW_CV=?
+  select cpi1_0.{13 columns}
+  from CV_POSITION cpi1_0
+  where cpi1_0.STAFF_FK=? and cpi1_0.SECTION_FK=? and cpi1_0.SHOW_CV=?
   -- 141, 6171, false
 
 == getCount: all
 value: 4
 sql, executed 1x:
-  select count(*) as y0_
-  from CV_POSITION this_
+  select count(*)
+  from CV_POSITION cpi1_0
 
 == getCount: person, section, shown
 value: 1
 sql, executed 1x:
-  select count(*) as y0_
-  from CV_POSITION this_
-  where this_.STAFF_FK=? and this_.SECTION_FK=? and this_.SHOW_CV=?
+  select count(*)
+  from CV_POSITION cpi1_0
+  where cpi1_0.STAFF_FK=? and cpi1_0.SECTION_FK=? and cpi1_0.SHOW_CV=?
   -- 141, 6171, true
 

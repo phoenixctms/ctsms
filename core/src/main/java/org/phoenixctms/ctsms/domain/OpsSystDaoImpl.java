@@ -15,10 +15,11 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.hibernate.Transaction;
-import org.hibernate.criterion.CriteriaSpecification;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.compare.FieldComparator;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaSpecification;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.vo.OpsSystBlockVO;
 import org.phoenixctms.ctsms.vo.OpsSystCategoryVO;
@@ -33,8 +34,8 @@ public class OpsSystDaoImpl
 	// Notation: erste drei Stellen numerisch, 4. Stelle alphanumerisch, 5./6. Stelle numerisch oder: x - sonstige Prozeduren, y - nicht naeher bezeichnet
 	private final static Pattern OPS_CODE_PATTERN_REGEXP = Pattern.compile("^(\\d-)(\\d{2,2}[\\da-z])((\\.[\\da-z])([\\da-z])?)?(#)?$");
 
-	private org.hibernate.Criteria createOpsSystCriteria() {
-		org.hibernate.Criteria opsSystCriteria = this.getSession().createCriteria(OpsSyst.class);
+	private Criteria createOpsSystCriteria() {
+		Criteria opsSystCriteria = this.createCriteria(OpsSyst.class);
 		return opsSystCriteria;
 	}
 
@@ -53,10 +54,10 @@ public class OpsSystDaoImpl
 				if (detail != null && detail.length() > 0) {
 					search.append(detail);
 				}
-				org.hibernate.Criteria opsSystCriteria = createOpsSystCriteria();
+				Criteria opsSystCriteria = createOpsSystCriteria();
 				opsSystCriteria.setCacheable(true);
 				opsSystCriteria.add(Restrictions.eq("revision", revision));
-				org.hibernate.Criteria categoriesCriteria = opsSystCriteria.createCriteria("categories");
+				Criteria categoriesCriteria = opsSystCriteria.createCriteria("categories");
 				categoriesCriteria.add(Restrictions.eq("code", search.toString()));
 				categoriesCriteria.add(Restrictions.eq("last", true));
 				opsSystCriteria.setMaxResults(1);
@@ -68,7 +69,7 @@ public class OpsSystDaoImpl
 
 	@Override
 	protected long handleGetProcedureCount(String revision) throws Exception {
-		org.hibernate.Criteria opsSystCriteria = createOpsSystCriteria();
+		Criteria opsSystCriteria = createOpsSystCriteria();
 		opsSystCriteria.add(Restrictions.eq("revision", revision));
 		opsSystCriteria.createCriteria("codes", CriteriaSpecification.INNER_JOIN)
 				.createCriteria("procedures", CriteriaSpecification.INNER_JOIN);
@@ -77,7 +78,7 @@ public class OpsSystDaoImpl
 
 	@Override
 	public void handleRemoveAllTxn(Set<OpsSyst> opsSysts) throws Exception {
-		Transaction transaction = this.getSession(true).beginTransaction();
+		Transaction transaction = this.getSession().beginTransaction();
 		try {
 			Iterator<OpsSyst> it = opsSysts.iterator();
 			while (it.hasNext()) {
@@ -92,7 +93,7 @@ public class OpsSystDaoImpl
 
 	@Override
 	public void handleRemoveTxn(Long opsSystId) throws Exception {
-		Transaction transaction = this.getSession(true).beginTransaction();
+		Transaction transaction = this.getSession().beginTransaction();
 		try {
 			removeOpsSyst(opsSystId);
 			transaction.commit();
@@ -104,7 +105,7 @@ public class OpsSystDaoImpl
 
 	@Override
 	public void handleRemoveTxn(OpsSyst opsSyst) throws Exception {
-		Transaction transaction = this.getSession(true).beginTransaction();
+		Transaction transaction = this.getSession().beginTransaction();
 		try {
 			removeOpsSyst(opsSyst.getId());
 			transaction.commit();
@@ -170,15 +171,15 @@ public class OpsSystDaoImpl
 
 	private void removeOpsSyst(Long opsSystId) {
 		OpsSyst opsSyst = get(opsSystId);
-		this.getHibernateTemplate().deleteAll(opsSyst.getCodes()); // constraint error if used by procedure
+		this.deleteEntities(opsSyst.getCodes()); // constraint error if used by procedure
 		opsSyst.getCodes().clear();
 		Iterator<OpsSystCategory> it = opsSyst.getCategories().iterator();
 		while (it.hasNext()) {
-			this.getHibernateTemplate().deleteAll(it.next().getModifiers());
+			this.deleteEntities(it.next().getModifiers());
 		}
-		this.getHibernateTemplate().deleteAll(opsSyst.getCategories());
-		this.getHibernateTemplate().deleteAll(opsSyst.getBlocks());
-		this.getHibernateTemplate().delete(opsSyst);
+		this.deleteEntities(opsSyst.getCategories());
+		this.deleteEntities(opsSyst.getBlocks());
+		this.deleteEntity(opsSyst);
 	}
 
 	private ArrayList<OpsSystBlockVO> toOpsSystBlockVOCollection(Collection<OpsSystBlock> blocks) {

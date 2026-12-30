@@ -9,6 +9,7 @@ package org.phoenixctms.ctsms.domain;
 import java.util.Collection;
 
 import org.phoenixctms.ctsms.query.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.vo.CourseCategoryVO;
@@ -45,7 +46,7 @@ public class CourseCategoryDaoImpl
 	 */
 	@Override
 	protected Collection<CourseCategory> handleFindByVisibleId(Boolean visible, Long categoryId) {
-		org.hibernate.Criteria categoryCriteria = this.getSession().createCriteria(CourseCategory.class);
+		Criteria categoryCriteria = this.createCriteria(CourseCategory.class);
 		categoryCriteria.setCacheable(true);
 		CriteriaUtil.applyVisibleIdCriterion("visible", categoryCriteria, visible, categoryId);
 		return categoryCriteria.list();

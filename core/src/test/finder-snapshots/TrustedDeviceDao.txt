@@ -2,9 +2,9 @@
 count: 3
 TrustedDevice in this order: 9163 9161 9162
 sql, executed 1x:
-  select this_.{8 columns}
-  from TRUSTED_DEVICE this_
-  where this_.PASSWORD_FK=?
-  order by this_.CREATED desc, this_.ID desc
+  select tdi1_0.{8 columns}
+  from TRUSTED_DEVICE tdi1_0
+  where tdi1_0.PASSWORD_FK=?
+  order by tdi1_0.CREATED desc,tdi1_0.ID desc
   -- 162
 

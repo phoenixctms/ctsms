@@ -9,6 +9,7 @@ package org.phoenixctms.ctsms.domain;
 import java.util.Collection;
 
 import org.phoenixctms.ctsms.query.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.vo.InventoryStatusTypeVO;
@@ -22,7 +23,7 @@ public class InventoryStatusTypeDaoImpl
 	@Override
 	protected Collection<InventoryStatusType> handleFindByVisibleId(
 			Boolean visible, Long typeId) throws Exception {
-		org.hibernate.Criteria statusTypeCriteria = this.getSession().createCriteria(InventoryStatusType.class);
+		Criteria statusTypeCriteria = this.createCriteria(InventoryStatusType.class);
 		statusTypeCriteria.setCacheable(true);
 		CriteriaUtil.applyVisibleIdCriterion("visible", statusTypeCriteria, visible, typeId);
 		return statusTypeCriteria.list();

@@ -14,17 +14,18 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Iterator;
 
-import org.hibernate.Hibernate;
-import org.hibernate.criterion.Criterion;
-import org.hibernate.criterion.DetachedCriteria;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
-import org.hibernate.criterion.Subqueries;
+import org.hibernate.type.StandardBasicTypes;
 import org.phoenixctms.ctsms.compare.AlphanumStringComparator;
 import org.phoenixctms.ctsms.compare.VOIDComparator;
 import org.phoenixctms.ctsms.enumeration.FileModule;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.Criterion;
+import org.phoenixctms.ctsms.query.criteria.DetachedCriteria;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.Subqueries;
 import org.phoenixctms.ctsms.security.CipherText;
 import org.phoenixctms.ctsms.security.CryptoUtil;
 import org.phoenixctms.ctsms.security.SearchHashColumn;
@@ -63,9 +64,9 @@ public class FileDaoImpl
 
 	private final static VOIDComparator DEPARTMENT_ID_COMPARATOR = new VOIDComparator<DepartmentVO>(false);
 
-	private final static org.hibernate.Criteria applyContentTypeCriterions(org.hibernate.Criteria criteria, Boolean image, String mimeType) {
+	private final static Criteria applyContentTypeCriterions(Criteria criteria, Boolean image, String mimeType) {
 		if (image != null || (mimeType != null && mimeType.length() > 0)) {
-			org.hibernate.Criteria contentTypeCriteria = criteria.createCriteria("contentType");
+			Criteria contentTypeCriteria = criteria.createCriteria("contentType");
 			if (image != null) {
 				contentTypeCriteria.add(Restrictions.eq("image", image.booleanValue()));
 			}
@@ -77,7 +78,7 @@ public class FileDaoImpl
 		return null;
 	}
 
-	private final static void applyModuleIdCriterions(org.hibernate.Criteria criteria, FileModule module, Long id) {
+	private final static void applyModuleIdCriterions(Criteria criteria, FileModule module, Long id) {
 		if (module != null) {
 			criteria.add(Restrictions.eq("module", module));
 			if (id != null) {
@@ -110,7 +111,7 @@ public class FileDaoImpl
 		}
 	}
 
-	private final static void applyActiveCriterion(org.hibernate.Criteria criteria, Boolean approval, Boolean active) {
+	private final static void applyActiveCriterion(Criteria criteria, Boolean approval, Boolean active) {
 		if (active == null) {
 			return;
 		}
@@ -169,10 +170,10 @@ public class FileDaoImpl
 		// no "like", as _ and % in folder names would be wildcards:
 		return Restrictions.sqlRestriction("substr({alias}.logical_path, 1, length(?)) = ?",
 				new Object[] { prefix, prefix },
-				new org.hibernate.type.Type[] { Hibernate.STRING, Hibernate.STRING });
+				new org.hibernate.type.BindableType[] { StandardBasicTypes.STRING, StandardBasicTypes.STRING });
 	}
 
-	private final static void applySubTreeCriterion(org.hibernate.Criteria criteria, boolean subTree, String logicalPath) {
+	private final static void applySubTreeCriterion(Criteria criteria, boolean subTree, String logicalPath) {
 		if (logicalPath != null && logicalPath.length() > 0) {
 			logicalPath = CommonUtil.fixLogicalPathFolderName(logicalPath);
 			if (subTree) {
@@ -367,12 +368,12 @@ public class FileDaoImpl
 		return RE_ENCRYPTERS;
 	}
 
-	private org.hibernate.Criteria createFileCriteria(String alias) {
-		org.hibernate.Criteria fileCriteria;
+	private Criteria createFileCriteria(String alias) {
+		Criteria fileCriteria;
 		if (alias != null && alias.length() > 0) {
-			fileCriteria = this.getSession().createCriteria(File.class, alias);
+			fileCriteria = this.createCriteria(File.class, alias);
 		} else {
-			fileCriteria = this.getSession().createCriteria(File.class);
+			fileCriteria = this.createCriteria(File.class);
 		}
 		return fileCriteria;
 	}
@@ -806,7 +807,7 @@ public class FileDaoImpl
 	@Override
 	protected Collection<File> handleFindByExternalFileName(
 			String externalFileName) throws Exception {
-		org.hibernate.Criteria fileCriteria = createFileCriteria(null);
+		Criteria fileCriteria = createFileCriteria(null);
 		fileCriteria.add(Restrictions.eq("externalFile", true));
 		fileCriteria.add(Restrictions.eq("externalFileName", externalFileName));
 		return fileCriteria.list();
@@ -815,7 +816,7 @@ public class FileDaoImpl
 	@Override
 	protected Collection<String> handleFindFileFolders(FileModule module,
 			Long id, String parentLogicalPath, boolean complete, Boolean approval, Boolean active, Boolean publicFile, Boolean image, PSFVO psf) throws Exception {
-		org.hibernate.Criteria fileFolderPresetCriteria = this.getSession().createCriteria(FileFolderPreset.class);
+		Criteria fileFolderPresetCriteria = this.createCriteria(FileFolderPreset.class);
 		fileFolderPresetCriteria.setCacheable(true);
 		boolean useParentPath;
 		ArrayList<String> result = new ArrayList<String>();
@@ -855,7 +856,7 @@ public class FileDaoImpl
 			}
 		}
 		if (id != null) {
-			org.hibernate.Criteria fileCriteria = createFileCriteria("file0");
+			Criteria fileCriteria = createFileCriteria("file0");
 			SubCriteriaMap criteriaMap = new SubCriteriaMap(File.class, fileCriteria);
 			applyModuleIdCriterions(fileCriteria, module, id);
 			if (useParentPath) {
@@ -865,7 +866,7 @@ public class FileDaoImpl
 			if (publicFile != null) {
 				fileCriteria.add(Restrictions.eq("publicFile", publicFile.booleanValue()));
 			}
-			org.hibernate.Criteria contentTypeCriteria = applyContentTypeCriterions(fileCriteria, image, null);
+			Criteria contentTypeCriteria = applyContentTypeCriterions(fileCriteria, image, null);
 			if (contentTypeCriteria != null) {
 				criteriaMap.registerCriteria("contentType", contentTypeCriteria);
 			}
@@ -892,7 +893,7 @@ public class FileDaoImpl
 	@Override
 	protected Collection<File> handleFindFiles(FileModule module, Long id, String logicalPath, boolean subTree, Boolean approval,
 			Boolean active, Boolean publicFile, Boolean image, String mimeType, PSFVO psf) throws Exception {
-		org.hibernate.Criteria fileCriteria = createFileCriteria("file0");
+		Criteria fileCriteria = createFileCriteria("file0");
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(File.class, fileCriteria);
 		applyModuleIdCriterions(fileCriteria, module, id);
 		applySubTreeCriterion(fileCriteria, subTree, logicalPath);
@@ -900,7 +901,7 @@ public class FileDaoImpl
 		if (publicFile != null) {
 			fileCriteria.add(Restrictions.eq("publicFile", publicFile.booleanValue()));
 		}
-		org.hibernate.Criteria contentTypeCriteria = applyContentTypeCriterions(fileCriteria, image, mimeType);
+		Criteria contentTypeCriteria = applyContentTypeCriterions(fileCriteria, image, mimeType);
 		if (contentTypeCriteria != null) {
 			criteriaMap.registerCriteria("contentType", contentTypeCriteria);
 		}
@@ -911,7 +912,7 @@ public class FileDaoImpl
 	@Override
 	protected long handleGetCount(FileModule module, Long id, String logicalPath, boolean subTree, Boolean approval,
 			Boolean active, Boolean publicFile, Boolean image, String mimeType) throws Exception {
-		org.hibernate.Criteria fileCriteria = createFileCriteria("file0");
+		Criteria fileCriteria = createFileCriteria("file0");
 		applyModuleIdCriterions(fileCriteria, module, id);
 		applySubTreeCriterion(fileCriteria, subTree, logicalPath);
 		applyActiveCriterion(fileCriteria, approval, active);
@@ -925,7 +926,7 @@ public class FileDaoImpl
 	@Override
 	protected String handleGetCountSafe(FileModule module, Long id, String logicalPath, boolean subTree, Boolean approval,
 			Boolean active, Boolean publicFile, Boolean image, String mimeType, Integer limit) throws Exception {
-		org.hibernate.Criteria fileCriteria = createFileCriteria("file0");
+		Criteria fileCriteria = createFileCriteria("file0");
 		applyModuleIdCriterions(fileCriteria, module, id);
 		applySubTreeCriterion(fileCriteria, subTree, logicalPath);
 		applyActiveCriterion(fileCriteria, approval, active);
@@ -940,7 +941,7 @@ public class FileDaoImpl
 	// the data column only, without loading it into a File entity of the session (where it stays until the session ends):
 	@Override
 	protected byte[] handleFindData(Long id) throws Exception {
-		org.hibernate.Criteria fileCriteria = createFileCriteria(null);
+		Criteria fileCriteria = createFileCriteria(null);
 		fileCriteria.add(Restrictions.idEq(id));
 		return (byte[]) fileCriteria.setProjection(Projections.property("data")).uniqueResult();
 	}
@@ -948,7 +949,7 @@ public class FileDaoImpl
 	@Override
 	protected long handleGetCount(
 			String externalFileName) throws Exception {
-		org.hibernate.Criteria fileCriteria = createFileCriteria(null);
+		Criteria fileCriteria = createFileCriteria(null);
 		fileCriteria.add(Restrictions.eq("externalFile", true));
 		fileCriteria.add(Restrictions.eq("externalFileName", externalFileName));
 		return (Long) fileCriteria.setProjection(Projections.rowCount()).uniqueResult();
@@ -957,7 +958,7 @@ public class FileDaoImpl
 	@Override
 	protected long handleGetFileSizeSum(FileModule module, Long id, String logicalPath, boolean subTree, Boolean approval,
 			Boolean active, Boolean publicFile, Boolean image, String mimeType) throws Exception {
-		org.hibernate.Criteria fileCriteria = createFileCriteria("file0");
+		Criteria fileCriteria = createFileCriteria("file0");
 		applyModuleIdCriterions(fileCriteria, module, id);
 		applySubTreeCriterion(fileCriteria, subTree, logicalPath);
 		applyActiveCriterion(fileCriteria, approval, active);

@@ -8,7 +8,8 @@ package org.phoenixctms.ctsms.domain;
 
 import java.util.Collection;
 
-import org.hibernate.criterion.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.vo.ProbandStatusTypeVO;
@@ -24,7 +25,7 @@ public class ProbandStatusTypeDaoImpl
 	 */
 	@Override
 	protected Collection<ProbandStatusType> handleFindByPersonAnimalId(Boolean person, Boolean animal, Long typeId) {
-		org.hibernate.Criteria statusTypeCriteria = this.getSession().createCriteria(ProbandStatusType.class);
+		Criteria statusTypeCriteria = this.createCriteria(ProbandStatusType.class);
 		statusTypeCriteria.setCacheable(true);
 		if (person != null) {
 			if (typeId != null) {

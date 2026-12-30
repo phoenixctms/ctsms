@@ -10,14 +10,14 @@ package org.phoenixctms.ctsms.domain;
 import java.util.ArrayList;
 import java.util.Collection;
 
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.enumeration.FileModule;
 import org.phoenixctms.ctsms.enumeration.JobModule;
 import org.phoenixctms.ctsms.enumeration.JobStatus;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.security.CipherText;
 import org.phoenixctms.ctsms.security.CryptoUtil;
 import org.phoenixctms.ctsms.security.SearchHashColumn;
@@ -28,6 +28,7 @@ import org.phoenixctms.ctsms.util.CoreUtil;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.vo.CriteriaOutVO;
+import org.phoenixctms.ctsms.vo.DepartmentOutVO;
 import org.phoenixctms.ctsms.vo.InputFieldOutVO;
 import org.phoenixctms.ctsms.vo.JobAddVO;
 import org.phoenixctms.ctsms.vo.JobFileVO;
@@ -37,7 +38,6 @@ import org.phoenixctms.ctsms.vo.JobUpdateVO;
 import org.phoenixctms.ctsms.vo.MimeTypeVO;
 import org.phoenixctms.ctsms.vo.PSFVO;
 import org.phoenixctms.ctsms.vo.ProbandOutVO;
-import org.phoenixctms.ctsms.vo.DepartmentOutVO;
 import org.phoenixctms.ctsms.vo.TrialOutVO;
 import org.phoenixctms.ctsms.vo.UserOutVO;
 
@@ -47,7 +47,7 @@ import org.phoenixctms.ctsms.vo.UserOutVO;
 public class JobDaoImpl
 		extends JobDaoBase {
 
-	private static void applyIdCriterions(org.hibernate.Criteria criteria, JobModule module, Long id) {
+	private static void applyIdCriterions(org.phoenixctms.ctsms.query.criteria.Criteria criteria, JobModule module, Long id) {
 		if (id != null) {
 			switch (module) {
 				case TRIAL_JOB:
@@ -78,7 +78,7 @@ public class JobDaoImpl
 		}
 	}
 
-	private static void applyModuleIdCriterions(org.hibernate.Criteria criteria, JobModule module, Long id) {
+	private static void applyModuleIdCriterions(org.phoenixctms.ctsms.query.criteria.Criteria criteria, JobModule module, Long id) {
 		if (module != null) {
 			criteria.createCriteria("type").add(Restrictions.eq("module", module));
 			applyIdCriterions(criteria, module, id);
@@ -165,15 +165,15 @@ public class JobDaoImpl
 		return RE_ENCRYPTERS;
 	}
 
-	private org.hibernate.Criteria createJobCriteria() {
-		org.hibernate.Criteria jobCriteria = this.getSession().createCriteria(Job.class);
+	private org.phoenixctms.ctsms.query.criteria.Criteria createJobCriteria() {
+		org.phoenixctms.ctsms.query.criteria.Criteria jobCriteria = this.createCriteria(Job.class);
 		return jobCriteria;
 	}
 
 	@Override
 	protected Collection<Job> handleFindJobs(
 			JobModule module, Long id, PSFVO psf) throws Exception {
-		org.hibernate.Criteria jobCriteria = createJobCriteria();
+		org.phoenixctms.ctsms.query.criteria.Criteria jobCriteria = createJobCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(Job.class, jobCriteria);
 		applyModuleIdCriterions(criteriaMap, module, id);
 		CriteriaUtil.applyPSFVO(criteriaMap, psf);
@@ -183,7 +183,7 @@ public class JobDaoImpl
 	@Override
 	protected long handleGetCount(
 			JobModule module, Long id) throws Exception {
-		org.hibernate.Criteria jobCriteria = createJobCriteria();
+		org.phoenixctms.ctsms.query.criteria.Criteria jobCriteria = createJobCriteria();
 		applyModuleIdCriterions(jobCriteria, module, id);
 		return (Long) jobCriteria.setProjection(Projections.rowCount()).uniqueResult();
 	}
@@ -754,7 +754,7 @@ public class JobDaoImpl
 
 	@Override
 	protected Collection<Job> handleFindPending(Long departmentId, Boolean frequent, Boolean daily, Boolean weekly, Boolean monthly) throws Exception {
-		org.hibernate.Criteria jobCriteria = createJobCriteria();
+		org.phoenixctms.ctsms.query.criteria.Criteria jobCriteria = createJobCriteria();
 		if (departmentId != null) {
 			// a department job belongs to its department, any other job to the department of the user who saved it last
 			jobCriteria.createAlias("modifiedUser", "modifiedUser");
@@ -762,7 +762,7 @@ public class JobDaoImpl
 					Restrictions.and(Restrictions.isNull("department"), Restrictions.eq("modifiedUser.department.id", departmentId.longValue()))));
 		}
 		if (frequent != null || daily != null || weekly != null || monthly != null) {
-			org.hibernate.Criteria typeCriteria = jobCriteria.createCriteria("type");
+			org.phoenixctms.ctsms.query.criteria.Criteria typeCriteria = jobCriteria.createCriteria("type");
 			if (frequent != null) {
 				typeCriteria.add(Restrictions.eq("frequent", frequent.booleanValue()));
 			}
@@ -789,7 +789,7 @@ public class JobDaoImpl
 
 	@Override
 	protected Collection<Job> handleFindByType(JobModule module, Long id, Long typeId) throws Exception {
-		org.hibernate.Criteria jobCriteria = createJobCriteria();
+		org.phoenixctms.ctsms.query.criteria.Criteria jobCriteria = createJobCriteria();
 		applyModuleIdCriterions(jobCriteria, module, id);
 		if (typeId != null) {
 			jobCriteria.add(Restrictions.eq("type.id", typeId.longValue()));

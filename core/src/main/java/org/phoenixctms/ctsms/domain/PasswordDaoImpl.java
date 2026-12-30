@@ -10,15 +10,16 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
 
-import org.hibernate.criterion.DetachedCriteria;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
-import org.hibernate.criterion.Subqueries;
 import org.phoenixctms.ctsms.enumeration.AuthenticationType;
 import org.phoenixctms.ctsms.enumeration.VariablePeriod;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.DetachedCriteria;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.Subqueries;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
@@ -33,12 +34,12 @@ import org.phoenixctms.ctsms.vo.PasswordOutVO;
 public class PasswordDaoImpl
 		extends PasswordDaoBase {
 
-	private org.hibernate.Criteria createPasswordCriteria(String alias) {
-		org.hibernate.Criteria passwordCriteria;
+	private Criteria createPasswordCriteria(String alias) {
+		Criteria passwordCriteria;
 		if (alias != null && alias.length() > 0) {
-			passwordCriteria = this.getSession().createCriteria(Password.class, alias);
+			passwordCriteria = this.createCriteria(Password.class, alias);
 		} else {
-			passwordCriteria = this.getSession().createCriteria(Password.class);
+			passwordCriteria = this.createCriteria(Password.class);
 		}
 		return passwordCriteria;
 	}
@@ -47,7 +48,7 @@ public class PasswordDaoImpl
 	protected Collection<Password> handleFindExpiring(Date today,
 			Long departmentId, AuthenticationType authMethod, VariablePeriod reminderPeriod,
 			Long reminderPeriodDays, Boolean notify, boolean includeAlreadyPassed, PSFVO psf) throws Exception {
-		org.hibernate.Criteria passwordCriteria = createPasswordCriteria("password0");
+		Criteria passwordCriteria = createPasswordCriteria("password0");
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(Password.class, passwordCriteria);
 		if (departmentId != null) {
 			criteriaMap.createCriteria("user").add(Restrictions.eq("department.id", departmentId.longValue()));
@@ -80,7 +81,7 @@ public class PasswordDaoImpl
 	 */
 	@Override
 	protected Password handleFindLastPassword(Long userId) {
-		org.hibernate.Criteria passwordCriteria = createPasswordCriteria(null);
+		Criteria passwordCriteria = createPasswordCriteria(null);
 		if (userId != null) {
 			passwordCriteria.add(Restrictions.eq("user.id", userId.longValue()));
 		}
@@ -91,7 +92,7 @@ public class PasswordDaoImpl
 
 	@Override
 	protected long handleGetCount(Long userId) throws Exception {
-		org.hibernate.Criteria passwordCriteria = createPasswordCriteria(null);
+		Criteria passwordCriteria = createPasswordCriteria(null);
 		passwordCriteria.add(Restrictions.eq("user.id", userId.longValue()));
 		return (Long) passwordCriteria.setProjection(Projections.rowCount()).uniqueResult();
 	}

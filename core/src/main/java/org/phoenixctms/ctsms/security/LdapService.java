@@ -22,9 +22,9 @@ import org.phoenixctms.ctsms.util.Settings.Bundle;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
 import org.phoenixctms.ctsms.vo.LdapEntryVO;
 import org.springframework.ldap.core.AttributesMapper;
-import org.springframework.ldap.core.DistinguishedName;
 import org.springframework.ldap.core.LdapTemplate;
 import org.springframework.ldap.core.support.LdapContextSource;
+import org.springframework.ldap.support.LdapNameBuilder;
 
 /**
  * The LDAP servers (see AuthProviders).
@@ -80,9 +80,7 @@ public class LdapService {
 			public Object mapFromAttributes(Attributes attrs) throws NamingException {
 				LdapEntryVO entry = new LdapEntryVO();
 				entry.setUsername((String) attrs.get(USERNAME_ATTRIBUTE_ID).get());
-				DistinguishedName dn = new DistinguishedName(getBase(provider));
-				dn.add(USERNAME_ATTRIBUTE_ID, entry.getUsername());
-				entry.setAbsoluteDn(dn.encode());
+				entry.setAbsoluteDn(LdapNameBuilder.newInstance(getBase(provider)).add(USERNAME_ATTRIBUTE_ID, entry.getUsername()).build().toString());
 				Map<String, Object> attributes = new LinkedHashMap<String, Object>();
 				for (String searchResultAttribute : searchResultAttributes) {
 					Attribute attr = attrs.get(searchResultAttribute.trim());

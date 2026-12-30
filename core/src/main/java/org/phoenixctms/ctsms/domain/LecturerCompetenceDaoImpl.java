@@ -9,6 +9,7 @@ package org.phoenixctms.ctsms.domain;
 import java.util.Collection;
 
 import org.phoenixctms.ctsms.query.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.vo.LecturerCompetenceVO;
@@ -21,7 +22,7 @@ public class LecturerCompetenceDaoImpl
 
 	@Override
 	protected Collection<LecturerCompetence> handleFindByVisibleId(Boolean visible, Long competenceId) throws Exception {
-		org.hibernate.Criteria competenceCriteria = this.getSession().createCriteria(LecturerCompetence.class);
+		Criteria competenceCriteria = this.createCriteria(LecturerCompetence.class);
 		competenceCriteria.setCacheable(true);
 		CriteriaUtil.applyVisibleIdCriterion("visible", competenceCriteria, visible, competenceId);
 		return competenceCriteria.list();

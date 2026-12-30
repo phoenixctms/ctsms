@@ -3,32 +3,32 @@ count: 3
 TeamMember in this order: 5602 2062 2061
 row count: 6
 sql, executed 1x:
-  select count(*) as y0_
-  from TEAM_MEMBER this_
+  select count(*)
+  from TEAM_MEMBER tmi1_0
 sql, executed 1x:
-  select this_.{21 columns}
-  from TEAM_MEMBER this_
-  order by this_.ID desc
-  limit ?
-  offset ?
-  -- 3, 2
+  select tmi1_0.{21 columns}
+  from TEAM_MEMBER tmi1_0
+  order by tmi1_0.ID desc
+  offset ? rows
+  fetch first ? rows only
+  -- 2, 3
 
 == findByTrialStaffRole: trial, person
 count: 1
 TeamMember in any order: 2061
 sql, executed 1x:
-  select this_.{21 columns}
-  from TEAM_MEMBER this_
-  where this_.TRIAL_FK=? and this_.STAFF_FK=?
+  select tmi1_0.{21 columns}
+  from TEAM_MEMBER tmi1_0
+  where tmi1_0.TRIAL_FK=? and tmi1_0.STAFF_FK=?
   -- 321, 141
 
 == findByTrialStaffRole: role
 count: 1
 TeamMember in any order: 9022
 sql, executed 1x:
-  select this_.{21 columns}
-  from TEAM_MEMBER this_
-  where this_.ROLE_FK=?
+  select tmi1_0.{21 columns}
+  from TEAM_MEMBER tmi1_0
+  where tmi1_0.ROLE_FK=?
   -- 9021
 
 == findByTrialStaffRole: allocatable, filtered by person
@@ -36,76 +36,76 @@ count: 3
 TeamMember in this order: 2061 2062 5602
 row count: 3
 sql, executed 1x:
-  select count(*) as y0_
-  from TEAM_MEMBER this_
-  inner join STAFF staffimpl1_ on this_.STAFF_FK=staffimpl1_.ID
-  where staffimpl1_.ALLOCATABLE=? and staffimpl1_.ID=?
+  select count(*)
+  from TEAM_MEMBER tmi1_0
+  join STAFF s1_0 on s1_0.ID=tmi1_0.STAFF_FK
+  where s1_0.ALLOCATABLE=? and s1_0.ID=?
   -- true, 141
 sql, executed 1x:
-  select this_.{21 columns}, staffimpl1_.{16 columns}
-  from TEAM_MEMBER this_
-  inner join STAFF staffimpl1_ on this_.STAFF_FK=staffimpl1_.ID
-  where staffimpl1_.ALLOCATABLE=? and staffimpl1_.ID=?
-  order by this_.ID asc
-  limit ?
+  select tmi1_0.{21 columns},s1_0.{16 columns}
+  from TEAM_MEMBER tmi1_0
+  join STAFF s1_0 on s1_0.ID=tmi1_0.STAFF_FK
+  where s1_0.ALLOCATABLE=? and s1_0.ID=?
+  order by tmi1_0.ID
+  fetch first ? rows only
   -- true, 141, 5
 sql, executed 1x:
-  select personcont0_.{22 columns}
-  from PERSON_CONTACT_PARTICULARS personcont0_
-  where personcont0_.ID=?
+  select pcpi1_0.{22 columns}
+  from PERSON_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 151
 
 == findByTrialStaffRole: trial, not allocatable
 count: 1
 TeamMember in any order: 861
 sql, executed 1x:
-  select this_.{21 columns}, staffimpl1_.{16 columns}
-  from TEAM_MEMBER this_
-  inner join STAFF staffimpl1_ on this_.STAFF_FK=staffimpl1_.ID
-  where this_.TRIAL_FK=? and staffimpl1_.ALLOCATABLE=?
+  select tmi1_0.{21 columns},s1_0.{16 columns}
+  from TEAM_MEMBER tmi1_0
+  join STAFF s1_0 on s1_0.ID=tmi1_0.STAFF_FK
+  where tmi1_0.TRIAL_FK=? and s1_0.ALLOCATABLE=?
   -- 321, false
 sql, executed 1x:
-  select personcont0_.{22 columns}
-  from PERSON_CONTACT_PARTICULARS personcont0_
-  where personcont0_.ID=?
+  select pcpi1_0.{22 columns}
+  from PERSON_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 152
 
 == getCount: all
 value: 6
 sql, executed 1x:
-  select count(*) as y0_
-  from TEAM_MEMBER this_
+  select count(*)
+  from TEAM_MEMBER tmi1_0
 
 == getCount: trial, person
 value: 1
 sql, executed 1x:
-  select count(*) as y0_
-  from TEAM_MEMBER this_
-  where this_.TRIAL_FK=? and this_.STAFF_FK=?
+  select count(*)
+  from TEAM_MEMBER tmi1_0
+  where tmi1_0.TRIAL_FK=? and tmi1_0.STAFF_FK=?
   -- 321, 141
 
 == getCount: role, not allocatable
 value: 2
 sql, executed 1x:
-  select count(*) as y0_
-  from TEAM_MEMBER this_
-  inner join STAFF staffimpl1_ on this_.STAFF_FK=staffimpl1_.ID
-  where staffimpl1_.ALLOCATABLE=? and this_.ROLE_FK=?
+  select count(*)
+  from TEAM_MEMBER tmi1_0
+  join STAFF s1_0 on s1_0.ID=tmi1_0.STAFF_FK
+  where s1_0.ALLOCATABLE=? and tmi1_0.ROLE_FK=?
   -- false, 803
 
 == getSignCount: two
 value: 2
 sql, executed 1x:
-  select count(*) as y0_
-  from TEAM_MEMBER this_
-  where this_.STAFF_FK=? and this_.SIGN=?
+  select count(*)
+  from TEAM_MEMBER tmi1_0
+  where tmi1_0.STAFF_FK=? and tmi1_0.SIGN=?
   -- 141, true
 
 == getSignCount: none
 value: 0
 sql, executed 1x:
-  select count(*) as y0_
-  from TEAM_MEMBER this_
-  where this_.STAFF_FK=? and this_.SIGN=?
+  select count(*)
+  from TEAM_MEMBER tmi1_0
+  where tmi1_0.STAFF_FK=? and tmi1_0.SIGN=?
   -- 142, true
 

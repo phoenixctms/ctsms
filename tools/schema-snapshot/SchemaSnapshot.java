@@ -8,19 +8,22 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
-import java.util.Properties;
+import java.util.Map;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.stream.Stream;
 
 import org.hibernate.FetchMode;
-import org.hibernate.cfg.Configuration;
-import org.hibernate.dialect.Dialect;
-import org.hibernate.engine.Mapping;
-import org.hibernate.id.IdentifierGenerator;
-import org.hibernate.id.SequenceGenerator;
+import org.hibernate.boot.MetadataSources;
+import org.hibernate.boot.registry.StandardServiceRegistry;
+import org.hibernate.boot.registry.StandardServiceRegistryBuilder;
+import org.hibernate.boot.spi.MetadataImplementor;
+import org.hibernate.engine.jdbc.env.spi.JdbcEnvironment;
+import org.hibernate.generator.Generator;
+import org.hibernate.id.enhanced.NoopOptimizer;
+import org.hibernate.id.enhanced.SequenceStructure;
+import org.hibernate.id.enhanced.SequenceStyleGenerator;
 import org.hibernate.mapping.Bag;
 import org.hibernate.mapping.Collection;
 import org.hibernate.mapping.Column;
@@ -36,18 +39,18 @@ import org.hibernate.mapping.SimpleValue;
 import org.hibernate.mapping.ToOne;
 import org.hibernate.mapping.Value;
 import org.hibernate.type.Type;
+import org.phoenixctms.ctsms.executable.SchemaScripts;
 
 /**
- * Reads the mapping files as Hibernate does and writes the DDL of its schema export and what it made of the mappings. The only part of the snapshots that uses classes of
- * Hibernate, so the only one to change with it. Started by run.sh as a single source file.
+ * Writes the DDL of the schema (SchemaScripts) and what Hibernate made of the mapping files. The only part of the snapshots that uses classes of Hibernate, so the only one
+ * to change with it. Started by run.sh as a single source file.
  */
 public final class SchemaSnapshot {
 
 	private static final String DOMAIN_PACKAGE = "org.phoenixctms.ctsms.domain.";
 
-	private final Configuration configuration = new Configuration();
-	private final Dialect dialect;
-	private final Mapping mapping;
+	private final StandardServiceRegistry registry;
+	private final MetadataImplementor metadata;
 	private final PrintWriter out;
 
 	/**
@@ -61,40 +64,33 @@ public final class SchemaSnapshot {
 		if (files.isEmpty()) {
 			throw new IllegalStateException("no *." + args[1] + " in " + args[0] + ", build the source tree first");
 		}
+		// the scripts of an installation
+		Path ddl = Path.of(args[3]);
+		SchemaScripts.write(Path.of(args[0]), args[1], args[2], ddl, ddl.resolveSibling("schema-drop.sql"));
 		try (PrintWriter mappings = new PrintWriter(args[4], StandardCharsets.UTF_8)) {
-			SchemaSnapshot snapshot = new SchemaSnapshot(files, args[2], mappings);
-			Files.write(Path.of(args[3]), snapshot.getDdl(), StandardCharsets.UTF_8);
-			snapshot.writeEntities();
+			new SchemaSnapshot(files, args[2], mappings).writeEntities();
 		}
 	}
 
 	private SchemaSnapshot(List<File> files, String dialectClass, PrintWriter out) {
 		this.out = out;
-		Properties properties = new Properties();
-		properties.setProperty("hibernate.dialect", dialectClass);
-		// as in the application
-		properties.setProperty("javax.persistence.validation.mode", "none");
-		configuration.addProperties(properties);
+		registry = new StandardServiceRegistryBuilder()
+				.applySetting("hibernate.dialect", dialectClass)
+				// without a connection to the database
+				.applySetting("hibernate.boot.allow_jdbc_metadata_access", "false")
+				// as in the application
+				.applySetting("jakarta.persistence.validation.mode", "none")
+				.build();
+		MetadataSources sources = new MetadataSources(registry);
 		for (File file : files) {
-			configuration.addFile(file);
+			sources.addFile(file);
 		}
-		configuration.buildMappings();
-		dialect = Dialect.getDialect(properties);
-		mapping = configuration.buildMapping();
-	}
-
-	private List<String> getDdl() {
-		// what org.hibernate.tool.hbm2ddl.SchemaExport writes, the class the schema goal runs
-		List<String> statements = new ArrayList<String>();
-		for (String statement : configuration.generateSchemaCreationScript(dialect)) {
-			statements.add(statement + ";");
-		}
-		return statements;
+		metadata = (MetadataImplementor) sources.buildMetadata();
 	}
 
 	private void writeEntities() {
 		TreeMap<String, PersistentClass> entities = new TreeMap<String, PersistentClass>();
-		for (PersistentClass entity : list(configuration.getClassMappings(), PersistentClass.class)) {
+		for (PersistentClass entity : metadata.getEntityBindings()) {
 			entities.put(entity.getEntityName(), entity);
 		}
 		for (PersistentClass entity : entities.values()) {
@@ -122,7 +118,7 @@ public final class SchemaSnapshot {
 			out.println("options: " + String.join(", ", options));
 		}
 		TreeSet<String> lines = new TreeSet<String>();
-		for (Property property : list(entity.getPropertyIterator(), Property.class)) {
+		for (Property property : entity.getProperties()) {
 			lines.add(getProperty(property));
 		}
 		lines.forEach(out::println);
@@ -149,13 +145,13 @@ public final class SchemaSnapshot {
 			kind = "property";
 			options.add(getColumns(value));
 			options.add(getType(value));
-			// has an effect in instrumented classes only
+			// has an effect in enhanced classes only
 			add(options, property.isLazy(), "lazy");
 		}
 		add(options, !(value instanceof Collection) && !value.isNullable(), "not null");
-		add(options, !"none".equals(property.getCascade()), "cascade " + property.getCascade());
+		add(options, property.getCascade() != null && !"none".equals(property.getCascade()), "cascade " + property.getCascade());
 		add(options, !property.isInsertable(), "not inserted");
-		add(options, !(value instanceof Collection) && !property.isUpdateable(), "not updated");
+		add(options, !(value instanceof Collection) && !property.isUpdatable(), "not updated");
 		add(options, !property.isOptimisticLocked(), "not optimistic locked");
 		add(options, !"property".equals(property.getPropertyAccessorName()), "access " + property.getPropertyAccessorName());
 		return kind + " " + property.getName() + ": " + String.join(", ", options);
@@ -191,25 +187,21 @@ public final class SchemaSnapshot {
 	private String getGenerator(RootClass entity) {
 		// the generator Hibernate makes of "native" with this dialect
 		SimpleValue id = (SimpleValue) entity.getIdentifier();
-		IdentifierGenerator generator = id.createIdentifierGenerator(configuration.getIdentifierGeneratorFactory(), dialect, null, null, entity);
-		if (generator.getClass() == SequenceGenerator.class) {
-			// one id per nextval
-			return "sequence " + ((SequenceGenerator) generator).getSequenceName() + ", increment 1";
-		}
-		// Hibernate adds an object to the parameters of the mapping, which are strings
-		TreeMap<String, String> parameters = new TreeMap<String, String>();
-		if (id.getIdentifierGeneratorProperties() != null) {
-			for (String name : id.getIdentifierGeneratorProperties().stringPropertyNames()) {
-				parameters.put(name, id.getIdentifierGeneratorProperties().getProperty(name));
+		Generator generator = id.createGenerator(registry.getService(JdbcEnvironment.class).getDialect(), entity);
+		if (generator.getClass() == SequenceStyleGenerator.class) {
+			SequenceStyleGenerator sequence = (SequenceStyleGenerator) generator;
+			if (sequence.getDatabaseStructure() instanceof SequenceStructure && sequence.getOptimizer() instanceof NoopOptimizer) {
+				// one id per nextval
+				return "sequence " + sequence.getDatabaseStructure().getPhysicalName().getObjectName() + ", increment " + sequence.getDatabaseStructure().getIncrementSize();
 			}
 		}
-		return generator.getClass().getName() + " " + parameters;
+		return generator.getClass().getName();
 	}
 
 	private String getType(Value value) {
 		Type type = value.getType();
 		List<String> jdbcTypes = new ArrayList<String>();
-		for (int code : type.sqlTypes(mapping)) {
+		for (int code : type.getSqlTypeCodes(metadata)) {
 			jdbcTypes.add(getJdbcTypeName(code));
 		}
 		return shorten(type.getReturnedClass().getTypeName()) + " as " + String.join(" ", jdbcTypes) + " by " + type.getName();
@@ -229,7 +221,7 @@ public final class SchemaSnapshot {
 
 	private static String getColumns(Value value) {
 		List<String> columns = new ArrayList<String>();
-		for (Selectable column : list(value.getColumnIterator(), Selectable.class)) {
+		for (Selectable column : value.getSelectables()) {
 			columns.add(column instanceof Column ? ((Column) column).getName() : "formula " + column.getText());
 		}
 		return String.join(" ", columns);
@@ -243,13 +235,5 @@ public final class SchemaSnapshot {
 		if (condition) {
 			options.add(option);
 		}
-	}
-
-	private static <T> List<T> list(Iterator<?> iterator, Class<T> type) {
-		List<T> result = new ArrayList<T>();
-		while (iterator.hasNext()) {
-			result.add(type.cast(iterator.next()));
-		}
-		return result;
 	}
 }

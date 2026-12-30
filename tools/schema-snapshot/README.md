@@ -45,15 +45,14 @@ In `core/src/test/schema-snapshots`, a block per table or entity, everything sor
 | file | |
 | --- | --- |
 | `database.txt` | what the PostgreSQL catalog holds after the DDL was applied to an empty schema. The one that counts: it does not depend on how Hibernate writes its DDL. |
-| `ddl.txt` | the DDL of the schema export. Has only the names Hibernate gives (foreign keys), not those PostgreSQL makes for primary keys and unique constraints. |
+| `ddl.txt` | the DDL of `SchemaScripts`, the class that writes `core/db/schema-create.sql`. Has only the names Hibernate gives (foreign keys), not those PostgreSQL makes for primary keys and unique constraints. |
 | `mappings.txt` | what Hibernate made of the mappings and the schema does not show: id generator, Java and JDBC type of each property, lazy, fetch, cascade, inverse, cache |
 
-- The order of the columns in a table is left out: in join tables it follows the order the mapping files are read in, which differs from machine to machine for the schema goal. The
-  order of the columns in a key is kept.
+- The order of the columns in a table is left out: in join tables it follows the order the mapping files are read in. The order of the columns in a key is kept.
 - `mappings.txt`: `org.phoenixctms.ctsms.domain.` is left out of class names. A line of a property is `name: column, Java type as JDBC type by Hibernate type`. The names after `by`
   change with the Hibernate version, the rest should not.
 
 ## With another Hibernate version
 
-`SchemaSnapshot.java` is the only part that uses classes of Hibernate, and is not part of the build (`java` compiles it when it runs). It has to follow the version: from Hibernate 5 on the
-mappings come from `MetadataSources`. The extension of the mapping files and the class of the dialect are set in `run.sh`. `snapshot.py` stops with an error at DDL it does not know.
+`SchemaSnapshot.java` is not part of the build (`java` compiles it when it runs). It uses classes of Hibernate, has to follow the version, and is written for Hibernate 7.4 now. The
+DDL comes from `SchemaScripts` in `core`. The extension of the mapping files and the class of the dialect are set in `run.sh`. `snapshot.py` stops with an error at DDL it does not know.

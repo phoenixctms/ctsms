@@ -93,7 +93,7 @@
                 <property name="entityPropertyNameMask">none</property>
                 <property name="parameterNameMask">none</property -->
                 <property name="enumerationLiteralNameMask">upperunderscore</property>
-                <property name="hibernateVersion">3</property>
+                <property name="hibernateVersion">7.4</property>
                 <property name="persistenceContainerName">jboss</property>
                 <!-- Override default @todo to set to Eclipse default>
                 <property name="toDoTag">TODO</property -->
@@ -119,13 +119,10 @@
                 <property name="hibernateHbm2DDLAuto">none</property>
                 <property name="hibernateQueryUseNamedParameters">true</property>
                 <property name="hibernateEnableCache">true</property>
-                <property name="sessionFactory">org.springframework.orm.hibernate3.LocalSessionFactoryBean</property>
-                <property name="localTransactionManager">org.springframework.orm.hibernate3.HibernateTransactionManager</property>
-                <property name="hibernateCacheProvider">net.sf.ehcache.hibernate.EhCacheProvider</property>
-                <!-- <property name="hibernateCacheProvider">net.sf.ehcache.hibernate.SingletonEhCacheProvider</property> -->
-                <property name="hibernateQueryCacheFactory">org.hibernate.cache.StandardQueryCacheFactory</property>
+                <property name="sessionFactory">org.phoenixctms.ctsms.persistence.SessionFactoryBean</property>
+                <property name="localTransactionManager">org.phoenixctms.ctsms.persistence.HibernateTransactionManager</property>
                 <property name="mergeMappingsUri">file:${conf.dir}/mappings/SpringMergeMappings.xml</property>
-                <property name="transactionManager">org.springframework.orm.hibernate3.HibernateTransactionManager</property>
+                <property name="transactionManager">org.phoenixctms.ctsms.persistence.HibernateTransactionManager</property>
                 <property name="hibernateInheritanceStrategy">${hibernate.inheritance.strategy}</property>
                 <property name="springTypesPackage">${application.package}</property>
                 <property name="daos">${core.generated.dir}</property>

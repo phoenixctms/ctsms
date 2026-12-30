@@ -11,13 +11,13 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
 
-import org.hibernate.Criteria;
-import org.hibernate.criterion.CriteriaSpecification;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.adapt.ReminderEntityAdapter;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaSpecification;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.vo.InventoryOutVO;
@@ -35,8 +35,8 @@ import org.phoenixctms.ctsms.vo.VariablePeriodVO;
 public class MaintenanceScheduleItemDaoImpl
 		extends MaintenanceScheduleItemDaoBase {
 
-	private org.hibernate.Criteria createMaintenanceItemCriteria() {
-		org.hibernate.Criteria maintenanceItemCriteria = this.getSession().createCriteria(MaintenanceScheduleItem.class);
+	private Criteria createMaintenanceItemCriteria() {
+		Criteria maintenanceItemCriteria = this.createCriteria(MaintenanceScheduleItem.class);
 		return maintenanceItemCriteria;
 	}
 

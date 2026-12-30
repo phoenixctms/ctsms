@@ -3,7 +3,7 @@
 <beans xmlns="http://www.springframework.org/schema/beans"
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
        xmlns:lang="http://www.springframework.org/schema/lang"
-       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-2.0.xsd http://www.springframework.org/schema/lang http://www.springframework.org/schema/lang/spring-lang-2.0.xsd">
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd http://www.springframework.org/schema/lang http://www.springframework.org/schema/lang/spring-lang.xsd">
 
     <!-- ========================= GENERAL DEFINITIONS ========================= -->
 
@@ -86,17 +86,8 @@
 #if ($enableCaching)
                 <prop key="hibernate.cache.use_query_cache">$hibernateEnableCache</prop>
 #end
-#if ($stringUtils.isNotBlank($hibernateCacheProvider))
-                <prop key="hibernate.cache.provider_class">$hibernateCacheProvider</prop>
-#end
-#if ($stringUtils.isNotBlank($hibernateQueryCacheFactory))
-                <prop key="hibernate.cache.query_cache_factory">$hibernateQueryCacheFactory</prop>
-#end
 #if ($stringUtils.isNotBlank($hibernateConnectionReleaseMode))
                 <prop key="hibernate.connection.release_mode">$hibernateConnectionReleaseMode</prop>
-#end
-#if ($stringUtils.isNotBlank($hibernateTransactionFactoryClass))
-        <property name="transaction.factory_class">$hibernateTransactionFactoryClass</property>
 #end
                 <!-- applicationContext hibernateProperties merge-point -->
             </props>
@@ -120,7 +111,7 @@
 </bean> -->
 
 <!-- <bean id="cacheManager" class="org.springframework.cache.ehcache.EhCacheCacheManager">
- <property name="cacheManager"><ref local="ehcache"/></property>
+ <property name="cacheManager"><ref bean="ehcache"/></property>
 </bean>
 <bean id="ehcache" class="org.springframework.cache.ehcache.EhCacheManagerFactoryBean" >
 <property name="configLocation" value="classpath:ehcache.xml"/>
@@ -145,12 +136,10 @@
 		<constructor-arg index="0" type="java.net.URL" value="classpath:ehcache.xml"/>
 	</bean> -->
 
-    <!-- The Hibernate interceptor -->
-    <bean id="${beanNamePrefix}hibernateInterceptor" class="${hibernateUtils.springHibernatePackage}.HibernateInterceptor">
+    <!-- Gives a call outside of a transaction a Hibernate session and a transaction of its own -->
+    <bean id="${beanNamePrefix}hibernateInterceptor" class="org.phoenixctms.ctsms.persistence.SessionInterceptor">
         <property name="sessionFactory" ref="${beanNamePrefix}sessionFactory"/>
-#if ($stringUtils.isNotBlank($hibernateInterceptorFlushMode))
-        <property name="flushMode" value="$hibernateInterceptorFlushMode"/>
-#end
+        <property name="transactionManager" ref="${beanNamePrefix}transactionManager"/>
         <!-- applicationContext hibernateInterceptor merge-point -->
     </bean>
 
@@ -309,7 +298,7 @@
         <property name="allowIfAllAbstainDecisions" value="false"/>
         <property name="decisionVoters">
             <list>
-                <ref local="${beanNamePrefix}serviceDecisionVoter"/>
+                <ref bean="${beanNamePrefix}serviceDecisionVoter"/>
             </list>
         </property>
     </bean>

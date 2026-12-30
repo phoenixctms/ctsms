@@ -12,14 +12,15 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Iterator;
 
-import org.hibernate.criterion.DetachedCriteria;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
-import org.hibernate.criterion.Subqueries;
 import org.phoenixctms.ctsms.compare.VOIDComparator;
 import org.phoenixctms.ctsms.enumeration.HyperlinkModule;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.DetachedCriteria;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.Subqueries;
 import org.phoenixctms.ctsms.util.CoreUtil;
 import org.phoenixctms.ctsms.vo.CourseOutVO;
 import org.phoenixctms.ctsms.vo.DepartmentVO;
@@ -40,7 +41,7 @@ public class HyperlinkDaoImpl
 
 	private final static VOIDComparator DEPARTMENT_ID_COMPARATOR = new VOIDComparator<DepartmentVO>(false);
 
-	private static void applyIdCriterion(org.hibernate.Criteria criteria, HyperlinkModule module, Long id) {
+	private static void applyIdCriterion(Criteria criteria, HyperlinkModule module, Long id) {
 		if (id != null) {
 			switch (module) {
 				case INVENTORY_HYPERLINK:
@@ -60,7 +61,7 @@ public class HyperlinkDaoImpl
 		}
 	}
 
-	private static void applyModuleIdCriterions(org.hibernate.Criteria criteria, HyperlinkModule module, Long id) {
+	private static void applyModuleIdCriterions(Criteria criteria, HyperlinkModule module, Long id) {
 		if (module != null) {
 			criteria.createCriteria("category").add(Restrictions.eq("module", module));
 			applyIdCriterion(criteria, module, id);
@@ -74,7 +75,7 @@ public class HyperlinkDaoImpl
 		}
 	}
 
-	private final static void applyActiveCriterion(org.hibernate.Criteria criteria, Boolean active) {
+	private final static void applyActiveCriterion(Criteria criteria, Boolean active) {
 		if (active != null) {
 			User user = CoreUtil.getUser();
 			if (user != null) {
@@ -101,12 +102,12 @@ public class HyperlinkDaoImpl
 		}
 	}
 
-	private org.hibernate.Criteria createHyperLinkCriteria(String alias) {
-		org.hibernate.Criteria hyperlinkCriteria;
+	private Criteria createHyperLinkCriteria(String alias) {
+		Criteria hyperlinkCriteria;
 		if (alias != null && alias.length() > 0) {
-			hyperlinkCriteria = this.getSession().createCriteria(Hyperlink.class, alias);
+			hyperlinkCriteria = this.createCriteria(Hyperlink.class, alias);
 		} else {
-			hyperlinkCriteria = this.getSession().createCriteria(Hyperlink.class);
+			hyperlinkCriteria = this.createCriteria(Hyperlink.class);
 		}
 		return hyperlinkCriteria;
 	}
@@ -114,7 +115,7 @@ public class HyperlinkDaoImpl
 	@Override
 	protected Collection<Hyperlink> handleFindHyperlinks(
 			HyperlinkModule module, Long id, Boolean active, PSFVO psf) throws Exception {
-		org.hibernate.Criteria hyperlinkCriteria = createHyperLinkCriteria("hyperlink0");
+		Criteria hyperlinkCriteria = createHyperLinkCriteria("hyperlink0");
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(Hyperlink.class, hyperlinkCriteria);
 		applyActiveCriterion(hyperlinkCriteria, active);
 		applyModuleIdCriterions(criteriaMap, module, id);
@@ -125,7 +126,7 @@ public class HyperlinkDaoImpl
 	@Override
 	protected long handleGetCount(
 			HyperlinkModule module, Long id, Boolean active) throws Exception {
-		org.hibernate.Criteria hyperlinkCriteria = createHyperLinkCriteria("hyperlink0");
+		Criteria hyperlinkCriteria = createHyperLinkCriteria("hyperlink0");
 		applyActiveCriterion(hyperlinkCriteria, active);
 		applyModuleIdCriterions(hyperlinkCriteria, module, id);
 		return (Long) hyperlinkCriteria.setProjection(Projections.rowCount()).uniqueResult();

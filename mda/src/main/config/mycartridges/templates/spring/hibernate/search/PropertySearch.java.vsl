@@ -17,6 +17,8 @@ import org.apache.commons.beanutils.ConvertUtils;
 import org.apache.commons.beanutils.converters.IntegerConverter;
 import org.apache.commons.beanutils.converters.LongConverter;
 import org.apache.commons.beanutils.converters.ShortConverter;
+import org.phoenixctms.ctsms.query.criteria.MatchMode;
+import org.phoenixctms.ctsms.query.criteria.Projections;
 
 /**
  * Provides the ability to search by properties.
@@ -79,16 +81,16 @@ public class $className
                     switch (searchParameter.getMatch())
                     {
                         case SearchParameter.MATCH_ANYWHERE :
-                            parameter.setMatchMode(${hibernateUtils.criterionPackage}.MatchMode.ANYWHERE);
+                            parameter.setMatchMode(MatchMode.ANYWHERE);
                             break;
                         case SearchParameter.MATCH_START :
-                            parameter.setMatchMode(${hibernateUtils.criterionPackage}.MatchMode.START);
+                            parameter.setMatchMode(MatchMode.START);
                             break;
                         case SearchParameter.MATCH_END :
-                            parameter.setMatchMode(${hibernateUtils.criterionPackage}.MatchMode.END);
+                            parameter.setMatchMode(MatchMode.END);
                             break;
                         default:
-                            parameter.setMatchMode(${hibernateUtils.criterionPackage}.MatchMode.EXACT);
+                            parameter.setMatchMode(MatchMode.EXACT);
                             break;
                     }
                     this.addParameter(parameter);
@@ -121,15 +123,15 @@ public class $className
      */
     public int getTotalCount()
     {
-#if ($hibernateUtils.version3)
+#if ($hibernateUtils.version3OrLater)
         int totalCount;
         if (this.search.isUseSqlLimiting())
         {
             // Remove first result requirement
             this.getConfiguration().setFirstResult(new Integer(0));
             this.getRootCriteria().setProjection(
-                org.hibernate.criterion.Projections.projectionList().add(
-                    org.hibernate.criterion.Projections.rowCount()));
+                Projections.projectionList().add(
+                    Projections.rowCount()));
             long totalCnt = ((Long)this.executeAsList().iterator().next()).longValue();
             if (totalCnt < Integer.MIN_VALUE || totalCnt > Integer.MAX_VALUE) {
                 throw new IllegalArgumentException(totalCnt + " cannot be cast to int without changing its value.");

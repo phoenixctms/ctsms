@@ -6,7 +6,8 @@
  */
 package org.phoenixctms.ctsms.domain;
 
-import org.hibernate.criterion.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
@@ -44,7 +45,7 @@ public class CriterionRestrictionDaoImpl
 			org.phoenixctms.ctsms.enumeration.CriterionRestriction restriction)
 			throws Exception {
 		if (restriction != null) {
-			org.hibernate.Criteria restrictionCriteria = this.getSession().createCriteria(CriterionRestriction.class);
+			Criteria restrictionCriteria = this.createCriteria(CriterionRestriction.class);
 			restrictionCriteria.setCacheable(true);
 			restrictionCriteria.add(Restrictions.eq("restriction", restriction));
 			restrictionCriteria.setMaxResults(1);

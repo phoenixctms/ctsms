@@ -8,15 +8,7 @@ package org.phoenixctms.ctsms.domain;
 
 import java.util.Collection;
 
-import org.hibernate.Criteria;
-import org.hibernate.Query;
-import org.hibernate.criterion.CriteriaSpecification;
-import org.hibernate.criterion.DetachedCriteria;
-import org.hibernate.criterion.MatchMode;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
-import org.hibernate.criterion.Subqueries;
+import org.hibernate.query.Query;
 import org.phoenixctms.ctsms.enumeration.DBModule;
 import org.phoenixctms.ctsms.enumeration.PaymentMethod;
 import org.phoenixctms.ctsms.query.CategoryCriterion;
@@ -24,6 +16,14 @@ import org.phoenixctms.ctsms.query.CategoryCriterion.EmptyPrefixModes;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.QueryUtil;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaSpecification;
+import org.phoenixctms.ctsms.query.criteria.DetachedCriteria;
+import org.phoenixctms.ctsms.query.criteria.MatchMode;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.Subqueries;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.vo.CriteriaInstantVO;
@@ -46,12 +46,12 @@ import org.phoenixctms.ctsms.vo.VariablePeriodVO;
 public class TrialDaoImpl
 		extends TrialDaoBase {
 
-	private org.hibernate.Criteria createTrialCriteria(String alias) {
-		org.hibernate.Criteria trialCriteria;
+	private Criteria createTrialCriteria(String alias) {
+		Criteria trialCriteria;
 		if (alias != null && alias.length() > 0) {
-			trialCriteria = this.getSession().createCriteria(Trial.class, alias);
+			trialCriteria = this.createCriteria(Trial.class, alias);
 		} else {
-			trialCriteria = this.getSession().createCriteria(Trial.class);
+			trialCriteria = this.createCriteria(Trial.class);
 		}
 		return trialCriteria;
 	}
@@ -72,7 +72,7 @@ public class TrialDaoImpl
 
 	@Override
 	protected Collection<Trial> handleFindByDepartmentPayoffs(Long departmentId, Boolean payoffs, PSFVO psf) throws Exception {
-		org.hibernate.Criteria trialCriteria = createTrialCriteria("trial0");
+		Criteria trialCriteria = createTrialCriteria("trial0");
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(Trial.class, trialCriteria);
 		if (departmentId != null) {
 			CriteriaUtil.applyIdentityTeamMemberCriterion(trialCriteria, Restrictions.eq("department.id", departmentId.longValue()), this.getUserPermissionProfileDao());
@@ -90,7 +90,7 @@ public class TrialDaoImpl
 
 	@Override
 	protected Collection<Trial> handleFindByStaffCoursesSorted(Long staffId, Boolean isRelevantForCourses) throws Exception {
-		org.hibernate.Criteria trialCriteria = createTrialCriteria(null);
+		Criteria trialCriteria = createTrialCriteria(null);
 		trialCriteria.createCriteria("courses").createCriteria("participations").add(Restrictions.eq("staff.id", staffId.longValue()));
 		if (isRelevantForCourses != null) {
 			trialCriteria.createCriteria("status").add(Restrictions.eq("relevantForCourses", isRelevantForCourses.booleanValue()));
@@ -101,7 +101,7 @@ public class TrialDaoImpl
 
 	@Override
 	protected Collection<Trial> handleFindByEcrfs(Long departmentId, boolean withChargeOnly, PSFVO psf) throws Exception {
-		org.hibernate.Criteria trialCriteria = createTrialCriteria("trial0");
+		Criteria trialCriteria = createTrialCriteria("trial0");
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(Trial.class, trialCriteria);
 		if (departmentId != null) {
 			CriteriaUtil.applyIdentityTeamMemberCriterion(trialCriteria, Restrictions.eq("department.id", departmentId.longValue()), this.getUserPermissionProfileDao());
@@ -120,7 +120,7 @@ public class TrialDaoImpl
 	@Override
 	protected Collection<Trial> handleFindByIdDepartment(Long trialId,
 			Long departmentId, PSFVO psf) throws Exception {
-		org.hibernate.Criteria trialCriteria = createTrialCriteria(null);
+		Criteria trialCriteria = createTrialCriteria(null);
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(Trial.class, trialCriteria);
 		CriteriaUtil.applyIdDepartmentCriterion(trialCriteria, trialId, departmentId);
 		CriteriaUtil.applyPSFVO(criteriaMap, psf);
@@ -129,11 +129,11 @@ public class TrialDaoImpl
 
 	@Override
 	protected Collection<Trial> handleFindByInquiryValuesProbandSorted(Long departmentId, Long probandId, Boolean active, Boolean activeSignup) throws Exception {
-		org.hibernate.Criteria trialCriteria = createTrialCriteria("trial0");
+		Criteria trialCriteria = createTrialCriteria("trial0");
 		if (departmentId != null) {
 			trialCriteria.add(Restrictions.eq("department.id", departmentId.longValue()));
 		}
-		org.hibernate.Criteria statusCriteria = trialCriteria.createCriteria("status", "trialStatus", CriteriaSpecification.INNER_JOIN);
+		Criteria statusCriteria = trialCriteria.createCriteria("status", "trialStatus", CriteriaSpecification.INNER_JOIN);
 		DetachedCriteria valuesSubQuery = DetachedCriteria.forClass(InquiryValueImpl.class, "inquiryValue"); // IMPL!!!!
 		valuesSubQuery.setProjection(Projections.id());
 		valuesSubQuery.add(Restrictions.eq("proband.id", probandId.longValue()));
@@ -169,7 +169,7 @@ public class TrialDaoImpl
 	@Override
 	protected Collection<Trial> handleFindByParticipatingProbandSorted(
 			Long probandId) throws Exception {
-		org.hibernate.Criteria trialCriteria = createTrialCriteria(null);
+		Criteria trialCriteria = createTrialCriteria(null);
 		trialCriteria.createCriteria("probandListEntries", CriteriaSpecification.INNER_JOIN).add(Restrictions.eq("proband.id", probandId.longValue()));
 		trialCriteria.addOrder(Order.asc("name"));
 		return trialCriteria.list();
@@ -178,7 +178,7 @@ public class TrialDaoImpl
 	@Override
 	protected Collection<Trial> handleFindByReimbursementProbandSorted(
 			Long probandId, PaymentMethod method, String costType, Boolean paid) throws Exception {
-		org.hibernate.Criteria trialCriteria = createTrialCriteria(null);
+		Criteria trialCriteria = createTrialCriteria(null);
 		Criteria payoffCriteria = trialCriteria.createCriteria("payoffs", CriteriaSpecification.INNER_JOIN);
 		payoffCriteria.add(Restrictions.eq("proband.id", probandId.longValue()));
 		if (method != null) {
@@ -194,12 +194,12 @@ public class TrialDaoImpl
 
 	@Override
 	protected Collection<Trial> handleFindBySignup(Long departmentId, boolean ignoreSignupInquiries, PSFVO psf) throws Exception {
-		org.hibernate.Criteria trialCriteria = createTrialCriteria("trial0");
+		Criteria trialCriteria = createTrialCriteria("trial0");
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(Trial.class, trialCriteria);
 		if (departmentId != null) {
 			trialCriteria.add(Restrictions.eq("department.id", departmentId.longValue()));
 		}
-		org.hibernate.Criteria statusCriteria = criteriaMap.createCriteria("status", "trialStatus", CriteriaSpecification.INNER_JOIN);
+		Criteria statusCriteria = criteriaMap.createCriteria("status", "trialStatus", CriteriaSpecification.INNER_JOIN);
 		statusCriteria.add(Restrictions.eq("lockdown", false));
 		DetachedCriteria subQuery = DetachedCriteria.forClass(InquiryImpl.class, "inquiry"); // IMPL!!!!
 		subQuery.setProjection(Projections.id());
@@ -499,14 +499,14 @@ public class TrialDaoImpl
 
 	@Override
 	protected long handleGetCount(Long departmentId) throws Exception {
-		org.hibernate.Criteria trialCriteria = this.getSession().createCriteria(Trial.class);
+		Criteria trialCriteria = this.createCriteria(Trial.class);
 		trialCriteria.add(Restrictions.eq("department.id", departmentId.longValue()));
 		return (Long) trialCriteria.setProjection(Projections.rowCount()).uniqueResult();
 	}
 
 	@Override
 	protected Collection<Trial> handleFindByProbandAliasFormatNotEmpty() throws Exception {
-		org.hibernate.Criteria trialCriteria = this.getSession().createCriteria(Trial.class);
+		Criteria trialCriteria = this.createCriteria(Trial.class);
 		trialCriteria.add(Restrictions.isNotNull("probandAliasFormat"));
 		trialCriteria.add(Restrictions.ne("probandAliasFormat", ""));
 		trialCriteria.addOrder(Order.asc("id"));

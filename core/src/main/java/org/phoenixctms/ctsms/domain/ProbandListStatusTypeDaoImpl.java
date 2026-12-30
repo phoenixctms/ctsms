@@ -11,10 +11,11 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
 
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.compare.EntityIDComparator;
 import org.phoenixctms.ctsms.compare.VOIDComparator;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.vo.ProbandListStatusLogLevelVO;
@@ -29,15 +30,15 @@ public class ProbandListStatusTypeDaoImpl
 	private final static EntityIDComparator ID_COMPARATOR = new EntityIDComparator<ProbandListStatusType>(false);
 	private final static VOIDComparator LOG_LEVEL_ID_COMPARATOR = new VOIDComparator<ProbandListStatusLogLevelVO>(false);
 
-	private org.hibernate.Criteria createProbandListStatusTypeCriteria() {
-		org.hibernate.Criteria probandListStatusTypeCriteria = this.getSession().createCriteria(ProbandListStatusType.class);
+	private Criteria createProbandListStatusTypeCriteria() {
+		Criteria probandListStatusTypeCriteria = this.createCriteria(ProbandListStatusType.class);
 		probandListStatusTypeCriteria.setCacheable(true);
 		return probandListStatusTypeCriteria;
 	}
 
 	@Override
 	protected Collection<ProbandListStatusType> handleFindByPerson(Boolean person) throws Exception {
-		org.hibernate.Criteria probandListStatusTypeCriteria = createProbandListStatusTypeCriteria();
+		Criteria probandListStatusTypeCriteria = createProbandListStatusTypeCriteria();
 		if (person != null) {
 			probandListStatusTypeCriteria.add(Restrictions.eq("person", person.booleanValue()));
 		}
@@ -50,7 +51,7 @@ public class ProbandListStatusTypeDaoImpl
 	 */
 	@Override
 	protected Collection<ProbandListStatusType> handleFindInitialStates(Boolean signup, Boolean person) {
-		org.hibernate.Criteria probandListStatusTypeCriteria = createProbandListStatusTypeCriteria();
+		Criteria probandListStatusTypeCriteria = createProbandListStatusTypeCriteria();
 		probandListStatusTypeCriteria.add(Restrictions.eq("initial", true));
 		if (signup != null) {
 			probandListStatusTypeCriteria.add(Restrictions.eq("signup", signup.booleanValue()));

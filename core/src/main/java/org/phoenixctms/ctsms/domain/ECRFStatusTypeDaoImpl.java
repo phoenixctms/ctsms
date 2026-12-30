@@ -10,10 +10,11 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
 
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.compare.EntityIDComparator;
 import org.phoenixctms.ctsms.compare.VOIDComparator;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.vo.ECRFStatusActionVO;
@@ -25,8 +26,8 @@ public class ECRFStatusTypeDaoImpl
 	private final static EntityIDComparator ID_COMPARATOR = new EntityIDComparator<ECRFStatusType>(false);
 	private final static VOIDComparator ACTION_ID_COMPARATOR = new VOIDComparator<ECRFStatusActionVO>(false);
 
-	private org.hibernate.Criteria createEcrfStatusTypeCriteria() {
-		org.hibernate.Criteria ecrfStatusTypeCriteria = this.getSession().createCriteria(ECRFStatusType.class);
+	private Criteria createEcrfStatusTypeCriteria() {
+		Criteria ecrfStatusTypeCriteria = this.createCriteria(ECRFStatusType.class);
 		ecrfStatusTypeCriteria.setCacheable(true);
 		return ecrfStatusTypeCriteria;
 	}
@@ -59,7 +60,7 @@ public class ECRFStatusTypeDaoImpl
 	 */
 	@Override
 	protected Collection<ECRFStatusType> handleFindInitialStates() {
-		org.hibernate.Criteria ecrfStatusTypeCriteria = createEcrfStatusTypeCriteria();
+		Criteria ecrfStatusTypeCriteria = createEcrfStatusTypeCriteria();
 		ecrfStatusTypeCriteria.add(Restrictions.eq("initial", true));
 		ecrfStatusTypeCriteria.addOrder(Order.asc("id"));
 		return ecrfStatusTypeCriteria.list();

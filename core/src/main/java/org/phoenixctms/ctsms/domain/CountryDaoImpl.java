@@ -8,12 +8,13 @@ package org.phoenixctms.ctsms.domain;
 
 import java.util.Collection;
 
-import org.hibernate.criterion.MatchMode;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.query.CategoryCriterion;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.MatchMode;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.util.DefaultSettings;
 import org.phoenixctms.ctsms.util.SettingCodes;
 import org.phoenixctms.ctsms.util.Settings;
@@ -47,8 +48,8 @@ public class CountryDaoImpl
 		super.countryVOToEntity(source, target, copyIfNull);
 	}
 
-	private org.hibernate.Criteria createCountryCriteria() {
-		org.hibernate.Criteria countryCriteria = this.getSession().createCriteria(Country.class);
+	private Criteria createCountryCriteria() {
+		Criteria countryCriteria = this.createCriteria(Country.class);
 		countryCriteria.setCacheable(true);
 		return countryCriteria;
 	}
@@ -56,7 +57,7 @@ public class CountryDaoImpl
 	@Override
 	protected Collection<Country> handleFindCountries(String countryNameInfix,
 			String countryCodeInfix, Integer limit) throws Exception {
-		org.hibernate.Criteria countryCriteria = createCountryCriteria();
+		Criteria countryCriteria = createCountryCriteria();
 		CategoryCriterion.applyAnd(countryCriteria,
 				new CategoryCriterion(countryNameInfix, "countryName", MatchMode.ANYWHERE),
 				new CategoryCriterion(countryCodeInfix, "countryCode", MatchMode.ANYWHERE));
@@ -70,7 +71,7 @@ public class CountryDaoImpl
 	@Override
 	protected Collection<String> handleFindCountryNames(String countryNameInfix, Integer limit)
 			throws Exception {
-		org.hibernate.Criteria countryCriteria = createCountryCriteria();
+		Criteria countryCriteria = createCountryCriteria();
 		CategoryCriterion.apply(countryCriteria, new CategoryCriterion(countryNameInfix, "countryName", MatchMode.ANYWHERE));
 		countryCriteria.add(Restrictions.not(Restrictions.or(Restrictions.eq("countryName", ""), Restrictions.isNull("countryName"))));
 		countryCriteria.addOrder(Order.asc("countryName"));

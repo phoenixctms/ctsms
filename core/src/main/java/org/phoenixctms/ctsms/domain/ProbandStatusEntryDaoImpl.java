@@ -10,12 +10,12 @@ import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Collection;
 
-import org.hibernate.Criteria;
-import org.hibernate.criterion.CriteriaSpecification;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaSpecification;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.security.CipherText;
 import org.phoenixctms.ctsms.security.CryptoUtil;
 import org.phoenixctms.ctsms.security.SearchHashColumn;
@@ -75,8 +75,8 @@ public class ProbandStatusEntryDaoImpl
 		return RE_ENCRYPTERS;
 	}
 
-	private org.hibernate.Criteria createStatusEntryCriteria() {
-		org.hibernate.Criteria probandStatusEntryCriteria = this.getSession().createCriteria(ProbandStatusEntry.class);
+	private Criteria createStatusEntryCriteria() {
+		Criteria probandStatusEntryCriteria = this.createCriteria(ProbandStatusEntry.class);
 		return probandStatusEntryCriteria;
 	}
 

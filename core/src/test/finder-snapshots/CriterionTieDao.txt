@@ -1,10 +1,10 @@
 == findByTie: tie
 CriterionTie value: 711
 sql, executed 1x:
-  select this_.ID, this_.TIE, this_.NAME_L10N_KEY
-  from CRITERION_TIE this_
-  where this_.TIE=?
-  limit ?
+  select cti1_0.ID,cti1_0.NAME_L10N_KEY,cti1_0.TIE
+  from CRITERION_TIE cti1_0
+  where cti1_0.TIE=?
+  fetch first ? rows only
   -- 'OR', 1
 
 == findByTie: null

@@ -10,16 +10,17 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 
-import org.hibernate.criterion.CriteriaSpecification;
-import org.hibernate.criterion.DetachedCriteria;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.ProjectionList;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
-import org.hibernate.criterion.Subqueries;
 import org.phoenixctms.ctsms.enumeration.ECRFValidationStatus;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaSpecification;
+import org.phoenixctms.ctsms.query.criteria.DetachedCriteria;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.ProjectionList;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.Subqueries;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.vo.ECRFOutVO;
@@ -36,8 +37,8 @@ import org.phoenixctms.ctsms.vo.VisitOutVO;
 public class ECRFStatusEntryDaoImpl
 		extends ECRFStatusEntryDaoBase {
 
-	private org.hibernate.Criteria createEcrfStatusEntryCriteria() {
-		org.hibernate.Criteria ecrfStatusEntryCriteria = this.getSession().createCriteria(ECRFStatusEntry.class);
+	private Criteria createEcrfStatusEntryCriteria() {
+		Criteria ecrfStatusEntryCriteria = this.createCriteria(ECRFStatusEntry.class);
 		return ecrfStatusEntryCriteria;
 	}
 
@@ -106,7 +107,7 @@ public class ECRFStatusEntryDaoImpl
 
 	@Override
 	protected ECRFStatusEntry handleFindByListEntryEcrfVisit(Long probandListEntryId, Long ecrfId, Long visitId, Long repeatIndex) throws Exception {
-		org.hibernate.Criteria ecrfStatusEntryCriteria = createEcrfStatusEntryCriteria();
+		Criteria ecrfStatusEntryCriteria = createEcrfStatusEntryCriteria();
 		ecrfStatusEntryCriteria.add(Restrictions.eq("ecrf.id", ecrfId.longValue()));
 		if (visitId != null) {
 			ecrfStatusEntryCriteria.add(Restrictions.eq("visit.id", visitId.longValue()));
@@ -122,10 +123,10 @@ public class ECRFStatusEntryDaoImpl
 	@Override
 	protected Collection<ECRFStatusEntry> handleFindByTrialListEntryDoneValidatedReviewVerified(Long trialId, Long probandListEntryId, Boolean done,
 			Boolean validated, Boolean review, Boolean verified, PSFVO psf) throws Exception {
-		org.hibernate.Criteria ecrfStatusEntryCriteria = createEcrfStatusEntryCriteria();
+		Criteria ecrfStatusEntryCriteria = createEcrfStatusEntryCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(ECRFStatusEntry.class, ecrfStatusEntryCriteria);
 		if (trialId != null) {
-			org.hibernate.Criteria trialCriteria = criteriaMap.createCriteria("listEntry");
+			Criteria trialCriteria = criteriaMap.createCriteria("listEntry");
 			trialCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
 		if (probandListEntryId != null) {
@@ -171,7 +172,7 @@ public class ECRFStatusEntryDaoImpl
 
 	@Override
 	protected Collection<ECRFStatusEntry> handleFindToSign(Long identityId, Long trialId, Long probandDepartmentId, PSFVO psf) throws Exception {
-		org.hibernate.Criteria ecrfStatusEntryCriteria = createEcrfStatusEntryCriteria();
+		Criteria ecrfStatusEntryCriteria = createEcrfStatusEntryCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(ECRFStatusEntry.class, ecrfStatusEntryCriteria);
 		HashSet<Long> statusTypeIds = getToSignEcrfStatusTypeIds();
 		if (identityId == null || statusTypeIds.size() == 0) {
@@ -184,7 +185,7 @@ public class ECRFStatusEntryDaoImpl
 					.add(Restrictions.eq("staff.id", identityId.longValue()))
 					.add(Restrictions.eq("sign", true))
 					.setProjection(Projections.property("trial.id"));
-			org.hibernate.Criteria listEntryCriteria = criteriaMap.createCriteria("listEntry");
+			Criteria listEntryCriteria = criteriaMap.createCriteria("listEntry");
 			listEntryCriteria.add(Subqueries.propertyIn("trial.id", signTrialsSubQuery));
 			if (trialId != null) {
 				listEntryCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
@@ -203,10 +204,10 @@ public class ECRFStatusEntryDaoImpl
 	@Override
 	protected Collection<ECRFStatusEntry> handleFindByTrialListEntryEcrfVisitValidationStatus(Long trialId, Long probandListEntryId, Long ecrfId, Long visitId, Long repeatIndex,
 			ECRFValidationStatus validationStatus, PSFVO psf) throws Exception {
-		org.hibernate.Criteria ecrfStatusEntryCriteria = createEcrfStatusEntryCriteria();
+		Criteria ecrfStatusEntryCriteria = createEcrfStatusEntryCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(ECRFStatusEntry.class, ecrfStatusEntryCriteria);
 		if (trialId != null) {
-			org.hibernate.Criteria trialCriteria = criteriaMap.createCriteria("listEntry");
+			Criteria trialCriteria = criteriaMap.createCriteria("listEntry");
 			trialCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
 		if (probandListEntryId != null) {
@@ -232,7 +233,7 @@ public class ECRFStatusEntryDaoImpl
 	protected long handleGetCount(Long probandListEntryId, Long ecrfId, Long visitId, Long repeatIndex, Long ecrfStatusTypeId, Boolean valueLockdown, Boolean done, Boolean validated,
 			Boolean review, Boolean verified)
 			throws Exception {
-		org.hibernate.Criteria ecrfStatusEntryCriteria = createEcrfStatusEntryCriteria();
+		Criteria ecrfStatusEntryCriteria = createEcrfStatusEntryCriteria();
 		if (probandListEntryId != null) {
 			ecrfStatusEntryCriteria.add(Restrictions.eq("listEntry.id", probandListEntryId.longValue()));
 		}
@@ -249,11 +250,11 @@ public class ECRFStatusEntryDaoImpl
 		return (Long) ecrfStatusEntryCriteria.setProjection(Projections.rowCount()).uniqueResult();
 	}
 
-	private final static void applyEcrfStatusTypeCriterions(org.hibernate.Criteria ecrfStatusEntryCriteria, Long ecrfStatusTypeId, Boolean valueLockdown, Boolean done,
+	private final static void applyEcrfStatusTypeCriterions(Criteria ecrfStatusEntryCriteria, Long ecrfStatusTypeId, Boolean valueLockdown, Boolean done,
 			Boolean validated,
 			Boolean review, Boolean verified) {
 		if (ecrfStatusTypeId != null || valueLockdown != null || done != null || validated != null || review != null || verified != null) {
-			org.hibernate.Criteria ecrfStatusTypeCriteria = ecrfStatusEntryCriteria.createCriteria("status");
+			Criteria ecrfStatusTypeCriteria = ecrfStatusEntryCriteria.createCriteria("status");
 			if (ecrfStatusTypeId != null) {
 				ecrfStatusTypeCriteria.add(Restrictions.idEq(ecrfStatusTypeId.longValue()));
 			}
@@ -279,7 +280,7 @@ public class ECRFStatusEntryDaoImpl
 	protected long handleGetCount(Long probandListEntryId, Long ecrfId, Long ecrfStatusTypeId, Boolean valueLockdown, Boolean done, Boolean validated,
 			Boolean review, Boolean verified)
 			throws Exception {
-		org.hibernate.Criteria ecrfStatusEntryCriteria = createEcrfStatusEntryCriteria();
+		Criteria ecrfStatusEntryCriteria = createEcrfStatusEntryCriteria();
 		if (probandListEntryId != null) {
 			ecrfStatusEntryCriteria.add(Restrictions.eq("listEntry.id", probandListEntryId.longValue()));
 		}
@@ -292,7 +293,7 @@ public class ECRFStatusEntryDaoImpl
 
 	@Override
 	protected Long handleGetMaxRepeatIndex(Long probandListEntryId, Long ecrfId, Long visitId) throws Exception {
-		org.hibernate.Criteria ecrfStatusEntryCriteria = createEcrfStatusEntryCriteria();
+		Criteria ecrfStatusEntryCriteria = createEcrfStatusEntryCriteria();
 		if (probandListEntryId != null) {
 			ecrfStatusEntryCriteria.add(Restrictions.eq("listEntry.id", probandListEntryId.longValue()));
 		}
@@ -325,14 +326,14 @@ public class ECRFStatusEntryDaoImpl
 	 */
 	@SuppressWarnings("unchecked")
 	public List<Object[]> findTrialProgressStatusRows(Long trialId, Long probandDepartmentId) {
-		org.hibernate.Criteria criteria = this.getSession().createCriteria(ECRFStatusEntry.class, "statusEntry");
-		org.hibernate.Criteria listEntryCriteria = criteria.createCriteria("listEntry", "listEntry", CriteriaSpecification.INNER_JOIN);
+		Criteria criteria = this.createCriteria(ECRFStatusEntry.class, "statusEntry");
+		Criteria listEntryCriteria = criteria.createCriteria("listEntry", "listEntry", CriteriaSpecification.INNER_JOIN);
 		if (trialId != null) {
 			listEntryCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
 		listEntryCriteria.add(Restrictions.isNotEmpty("ecrfStatusEntries"));
 		listEntryCriteria.createCriteria("group", "listEntryGroup", CriteriaSpecification.LEFT_JOIN);
-		org.hibernate.Criteria probandCriteria = listEntryCriteria.createCriteria("proband", "proband", CriteriaSpecification.INNER_JOIN);
+		Criteria probandCriteria = listEntryCriteria.createCriteria("proband", "proband", CriteriaSpecification.INNER_JOIN);
 		if (probandDepartmentId != null) {
 			probandCriteria.add(Restrictions.eq("department.id", probandDepartmentId.longValue()));
 		}

@@ -11,9 +11,10 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
 
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.compare.EntityIDComparator;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.vo.PrivacyConsentStatusTypeVO;
@@ -26,8 +27,8 @@ public class PrivacyConsentStatusTypeDaoImpl
 
 	private final static EntityIDComparator ID_COMPARATOR = new EntityIDComparator<PrivacyConsentStatusType>(false);
 
-	private org.hibernate.Criteria createPrivacyConsentStatusTypeCriteria() {
-		org.hibernate.Criteria privacyConsentStatusTypeCriteria = this.getSession().createCriteria(PrivacyConsentStatusType.class);
+	private Criteria createPrivacyConsentStatusTypeCriteria() {
+		Criteria privacyConsentStatusTypeCriteria = this.createCriteria(PrivacyConsentStatusType.class);
 		privacyConsentStatusTypeCriteria.setCacheable(true);
 		return privacyConsentStatusTypeCriteria;
 	}
@@ -37,7 +38,7 @@ public class PrivacyConsentStatusTypeDaoImpl
 	 */
 	@Override
 	protected Collection<PrivacyConsentStatusType> handleFindInitialStates() {
-		org.hibernate.Criteria privacyConsentStatusTypeCriteria = createPrivacyConsentStatusTypeCriteria();
+		Criteria privacyConsentStatusTypeCriteria = createPrivacyConsentStatusTypeCriteria();
 		privacyConsentStatusTypeCriteria.add(Restrictions.eq("initial", true));
 		privacyConsentStatusTypeCriteria.addOrder(Order.asc("id"));
 		return privacyConsentStatusTypeCriteria.list();
@@ -45,7 +46,7 @@ public class PrivacyConsentStatusTypeDaoImpl
 
 	@Override
 	protected PrivacyConsentStatusType handleFindConfirmState() {
-		org.hibernate.Criteria privacyConsentStatusTypeCriteria = createPrivacyConsentStatusTypeCriteria();
+		Criteria privacyConsentStatusTypeCriteria = createPrivacyConsentStatusTypeCriteria();
 		privacyConsentStatusTypeCriteria.add(Restrictions.eq("confirm", true));
 		privacyConsentStatusTypeCriteria.addOrder(Order.desc("id"));
 		privacyConsentStatusTypeCriteria.setMaxResults(1);

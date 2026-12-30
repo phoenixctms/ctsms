@@ -57,11 +57,16 @@
 			<groupId>org.springframework</groupId>
 			<artifactId>spring-aop</artifactId>
 		</dependency>
+		<!-- the logging of Spring, in place of spring-jcl -->
+		<dependency>
+			<groupId>commons-logging</groupId>
+			<artifactId>commons-logging</artifactId>
+		</dependency>
 
 		<dependency>
 			<groupId>org.springframework.ldap</groupId>
 			<artifactId>spring-ldap-core</artifactId>
-			<version>2.4.4</version>
+			<version>4.2.1</version>
 		</dependency>
 
 		<dependency>
@@ -70,28 +75,29 @@
 			<scope>test</scope>
 		</dependency>
 		<dependency>
-			<groupId>org.hibernate</groupId>
-			<artifactId>hibernate-entitymanager</artifactId>
+			<groupId>org.hibernate.orm</groupId>
+			<artifactId>hibernate-core</artifactId>
 		</dependency>
 		<dependency>
-			<groupId>org.hibernate</groupId>
-			<artifactId>hibernate-c3p0</artifactId>
+			<groupId>org.hibernate.orm</groupId>
+			<artifactId>hibernate-jcache</artifactId>
 		</dependency>
 		<dependency>
-			<groupId>net.sf.ehcache</groupId>
-			<artifactId>ehcache-core</artifactId>
-		</dependency>
-		<!-- <dependency>
-			<groupId>cglib</groupId>
-			<artifactId>cglib-nodep</artifactId>
-		</dependency> -->
-		<dependency>
-			<groupId>cglib</groupId>
-			<artifactId>cglib</artifactId>
+			<groupId>org.ehcache</groupId>
+			<artifactId>ehcache</artifactId>
+			<classifier>jakarta</classifier>
 		</dependency>
 		<dependency>
-			<groupId>org.javassist</groupId>
-			<artifactId>javassist</artifactId>
+			<groupId>net.bytebuddy</groupId>
+			<artifactId>byte-buddy</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.glassfish.jaxb</groupId>
+			<artifactId>jaxb-runtime</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.mchange</groupId>
+			<artifactId>c3p0</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>commons-collections</groupId>
@@ -112,10 +118,6 @@
 		<dependency>
 			<groupId>org.yaml</groupId>
 			<artifactId>snakeyaml</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>javax.transaction</groupId>
-			<artifactId>jta</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.andromda</groupId>
@@ -241,19 +243,16 @@
 
 
 		<dependency>
-			<groupId>com.sun.mail</groupId>
-			<artifactId>javax.mail</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>javax.activation</groupId>
-			<artifactId>activation</artifactId>
+			<groupId>org.eclipse.angus</groupId>
+			<!-- the API and the implementation -->
+			<artifactId>jakarta.mail</artifactId>
 		</dependency>
 		
 		<dependency>
-		    <groupId>javax.annotation</groupId>
-		    <artifactId>javax.annotation-api</artifactId>
-		    <version>1.3.1</version>
-		</dependency>		
+			<groupId>jakarta.annotation</groupId>
+			<artifactId>jakarta.annotation-api</artifactId>
+			<version>3.0.0</version>
+		</dependency>
 
 		<dependency>
 		    <groupId>io.jsonwebtoken</groupId>
@@ -315,39 +314,20 @@
 				</executions>
 			</plugin>
 			<plugin>
-				<!-- hibernate only honours <property lazy="true"> for instrumented entity classes (see LazyPropertyInstrumenter).
-					the instrumenter needs a javassist that rebuilds stack maps first on its classpath -->
+				<!-- hibernate only honours <property lazy="true"> for enhanced entity classes (see LazyPropertyEnhancer) -->
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-dependency-plugin</artifactId>
 				<version>3.1.1</version>
 				<executions>
 					<execution>
-						<id>lazy-property-instrumenter-javassist</id>
-						<phase>process-classes</phase>
-						<goals>
-							<goal>copy</goal>
-						</goals>
-						<configuration>
-							<artifactItems>
-								<artifactItem>
-									<groupId>org.javassist</groupId>
-									<artifactId>javassist</artifactId>
-									<version>3.28.0-GA</version>
-									<destFileName>javassist.jar</destFileName>
-								</artifactItem>
-							</artifactItems>
-							<outputDirectory>${project.build.directory}/lazy-property-instrumenter</outputDirectory>
-						</configuration>
-					</execution>
-					<execution>
-						<id>lazy-property-instrumenter-classpath</id>
+						<id>lazy-property-enhancer-classpath</id>
 						<phase>process-classes</phase>
 						<goals>
 							<goal>build-classpath</goal>
 						</goals>
 						<configuration>
 							<includeScope>runtime</includeScope>
-							<outputProperty>lazy.property.instrumenter.classpath</outputProperty>
+							<outputProperty>lazy.property.enhancer.classpath</outputProperty>
 						</configuration>
 					</execution>
 				</executions>
@@ -358,7 +338,7 @@
 				<version>3.1.0</version>
 				<executions>
 					<execution>
-						<id>lazy-property-instrumenter</id>
+						<id>lazy-property-enhancer</id>
 						<phase>process-classes</phase>
 						<goals>
 							<goal>exec</goal>
@@ -367,58 +347,34 @@
 							<executable>${java.home}/bin/java</executable>
 							<arguments>
 								<argument>-cp</argument>
-								<argument>${project.build.directory}/lazy-property-instrumenter/javassist.jar${path.separator}${project.build.outputDirectory}${path.separator}${lazy.property.instrumenter.classpath}</argument>
-								<argument>org.phoenixctms.ctsms.executable.LazyPropertyInstrumenter</argument>
+								<argument>${project.build.outputDirectory}${path.separator}${lazy.property.enhancer.classpath}</argument>
+								<argument>org.phoenixctms.ctsms.executable.LazyPropertyEnhancer</argument>
 								<argument>${project.build.outputDirectory}</argument>
 								<argument>org.phoenixctms.ctsms.domain</argument>
 							</arguments>
 						</configuration>
 					</execution>
-				</executions>
-			</plugin>
-			<plugin>
-				<groupId>org.andromda.maven.plugins</groupId>
-				<artifactId>andromdapp-maven-plugin</artifactId>
-				<executions>
 					<execution>
+						<!-- core/db/schema-create.sql and schema-drop.sql, after a build: mvn -f core/pom.xml exec:java@schema-scripts
+							(the install and upgrade scripts look for this id) -->
+						<id>schema-scripts</id>
+						<phase>none</phase>
 						<goals>
-							<goal>schema</goal>
+							<goal>java</goal>
 						</goals>
+						<configuration>
+							<mainClass>org.phoenixctms.ctsms.executable.SchemaScripts</mainClass>
+							<classpathScope>runtime</classpathScope>
+							<arguments>
+								<argument>${basedir}/target/src/main/java</argument>
+								<argument>hbm.xml</argument>
+								<argument>org.phoenixctms.ctsms.PostgreSQLDialect</argument>
+								<argument>${basedir}/db/schema-create.sql</argument>
+								<argument>${basedir}/db/schema-drop.sql</argument>
+							</arguments>
+						</configuration>
 					</execution>
 				</executions>
-				<configuration>
-					<jdbcDriver>${jdbc.driver}</jdbcDriver>
-					<jdbcDriverJar>${jdbc.driver.jar}</jdbcDriverJar>
-					<jdbcConnectionUrl>${jdbc.url}</jdbcConnectionUrl>
-					<jdbcUsername>${jdbc.username}</jdbcUsername>
-					<jdbcPassword>${jdbc.password}</jdbcPassword>
-					<!-- set this to false if you don't want to execute the generated SQL 
-						scripts (creates and saves DDL under app/target/schema*.sql -->
-					<executeScripts>false</executeScripts>
-					<properties>
-						<property>
-							<name>mappingsLocation</name>
-							<value>${project.basedir}/target/src</value>
-						</property>
-						<property>
-							<name>mappingFileExtension</name>
-							<value>hbm.xml</value>
-						</property>
-						<property>
-							<name>createOutputPath</name>
-							<!-- <value>${project.basedir}/../web/target/schema-create.sql</value> -->
-							<value>${project.basedir}/db/schema-create.sql</value>
-						</property>
-						<property>
-							<name>dropOutputPath</name>
-							<!-- <value>${project.basedir}/../web/target/schema-drop.sql</value> -->
-							<value>${project.basedir}/db/schema-drop.sql</value>
-						</property>
-					</properties>
-					<!-- You might need to execute additional scripts, just uncomment and 
-						add them here: <scripts> <script>${project.basedir}/path/to/scripts/script1.sql</script> 
-						<script>${project.basedir}/path/to/scripts/script2.sql</script> </scripts> -->
-				</configuration>
 			</plugin>
 			<plugin>
 				<artifactId>maven-jar-plugin</artifactId>

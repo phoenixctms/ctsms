@@ -9,10 +9,11 @@ package org.phoenixctms.ctsms.domain;
 import java.sql.Timestamp;
 
 import org.apache.commons.codec.binary.Base64;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.enumeration.SignatureModule;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.security.EcrfSignature;
 import org.phoenixctms.ctsms.security.TrialSignature;
 import org.phoenixctms.ctsms.util.CoreUtil;
@@ -56,7 +57,7 @@ public class SignatureDaoImpl
 	 */
 	@Override
 	protected Signature handleFindRecentSignature(SignatureModule module, Long id) {
-		org.hibernate.Criteria signatureCriteria = this.getSession().createCriteria(Signature.class);
+		Criteria signatureCriteria = this.createCriteria(Signature.class);
 		if (module != null) {
 			// the modules of a kind differ in the signed fields only
 			if (EcrfSignature.isEcrfSignature(module)) {
@@ -85,7 +86,7 @@ public class SignatureDaoImpl
 	 */
 	@Override
 	protected long handleGetForeignKeyPairCount(Long signeeId) throws Exception {
-		org.hibernate.Criteria signatureCriteria = this.getSession().createCriteria(Signature.class);
+		Criteria signatureCriteria = this.createCriteria(Signature.class);
 		signatureCriteria.add(Restrictions.eq("signee.id", signeeId.longValue()));
 		signatureCriteria.createCriteria("keyPair").add(Restrictions.ne("owner.id", signeeId.longValue()));
 		return (Long) signatureCriteria.setProjection(Projections.rowCount()).uniqueResult();

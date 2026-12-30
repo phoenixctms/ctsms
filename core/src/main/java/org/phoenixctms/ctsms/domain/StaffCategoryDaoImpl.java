@@ -8,7 +8,8 @@ package org.phoenixctms.ctsms.domain;
 
 import java.util.Collection;
 
-import org.hibernate.criterion.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.vo.StaffCategoryVO;
@@ -22,7 +23,7 @@ public class StaffCategoryDaoImpl
 	@Override
 	protected Collection<StaffCategory> handleFindByPersonOrganisationId(
 			Boolean person, Boolean organisation, Long categoryId) throws Exception {
-		org.hibernate.Criteria categoryCriteria = this.getSession().createCriteria(StaffCategory.class);
+		Criteria categoryCriteria = this.createCriteria(StaffCategory.class);
 		categoryCriteria.setCacheable(true);
 		if (person != null) {
 			if (categoryId != null) {

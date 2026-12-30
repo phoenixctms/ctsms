@@ -1,205 +1,205 @@
 == findByListEntryEcrfVisit: no visit
 ECRFStatusEntry value: 2501
 sql, executed 1x:
-  select this_.{12 columns}
-  from ecrf_status_entry this_
-  where this_.ECRF_FK=? and this_.VISIT_FK is null and this_.REPEAT_INDEX is null and this_.LIST_ENTRY_FK=?
-  limit ?
+  select eei1_0.{12 columns}
+  from ecrf_status_entry eei1_0
+  where eei1_0.ECRF_FK=? and eei1_0.VISIT_FK is null and eei1_0.REPEAT_INDEX is null and eei1_0.LIST_ENTRY_FK=?
+  fetch first ? rows only
   -- 2104, 1301, 1
 
 == findByListEntryEcrfVisit: visit
 ECRFStatusEntry value: 2503
 sql, executed 1x:
-  select this_.{12 columns}
-  from ecrf_status_entry this_
-  where this_.ECRF_FK=? and this_.VISIT_FK=? and this_.REPEAT_INDEX is null and this_.LIST_ENTRY_FK=?
-  limit ?
+  select eei1_0.{12 columns}
+  from ecrf_status_entry eei1_0
+  where eei1_0.ECRF_FK=? and eei1_0.VISIT_FK=? and eei1_0.REPEAT_INDEX is null and eei1_0.LIST_ENTRY_FK=?
+  fetch first ? rows only
   -- 2101, 2012, 1301, 1
 
 == findByListEntryEcrfVisit: visit, repeat index
 ECRFStatusEntry value: 2505
 sql, executed 1x:
-  select this_.{12 columns}
-  from ecrf_status_entry this_
-  where this_.ECRF_FK=? and this_.VISIT_FK=? and this_.REPEAT_INDEX=? and this_.LIST_ENTRY_FK=?
-  limit ?
+  select eei1_0.{12 columns}
+  from ecrf_status_entry eei1_0
+  where eei1_0.ECRF_FK=? and eei1_0.VISIT_FK=? and eei1_0.REPEAT_INDEX=? and eei1_0.LIST_ENTRY_FK=?
+  fetch first ? rows only
   -- 2102, 2011, 1, 1301, 1
 
 == findByListEntryEcrfVisit: repeatable, no repeat index
 value: null
 sql, executed 1x:
-  select this_.{12 columns}
-  from ecrf_status_entry this_
-  where this_.ECRF_FK=? and this_.VISIT_FK=? and this_.REPEAT_INDEX is null and this_.LIST_ENTRY_FK=?
-  limit ?
+  select eei1_0.{12 columns}
+  from ecrf_status_entry eei1_0
+  where eei1_0.ECRF_FK=? and eei1_0.VISIT_FK=? and eei1_0.REPEAT_INDEX is null and eei1_0.LIST_ENTRY_FK=?
+  fetch first ? rows only
   -- 2102, 2011, 1301, 1
 
 == findByTrialListEntryDoneValidatedReviewVerified: all
 count: 11
 ECRFStatusEntry in any order: 2501 2502 2503 2504 2505 2506 2507 2508 2509 2510 2511
 sql, executed 1x:
-  select this_.{12 columns}
-  from ecrf_status_entry this_
+  select eei1_0.{12 columns}
+  from ecrf_status_entry eei1_0
 
 == findByTrialListEntryDoneValidatedReviewVerified: trial, second page by time
 count: 2
 ECRFStatusEntry in this order: 2506 2505
 row count: 8
 sql, executed 1x:
-  select count(*) as y0_
-  from ecrf_status_entry this_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on this_.LIST_ENTRY_FK=probandlis1_.ID
-  where probandlis1_.TRIAL_FK=?
+  select count(*)
+  from ecrf_status_entry eei1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=eei1_0.LIST_ENTRY_FK
+  where le1_0.TRIAL_FK=?
   -- 321
 sql, executed 1x:
-  select this_.{12 columns}, probandlis1_.{13 columns}
-  from ecrf_status_entry this_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on this_.LIST_ENTRY_FK=probandlis1_.ID
-  where probandlis1_.TRIAL_FK=?
-  order by this_.MODIFIED_TIMESTAMP asc
-  limit ?
-  offset ?
+  select eei1_0.{12 columns},le1_0.{13 columns}
+  from ecrf_status_entry eei1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=eei1_0.LIST_ENTRY_FK
+  where le1_0.TRIAL_FK=?
+  order by eei1_0.MODIFIED_TIMESTAMP
+  offset ? rows
+  fetch first ? rows only
   -- 321, 2, 2
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID in (?, ?)
-  -- 1401, 1402
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID = any (?)
+  -- array[1402, 1401]
 
 == findByTrialListEntryDoneValidatedReviewVerified: trial, done
 count: 7
 ECRFStatusEntry in any order: 2501 2502 2504 2505 2506 2507 2509
 sql, executed 1x:
-  select this_.{12 columns}, probandlis1_.{13 columns}, ecrfstatus2_.{14 columns}
-  from ecrf_status_entry this_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on this_.LIST_ENTRY_FK=probandlis1_.ID
-  inner join ecrf_status_type ecrfstatus2_ on this_.STATUS_FK=ecrfstatus2_.ID
-  where probandlis1_.TRIAL_FK=? and ecrfstatus2_.DONE=?
+  select eei1_0.{12 columns},le1_0.{13 columns},s1_0.{14 columns}
+  from ecrf_status_entry eei1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=eei1_0.LIST_ENTRY_FK
+  join ecrf_status_type s1_0 on s1_0.ID=eei1_0.STATUS_FK
+  where le1_0.TRIAL_FK=? and s1_0.DONE=?
   -- 321, true
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID in (?, ?, ?)
-  -- 1401, 1402, 1406
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID = any (?)
+  -- array[1406, 1401, 1402]
 sql, executed 1x:
-  select actions0_.E_C_R_F_STATUS_TYPES_FK, actions0_.ACTIONS_FK, ecrfstatus1_.ID, ecrfstatus1_.ACTION
-  from ecrf_status_type_action actions0_
-  inner join ecrf_status_action ecrfstatus1_ on actions0_.ACTIONS_FK=ecrfstatus1_.ID
-  where actions0_.E_C_R_F_STATUS_TYPES_FK in (?, ?, ?, ?, ?)
-  -- 2042, 2043, 2044, 2045, 2046
+  select a1_0.E_C_R_F_STATUS_TYPES_FK,a1_1.ID,a1_1.ACTION
+  from ecrf_status_type_action a1_0
+  join ecrf_status_action a1_1 on a1_1.ID=a1_0.ACTIONS_FK
+  where a1_0.E_C_R_F_STATUS_TYPES_FK = any (?)
+  -- array[2044, 2043, 2045, 2046, 2042]
 
 == findByTrialListEntryDoneValidatedReviewVerified: trial, not validated
 count: 3
 ECRFStatusEntry in any order: 2503 2506 2509
 sql, executed 1x:
-  select this_.{12 columns}, probandlis1_.{13 columns}, ecrfstatus2_.{14 columns}
-  from ecrf_status_entry this_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on this_.LIST_ENTRY_FK=probandlis1_.ID
-  inner join ecrf_status_type ecrfstatus2_ on this_.STATUS_FK=ecrfstatus2_.ID
-  where probandlis1_.TRIAL_FK=? and ecrfstatus2_.VALIDATED=?
+  select eei1_0.{12 columns},le1_0.{13 columns},s1_0.{14 columns}
+  from ecrf_status_entry eei1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=eei1_0.LIST_ENTRY_FK
+  join ecrf_status_type s1_0 on s1_0.ID=eei1_0.STATUS_FK
+  where le1_0.TRIAL_FK=? and s1_0.VALIDATED=?
   -- 321, false
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID in (?, ?, ?)
-  -- 1401, 1402, 1406
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID = any (?)
+  -- array[1406, 1401, 1402]
 sql, executed 1x:
-  select actions0_.E_C_R_F_STATUS_TYPES_FK, actions0_.ACTIONS_FK, ecrfstatus1_.ID, ecrfstatus1_.ACTION
-  from ecrf_status_type_action actions0_
-  inner join ecrf_status_action ecrfstatus1_ on actions0_.ACTIONS_FK=ecrfstatus1_.ID
-  where actions0_.E_C_R_F_STATUS_TYPES_FK in (?, ?, ?)
-  -- 2041, 2042, 2044
+  select a1_0.E_C_R_F_STATUS_TYPES_FK,a1_1.ID,a1_1.ACTION
+  from ecrf_status_type_action a1_0
+  join ecrf_status_action a1_1 on a1_1.ID=a1_0.ACTIONS_FK
+  where a1_0.E_C_R_F_STATUS_TYPES_FK = any (?)
+  -- array[2044, 2041, 2042]
 
 == findByTrialListEntryDoneValidatedReviewVerified: list entry, review
 count: 3
 ECRFStatusEntry in any order: 2502 2504 2505
 sql, executed 1x:
-  select this_.{12 columns}, ecrfstatus1_.{14 columns}
-  from ecrf_status_entry this_
-  inner join ecrf_status_type ecrfstatus1_ on this_.STATUS_FK=ecrfstatus1_.ID
-  where this_.LIST_ENTRY_FK=? and ecrfstatus1_.REVIEW=?
+  select eei1_0.{12 columns},s1_0.{14 columns}
+  from ecrf_status_entry eei1_0
+  join ecrf_status_type s1_0 on s1_0.ID=eei1_0.STATUS_FK
+  where eei1_0.LIST_ENTRY_FK=? and s1_0.REVIEW=?
   -- 1301, true
 sql, executed 1x:
-  select actions0_.E_C_R_F_STATUS_TYPES_FK, actions0_.ACTIONS_FK, ecrfstatus1_.ID, ecrfstatus1_.ACTION
-  from ecrf_status_type_action actions0_
-  inner join ecrf_status_action ecrfstatus1_ on actions0_.ACTIONS_FK=ecrfstatus1_.ID
-  where actions0_.E_C_R_F_STATUS_TYPES_FK in (?, ?)
-  -- 2045, 2046
+  select a1_0.E_C_R_F_STATUS_TYPES_FK,a1_1.ID,a1_1.ACTION
+  from ecrf_status_type_action a1_0
+  join ecrf_status_action a1_1 on a1_1.ID=a1_0.ACTIONS_FK
+  where a1_0.E_C_R_F_STATUS_TYPES_FK = any (?)
+  -- array[2046, 2045]
 
 == findByTrialListEntryDoneValidatedReviewVerified: list entry, not verified
 count: 2
 ECRFStatusEntry in any order: 2501 2503
 sql, executed 1x:
-  select this_.{12 columns}, ecrfstatus1_.{14 columns}
-  from ecrf_status_entry this_
-  inner join ecrf_status_type ecrfstatus1_ on this_.STATUS_FK=ecrfstatus1_.ID
-  where this_.LIST_ENTRY_FK=? and ecrfstatus1_.VERIFIED=?
+  select eei1_0.{12 columns},s1_0.{14 columns}
+  from ecrf_status_entry eei1_0
+  join ecrf_status_type s1_0 on s1_0.ID=eei1_0.STATUS_FK
+  where eei1_0.LIST_ENTRY_FK=? and s1_0.VERIFIED=?
   -- 1301, false
 sql, executed 1x:
-  select actions0_.E_C_R_F_STATUS_TYPES_FK, actions0_.ACTIONS_FK, ecrfstatus1_.ID, ecrfstatus1_.ACTION
-  from ecrf_status_type_action actions0_
-  inner join ecrf_status_action ecrfstatus1_ on actions0_.ACTIONS_FK=ecrfstatus1_.ID
-  where actions0_.E_C_R_F_STATUS_TYPES_FK in (?, ?)
-  -- 2041, 2043
+  select a1_0.E_C_R_F_STATUS_TYPES_FK,a1_1.ID,a1_1.ACTION
+  from ecrf_status_type_action a1_0
+  join ecrf_status_action a1_1 on a1_1.ID=a1_0.ACTIONS_FK
+  where a1_0.E_C_R_F_STATUS_TYPES_FK = any (?)
+  -- array[2041, 2043]
 
 == findByTrialListEntryDoneValidatedReviewVerified: trial, done, filtered by proband
 count: 2
 ECRFStatusEntry in this order: 2506 2507
 row count: 2
 sql, executed 1x:
-  select count(*) as y0_
-  from ecrf_status_entry this_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on this_.LIST_ENTRY_FK=probandlis1_.ID
-  inner join PROBAND probandimp3_ on probandlis1_.PROBAND_FK=probandimp3_.ID
-  inner join ecrf_status_type ecrfstatus2_ on this_.STATUS_FK=ecrfstatus2_.ID
-  where probandlis1_.TRIAL_FK=? and ecrfstatus2_.DONE=? and probandimp3_.ID=?
+  select count(*)
+  from ecrf_status_entry eei1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=eei1_0.LIST_ENTRY_FK
+  join PROBAND p1_0 on p1_0.ID=le1_0.PROBAND_FK
+  join ecrf_status_type s1_0 on s1_0.ID=eei1_0.STATUS_FK
+  where le1_0.TRIAL_FK=? and s1_0.DONE=? and p1_0.ID=?
   -- 321, true, 1002
 sql, executed 1x:
-  select this_.{12 columns}, probandlis1_.{13 columns}, probandimp3_.{18 columns}, ecrfstatus2_.{14 columns}
-  from ecrf_status_entry this_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on this_.LIST_ENTRY_FK=probandlis1_.ID
-  inner join PROBAND probandimp3_ on probandlis1_.PROBAND_FK=probandimp3_.ID
-  inner join ecrf_status_type ecrfstatus2_ on this_.STATUS_FK=ecrfstatus2_.ID
-  where probandlis1_.TRIAL_FK=? and ecrfstatus2_.DONE=? and probandimp3_.ID=?
-  order by this_.ID asc
+  select eei1_0.{12 columns},le1_0.{13 columns},s1_0.{14 columns},p1_0.{18 columns}
+  from ecrf_status_entry eei1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=eei1_0.LIST_ENTRY_FK
+  join PROBAND p1_0 on p1_0.ID=le1_0.PROBAND_FK
+  join ecrf_status_type s1_0 on s1_0.ID=eei1_0.STATUS_FK
+  where le1_0.TRIAL_FK=? and s1_0.DONE=? and p1_0.ID=?
+  order by eei1_0.ID
   -- 321, true, 1002
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID=?
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID=?
   -- 1402
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1102
 sql, executed 1x:
-  select actions0_.E_C_R_F_STATUS_TYPES_FK, actions0_.ACTIONS_FK, ecrfstatus1_.ID, ecrfstatus1_.ACTION
-  from ecrf_status_type_action actions0_
-  inner join ecrf_status_action ecrfstatus1_ on actions0_.ACTIONS_FK=ecrfstatus1_.ID
-  where actions0_.E_C_R_F_STATUS_TYPES_FK in (?, ?)
-  -- 2042, 2045
+  select a1_0.E_C_R_F_STATUS_TYPES_FK,a1_1.ID,a1_1.ACTION
+  from ecrf_status_type_action a1_0
+  join ecrf_status_action a1_1 on a1_1.ID=a1_0.ACTIONS_FK
+  where a1_0.E_C_R_F_STATUS_TYPES_FK = any (?)
+  -- array[2045, 2042]
 
 == findByTrialListEntryEcrfVisitValidationStatus: all
 count: 11
 ECRFStatusEntry in any order: 2501 2502 2503 2504 2505 2506 2507 2508 2509 2510 2511
 sql, executed 1x:
-  select this_.{12 columns}
-  from ecrf_status_entry this_
+  select eei1_0.{12 columns}
+  from ecrf_status_entry eei1_0
 
 == findByTrialListEntryEcrfVisitValidationStatus: trial, failed
 count: 1
 ECRFStatusEntry in any order: 2505
 sql, executed 1x:
-  select this_.{12 columns}, probandlis1_.{13 columns}
-  from ecrf_status_entry this_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on this_.LIST_ENTRY_FK=probandlis1_.ID
-  where probandlis1_.TRIAL_FK=? and this_.VALIDATION_STATUS=?
+  select eei1_0.{12 columns},le1_0.{13 columns}
+  from ecrf_status_entry eei1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=eei1_0.LIST_ENTRY_FK
+  where le1_0.TRIAL_FK=? and eei1_0.VALIDATION_STATUS=?
   -- 321, 'FAILED'
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID=?
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID=?
   -- 1401
 
 == findByTrialListEntryEcrfVisitValidationStatus: list entry, second page by time
@@ -207,71 +207,71 @@ count: 1
 ECRFStatusEntry in this order: 2502
 row count: 3
 sql, executed 1x:
-  select count(*) as y0_
-  from ecrf_status_entry this_
-  where this_.LIST_ENTRY_FK=? and this_.VALIDATION_STATUS=?
+  select count(*)
+  from ecrf_status_entry eei1_0
+  where eei1_0.LIST_ENTRY_FK=? and eei1_0.VALIDATION_STATUS=?
   -- 1301, 'OK'
 sql, executed 1x:
-  select this_.{12 columns}
-  from ecrf_status_entry this_
-  where this_.LIST_ENTRY_FK=? and this_.VALIDATION_STATUS=?
-  order by this_.MODIFIED_TIMESTAMP asc
-  limit ?
-  offset ?
+  select eei1_0.{12 columns}
+  from ecrf_status_entry eei1_0
+  where eei1_0.LIST_ENTRY_FK=? and eei1_0.VALIDATION_STATUS=?
+  order by eei1_0.MODIFIED_TIMESTAMP
+  offset ? rows
+  fetch first ? rows only
   -- 1301, 'OK', 1, 1
 
 == findByTrialListEntryEcrfVisitValidationStatus: eCRF without visit
 count: 2
 ECRFStatusEntry in any order: 2501 2506
 sql, executed 1x:
-  select this_.{12 columns}, probandlis1_.{13 columns}
-  from ecrf_status_entry this_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on this_.LIST_ENTRY_FK=probandlis1_.ID
-  where probandlis1_.TRIAL_FK=? and this_.ECRF_FK=? and this_.VISIT_FK is null
+  select eei1_0.{12 columns},le1_0.{13 columns}
+  from ecrf_status_entry eei1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=eei1_0.LIST_ENTRY_FK
+  where le1_0.TRIAL_FK=? and eei1_0.ECRF_FK=? and eei1_0.VISIT_FK is null
   -- 321, 2104
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID in (?, ?)
-  -- 1401, 1402
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID = any (?)
+  -- array[1402, 1401]
 
 == findByTrialListEntryEcrfVisitValidationStatus: eCRF, visit, all repeat indexes
 count: 2
 ECRFStatusEntry in any order: 2504 2505
 sql, executed 1x:
-  select this_.{12 columns}, probandlis1_.{13 columns}
-  from ecrf_status_entry this_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on this_.LIST_ENTRY_FK=probandlis1_.ID
-  where probandlis1_.TRIAL_FK=? and this_.ECRF_FK=? and this_.VISIT_FK=?
+  select eei1_0.{12 columns},le1_0.{13 columns}
+  from ecrf_status_entry eei1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=eei1_0.LIST_ENTRY_FK
+  where le1_0.TRIAL_FK=? and eei1_0.ECRF_FK=? and eei1_0.VISIT_FK=?
   -- 321, 2102, 2011
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID=?
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID=?
   -- 1401
 
 == findByTrialListEntryEcrfVisitValidationStatus: eCRF, visit, repeat index
 count: 1
 ECRFStatusEntry in any order: 2504
 sql, executed 1x:
-  select this_.{12 columns}, probandlis1_.{13 columns}
-  from ecrf_status_entry this_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on this_.LIST_ENTRY_FK=probandlis1_.ID
-  where probandlis1_.TRIAL_FK=? and this_.ECRF_FK=? and this_.VISIT_FK=? and this_.REPEAT_INDEX=?
+  select eei1_0.{12 columns},le1_0.{13 columns}
+  from ecrf_status_entry eei1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=eei1_0.LIST_ENTRY_FK
+  where le1_0.TRIAL_FK=? and eei1_0.ECRF_FK=? and eei1_0.VISIT_FK=? and eei1_0.REPEAT_INDEX=?
   -- 321, 2102, 2011, 0
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID=?
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID=?
   -- 1401
 
 == findByTrialListEntryEcrfVisitValidationStatus: visit without eCRF
 count: 5
 ECRFStatusEntry in any order: 2501 2502 2503 2504 2505
 sql, executed 1x:
-  select this_.{12 columns}
-  from ecrf_status_entry this_
-  where this_.LIST_ENTRY_FK=?
+  select eei1_0.{12 columns}
+  from ecrf_status_entry eei1_0
+  where eei1_0.LIST_ENTRY_FK=?
   -- 1301
 
 == findToSign: no identity
@@ -279,174 +279,174 @@ count: 0
 in this order: 
 row count: 0
 sql, executed 1x:
-  select this_.{14 columns}
-  from ecrf_status_type this_
+  select eti1_0.{14 columns}
+  from ecrf_status_type eti1_0
 sql, executed 1x:
-  select actions0_.E_C_R_F_STATUS_TYPES_FK, actions0_.ACTIONS_FK, ecrfstatus1_.ID, ecrfstatus1_.ACTION
-  from ecrf_status_type_action actions0_
-  inner join ecrf_status_action ecrfstatus1_ on actions0_.ACTIONS_FK=ecrfstatus1_.ID
-  where actions0_.E_C_R_F_STATUS_TYPES_FK in (?, ?, ?, ?, ?, ?, ?)
-  -- 2041, 2042, 2043, 2044, 2045, 2046, 2047
+  select a1_0.E_C_R_F_STATUS_TYPES_FK,a1_1.ID,a1_1.ACTION
+  from ecrf_status_type_action a1_0
+  join ecrf_status_action a1_1 on a1_1.ID=a1_0.ACTIONS_FK
+  where a1_0.E_C_R_F_STATUS_TYPES_FK = any (?)
+  -- array[2047, 2041, 2042, 2043, 2044, 2045, 2046]
 sql, executed 1x:
-  select transition0_.E_C_R_F_STATUS_TYPES_FK, transition0_.TRANSITIONS_FK, ecrfstatus1_.{14 columns}
-  from ecrf_status_transition transition0_
-  inner join ecrf_status_type ecrfstatus1_ on transition0_.TRANSITIONS_FK=ecrfstatus1_.ID
-  where transition0_.E_C_R_F_STATUS_TYPES_FK in (?, ?, ?, ?, ?, ?, ?)
-  -- 2041, 2042, 2043, 2044, 2045, 2046, 2047
+  select t1_0.E_C_R_F_STATUS_TYPES_FK,t1_1.{14 columns}
+  from ecrf_status_transition t1_0
+  join ecrf_status_type t1_1 on t1_1.ID=t1_0.TRANSITIONS_FK
+  where t1_0.E_C_R_F_STATUS_TYPES_FK = any (?)
+  -- array[2045, 2041, 2042, 2043, 2044, 2046, 2047]
 sql, executed 1x:
-  select count(*) as y0_
-  from ecrf_status_entry this_
-  where this_.ID is null
+  select count(*)
+  from ecrf_status_entry eei1_0
+  where eei1_0.ID is null
 sql, executed 1x:
-  select this_.{12 columns}
-  from ecrf_status_entry this_
-  where this_.ID is null
-  order by this_.ID asc, this_.ID asc
-  limit ?
+  select eei1_0.{12 columns}
+  from ecrf_status_entry eei1_0
+  where eei1_0.ID is null
+  order by eei1_0.ID,eei1_0.ID
+  fetch first ? rows only
   -- 10
 
 == findToSign: identity without permission to sign
 count: 0
 in this order: 
 sql, executed 1x:
-  select this_.{14 columns}
-  from ecrf_status_type this_
+  select eti1_0.{14 columns}
+  from ecrf_status_type eti1_0
 sql, executed 1x:
-  select actions0_.E_C_R_F_STATUS_TYPES_FK, actions0_.ACTIONS_FK, ecrfstatus1_.ID, ecrfstatus1_.ACTION
-  from ecrf_status_type_action actions0_
-  inner join ecrf_status_action ecrfstatus1_ on actions0_.ACTIONS_FK=ecrfstatus1_.ID
-  where actions0_.E_C_R_F_STATUS_TYPES_FK in (?, ?, ?, ?, ?, ?, ?)
-  -- 2041, 2042, 2043, 2044, 2045, 2046, 2047
+  select a1_0.E_C_R_F_STATUS_TYPES_FK,a1_1.ID,a1_1.ACTION
+  from ecrf_status_type_action a1_0
+  join ecrf_status_action a1_1 on a1_1.ID=a1_0.ACTIONS_FK
+  where a1_0.E_C_R_F_STATUS_TYPES_FK = any (?)
+  -- array[2047, 2041, 2042, 2043, 2044, 2045, 2046]
 sql, executed 1x:
-  select transition0_.E_C_R_F_STATUS_TYPES_FK, transition0_.TRANSITIONS_FK, ecrfstatus1_.{14 columns}
-  from ecrf_status_transition transition0_
-  inner join ecrf_status_type ecrfstatus1_ on transition0_.TRANSITIONS_FK=ecrfstatus1_.ID
-  where transition0_.E_C_R_F_STATUS_TYPES_FK in (?, ?, ?, ?, ?, ?, ?)
-  -- 2041, 2042, 2043, 2044, 2045, 2046, 2047
+  select t1_0.E_C_R_F_STATUS_TYPES_FK,t1_1.{14 columns}
+  from ecrf_status_transition t1_0
+  join ecrf_status_type t1_1 on t1_1.ID=t1_0.TRANSITIONS_FK
+  where t1_0.E_C_R_F_STATUS_TYPES_FK = any (?)
+  -- array[2045, 2041, 2042, 2043, 2044, 2046, 2047]
 sql, executed 1x:
-  select this_.{12 columns}, probandlis1_.{13 columns}
-  from ecrf_status_entry this_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on this_.LIST_ENTRY_FK=probandlis1_.ID
-  where this_.STATUS_FK in (?) and probandlis1_.TRIAL_FK in (select signTeamMember_.TRIAL_FK as y0_
-  from TEAM_MEMBER signTeamMember_
-  where signTeamMember_.STAFF_FK=? and signTeamMember_.SIGN=?)
-  order by this_.ID asc
+  select eei1_0.{12 columns},le1_0.{13 columns}
+  from ecrf_status_entry eei1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=eei1_0.LIST_ENTRY_FK
+  where eei1_0.STATUS_FK in (?) and le1_0.TRIAL_FK in (select tmi1_0.TRIAL_FK
+  from TEAM_MEMBER tmi1_0
+  where tmi1_0.STAFF_FK=? and tmi1_0.SIGN=?)
+  order by eei1_0.ID
   -- 2045, 142, true
 
 == findToSign: all trials
 count: 5
 ECRFStatusEntry in this order: 2502 2505 2507 2508 2510
 sql, executed 1x:
-  select this_.{14 columns}
-  from ecrf_status_type this_
+  select eti1_0.{14 columns}
+  from ecrf_status_type eti1_0
 sql, executed 1x:
-  select actions0_.E_C_R_F_STATUS_TYPES_FK, actions0_.ACTIONS_FK, ecrfstatus1_.ID, ecrfstatus1_.ACTION
-  from ecrf_status_type_action actions0_
-  inner join ecrf_status_action ecrfstatus1_ on actions0_.ACTIONS_FK=ecrfstatus1_.ID
-  where actions0_.E_C_R_F_STATUS_TYPES_FK in (?, ?, ?, ?, ?, ?, ?)
-  -- 2041, 2042, 2043, 2044, 2045, 2046, 2047
+  select a1_0.E_C_R_F_STATUS_TYPES_FK,a1_1.ID,a1_1.ACTION
+  from ecrf_status_type_action a1_0
+  join ecrf_status_action a1_1 on a1_1.ID=a1_0.ACTIONS_FK
+  where a1_0.E_C_R_F_STATUS_TYPES_FK = any (?)
+  -- array[2047, 2041, 2042, 2043, 2044, 2045, 2046]
 sql, executed 1x:
-  select transition0_.E_C_R_F_STATUS_TYPES_FK, transition0_.TRANSITIONS_FK, ecrfstatus1_.{14 columns}
-  from ecrf_status_transition transition0_
-  inner join ecrf_status_type ecrfstatus1_ on transition0_.TRANSITIONS_FK=ecrfstatus1_.ID
-  where transition0_.E_C_R_F_STATUS_TYPES_FK in (?, ?, ?, ?, ?, ?, ?)
-  -- 2041, 2042, 2043, 2044, 2045, 2046, 2047
+  select t1_0.E_C_R_F_STATUS_TYPES_FK,t1_1.{14 columns}
+  from ecrf_status_transition t1_0
+  join ecrf_status_type t1_1 on t1_1.ID=t1_0.TRANSITIONS_FK
+  where t1_0.E_C_R_F_STATUS_TYPES_FK = any (?)
+  -- array[2045, 2041, 2042, 2043, 2044, 2046, 2047]
 sql, executed 1x:
-  select this_.{12 columns}, probandlis1_.{13 columns}
-  from ecrf_status_entry this_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on this_.LIST_ENTRY_FK=probandlis1_.ID
-  where this_.STATUS_FK in (?) and probandlis1_.TRIAL_FK in (select signTeamMember_.TRIAL_FK as y0_
-  from TEAM_MEMBER signTeamMember_
-  where signTeamMember_.STAFF_FK=? and signTeamMember_.SIGN=?)
-  order by this_.ID asc
+  select eei1_0.{12 columns},le1_0.{13 columns}
+  from ecrf_status_entry eei1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=eei1_0.LIST_ENTRY_FK
+  where eei1_0.STATUS_FK in (?) and le1_0.TRIAL_FK in (select tmi1_0.TRIAL_FK
+  from TEAM_MEMBER tmi1_0
+  where tmi1_0.STAFF_FK=? and tmi1_0.SIGN=?)
+  order by eei1_0.ID
   -- 2045, 141, true
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID in (?, ?, ?, ?)
-  -- 1401, 1402, 1407, 1408
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID = any (?)
+  -- array[1402, 1401, 1407, 1408]
 
 == findToSign: trial, second page by time
 count: 1
 ECRFStatusEntry in this order: 2505
 row count: 3
 sql, executed 1x:
-  select this_.{14 columns}
-  from ecrf_status_type this_
+  select eti1_0.{14 columns}
+  from ecrf_status_type eti1_0
 sql, executed 1x:
-  select actions0_.E_C_R_F_STATUS_TYPES_FK, actions0_.ACTIONS_FK, ecrfstatus1_.ID, ecrfstatus1_.ACTION
-  from ecrf_status_type_action actions0_
-  inner join ecrf_status_action ecrfstatus1_ on actions0_.ACTIONS_FK=ecrfstatus1_.ID
-  where actions0_.E_C_R_F_STATUS_TYPES_FK in (?, ?, ?, ?, ?, ?, ?)
-  -- 2041, 2042, 2043, 2044, 2045, 2046, 2047
+  select a1_0.E_C_R_F_STATUS_TYPES_FK,a1_1.ID,a1_1.ACTION
+  from ecrf_status_type_action a1_0
+  join ecrf_status_action a1_1 on a1_1.ID=a1_0.ACTIONS_FK
+  where a1_0.E_C_R_F_STATUS_TYPES_FK = any (?)
+  -- array[2047, 2041, 2042, 2043, 2044, 2045, 2046]
 sql, executed 1x:
-  select transition0_.E_C_R_F_STATUS_TYPES_FK, transition0_.TRANSITIONS_FK, ecrfstatus1_.{14 columns}
-  from ecrf_status_transition transition0_
-  inner join ecrf_status_type ecrfstatus1_ on transition0_.TRANSITIONS_FK=ecrfstatus1_.ID
-  where transition0_.E_C_R_F_STATUS_TYPES_FK in (?, ?, ?, ?, ?, ?, ?)
-  -- 2041, 2042, 2043, 2044, 2045, 2046, 2047
+  select t1_0.E_C_R_F_STATUS_TYPES_FK,t1_1.{14 columns}
+  from ecrf_status_transition t1_0
+  join ecrf_status_type t1_1 on t1_1.ID=t1_0.TRANSITIONS_FK
+  where t1_0.E_C_R_F_STATUS_TYPES_FK = any (?)
+  -- array[2045, 2041, 2042, 2043, 2044, 2046, 2047]
 sql, executed 1x:
-  select count(*) as y0_
-  from ecrf_status_entry this_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on this_.LIST_ENTRY_FK=probandlis1_.ID
-  where this_.STATUS_FK in (?) and probandlis1_.TRIAL_FK in (select signTeamMember_.TRIAL_FK as y0_
-  from TEAM_MEMBER signTeamMember_
-  where signTeamMember_.STAFF_FK=? and signTeamMember_.SIGN=?) and probandlis1_.TRIAL_FK=?
+  select count(*)
+  from ecrf_status_entry eei1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=eei1_0.LIST_ENTRY_FK
+  where eei1_0.STATUS_FK in (?) and le1_0.TRIAL_FK in (select tmi1_0.TRIAL_FK
+  from TEAM_MEMBER tmi1_0
+  where tmi1_0.STAFF_FK=? and tmi1_0.SIGN=?) and le1_0.TRIAL_FK=?
   -- 2045, 141, true, 321
 sql, executed 1x:
-  select this_.{12 columns}, probandlis1_.{13 columns}
-  from ecrf_status_entry this_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on this_.LIST_ENTRY_FK=probandlis1_.ID
-  where this_.STATUS_FK in (?) and probandlis1_.TRIAL_FK in (select signTeamMember_.TRIAL_FK as y0_
-  from TEAM_MEMBER signTeamMember_
-  where signTeamMember_.STAFF_FK=? and signTeamMember_.SIGN=?) and probandlis1_.TRIAL_FK=?
-  order by this_.MODIFIED_TIMESTAMP asc, this_.ID asc
-  limit ?
-  offset ?
+  select eei1_0.{12 columns},le1_0.{13 columns}
+  from ecrf_status_entry eei1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=eei1_0.LIST_ENTRY_FK
+  where eei1_0.STATUS_FK in (?) and le1_0.TRIAL_FK in (select tmi1_0.TRIAL_FK
+  from TEAM_MEMBER tmi1_0
+  where tmi1_0.STAFF_FK=? and tmi1_0.SIGN=?) and le1_0.TRIAL_FK=?
+  order by eei1_0.MODIFIED_TIMESTAMP,eei1_0.ID
+  offset ? rows
+  fetch first ? rows only
   -- 2045, 141, true, 321, 1, 1
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID=?
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID=?
   -- 1401
 
 == findToSign: site of the proband
 count: 1
 ECRFStatusEntry in this order: 2510
 sql, executed 1x:
-  select this_.{14 columns}
-  from ecrf_status_type this_
+  select eti1_0.{14 columns}
+  from ecrf_status_type eti1_0
 sql, executed 1x:
-  select actions0_.E_C_R_F_STATUS_TYPES_FK, actions0_.ACTIONS_FK, ecrfstatus1_.ID, ecrfstatus1_.ACTION
-  from ecrf_status_type_action actions0_
-  inner join ecrf_status_action ecrfstatus1_ on actions0_.ACTIONS_FK=ecrfstatus1_.ID
-  where actions0_.E_C_R_F_STATUS_TYPES_FK in (?, ?, ?, ?, ?, ?, ?)
-  -- 2041, 2042, 2043, 2044, 2045, 2046, 2047
+  select a1_0.E_C_R_F_STATUS_TYPES_FK,a1_1.ID,a1_1.ACTION
+  from ecrf_status_type_action a1_0
+  join ecrf_status_action a1_1 on a1_1.ID=a1_0.ACTIONS_FK
+  where a1_0.E_C_R_F_STATUS_TYPES_FK = any (?)
+  -- array[2047, 2041, 2042, 2043, 2044, 2045, 2046]
 sql, executed 1x:
-  select transition0_.E_C_R_F_STATUS_TYPES_FK, transition0_.TRANSITIONS_FK, ecrfstatus1_.{14 columns}
-  from ecrf_status_transition transition0_
-  inner join ecrf_status_type ecrfstatus1_ on transition0_.TRANSITIONS_FK=ecrfstatus1_.ID
-  where transition0_.E_C_R_F_STATUS_TYPES_FK in (?, ?, ?, ?, ?, ?, ?)
-  -- 2041, 2042, 2043, 2044, 2045, 2046, 2047
+  select t1_0.E_C_R_F_STATUS_TYPES_FK,t1_1.{14 columns}
+  from ecrf_status_transition t1_0
+  join ecrf_status_type t1_1 on t1_1.ID=t1_0.TRANSITIONS_FK
+  where t1_0.E_C_R_F_STATUS_TYPES_FK = any (?)
+  -- array[2045, 2041, 2042, 2043, 2044, 2046, 2047]
 sql, executed 1x:
-  select this_.{12 columns}, probandlis1_.{13 columns}, probandimp2_.{18 columns}
-  from ecrf_status_entry this_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on this_.LIST_ENTRY_FK=probandlis1_.ID
-  inner join PROBAND probandimp2_ on probandlis1_.PROBAND_FK=probandimp2_.ID
-  where this_.STATUS_FK in (?) and probandlis1_.TRIAL_FK in (select signTeamMember_.TRIAL_FK as y0_
-  from TEAM_MEMBER signTeamMember_
-  where signTeamMember_.STAFF_FK=? and signTeamMember_.SIGN=?) and probandimp2_.DEPARTMENT_FK=?
-  order by this_.ID asc
+  select eei1_0.{12 columns},le1_0.{13 columns},p1_0.{18 columns}
+  from ecrf_status_entry eei1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=eei1_0.LIST_ENTRY_FK
+  join PROBAND p1_0 on p1_0.ID=le1_0.PROBAND_FK
+  where eei1_0.STATUS_FK in (?) and le1_0.TRIAL_FK in (select tmi1_0.TRIAL_FK
+  from TEAM_MEMBER tmi1_0
+  where tmi1_0.STAFF_FK=? and tmi1_0.SIGN=?) and p1_0.DEPARTMENT_FK=?
+  order by eei1_0.ID
   -- 2045, 141, true, 102
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID=?
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID=?
   -- 1408
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1108
 
 == findToSign: trial, site of the proband
@@ -454,270 +454,270 @@ count: 1
 ECRFStatusEntry in this order: 2508
 row count: 1
 sql, executed 1x:
-  select this_.{14 columns}
-  from ecrf_status_type this_
+  select eti1_0.{14 columns}
+  from ecrf_status_type eti1_0
 sql, executed 1x:
-  select actions0_.E_C_R_F_STATUS_TYPES_FK, actions0_.ACTIONS_FK, ecrfstatus1_.ID, ecrfstatus1_.ACTION
-  from ecrf_status_type_action actions0_
-  inner join ecrf_status_action ecrfstatus1_ on actions0_.ACTIONS_FK=ecrfstatus1_.ID
-  where actions0_.E_C_R_F_STATUS_TYPES_FK in (?, ?, ?, ?, ?, ?, ?)
-  -- 2041, 2042, 2043, 2044, 2045, 2046, 2047
+  select a1_0.E_C_R_F_STATUS_TYPES_FK,a1_1.ID,a1_1.ACTION
+  from ecrf_status_type_action a1_0
+  join ecrf_status_action a1_1 on a1_1.ID=a1_0.ACTIONS_FK
+  where a1_0.E_C_R_F_STATUS_TYPES_FK = any (?)
+  -- array[2047, 2041, 2042, 2043, 2044, 2045, 2046]
 sql, executed 1x:
-  select transition0_.E_C_R_F_STATUS_TYPES_FK, transition0_.TRANSITIONS_FK, ecrfstatus1_.{14 columns}
-  from ecrf_status_transition transition0_
-  inner join ecrf_status_type ecrfstatus1_ on transition0_.TRANSITIONS_FK=ecrfstatus1_.ID
-  where transition0_.E_C_R_F_STATUS_TYPES_FK in (?, ?, ?, ?, ?, ?, ?)
-  -- 2041, 2042, 2043, 2044, 2045, 2046, 2047
+  select t1_0.E_C_R_F_STATUS_TYPES_FK,t1_1.{14 columns}
+  from ecrf_status_transition t1_0
+  join ecrf_status_type t1_1 on t1_1.ID=t1_0.TRANSITIONS_FK
+  where t1_0.E_C_R_F_STATUS_TYPES_FK = any (?)
+  -- array[2045, 2041, 2042, 2043, 2044, 2046, 2047]
 sql, executed 1x:
-  select count(*) as y0_
-  from ecrf_status_entry this_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on this_.LIST_ENTRY_FK=probandlis1_.ID
-  inner join PROBAND probandimp2_ on probandlis1_.PROBAND_FK=probandimp2_.ID
-  where this_.STATUS_FK in (?) and probandlis1_.TRIAL_FK in (select signTeamMember_.TRIAL_FK as y0_
-  from TEAM_MEMBER signTeamMember_
-  where signTeamMember_.STAFF_FK=? and signTeamMember_.SIGN=?) and probandlis1_.TRIAL_FK=? and probandimp2_.DEPARTMENT_FK=?
+  select count(*)
+  from ecrf_status_entry eei1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=eei1_0.LIST_ENTRY_FK
+  join PROBAND p1_0 on p1_0.ID=le1_0.PROBAND_FK
+  where eei1_0.STATUS_FK in (?) and le1_0.TRIAL_FK in (select tmi1_0.TRIAL_FK
+  from TEAM_MEMBER tmi1_0
+  where tmi1_0.STAFF_FK=? and tmi1_0.SIGN=?) and le1_0.TRIAL_FK=? and p1_0.DEPARTMENT_FK=?
   -- 2045, 141, true, 322, 101
 sql, executed 1x:
-  select this_.{12 columns}, probandlis1_.{13 columns}, probandimp2_.{18 columns}
-  from ecrf_status_entry this_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on this_.LIST_ENTRY_FK=probandlis1_.ID
-  inner join PROBAND probandimp2_ on probandlis1_.PROBAND_FK=probandimp2_.ID
-  where this_.STATUS_FK in (?) and probandlis1_.TRIAL_FK in (select signTeamMember_.TRIAL_FK as y0_
-  from TEAM_MEMBER signTeamMember_
-  where signTeamMember_.STAFF_FK=? and signTeamMember_.SIGN=?) and probandlis1_.TRIAL_FK=? and probandimp2_.DEPARTMENT_FK=?
-  order by probandimp2_.ID asc, this_.ID asc
+  select eei1_0.{12 columns},le1_0.{13 columns},p1_0.{18 columns}
+  from ecrf_status_entry eei1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=eei1_0.LIST_ENTRY_FK
+  join PROBAND p1_0 on p1_0.ID=le1_0.PROBAND_FK
+  where eei1_0.STATUS_FK in (?) and le1_0.TRIAL_FK in (select tmi1_0.TRIAL_FK
+  from TEAM_MEMBER tmi1_0
+  where tmi1_0.STAFF_FK=? and tmi1_0.SIGN=?) and le1_0.TRIAL_FK=? and p1_0.DEPARTMENT_FK=?
+  order by p1_0.ID,eei1_0.ID
   -- 2045, 141, true, 322, 101
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID=?
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID=?
   -- 1407
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1101
 
 == findTrialProgressStatusRows: all
 count: 11
 in any order: (1301, 401, 1001, 2101, 2011, 2045, true, 2026-04-09 08:00:00.000, null) (1301, 401, 1001, 2101, 2012, 2041, false, 2026-04-08 08:00:00.000, null) (1301, 401, 1001, 2102, 2011, 2045, true, 2026-04-06 08:00:00.000, 1) (1301, 401, 1001, 2102, 2011, 2046, true, 2026-04-07 08:00:00.000, 0) (1301, 401, 1001, 2104, null, 2043, true, 2026-04-10 08:00:00.000, null) (1302, 402, 1002, 2101, 2011, 2045, true, 2026-04-04 08:00:00.000, null) (1302, 402, 1002, 2104, null, 2042, true, 2026-04-05 08:00:00.000, null) (1306, 403, 1009, 2103, null, 2044, true, 2026-04-02 08:00:00.000, null) (1307, 404, 1001, 2105, 2013, 2045, true, 2026-04-03 08:00:00.000, null) (1308, null, 1008, 2105, 2013, 2045, true, 2026-04-01 08:00:00.000, null) (1308, null, 1008, 2107, null, 2047, true, 2026-03-31 08:00:00.000, null)
 sql, executed 1x:
-  select listentry1_.ID as y0_, listentryg2_.ID as y1_, proband3_.ID as y2_, ecrf4_.ID as y3_, visit5_.ID as y4_, statustype6_.ID as y5_, statustype6_.DONE as y6_, this_.MODIFIED_TIMESTAMP as y7_, this_.REPEAT_INDEX as y8_
-  from ecrf_status_entry this_
-  inner join PROBAND_LIST_ENTRY listentry1_ on this_.LIST_ENTRY_FK=listentry1_.ID
-  inner join PROBAND proband3_ on listentry1_.PROBAND_FK=proband3_.ID
-  left outer join PROBAND_GROUP listentryg2_ on listentry1_.GROUP_FK=listentryg2_.ID
-  inner join ecrf_status_type statustype6_ on this_.STATUS_FK=statustype6_.ID
-  inner join ecrf ecrf4_ on this_.ECRF_FK=ecrf4_.ID
-  left outer join VISIT visit5_ on this_.VISIT_FK=visit5_.ID
-  where exists (select 1
-  from ecrf_status_entry
-  where listentry1_.ID=LIST_ENTRY_FK)
+  select le1_0.ID,g1_0.ID,p1_0.ID,e1_0.ID,v1_0.ID,s1_0.ID,s1_0.DONE,eei1_0.MODIFIED_TIMESTAMP,eei1_0.REPEAT_INDEX
+  from ecrf_status_entry eei1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=eei1_0.LIST_ENTRY_FK
+  join PROBAND p1_0 on p1_0.ID=le1_0.PROBAND_FK
+  left join PROBAND_GROUP g1_0 on g1_0.ID=le1_0.GROUP_FK
+  join ecrf_status_type s1_0 on s1_0.ID=eei1_0.STATUS_FK
+  join ecrf e1_0 on e1_0.ID=eei1_0.ECRF_FK
+  left join VISIT v1_0 on v1_0.ID=eei1_0.VISIT_FK
+  where exists(select 1
+  from ecrf_status_entry ese1_0
+  where le1_0.ID=ese1_0.LIST_ENTRY_FK)
 
 == findTrialProgressStatusRows: trial
 count: 8
 in any order: (1301, 401, 1001, 2101, 2011, 2045, true, 2026-04-09 08:00:00.000, null) (1301, 401, 1001, 2101, 2012, 2041, false, 2026-04-08 08:00:00.000, null) (1301, 401, 1001, 2102, 2011, 2045, true, 2026-04-06 08:00:00.000, 1) (1301, 401, 1001, 2102, 2011, 2046, true, 2026-04-07 08:00:00.000, 0) (1301, 401, 1001, 2104, null, 2043, true, 2026-04-10 08:00:00.000, null) (1302, 402, 1002, 2101, 2011, 2045, true, 2026-04-04 08:00:00.000, null) (1302, 402, 1002, 2104, null, 2042, true, 2026-04-05 08:00:00.000, null) (1306, 403, 1009, 2103, null, 2044, true, 2026-04-02 08:00:00.000, null)
 sql, executed 1x:
-  select listentry1_.ID as y0_, listentryg2_.ID as y1_, proband3_.ID as y2_, ecrf4_.ID as y3_, visit5_.ID as y4_, statustype6_.ID as y5_, statustype6_.DONE as y6_, this_.MODIFIED_TIMESTAMP as y7_, this_.REPEAT_INDEX as y8_
-  from ecrf_status_entry this_
-  inner join PROBAND_LIST_ENTRY listentry1_ on this_.LIST_ENTRY_FK=listentry1_.ID
-  inner join PROBAND proband3_ on listentry1_.PROBAND_FK=proband3_.ID
-  left outer join PROBAND_GROUP listentryg2_ on listentry1_.GROUP_FK=listentryg2_.ID
-  inner join ecrf_status_type statustype6_ on this_.STATUS_FK=statustype6_.ID
-  inner join ecrf ecrf4_ on this_.ECRF_FK=ecrf4_.ID
-  left outer join VISIT visit5_ on this_.VISIT_FK=visit5_.ID
-  where listentry1_.TRIAL_FK=? and exists (select 1
-  from ecrf_status_entry
-  where listentry1_.ID=LIST_ENTRY_FK)
+  select le1_0.ID,g1_0.ID,p1_0.ID,e1_0.ID,v1_0.ID,s1_0.ID,s1_0.DONE,eei1_0.MODIFIED_TIMESTAMP,eei1_0.REPEAT_INDEX
+  from ecrf_status_entry eei1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=eei1_0.LIST_ENTRY_FK
+  join PROBAND p1_0 on p1_0.ID=le1_0.PROBAND_FK
+  left join PROBAND_GROUP g1_0 on g1_0.ID=le1_0.GROUP_FK
+  join ecrf_status_type s1_0 on s1_0.ID=eei1_0.STATUS_FK
+  join ecrf e1_0 on e1_0.ID=eei1_0.ECRF_FK
+  left join VISIT v1_0 on v1_0.ID=eei1_0.VISIT_FK
+  where le1_0.TRIAL_FK=? and exists(select 1
+  from ecrf_status_entry ese1_0
+  where le1_0.ID=ese1_0.LIST_ENTRY_FK)
   -- 321
 
 == findTrialProgressStatusRows: trial, department
 count: 1
 in any order: (1307, 404, 1001, 2105, 2013, 2045, true, 2026-04-03 08:00:00.000, null)
 sql, executed 1x:
-  select listentry1_.ID as y0_, listentryg2_.ID as y1_, proband3_.ID as y2_, ecrf4_.ID as y3_, visit5_.ID as y4_, statustype6_.ID as y5_, statustype6_.DONE as y6_, this_.MODIFIED_TIMESTAMP as y7_, this_.REPEAT_INDEX as y8_
-  from ecrf_status_entry this_
-  inner join PROBAND_LIST_ENTRY listentry1_ on this_.LIST_ENTRY_FK=listentry1_.ID
-  inner join PROBAND proband3_ on listentry1_.PROBAND_FK=proband3_.ID
-  left outer join PROBAND_GROUP listentryg2_ on listentry1_.GROUP_FK=listentryg2_.ID
-  inner join ecrf_status_type statustype6_ on this_.STATUS_FK=statustype6_.ID
-  inner join ecrf ecrf4_ on this_.ECRF_FK=ecrf4_.ID
-  left outer join VISIT visit5_ on this_.VISIT_FK=visit5_.ID
-  where listentry1_.TRIAL_FK=? and exists (select 1
-  from ecrf_status_entry
-  where listentry1_.ID=LIST_ENTRY_FK) and proband3_.DEPARTMENT_FK=?
+  select le1_0.ID,g1_0.ID,p1_0.ID,e1_0.ID,v1_0.ID,s1_0.ID,s1_0.DONE,eei1_0.MODIFIED_TIMESTAMP,eei1_0.REPEAT_INDEX
+  from ecrf_status_entry eei1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=eei1_0.LIST_ENTRY_FK
+  join PROBAND p1_0 on p1_0.ID=le1_0.PROBAND_FK
+  left join PROBAND_GROUP g1_0 on g1_0.ID=le1_0.GROUP_FK
+  join ecrf_status_type s1_0 on s1_0.ID=eei1_0.STATUS_FK
+  join ecrf e1_0 on e1_0.ID=eei1_0.ECRF_FK
+  left join VISIT v1_0 on v1_0.ID=eei1_0.VISIT_FK
+  where le1_0.TRIAL_FK=? and exists(select 1
+  from ecrf_status_entry ese1_0
+  where le1_0.ID=ese1_0.LIST_ENTRY_FK) and p1_0.DEPARTMENT_FK=?
   -- 322, 101
 
 == findTrialProgressStatusRows: department
 count: 2
 in any order: (1308, null, 1008, 2105, 2013, 2045, true, 2026-04-01 08:00:00.000, null) (1308, null, 1008, 2107, null, 2047, true, 2026-03-31 08:00:00.000, null)
 sql, executed 1x:
-  select listentry1_.ID as y0_, listentryg2_.ID as y1_, proband3_.ID as y2_, ecrf4_.ID as y3_, visit5_.ID as y4_, statustype6_.ID as y5_, statustype6_.DONE as y6_, this_.MODIFIED_TIMESTAMP as y7_, this_.REPEAT_INDEX as y8_
-  from ecrf_status_entry this_
-  inner join PROBAND_LIST_ENTRY listentry1_ on this_.LIST_ENTRY_FK=listentry1_.ID
-  inner join PROBAND proband3_ on listentry1_.PROBAND_FK=proband3_.ID
-  left outer join PROBAND_GROUP listentryg2_ on listentry1_.GROUP_FK=listentryg2_.ID
-  inner join ecrf_status_type statustype6_ on this_.STATUS_FK=statustype6_.ID
-  inner join ecrf ecrf4_ on this_.ECRF_FK=ecrf4_.ID
-  left outer join VISIT visit5_ on this_.VISIT_FK=visit5_.ID
-  where exists (select 1
-  from ecrf_status_entry
-  where listentry1_.ID=LIST_ENTRY_FK) and proband3_.DEPARTMENT_FK=?
+  select le1_0.ID,g1_0.ID,p1_0.ID,e1_0.ID,v1_0.ID,s1_0.ID,s1_0.DONE,eei1_0.MODIFIED_TIMESTAMP,eei1_0.REPEAT_INDEX
+  from ecrf_status_entry eei1_0
+  join PROBAND_LIST_ENTRY le1_0 on le1_0.ID=eei1_0.LIST_ENTRY_FK
+  join PROBAND p1_0 on p1_0.ID=le1_0.PROBAND_FK
+  left join PROBAND_GROUP g1_0 on g1_0.ID=le1_0.GROUP_FK
+  join ecrf_status_type s1_0 on s1_0.ID=eei1_0.STATUS_FK
+  join ecrf e1_0 on e1_0.ID=eei1_0.ECRF_FK
+  left join VISIT v1_0 on v1_0.ID=eei1_0.VISIT_FK
+  where exists(select 1
+  from ecrf_status_entry ese1_0
+  where le1_0.ID=ese1_0.LIST_ENTRY_FK) and p1_0.DEPARTMENT_FK=?
   -- 102
 
 == getCountByListEntryEcrf: all
 value: 11
 sql, executed 1x:
-  select count(*) as y0_
-  from ecrf_status_entry this_
+  select count(*)
+  from ecrf_status_entry eei1_0
 
 == getCountByListEntryEcrf: list entry, eCRF, all visits
 value: 2
 sql, executed 1x:
-  select count(*) as y0_
-  from ecrf_status_entry this_
-  where this_.LIST_ENTRY_FK=? and this_.ECRF_FK=?
+  select count(*)
+  from ecrf_status_entry eei1_0
+  where eei1_0.LIST_ENTRY_FK=? and eei1_0.ECRF_FK=?
   -- 1301, 2101
 
 == getCountByListEntryEcrf: eCRF, status
 value: 2
 sql, executed 1x:
-  select count(*) as y0_
-  from ecrf_status_entry this_
-  inner join ecrf_status_type ecrfstatus1_ on this_.STATUS_FK=ecrfstatus1_.ID
-  where this_.ECRF_FK=? and ecrfstatus1_.ID = ?
+  select count(*)
+  from ecrf_status_entry eei1_0
+  join ecrf_status_type s1_0 on s1_0.ID=eei1_0.STATUS_FK
+  where eei1_0.ECRF_FK=? and s1_0.ID=?
   -- 2101, 2045
 
 == getCountByListEntryEcrf: list entry, value lockdown, verified
 value: 1
 sql, executed 1x:
-  select count(*) as y0_
-  from ecrf_status_entry this_
-  inner join ecrf_status_type ecrfstatus1_ on this_.STATUS_FK=ecrfstatus1_.ID
-  where this_.LIST_ENTRY_FK=? and ecrfstatus1_.VALUE_LOCKDOWN=? and ecrfstatus1_.VERIFIED=?
+  select count(*)
+  from ecrf_status_entry eei1_0
+  join ecrf_status_type s1_0 on s1_0.ID=eei1_0.STATUS_FK
+  where eei1_0.LIST_ENTRY_FK=? and s1_0.VALUE_LOCKDOWN=? and s1_0.VERIFIED=?
   -- 1301, true, true
 
 == getCountByListEntryEcrfVisit: all
 value: 11
 sql, executed 1x:
-  select count(*) as y0_
-  from ecrf_status_entry this_
+  select count(*)
+  from ecrf_status_entry eei1_0
 
 == getCountByListEntryEcrfVisit: list entry
 value: 5
 sql, executed 1x:
-  select count(*) as y0_
-  from ecrf_status_entry this_
-  where this_.LIST_ENTRY_FK=?
+  select count(*)
+  from ecrf_status_entry eei1_0
+  where eei1_0.LIST_ENTRY_FK=?
   -- 1301
 
 == getCountByListEntryEcrfVisit: eCRF without visit
 value: 2
 sql, executed 1x:
-  select count(*) as y0_
-  from ecrf_status_entry this_
-  where this_.ECRF_FK=? and this_.VISIT_FK is null
+  select count(*)
+  from ecrf_status_entry eei1_0
+  where eei1_0.ECRF_FK=? and eei1_0.VISIT_FK is null
   -- 2104
 
 == getCountByListEntryEcrfVisit: eCRF, visit, all repeat indexes
 value: 2
 sql, executed 1x:
-  select count(*) as y0_
-  from ecrf_status_entry this_
-  where this_.LIST_ENTRY_FK=? and this_.ECRF_FK=? and this_.VISIT_FK=?
+  select count(*)
+  from ecrf_status_entry eei1_0
+  where eei1_0.LIST_ENTRY_FK=? and eei1_0.ECRF_FK=? and eei1_0.VISIT_FK=?
   -- 1301, 2102, 2011
 
 == getCountByListEntryEcrfVisit: eCRF, visit, repeat index
 value: 1
 sql, executed 1x:
-  select count(*) as y0_
-  from ecrf_status_entry this_
-  where this_.LIST_ENTRY_FK=? and this_.ECRF_FK=? and this_.VISIT_FK=? and this_.REPEAT_INDEX=?
+  select count(*)
+  from ecrf_status_entry eei1_0
+  where eei1_0.LIST_ENTRY_FK=? and eei1_0.ECRF_FK=? and eei1_0.VISIT_FK=? and eei1_0.REPEAT_INDEX=?
   -- 1301, 2102, 2011, 1
 
 == getCountByListEntryEcrfVisit: status
 value: 2
 sql, executed 1x:
-  select count(*) as y0_
-  from ecrf_status_entry this_
-  inner join ecrf_status_type ecrfstatus1_ on this_.STATUS_FK=ecrfstatus1_.ID
-  where this_.LIST_ENTRY_FK=? and ecrfstatus1_.ID = ?
+  select count(*)
+  from ecrf_status_entry eei1_0
+  join ecrf_status_type s1_0 on s1_0.ID=eei1_0.STATUS_FK
+  where eei1_0.LIST_ENTRY_FK=? and s1_0.ID=?
   -- 1301, 2045
 
 == getCountByListEntryEcrfVisit: value lockdown
 value: 1
 sql, executed 1x:
-  select count(*) as y0_
-  from ecrf_status_entry this_
-  inner join ecrf_status_type ecrfstatus1_ on this_.STATUS_FK=ecrfstatus1_.ID
-  where this_.LIST_ENTRY_FK=? and ecrfstatus1_.VALUE_LOCKDOWN=?
+  select count(*)
+  from ecrf_status_entry eei1_0
+  join ecrf_status_type s1_0 on s1_0.ID=eei1_0.STATUS_FK
+  where eei1_0.LIST_ENTRY_FK=? and s1_0.VALUE_LOCKDOWN=?
   -- 1301, true
 
 == getCountByListEntryEcrfVisit: not done
 value: 1
 sql, executed 1x:
-  select count(*) as y0_
-  from ecrf_status_entry this_
-  inner join ecrf_status_type ecrfstatus1_ on this_.STATUS_FK=ecrfstatus1_.ID
-  where this_.LIST_ENTRY_FK=? and ecrfstatus1_.DONE=?
+  select count(*)
+  from ecrf_status_entry eei1_0
+  join ecrf_status_type s1_0 on s1_0.ID=eei1_0.STATUS_FK
+  where eei1_0.LIST_ENTRY_FK=? and s1_0.DONE=?
   -- 1301, false
 
 == getCountByListEntryEcrfVisit: validated
 value: 4
 sql, executed 1x:
-  select count(*) as y0_
-  from ecrf_status_entry this_
-  inner join ecrf_status_type ecrfstatus1_ on this_.STATUS_FK=ecrfstatus1_.ID
-  where this_.LIST_ENTRY_FK=? and ecrfstatus1_.VALIDATED=?
+  select count(*)
+  from ecrf_status_entry eei1_0
+  join ecrf_status_type s1_0 on s1_0.ID=eei1_0.STATUS_FK
+  where eei1_0.LIST_ENTRY_FK=? and s1_0.VALIDATED=?
   -- 1301, true
 
 == getCountByListEntryEcrfVisit: not in review
 value: 2
 sql, executed 1x:
-  select count(*) as y0_
-  from ecrf_status_entry this_
-  inner join ecrf_status_type ecrfstatus1_ on this_.STATUS_FK=ecrfstatus1_.ID
-  where this_.LIST_ENTRY_FK=? and ecrfstatus1_.REVIEW=?
+  select count(*)
+  from ecrf_status_entry eei1_0
+  join ecrf_status_type s1_0 on s1_0.ID=eei1_0.STATUS_FK
+  where eei1_0.LIST_ENTRY_FK=? and s1_0.REVIEW=?
   -- 1301, false
 
 == getCountByListEntryEcrfVisit: verified
 value: 3
 sql, executed 1x:
-  select count(*) as y0_
-  from ecrf_status_entry this_
-  inner join ecrf_status_type ecrfstatus1_ on this_.STATUS_FK=ecrfstatus1_.ID
-  where this_.LIST_ENTRY_FK=? and ecrfstatus1_.VERIFIED=?
+  select count(*)
+  from ecrf_status_entry eei1_0
+  join ecrf_status_type s1_0 on s1_0.ID=eei1_0.STATUS_FK
+  where eei1_0.LIST_ENTRY_FK=? and s1_0.VERIFIED=?
   -- 1301, true
 
 == getMaxRepeatIndex: visit
 value: 1
 sql, executed 1x:
-  select max(this_.REPEAT_INDEX) as y0_
-  from ecrf_status_entry this_
-  where this_.ECRF_FK=? and this_.VISIT_FK=?
+  select max(eei1_0.REPEAT_INDEX)
+  from ecrf_status_entry eei1_0
+  where eei1_0.ECRF_FK=? and eei1_0.VISIT_FK=?
   -- 2102, 2011
 
 == getMaxRepeatIndex: list entry, visit
 value: 1
 sql, executed 1x:
-  select max(this_.REPEAT_INDEX) as y0_
-  from ecrf_status_entry this_
-  where this_.LIST_ENTRY_FK=? and this_.ECRF_FK=? and this_.VISIT_FK=?
+  select max(eei1_0.REPEAT_INDEX)
+  from ecrf_status_entry eei1_0
+  where eei1_0.LIST_ENTRY_FK=? and eei1_0.ECRF_FK=? and eei1_0.VISIT_FK=?
   -- 1301, 2102, 2011
 
 == getMaxRepeatIndex: list entry without entries
 value: null
 sql, executed 1x:
-  select max(this_.REPEAT_INDEX) as y0_
-  from ecrf_status_entry this_
-  where this_.LIST_ENTRY_FK=? and this_.ECRF_FK=? and this_.VISIT_FK=?
+  select max(eei1_0.REPEAT_INDEX)
+  from ecrf_status_entry eei1_0
+  where eei1_0.LIST_ENTRY_FK=? and eei1_0.ECRF_FK=? and eei1_0.VISIT_FK=?
   -- 1302, 2102, 2011
 
 == getMaxRepeatIndex: not repeatable, no visit
 value: null
 sql, executed 1x:
-  select max(this_.REPEAT_INDEX) as y0_
-  from ecrf_status_entry this_
-  where this_.LIST_ENTRY_FK=? and this_.ECRF_FK=? and this_.VISIT_FK is null
+  select max(eei1_0.REPEAT_INDEX)
+  from ecrf_status_entry eei1_0
+  where eei1_0.LIST_ENTRY_FK=? and eei1_0.ECRF_FK=? and eei1_0.VISIT_FK is null
   -- 1301, 2104
 

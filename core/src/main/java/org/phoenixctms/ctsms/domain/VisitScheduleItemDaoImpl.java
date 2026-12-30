@@ -21,26 +21,26 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 
-import org.hibernate.Criteria;
-import org.hibernate.Hibernate;
-import org.hibernate.criterion.CriteriaSpecification;
-import org.hibernate.criterion.Junction;
-import org.hibernate.criterion.MatchMode;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projection;
-import org.hibernate.criterion.ProjectionList;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
-import org.hibernate.loader.criteria.CriteriaQueryTranslator;
+import org.hibernate.type.StandardBasicTypes;
 import org.phoenixctms.ctsms.compare.VisitScheduleItemComparator;
 import org.phoenixctms.ctsms.enumeration.VariablePeriod;
 import org.phoenixctms.ctsms.enumeration.VisitScheduleDateMode;
 import org.phoenixctms.ctsms.query.CategoryCriterion;
 import org.phoenixctms.ctsms.query.CategoryCriterion.EmptyPrefixModes;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
-import org.phoenixctms.ctsms.query.SQLProjection;
-import org.phoenixctms.ctsms.query.SqlOrder;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaSpecification;
+import org.phoenixctms.ctsms.query.criteria.Criterion;
+import org.phoenixctms.ctsms.query.criteria.Junction;
+import org.phoenixctms.ctsms.query.criteria.MatchMode;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Projection;
+import org.phoenixctms.ctsms.query.criteria.ProjectionList;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.SqlOrder;
+import org.phoenixctms.ctsms.query.criteria.SqlProjection;
 import org.phoenixctms.ctsms.util.AssociationPath;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.CoreUtil;
@@ -132,7 +132,7 @@ public class VisitScheduleItemDaoImpl
 		return null;
 	}
 
-	private static final void applyTrialGroupVisitCriterions(org.hibernate.Criteria visitScheduleItemCriteria, Long trialId, Long groupId, Long visitId) {
+	private static final void applyTrialGroupVisitCriterions(Criteria visitScheduleItemCriteria, Long trialId, Long groupId, Long visitId) {
 		if (trialId != null) {
 			visitScheduleItemCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
@@ -148,7 +148,7 @@ public class VisitScheduleItemDaoImpl
 		}
 	}
 
-	private static final void applyTrialGroupVisitTokenCriterions(org.hibernate.Criteria visitScheduleItemCriteria, Long trialId, Long groupId, Long visitId, String token) {
+	private static final void applyTrialGroupVisitTokenCriterions(Criteria visitScheduleItemCriteria, Long trialId, Long groupId, Long visitId, String token) {
 		applyTrialGroupVisitCriterions(visitScheduleItemCriteria, trialId, groupId, visitId);
 		if (token != null && token.length() > 0) {
 			visitScheduleItemCriteria.add(Restrictions.eq("token", token));
@@ -177,36 +177,36 @@ public class VisitScheduleItemDaoImpl
 		return sb.toString();
 	}
 
-	private org.hibernate.Criteria createVisitScheduleItemCriteria(String alias) {
-		org.hibernate.Criteria visitScheduleItemCriteria;
+	private Criteria createVisitScheduleItemCriteria(String alias) {
+		Criteria visitScheduleItemCriteria;
 		if (alias != null && alias.length() > 0) {
-			visitScheduleItemCriteria = this.getSession().createCriteria(VisitScheduleItem.class, alias);
+			visitScheduleItemCriteria = this.createCriteria(VisitScheduleItem.class, alias);
 		} else {
-			visitScheduleItemCriteria = this.getSession().createCriteria(VisitScheduleItem.class);
+			visitScheduleItemCriteria = this.createCriteria(VisitScheduleItem.class);
 		}
 		return visitScheduleItemCriteria;
 	}
 
-	private static LinkedHashMap<String, Projection> applyExpandDateModeCriterions(org.hibernate.Criteria visitScheduleItemCriteria, Long probandId, Long probandDepartmentId,
+	private static LinkedHashMap<String, Projection> applyExpandDateModeCriterions(Criteria visitScheduleItemCriteria, Long probandId, Long probandDepartmentId,
 			Timestamp from, Timestamp to,
-			org.hibernate.criterion.Criterion or, SubCriteriaMap criteriaMap) {
+			Criterion or, SubCriteriaMap criteriaMap) {
 		// cartesian product <visitscheduleitems> x <start tag values> x <stop tag values>
-		org.hibernate.Criteria startTagCriteria = visitScheduleItemCriteria.createCriteria("startTag", CriteriaSpecification.LEFT_JOIN);
-		org.hibernate.Criteria startTagValuesCriteria = startTagCriteria.createCriteria("tagValues", "startTagValues", CriteriaSpecification.LEFT_JOIN);
-		org.hibernate.Criteria startTagValuesValueCriteria = startTagValuesCriteria.createCriteria("value",
+		Criteria startTagCriteria = visitScheduleItemCriteria.createCriteria("startTag", CriteriaSpecification.LEFT_JOIN);
+		Criteria startTagValuesCriteria = startTagCriteria.createCriteria("tagValues", "startTagValues", CriteriaSpecification.LEFT_JOIN);
+		Criteria startTagValuesValueCriteria = startTagValuesCriteria.createCriteria("value", "startTagValuesValue",
 				CriteriaSpecification.LEFT_JOIN);
-		org.hibernate.Criteria stopTagCriteria = visitScheduleItemCriteria.createCriteria("stopTag", CriteriaSpecification.LEFT_JOIN);
-		org.hibernate.Criteria stopTagValuesCriteria = stopTagCriteria.createCriteria("tagValues", "stopTagValues", CriteriaSpecification.LEFT_JOIN);
+		Criteria stopTagCriteria = visitScheduleItemCriteria.createCriteria("stopTag", CriteriaSpecification.LEFT_JOIN);
+		Criteria stopTagValuesCriteria = stopTagCriteria.createCriteria("tagValues", "stopTagValues", CriteriaSpecification.LEFT_JOIN);
 		if (criteriaMap != null) {
 			criteriaMap.registerCriteria("startTag", startTagCriteria);
 			criteriaMap.registerCriteria("stopTag", stopTagCriteria);
 		}
-		org.hibernate.Criteria stopTagValuesValueCriteria = stopTagValuesCriteria.createCriteria("value", CriteriaSpecification.LEFT_JOIN);
+		Criteria stopTagValuesValueCriteria = stopTagValuesCriteria.createCriteria("value", "stopTagValuesValue", CriteriaSpecification.LEFT_JOIN);
 		// from the cross product, remove those with start+stop values of different probands. also include rows without existing stop tag values
 		visitScheduleItemCriteria.add(CriteriaUtil.applyOr(
 				Restrictions.or(Restrictions.eqProperty("startTagValues.listEntry.id", "stopTagValues.listEntry.id"), Restrictions.isNull("stopTag.id")), or));
 		// narrow to particular proband, if given
-		org.hibernate.Criteria startTagValuesListEntryCriteria = startTagValuesCriteria.createCriteria("listEntry", "startTagValuesListEntry", CriteriaSpecification.LEFT_JOIN);
+		Criteria startTagValuesListEntryCriteria = startTagValuesCriteria.createCriteria("listEntry", "startTagValuesListEntry", CriteriaSpecification.LEFT_JOIN);
 		if (probandId != null) {
 			startTagValuesListEntryCriteria.add(CriteriaUtil.applyOr(Restrictions.or(Restrictions.isNull("proband.id"), Restrictions.eq("proband.id", probandId.longValue())), or));
 		}
@@ -219,19 +219,18 @@ public class VisitScheduleItemDaoImpl
 		visitScheduleItemCriteria
 				.add(CriteriaUtil.applyOr(Restrictions.or(Restrictions.isNull("startTagValuesListEntry.id"),
 						Restrictions.or(Restrictions.eqProperty("startTagValuesListEntry.group.id", "group.id"), Restrictions.isNull("group.id"))), or));
-		CriteriaQueryTranslator translator = CriteriaUtil.getCriteriaQueryTranslator(visitScheduleItemCriteria);
 		// prepare sql fragments:
-		String offsetSql = translator.getColumn(visitScheduleItemCriteria, "offsetSeconds");
-		String durationSql = translator.getColumn(visitScheduleItemCriteria, "duration");
-		String tagStartSql = translator.getColumn(startTagValuesValueCriteria, "timestampValue");
-		String tagStopSql = translator.getColumn(stopTagValuesValueCriteria, "timestampValue");
+		String offsetSql = visitScheduleItemCriteria.getSqlColumn("offsetSeconds");
+		String durationSql = visitScheduleItemCriteria.getSqlColumn("duration");
+		String tagStartSql = startTagValuesValueCriteria.getSqlColumn("timestampValue");
+		String tagStopSql = stopTagValuesValueCriteria.getSqlColumn("timestampValue");
 		String tagStartOffsetSql = MessageFormat.format(Settings.getString(SettingCodes.SQL_ADD_SECONDS_TERM, Bundle.SETTINGS, null),
 				tagStartSql, offsetSql);
 		String tagStopOffsetSql = MessageFormat.format(Settings.getString(SettingCodes.SQL_ADD_SECONDS_TERM, Bundle.SETTINGS, null),
 				tagStopSql, offsetSql);
 		String durationStopOffsetSql = MessageFormat.format(Settings.getString(SettingCodes.SQL_ADD_SECONDS_TERM, Bundle.SETTINGS, null),
 				tagStartOffsetSql, durationSql);
-		String probandIdSql = translator.getColumn(startTagValuesListEntryCriteria, "proband.id");
+		String probandIdSql = startTagValuesListEntryCriteria.getSqlColumn("proband");
 		// date filtering
 		Junction junction = Restrictions.disjunction();
 		if (or != null) {
@@ -252,30 +251,26 @@ public class VisitScheduleItemDaoImpl
 		}
 		visitScheduleItemCriteria.add(junction); //no stales any more
 		LinkedHashMap<String, Projection> sqlColumns = new LinkedHashMap<String, Projection>();
-		sqlColumns.put("tagStart", new SQLProjection(
+		sqlColumns.put("tagStart", Projections.sqlProjection(
 				tagStartOffsetSql + " as tagStart",
 				new String[] { "tagStart" },
-				new org.hibernate.type.Type[] { Hibernate.TIMESTAMP },
-				tagStartOffsetSql));
-		sqlColumns.put("tagStop", new SQLProjection(
+				new org.hibernate.type.BindableType[] { StandardBasicTypes.TIMESTAMP }));
+		sqlColumns.put("tagStop", Projections.sqlProjection(
 				tagStopOffsetSql + " as tagStop",
 				new String[] { "tagStop" },
-				new org.hibernate.type.Type[] { Hibernate.TIMESTAMP },
-				tagStopOffsetSql));
-		sqlColumns.put("durationStop", new SQLProjection(
+				new org.hibernate.type.BindableType[] { StandardBasicTypes.TIMESTAMP }));
+		sqlColumns.put("durationStop", Projections.sqlProjection(
 				durationStopOffsetSql + " as durationStop",
 				new String[] { "durationStop" },
-				new org.hibernate.type.Type[] { Hibernate.TIMESTAMP },
-				durationStopOffsetSql));
-		sqlColumns.put("probandId", new SQLProjection(
+				new org.hibernate.type.BindableType[] { StandardBasicTypes.TIMESTAMP }));
+		sqlColumns.put("probandId", Projections.sqlProjection(
 				probandIdSql + " as probandId",
 				new String[] { "probandId" },
-				new org.hibernate.type.Type[] { Hibernate.LONG },
-				probandIdSql));
+				new org.hibernate.type.BindableType[] { StandardBasicTypes.LONG }));
 		return sqlColumns;
 	}
 
-	private ArrayList<VisitScheduleItem> listExpandDateMode(org.hibernate.Criteria visitScheduleItemCriteria, Long probandId, Long probandDepartmentId, SubCriteriaMap criteriaMap,
+	private ArrayList<VisitScheduleItem> listExpandDateMode(Criteria visitScheduleItemCriteria, Long probandId, Long probandDepartmentId, SubCriteriaMap criteriaMap,
 			PSFVO psf,
 			boolean distinct)
 			throws Exception {
@@ -302,16 +297,15 @@ public class VisitScheduleItemDaoImpl
 		return filter;
 	}
 
-	private static void addEffectiveIntervalOrder(org.hibernate.Criteria criteria, LinkedHashMap<String, Projection> sqlColumns, PSFVO psf) {
-		CriteriaQueryTranslator translator = CriteriaUtil.getCriteriaQueryTranslator(criteria);
-		String modeSql = translator.getColumn(criteria, "mode");
-		String persistedStartSql = translator.getColumn(criteria, "start");
-		String persistedStopSql = translator.getColumn(criteria, "stop");
-		String idSql = translator.getColumn(criteria, "id");
-		String tagStartSql = ((SQLProjection) sqlColumns.get("tagStart")).getSql();
-		String tagStopSql = ((SQLProjection) sqlColumns.get("tagStop")).getSql();
-		String durationStopSql = ((SQLProjection) sqlColumns.get("durationStop")).getSql();
-		String probandIdSql = ((SQLProjection) sqlColumns.get("probandId")).getSql();
+	private static void addEffectiveIntervalOrder(Criteria criteria, LinkedHashMap<String, Projection> sqlColumns, PSFVO psf) {
+		String modeSql = criteria.getSqlColumn("mode");
+		String persistedStartSql = criteria.getSqlColumn("start");
+		String persistedStopSql = criteria.getSqlColumn("stop");
+		String idSql = criteria.getSqlColumn("id");
+		String tagStartSql = ((SqlProjection) sqlColumns.get("tagStart")).getSql();
+		String tagStopSql = ((SqlProjection) sqlColumns.get("tagStop")).getSql();
+		String durationStopSql = ((SqlProjection) sqlColumns.get("durationStop")).getSql();
+		String probandIdSql = ((SqlProjection) sqlColumns.get("probandId")).getSql();
 		boolean sortByStart = "start".equals(new AssociationPath(psf.getSortField()).getPropertyName());
 		String effectiveSql = sortByStart
 				? "(case " + modeSql
@@ -326,7 +320,7 @@ public class VisitScheduleItemDaoImpl
 		criteria.addOrder(new SqlOrder(effectiveSql + direction + ", " + idSql + direction + ", (" + probandIdSql + ")" + direction));
 	}
 
-	private static void applyDatabaseIntervalPage(org.hibernate.Criteria criteria, LinkedHashMap<String, Projection> sqlColumns, PSFVO psf, PSFVO filterPsf) {
+	private static void applyDatabaseIntervalPage(Criteria criteria, LinkedHashMap<String, Projection> sqlColumns, PSFVO psf, PSFVO filterPsf) {
 		if (psf.getUpdateRowCount()) {
 			psf.setRowCount(filterPsf.getRowCount());
 		}
@@ -339,9 +333,9 @@ public class VisitScheduleItemDaoImpl
 		}
 	}
 
-	private ArrayList<VisitScheduleItem> listExpandDateMode(org.hibernate.Criteria visitScheduleItemCriteria, Long probandId, Long probandDepartmentId, Timestamp from,
+	private ArrayList<VisitScheduleItem> listExpandDateMode(Criteria visitScheduleItemCriteria, Long probandId, Long probandDepartmentId, Timestamp from,
 			Timestamp to,
-			org.hibernate.criterion.Criterion or, SubCriteriaMap criteriaMap, PSFVO psf, boolean distinct) throws Exception {
+			Criterion or, SubCriteriaMap criteriaMap, PSFVO psf, boolean distinct) throws Exception {
 		// projection to avoid multiplebagexception and get calculated dates	
 		LinkedHashMap<String, Projection> sqlColumns = applyExpandDateModeCriterions(visitScheduleItemCriteria, probandId, probandDepartmentId, from, to, or, criteriaMap);
 		ProjectionList proj = Projections.projectionList();
@@ -438,13 +432,13 @@ public class VisitScheduleItemDaoImpl
 		return item;
 	}
 
-	private ArrayList<Object[]> listExpandDateModeProband(org.hibernate.Criteria visitScheduleItemCriteria, Long probandId, Long probandDepartmentId, SubCriteriaMap criteriaMap,
+	private ArrayList<Object[]> listExpandDateModeProband(Criteria visitScheduleItemCriteria, Long probandId, Long probandDepartmentId, SubCriteriaMap criteriaMap,
 			PSFVO psf)
 			throws Exception {
 		return listExpandDateModeProband(visitScheduleItemCriteria, probandId, probandDepartmentId, null, null, criteriaMap, psf);
 	}
 
-	private ArrayList<Object[]> listExpandDateModeProband(org.hibernate.Criteria visitScheduleItemCriteria, Long probandId, Long probandDepartmentId, Timestamp from, Timestamp to,
+	private ArrayList<Object[]> listExpandDateModeProband(Criteria visitScheduleItemCriteria, Long probandId, Long probandDepartmentId, Timestamp from, Timestamp to,
 			SubCriteriaMap criteriaMap, PSFVO psf)
 			throws Exception {
 		LinkedHashMap<String, Projection> sqlColumns = applyExpandDateModeCriterions(visitScheduleItemCriteria, probandId, probandDepartmentId, from, to, null, criteriaMap);
@@ -486,7 +480,7 @@ public class VisitScheduleItemDaoImpl
 		return result;
 	}
 
-	private HashMap<Long, ArrayList<VisitScheduleItem>> listExpandDateModeByProband(org.hibernate.Criteria visitScheduleItemCriteria, Long probandId, Long probandDepartmentId,
+	private HashMap<Long, ArrayList<VisitScheduleItem>> listExpandDateModeByProband(Criteria visitScheduleItemCriteria, Long probandId, Long probandDepartmentId,
 			Timestamp from, Timestamp to)
 			throws Exception {
 		ProjectionList proj = Projections.projectionList();
@@ -514,45 +508,45 @@ public class VisitScheduleItemDaoImpl
 		return result;
 	}
 
-	private static long countExpandDateMode(org.hibernate.Criteria visitScheduleItemCriteria, Long probandId, Long probandDepartmentId) {
+	private static long countExpandDateMode(Criteria visitScheduleItemCriteria, Long probandId, Long probandDepartmentId) {
 		return countExpandDateMode(visitScheduleItemCriteria, probandId, probandDepartmentId, null, null, null);
 	}
 
-	private static long countExpandDateMode(org.hibernate.Criteria visitScheduleItemCriteria, Long probandId, Long probandDepartmentId, Timestamp from, Timestamp to,
-			org.hibernate.criterion.Criterion or) {
+	private static long countExpandDateMode(Criteria visitScheduleItemCriteria, Long probandId, Long probandDepartmentId, Timestamp from, Timestamp to,
+			Criterion or) {
 		applyExpandDateModeCriterions(visitScheduleItemCriteria, probandId, probandDepartmentId, from, to, or, null);
 		return (Long) visitScheduleItemCriteria.setProjection(Projections.rowCount()).uniqueResult();
 	}
 
-	private static Timestamp maxStopExpandDateMode(org.hibernate.Criteria visitScheduleItemCriteria, Long probandId, Long probandDepartmentId) throws Exception {
+	private static Timestamp maxStopExpandDateMode(Criteria visitScheduleItemCriteria, Long probandId, Long probandDepartmentId) throws Exception {
 		return maxStopExpandDateMode(visitScheduleItemCriteria, probandId, probandDepartmentId, null, null, null);
 	}
 
-	private static Timestamp maxStopExpandDateMode(org.hibernate.Criteria visitScheduleItemCriteria, Long probandId, Long probandDepartmentId, Timestamp from, Timestamp to,
-			org.hibernate.criterion.Criterion or) throws Exception {
+	private static Timestamp maxStopExpandDateMode(Criteria visitScheduleItemCriteria, Long probandId, Long probandDepartmentId, Timestamp from, Timestamp to,
+			Criterion or) throws Exception {
 		ProjectionList proj = Projections.projectionList();
 		LinkedHashMap<String, Projection> sqlColumns = applyExpandDateModeCriterions(visitScheduleItemCriteria, probandId, probandDepartmentId, from, to, or, null);
 		proj.add(Projections.sqlProjection(
-				"greatest(max({alias}.stop), max(" + ((SQLProjection) sqlColumns.get("tagStop")).getSql() + "), max(" + ((SQLProjection) sqlColumns.get("durationStop")).getSql()
+				"greatest(max({alias}.stop), max(" + ((SqlProjection) sqlColumns.get("tagStop")).getSql() + "), max(" + ((SqlProjection) sqlColumns.get("durationStop")).getSql()
 						+ ")) as maxStop",
 				new String[] { "maxStop" },
-				new org.hibernate.type.Type[] { Hibernate.TIMESTAMP }));
+				new org.hibernate.type.BindableType[] { StandardBasicTypes.TIMESTAMP }));
 		visitScheduleItemCriteria.setProjection(proj);
 		return (Timestamp) visitScheduleItemCriteria.uniqueResult();
 	}
 
-	private static Timestamp minStartExpandDateMode(org.hibernate.Criteria visitScheduleItemCriteria, Long probandId, Long probandDepartmentId) throws Exception {
+	private static Timestamp minStartExpandDateMode(Criteria visitScheduleItemCriteria, Long probandId, Long probandDepartmentId) throws Exception {
 		return minStartExpandDateMode(visitScheduleItemCriteria, probandId, probandDepartmentId, null, null, null);
 	}
 
-	private static Timestamp minStartExpandDateMode(org.hibernate.Criteria visitScheduleItemCriteria, Long probandId, Long probandDepartmentId, Timestamp from, Timestamp to,
-			org.hibernate.criterion.Criterion or) throws Exception {
+	private static Timestamp minStartExpandDateMode(Criteria visitScheduleItemCriteria, Long probandId, Long probandDepartmentId, Timestamp from, Timestamp to,
+			Criterion or) throws Exception {
 		ProjectionList proj = Projections.projectionList();
 		LinkedHashMap<String, Projection> sqlColumns = applyExpandDateModeCriterions(visitScheduleItemCriteria, probandId, probandDepartmentId, from, to, or, null);
 		proj.add(Projections.sqlProjection(
-				"least(min({alias}.start), min(" + ((SQLProjection) sqlColumns.get("tagStart")).getSql() + ")) as minStart",
+				"least(min({alias}.start), min(" + ((SqlProjection) sqlColumns.get("tagStart")).getSql() + ")) as minStart",
 				new String[] { "minStart" },
-				new org.hibernate.type.Type[] { Hibernate.TIMESTAMP }));
+				new org.hibernate.type.BindableType[] { StandardBasicTypes.TIMESTAMP }));
 		visitScheduleItemCriteria.setProjection(proj);
 		return (Timestamp) visitScheduleItemCriteria.uniqueResult();
 	}
@@ -560,7 +554,7 @@ public class VisitScheduleItemDaoImpl
 	@Override
 	protected Collection<VisitScheduleItem> handleFindByDepartmentTravelInterval(Long trialDepartmentId, Boolean travel, Boolean internal, Timestamp from, Timestamp to)
 			throws Exception {
-		org.hibernate.Criteria visitScheduleItemCriteria = createVisitScheduleItemCriteria("visitScheduleItem");
+		Criteria visitScheduleItemCriteria = createVisitScheduleItemCriteria("visitScheduleItem");
 		if (trialDepartmentId != null) {
 			visitScheduleItemCriteria.createCriteria("trial").add(Restrictions.eq("department.id", trialDepartmentId.longValue()));
 		}
@@ -578,7 +572,7 @@ public class VisitScheduleItemDaoImpl
 	@Override
 	protected Collection<VisitScheduleItem> handleFindByInterval(Long trialId, Long groupId, Long probandId, Boolean internal,
 			Timestamp from, Timestamp to) throws Exception {
-		org.hibernate.Criteria visitScheduleItemCriteria = createVisitScheduleItemCriteria("visitScheduleItem");
+		Criteria visitScheduleItemCriteria = createVisitScheduleItemCriteria("visitScheduleItem");
 		if (trialId != null) {
 			visitScheduleItemCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
@@ -596,15 +590,15 @@ public class VisitScheduleItemDaoImpl
 	@Override
 	protected Collection<VisitScheduleItem> handleFindByTrialDepartmentIntervalId(Long trialId, Long trialDepartmentId, Boolean internal, Timestamp from, Timestamp to, Long id)
 			throws Exception {
-		org.hibernate.Criteria visitScheduleItemCriteria = createVisitScheduleItemCriteria("visitScheduleItem");
-		org.hibernate.criterion.Criterion idCriterion;
+		Criteria visitScheduleItemCriteria = createVisitScheduleItemCriteria("visitScheduleItem");
+		Criterion idCriterion;
 		if (id != null) {
 			idCriterion = Restrictions.eq("visitScheduleItem.id", id.longValue());
 		} else {
 			idCriterion = null;
 		}
 		if (trialId != null || trialDepartmentId != null) {
-			org.hibernate.Criteria trialCriteria = visitScheduleItemCriteria.createCriteria("trial", "visitScheduleItemTrial", CriteriaSpecification.INNER_JOIN); // ? inner join because trial is never null
+			Criteria trialCriteria = visitScheduleItemCriteria.createCriteria("trial", "visitScheduleItemTrial", CriteriaSpecification.INNER_JOIN); // ? inner join because trial is never null
 			if (trialId != null) {
 				trialCriteria.add(CriteriaUtil.applyOr(Restrictions.idEq(trialId.longValue()), idCriterion));
 			}
@@ -623,8 +617,8 @@ public class VisitScheduleItemDaoImpl
 	protected Collection<Object[]> handleFindByTrialDepartmentStatusTypeInterval(Long trialId,
 			Long trialDepartmentId, Long probandDepartmentId, Long probandId, Long statusId, Long visitTypeId, Boolean internal, Timestamp from, Timestamp to)
 			throws Exception {
-		org.hibernate.Criteria visitScheduleItemCriteria = createVisitScheduleItemCriteria("visitScheduleItem");
-		org.hibernate.Criteria trialCriteria = null;
+		Criteria visitScheduleItemCriteria = createVisitScheduleItemCriteria("visitScheduleItem");
+		Criteria trialCriteria = null;
 		if (trialId != null || trialDepartmentId != null || statusId != null) {
 			trialCriteria = visitScheduleItemCriteria.createCriteria("trial", "visitScheduleItemTrial", CriteriaSpecification.INNER_JOIN); // ? inner join because trial is never null
 			if (trialId != null) {
@@ -638,7 +632,7 @@ public class VisitScheduleItemDaoImpl
 			}
 		}
 		if (visitTypeId != null) {
-			org.hibernate.Criteria visitCriteria = visitScheduleItemCriteria.createCriteria("visit", CriteriaSpecification.INNER_JOIN); // ? inner join because trial is never null
+			Criteria visitCriteria = visitScheduleItemCriteria.createCriteria("visit", CriteriaSpecification.INNER_JOIN); // ? inner join because trial is never null
 			visitCriteria.add(Restrictions.eq("type.id", visitTypeId.longValue()));
 		}
 		if (internal != null) {
@@ -656,7 +650,7 @@ public class VisitScheduleItemDaoImpl
 			boolean expand,
 			PSFVO psf)
 			throws Exception {
-		org.hibernate.Criteria visitScheduleItemCriteria = createVisitScheduleItemCriteria("visitScheduleItem");
+		Criteria visitScheduleItemCriteria = createVisitScheduleItemCriteria("visitScheduleItem");
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(VisitScheduleItem.class, visitScheduleItemCriteria);
 		if (trialId != null) {
 			visitScheduleItemCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
@@ -698,7 +692,7 @@ public class VisitScheduleItemDaoImpl
 	@Override
 	protected Collection<VisitScheduleItem> handleFindByTrialSorted(Long trialId, boolean sort, PSFVO psf)
 			throws Exception {
-		org.hibernate.Criteria visitScheduleItemCriteria = createVisitScheduleItemCriteria(null);
+		Criteria visitScheduleItemCriteria = createVisitScheduleItemCriteria(null);
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(VisitScheduleItem.class, visitScheduleItemCriteria);
 		if (trialId != null) {
 			visitScheduleItemCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
@@ -706,9 +700,9 @@ public class VisitScheduleItemDaoImpl
 		CriteriaUtil.applyPSFVO(criteriaMap, psf); // proband has only one probandlistentry, and listentry has only one group, but left joins
 		if (sort) {
 			visitScheduleItemCriteria.addOrder(Order.asc("trial"));
-			org.hibernate.Criteria visitCriteria = criteriaMap.createCriteria("visit", CriteriaSpecification.LEFT_JOIN);
+			Criteria visitCriteria = criteriaMap.createCriteria("visit", CriteriaSpecification.LEFT_JOIN);
 			visitCriteria.addOrder(Order.asc("token"));
-			org.hibernate.Criteria groupCriteria = criteriaMap.createCriteria("group", CriteriaSpecification.LEFT_JOIN);
+			Criteria groupCriteria = criteriaMap.createCriteria("group", CriteriaSpecification.LEFT_JOIN);
 			groupCriteria.addOrder(Order.asc("token"));
 			visitScheduleItemCriteria.addOrder(Order.asc("token"));
 		}
@@ -717,14 +711,14 @@ public class VisitScheduleItemDaoImpl
 
 	@Override
 	protected Collection<VisitScheduleItem> handleFindCollidingTrialGroupVisit(Long trialId, Long groupId, Long visitId) throws Exception {
-		org.hibernate.Criteria visitScheduleItemCriteria = createVisitScheduleItemCriteria(null);
+		Criteria visitScheduleItemCriteria = createVisitScheduleItemCriteria(null);
 		applyTrialGroupVisitCriterions(visitScheduleItemCriteria, trialId, groupId, visitId);
 		return visitScheduleItemCriteria.list();
 	}
 
 	@Override
 	protected Collection<Object[]> handleFindExpandedDateMode(Long id, Long probandId, PSFVO psf) throws Exception {
-		org.hibernate.Criteria visitScheduleItemCriteria = createVisitScheduleItemCriteria("visitScheduleItem");
+		Criteria visitScheduleItemCriteria = createVisitScheduleItemCriteria("visitScheduleItem");
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(VisitScheduleItem.class, visitScheduleItemCriteria);
 		visitScheduleItemCriteria.add(Restrictions.idEq(id.longValue()));
 		applyProbandCriterions(criteriaMap, probandId);
@@ -733,7 +727,7 @@ public class VisitScheduleItemDaoImpl
 
 	@Override
 	protected Collection<VisitScheduleItem> handleFindExpandedDateMode(Long id, Long probandId) throws Exception {
-		org.hibernate.Criteria visitScheduleItemCriteria = createVisitScheduleItemCriteria("visitScheduleItem");
+		Criteria visitScheduleItemCriteria = createVisitScheduleItemCriteria("visitScheduleItem");
 		visitScheduleItemCriteria.add(Restrictions.idEq(id.longValue()));
 		applyProbandCriterions(visitScheduleItemCriteria, probandId, null, null);
 		return listExpandDateMode(visitScheduleItemCriteria, probandId, null, null, null, false);
@@ -741,7 +735,7 @@ public class VisitScheduleItemDaoImpl
 
 	@Override
 	protected Collection<VisitScheduleItem> handleFindExpandedDateModeGroup(Long id, Long probandId, Long groupId) throws Exception {
-		org.hibernate.Criteria visitScheduleItemCriteria = createVisitScheduleItemCriteria("visitScheduleItem");
+		Criteria visitScheduleItemCriteria = createVisitScheduleItemCriteria("visitScheduleItem");
 		visitScheduleItemCriteria.add(Restrictions.idEq(id.longValue()));
 		if (groupId != null) {
 			visitScheduleItemCriteria.add(Restrictions.eq("group.id", groupId.longValue()));
@@ -755,7 +749,7 @@ public class VisitScheduleItemDaoImpl
 	@Override
 	protected Timestamp handleFindMaxStop(Long trialId, Long groupId, Long visitId, Long probandId)
 			throws Exception {
-		org.hibernate.Criteria visitScheduleItemCriteria = createVisitScheduleItemCriteria("visitScheduleItem");
+		Criteria visitScheduleItemCriteria = createVisitScheduleItemCriteria("visitScheduleItem");
 		applyTrialGroupVisitCriterions(visitScheduleItemCriteria, trialId, groupId, visitId);
 		applyProbandCriterions(visitScheduleItemCriteria, probandId, null, null);
 		return maxStopExpandDateMode(visitScheduleItemCriteria, probandId, null);
@@ -764,7 +758,7 @@ public class VisitScheduleItemDaoImpl
 	@Override
 	protected Timestamp handleFindMaxStop(Long trialId, Long groupId, Long visitId, String token, Long probandId)
 			throws Exception {
-		org.hibernate.Criteria visitScheduleItemCriteria = createVisitScheduleItemCriteria("visitScheduleItem");
+		Criteria visitScheduleItemCriteria = createVisitScheduleItemCriteria("visitScheduleItem");
 		applyTrialGroupVisitTokenCriterions(visitScheduleItemCriteria, trialId, groupId, visitId, token);
 		applyProbandCriterions(visitScheduleItemCriteria, probandId, null, null);
 		return maxStopExpandDateMode(visitScheduleItemCriteria, probandId, null);
@@ -773,7 +767,7 @@ public class VisitScheduleItemDaoImpl
 	@Override
 	protected Timestamp handleFindMinStart(Long trialId, Long groupId, Long visitId, Long probandId)
 			throws Exception {
-		org.hibernate.Criteria visitScheduleItemCriteria = createVisitScheduleItemCriteria("visitScheduleItem");
+		Criteria visitScheduleItemCriteria = createVisitScheduleItemCriteria("visitScheduleItem");
 		applyTrialGroupVisitCriterions(visitScheduleItemCriteria, trialId, groupId, visitId);
 		applyProbandCriterions(visitScheduleItemCriteria, probandId, null, null);
 		return minStartExpandDateMode(visitScheduleItemCriteria, probandId, null);
@@ -782,7 +776,7 @@ public class VisitScheduleItemDaoImpl
 	@Override
 	protected Timestamp handleFindMinStart(Long trialId, Long groupId, Long visitId, String token, Long probandId)
 			throws Exception {
-		org.hibernate.Criteria visitScheduleItemCriteria = createVisitScheduleItemCriteria("visitScheduleItem");
+		Criteria visitScheduleItemCriteria = createVisitScheduleItemCriteria("visitScheduleItem");
 		applyTrialGroupVisitTokenCriterions(visitScheduleItemCriteria, trialId, groupId, visitId, token);
 		applyProbandCriterions(visitScheduleItemCriteria, probandId, null, null);
 		return minStartExpandDateMode(visitScheduleItemCriteria, probandId, null);
@@ -795,7 +789,7 @@ public class VisitScheduleItemDaoImpl
 			Long reminderPeriodDays,
 			boolean includeAlreadyPassed)
 			throws Exception {
-		org.hibernate.Criteria visitScheduleItemCriteria = createVisitScheduleItemCriteria("visitScheduleItem");
+		Criteria visitScheduleItemCriteria = createVisitScheduleItemCriteria("visitScheduleItem");
 		if (trialId != null) {
 			visitScheduleItemCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
@@ -803,7 +797,7 @@ public class VisitScheduleItemDaoImpl
 			visitScheduleItemCriteria.add(Restrictions.idEq(id));
 		}
 		//visitScheduleItemCriteria.add(Restrictions.isNotEmpty("massMails"));
-		org.hibernate.Criteria trialCriteria = null;
+		Criteria trialCriteria = null;
 		if (trialDepartmentId != null || ignoreTimelineEvents != null) {
 			trialCriteria = visitScheduleItemCriteria.createCriteria("trial");
 			if (trialDepartmentId != null) {
@@ -849,8 +843,8 @@ public class VisitScheduleItemDaoImpl
 			Long reminderPeriodDays,
 			boolean includeAlreadyPassed)
 			throws Exception {
-		org.hibernate.Criteria visitScheduleItemCriteria = createVisitScheduleItemCriteria("visitScheduleItem");
-		org.hibernate.Criteria trialCriteria = null;
+		Criteria visitScheduleItemCriteria = createVisitScheduleItemCriteria("visitScheduleItem");
+		Criteria trialCriteria = null;
 		if (trialdepartmentId != null || ignoreTimelineEvents != null) {
 			trialCriteria = visitScheduleItemCriteria.createCriteria("trial");
 			if (trialdepartmentId != null) {
@@ -895,8 +889,8 @@ public class VisitScheduleItemDaoImpl
 		//		return CriteriaUtil.applyPVO(resultSet, psf, false); // no dupes here any more
 	}
 
-	private void applyProbandCriterions(org.hibernate.Criteria visitScheduleItemCriteria, Long probandId, org.hibernate.Criteria trialCriteria,
-			org.hibernate.Criteria groupCriteria) {
+	private void applyProbandCriterions(Criteria visitScheduleItemCriteria, Long probandId, Criteria trialCriteria,
+			Criteria groupCriteria) {
 		if (probandId != null) {
 			if (trialCriteria == null) {
 				trialCriteria = visitScheduleItemCriteria.createCriteria("trial");
@@ -923,7 +917,7 @@ public class VisitScheduleItemDaoImpl
 	@Override
 	protected long handleGetCount(Long trialId, Long groupId, Long visitId, Long probandId, Boolean travel, Boolean internal, boolean expand)
 			throws Exception {
-		org.hibernate.Criteria visitScheduleItemCriteria = createVisitScheduleItemCriteria("visitScheduleItem");
+		Criteria visitScheduleItemCriteria = createVisitScheduleItemCriteria("visitScheduleItem");
 		if (trialId != null) {
 			visitScheduleItemCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
@@ -1298,7 +1292,7 @@ public class VisitScheduleItemDaoImpl
 
 	@Override
 	protected Collection<VisitScheduleItem> handleFindByTagsModes(Long startTagId, Long stopTagId, Set<VisitScheduleDateMode> modes) throws Exception {
-		org.hibernate.Criteria visitScheduleItemCriteria = createVisitScheduleItemCriteria(null);
+		Criteria visitScheduleItemCriteria = createVisitScheduleItemCriteria(null);
 		if (modes != null && modes.size() > 0) {
 			visitScheduleItemCriteria.add(Restrictions.in("mode", modes));
 		}

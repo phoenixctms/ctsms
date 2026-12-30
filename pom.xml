@@ -218,83 +218,96 @@
 			</dependency>
 			
 			<dependency>
-				<groupId>javax.transaction</groupId>
-				<artifactId>jta</artifactId>
-				<version>1.1</version>
-			</dependency>
-			<dependency>
 				<groupId>com.google.code.gson</groupId>
 				<artifactId>gson</artifactId>
 				<version>2.8.9</version>
 			</dependency>
 			<dependency>
-				<groupId>org.hibernate</groupId>
-				<artifactId>hibernate-entitymanager</artifactId>
-				<version>3.6.10.Final</version>
+				<groupId>org.hibernate.orm</groupId>
+				<artifactId>hibernate-core</artifactId>
+				<version>${hibernate.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.hibernate.orm</groupId>
+				<artifactId>hibernate-jcache</artifactId>
+				<version>${hibernate.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.ehcache</groupId>
+				<artifactId>ehcache</artifactId>
+				<version>3.12.0</version>
+				<classifier>jakarta</classifier>
 				<exclusions>
-					<!-- org.javassist:javassist is used instead -->
+					<!-- its pom names the javax one, Hibernate brings the jakarta one -->
 					<exclusion>
-						<groupId>javassist</groupId>
-						<artifactId>javassist</artifactId>
+						<groupId>org.glassfish.jaxb</groupId>
+						<artifactId>jaxb-runtime</artifactId>
+					</exclusion>
+				</exclusions>
+			</dependency>
+			<dependency>
+				<groupId>org.glassfish.jaxb</groupId>
+				<artifactId>jaxb-runtime</artifactId>
+				<version>4.0.7</version>
+			</dependency>
+			<!-- JAXB in the javax.xml.bind namespace for Jersey 1.x: other packages than jaxb-runtime 4 -->
+			<dependency>
+				<groupId>com.sun.xml.bind</groupId>
+				<artifactId>jaxb-impl</artifactId>
+				<version>2.3.9</version>
+				<exclusions>
+					<!-- the same artifact is the jakarta one in version 4, which Hibernate needs: jaxb-api and activation have the classes too -->
+					<exclusion>
+						<groupId>jakarta.xml.bind</groupId>
+						<artifactId>jakarta.xml.bind-api</artifactId>
+					</exclusion>
+					<exclusion>
+						<groupId>com.sun.activation</groupId>
+						<artifactId>jakarta.activation</artifactId>
+					</exclusion>
+				</exclusions>
+			</dependency>
+			<dependency>
+				<!-- newer than the one of Hibernate, which does not read our class files -->
+				<groupId>net.bytebuddy</groupId>
+				<artifactId>byte-buddy</artifactId>
+				<version>1.18.14</version>
+			</dependency>
+			<dependency>
+				<!-- for Jersey 1.x -->
+				<groupId>javax.xml.bind</groupId>
+				<artifactId>jaxb-api</artifactId>
+				<version>2.3.1</version>
+				<exclusions>
+					<!-- javax.activation:activation is used instead -->
+					<exclusion>
+						<groupId>javax.activation</groupId>
+						<artifactId>javax.activation-api</artifactId>
 					</exclusion>
 				</exclusions>
 			</dependency>
 
-			<!-- Hibernate c3p0 connection pool -->
+			<!-- the connection pool of the local data source (applicationContext-localDataSource.xml) -->
 			<dependency>
-				<groupId>org.hibernate</groupId>
-				<artifactId>hibernate-c3p0</artifactId>
-				<version>3.6.10.Final</version>
+				<groupId>com.mchange</groupId>
+				<artifactId>c3p0</artifactId>
+				<version>0.15.1</version>
 			</dependency>
 
-			<dependency>
-				<groupId>net.sf.ehcache</groupId>
-				<artifactId>ehcache-core</artifactId>
-				<version>2.4.8</version>
-			</dependency>
-			<dependency>
-				<groupId>org.javassist</groupId>
-				<artifactId>javassist</artifactId>
-				<version>3.13.0-GA</version>
-			</dependency>
+			<!-- all of Spring in one version, also what other libraries bring -->
 			<dependency>
 				<groupId>org.springframework</groupId>
-				<artifactId>spring-orm</artifactId>
+				<artifactId>spring-framework-bom</artifactId>
 				<version>${spring.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
 			</dependency>
 			<dependency>
-				<groupId>org.springframework</groupId>
-				<artifactId>spring-context-support</artifactId>
-				<version>${spring.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.springframework</groupId>
-				<artifactId>spring-context</artifactId>
-				<version>${spring.version}</version>
-			</dependency>
-			<!-- Uncomment out below if using JDBC or aop or spring test -->
-			<dependency>
-				<groupId>org.springframework</groupId>
-				<artifactId>spring-jdbc</artifactId>
-				<version>${spring.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.springframework</groupId>
-				<artifactId>spring-aop</artifactId>
-				<version>${spring.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.springframework</groupId>
-				<artifactId>spring-test</artifactId>
-				<version>${spring.version}</version>
+				<groupId>commons-logging</groupId>
+				<artifactId>commons-logging</artifactId>
+				<version>1.3.5</version>
 			</dependency>
 			
-			<dependency>
-				<groupId>cglib</groupId>
-				<artifactId>cglib</artifactId>
-				<version>3.3.0</version>
-				<scope>runtime</scope>
-			</dependency>
 			<!-- <dependency>
 				<groupId>cglib</groupId>
 				<artifactId>cglib-nodep</artifactId>
@@ -366,9 +379,10 @@
 			</dependency>
 			<!-- start mail support -->
 			<dependency>
-			    <groupId>com.sun.mail</groupId>
-			    <artifactId>javax.mail</artifactId>
-			    <version>1.6.2</version>
+				<groupId>org.eclipse.angus</groupId>
+				<!-- the API and the implementation -->
+				<artifactId>jakarta.mail</artifactId>
+				<version>2.0.5</version>
 			</dependency>
 			<dependency>
 				<groupId>javax.activation</groupId>
@@ -493,7 +507,7 @@
 				<plugin>
 					<groupId>org.andromda.maven.plugins</groupId>
 					<artifactId>andromdapp-maven-plugin</artifactId>
-					<version>${andromda.version}</version>
+					<version>${andromda.andromdapp.version}</version>
 				</plugin>
 				<plugin>
 					<artifactId>maven-resources-plugin</artifactId>
@@ -674,7 +688,12 @@
 		<sonar.host.url>https://sonarcloud.io</sonar.host.url>
 		<!-- SonarQube apparently has a problem with .xml files -->
 		<sonar.exclusions> **/*.xml</sonar.exclusions>
+		<hibernate.version>7.4.18.Final</hibernate.version>
 		<andromda.version>3.5-SNAPSHOT</andromda.version>
+		<!-- the spring and the hibernate cartridge, with our changes for Hibernate 5 and later -->
+		<andromda.hibernate.cartridge.version>3.5-ctsms-1</andromda.hibernate.cartridge.version>
+		<!-- its schema goal works with Hibernate 5 -->
+		<andromda.andromdapp.version>3.5-ctsms-1</andromda.andromdapp.version>
 		<java.version>17</java.version>
 		<pdfbox.version>3.0.8</pdfbox.version>
 		<downloadSources>true</downloadSources>
@@ -716,7 +735,7 @@
 		<application.uuid>test</application.uuid>
 		<dataSource.name>jdbc/${application.id}</dataSource.name>
 		<dataSource>java:comp/env/${dataSource.name}</dataSource>
-		<spring.version>4.3.30.RELEASE</spring.version>
+		<spring.version>7.1.1</spring.version>
 		<!-- SCM user ID and Password here, or in user specific settings.xml file -->
 		<username></username>
 		<password></password>
@@ -733,11 +752,6 @@
 				<skipTests>
 					true
 				</skipTests>
-				<!-- Change driver path and jar for appropriate database For MySQL use:
-					mysql-connector-java-X-bin.jar For Hypersonic use: hsqldb.jar -->
-				<jdbc.driver.jar>
-					/path/to/postgres/lib/postgresql.jar
-				</jdbc.driver.jar>
 				<!-- Change driver for appropriate database For MySQL use: com.mysql.jdbc.Driver
 					For H2 use: org.h2.Driver For Hypersonic use: org.hsqldb.jdbcDriver For Oracle9i
 					use: oracle.jdbc.driver.OracleDriver For DB2 use: COM.ibm.db2.jdbc.app.DB2Driver
@@ -788,7 +802,7 @@
 						<plugin>
 							<groupId>org.andromda.maven.plugins</groupId>
 							<artifactId>andromdapp-maven-plugin</artifactId>
-							<version>${andromda.version}</version>
+							<version>${andromda.andromdapp.version}</version>
 							<!-- provides the injection of the script wrapper support into the
 								class files (this should only be done when developing locally), uncomment
 								this executions element to enable <executions> <execution> <id>instrument-scripts</id>

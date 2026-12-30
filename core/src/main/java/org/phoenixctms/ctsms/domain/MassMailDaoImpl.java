@@ -14,18 +14,19 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Set;
 
-import org.hibernate.Query;
-import org.hibernate.criterion.CriteriaSpecification;
-import org.hibernate.criterion.DetachedCriteria;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
-import org.hibernate.criterion.Subqueries;
+import org.hibernate.query.Query;
 import org.phoenixctms.ctsms.compare.VOIDComparator;
 import org.phoenixctms.ctsms.enumeration.DBModule;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.QueryUtil;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaSpecification;
+import org.phoenixctms.ctsms.query.criteria.DetachedCriteria;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.Subqueries;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.vo.CriteriaInstantVO;
@@ -54,7 +55,7 @@ public class MassMailDaoImpl
 	private final static VOIDComparator PROBAND_LIST_STATUS_TYPE_ID_COMPARATOR = new VOIDComparator<ProbandListStatusTypeVO>(false);
 	private final static VOIDComparator ECRF_STATUS_TYPE_ID_COMPARATOR = new VOIDComparator<ECRFStatusTypeVO>(false);
 
-	private static void applyVisitScheduleItemsCriterion(org.hibernate.Criteria massMailCriteria, Set<Long> visitScheduleItemIds) {
+	private static void applyVisitScheduleItemsCriterion(Criteria massMailCriteria, Set<Long> visitScheduleItemIds) {
 		// no join, a mass mail with several of the items is one row:
 		DetachedCriteria visitScheduleItemsSubQuery = DetachedCriteria.forClass(MassMailImpl.class, "visitScheduleItemMassMail"); // IMPL!!!!
 		visitScheduleItemsSubQuery.setProjection(Projections.id());
@@ -63,12 +64,12 @@ public class MassMailDaoImpl
 		massMailCriteria.add(Subqueries.exists(visitScheduleItemsSubQuery));
 	}
 
-	private org.hibernate.Criteria createMassMailCriteria(String alias) {
-		org.hibernate.Criteria massMailCriteria;
+	private Criteria createMassMailCriteria(String alias) {
+		Criteria massMailCriteria;
 		if (alias != null && alias.length() > 0) {
-			massMailCriteria = this.getSession().createCriteria(MassMail.class, alias);
+			massMailCriteria = this.createCriteria(MassMail.class, alias);
 		} else {
-			massMailCriteria = this.getSession().createCriteria(MassMail.class);
+			massMailCriteria = this.createCriteria(MassMail.class);
 		}
 		return massMailCriteria;
 	}
@@ -90,7 +91,7 @@ public class MassMailDaoImpl
 	@Override
 	protected Collection<MassMail> handleFindByIdDepartment(Long massMailId,
 			Long departmentId, PSFVO psf) throws Exception {
-		org.hibernate.Criteria massMailCriteria = createMassMailCriteria(null);
+		Criteria massMailCriteria = createMassMailCriteria(null);
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(MassMail.class, massMailCriteria);
 		CriteriaUtil.applyIdDepartmentCriterion(massMailCriteria, massMailId, departmentId);
 		CriteriaUtil.applyPSFVO(criteriaMap, psf);
@@ -100,7 +101,7 @@ public class MassMailDaoImpl
 	@Override
 	protected Collection<MassMail> handleFindByTrialProbandListStatusTypeLocked(Long trialId, Long probandListStatusTypeId, Set<Long> visitScheduleItemIds, Boolean locked,
 			PSFVO psf) throws Exception {
-		org.hibernate.Criteria massMailCriteria = createMassMailCriteria(null);
+		Criteria massMailCriteria = createMassMailCriteria(null);
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(MassMail.class, massMailCriteria);
 		if (trialId != null) {
 			massMailCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
@@ -123,7 +124,7 @@ public class MassMailDaoImpl
 
 	@Override
 	protected Collection<MassMail> handleFindByVisitScheduleItemsLocked(Set<Long> visitScheduleItemIds, Boolean locked) throws Exception {
-		org.hibernate.Criteria massMailCriteria = createMassMailCriteria(null);
+		Criteria massMailCriteria = createMassMailCriteria(null);
 		if (visitScheduleItemIds != null && visitScheduleItemIds.size() > 0) {
 			applyVisitScheduleItemsCriterion(massMailCriteria, visitScheduleItemIds);
 		} else {
@@ -138,7 +139,7 @@ public class MassMailDaoImpl
 
 	@Override
 	protected long handleGetCount(Long trialId, Long probandListStatusTypeId, Set<Long> visitScheduleItemIds, Boolean locked, Long resendProbandId) throws Exception {
-		org.hibernate.Criteria massMailCriteria = createMassMailCriteria("massMail0");
+		Criteria massMailCriteria = createMassMailCriteria("massMail0");
 		if (trialId != null) {
 			massMailCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
@@ -534,7 +535,7 @@ public class MassMailDaoImpl
 
 	@Override
 	protected long handleGetCount(Long departmentId) throws Exception {
-		org.hibernate.Criteria massMailCriteria = this.getSession().createCriteria(MassMail.class);
+		Criteria massMailCriteria = this.createCriteria(MassMail.class);
 		massMailCriteria.add(Restrictions.eq("department.id", departmentId.longValue()));
 		return (Long) massMailCriteria.setProjection(Projections.rowCount()).uniqueResult();
 	}

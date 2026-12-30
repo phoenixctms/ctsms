@@ -9,13 +9,13 @@ package org.phoenixctms.ctsms.domain;
 
 import java.util.Collection;
 
-import org.hibernate.criterion.DetachedCriteria;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Property;
-import org.hibernate.criterion.Restrictions;
-import org.hibernate.criterion.Subqueries;
 import org.phoenixctms.ctsms.enumeration.TextBundle;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.DetachedCriteria;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.Subqueries;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.vo.BundleTextInVO;
 import org.phoenixctms.ctsms.vo.BundleTextOutVO;
@@ -33,15 +33,15 @@ public class BundleTextDaoImpl
 		return CommonUtil.isEmptyString(locale) ? "" : locale;
 	}
 
-	private org.hibernate.Criteria createTextCriteria(String alias) {
-		org.hibernate.Criteria textCriteria = this.getSession().createCriteria(BundleText.class, alias);
+	private Criteria createTextCriteria(String alias) {
+		Criteria textCriteria = this.createCriteria(BundleText.class, alias);
 		return textCriteria;
 	}
 
 	/**
 	 * The texts of a department, or the ones for all departments (null).
 	 */
-	private static void applyDepartmentCriterion(org.hibernate.Criteria textCriteria, Long departmentId) {
+	private static void applyDepartmentCriterion(Criteria textCriteria, Long departmentId) {
 		textCriteria.add(departmentId != null ? Restrictions.eq("department.id", departmentId.longValue()) : Restrictions.isNull("department.id"));
 	}
 
@@ -68,12 +68,12 @@ public class BundleTextDaoImpl
 	 */
 	@Override
 	protected Collection<BundleText> handleFindAllLatest() {
-		org.hibernate.Criteria textCriteria = createTextCriteria("text0");
+		Criteria textCriteria = createTextCriteria("text0");
 		DetachedCriteria subQuery = DetachedCriteria.forClass(BundleTextImpl.class, "text1"); // IMPL!!!!
-		subQuery.add(Property.forName("text1.bundle").eqProperty("text0.bundle"));
-		subQuery.add(Property.forName("text1.locale").eqProperty("text0.locale"));
+		subQuery.add(Restrictions.eqProperty("text1.bundle", "text0.bundle"));
+		subQuery.add(Restrictions.eqProperty("text1.locale", "text0.locale"));
 		subQuery.add(Restrictions.or(
-				Property.forName("text1.department.id").eqProperty("text0.department.id"),
+				Restrictions.eqProperty("text1.department.id", "text0.department.id"),
 				Restrictions.and(Restrictions.isNull("text1.department.id"), Restrictions.isNull("text0.department.id"))));
 		subQuery.setProjection(Projections.max("text1.version"));
 		textCriteria.add(Subqueries.propertyEq("text0.version", subQuery));
@@ -87,14 +87,14 @@ public class BundleTextDaoImpl
 	 */
 	@Override
 	protected Collection<BundleText> handleFindByDepartment(Long departmentId) {
-		org.hibernate.Criteria textCriteria = createTextCriteria(null);
+		Criteria textCriteria = createTextCriteria(null);
 		textCriteria.add(Restrictions.eq("department.id", departmentId.longValue()));
 		return textCriteria.list();
 	}
 
 	@Override
 	protected BundleText handleFindLatest(TextBundle bundle, String locale, Long departmentId) {
-		org.hibernate.Criteria textCriteria = createTextCriteria(null);
+		Criteria textCriteria = createTextCriteria(null);
 		textCriteria.add(Restrictions.eq("bundle", bundle));
 		textCriteria.add(Restrictions.eq("locale", normalizeLocale(locale)));
 		applyDepartmentCriterion(textCriteria, departmentId);
@@ -109,7 +109,7 @@ public class BundleTextDaoImpl
 	 */
 	@Override
 	protected Collection<BundleText> handleFindRevisions(TextBundle bundle, String locale, Long departmentId) {
-		org.hibernate.Criteria textCriteria = createTextCriteria(null);
+		Criteria textCriteria = createTextCriteria(null);
 		textCriteria.add(Restrictions.eq("bundle", bundle));
 		if (locale != null) {
 			textCriteria.add(Restrictions.eq("locale", normalizeLocale(locale)));

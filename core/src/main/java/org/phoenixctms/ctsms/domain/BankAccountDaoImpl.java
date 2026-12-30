@@ -10,10 +10,11 @@ import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.Collection;
 
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.security.CipherText;
 import org.phoenixctms.ctsms.security.CryptoUtil;
 import org.phoenixctms.ctsms.security.SearchHashColumn;
@@ -413,8 +414,8 @@ public class BankAccountDaoImpl
 		}
 	}
 
-	private org.hibernate.Criteria createBankAccountCriteria() {
-		org.hibernate.Criteria bankAccountCriteria = this.getSession().createCriteria(BankAccount.class);
+	private Criteria createBankAccountCriteria() {
+		Criteria bankAccountCriteria = this.createCriteria(BankAccount.class);
 		bankAccountCriteria.setCacheable(true);
 		return bankAccountCriteria;
 	}
@@ -425,7 +426,7 @@ public class BankAccountDaoImpl
 	 */
 	@Override
 	protected Collection<BankAccount> handleFindByProband(Long probandId, Boolean na, Boolean active, PSFVO psf) throws Exception {
-		org.hibernate.Criteria bankAccountCriteria = createBankAccountCriteria();
+		Criteria bankAccountCriteria = createBankAccountCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(BankAccount.class, bankAccountCriteria);
 		if (probandId != null) {
 			bankAccountCriteria.add(Restrictions.eq("proband.id", probandId.longValue()));
@@ -442,7 +443,7 @@ public class BankAccountDaoImpl
 
 	@Override
 	protected Collection<BankAccount> handleFindByProbandActiveId(Long probandId, Boolean active, Long bankAccountId) {
-		org.hibernate.Criteria bankAccountCriteria = createBankAccountCriteria();
+		Criteria bankAccountCriteria = createBankAccountCriteria();
 		if (probandId != null) {
 			bankAccountCriteria.add(Restrictions.eq("proband.id", probandId.longValue()));
 		}
@@ -452,7 +453,7 @@ public class BankAccountDaoImpl
 
 	@Override
 	protected long handleGetCount(Long probandId) throws Exception {
-		org.hibernate.Criteria bankAccountCriteria = createBankAccountCriteria();
+		Criteria bankAccountCriteria = createBankAccountCriteria();
 		if (probandId != null) {
 			bankAccountCriteria.add(Restrictions.eq("proband.id", probandId.longValue()));
 		}

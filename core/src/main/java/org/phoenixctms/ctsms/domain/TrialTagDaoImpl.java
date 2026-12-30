@@ -8,8 +8,9 @@ package org.phoenixctms.ctsms.domain;
 
 import java.util.Collection;
 
-import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.vo.TrialTagVO;
@@ -20,8 +21,8 @@ import org.phoenixctms.ctsms.vo.TrialTagVO;
 public class TrialTagDaoImpl
 		extends TrialTagDaoBase {
 
-	private org.hibernate.Criteria createTrialTagCriteria() {
-		org.hibernate.Criteria trialTagCriteria = this.getSession().createCriteria(TrialTag.class);
+	private Criteria createTrialTagCriteria() {
+		Criteria trialTagCriteria = this.createCriteria(TrialTag.class);
 		trialTagCriteria.setCacheable(true);
 		return trialTagCriteria;
 	}
@@ -29,7 +30,7 @@ public class TrialTagDaoImpl
 	@Override
 	protected Collection<TrialTag> handleFindByNotifyMissing(
 			Boolean notifyMissing) throws Exception {
-		org.hibernate.Criteria tagCriteria = createTrialTagCriteria();
+		Criteria tagCriteria = createTrialTagCriteria();
 		if (notifyMissing != null) {
 			tagCriteria.add(Restrictions.eq("notifyMissing", notifyMissing.booleanValue()));
 		}
@@ -39,7 +40,7 @@ public class TrialTagDaoImpl
 	@Override
 	protected Collection<TrialTag> handleFindByVisibleIdExcelPayoffs(Boolean visible,
 			Long tagId, Boolean excel, Boolean payoffs) throws Exception {
-		org.hibernate.Criteria tagCriteria = createTrialTagCriteria();
+		Criteria tagCriteria = createTrialTagCriteria();
 		if (excel != null) {
 			tagCriteria.add(Restrictions.eq("excel", excel.booleanValue()));
 		}

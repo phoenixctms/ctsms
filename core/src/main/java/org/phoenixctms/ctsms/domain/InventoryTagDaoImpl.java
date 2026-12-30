@@ -8,7 +8,8 @@ package org.phoenixctms.ctsms.domain;
 
 import java.util.Collection;
 
-import org.hibernate.criterion.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 
 import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.util.L10nUtil;
@@ -24,7 +25,7 @@ public class InventoryTagDaoImpl
 	@Override
 	protected Collection<InventoryTag> handleFindByVisibleIdExcel(Boolean visible, Long tagId, Boolean excel)
 			throws Exception {
-		org.hibernate.Criteria tagCriteria = this.getSession().createCriteria(InventoryTag.class);
+		Criteria tagCriteria = this.createCriteria(InventoryTag.class);
 		tagCriteria.setCacheable(true);
 		if (excel != null) {
 			tagCriteria.add(Restrictions.eq("excel", excel.booleanValue()));

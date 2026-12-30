@@ -17,14 +17,14 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 
-import org.hibernate.Criteria;
-import org.hibernate.criterion.CriteriaSpecification;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.compare.VOIDComparator;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaSpecification;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.security.CipherText;
 import org.phoenixctms.ctsms.security.CryptoUtil;
 import org.phoenixctms.ctsms.security.SearchHashColumn;
@@ -94,12 +94,12 @@ public class ProbandListStatusEntryDaoImpl
 		return RE_ENCRYPTERS;
 	}
 
-	private org.hibernate.Criteria createStatusEntryCriteria(String alias) {
-		org.hibernate.Criteria statusEntryCriteria;
+	private Criteria createStatusEntryCriteria(String alias) {
+		Criteria statusEntryCriteria;
 		if (alias != null && alias.length() > 0) {
-			statusEntryCriteria = this.getSession().createCriteria(ProbandListStatusEntry.class, alias);
+			statusEntryCriteria = this.createCriteria(ProbandListStatusEntry.class, alias);
 		} else {
-			statusEntryCriteria = this.getSession().createCriteria(ProbandListStatusEntry.class);
+			statusEntryCriteria = this.createCriteria(ProbandListStatusEntry.class);
 		}
 		return statusEntryCriteria;
 	}
@@ -107,7 +107,7 @@ public class ProbandListStatusEntryDaoImpl
 	@Override
 	protected Collection<ProbandListStatusEntry> handleFindByListEntry(
 			Long probandListEntryId, PSFVO psf) throws Exception {
-		org.hibernate.Criteria statusEntryCriteria = createStatusEntryCriteria(null);
+		Criteria statusEntryCriteria = createStatusEntryCriteria(null);
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(ProbandListStatusEntry.class, statusEntryCriteria);
 		if (probandListEntryId != null) {
 			statusEntryCriteria.add(Restrictions.eq("listEntry.id", probandListEntryId.longValue()));
@@ -120,7 +120,7 @@ public class ProbandListStatusEntryDaoImpl
 	protected Collection<ProbandListStatusEntry> handleFindByTrialProband(
 			Long trialId, Long probandId, Long departmentId, boolean last, Boolean initial, PSFVO psf)
 			throws Exception {
-		org.hibernate.Criteria statusEntryCriteria = createStatusEntryCriteria("probandListStatusEntry");
+		Criteria statusEntryCriteria = createStatusEntryCriteria("probandListStatusEntry");
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(ProbandListStatusEntry.class, statusEntryCriteria);
 		if (trialId != null) {
 			criteriaMap.createCriteria("listEntry").add(Restrictions.eq("trial.id", trialId.longValue()));
@@ -143,7 +143,7 @@ public class ProbandListStatusEntryDaoImpl
 
 	@Override
 	protected Collection<ProbandListStatusChartEntryVO> handleFindChartEntriesByTrial(Long trialId, Boolean initial) throws Exception {
-		org.hibernate.Criteria statusEntryCriteria = createStatusEntryCriteria("probandListStatusEntry");
+		Criteria statusEntryCriteria = createStatusEntryCriteria("probandListStatusEntry");
 		Criteria listEntryCriteria = statusEntryCriteria.createCriteria("listEntry", CriteriaSpecification.INNER_JOIN);
 		if (trialId != null) {
 			listEntryCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
@@ -181,7 +181,7 @@ public class ProbandListStatusEntryDaoImpl
 	@Override
 	protected ProbandListStatusEntry handleFindLastStatus(
 			Long probandListEntryId) throws Exception {
-		org.hibernate.Criteria statusEntryCriteria = createStatusEntryCriteria(null);
+		Criteria statusEntryCriteria = createStatusEntryCriteria(null);
 		if (probandListEntryId != null) {
 			statusEntryCriteria.add(Restrictions.eq("listEntry.id", probandListEntryId.longValue()));
 		}
@@ -194,7 +194,7 @@ public class ProbandListStatusEntryDaoImpl
 	protected ProbandListStatusEntry handleFindRecentStatus(
 			Long trialId, Long probandId, Set<Long> visitScheduleItemIds, Timestamp maxRealTimestamp)
 			throws Exception {
-		org.hibernate.Criteria statusEntryCriteria = createStatusEntryCriteria(null);
+		Criteria statusEntryCriteria = createStatusEntryCriteria(null);
 		if (maxRealTimestamp != null) {
 			statusEntryCriteria.add(Restrictions.le("realTimestamp", maxRealTimestamp));
 		}

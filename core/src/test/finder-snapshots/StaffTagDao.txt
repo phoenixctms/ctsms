@@ -2,51 +2,51 @@
 count: 3
 StaffTag in any order: 9061 9062 9063
 sql, executed 1x:
-  select this_.{9 columns}
-  from STAFF_TAG this_
+  select sti1_0.{9 columns}
+  from STAFF_TAG sti1_0
 
 == findByPersonOrganisationIdExcelTrainingRecord: person
 count: 2
 StaffTag in any order: 9061 9062
 sql, executed 1x:
-  select this_.{9 columns}
-  from STAFF_TAG this_
-  where this_.PERSON=?
+  select sti1_0.{9 columns}
+  from STAFF_TAG sti1_0
+  where sti1_0.PERSON=?
   -- true
 
 == findByPersonOrganisationIdExcelTrainingRecord: person, or the id of another one
 count: 3
 StaffTag in any order: 9061 9062 9063
 sql, executed 1x:
-  select this_.{9 columns}
-  from STAFF_TAG this_
-  where (this_.PERSON=? or this_.ID = ?)
+  select sti1_0.{9 columns}
+  from STAFF_TAG sti1_0
+  where (sti1_0.PERSON=? or sti1_0.ID=?)
   -- true, 9063
 
 == findByPersonOrganisationIdExcelTrainingRecord: organisation
 count: 1
 StaffTag in any order: 9062
 sql, executed 1x:
-  select this_.{9 columns}
-  from STAFF_TAG this_
-  where this_.ORGANISATION=?
+  select sti1_0.{9 columns}
+  from STAFF_TAG sti1_0
+  where sti1_0.ORGANISATION=?
   -- true
 
 == findByPersonOrganisationIdExcelTrainingRecord: organisation, or the id of another one
 count: 2
 StaffTag in any order: 9062 9063
 sql, executed 1x:
-  select this_.{9 columns}
-  from STAFF_TAG this_
-  where (this_.ORGANISATION=? or this_.ID = ?)
+  select sti1_0.{9 columns}
+  from STAFF_TAG sti1_0
+  where (sti1_0.ORGANISATION=? or sti1_0.ID=?)
   -- true, 9063
 
 == findByPersonOrganisationIdExcelTrainingRecord: in Excel, not in the training record
 count: 1
 StaffTag in any order: 9063
 sql, executed 1x:
-  select this_.{9 columns}
-  from STAFF_TAG this_
-  where this_.EXCEL=? and this_.TRAINING_RECORD=?
+  select sti1_0.{9 columns}
+  from STAFF_TAG sti1_0
+  where sti1_0.EXCEL=? and sti1_0.TRAINING_RECORD=?
   -- true, false
 

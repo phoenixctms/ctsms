@@ -2,42 +2,42 @@
 count: 2
 SponsoringType in any order: 303 8441
 sql, executed 1x:
-  select this_.ID, this_.NAME_L10N_KEY, this_.VISIBLE
-  from SPONSORING_TYPE this_
+  select sti1_0.ID,sti1_0.NAME_L10N_KEY,sti1_0.VISIBLE
+  from SPONSORING_TYPE sti1_0
 
 == findByVisibleId: visible
 count: 1
 SponsoringType in any order: 303
 sql, executed 1x:
-  select this_.ID, this_.NAME_L10N_KEY, this_.VISIBLE
-  from SPONSORING_TYPE this_
-  where this_.VISIBLE=?
+  select sti1_0.ID,sti1_0.NAME_L10N_KEY,sti1_0.VISIBLE
+  from SPONSORING_TYPE sti1_0
+  where sti1_0.VISIBLE=?
   -- true
 
 == findByVisibleId: not visible
 count: 1
 SponsoringType in any order: 8441
 sql, executed 1x:
-  select this_.ID, this_.NAME_L10N_KEY, this_.VISIBLE
-  from SPONSORING_TYPE this_
-  where this_.VISIBLE=?
+  select sti1_0.ID,sti1_0.NAME_L10N_KEY,sti1_0.VISIBLE
+  from SPONSORING_TYPE sti1_0
+  where sti1_0.VISIBLE=?
   -- false
 
 == findByVisibleId: visible, or the id of a hidden one
 count: 2
 SponsoringType in any order: 303 8441
 sql, executed 1x:
-  select this_.ID, this_.NAME_L10N_KEY, this_.VISIBLE
-  from SPONSORING_TYPE this_
-  where (this_.VISIBLE=? or this_.ID = ?)
+  select sti1_0.ID,sti1_0.NAME_L10N_KEY,sti1_0.VISIBLE
+  from SPONSORING_TYPE sti1_0
+  where (sti1_0.VISIBLE=? or sti1_0.ID=?)
   -- true, 8441
 
 == findByVisibleId: id only
 count: 2
 SponsoringType in any order: 303 8441
 sql, executed 1x:
-  select this_.ID, this_.NAME_L10N_KEY, this_.VISIBLE
-  from SPONSORING_TYPE this_
-  where ((this_.VISIBLE=? or this_.VISIBLE=?) or this_.ID = ?)
+  select sti1_0.ID,sti1_0.NAME_L10N_KEY,sti1_0.VISIBLE
+  from SPONSORING_TYPE sti1_0
+  where ((sti1_0.VISIBLE=? or sti1_0.VISIBLE=?) or sti1_0.ID=?)
   -- true, false, 8441
 

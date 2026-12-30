@@ -8,9 +8,9 @@ package org.phoenixctms.ctsms.domain;
 
 import java.util.Collection;
 
-import org.hibernate.Criteria;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.vo.AuthTokenOutVO;
 
 /**
@@ -20,7 +20,7 @@ public class AuthTokenDaoImpl
 		extends AuthTokenDaoBase {
 
 	private Criteria createAuthTokenCriteria() {
-		return this.getSession().createCriteria(AuthToken.class);
+		return this.createCriteria(AuthToken.class);
 	}
 
 	/**

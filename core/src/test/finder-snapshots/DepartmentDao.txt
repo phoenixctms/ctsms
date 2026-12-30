@@ -1,24 +1,27 @@
 == findByCriteria: two criterions, no page
 count: 2
-Department in any order: 101 102
+Department in this order: 101 102
 sql, executed 2x:
-  select this_.ID, this_.TIE, this_.NAME_L10N_KEY
-  from CRITERION_TIE this_
-  order by this_.ID asc
+  select cti1_0.ID,cti1_0.NAME_L10N_KEY,cti1_0.TIE
+  from CRITERION_TIE cti1_0
+  order by cti1_0.ID
 sql, executed 1x:
-  select this_.{15 columns}
-  from CRITERION_PROPERTY this_
-  where this_.MODULE=?
-  order by this_.ID asc
+  select cpi1_0.{15 columns}
+  from CRITERION_PROPERTY cpi1_0
+  where cpi1_0.MODULE=?
+  order by cpi1_0.ID
   -- 'DEPARTMENT_DB'
 sql, executed 1x:
-  select this_.ID, this_.RESTRICTION, this_.NAME_L10N_KEY
-  from CRITERION_RESTRICTION this_
-  order by this_.ID asc
+  select cri1_0.ID,cri1_0.NAME_L10N_KEY,cri1_0.RESTRICTION
+  from CRITERION_RESTRICTION cri1_0
+  order by cri1_0.ID
 sql, executed 1x:
-  select distinct department0_.{12 columns}
-  from DEPARTMENT department0_
-  where department0_.ID=? or department0_.ID=?
+  select di1_0.{12 columns}
+  from DEPARTMENT di1_0
+  where di1_0.ID in (select distinct di2_0.ID
+  from DEPARTMENT di2_0
+  where (di2_0.ID=? or di2_0.ID=?))
+  order by di1_0.ID
   -- 101, 102
 
 == findByCriteria: two criterions, second page by id
@@ -26,66 +29,68 @@ count: 1
 Department in this order: 102
 row count: 2
 sql, executed 2x:
-  select this_.ID, this_.TIE, this_.NAME_L10N_KEY
-  from CRITERION_TIE this_
-  order by this_.ID asc
+  select cti1_0.ID,cti1_0.NAME_L10N_KEY,cti1_0.TIE
+  from CRITERION_TIE cti1_0
+  order by cti1_0.ID
 sql, executed 1x:
-  select this_.{15 columns}
-  from CRITERION_PROPERTY this_
-  where this_.MODULE=?
-  order by this_.ID asc
+  select cpi1_0.{15 columns}
+  from CRITERION_PROPERTY cpi1_0
+  where cpi1_0.MODULE=?
+  order by cpi1_0.ID
   -- 'DEPARTMENT_DB'
 sql, executed 1x:
-  select this_.ID, this_.RESTRICTION, this_.NAME_L10N_KEY
-  from CRITERION_RESTRICTION this_
-  order by this_.ID asc
+  select cri1_0.ID,cri1_0.NAME_L10N_KEY,cri1_0.RESTRICTION
+  from CRITERION_RESTRICTION cri1_0
+  order by cri1_0.ID
 sql, executed 1x:
   select count(*)
-  from (select distinct department0_.{12 columns}
-  from DEPARTMENT department0_
-  where department0_.ID=? or department0_.ID=?)
+  from (select distinct di1_0.ID
+  from DEPARTMENT di1_0
+  where (di1_0.ID=? or di1_0.ID=?)) resultset1_0(c0)
   -- 101, 102
 sql, executed 1x:
-  select distinct department0_.{12 columns}
-  from DEPARTMENT department0_
-  where department0_.ID=? or department0_.ID=?
-  order by ID asc
-  limit ?
-  offset ?
+  select di1_0.{12 columns}
+  from DEPARTMENT di1_0
+  where di1_0.ID in (select distinct di2_0.ID
+  from DEPARTMENT di2_0
+  where (di2_0.ID=? or di2_0.ID=?))
+  order by di1_0.ID
+  offset ? rows
+  fetch first ? rows only
   -- 101, 102, 1, 1
 
 == findByVisibleId: all
 count: 2
 Department in any order: 101 102
 sql, executed 1x:
-  select this_.{12 columns}
-  from DEPARTMENT this_
+  select di1_0.{12 columns}
+  from DEPARTMENT di1_0
 
 == findByVisibleId: visible
 count: 1
 Department in any order: 101
 sql, executed 1x:
-  select this_.{12 columns}
-  from DEPARTMENT this_
-  where this_.VISIBLE=?
+  select di1_0.{12 columns}
+  from DEPARTMENT di1_0
+  where di1_0.VISIBLE=?
   -- true
 
 == findByVisibleId: visible, or the id of a hidden one
 count: 2
 Department in any order: 101 102
 sql, executed 1x:
-  select this_.{12 columns}
-  from DEPARTMENT this_
-  where (this_.VISIBLE=? or this_.ID = ?)
+  select di1_0.{12 columns}
+  from DEPARTMENT di1_0
+  where (di1_0.VISIBLE=? or di1_0.ID=?)
   -- true, 102
 
 == findByVisibleId: id only
 count: 2
 Department in any order: 101 102
 sql, executed 1x:
-  select this_.{12 columns}
-  from DEPARTMENT this_
-  where ((this_.VISIBLE=? or this_.VISIBLE=?) or this_.ID = ?)
+  select di1_0.{12 columns}
+  from DEPARTMENT di1_0
+  where ((di1_0.VISIBLE=? or di1_0.VISIBLE=?) or di1_0.ID=?)
   -- true, false, 102
 
 == findDepartments: all, second page by id
@@ -93,59 +98,59 @@ count: 1
 Department in this order: 101
 row count: 2
 sql, executed 1x:
-  select count(*) as y0_
-  from DEPARTMENT this_
+  select count(*)
+  from DEPARTMENT di1_0
 sql, executed 1x:
-  select this_.{12 columns}
-  from DEPARTMENT this_
-  order by this_.ID desc
-  limit ?
-  offset ?
+  select di1_0.{12 columns}
+  from DEPARTMENT di1_0
+  order by di1_0.ID desc
+  offset ? rows
+  fetch first ? rows only
   -- 1, 1
 
 == findDepartments: not visible
 count: 1
 Department in any order: 102
 sql, executed 1x:
-  select this_.{12 columns}
-  from DEPARTMENT this_
-  where this_.VISIBLE=?
+  select di1_0.{12 columns}
+  from DEPARTMENT di1_0
+  where di1_0.VISIBLE=?
   -- false
 
 == getCount: all
 value: 2
 sql, executed 1x:
-  select count(*) as y0_
-  from DEPARTMENT this_
+  select count(*)
+  from DEPARTMENT di1_0
 
 == getCount: visible
 value: 1
 sql, executed 1x:
-  select count(*) as y0_
-  from DEPARTMENT this_
-  where this_.VISIBLE=?
+  select count(*)
+  from DEPARTMENT di1_0
+  where di1_0.VISIBLE=?
   -- true
 
 == getCountByCriteria: two criterions
 value: 2
 sql, executed 2x:
-  select this_.ID, this_.TIE, this_.NAME_L10N_KEY
-  from CRITERION_TIE this_
-  order by this_.ID asc
+  select cti1_0.ID,cti1_0.NAME_L10N_KEY,cti1_0.TIE
+  from CRITERION_TIE cti1_0
+  order by cti1_0.ID
 sql, executed 1x:
-  select this_.{15 columns}
-  from CRITERION_PROPERTY this_
-  where this_.MODULE=?
-  order by this_.ID asc
+  select cpi1_0.{15 columns}
+  from CRITERION_PROPERTY cpi1_0
+  where cpi1_0.MODULE=?
+  order by cpi1_0.ID
   -- 'DEPARTMENT_DB'
 sql, executed 1x:
-  select this_.ID, this_.RESTRICTION, this_.NAME_L10N_KEY
-  from CRITERION_RESTRICTION this_
-  order by this_.ID asc
+  select cri1_0.ID,cri1_0.NAME_L10N_KEY,cri1_0.RESTRICTION
+  from CRITERION_RESTRICTION cri1_0
+  order by cri1_0.ID
 sql, executed 1x:
   select count(*)
-  from (select distinct department0_.{12 columns}
-  from DEPARTMENT department0_
-  where department0_.ID=? or department0_.ID=?)
+  from (select distinct di1_0.ID
+  from DEPARTMENT di1_0
+  where (di1_0.ID=? or di1_0.ID=?)) resultset1_0(c0)
   -- 101, 102
 

@@ -9,6 +9,7 @@ package org.phoenixctms.ctsms.domain;
 import java.util.Collection;
 
 import org.phoenixctms.ctsms.query.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.vo.TimelineEventTypeVO;
@@ -24,7 +25,7 @@ public class TimelineEventTypeDaoImpl
 	 */
 	@Override
 	protected Collection<TimelineEventType> handleFindByVisibleId(Boolean visible, Long typeId) {
-		org.hibernate.Criteria typeCriteria = this.getSession().createCriteria(TimelineEventType.class);
+		Criteria typeCriteria = this.createCriteria(TimelineEventType.class);
 		typeCriteria.setCacheable(true);
 		CriteriaUtil.applyVisibleIdCriterion("visible", typeCriteria, visible, typeId);
 		return typeCriteria.list();

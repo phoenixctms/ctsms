@@ -14,19 +14,20 @@ import java.util.Iterator;
 import java.util.List;
 
 import java.util.Set;
-import org.hibernate.Hibernate;
-import org.hibernate.criterion.CriteriaSpecification;
-import org.hibernate.criterion.Criterion;
-import org.hibernate.criterion.Junction;
-import org.hibernate.criterion.MatchMode;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
+import org.hibernate.type.StandardBasicTypes;
 import org.phoenixctms.ctsms.compare.InputFieldSelectionSetValueComparator;
 import org.phoenixctms.ctsms.enumeration.TextBundle;
 import org.phoenixctms.ctsms.query.CategoryCriterion;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaSpecification;
+import org.phoenixctms.ctsms.query.criteria.Criterion;
+import org.phoenixctms.ctsms.query.criteria.Junction;
+import org.phoenixctms.ctsms.query.criteria.MatchMode;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.DefaultSettings;
 import org.phoenixctms.ctsms.util.L10nUtil;
@@ -50,7 +51,7 @@ public class ProbandListEntryTagDaoImpl
 
 	private static final String UNIQUE_PROBAND_LIST_ENTRY_TAG_NAME = "{0} - {1}. {2}";
 
-	private static void applySortOrders(org.hibernate.Criteria listEntryTagCriteria) {
+	private static void applySortOrders(Criteria listEntryTagCriteria) {
 		if (listEntryTagCriteria != null) {
 			listEntryTagCriteria.addOrder(Order.asc("trial"));
 			listEntryTagCriteria.addOrder(Order.asc("position"));
@@ -100,7 +101,7 @@ public class ProbandListEntryTagDaoImpl
 		return Restrictions.sqlRestriction(
 				"lower(" + buildUniqueProbandListEntryTagNameSql() + ") like ?",
 				nameInfixPattern,
-				Hibernate.STRING);
+				StandardBasicTypes.STRING);
 	}
 
 	private static void addUniqueProbandListEntryTagNameMatchRestriction(Junction junction, String nameInfix) {
@@ -108,8 +109,8 @@ public class ProbandListEntryTagDaoImpl
 				MatchMode.ANYWHERE.toMatchString(nameInfix.toLowerCase())));
 	}
 
-	private org.hibernate.Criteria createListEntryTagCriteria() {
-		org.hibernate.Criteria listEntryTagCriteria = this.getSession().createCriteria(ProbandListEntryTag.class);
+	private Criteria createListEntryTagCriteria() {
+		Criteria listEntryTagCriteria = this.createCriteria(ProbandListEntryTag.class);
 		return listEntryTagCriteria;
 	}
 
@@ -118,7 +119,7 @@ public class ProbandListEntryTagDaoImpl
 	 */
 	@Override
 	protected Collection<ProbandListEntryTag> handleFindByL10nKeys(Set<String> keys) throws Exception {
-		org.hibernate.Criteria listEntryTagCriteria = createListEntryTagCriteria();
+		Criteria listEntryTagCriteria = createListEntryTagCriteria();
 		listEntryTagCriteria.createCriteria("field", "inputField0").add(Restrictions.eq("localized", true));
 		listEntryTagCriteria.add(CriteriaUtil.getL10nKeysInCriterion(keys, "titleL10nKey", "commentL10nKey"));
 		return listEntryTagCriteria.list();
@@ -126,20 +127,20 @@ public class ProbandListEntryTagDaoImpl
 
 	@Override
 	protected Collection<ProbandListEntryTag> handleFindAllSorted() throws Exception {
-		org.hibernate.Criteria listEntryTagCriteria = createListEntryTagCriteria();
+		Criteria listEntryTagCriteria = createListEntryTagCriteria();
 		applySortOrders(listEntryTagCriteria);
 		return listEntryTagCriteria.list();
 	}
 
 	@Override
 	protected Collection<ProbandListEntryTag> handleFindListEntryTags(Long trialId, String nameInfix, Integer limit) throws Exception {
-		org.hibernate.Criteria listEntryTagCriteria = createListEntryTagCriteria();
+		Criteria listEntryTagCriteria = createListEntryTagCriteria();
 		if (trialId != null) {
 			listEntryTagCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
 		if (!CommonUtil.isEmptyString(nameInfix)) {
-			org.hibernate.Criteria trialCriteria = listEntryTagCriteria.createCriteria("trial", "trial0", CriteriaSpecification.INNER_JOIN);
-			org.hibernate.Criteria fieldCriteria = listEntryTagCriteria.createCriteria("field", "inputField", CriteriaSpecification.INNER_JOIN);
+			Criteria trialCriteria = listEntryTagCriteria.createCriteria("trial", "trial0", CriteriaSpecification.INNER_JOIN);
+			Criteria fieldCriteria = listEntryTagCriteria.createCriteria("field", "inputField", CriteriaSpecification.INNER_JOIN);
 			Junction junction = Restrictions.disjunction();
 			junction.add((new CategoryCriterion(nameInfix, "inputField.nameL10nKey", MatchMode.ANYWHERE)).getRestriction());
 			junction.add((new CategoryCriterion(nameInfix, "inputField.titleL10nKey", MatchMode.ANYWHERE)).getRestriction());
@@ -159,7 +160,7 @@ public class ProbandListEntryTagDaoImpl
 	protected Collection<ProbandListEntryTag> handleFindByTrialExcelEcrfStratificationProbandSorted(Long trialId, Boolean excel, Boolean ecrf, Boolean stratification,
 			Long probandId)
 			throws Exception {
-		org.hibernate.Criteria listEntryTagCriteria = createListEntryTagCriteria();
+		Criteria listEntryTagCriteria = createListEntryTagCriteria();
 		if (trialId != null) {
 			listEntryTagCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
@@ -183,7 +184,7 @@ public class ProbandListEntryTagDaoImpl
 	@Override
 	protected Collection<ProbandListEntryTag> handleFindByTrialFieldJs(Long trialId,
 			Long fieldId, boolean sort, Boolean js, PSFVO psf) throws Exception {
-		org.hibernate.Criteria listEntryTagCriteria = createListEntryTagCriteria();
+		Criteria listEntryTagCriteria = createListEntryTagCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(ProbandListEntryTag.class, listEntryTagCriteria);
 		if (trialId != null) {
 			listEntryTagCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
@@ -208,7 +209,7 @@ public class ProbandListEntryTagDaoImpl
 	@Override
 	protected Collection<ProbandListEntryTag> handleFindByTrialFieldStratificationRandomize(
 			Long trialId, Long inputFieldId, Boolean stratification, Boolean randomize) throws Exception {
-		org.hibernate.Criteria listEntryTagCriteria = createListEntryTagCriteria();
+		Criteria listEntryTagCriteria = createListEntryTagCriteria();
 		if (trialId != null) {
 			listEntryTagCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
@@ -226,7 +227,7 @@ public class ProbandListEntryTagDaoImpl
 
 	@Override
 	protected Collection<Object[]> handleGetTrialStratificationPermutations(Long trialId) throws Exception {
-		org.hibernate.Criteria listEntryTagCriteria = createListEntryTagCriteria();
+		Criteria listEntryTagCriteria = createListEntryTagCriteria();
 		if (trialId != null) {
 			listEntryTagCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
@@ -269,7 +270,7 @@ public class ProbandListEntryTagDaoImpl
 	@Override
 	protected Collection<ProbandListEntryTag> handleFindByTrialJsVariableName(
 			Long trialId, String jsVariableName) throws Exception {
-		org.hibernate.Criteria listEntryTagCriteria = createListEntryTagCriteria();
+		Criteria listEntryTagCriteria = createListEntryTagCriteria();
 		if (trialId != null) {
 			listEntryTagCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
@@ -280,7 +281,7 @@ public class ProbandListEntryTagDaoImpl
 	@Override
 	protected Collection<ProbandListEntryTag> handleFindByTrialPosition(
 			Long trialId, Long position) throws Exception {
-		org.hibernate.Criteria listEntryTagCriteria = createListEntryTagCriteria();
+		Criteria listEntryTagCriteria = createListEntryTagCriteria();
 		if (trialId != null) {
 			listEntryTagCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
@@ -292,7 +293,7 @@ public class ProbandListEntryTagDaoImpl
 
 	@Override
 	protected Collection<ProbandListEntryTag> handleFindByTrialRef(Long trialId, String ref) throws Exception {
-		org.hibernate.Criteria listEntryTagCriteria = createListEntryTagCriteria();
+		Criteria listEntryTagCriteria = createListEntryTagCriteria();
 		if (trialId != null) {
 			listEntryTagCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
@@ -304,7 +305,7 @@ public class ProbandListEntryTagDaoImpl
 
 	@Override
 	protected Long handleFindMaxPosition(Long trialId) throws Exception {
-		org.hibernate.Criteria listEntryTagCriteria = createListEntryTagCriteria();
+		Criteria listEntryTagCriteria = createListEntryTagCriteria();
 		if (trialId != null) {
 			listEntryTagCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
@@ -314,7 +315,7 @@ public class ProbandListEntryTagDaoImpl
 
 	@Override
 	protected long handleGetCount(Long trialId, Boolean startDate) throws Exception {
-		org.hibernate.Criteria listEntryTagCriteria = createListEntryTagCriteria();
+		Criteria listEntryTagCriteria = createListEntryTagCriteria();
 		if (trialId != null) {
 			listEntryTagCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
@@ -330,7 +331,7 @@ public class ProbandListEntryTagDaoImpl
 
 	@Override
 	protected long handleGetCountByFieldStratificationRandomize(Long inputFieldId, Boolean stratification, Boolean randomize) throws Exception {
-		org.hibernate.Criteria listEntryTagCriteria = createListEntryTagCriteria();
+		Criteria listEntryTagCriteria = createListEntryTagCriteria();
 		if (inputFieldId != null) {
 			listEntryTagCriteria.add(Restrictions.eq("field.id", inputFieldId.longValue()));
 		}

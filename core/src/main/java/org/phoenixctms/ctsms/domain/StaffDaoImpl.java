@@ -15,19 +15,19 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Map.Entry;
 
-import org.hibernate.Criteria;
-import org.hibernate.Query;
-import org.hibernate.criterion.CriteriaSpecification;
-import org.hibernate.criterion.Disjunction;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
+import org.hibernate.query.Query;
 import org.phoenixctms.ctsms.enumeration.DBModule;
 import org.phoenixctms.ctsms.enumeration.FileModule;
 import org.phoenixctms.ctsms.enumeration.NotificationType;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.QueryUtil;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaSpecification;
+import org.phoenixctms.ctsms.query.criteria.Disjunction;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.CoreUtil;
 import org.phoenixctms.ctsms.util.DefaultSettings;
@@ -52,8 +52,8 @@ import org.phoenixctms.ctsms.vocycle.StaffReflexionGraph;
 public class StaffDaoImpl
 		extends StaffDaoBase {
 
-	private org.hibernate.Criteria createStaffCriteria() {
-		org.hibernate.Criteria staffCriteria = this.getSession().createCriteria(Staff.class);
+	private Criteria createStaffCriteria() {
+		Criteria staffCriteria = this.createCriteria(Staff.class);
 		return staffCriteria;
 	}
 
@@ -75,7 +75,7 @@ public class StaffDaoImpl
 	protected Collection<Staff> handleFindByDepartmentNotificationType(
 			Long departmentId, NotificationType notificationType)
 			throws Exception {
-		org.hibernate.Criteria staffCriteria = createStaffCriteria();
+		Criteria staffCriteria = createStaffCriteria();
 		if (departmentId != null) {
 			staffCriteria.add(Restrictions.eq("department.id", departmentId.longValue()));
 		}
@@ -90,7 +90,7 @@ public class StaffDaoImpl
 	protected Collection<Staff> handleFindByDepartmentStatusInterval(Long departmentId, Timestamp from, Timestamp to, Boolean staffActive, Boolean allocatable,
 			Boolean hideAvailability, PSFVO psf)
 			throws Exception {
-		org.hibernate.Criteria staffCriteria = createStaffCriteria();
+		Criteria staffCriteria = createStaffCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(Staff.class, staffCriteria);
 		if (departmentId != null) {
 			staffCriteria.add(Restrictions.eq("department.id", departmentId.longValue()));
@@ -98,7 +98,7 @@ public class StaffDaoImpl
 		if (allocatable != null) {
 			staffCriteria.add(Restrictions.eq("allocatable", allocatable.booleanValue()));
 		}
-		org.hibernate.Criteria statusEntryCriteria = criteriaMap.createCriteria("statusEntries");
+		Criteria statusEntryCriteria = criteriaMap.createCriteria("statusEntries");
 		CriteriaUtil.applyStopOpenIntervalCriterion(statusEntryCriteria, from, to, null);
 		if (staffActive != null) {
 			criteriaMap.createCriteria("statusEntries.type").add(Restrictions.eq("staffActive", staffActive.booleanValue()));
@@ -112,7 +112,7 @@ public class StaffDaoImpl
 	@Override
 	protected Collection<Staff> handleFindByIdDepartment(Long staffId,
 			Long departmentId, PSFVO psf) throws Exception {
-		org.hibernate.Criteria staffCriteria = createStaffCriteria();
+		Criteria staffCriteria = createStaffCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(Staff.class, staffCriteria);
 		CriteriaUtil.applyIdDepartmentCriterion(staffCriteria, staffId, departmentId);
 		CriteriaUtil.applyPSFVO(criteriaMap, psf);
@@ -121,7 +121,7 @@ public class StaffDaoImpl
 
 	@Override
 	protected Collection<Staff> handleFindPersonDuplicates(String firstName, String lastName, Date dateOfBirth, Long excludeId, Integer limit) throws Exception {
-		org.hibernate.Criteria staffCriteria = createStaffCriteria();
+		Criteria staffCriteria = createStaffCriteria();
 		staffCriteria.add(Restrictions.eq("person", true));
 		Criteria personParticularsCriteria = staffCriteria.createCriteria("personParticulars", CriteriaSpecification.INNER_JOIN);
 		Iterator<String[]> personNameVariantsIt = CommonUtil.getPersonNameVariants(firstName, lastName).iterator();
@@ -152,7 +152,7 @@ public class StaffDaoImpl
 
 	@Override
 	protected Collection<Staff> handleFindOrganisationDuplicates(String organisationName, Long excludeId, Integer limit) throws Exception {
-		org.hibernate.Criteria staffCriteria = createStaffCriteria();
+		Criteria staffCriteria = createStaffCriteria();
 		staffCriteria.add(Restrictions.eq("person", false));
 		Criteria organisationParticularsCriteria = staffCriteria.createCriteria("organisationParticulars", CriteriaSpecification.INNER_JOIN);
 		Iterator<String[]> organisationNameVariantsIt = CommonUtil.getOrganisationNameVariants(organisationName).iterator();
@@ -178,7 +178,7 @@ public class StaffDaoImpl
 
 	@Override
 	protected long handleGetChildrenCount(Long staffId) throws Exception {
-		org.hibernate.Criteria staffCriteria = createStaffCriteria();
+		Criteria staffCriteria = createStaffCriteria();
 		staffCriteria.add(Restrictions.eq("parent.id", staffId.longValue()));
 		return (Long) staffCriteria.setProjection(Projections.rowCount()).uniqueResult();
 	}
@@ -198,14 +198,14 @@ public class StaffDaoImpl
 	@Override
 	protected long handleGetCountByDepartmentStatusInterval(Long departmentId, Timestamp from, Timestamp to, Boolean staffActive, Boolean allocatable, Boolean hideAvailability)
 			throws Exception {
-		org.hibernate.Criteria staffCriteria = createStaffCriteria();
+		Criteria staffCriteria = createStaffCriteria();
 		if (departmentId != null) {
 			staffCriteria.add(Restrictions.eq("department.id", departmentId.longValue()));
 		}
 		if (allocatable != null) {
 			staffCriteria.add(Restrictions.eq("allocatable", allocatable.booleanValue()));
 		}
-		org.hibernate.Criteria statusEntryCriteria = staffCriteria.createCriteria("statusEntries", CriteriaSpecification.INNER_JOIN);
+		Criteria statusEntryCriteria = staffCriteria.createCriteria("statusEntries", CriteriaSpecification.INNER_JOIN);
 		CriteriaUtil.applyStopOpenIntervalCriterion(statusEntryCriteria, from, to, null);
 		if (staffActive != null || hideAvailability != null) {
 			Criteria statusTypeCriteria = statusEntryCriteria.createCriteria("type", CriteriaSpecification.INNER_JOIN);
@@ -791,7 +791,7 @@ public class StaffDaoImpl
 
 	@Override
 	protected long handleGetCount(Long departmentId) throws Exception {
-		org.hibernate.Criteria staffCriteria = this.getSession().createCriteria(Staff.class);
+		Criteria staffCriteria = this.createCriteria(Staff.class);
 		staffCriteria.add(Restrictions.eq("department.id", departmentId.longValue()));
 		return (Long) staffCriteria.setProjection(Projections.rowCount()).uniqueResult();
 	}

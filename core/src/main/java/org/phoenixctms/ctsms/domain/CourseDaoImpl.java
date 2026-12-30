@@ -17,17 +17,18 @@ import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
-import org.hibernate.Query;
-import org.hibernate.criterion.CriteriaSpecification;
-import org.hibernate.criterion.DetachedCriteria;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
-import org.hibernate.criterion.Subqueries;
+import org.hibernate.query.Query;
 import org.phoenixctms.ctsms.enumeration.DBModule;
 import org.phoenixctms.ctsms.enumeration.VariablePeriod;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.QueryUtil;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaSpecification;
+import org.phoenixctms.ctsms.query.criteria.DetachedCriteria;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.Subqueries;
 import org.phoenixctms.ctsms.util.date.DateCalc;
 import org.phoenixctms.ctsms.vo.CourseCategoryVO;
 import org.phoenixctms.ctsms.vo.CourseInVO;
@@ -234,12 +235,12 @@ public class CourseDaoImpl
 		}
 	}
 
-	private org.hibernate.Criteria createCourseCriteria(String alias) {
-		org.hibernate.Criteria courseCriteria;
+	private Criteria createCourseCriteria(String alias) {
+		Criteria courseCriteria;
 		if (alias != null && alias.length() > 0) {
-			courseCriteria = this.getSession().createCriteria(Course.class, alias);
+			courseCriteria = this.createCriteria(Course.class, alias);
 		} else {
-			courseCriteria = this.getSession().createCriteria(Course.class);
+			courseCriteria = this.createCriteria(Course.class);
 		}
 		return courseCriteria;
 	}
@@ -262,7 +263,7 @@ public class CourseDaoImpl
 	protected Collection<Course> handleFindByDepartmentCategoryInterval(
 			Long departmentId, Long courseCategoryId, Timestamp from, Timestamp to)
 			throws Exception {
-		org.hibernate.Criteria courseCriteria = createCourseCriteria("course0");
+		Criteria courseCriteria = createCourseCriteria("course0");
 		CriteriaUtil.applyStartOptionalIntervalCriterion(courseCriteria, from, to, null, true);
 		if (departmentId != null) {
 			CriteriaUtil.applyIdentityLecturerCriterion(courseCriteria, Restrictions.eq("department.id", departmentId.longValue()), this.getUserPermissionProfileDao());
@@ -276,7 +277,7 @@ public class CourseDaoImpl
 	@Override
 	protected Collection<Course> handleFindByIdDepartment(Long courseId,
 			Long departmentId, PSFVO psf) throws Exception {
-		org.hibernate.Criteria courseCriteria = createCourseCriteria(null);
+		Criteria courseCriteria = createCourseCriteria(null);
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(Course.class, courseCriteria);
 		CriteriaUtil.applyIdDepartmentCriterion(courseCriteria, courseId, departmentId);
 		CriteriaUtil.applyPSFVO(criteriaMap, psf);
@@ -286,7 +287,7 @@ public class CourseDaoImpl
 	@Override
 	protected Collection<Course> handleFindByInstitution(Long institutionId,
 			PSFVO psf) throws Exception {
-		org.hibernate.Criteria courseCriteria = createCourseCriteria(null);
+		Criteria courseCriteria = createCourseCriteria(null);
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(Course.class, courseCriteria);
 		if (institutionId != null) {
 			courseCriteria.add(Restrictions.eq("institution.id", institutionId.longValue()));
@@ -298,7 +299,7 @@ public class CourseDaoImpl
 	@Override
 	protected Collection<Course> handleFindByTrial(Long trialId, PSFVO psf)
 			throws Exception {
-		org.hibernate.Criteria courseCriteria = createCourseCriteria(null);
+		Criteria courseCriteria = createCourseCriteria(null);
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(Course.class, courseCriteria);
 		if (trialId != null) {
 			courseCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
@@ -312,7 +313,7 @@ public class CourseDaoImpl
 			Long departmentId, Long courseCategoryId,
 			VariablePeriod reminderPeriod, Long reminderPeriodDays, boolean includeAlreadyPassed, PSFVO psf)
 			throws Exception {
-		org.hibernate.Criteria courseCriteria = createCourseCriteria(null);
+		Criteria courseCriteria = createCourseCriteria(null);
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(Course.class, courseCriteria);
 		if (departmentId != null) {
 			courseCriteria.add(Restrictions.eq("department.id", departmentId.longValue()));
@@ -337,7 +338,7 @@ public class CourseDaoImpl
 	protected Collection<Course> handleFindUpcoming(Timestamp currentTimestamp,
 			Long departmentId, Long courseCategoryId, PSFVO psf)
 			throws Exception {
-		org.hibernate.Criteria courseCriteria = createCourseCriteria(null);
+		Criteria courseCriteria = createCourseCriteria(null);
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(Course.class, courseCriteria);
 		Timestamp now;
 		if (currentTimestamp == null) {
@@ -365,7 +366,7 @@ public class CourseDaoImpl
 	protected Collection<Course> handleFindUpcoming(
 			Timestamp currentTimestamp, Long staffId, PSFVO psf)
 			throws Exception {
-		org.hibernate.Criteria courseCriteria = createCourseCriteria("course0");
+		Criteria courseCriteria = createCourseCriteria("course0");
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(Course.class, courseCriteria);
 		Timestamp now;
 		if (currentTimestamp == null) {
@@ -446,17 +447,17 @@ public class CourseDaoImpl
 
 	@Override
 	protected long handleGetPrecedingCoursesCount(Long courseId) throws Exception {
-		org.hibernate.Criteria courseCriteria = createCourseCriteria(null);
+		Criteria courseCriteria = createCourseCriteria(null);
 		courseCriteria.add(Restrictions.idEq(courseId.longValue()));
-		org.hibernate.Criteria precedingCoursesCriteria = courseCriteria.createCriteria("precedingCourses", CriteriaSpecification.INNER_JOIN);
+		Criteria precedingCoursesCriteria = courseCriteria.createCriteria("precedingCourses", CriteriaSpecification.INNER_JOIN);
 		return (Long) courseCriteria.setProjection(Projections.rowCount()).uniqueResult();
 	}
 
 	@Override
 	protected long handleGetRenewalsCount(Long courseId) throws Exception {
-		org.hibernate.Criteria courseCriteria = createCourseCriteria(null);
+		Criteria courseCriteria = createCourseCriteria(null);
 		courseCriteria.add(Restrictions.idEq(courseId.longValue()));
-		org.hibernate.Criteria renewalsCriteria = courseCriteria.createCriteria("renewals", CriteriaSpecification.INNER_JOIN);
+		Criteria renewalsCriteria = courseCriteria.createCriteria("renewals", CriteriaSpecification.INNER_JOIN);
 		return (Long) courseCriteria.setProjection(Projections.rowCount()).uniqueResult();
 	}
 
@@ -579,7 +580,7 @@ public class CourseDaoImpl
 
 	@Override
 	protected long handleGetCount(Long departmentId) throws Exception {
-		org.hibernate.Criteria courseCriteria = this.getSession().createCriteria(Course.class);
+		Criteria courseCriteria = this.createCriteria(Course.class);
 		courseCriteria.add(Restrictions.eq("department.id", departmentId.longValue()));
 		return (Long) courseCriteria.setProjection(Projections.rowCount()).uniqueResult();
 	}

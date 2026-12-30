@@ -10,10 +10,11 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
 
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.compare.EntityIDComparator;
 import org.phoenixctms.ctsms.enumeration.ECRFFieldStatusQueue;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.vo.ECRFFieldStatusTypeVO;
@@ -26,7 +27,7 @@ public class ECRFFieldStatusTypeDaoImpl
 
 	private final static EntityIDComparator ID_COMPARATOR = new EntityIDComparator<ECRFFieldStatusType>(false);
 
-	private void applySystemCriterions(org.hibernate.Criteria ecrfFieldStatusTypeCriteria, Boolean system) {
+	private void applySystemCriterions(Criteria ecrfFieldStatusTypeCriteria, Boolean system) {
 		if (system != null) {
 			if (system) {
 				ecrfFieldStatusTypeCriteria.add(Restrictions.or(
@@ -43,8 +44,8 @@ public class ECRFFieldStatusTypeDaoImpl
 		}
 	}
 
-	private org.hibernate.Criteria createEcrfFieldStatusTypeCriteria() {
-		org.hibernate.Criteria ecrfFieldStatusTypeCriteria = this.getSession().createCriteria(ECRFFieldStatusType.class);
+	private Criteria createEcrfFieldStatusTypeCriteria() {
+		Criteria ecrfFieldStatusTypeCriteria = this.createCriteria(ECRFFieldStatusType.class);
 		ecrfFieldStatusTypeCriteria.setCacheable(true);
 		return ecrfFieldStatusTypeCriteria;
 	}
@@ -75,7 +76,7 @@ public class ECRFFieldStatusTypeDaoImpl
 	 */
 	@Override
 	protected Collection<ECRFFieldStatusType> handleFindByQueue(ECRFFieldStatusQueue queue, Boolean system) {
-		org.hibernate.Criteria ecrfFieldStatusTypeCriteria = createEcrfFieldStatusTypeCriteria();
+		Criteria ecrfFieldStatusTypeCriteria = createEcrfFieldStatusTypeCriteria();
 		if (queue != null) {
 			ecrfFieldStatusTypeCriteria.add(Restrictions.eq("queue", queue));
 		}
@@ -89,7 +90,7 @@ public class ECRFFieldStatusTypeDaoImpl
 	 */
 	@Override
 	protected Collection<ECRFFieldStatusType> handleFindInitialStates(ECRFFieldStatusQueue queue, Boolean system) {
-		org.hibernate.Criteria ecrfFieldStatusTypeCriteria = createEcrfFieldStatusTypeCriteria();
+		Criteria ecrfFieldStatusTypeCriteria = createEcrfFieldStatusTypeCriteria();
 		ecrfFieldStatusTypeCriteria.add(Restrictions.eq("initial", true));
 		if (queue != null) {
 			ecrfFieldStatusTypeCriteria.add(Restrictions.eq("queue", queue));
@@ -134,7 +135,7 @@ public class ECRFFieldStatusTypeDaoImpl
 
 	@Override
 	protected ECRFFieldStatusType handleGetValidationError() throws Exception {
-		org.hibernate.Criteria ecrfFieldStatusTypeCriteria = createEcrfFieldStatusTypeCriteria();
+		Criteria ecrfFieldStatusTypeCriteria = createEcrfFieldStatusTypeCriteria();
 		ecrfFieldStatusTypeCriteria.add(Restrictions.eq("validationError", true));
 		ecrfFieldStatusTypeCriteria.addOrder(Order.desc("id"));
 		ecrfFieldStatusTypeCriteria.setMaxResults(1);
@@ -143,7 +144,7 @@ public class ECRFFieldStatusTypeDaoImpl
 
 	@Override
 	protected ECRFFieldStatusType handleGetValidationFailed() throws Exception {
-		org.hibernate.Criteria ecrfFieldStatusTypeCriteria = createEcrfFieldStatusTypeCriteria();
+		Criteria ecrfFieldStatusTypeCriteria = createEcrfFieldStatusTypeCriteria();
 		ecrfFieldStatusTypeCriteria.add(Restrictions.eq("validationFailed", true));
 		ecrfFieldStatusTypeCriteria.addOrder(Order.desc("id"));
 		ecrfFieldStatusTypeCriteria.setMaxResults(1);
@@ -152,7 +153,7 @@ public class ECRFFieldStatusTypeDaoImpl
 
 	@Override
 	protected ECRFFieldStatusType handleGetValidationSuccess() throws Exception {
-		org.hibernate.Criteria ecrfFieldStatusTypeCriteria = createEcrfFieldStatusTypeCriteria();
+		Criteria ecrfFieldStatusTypeCriteria = createEcrfFieldStatusTypeCriteria();
 		ecrfFieldStatusTypeCriteria.add(Restrictions.eq("validationSuccess", true));
 		ecrfFieldStatusTypeCriteria.addOrder(Order.desc("id"));
 		ecrfFieldStatusTypeCriteria.setMaxResults(1);

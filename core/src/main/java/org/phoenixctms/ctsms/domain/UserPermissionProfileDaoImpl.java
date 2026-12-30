@@ -8,10 +8,11 @@ package org.phoenixctms.ctsms.domain;
 
 import java.util.Collection;
 
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.enumeration.PermissionProfile;
 import org.phoenixctms.ctsms.enumeration.PermissionProfileGroup;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.util.PermissionProfileGrouping;
@@ -26,8 +27,8 @@ import org.phoenixctms.ctsms.vo.UserPermissionProfileOutVO;
 public class UserPermissionProfileDaoImpl
 		extends UserPermissionProfileDaoBase {
 
-	private org.hibernate.Criteria createUserPermissionProfileCriteria() {
-		org.hibernate.Criteria userPermissionProfileCritria = this.getSession().createCriteria(UserPermissionProfile.class);
+	private Criteria createUserPermissionProfileCriteria() {
+		Criteria userPermissionProfileCritria = this.createCriteria(UserPermissionProfile.class);
 		return userPermissionProfileCritria;
 	}
 
@@ -35,7 +36,7 @@ public class UserPermissionProfileDaoImpl
 	protected Collection<UserPermissionProfile> handleFindByUserProfileGroup(
 			Long userId, PermissionProfile profile, PermissionProfileGroup profileGroup, Boolean active)
 			throws Exception {
-		org.hibernate.Criteria userPermissionProfileCritria = createUserPermissionProfileCriteria();
+		Criteria userPermissionProfileCritria = createUserPermissionProfileCriteria();
 		if (userId != null) {
 			userPermissionProfileCritria.add(Restrictions.eq("user.id", userId.longValue()));
 		}
@@ -55,7 +56,7 @@ public class UserPermissionProfileDaoImpl
 	protected long handleGetCount(
 			Long userId, PermissionProfile profile, PermissionProfileGroup profileGroup, Boolean active)
 			throws Exception {
-		org.hibernate.Criteria userPermissionProfileCritria = createUserPermissionProfileCriteria();
+		Criteria userPermissionProfileCritria = createUserPermissionProfileCriteria();
 		if (userId != null) {
 			userPermissionProfileCritria.add(Restrictions.eq("user.id", userId.longValue()));
 		}

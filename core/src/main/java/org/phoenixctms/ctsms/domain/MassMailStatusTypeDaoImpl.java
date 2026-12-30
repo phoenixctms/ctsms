@@ -12,9 +12,10 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
 
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.compare.EntityIDComparator;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.vo.MassMailStatusTypeVO;
@@ -27,15 +28,15 @@ public class MassMailStatusTypeDaoImpl
 
 	private final static EntityIDComparator ID_COMPARATOR = new EntityIDComparator<MassMailStatusType>(false);
 
-	private org.hibernate.Criteria createMassMailStatusTypeCriteria() {
-		org.hibernate.Criteria massMailStatusTypeCriteria = this.getSession().createCriteria(MassMailStatusType.class);
+	private Criteria createMassMailStatusTypeCriteria() {
+		Criteria massMailStatusTypeCriteria = this.createCriteria(MassMailStatusType.class);
 		massMailStatusTypeCriteria.setCacheable(true);
 		return massMailStatusTypeCriteria;
 	}
 
 	@Override
 	protected Collection<MassMailStatusType> handleFindInitialStates() {
-		org.hibernate.Criteria massMailStatusTypeCriteria = createMassMailStatusTypeCriteria();
+		Criteria massMailStatusTypeCriteria = createMassMailStatusTypeCriteria();
 		massMailStatusTypeCriteria.add(Restrictions.eq("initial", true));
 		massMailStatusTypeCriteria.addOrder(Order.asc("id"));
 		return massMailStatusTypeCriteria.list();

@@ -3,96 +3,96 @@ count: 2
 TrialTagValue in this order: 9151 9152
 row count: 4
 sql, executed 1x:
-  select count(*) as y0_
-  from TRIAL_TAG_VALUE this_
+  select count(*)
+  from TRIAL_TAG_VALUE ttvi1_0
 sql, executed 1x:
-  select this_.{7 columns}
-  from TRIAL_TAG_VALUE this_
-  order by this_.VALUE asc
-  limit ?
-  offset ?
-  -- 2, 1
+  select ttvi1_0.{7 columns}
+  from TRIAL_TAG_VALUE ttvi1_0
+  order by ttvi1_0.VALUE
+  offset ? rows
+  fetch first ? rows only
+  -- 1, 2
 
 == findByTrial: trial
 count: 3
 TrialTagValue in any order: 9151 9152 9153
 sql, executed 1x:
-  select this_.{7 columns}
-  from TRIAL_TAG_VALUE this_
-  where this_.TRIAL_FK=?
+  select ttvi1_0.{7 columns}
+  from TRIAL_TAG_VALUE ttvi1_0
+  where ttvi1_0.TRIAL_FK=?
   -- 321
 
 == findByTrialExcelPayoffsSorted: trial
 count: 3
 TrialTagValue in this order: 9153 9152 9151
 sql, executed 1x:
-  select this_.{7 columns}, trialtagim1_.{9 columns}
-  from TRIAL_TAG_VALUE this_
-  inner join TRIAL_TAG trialtagim1_ on this_.TAG_FK=trialtagim1_.ID
-  where this_.TRIAL_FK=?
-  order by trialtagim1_.NAME_L10N_KEY asc
+  select ttvi1_0.{7 columns},t1_0.{9 columns}
+  from TRIAL_TAG_VALUE ttvi1_0
+  join TRIAL_TAG t1_0 on t1_0.ID=ttvi1_0.TAG_FK
+  where ttvi1_0.TRIAL_FK=?
+  order by t1_0.NAME_L10N_KEY
   -- 321
 
 == findByTrialExcelPayoffsSorted: trial, in Excel
 count: 2
 TrialTagValue in this order: 9153 9151
 sql, executed 1x:
-  select this_.{7 columns}, trialtagim1_.{9 columns}
-  from TRIAL_TAG_VALUE this_
-  inner join TRIAL_TAG trialtagim1_ on this_.TAG_FK=trialtagim1_.ID
-  where this_.TRIAL_FK=? and trialtagim1_.EXCEL=?
-  order by trialtagim1_.NAME_L10N_KEY asc
+  select ttvi1_0.{7 columns},t1_0.{9 columns}
+  from TRIAL_TAG_VALUE ttvi1_0
+  join TRIAL_TAG t1_0 on t1_0.ID=ttvi1_0.TAG_FK
+  where ttvi1_0.TRIAL_FK=? and t1_0.EXCEL=?
+  order by t1_0.NAME_L10N_KEY
   -- 321, true
 
 == findByTrialExcelPayoffsSorted: trial, payoffs
 count: 2
 TrialTagValue in this order: 9152 9151
 sql, executed 1x:
-  select this_.{7 columns}, trialtagim1_.{9 columns}
-  from TRIAL_TAG_VALUE this_
-  inner join TRIAL_TAG trialtagim1_ on this_.TAG_FK=trialtagim1_.ID
-  where this_.TRIAL_FK=? and trialtagim1_.PAYOFFS=?
-  order by trialtagim1_.NAME_L10N_KEY asc
+  select ttvi1_0.{7 columns},t1_0.{9 columns}
+  from TRIAL_TAG_VALUE ttvi1_0
+  join TRIAL_TAG t1_0 on t1_0.ID=ttvi1_0.TAG_FK
+  where ttvi1_0.TRIAL_FK=? and t1_0.PAYOFFS=?
+  order by t1_0.NAME_L10N_KEY
   -- 321, true
 
 == getCount: all
 value: 4
 sql, executed 1x:
-  select count(*) as y0_
-  from TRIAL_TAG_VALUE this_
+  select count(*)
+  from TRIAL_TAG_VALUE ttvi1_0
 
 == getCount: trial
 value: 3
 sql, executed 1x:
-  select count(*) as y0_
-  from TRIAL_TAG_VALUE this_
-  where this_.TRIAL_FK=?
+  select count(*)
+  from TRIAL_TAG_VALUE ttvi1_0
+  where ttvi1_0.TRIAL_FK=?
   -- 321
 
 == getCount: payoffs
 value: 2
 sql, executed 1x:
-  select count(*) as y0_
-  from TRIAL_TAG_VALUE this_
-  inner join TRIAL_TAG trialtagim1_ on this_.TAG_FK=trialtagim1_.ID
-  where trialtagim1_.PAYOFFS=?
+  select count(*)
+  from TRIAL_TAG_VALUE ttvi1_0
+  join TRIAL_TAG t1_0 on t1_0.ID=ttvi1_0.TAG_FK
+  where t1_0.PAYOFFS=?
   -- true
 
 == getCount: in Excel
 value: 3
 sql, executed 1x:
-  select count(*) as y0_
-  from TRIAL_TAG_VALUE this_
-  inner join TRIAL_TAG trialtagim1_ on this_.TAG_FK=trialtagim1_.ID
-  where trialtagim1_.EXCEL=?
+  select count(*)
+  from TRIAL_TAG_VALUE ttvi1_0
+  join TRIAL_TAG t1_0 on t1_0.ID=ttvi1_0.TAG_FK
+  where t1_0.EXCEL=?
   -- true
 
 == getCount: payoffs, not in Excel
 value: 1
 sql, executed 1x:
-  select count(*) as y0_
-  from TRIAL_TAG_VALUE this_
-  inner join TRIAL_TAG trialtagim1_ on this_.TAG_FK=trialtagim1_.ID
-  where trialtagim1_.EXCEL=? and trialtagim1_.PAYOFFS=?
+  select count(*)
+  from TRIAL_TAG_VALUE ttvi1_0
+  join TRIAL_TAG t1_0 on t1_0.ID=ttvi1_0.TAG_FK
+  where t1_0.EXCEL=? and t1_0.PAYOFFS=?
   -- false, true
 

@@ -6,10 +6,12 @@ package org.phoenixctms.ctsms.finder;
 import java.lang.reflect.Method;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.stream.Collectors;
 
 import org.hibernate.SessionFactory;
 import org.phoenixctms.ctsms.PrincipalStore;
@@ -24,6 +26,7 @@ import org.phoenixctms.ctsms.vo.PSFVO;
 import org.phoenixctms.ctsms.vo.UserInheritedVO;
 import org.springframework.context.support.ClassPathXmlApplicationContext;
 import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.testng.Assert;
 import org.testng.IHookCallBack;
@@ -74,6 +77,24 @@ public abstract class FinderTestBase implements IHookable {
 		String name = daoInterface.getSimpleName();
 		// the DAO and its proxy have the same type, the proxy has the name (eCRFDao, probandDao):
 		return getContext().getBean(name.substring(0, 1).toLowerCase() + name.substring(1), daoInterface);
+	}
+
+	/**
+	 * The interfaces of all DAOs, sorted by name.
+	 */
+	protected static List<Class<?>> getDaoInterfaces() throws Exception {
+		TreeSet<String> names = new TreeSet<String>();
+		for (String bean : getContext().getBeanDefinitionNames()) {
+			// eCRFDao of ECRFDao, see getDao:
+			if (bean.endsWith("Dao")) {
+				names.add(Department.class.getPackageName() + "." + bean.substring(0, 1).toUpperCase() + bean.substring(1));
+			}
+		}
+		ArrayList<Class<?>> result = new ArrayList<Class<?>>();
+		for (String name : names) {
+			result.add(Class.forName(name));
+		}
+		return result;
 	}
 
 	/**
@@ -222,6 +243,36 @@ public abstract class FinderTestBase implements IHookable {
 		record(name, call, null, error);
 	}
 
+	/**
+	 * Many calls as one, each in a transaction of its own as an error ends it.
+	 *
+	 * @return the sorted ids of the records, or the class of the root cause of the error
+	 */
+	protected static String getOutcome(FinderCall call) throws Exception {
+		TransactionTemplate transaction = new TransactionTemplate(getContext().getBean("transactionManager", PlatformTransactionManager.class));
+		transaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+		return transaction.execute(status -> {
+			status.setRollbackOnly();
+			try {
+				return ((Collection<?>) call.call()).stream().map(FinderTestBase::getId).sorted().map(String::valueOf).collect(Collectors.joining(" "));
+			} catch (Exception e) {
+				return getRootCause(e).getClass().getSimpleName();
+			}
+		});
+	}
+
+	private static Long getId(Object record) {
+		try {
+			return (Long) record.getClass().getMethod("getId").invoke(record);
+		} catch (ReflectiveOperationException e) {
+			throw new IllegalArgumentException(e);
+		}
+	}
+
+	private static Throwable getRootCause(Throwable error) {
+		return error.getCause() != null ? getRootCause(error.getCause()) : error;
+	}
+
 	private void record(String name, FinderCall call, PSFVO psf, Class<? extends Exception> expectedError) throws Exception {
 		TransactionTemplate transaction = new TransactionTemplate(getContext().getBean("transactionManager", PlatformTransactionManager.class));
 		List<String> lines = transaction.execute(status -> {
@@ -257,10 +308,7 @@ public abstract class FinderTestBase implements IHookable {
 		boolean sorted = FinderCallFormat.isSorted(result, executions);
 		ArrayList<String> lines = new ArrayList<String>();
 		if (error != null) {
-			Throwable cause = error;
-			while (cause.getCause() != null) {
-				cause = cause.getCause();
-			}
+			Throwable cause = getRootCause(error);
 			if (expectedError == null || !expectedError.isInstance(cause)) {
 				throw error;
 			}
@@ -278,8 +326,8 @@ public abstract class FinderTestBase implements IHookable {
 	// the only place that knows the Hibernate API:
 	private static void clearCache() throws Exception {
 		SessionFactory sessionFactory = getContext().getBean("sessionFactory", SessionFactory.class);
-		sessionFactory.getCache().evictEntityRegions();
-		sessionFactory.getCache().evictCollectionRegions();
+		sessionFactory.getCache().evictEntityData();
+		sessionFactory.getCache().evictCollectionData();
 		sessionFactory.getCache().evictDefaultQueryRegion();
 		sessionFactory.getCache().evictQueryRegions();
 	}

@@ -2,12 +2,12 @@
 count: 9
 TimelineEvent in any order: 5611 5612 5613 5614 5615 901 902 903 904
 sql, executed 1x:
-  select distinct this_.ID as y0_
-  from TIMELINE_EVENT this_
+  select distinct tei1_0.ID
+  from TIMELINE_EVENT tei1_0
 sql, executed 7x:
-  select timelineev0_.{18 columns}
-  from TIMELINE_EVENT timelineev0_
-  where timelineev0_.ID=?
+  select tei1_0.{18 columns}
+  from TIMELINE_EVENT tei1_0
+  where tei1_0.ID=?
   -- 5612
   -- 5613
   -- 5614
@@ -16,52 +16,52 @@ sql, executed 7x:
   -- 903
   -- 904
 sql, executed 1x:
-  select timelineev0_.{18 columns}
-  from TIMELINE_EVENT timelineev0_
-  where timelineev0_.ID in (?, ?)
-  -- 5611, 5615
+  select tei1_0.{18 columns}
+  from TIMELINE_EVENT tei1_0
+  where tei1_0.ID = any (?)
+  -- array[5615, 5611]
 
 == findByTrial: trial
 count: 4
 TimelineEvent in any order: 5611 5612 5613 5614
 sql, executed 1x:
-  select distinct this_.ID as y0_
-  from TIMELINE_EVENT this_
-  where this_.TRIAL_FK=?
+  select distinct tei1_0.ID
+  from TIMELINE_EVENT tei1_0
+  where tei1_0.TRIAL_FK=?
   -- 5001
 sql, executed 2x:
-  select timelineev0_.{18 columns}
-  from TIMELINE_EVENT timelineev0_
-  where timelineev0_.ID=?
+  select tei1_0.{18 columns}
+  from TIMELINE_EVENT tei1_0
+  where tei1_0.ID=?
   -- 5612
   -- 5613
 sql, executed 1x:
-  select timelineev0_.{18 columns}
-  from TIMELINE_EVENT timelineev0_
-  where timelineev0_.ID in (?, ?)
-  -- 5611, 5614
+  select tei1_0.{18 columns}
+  from TIMELINE_EVENT tei1_0
+  where tei1_0.ID = any (?)
+  -- array[5614, 5611]
 
 == findByTrial: trial, second page by start
 count: 1
 TimelineEvent in this order: 5613
 row count: 4
 sql, executed 1x:
-  select count(distinct this_.ID) as y0_
-  from TIMELINE_EVENT this_
-  where this_.TRIAL_FK=?
+  select count(distinct tei1_0.ID)
+  from TIMELINE_EVENT tei1_0
+  where tei1_0.TRIAL_FK=?
   -- 5001
 sql, executed 1x:
-  select distinct this_.ID as y0_, this_.START as y1_
-  from TIMELINE_EVENT this_
-  where this_.TRIAL_FK=?
-  order by this_.START desc
-  limit ?
-  offset ?
+  select distinct tei1_0.ID,tei1_0.START
+  from TIMELINE_EVENT tei1_0
+  where tei1_0.TRIAL_FK=?
+  order by tei1_0.START desc
+  offset ? rows
+  fetch first ? rows only
   -- 5001, 1, 1
 sql, executed 1x:
-  select timelineev0_.{18 columns}
-  from TIMELINE_EVENT timelineev0_
-  where timelineev0_.ID=?
+  select tei1_0.{18 columns}
+  from TIMELINE_EVENT tei1_0
+  where tei1_0.ID=?
   -- 5613
 
 == findByTrial: filtered by children
@@ -69,101 +69,101 @@ count: 1
 TimelineEvent in this order: 5611
 row count: 1
 sql, executed 1x:
-  select count(distinct this_.ID) as y0_
-  from TIMELINE_EVENT this_
-  inner join TIMELINE_EVENT timelineev1_ on this_.ID=timelineev1_.PARENT_FK
-  where timelineev1_.TITLE ilike ?
+  select count(distinct tei1_0.ID)
+  from TIMELINE_EVENT tei1_0
+  join TIMELINE_EVENT c1_0 on tei1_0.ID=c1_0.PARENT_FK
+  where (c1_0.TITLE ilike ?)=true
   -- '%monitoring%'
 sql, executed 1x:
-  select distinct this_.ID as y0_, this_.ID as y1_
-  from TIMELINE_EVENT this_
-  inner join TIMELINE_EVENT timelineev1_ on this_.ID=timelineev1_.PARENT_FK
-  where timelineev1_.TITLE ilike ?
-  order by this_.ID asc
+  select distinct tei1_0.ID
+  from TIMELINE_EVENT tei1_0
+  join TIMELINE_EVENT c1_0 on tei1_0.ID=c1_0.PARENT_FK
+  where (c1_0.TITLE ilike ?)=true
+  order by tei1_0.ID
   -- '%monitoring%'
 sql, executed 1x:
-  select timelineev0_.{18 columns}
-  from TIMELINE_EVENT timelineev0_
-  where timelineev0_.ID=?
+  select tei1_0.{18 columns}
+  from TIMELINE_EVENT tei1_0
+  where tei1_0.ID=?
   -- 5611
 
 == findByTrialDepartmentMemberInterval: all
 count: 4
 TimelineEvent in any order: 5611 5612 5614 5615
 sql, executed 1x:
-  select this_.{18 columns}
-  from TIMELINE_EVENT this_
-  where ((this_.STOP is null and (this_.START>=? and this_.START<=?)) or (this_.STOP is not null and (((this_.START>=? and this_.START<=?) or (this_.STOP>=? and this_.STOP<=?)) or (this_.START<=? and this_.STOP>=?)))) and this_.DISMISSED=?
+  select tei1_0.{18 columns}
+  from TIMELINE_EVENT tei1_0
+  where ((tei1_0.STOP is null and (tei1_0.START>=? and tei1_0.START<=?)) or (tei1_0.STOP is not null and (((tei1_0.START>=? and tei1_0.START<=?) or (tei1_0.STOP>=? and tei1_0.STOP<=?)) or (tei1_0.START<=? and tei1_0.STOP>=?)))) and tei1_0.DISMISSED=?
   -- 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, false
 
 == findByTrialDepartmentMemberInterval: trial, notify
 count: 2
 TimelineEvent in any order: 5611 5614
 sql, executed 1x:
-  select this_.{18 columns}, timelineev1_.{32 columns}
-  from TIMELINE_EVENT this_
-  inner join TRIAL timelineev1_ on this_.TRIAL_FK=timelineev1_.ID
-  where ((this_.STOP is null and (this_.START>=? and this_.START<=?)) or (this_.STOP is not null and (((this_.START>=? and this_.START<=?) or (this_.STOP>=? and this_.STOP<=?)) or (this_.START<=? and this_.STOP>=?)))) and timelineev1_.ID = ? and this_.DISMISSED=?
+  select tei1_0.{18 columns},t1_0.{32 columns}
+  from TIMELINE_EVENT tei1_0
+  join TRIAL t1_0 on t1_0.ID=tei1_0.TRIAL_FK
+  where ((tei1_0.STOP is null and (tei1_0.START>=? and tei1_0.START<=?)) or (tei1_0.STOP is not null and (((tei1_0.START>=? and tei1_0.START<=?) or (tei1_0.STOP>=? and tei1_0.STOP<=?)) or (tei1_0.START<=? and tei1_0.STOP>=?)))) and t1_0.ID=? and tei1_0.DISMISSED=?
   -- 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 5001, false
 
 == findByTrialDepartmentMemberInterval: department
 count: 1
 TimelineEvent in any order: 5615
 sql, executed 1x:
-  select this_.{18 columns}, timelineev1_.{32 columns}
-  from TIMELINE_EVENT this_
-  inner join TRIAL timelineev1_ on this_.TRIAL_FK=timelineev1_.ID
-  where ((this_.STOP is null and (this_.START>=? and this_.START<=?)) or (this_.STOP is not null and (((this_.START>=? and this_.START<=?) or (this_.STOP>=? and this_.STOP<=?)) or (this_.START<=? and this_.STOP>=?)))) and timelineev1_.DEPARTMENT_FK=? and this_.DISMISSED=?
+  select tei1_0.{18 columns},t1_0.{32 columns}
+  from TIMELINE_EVENT tei1_0
+  join TRIAL t1_0 on t1_0.ID=tei1_0.TRIAL_FK
+  where ((tei1_0.STOP is null and (tei1_0.START>=? and tei1_0.START<=?)) or (tei1_0.STOP is not null and (((tei1_0.START>=? and tei1_0.START<=?) or (tei1_0.STOP>=? and tei1_0.STOP<=?)) or (tei1_0.START<=? and tei1_0.STOP>=?)))) and t1_0.DEPARTMENT_FK=? and tei1_0.DISMISSED=?
   -- 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 102, false
 
 == findByTrialDepartmentMemberInterval: ignored
 count: 3
 TimelineEvent in any order: 5611 5612 5614
 sql, executed 1x:
-  select this_.{18 columns}, timelineev1_.{32 columns}, trialstatu2_.{8 columns}
-  from TIMELINE_EVENT this_
-  inner join TRIAL timelineev1_ on this_.TRIAL_FK=timelineev1_.ID
-  inner join TRIAL_STATUS_TYPE trialstatu2_ on timelineev1_.STATUS_FK=trialstatu2_.ID
-  where ((this_.STOP is null and (this_.START>=? and this_.START<=?)) or (this_.STOP is not null and (((this_.START>=? and this_.START<=?) or (this_.STOP>=? and this_.STOP<=?)) or (this_.START<=? and this_.STOP>=?)))) and trialstatu2_.IGNORE_TIMELINE_EVENTS=? and this_.DISMISSED=?
+  select tei1_0.{18 columns},t1_0.{32 columns},s1_0.{8 columns}
+  from TIMELINE_EVENT tei1_0
+  join TRIAL t1_0 on t1_0.ID=tei1_0.TRIAL_FK
+  join TRIAL_STATUS_TYPE s1_0 on s1_0.ID=t1_0.STATUS_FK
+  where ((tei1_0.STOP is null and (tei1_0.START>=? and tei1_0.START<=?)) or (tei1_0.STOP is not null and (((tei1_0.START>=? and tei1_0.START<=?) or (tei1_0.STOP>=? and tei1_0.STOP<=?)) or (tei1_0.START<=? and tei1_0.STOP>=?)))) and s1_0.IGNORE_TIMELINE_EVENTS=? and tei1_0.DISMISSED=?
   -- 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, true, false
 sql, executed 1x:
-  select actions0_.TRIAL_STATUS_TYPES_FK, actions0_.ACTIONS_FK, trialstatu1_.ID, trialstatu1_.ACTION
-  from trial_status_type_action actions0_
-  inner join TRIAL_STATUS_ACTION trialstatu1_ on actions0_.ACTIONS_FK=trialstatu1_.ID
-  where actions0_.TRIAL_STATUS_TYPES_FK=?
+  select a1_0.TRIAL_STATUS_TYPES_FK,a1_1.ID,a1_1.ACTION
+  from trial_status_type_action a1_0
+  join TRIAL_STATUS_ACTION a1_1 on a1_1.ID=a1_0.ACTIONS_FK
+  where a1_0.TRIAL_STATUS_TYPES_FK=?
   -- 5002
 
 == findByTrialDepartmentMemberInterval: not ignored
 count: 1
 TimelineEvent in any order: 5615
 sql, executed 1x:
-  select this_.{18 columns}, timelineev1_.{32 columns}, trialstatu2_.{8 columns}
-  from TIMELINE_EVENT this_
-  inner join TRIAL timelineev1_ on this_.TRIAL_FK=timelineev1_.ID
-  inner join TRIAL_STATUS_TYPE trialstatu2_ on timelineev1_.STATUS_FK=trialstatu2_.ID
-  where ((this_.STOP is null and (this_.START>=? and this_.START<=?)) or (this_.STOP is not null and (((this_.START>=? and this_.START<=?) or (this_.STOP>=? and this_.STOP<=?)) or (this_.START<=? and this_.STOP>=?)))) and trialstatu2_.IGNORE_TIMELINE_EVENTS=? and this_.DISMISSED=?
+  select tei1_0.{18 columns},t1_0.{32 columns},s1_0.{8 columns}
+  from TIMELINE_EVENT tei1_0
+  join TRIAL t1_0 on t1_0.ID=tei1_0.TRIAL_FK
+  join TRIAL_STATUS_TYPE s1_0 on s1_0.ID=t1_0.STATUS_FK
+  where ((tei1_0.STOP is null and (tei1_0.START>=? and tei1_0.START<=?)) or (tei1_0.STOP is not null and (((tei1_0.START>=? and tei1_0.START<=?) or (tei1_0.STOP>=? and tei1_0.STOP<=?)) or (tei1_0.START<=? and tei1_0.STOP>=?)))) and s1_0.IGNORE_TIMELINE_EVENTS=? and tei1_0.DISMISSED=?
   -- 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, false, false
 sql, executed 1x:
-  select actions0_.TRIAL_STATUS_TYPES_FK, actions0_.ACTIONS_FK, trialstatu1_.ID, trialstatu1_.ACTION
-  from trial_status_type_action actions0_
-  inner join TRIAL_STATUS_ACTION trialstatu1_ on actions0_.ACTIONS_FK=trialstatu1_.ID
-  where actions0_.TRIAL_STATUS_TYPES_FK=?
+  select a1_0.TRIAL_STATUS_TYPES_FK,a1_1.ID,a1_1.ACTION
+  from trial_status_type_action a1_0
+  join TRIAL_STATUS_ACTION a1_1 on a1_1.ID=a1_0.ACTIONS_FK
+  where a1_0.TRIAL_STATUS_TYPES_FK=?
   -- 301
 
 == findByTrialDepartmentMemberInterval: team member
 count: 4
 TimelineEvent in any order: 5611 5612 5614 5615
 sql, executed 1x:
-  select distinct this_.ID as y0_
-  from TIMELINE_EVENT this_
-  inner join TRIAL timelineev1_ on this_.TRIAL_FK=timelineev1_.ID
-  inner join TEAM_MEMBER teammember2_ on timelineev1_.ID=teammember2_.TRIAL_FK
-  where ((this_.STOP is null and (this_.START>=? and this_.START<=?)) or (this_.STOP is not null and (((this_.START>=? and this_.START<=?) or (this_.STOP>=? and this_.STOP<=?)) or (this_.START<=? and this_.STOP>=?)))) and teammember2_.STAFF_FK=? and this_.DISMISSED=?
+  select distinct tei1_0.ID
+  from TIMELINE_EVENT tei1_0
+  join TRIAL t1_0 on t1_0.ID=tei1_0.TRIAL_FK
+  join TEAM_MEMBER m1_0 on t1_0.ID=m1_0.TRIAL_FK
+  where ((tei1_0.STOP is null and (tei1_0.START>=? and tei1_0.START<=?)) or (tei1_0.STOP is not null and (((tei1_0.START>=? and tei1_0.START<=?) or (tei1_0.STOP>=? and tei1_0.STOP<=?)) or (tei1_0.START<=? and tei1_0.STOP>=?)))) and m1_0.STAFF_FK=? and tei1_0.DISMISSED=?
   -- 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 141, false
 sql, executed 4x:
-  select timelineev0_.{18 columns}
-  from TIMELINE_EVENT timelineev0_
-  where timelineev0_.ID=?
+  select tei1_0.{18 columns}
+  from TIMELINE_EVENT tei1_0
+  where tei1_0.ID=?
   -- 5611
   -- 5612
   -- 5614
@@ -173,16 +173,16 @@ sql, executed 4x:
 count: 2
 TimelineEvent in any order: 5611 5614
 sql, executed 1x:
-  select distinct this_.ID as y0_
-  from TIMELINE_EVENT this_
-  inner join TRIAL timelineev1_ on this_.TRIAL_FK=timelineev1_.ID
-  inner join TEAM_MEMBER teammember2_ on timelineev1_.ID=teammember2_.TRIAL_FK
-  where ((this_.STOP is null and (this_.START>=? and this_.START<=?)) or (this_.STOP is not null and (((this_.START>=? and this_.START<=?) or (this_.STOP>=? and this_.STOP<=?)) or (this_.START<=? and this_.STOP>=?)))) and teammember2_.NOTIFY_TIMELINE_EVENT=? and teammember2_.STAFF_FK=? and this_.DISMISSED=?
+  select distinct tei1_0.ID
+  from TIMELINE_EVENT tei1_0
+  join TRIAL t1_0 on t1_0.ID=tei1_0.TRIAL_FK
+  join TEAM_MEMBER m1_0 on t1_0.ID=m1_0.TRIAL_FK
+  where ((tei1_0.STOP is null and (tei1_0.START>=? and tei1_0.START<=?)) or (tei1_0.STOP is not null and (((tei1_0.START>=? and tei1_0.START<=?) or (tei1_0.STOP>=? and tei1_0.STOP<=?)) or (tei1_0.START<=? and tei1_0.STOP>=?)))) and m1_0.NOTIFY_TIMELINE_EVENT=? and m1_0.STAFF_FK=? and tei1_0.DISMISSED=?
   -- 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, true, 141, false
 sql, executed 3x:
-  select timelineev0_.{18 columns}
-  from TIMELINE_EVENT timelineev0_
-  where timelineev0_.ID=?
+  select tei1_0.{18 columns}
+  from TIMELINE_EVENT tei1_0
+  where tei1_0.ID=?
   -- 5611
   -- 5612
   -- 5614
@@ -191,16 +191,16 @@ sql, executed 3x:
 count: 1
 TimelineEvent in any order: 5612
 sql, executed 1x:
-  select distinct this_.ID as y0_
-  from TIMELINE_EVENT this_
-  inner join TRIAL timelineev1_ on this_.TRIAL_FK=timelineev1_.ID
-  inner join TEAM_MEMBER teammember2_ on timelineev1_.ID=teammember2_.TRIAL_FK
-  where ((this_.STOP is null and (this_.START>=? and this_.START<=?)) or (this_.STOP is not null and (((this_.START>=? and this_.START<=?) or (this_.STOP>=? and this_.STOP<=?)) or (this_.START<=? and this_.STOP>=?)))) and teammember2_.NOTIFY_TIMELINE_EVENT=? and teammember2_.STAFF_FK=? and this_.DISMISSED=?
+  select distinct tei1_0.ID
+  from TIMELINE_EVENT tei1_0
+  join TRIAL t1_0 on t1_0.ID=tei1_0.TRIAL_FK
+  join TEAM_MEMBER m1_0 on t1_0.ID=m1_0.TRIAL_FK
+  where ((tei1_0.STOP is null and (tei1_0.START>=? and tei1_0.START<=?)) or (tei1_0.STOP is not null and (((tei1_0.START>=? and tei1_0.START<=?) or (tei1_0.STOP>=? and tei1_0.STOP<=?)) or (tei1_0.START<=? and tei1_0.STOP>=?)))) and m1_0.NOTIFY_TIMELINE_EVENT=? and m1_0.STAFF_FK=? and tei1_0.DISMISSED=?
   -- 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, false, 142, false
 sql, executed 3x:
-  select timelineev0_.{18 columns}
-  from TIMELINE_EVENT timelineev0_
-  where timelineev0_.ID=?
+  select tei1_0.{18 columns}
+  from TIMELINE_EVENT tei1_0
+  where tei1_0.ID=?
   -- 5611
   -- 5612
   -- 5614
@@ -209,173 +209,173 @@ sql, executed 3x:
 count: 4
 TimelineEvent in any order: 5611 5612 5614 5615
 sql, executed 1x:
-  select this_.{7 columns}
-  from USER_PERMISSION_PROFILE this_
-  where this_.USER_FK=? and this_.PROFILE in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and this_.ACTIVE=?
+  select uppi1_0.{7 columns}
+  from USER_PERMISSION_PROFILE uppi1_0
+  where uppi1_0.USER_FK=? and uppi1_0.PROFILE in (?,?,?,?,?,?,?,?,?,?,?,?,?) and uppi1_0.ACTIVE=?
   -- 121, 'TRIAL_DETAIL_ALL_DEPARTMENTS', 'TRIAL_DETAIL_IDENTITY_DEPARTMENT', 'TRIAL_DETAIL_TEAM_MEMBER', 'TRIAL_DETAIL_USER_DEPARTMENT', 'TRIAL_MASTER_ALL_DEPARTMENTS', 'TRIAL_MASTER_IDENTITY_DEPARTMENT', 'TRIAL_MASTER_TEAM_MEMBER', 'TRIAL_MASTER_USER_DEPARTMENT', 'TRIAL_SIGNUP', 'TRIAL_VIEW_ALL_DEPARTMENTS', 'TRIAL_VIEW_IDENTITY_DEPARTMENT', 'TRIAL_VIEW_TEAM_MEMBER', 'TRIAL_VIEW_USER_DEPARTMENT', true
 sql, executed 1x:
-  select this_.{18 columns}, timelineev1_.{32 columns}
-  from TIMELINE_EVENT this_
-  inner join TRIAL timelineev1_ on this_.TRIAL_FK=timelineev1_.ID
-  where ((this_.STOP is null and (this_.START>=? and this_.START<=?)) or (this_.STOP is not null and (((this_.START>=? and this_.START<=?) or (this_.STOP>=? and this_.STOP<=?)) or (this_.START<=? and this_.STOP>=?)))) and (timelineev1_.DEPARTMENT_FK=? or exists (select identityTeamMember_.ID as y0_
-  from TEAM_MEMBER identityTeamMember_
-  where identityTeamMember_.STAFF_FK=? and identityTeamMember_.TRIAL_FK=timelineev1_.ID and identityTeamMember_.ACCESS=?)) and this_.DISMISSED=?
+  select tei1_0.{18 columns},t1_0.{32 columns}
+  from TIMELINE_EVENT tei1_0
+  join TRIAL t1_0 on t1_0.ID=tei1_0.TRIAL_FK
+  where ((tei1_0.STOP is null and (tei1_0.START>=? and tei1_0.START<=?)) or (tei1_0.STOP is not null and (((tei1_0.START>=? and tei1_0.START<=?) or (tei1_0.STOP>=? and tei1_0.STOP<=?)) or (tei1_0.START<=? and tei1_0.STOP>=?)))) and (t1_0.DEPARTMENT_FK=? or exists(select tmi1_0.ID
+  from TEAM_MEMBER tmi1_0
+  where tmi1_0.STAFF_FK=? and tmi1_0.TRIAL_FK=t1_0.ID and tmi1_0.ACCESS=?)) and tei1_0.DISMISSED=?
   -- 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 102, 141, true, false
 
 == findByTrialDepartmentStatusTypeShowInterval: all
 count: 5
 TimelineEvent in any order: 5611 5612 5613 5614 5615
 sql, executed 1x:
-  select this_.{18 columns}
-  from TIMELINE_EVENT this_
-  where ((this_.STOP is null and (this_.START>=? and this_.START<=?)) or (this_.STOP is not null and (((this_.START>=? and this_.START<=?) or (this_.STOP>=? and this_.STOP<=?)) or (this_.START<=? and this_.STOP>=?))))
+  select tei1_0.{18 columns}
+  from TIMELINE_EVENT tei1_0
+  where ((tei1_0.STOP is null and (tei1_0.START>=? and tei1_0.START<=?)) or (tei1_0.STOP is not null and (((tei1_0.START>=? and tei1_0.START<=?) or (tei1_0.STOP>=? and tei1_0.STOP<=?)) or (tei1_0.START<=? and tei1_0.STOP>=?))))
   -- 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000
 
 == findByTrialDepartmentStatusTypeShowInterval: trial, type
 count: 2
 TimelineEvent in any order: 5611 5612
 sql, executed 1x:
-  select this_.{18 columns}, timelineev1_.{32 columns}
-  from TIMELINE_EVENT this_
-  inner join TRIAL timelineev1_ on this_.TRIAL_FK=timelineev1_.ID
-  where ((this_.STOP is null and (this_.START>=? and this_.START<=?)) or (this_.STOP is not null and (((this_.START>=? and this_.START<=?) or (this_.STOP>=? and this_.STOP<=?)) or (this_.START<=? and this_.STOP>=?)))) and timelineev1_.ID = ? and this_.TYPE_FK=?
+  select tei1_0.{18 columns},t1_0.{32 columns}
+  from TIMELINE_EVENT tei1_0
+  join TRIAL t1_0 on t1_0.ID=tei1_0.TRIAL_FK
+  where ((tei1_0.STOP is null and (tei1_0.START>=? and tei1_0.START<=?)) or (tei1_0.STOP is not null and (((tei1_0.START>=? and tei1_0.START<=?) or (tei1_0.STOP>=? and tei1_0.STOP<=?)) or (tei1_0.START<=? and tei1_0.STOP>=?)))) and t1_0.ID=? and tei1_0.TYPE_FK=?
   -- 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 5001, 5601
 
 == findByTrialDepartmentStatusTypeShowInterval: department, shown
 count: 2
 TimelineEvent in any order: 5611 5614
 sql, executed 1x:
-  select this_.{18 columns}, timelineev1_.{32 columns}
-  from TIMELINE_EVENT this_
-  inner join TRIAL timelineev1_ on this_.TRIAL_FK=timelineev1_.ID
-  where ((this_.STOP is null and (this_.START>=? and this_.START<=?)) or (this_.STOP is not null and (((this_.START>=? and this_.START<=?) or (this_.STOP>=? and this_.STOP<=?)) or (this_.START<=? and this_.STOP>=?)))) and timelineev1_.DEPARTMENT_FK=? and this_.SHOW=?
+  select tei1_0.{18 columns},t1_0.{32 columns}
+  from TIMELINE_EVENT tei1_0
+  join TRIAL t1_0 on t1_0.ID=tei1_0.TRIAL_FK
+  where ((tei1_0.STOP is null and (tei1_0.START>=? and tei1_0.START<=?)) or (tei1_0.STOP is not null and (((tei1_0.START>=? and tei1_0.START<=?) or (tei1_0.STOP>=? and tei1_0.STOP<=?)) or (tei1_0.START<=? and tei1_0.STOP>=?)))) and t1_0.DEPARTMENT_FK=? and tei1_0.SHOW=?
   -- 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 101, true
 
 == findByTrialDepartmentStatusTypeShowInterval: status, not shown
 count: 2
 TimelineEvent in any order: 5612 5613
 sql, executed 1x:
-  select this_.{18 columns}, timelineev1_.{32 columns}
-  from TIMELINE_EVENT this_
-  inner join TRIAL timelineev1_ on this_.TRIAL_FK=timelineev1_.ID
-  where ((this_.STOP is null and (this_.START>=? and this_.START<=?)) or (this_.STOP is not null and (((this_.START>=? and this_.START<=?) or (this_.STOP>=? and this_.STOP<=?)) or (this_.START<=? and this_.STOP>=?)))) and timelineev1_.STATUS_FK=? and this_.SHOW=?
+  select tei1_0.{18 columns},t1_0.{32 columns}
+  from TIMELINE_EVENT tei1_0
+  join TRIAL t1_0 on t1_0.ID=tei1_0.TRIAL_FK
+  where ((tei1_0.STOP is null and (tei1_0.START>=? and tei1_0.START<=?)) or (tei1_0.STOP is not null and (((tei1_0.START>=? and tei1_0.START<=?) or (tei1_0.STOP>=? and tei1_0.STOP<=?)) or (tei1_0.START<=? and tei1_0.STOP>=?)))) and t1_0.STATUS_FK=? and tei1_0.SHOW=?
   -- 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 5002, false
 
 == findTimelineEvents: all
 count: 9
 TimelineEvent in this order: 901 902 903 904 5613 5612 5611 5615 5614
 sql, executed 1x:
-  select this_.{18 columns}
-  from TIMELINE_EVENT this_
-  where not (this_.TITLE=? or this_.TITLE is null)
-  order by this_.TITLE asc, this_.START asc
-  limit ?
+  select tei1_0.{18 columns}
+  from TIMELINE_EVENT tei1_0
+  where not(((tei1_0.TITLE=? or tei1_0.TITLE is null)))
+  order by tei1_0.TITLE,tei1_0.START
+  fetch first ? rows only
   -- '', 100
 
 == findTimelineEvents: trial, title infix
 count: 3
 TimelineEvent in this order: 5613 5612 5611
 sql, executed 1x:
-  select this_.{18 columns}
-  from TIMELINE_EVENT this_
-  where this_.TRIAL_FK=? and this_.TITLE ilike ?
-  order by this_.TITLE asc, this_.START asc
-  limit ?
+  select tei1_0.{18 columns}
+  from TIMELINE_EVENT tei1_0
+  where tei1_0.TRIAL_FK=? and (tei1_0.TITLE ilike ?)=true
+  order by tei1_0.TITLE,tei1_0.START
+  fetch first ? rows only
   -- 5001, '%moni%', 100
 
 == findTimelineEvents: same title, limit 1
 count: 1
 TimelineEvent in this order: 5615
 sql, executed 1x:
-  select this_.{18 columns}
-  from TIMELINE_EVENT this_
-  where this_.TITLE ilike ?
-  order by this_.TITLE asc, this_.START asc
-  limit ?
+  select tei1_0.{18 columns}
+  from TIMELINE_EVENT tei1_0
+  where (tei1_0.TITLE ilike ?)=true
+  order by tei1_0.TITLE,tei1_0.START
+  fetch first ? rows only
   -- '%report%', 1
 
 == findTimelineSchedule: all
 count: 5
 TimelineEvent in any order: 5614 5615 901 902 903
 sql, executed 1x:
-  select this_.{18 columns}
-  from TIMELINE_EVENT this_
-  where this_.DISMISSED=?
+  select tei1_0.{18 columns}
+  from TIMELINE_EVENT tei1_0
+  where tei1_0.DISMISSED=?
   -- false
 
 == findTimelineSchedule: today, already passed too
 count: 3
 TimelineEvent in any order: 5611 5612 5614
 sql, executed 1x:
-  select this_.{18 columns}
-  from TIMELINE_EVENT this_
-  where this_.TRIAL_FK=? and this_.DISMISSED=?
+  select tei1_0.{18 columns}
+  from TIMELINE_EVENT tei1_0
+  where tei1_0.TRIAL_FK=? and tei1_0.DISMISSED=?
   -- 5001, false
 
 == findTimelineSchedule: department, notify
 count: 4
 TimelineEvent in any order: 5614 901 902 903
 sql, executed 1x:
-  select this_.{18 columns}, timelineev1_.{32 columns}
-  from TIMELINE_EVENT this_
-  inner join TRIAL timelineev1_ on this_.TRIAL_FK=timelineev1_.ID
-  where timelineev1_.DEPARTMENT_FK=? and this_.DISMISSED=?
+  select tei1_0.{18 columns},t1_0.{32 columns}
+  from TIMELINE_EVENT tei1_0
+  join TRIAL t1_0 on t1_0.ID=tei1_0.TRIAL_FK
+  where t1_0.DEPARTMENT_FK=? and tei1_0.DISMISSED=?
   -- 101, false
 
 == findTimelineSchedule: ignored
 count: 1
 TimelineEvent in any order: 5614
 sql, executed 1x:
-  select this_.{18 columns}, trialimpl1_.{32 columns}, trialstatu2_.{8 columns}
-  from TIMELINE_EVENT this_
-  inner join TRIAL trialimpl1_ on this_.TRIAL_FK=trialimpl1_.ID
-  inner join TRIAL_STATUS_TYPE trialstatu2_ on trialimpl1_.STATUS_FK=trialstatu2_.ID
-  where trialstatu2_.IGNORE_TIMELINE_EVENTS=? and this_.DISMISSED=?
+  select tei1_0.{18 columns},t1_0.{32 columns},s1_0.{8 columns}
+  from TIMELINE_EVENT tei1_0
+  join TRIAL t1_0 on t1_0.ID=tei1_0.TRIAL_FK
+  join TRIAL_STATUS_TYPE s1_0 on s1_0.ID=t1_0.STATUS_FK
+  where s1_0.IGNORE_TIMELINE_EVENTS=? and tei1_0.DISMISSED=?
   -- true, false
 sql, executed 1x:
-  select actions0_.TRIAL_STATUS_TYPES_FK, actions0_.ACTIONS_FK, trialstatu1_.ID, trialstatu1_.ACTION
-  from trial_status_type_action actions0_
-  inner join TRIAL_STATUS_ACTION trialstatu1_ on actions0_.ACTIONS_FK=trialstatu1_.ID
-  where actions0_.TRIAL_STATUS_TYPES_FK=?
+  select a1_0.TRIAL_STATUS_TYPES_FK,a1_1.ID,a1_1.ACTION
+  from trial_status_type_action a1_0
+  join TRIAL_STATUS_ACTION a1_1 on a1_1.ID=a1_0.ACTIONS_FK
+  where a1_0.TRIAL_STATUS_TYPES_FK=?
   -- 5002
 
 == findTimelineSchedule: department, not ignored
 count: 1
 TimelineEvent in any order: 5615
 sql, executed 1x:
-  select this_.{18 columns}, timelineev1_.{32 columns}, trialstatu2_.{8 columns}
-  from TIMELINE_EVENT this_
-  inner join TRIAL timelineev1_ on this_.TRIAL_FK=timelineev1_.ID
-  inner join TRIAL_STATUS_TYPE trialstatu2_ on timelineev1_.STATUS_FK=trialstatu2_.ID
-  where timelineev1_.DEPARTMENT_FK=? and trialstatu2_.IGNORE_TIMELINE_EVENTS=? and this_.DISMISSED=?
+  select tei1_0.{18 columns},t1_0.{32 columns},s1_0.{8 columns}
+  from TIMELINE_EVENT tei1_0
+  join TRIAL t1_0 on t1_0.ID=tei1_0.TRIAL_FK
+  join TRIAL_STATUS_TYPE s1_0 on s1_0.ID=t1_0.STATUS_FK
+  where t1_0.DEPARTMENT_FK=? and s1_0.IGNORE_TIMELINE_EVENTS=? and tei1_0.DISMISSED=?
   -- 102, false, false
 sql, executed 1x:
-  select actions0_.TRIAL_STATUS_TYPES_FK, actions0_.ACTIONS_FK, trialstatu1_.ID, trialstatu1_.ACTION
-  from trial_status_type_action actions0_
-  inner join TRIAL_STATUS_ACTION trialstatu1_ on actions0_.ACTIONS_FK=trialstatu1_.ID
-  where actions0_.TRIAL_STATUS_TYPES_FK=?
+  select a1_0.TRIAL_STATUS_TYPES_FK,a1_1.ID,a1_1.ACTION
+  from trial_status_type_action a1_0
+  join TRIAL_STATUS_ACTION a1_1 on a1_1.ID=a1_0.ACTIONS_FK
+  where a1_0.TRIAL_STATUS_TYPES_FK=?
   -- 301
 
 == findTimelineSchedule: team member
 count: 5
 TimelineEvent in any order: 5614 5615 901 902 903
 sql, executed 1x:
-  select this_.{18 columns}, trialimpl1_.{32 columns}, teammember2_.{21 columns}
-  from TIMELINE_EVENT this_
-  inner join TRIAL trialimpl1_ on this_.TRIAL_FK=trialimpl1_.ID
-  inner join TEAM_MEMBER teammember2_ on trialimpl1_.ID=teammember2_.TRIAL_FK
-  where teammember2_.STAFF_FK=? and this_.DISMISSED=?
+  select tei1_0.{18 columns},t1_0.{32 columns},m1_0.{21 columns}
+  from TIMELINE_EVENT tei1_0
+  join TRIAL t1_0 on t1_0.ID=tei1_0.TRIAL_FK
+  join TEAM_MEMBER m1_0 on t1_0.ID=m1_0.TRIAL_FK
+  where m1_0.STAFF_FK=? and tei1_0.DISMISSED=?
   -- 141, false
 
 == findTimelineSchedule: team member, notify
 count: 1
 TimelineEvent in any order: 5614
 sql, executed 1x:
-  select this_.{18 columns}, trialimpl1_.{32 columns}, teammember2_.{21 columns}
-  from TIMELINE_EVENT this_
-  inner join TRIAL trialimpl1_ on this_.TRIAL_FK=trialimpl1_.ID
-  inner join TEAM_MEMBER teammember2_ on trialimpl1_.ID=teammember2_.TRIAL_FK
-  where teammember2_.STAFF_FK=? and teammember2_.NOTIFY_TIMELINE_EVENT=? and this_.DISMISSED=?
+  select tei1_0.{18 columns},t1_0.{32 columns},m1_0.{21 columns}
+  from TIMELINE_EVENT tei1_0
+  join TRIAL t1_0 on t1_0.ID=tei1_0.TRIAL_FK
+  join TEAM_MEMBER m1_0 on t1_0.ID=m1_0.TRIAL_FK
+  where m1_0.STAFF_FK=? and m1_0.NOTIFY_TIMELINE_EVENT=? and tei1_0.DISMISSED=?
   -- 141, true, false
 
 == findTimelineSchedule: team member, second page by id
@@ -383,19 +383,19 @@ count: 0
 in this order: 
 row count: 1
 sql, executed 1x:
-  select count(*) as y0_
-  from TIMELINE_EVENT this_
-  inner join TRIAL trialimpl1_ on this_.TRIAL_FK=trialimpl1_.ID
-  inner join TEAM_MEMBER teammember2_ on trialimpl1_.ID=teammember2_.TRIAL_FK
-  where this_.TRIAL_FK=? and teammember2_.STAFF_FK=? and this_.DISMISSED=?
+  select count(*)
+  from TIMELINE_EVENT tei1_0
+  join TRIAL t1_0 on t1_0.ID=tei1_0.TRIAL_FK
+  join TEAM_MEMBER m1_0 on t1_0.ID=m1_0.TRIAL_FK
+  where tei1_0.TRIAL_FK=? and m1_0.STAFF_FK=? and tei1_0.DISMISSED=?
   -- 5001, 142, false
 sql, executed 1x:
-  select this_.{18 columns}, trialimpl1_.{32 columns}, teammember2_.{21 columns}
-  from TIMELINE_EVENT this_
-  inner join TRIAL trialimpl1_ on this_.TRIAL_FK=trialimpl1_.ID
-  inner join TEAM_MEMBER teammember2_ on trialimpl1_.ID=teammember2_.TRIAL_FK
-  where this_.TRIAL_FK=? and teammember2_.STAFF_FK=? and this_.DISMISSED=?
-  order by this_.ID desc
+  select tei1_0.{18 columns},t1_0.{32 columns},m1_0.{21 columns}
+  from TIMELINE_EVENT tei1_0
+  join TRIAL t1_0 on t1_0.ID=tei1_0.TRIAL_FK
+  join TEAM_MEMBER m1_0 on t1_0.ID=m1_0.TRIAL_FK
+  where tei1_0.TRIAL_FK=? and m1_0.STAFF_FK=? and tei1_0.DISMISSED=?
+  order by tei1_0.ID desc
   -- 5001, 142, false
 
 == findTimelineSchedule: filtered by children
@@ -403,17 +403,17 @@ count: 1
 TimelineEvent in this order: 5611
 row count: 1
 sql, executed 1x:
-  select count(*) as y0_
-  from TIMELINE_EVENT this_
-  inner join TIMELINE_EVENT timelineev1_ on this_.ID=timelineev1_.PARENT_FK
-  where this_.TRIAL_FK=? and this_.DISMISSED=? and timelineev1_.TITLE ilike ?
+  select count(*)
+  from TIMELINE_EVENT tei1_0
+  join TIMELINE_EVENT c1_0 on tei1_0.ID=c1_0.PARENT_FK
+  where tei1_0.TRIAL_FK=? and tei1_0.DISMISSED=? and (c1_0.TITLE ilike ?)=true
   -- 5001, false, '%monitoring%'
 sql, executed 1x:
-  select this_.{18 columns}, timelineev1_.{18 columns}
-  from TIMELINE_EVENT this_
-  inner join TIMELINE_EVENT timelineev1_ on this_.ID=timelineev1_.PARENT_FK
-  where this_.TRIAL_FK=? and this_.DISMISSED=? and timelineev1_.TITLE ilike ?
-  order by this_.ID asc
+  select tei1_0.{18 columns},c1_0.{18 columns}
+  from TIMELINE_EVENT tei1_0
+  join TIMELINE_EVENT c1_0 on tei1_0.ID=c1_0.PARENT_FK
+  where tei1_0.TRIAL_FK=? and tei1_0.DISMISSED=? and (c1_0.TITLE ilike ?)=true
+  order by tei1_0.ID
   -- 5001, false, '%monitoring%'
 
 == findTimelineSchedule: filtered by children, first page
@@ -421,46 +421,46 @@ count: 1
 TimelineEvent in this order: 5611
 row count: 1
 sql, executed 1x:
-  select count(*) as y0_
-  from TIMELINE_EVENT this_
-  inner join TIMELINE_EVENT timelineev1_ on this_.ID=timelineev1_.PARENT_FK
-  where this_.TRIAL_FK=? and this_.DISMISSED=? and timelineev1_.TITLE ilike ?
+  select count(*)
+  from TIMELINE_EVENT tei1_0
+  join TIMELINE_EVENT c1_0 on tei1_0.ID=c1_0.PARENT_FK
+  where tei1_0.TRIAL_FK=? and tei1_0.DISMISSED=? and (c1_0.TITLE ilike ?)=true
   -- 5001, false, '%monitoring%'
 sql, executed 1x:
-  select this_.{18 columns}, timelineev1_.{18 columns}
-  from TIMELINE_EVENT this_
-  inner join TIMELINE_EVENT timelineev1_ on this_.ID=timelineev1_.PARENT_FK
-  where this_.TRIAL_FK=? and this_.DISMISSED=? and timelineev1_.TITLE ilike ?
-  order by this_.ID asc
+  select tei1_0.{18 columns},c1_0.{18 columns}
+  from TIMELINE_EVENT tei1_0
+  join TIMELINE_EVENT c1_0 on tei1_0.ID=c1_0.PARENT_FK
+  where tei1_0.TRIAL_FK=? and tei1_0.DISMISSED=? and (c1_0.TITLE ilike ?)=true
+  order by tei1_0.ID
   -- 5001, false, '%monitoring%'
 
 == getChildrenCount: parent
 value: 2
 sql, executed 1x:
-  select count(*) as y0_
-  from TIMELINE_EVENT this_
-  where this_.PARENT_FK=?
+  select count(*)
+  from TIMELINE_EVENT tei1_0
+  where tei1_0.PARENT_FK=?
   -- 5611
 
 == getChildrenCount: none
 value: 0
 sql, executed 1x:
-  select count(*) as y0_
-  from TIMELINE_EVENT this_
-  where this_.PARENT_FK=?
+  select count(*)
+  from TIMELINE_EVENT tei1_0
+  where tei1_0.PARENT_FK=?
   -- 901
 
 == getCount: all
 value: 9
 sql, executed 1x:
-  select count(*) as y0_
-  from TIMELINE_EVENT this_
+  select count(*)
+  from TIMELINE_EVENT tei1_0
 
 == getCount: trial
 value: 4
 sql, executed 1x:
-  select count(*) as y0_
-  from TIMELINE_EVENT this_
-  where this_.TRIAL_FK=?
+  select count(*)
+  from TIMELINE_EVENT tei1_0
+  where tei1_0.TRIAL_FK=?
   -- 5001
 

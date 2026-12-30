@@ -15,23 +15,24 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
 
-import javax.activation.DataHandler;
-import javax.mail.Address;
-import javax.mail.Message.RecipientType;
-import javax.mail.MessagingException;
-import javax.mail.Multipart;
-import javax.mail.Part;
-import javax.mail.internet.InternetAddress;
-import javax.mail.internet.MimeBodyPart;
-import javax.mail.internet.MimeMessage;
+import jakarta.activation.DataHandler;
+import jakarta.mail.Address;
+import jakarta.mail.Message.RecipientType;
+import jakarta.mail.MessagingException;
+import jakarta.mail.Multipart;
+import jakarta.mail.Part;
+import jakarta.mail.internet.InternetAddress;
+import jakarta.mail.internet.MimeBodyPart;
+import jakarta.mail.internet.MimeMessage;
 
-import org.hibernate.criterion.Conjunction;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.email.MassMailEmailSender;
 import org.phoenixctms.ctsms.enumeration.FileModule;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Conjunction;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.security.CryptoUtil;
 import org.phoenixctms.ctsms.security.reencrypt.DataReEncrypter;
 import org.phoenixctms.ctsms.security.reencrypt.ReEncrypter;
@@ -59,7 +60,7 @@ import org.phoenixctms.ctsms.vo.UserOutVO;
 public class MassMailRecipientDaoImpl
 		extends MassMailRecipientDaoBase {
 
-	private static void applyPendingCriteria(org.hibernate.Criteria recipientCriteria, boolean not) {
+	private static void applyPendingCriteria(Criteria recipientCriteria, boolean not) {
 		Conjunction criterions = Restrictions.conjunction();
 		criterions.add(Restrictions.eq("sent", false));
 		criterions.add(Restrictions.eq("cancelled", false));
@@ -116,8 +117,8 @@ public class MassMailRecipientDaoImpl
 
 	private MassMailEmailSender massMailEmailSender;
 
-	private org.hibernate.Criteria createRecipientCriteria() {
-		org.hibernate.Criteria recipientCriteria = this.getSession().createCriteria(MassMailRecipient.class);
+	private Criteria createRecipientCriteria() {
+		Criteria recipientCriteria = this.createCriteria(MassMailRecipient.class);
 		return recipientCriteria;
 	}
 
@@ -158,7 +159,7 @@ public class MassMailRecipientDaoImpl
 	@Override
 	protected Collection<MassMailRecipient> handleFindByDepartmentPending(Long departmentId, Timestamp now, Boolean pending, boolean scheduled, PSFVO psf)
 			throws Exception {
-		org.hibernate.Criteria recipientCriteria = createRecipientCriteria();
+		Criteria recipientCriteria = createRecipientCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(MassMailRecipient.class, recipientCriteria);
 		if (departmentId != null) {
 			criteriaMap.createCriteria("massMail").add(Restrictions.eq("department.id", departmentId.longValue()));
@@ -176,7 +177,7 @@ public class MassMailRecipientDaoImpl
 
 	@Override
 	protected MassMailRecipient handleFindByMassMailProband(Long massMailId, Long probandId) throws Exception {
-		org.hibernate.Criteria recipientCriteria = createRecipientCriteria();
+		Criteria recipientCriteria = createRecipientCriteria();
 		recipientCriteria.add(Restrictions.eq("massMail.id", massMailId.longValue()));
 		recipientCriteria.add(Restrictions.eq("proband.id", probandId.longValue()));
 		recipientCriteria.setMaxResults(1);
@@ -185,7 +186,7 @@ public class MassMailRecipientDaoImpl
 
 	@Override
 	protected Collection<MassMailRecipient> handleFindByMassMailProband(Long massMailId, Long probandId, PSFVO psf) throws Exception {
-		org.hibernate.Criteria recipientCriteria = createRecipientCriteria();
+		Criteria recipientCriteria = createRecipientCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(MassMailRecipient.class, recipientCriteria);
 		if (massMailId != null) {
 			recipientCriteria.add(Restrictions.eq("massMail.id", massMailId.longValue()));
@@ -200,7 +201,7 @@ public class MassMailRecipientDaoImpl
 	@Override
 	protected Collection<MassMailRecipient> handleFindPending(Long massMailId, Long departmentId, Long probandDepartmentId, Timestamp now, boolean sort, PSFVO psf)
 			throws Exception {
-		org.hibernate.Criteria recipientCriteria = createRecipientCriteria();
+		Criteria recipientCriteria = createRecipientCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(MassMailRecipient.class, recipientCriteria);
 		if (massMailId != null) {
 			recipientCriteria.add(Restrictions.eq("massMail.id", massMailId.longValue()));
@@ -227,7 +228,7 @@ public class MassMailRecipientDaoImpl
 
 	@Override
 	protected long handleGetCount(Long massMailId, Long probandId, boolean pending) throws Exception {
-		org.hibernate.Criteria recipientCriteria = createRecipientCriteria();
+		Criteria recipientCriteria = createRecipientCriteria();
 		if (massMailId != null) {
 			recipientCriteria.add(Restrictions.eq("massMail.id", massMailId.longValue()));
 		}

@@ -8,13 +8,14 @@ package org.phoenixctms.ctsms.domain;
 
 import java.util.Collection;
 
-import org.hibernate.criterion.MatchMode;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.query.CategoryCriterion;
 import org.phoenixctms.ctsms.query.CategoryCriterion.EmptyPrefixModes;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.MatchMode;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.util.DefaultSettings;
 import org.phoenixctms.ctsms.util.SettingCodes;
 import org.phoenixctms.ctsms.util.Settings;
@@ -27,7 +28,7 @@ import org.phoenixctms.ctsms.vo.BankIdentificationVO;
 public class BankIdentificationDaoImpl
 		extends BankIdentificationDaoBase {
 
-	private static void applyBankIdentificationCriterions(org.hibernate.Criteria bankIdentificationCriteria, String bankCodeNumberPrefix, String bicPrefix, String bankNameInfix) {
+	private static void applyBankIdentificationCriterions(Criteria bankIdentificationCriteria, String bankCodeNumberPrefix, String bicPrefix, String bankNameInfix) {
 		CategoryCriterion.applyAnd(bankIdentificationCriteria,
 				new CategoryCriterion(bankCodeNumberPrefix, "bankCodeNumber", MatchMode.START, EmptyPrefixModes.ALL_ROWS),
 				new CategoryCriterion(bicPrefix, "bic", MatchMode.START, EmptyPrefixModes.ALL_ROWS),
@@ -55,8 +56,8 @@ public class BankIdentificationDaoImpl
 		super.bankIdentificationVOToEntity(source, target, copyIfNull);
 	}
 
-	private org.hibernate.Criteria createBankIdentificationCriteria() {
-		org.hibernate.Criteria bankIdentificationCriteria = this.getSession().createCriteria(BankIdentification.class);
+	private Criteria createBankIdentificationCriteria() {
+		Criteria bankIdentificationCriteria = this.createCriteria(BankIdentification.class);
 		bankIdentificationCriteria.setCacheable(true);
 		return bankIdentificationCriteria;
 	}
@@ -66,7 +67,7 @@ public class BankIdentificationDaoImpl
 	 */
 	@Override
 	protected Collection<String> handleFindBankCodeNumbers(String bankCodeNumberPrefix, String bicPrefix, String bankNameInfix, Integer limit) {
-		org.hibernate.Criteria bankIdentificationCriteria = createBankIdentificationCriteria();
+		Criteria bankIdentificationCriteria = createBankIdentificationCriteria();
 		applyBankIdentificationCriterions(bankIdentificationCriteria, bankCodeNumberPrefix, bicPrefix, bankNameInfix);
 		bankIdentificationCriteria.add(Restrictions.not(Restrictions.or(Restrictions.eq("bankCodeNumber", ""), Restrictions.isNull("bankCodeNumber"))));
 		bankIdentificationCriteria.addOrder(Order.asc("bankCodeNumber"));
@@ -81,7 +82,7 @@ public class BankIdentificationDaoImpl
 	 */
 	@Override
 	protected Collection<BankIdentification> handleFindBankIdentifications(String bankCodeNumberPrefix, String bicPrefix, String bankNameInfix, Integer limit) {
-		org.hibernate.Criteria bankIdentificationCriteria = createBankIdentificationCriteria();
+		Criteria bankIdentificationCriteria = createBankIdentificationCriteria();
 		applyBankIdentificationCriterions(bankIdentificationCriteria, bankCodeNumberPrefix, bicPrefix, bankNameInfix);
 		bankIdentificationCriteria.addOrder(Order.asc("bankName"));
 		bankIdentificationCriteria.addOrder(Order.asc("id")); // same name
@@ -95,7 +96,7 @@ public class BankIdentificationDaoImpl
 	 */
 	@Override
 	protected Collection<String> handleFindBankNames(String bankCodeNumberPrefix, String bicPrefix, String bankNameInfix, Integer limit) {
-		org.hibernate.Criteria bankIdentificationCriteria = createBankIdentificationCriteria();
+		Criteria bankIdentificationCriteria = createBankIdentificationCriteria();
 		applyBankIdentificationCriterions(bankIdentificationCriteria, bankCodeNumberPrefix, bicPrefix, bankNameInfix);
 		bankIdentificationCriteria.add(Restrictions.not(Restrictions.or(Restrictions.eq("bankName", ""), Restrictions.isNull("bankName"))));
 		bankIdentificationCriteria.addOrder(Order.asc("bankName"));
@@ -111,7 +112,7 @@ public class BankIdentificationDaoImpl
 	 */
 	@Override
 	protected Collection<String> handleFindBics(String bankCodeNumberPrefix, String bicPrefix, String bankNameInfix, Integer limit) {
-		org.hibernate.Criteria bankIdentificationCriteria = createBankIdentificationCriteria();
+		Criteria bankIdentificationCriteria = createBankIdentificationCriteria();
 		applyBankIdentificationCriterions(bankIdentificationCriteria, bankCodeNumberPrefix, bicPrefix, bankNameInfix);
 		bankIdentificationCriteria.add(Restrictions.not(Restrictions.or(Restrictions.eq("bic", ""), Restrictions.isNull("bic"))));
 		bankIdentificationCriteria.addOrder(Order.asc("bic"));

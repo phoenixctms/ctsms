@@ -2,164 +2,164 @@
 count: 2
 in this order: '20111' '20222'
 sql, executed 1x:
-  select distinct this_.BANK_CODE_NUMBER as y0_
-  from BANK_IDENTIFICATION this_
-  where (this_.BANK_CODE_NUMBER ilike ?) and not (this_.BANK_CODE_NUMBER=? or this_.BANK_CODE_NUMBER is null)
-  order by this_.BANK_CODE_NUMBER asc
-  limit ?
+  select distinct bii1_0.BANK_CODE_NUMBER
+  from BANK_IDENTIFICATION bii1_0
+  where ((bii1_0.BANK_CODE_NUMBER ilike ?)=true) and not(((bii1_0.BANK_CODE_NUMBER=? or bii1_0.BANK_CODE_NUMBER is null)))
+  order by bii1_0.BANK_CODE_NUMBER
+  fetch first ? rows only
   -- '2%', '', 100
 
 == findBankCodeNumbers: no arguments
 count: 3
 in this order: '12000' '20111' '20222'
 sql, executed 1x:
-  select distinct this_.BANK_CODE_NUMBER as y0_
-  from BANK_IDENTIFICATION this_
-  where not (this_.BANK_CODE_NUMBER=? or this_.BANK_CODE_NUMBER is null)
-  order by this_.BANK_CODE_NUMBER asc
-  limit ?
+  select distinct bii1_0.BANK_CODE_NUMBER
+  from BANK_IDENTIFICATION bii1_0
+  where not(((bii1_0.BANK_CODE_NUMBER=? or bii1_0.BANK_CODE_NUMBER is null)))
+  order by bii1_0.BANK_CODE_NUMBER
+  fetch first ? rows only
   -- '', 100
 
 == findBankCodeNumbers: name, limit 1
 count: 1
 in this order: '20111'
 sql, executed 1x:
-  select distinct this_.BANK_CODE_NUMBER as y0_
-  from BANK_IDENTIFICATION this_
-  where (this_.BANK_NAME ilike ?) and not (this_.BANK_CODE_NUMBER=? or this_.BANK_CODE_NUMBER is null)
-  order by this_.BANK_CODE_NUMBER asc
-  limit ?
+  select distinct bii1_0.BANK_CODE_NUMBER
+  from BANK_IDENTIFICATION bii1_0
+  where ((bii1_0.BANK_NAME ilike ?)=true) and not(((bii1_0.BANK_CODE_NUMBER=? or bii1_0.BANK_CODE_NUMBER is null)))
+  order by bii1_0.BANK_CODE_NUMBER
+  fetch first ? rows only
   -- '%savings%', '', 1
 
 == findBankIdentifications: bank code number
 count: 2
 BankIdentification in this order: 8273 8274
 sql, executed 1x:
-  select this_.{4 columns}
-  from BANK_IDENTIFICATION this_
-  where (this_.BANK_CODE_NUMBER ilike ?)
-  order by this_.BANK_NAME asc, this_.ID asc
-  limit ?
+  select bii1_0.{4 columns}
+  from BANK_IDENTIFICATION bii1_0
+  where ((bii1_0.BANK_CODE_NUMBER ilike ?)=true)
+  order by bii1_0.BANK_NAME,bii1_0.ID
+  fetch first ? rows only
   -- '120%', 100
 
 == findBankIdentifications: BIC
 count: 1
 BankIdentification in this order: 8273
 sql, executed 1x:
-  select this_.{4 columns}
-  from BANK_IDENTIFICATION this_
-  where (this_.BIC ilike ?)
-  order by this_.BANK_NAME asc, this_.ID asc
-  limit ?
+  select bii1_0.{4 columns}
+  from BANK_IDENTIFICATION bii1_0
+  where ((bii1_0.BIC ilike ?)=true)
+  order by bii1_0.BANK_NAME,bii1_0.ID
+  fetch first ? rows only
   -- 'bkau%', 100
 
 == findBankIdentifications: name
 count: 1
 BankIdentification in this order: 8273
 sql, executed 1x:
-  select this_.{4 columns}
-  from BANK_IDENTIFICATION this_
-  where (this_.BANK_NAME ilike ?)
-  order by this_.BANK_NAME asc, this_.ID asc
-  limit ?
+  select bii1_0.{4 columns}
+  from BANK_IDENTIFICATION bii1_0
+  where ((bii1_0.BANK_NAME ilike ?)=true)
+  order by bii1_0.BANK_NAME,bii1_0.ID
+  fetch first ? rows only
   -- '%bank of%', 100
 
 == findBankIdentifications: bank code number, name, limit 1
 count: 1
 BankIdentification in this order: 8273
 sql, executed 1x:
-  select this_.{4 columns}
-  from BANK_IDENTIFICATION this_
-  where (this_.BANK_CODE_NUMBER ilike ? and this_.BANK_NAME ilike ?)
-  order by this_.BANK_NAME asc, this_.ID asc
-  limit ?
+  select bii1_0.{4 columns}
+  from BANK_IDENTIFICATION bii1_0
+  where ((bii1_0.BANK_CODE_NUMBER ilike ?)=true and (bii1_0.BANK_NAME ilike ?)=true)
+  order by bii1_0.BANK_NAME,bii1_0.ID
+  fetch first ? rows only
   -- '12%', '%bank%', 1
 
 == findBankIdentifications: same name
 count: 2
 BankIdentification in this order: 8271 8272
 sql, executed 1x:
-  select this_.{4 columns}
-  from BANK_IDENTIFICATION this_
-  where (this_.BANK_NAME ilike ?)
-  order by this_.BANK_NAME asc, this_.ID asc
-  limit ?
+  select bii1_0.{4 columns}
+  from BANK_IDENTIFICATION bii1_0
+  where ((bii1_0.BANK_NAME ilike ?)=true)
+  order by bii1_0.BANK_NAME,bii1_0.ID
+  fetch first ? rows only
   -- '%savings%', 100
 
 == findBankIdentifications: same name, limit 1
 count: 1
 BankIdentification in this order: 8271
 sql, executed 1x:
-  select this_.{4 columns}
-  from BANK_IDENTIFICATION this_
-  where (this_.BANK_NAME ilike ?)
-  order by this_.BANK_NAME asc, this_.ID asc
-  limit ?
+  select bii1_0.{4 columns}
+  from BANK_IDENTIFICATION bii1_0
+  where ((bii1_0.BANK_NAME ilike ?)=true)
+  order by bii1_0.BANK_NAME,bii1_0.ID
+  fetch first ? rows only
   -- '%savings%', 1
 
 == findBankNames: two banks with the same name
 count: 1
 in this order: 'Savings bank'
 sql, executed 1x:
-  select distinct this_.BANK_NAME as y0_
-  from BANK_IDENTIFICATION this_
-  where (this_.BANK_NAME ilike ?) and not (this_.BANK_NAME=? or this_.BANK_NAME is null)
-  order by this_.BANK_NAME asc
-  limit ?
+  select distinct bii1_0.BANK_NAME
+  from BANK_IDENTIFICATION bii1_0
+  where ((bii1_0.BANK_NAME ilike ?)=true) and not(((bii1_0.BANK_NAME=? or bii1_0.BANK_NAME is null)))
+  order by bii1_0.BANK_NAME
+  fetch first ? rows only
   -- '%savings%', '', 100
 
 == findBankNames: no arguments
 count: 3
 in this order: 'Bank of Austria' 'Farmers bank' 'Savings bank'
 sql, executed 1x:
-  select distinct this_.BANK_NAME as y0_
-  from BANK_IDENTIFICATION this_
-  where not (this_.BANK_NAME=? or this_.BANK_NAME is null)
-  order by this_.BANK_NAME asc
-  limit ?
+  select distinct bii1_0.BANK_NAME
+  from BANK_IDENTIFICATION bii1_0
+  where not(((bii1_0.BANK_NAME=? or bii1_0.BANK_NAME is null)))
+  order by bii1_0.BANK_NAME
+  fetch first ? rows only
   -- '', 100
 
 == findBankNames: BIC, limit 1
 count: 1
 in this order: 'Savings bank'
 sql, executed 1x:
-  select distinct this_.BANK_NAME as y0_
-  from BANK_IDENTIFICATION this_
-  where (this_.BIC ilike ?) and not (this_.BANK_NAME=? or this_.BANK_NAME is null)
-  order by this_.BANK_NAME asc
-  limit ?
+  select distinct bii1_0.BANK_NAME
+  from BANK_IDENTIFICATION bii1_0
+  where ((bii1_0.BIC ilike ?)=true) and not(((bii1_0.BANK_NAME=? or bii1_0.BANK_NAME is null)))
+  order by bii1_0.BANK_NAME
+  fetch first ? rows only
   -- 's%', '', 1
 
 == findBics: BIC
 count: 1
 in this order: 'GIBAATWW'
 sql, executed 1x:
-  select distinct this_.BIC as y0_
-  from BANK_IDENTIFICATION this_
-  where (this_.BIC ilike ?) and not (this_.BIC=? or this_.BIC is null)
-  order by this_.BIC asc
-  limit ?
+  select distinct bii1_0.BIC
+  from BANK_IDENTIFICATION bii1_0
+  where ((bii1_0.BIC ilike ?)=true) and not(((bii1_0.BIC=? or bii1_0.BIC is null)))
+  order by bii1_0.BIC
+  fetch first ? rows only
   -- 'giba%', '', 100
 
 == findBics: no arguments
 count: 3
 in this order: 'BKAUATWW' 'GIBAATWW' 'SPKDAT21'
 sql, executed 1x:
-  select distinct this_.BIC as y0_
-  from BANK_IDENTIFICATION this_
-  where not (this_.BIC=? or this_.BIC is null)
-  order by this_.BIC asc
-  limit ?
+  select distinct bii1_0.BIC
+  from BANK_IDENTIFICATION bii1_0
+  where not(((bii1_0.BIC=? or bii1_0.BIC is null)))
+  order by bii1_0.BIC
+  fetch first ? rows only
   -- '', 100
 
 == findBics: name, limit 1
 count: 1
 in this order: 'GIBAATWW'
 sql, executed 1x:
-  select distinct this_.BIC as y0_
-  from BANK_IDENTIFICATION this_
-  where (this_.BANK_NAME ilike ?) and not (this_.BIC=? or this_.BIC is null)
-  order by this_.BIC asc
-  limit ?
+  select distinct bii1_0.BIC
+  from BANK_IDENTIFICATION bii1_0
+  where ((bii1_0.BANK_NAME ilike ?)=true) and not(((bii1_0.BIC=? or bii1_0.BIC is null)))
+  order by bii1_0.BIC
+  fetch first ? rows only
   -- '%savings%', '', 1
 

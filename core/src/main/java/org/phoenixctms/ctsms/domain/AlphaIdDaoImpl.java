@@ -9,13 +9,14 @@ package org.phoenixctms.ctsms.domain;
 import java.util.ArrayList;
 import java.util.Collection;
 
-import org.hibernate.criterion.CriteriaSpecification;
-import org.hibernate.criterion.MatchMode;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.query.CategoryCriterion;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaSpecification;
+import org.phoenixctms.ctsms.query.criteria.MatchMode;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.DefaultSettings;
 import org.phoenixctms.ctsms.util.SettingCodes;
@@ -32,18 +33,18 @@ public class AlphaIdDaoImpl
 
 	private final static boolean MATCH_PRIMARY_CODE = true;
 
-	private static void applyAlphaIdCodeCriterions(org.hibernate.Criteria alphaIdCriteria, String codePrefix) {
+	private static void applyAlphaIdCodeCriterions(Criteria alphaIdCriteria, String codePrefix) {
 		CategoryCriterion.apply(alphaIdCriteria, new CategoryCriterion(codePrefix, "primaryCode", MatchMode.START));
 		applyAlphaIdCriterions(alphaIdCriteria);
 	}
 
-	private static void applyAlphaIdCriterions(org.hibernate.Criteria alphaIdCriteria) {
+	private static void applyAlphaIdCriterions(Criteria alphaIdCriteria) {
 		alphaIdCriteria.add(Restrictions.eq("revision", Settings.getString(SettingCodes.ALPHA_ID_REVISION, Bundle.SETTINGS, DefaultSettings.ALPHA_ID_REVISION)));
 		alphaIdCriteria.add(Restrictions.and(Restrictions.ne("primaryCode", ""), Restrictions.isNotNull("primaryCode")));
 		alphaIdCriteria.add(Restrictions.eq("valid", true));
 	}
 
-	private static void applyAlphaIdTextCriterions(org.hibernate.Criteria alphaIdCriteria, String textInfix) {
+	private static void applyAlphaIdTextCriterions(Criteria alphaIdCriteria, String textInfix) {
 		ArrayList<CategoryCriterion> criterions = new ArrayList<CategoryCriterion>();
 		criterions.add(new CategoryCriterion(textInfix, "text", MatchMode.ANYWHERE));
 		if (MATCH_PRIMARY_CODE) {
@@ -86,8 +87,8 @@ public class AlphaIdDaoImpl
 		}
 	}
 
-	private org.hibernate.Criteria createAlphaIdCriteria(boolean cacheable) {
-		org.hibernate.Criteria alphaIdCriteria = this.getSession().createCriteria(AlphaId.class);
+	private Criteria createAlphaIdCriteria(boolean cacheable) {
+		Criteria alphaIdCriteria = this.createCriteria(AlphaId.class);
 		if (cacheable) {
 			alphaIdCriteria.setCacheable(true);
 		}
@@ -97,7 +98,7 @@ public class AlphaIdDaoImpl
 	@Override
 	protected Collection<String> handleFindAlphaIdCodes(String codePrefix,
 			Integer limit) throws Exception {
-		org.hibernate.Criteria alphaIdCriteria = createAlphaIdCriteria(true);
+		Criteria alphaIdCriteria = createAlphaIdCriteria(true);
 		applyAlphaIdCodeCriterions(alphaIdCriteria, codePrefix);
 		alphaIdCriteria.add(Restrictions.not(Restrictions.or(Restrictions.eq("primaryCode", ""), Restrictions.isNull("primaryCode"))));
 		alphaIdCriteria.addOrder(Order.asc("primaryCode"));
@@ -109,7 +110,7 @@ public class AlphaIdDaoImpl
 
 	@Override
 	protected Collection<AlphaId> handleFindAlphaIds(String textInfix, Integer limit) {
-		org.hibernate.Criteria alphaIdCriteria = createAlphaIdCriteria(true);
+		Criteria alphaIdCriteria = createAlphaIdCriteria(true);
 		applyAlphaIdTextCriterions(alphaIdCriteria, textInfix);
 		alphaIdCriteria.addOrder(Order.asc("text"));
 		alphaIdCriteria.addOrder(Order.asc("id")); // same text
@@ -121,7 +122,7 @@ public class AlphaIdDaoImpl
 
 	@Override
 	protected Collection<String> handleFindAlphaIdTexts(String textInfix, Integer limit) {
-		org.hibernate.Criteria alphaIdCriteria = createAlphaIdCriteria(true);
+		Criteria alphaIdCriteria = createAlphaIdCriteria(true);
 		applyAlphaIdTextCriterions(alphaIdCriteria, textInfix);
 		alphaIdCriteria.add(Restrictions.not(Restrictions.or(Restrictions.eq("text", ""), Restrictions.isNull("text"))));
 		alphaIdCriteria.addOrder(Order.asc("text"));
@@ -133,7 +134,7 @@ public class AlphaIdDaoImpl
 
 	@Override
 	protected long handleGetDiagnosisCount(String revision) throws Exception {
-		org.hibernate.Criteria alphaIdCriteria = createAlphaIdCriteria(false);
+		Criteria alphaIdCriteria = createAlphaIdCriteria(false);
 		alphaIdCriteria.add(Restrictions.eq("revision", revision));
 		alphaIdCriteria.createCriteria("diagnoses", CriteriaSpecification.INNER_JOIN);
 		return (Long) alphaIdCriteria.setProjection(Projections.rowCount()).uniqueResult();

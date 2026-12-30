@@ -13,25 +13,25 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
 
-import org.hibernate.Criteria;
-import org.hibernate.Hibernate;
-import org.hibernate.criterion.Conjunction;
-import org.hibernate.criterion.CriteriaSpecification;
-import org.hibernate.criterion.Criterion;
-import org.hibernate.criterion.DetachedCriteria;
-import org.hibernate.criterion.Junction;
-import org.hibernate.criterion.MatchMode;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.ProjectionList;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
-import org.hibernate.criterion.Subqueries;
+import org.hibernate.type.StandardBasicTypes;
 import org.phoenixctms.ctsms.compare.EcrfRevisionComparator;
 import org.phoenixctms.ctsms.compare.VOIDComparator;
 import org.phoenixctms.ctsms.query.CategoryCriterion;
 import org.phoenixctms.ctsms.query.CategoryCriterion.EmptyPrefixModes;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Conjunction;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaSpecification;
+import org.phoenixctms.ctsms.query.criteria.Criterion;
+import org.phoenixctms.ctsms.query.criteria.DetachedCriteria;
+import org.phoenixctms.ctsms.query.criteria.Junction;
+import org.phoenixctms.ctsms.query.criteria.MatchMode;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.ProjectionList;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.Subqueries;
 import org.phoenixctms.ctsms.util.AssociationPath;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.DefaultSettings;
@@ -85,7 +85,7 @@ public class ECRFDaoImpl
 	private static Criterion getUniqueEcrfNameMatchRestriction(String nameInfixPattern) {
 		return Restrictions.sqlRestriction("lower(" + buildUniqueEcrfNameSql() + ") like ?",
 				nameInfixPattern,
-				Hibernate.STRING);
+				StandardBasicTypes.STRING);
 	}
 
 	private static void addUniqueEcrfNameMatchRestriction(Junction junction, String nameInfix) {
@@ -96,7 +96,7 @@ public class ECRFDaoImpl
 	// eCRFs of a trial can have the same name, with different revisions:
 	private static final String[] SAME_NAME_SORT_FIELDS = { "revision", "id" };
 
-	private static void applySortOrders(org.hibernate.Criteria ecrfCriteria) {
+	private static void applySortOrders(Criteria ecrfCriteria) {
 		if (ecrfCriteria != null) {
 			ecrfCriteria.addOrder(Order.asc("trial"));
 			ecrfCriteria.addOrder(Order.asc("name"));
@@ -104,12 +104,12 @@ public class ECRFDaoImpl
 		}
 	}
 
-	private org.hibernate.Criteria createEcrfCriteria(String alias) {
-		org.hibernate.Criteria ecrfCriteria;
+	private Criteria createEcrfCriteria(String alias) {
+		Criteria ecrfCriteria;
 		if (alias != null && alias.length() > 0) {
-			ecrfCriteria = this.getSession().createCriteria(ECRF.class, alias);
+			ecrfCriteria = this.createCriteria(ECRF.class, alias);
 		} else {
-			ecrfCriteria = this.getSession().createCriteria(ECRF.class);
+			ecrfCriteria = this.createCriteria(ECRF.class);
 		}
 		return ecrfCriteria;
 	}
@@ -256,7 +256,7 @@ public class ECRFDaoImpl
 
 	@Override
 	protected ECRF handleFindByMaxRevision(Long trialId, String name, String revisionPattern) throws Exception {
-		org.hibernate.Criteria ecrfCriteria = createEcrfCriteria(null);
+		Criteria ecrfCriteria = createEcrfCriteria(null);
 		ecrfCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		ecrfCriteria.add(Restrictions.eq("name", name));
 		ecrfCriteria.add(Restrictions.like("revision", revisionPattern, MatchMode.EXACT));
@@ -271,7 +271,7 @@ public class ECRFDaoImpl
 	//		ProbandListEntry listEntry = this.getProbandListEntryDao().load(probandListEntryId);
 	//		Long trialId = listEntry.getTrial().getId();
 	//		Long groupId = (listEntry.getGroup() != null ? listEntry.getGroup().getId() : null);
-	//		org.hibernate.Criteria ecrfCriteria = createEcrfCriteria(null);
+	//		Criteria ecrfCriteria = createEcrfCriteria(null);
 	//		SubCriteriaMap criteriaMap = new SubCriteriaMap(ECRF.class, ecrfCriteria);
 	//		ecrfCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 	//		Criteria ecrfFieldValueCriteria = null;
@@ -355,12 +355,12 @@ public class ECRFDaoImpl
 		ProbandListEntry listEntry = this.getProbandListEntryDao().load(probandListEntryId);
 		Long trialId = listEntry.getTrial().getId();
 		Long groupId = (listEntry.getGroup() != null ? listEntry.getGroup().getId() : null);
-		//		org.hibernate.Criteria ecrfCriteria = createEcrfCriteria(null);
+		//		Criteria ecrfCriteria = createEcrfCriteria(null);
 		//		ecrfCriteria.createCriteria("ecrfFields", CriteriaSpecification.INNER_JOIN).createCriteria("fieldValues", CriteriaSpecification.INNER_JOIN)
 		//				.add(Restrictions.eq("listEntry.id", probandListEntryId.longValue()));
 		//		ecrfCriteria.setProjection(Projections.distinct(Projections.id()));
 		//		List valueEcrfIds = ecrfCriteria.list();
-		org.hibernate.Criteria ecrfCriteria = createEcrfCriteria(null);
+		Criteria ecrfCriteria = createEcrfCriteria(null);
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(ECRF.class, ecrfCriteria);
 		Conjunction conjunction = Restrictions.conjunction();
 		conjunction.add(Restrictions.eq("trial.id", trialId.longValue()));
@@ -478,7 +478,7 @@ public class ECRFDaoImpl
 
 	@Override
 	protected Collection<ECRF> handleFindByTrialActiveSorted(Long trialId, Boolean active, boolean sort, PSFVO psf) throws Exception {
-		org.hibernate.Criteria ecrfCriteria = createEcrfCriteria(null);
+		Criteria ecrfCriteria = createEcrfCriteria(null);
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(ECRF.class, ecrfCriteria);
 		if (trialId != null) {
 			ecrfCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
@@ -498,7 +498,7 @@ public class ECRFDaoImpl
 
 	@Override
 	protected Collection<ECRF> handleFindByTrialGroupVisitActiveSorted(Long trialId, Long groupId, Long visitId, Boolean active, boolean sort, PSFVO psf) throws Exception {
-		org.hibernate.Criteria ecrfCriteria = createEcrfCriteria(null);
+		Criteria ecrfCriteria = createEcrfCriteria(null);
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(ECRF.class, ecrfCriteria);
 		if (trialId != null) {
 			ecrfCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
@@ -529,7 +529,7 @@ public class ECRFDaoImpl
 	@Override
 	protected Collection<ECRF> handleFindCollidingTrialNameRevision(
 			Long trialId, String name, String revision) throws Exception {
-		org.hibernate.Criteria ecrfCriteria = createEcrfCriteria(null);
+		Criteria ecrfCriteria = createEcrfCriteria(null);
 		if (trialId != null) {
 			ecrfCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
@@ -542,7 +542,7 @@ public class ECRFDaoImpl
 
 	@Override
 	protected long handleGetCount(Long trialId, Long groupId, Long visitId, Boolean active) throws Exception {
-		org.hibernate.Criteria ecrfCriteria = createEcrfCriteria(null);
+		Criteria ecrfCriteria = createEcrfCriteria(null);
 		if (trialId != null) {
 			ecrfCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
@@ -669,7 +669,7 @@ public class ECRFDaoImpl
 
 	@Override
 	protected Collection<ECRF> handleFindEcrfs(Long trialId, String nameInfix, Integer limit) throws Exception {
-		org.hibernate.Criteria ecrfCriteria = createEcrfCriteria(null);
+		Criteria ecrfCriteria = createEcrfCriteria(null);
 		if (trialId != null) {
 			ecrfCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}

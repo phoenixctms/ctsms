@@ -1,329 +1,384 @@
 == all: TRUE
 count: 2
-Department in any order: 101 102
+Department in this order: 101 102
 sql, executed 1x:
-  select distinct department0_.{12 columns}
-  from DEPARTMENT department0_
-  where 1=1
+  select di1_0.{12 columns}
+  from DEPARTMENT di1_0
+  where di1_0.ID in (select distinct di2_0.ID
+  from DEPARTMENT di2_0
+  where (1=1))
+  order by di1_0.ID
 
 == collection: IS_EMPTY
 count: 7
-Proband in any order: 1003 1005 1006 1007 1008 1009 1010
+Proband in this order: 1003 1005 1006 1007 1008 1009 1010
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where not (exists (select diagnoses1_.ID
-  from DIAGNOSIS diagnoses1_
-  where probandimp0_.ID=diagnoses1_.PROBAND_FK))
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (not exists(select 1
+  from DIAGNOSIS d2_0
+  where pi2_0.ID=d2_0.PROBAND_FK)))
+  order by pi1_0.ID
 sql, executed 1x:
-  select animalcont0_.{12 columns}
-  from ANIMAL_CONTACT_PARTICULARS animalcont0_
-  where animalcont0_.ID in (?, ?)
-  -- 1109, 1110
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID = any (?)
+  -- array[1110, 1109]
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?, ?, ?)
-  -- 1103, 1105, 1106, 1107, 1108
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1103, 1105, 1107, 1108]
 
 == collection: IS_NOT_EMPTY
 count: 3
-Proband in any order: 1001 1002 1004
+Proband in this order: 1001 1002 1004
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where exists (select diagnoses1_.ID
-  from DIAGNOSIS diagnoses1_
-  where probandimp0_.ID=diagnoses1_.PROBAND_FK)
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (exists(select 1
+  from DIAGNOSIS d2_0
+  where pi2_0.ID=d2_0.PROBAND_FK)))
+  order by pi1_0.ID
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?)
-  -- 1101, 1102, 1104
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1102, 1101, 1104]
 
 == collection: SIZE_EQ
 count: 1
-Proband in any order: 1004
+Proband in this order: 1004
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where (select count(diagnoses1_.PROBAND_FK)
-  from DIAGNOSIS diagnoses1_
-  where probandimp0_.ID=diagnoses1_.PROBAND_FK)=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where ((select count(*)
+  from DIAGNOSIS d2_0
+  where pi2_0.ID=d2_0.PROBAND_FK)=?))
+  order by pi1_0.ID
   -- 1
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1104
 
 == collection: SIZE_NE
 count: 9
-Proband in any order: 1001 1002 1003 1005 1006 1007 1008 1009 1010
+Proband in this order: 1001 1002 1003 1005 1006 1007 1008 1009 1010
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where (select count(diagnoses1_.PROBAND_FK)
-  from DIAGNOSIS diagnoses1_
-  where probandimp0_.ID=diagnoses1_.PROBAND_FK)<>?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where ((select count(*)
+  from DIAGNOSIS d2_0
+  where pi2_0.ID=d2_0.PROBAND_FK)<>?))
+  order by pi1_0.ID
   -- 1
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?, ?, ?, ?, ?)
-  -- 1101, 1102, 1103, 1105, 1106, 1107, 1108
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID = any (?)
+  -- array[1110, 1109]
 sql, executed 1x:
-  select animalcont0_.{12 columns}
-  from ANIMAL_CONTACT_PARTICULARS animalcont0_
-  where animalcont0_.ID in (?, ?)
-  -- 1109, 1110
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1101, 1102, 1103, 1105, 1107, 1108]
 
 == collection: SIZE_GT
 count: 2
-Proband in any order: 1001 1002
+Proband in this order: 1001 1002
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where (select count(diagnoses1_.PROBAND_FK)
-  from DIAGNOSIS diagnoses1_
-  where probandimp0_.ID=diagnoses1_.PROBAND_FK)>?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where ((select count(*)
+  from DIAGNOSIS d2_0
+  where pi2_0.ID=d2_0.PROBAND_FK)>?))
+  order by pi1_0.ID
   -- 1
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?)
-  -- 1101, 1102
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1102, 1101]
 
 == collection: SIZE_GE
 count: 3
-Proband in any order: 1001 1002 1004
+Proband in this order: 1001 1002 1004
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where (select count(diagnoses1_.PROBAND_FK)
-  from DIAGNOSIS diagnoses1_
-  where probandimp0_.ID=diagnoses1_.PROBAND_FK)>=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where ((select count(*)
+  from DIAGNOSIS d2_0
+  where pi2_0.ID=d2_0.PROBAND_FK)>=?))
+  order by pi1_0.ID
   -- 1
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?)
-  -- 1101, 1102, 1104
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1102, 1101, 1104]
 
 == collection: SIZE_LT
 count: 7
-Proband in any order: 1003 1005 1006 1007 1008 1009 1010
+Proband in this order: 1003 1005 1006 1007 1008 1009 1010
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where (select count(diagnoses1_.PROBAND_FK)
-  from DIAGNOSIS diagnoses1_
-  where probandimp0_.ID=diagnoses1_.PROBAND_FK)<?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where ((select count(*)
+  from DIAGNOSIS d2_0
+  where pi2_0.ID=d2_0.PROBAND_FK)<?))
+  order by pi1_0.ID
   -- 1
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?, ?, ?)
-  -- 1103, 1105, 1106, 1107, 1108
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID = any (?)
+  -- array[1110, 1109]
 sql, executed 1x:
-  select animalcont0_.{12 columns}
-  from ANIMAL_CONTACT_PARTICULARS animalcont0_
-  where animalcont0_.ID in (?, ?)
-  -- 1109, 1110
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1103, 1105, 1107, 1108]
 
 == collection: SIZE_LE
 count: 8
-Proband in any order: 1003 1004 1005 1006 1007 1008 1009 1010
+Proband in this order: 1003 1004 1005 1006 1007 1008 1009 1010
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where (select count(diagnoses1_.PROBAND_FK)
-  from DIAGNOSIS diagnoses1_
-  where probandimp0_.ID=diagnoses1_.PROBAND_FK)<=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where ((select count(*)
+  from DIAGNOSIS d2_0
+  where pi2_0.ID=d2_0.PROBAND_FK)<=?))
+  order by pi1_0.ID
   -- 1
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?, ?, ?, ?)
-  -- 1103, 1104, 1105, 1106, 1107, 1108
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID = any (?)
+  -- array[1110, 1109]
 sql, executed 1x:
-  select animalcont0_.{12 columns}
-  from ANIMAL_CONTACT_PARTICULARS animalcont0_
-  where animalcont0_.ID in (?, ?)
-  -- 1109, 1110
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1103, 1104, 1105, 1107, 1108]
 
 == collection: IS_EMPTY of a joined record
 count: 3
-Proband in any order: 1004 1005 1009
+Proband in this order: 1004 1005 1009
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
-  where not (exists (select tagvalues2_.ID
-  from PROBAND_LIST_ENTRY_TAG_VALUE tagvalues2_
-  where trialparti1_.ID=tagvalues2_.LIST_ENTRY_FK))
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join PROBAND_LIST_ENTRY tp1_0 on pi2_0.ID=tp1_0.PROBAND_FK
+  where (not exists(select 1
+  from PROBAND_LIST_ENTRY_TAG_VALUE tv1_0
+  where tp1_0.ID=tv1_0.LIST_ENTRY_FK)))
+  order by pi1_0.ID
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?)
-  -- 1104, 1105
-sql, executed 1x:
-  select animalcont0_.{12 columns}
-  from ANIMAL_CONTACT_PARTICULARS animalcont0_
-  where animalcont0_.ID=?
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID=?
   -- 1109
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1105, 1104]
 
 == collection: SIZE_GE of a joined record
 count: 2
-Proband in any order: 1001 1002
+Proband in this order: 1001 1002
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
-  where (select count(tagvalues2_.LIST_ENTRY_FK)
-  from PROBAND_LIST_ENTRY_TAG_VALUE tagvalues2_
-  where trialparti1_.ID=tagvalues2_.LIST_ENTRY_FK)>=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join PROBAND_LIST_ENTRY tp1_0 on pi2_0.ID=tp1_0.PROBAND_FK
+  where ((select count(*)
+  from PROBAND_LIST_ENTRY_TAG_VALUE tv1_0
+  where tp1_0.ID=tv1_0.LIST_ENTRY_FK)>=?))
+  order by pi1_0.ID
   -- 4
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?)
-  -- 1101, 1102
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1102, 1101]
 
 == contextIdentity: IS_EQ_CONTEXT_IDENTITY_ID
 count: 3
-Proband in any order: 1001 1002 1005
+Proband in this order: 1001 1002 1005
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join STAFF staffimpl1_ on probandimp0_.PHYSICIAN_FK=staffimpl1_.ID
-  where staffimpl1_.ID=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.PHYSICIAN_FK=?))
+  order by pi1_0.ID
   -- 141
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?)
-  -- 1101, 1102, 1105
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1102, 1101, 1105]
 
 == contextIdentity: IS_NE_CONTEXT_IDENTITY_ID
 count: 1
-Proband in any order: 1003
+Proband in this order: 1003
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join STAFF staffimpl1_ on probandimp0_.PHYSICIAN_FK=staffimpl1_.ID
-  where staffimpl1_.ID<>?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.PHYSICIAN_FK<>?))
+  order by pi1_0.ID
   -- 141
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1103
 
 == contextIdentity: IS_ID_EQ_CONTEXT_IDENTITY_ID
 count: 3
-Proband in any order: 1001 1002 1005
+Proband in this order: 1001 1002 1005
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.PHYSICIAN_FK=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.PHYSICIAN_FK=?))
+  order by pi1_0.ID
   -- 141
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?)
-  -- 1101, 1102, 1105
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1102, 1101, 1105]
 
 == contextIdentity: IS_ID_NE_CONTEXT_IDENTITY_ID
 count: 1
-Proband in any order: 1003
+Proband in this order: 1003
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.PHYSICIAN_FK<>?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.PHYSICIAN_FK<>?))
+  order by pi1_0.ID
   -- 141
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1103
 
 == contextIdentity: IS_EQ_CONTEXT_IDENTITY_DEPARTMENT_ID
 count: 3
-Proband in any order: 1001 1002 1005
+Proband in this order: 1001 1002 1005
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join STAFF staffimpl1_ on probandimp0_.PHYSICIAN_FK=staffimpl1_.ID
-  left outer join DEPARTMENT department2_ on staffimpl1_.DEPARTMENT_FK=department2_.ID
-  where department2_.ID=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join STAFF p2_0 on p2_0.ID=pi2_0.PHYSICIAN_FK
+  where (p2_0.DEPARTMENT_FK=?))
+  order by pi1_0.ID
   -- 101
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?)
-  -- 1101, 1102, 1105
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1102, 1101, 1105]
 
 == contextIdentity: IS_NE_CONTEXT_IDENTITY_DEPARTMENT_ID
 count: 1
-Proband in any order: 1003
+Proband in this order: 1003
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join STAFF staffimpl1_ on probandimp0_.PHYSICIAN_FK=staffimpl1_.ID
-  left outer join DEPARTMENT department2_ on staffimpl1_.DEPARTMENT_FK=department2_.ID
-  where department2_.ID<>?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join STAFF p2_0 on p2_0.ID=pi2_0.PHYSICIAN_FK
+  where (p2_0.DEPARTMENT_FK<>?))
+  order by pi1_0.ID
   -- 101
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1103
 
 == contextIdentity: IS_ID_EQ_CONTEXT_IDENTITY_DEPARTMENT_ID
 count: 3
-Proband in any order: 1001 1002 1005
+Proband in this order: 1001 1002 1005
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join STAFF staffimpl1_ on probandimp0_.PHYSICIAN_FK=staffimpl1_.ID
-  where staffimpl1_.DEPARTMENT_FK=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join STAFF p2_0 on p2_0.ID=pi2_0.PHYSICIAN_FK
+  where (p2_0.DEPARTMENT_FK=?))
+  order by pi1_0.ID
   -- 101
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?)
-  -- 1101, 1102, 1105
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1102, 1101, 1105]
 
 == contextIdentity: IS_ID_NE_CONTEXT_IDENTITY_DEPARTMENT_ID
 count: 1
-Proband in any order: 1003
+Proband in this order: 1003
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join STAFF staffimpl1_ on probandimp0_.PHYSICIAN_FK=staffimpl1_.ID
-  where staffimpl1_.DEPARTMENT_FK<>?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join STAFF p2_0 on p2_0.ID=pi2_0.PHYSICIAN_FK
+  where (p2_0.DEPARTMENT_FK<>?))
+  order by pi1_0.ID
   -- 101
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1103
 
 == contextIdentity: twice
 count: 3
-Proband in any order: 1001 1002 1005
+Proband in this order: 1001 1002 1005
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join STAFF staffimpl1_ on probandimp0_.PHYSICIAN_FK=staffimpl1_.ID
-  where staffimpl1_.ID=? or staffimpl1_.ID=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.PHYSICIAN_FK=? or pi2_0.PHYSICIAN_FK=?))
+  order by pi1_0.ID
   -- 141, 141
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?)
-  -- 1101, 1102, 1105
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1102, 1101, 1105]
 
 == contextIdentity: user without identity
 error: IllegalArgumentException
@@ -333,675 +388,817 @@ error: IllegalArgumentException
 
 == contextTwice: IS_EQ_CONTEXT_USER_ID
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join DEPARTMENT department1_ on probandimp0_.DEPARTMENT_FK=department1_.ID
-  where probandimp0_.ID=? or department1_.ID=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID=? or pi2_0.DEPARTMENT_FK=?))
+  order by pi1_0.ID
   -- 121, 121
 
 == contextTwice: IS_EQ_CONTEXT_USER_DEPARTMENT_ID
 count: 7
-Proband in any order: 1001 1002 1003 1004 1006 1007 1009
+Proband in this order: 1001 1002 1003 1004 1006 1007 1009
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join DEPARTMENT department1_ on probandimp0_.DEPARTMENT_FK=department1_.ID
-  where probandimp0_.ID=? or department1_.ID=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID=? or pi2_0.DEPARTMENT_FK=?))
+  order by pi1_0.ID
   -- 101, 101
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?, ?, ?, ?)
-  -- 1101, 1102, 1103, 1104, 1106, 1107
-sql, executed 1x:
-  select animalcont0_.{12 columns}
-  from ANIMAL_CONTACT_PARTICULARS animalcont0_
-  where animalcont0_.ID=?
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID=?
   -- 1109
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1101, 1102, 1103, 1104, 1107]
 
 == contextTwice: IS_EQ_CONTEXT_IDENTITY_ID
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join DEPARTMENT department1_ on probandimp0_.DEPARTMENT_FK=department1_.ID
-  where probandimp0_.ID=? or department1_.ID=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID=? or pi2_0.DEPARTMENT_FK=?))
+  order by pi1_0.ID
   -- 141, 141
 
 == contextTwice: IS_EQ_CONTEXT_IDENTITY_DEPARTMENT_ID
 count: 7
-Proband in any order: 1001 1002 1003 1004 1006 1007 1009
+Proband in this order: 1001 1002 1003 1004 1006 1007 1009
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join DEPARTMENT department1_ on probandimp0_.DEPARTMENT_FK=department1_.ID
-  where probandimp0_.ID=? or department1_.ID=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID=? or pi2_0.DEPARTMENT_FK=?))
+  order by pi1_0.ID
   -- 101, 101
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?, ?, ?, ?)
-  -- 1101, 1102, 1103, 1104, 1106, 1107
-sql, executed 1x:
-  select animalcont0_.{12 columns}
-  from ANIMAL_CONTACT_PARTICULARS animalcont0_
-  where animalcont0_.ID=?
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID=?
   -- 1109
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1101, 1102, 1103, 1104, 1107]
 
 == contextTwice: IS_GT_NOW
 count: 3
-Proband in any order: 1001 1002 1005
+Proband in this order: 1001 1002 1005
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join JOURNAL_ENTRY journalent1_ on probandimp0_.ID=journalent1_.PROBAND_FK
-  where journalent1_.MODIFIED_TIMESTAMP>? and journalent1_.MODIFIED_TIMESTAMP>?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join JOURNAL_ENTRY je1_0 on pi2_0.ID=je1_0.PROBAND_FK
+  where (je1_0.MODIFIED_TIMESTAMP>? and je1_0.MODIFIED_TIMESTAMP>?))
+  order by pi1_0.ID
   -- <now>, <now>
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?)
-  -- 1101, 1102, 1105
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1102, 1101, 1105]
 
 == contextUser: IS_EQ_CONTEXT_USER_ID
 count: 5
-Proband in any order: 1001 1002 1003 1004 1005
+Proband in this order: 1001 1002 1003 1004 1005
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join users userimpl1_ on probandimp0_.MODIFIED_USER_FK=userimpl1_.ID
-  where userimpl1_.ID=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.MODIFIED_USER_FK=?))
+  order by pi1_0.ID
   -- 121
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?, ?, ?)
-  -- 1101, 1102, 1103, 1104, 1105
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1103, 1101, 1102, 1104, 1105]
 
 == contextUser: IS_NE_CONTEXT_USER_ID
 count: 5
-Proband in any order: 1006 1007 1008 1009 1010
+Proband in this order: 1006 1007 1008 1009 1010
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join users userimpl1_ on probandimp0_.MODIFIED_USER_FK=userimpl1_.ID
-  where userimpl1_.ID<>?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.MODIFIED_USER_FK<>?))
+  order by pi1_0.ID
   -- 121
 sql, executed 1x:
-  select animalcont0_.{12 columns}
-  from ANIMAL_CONTACT_PARTICULARS animalcont0_
-  where animalcont0_.ID in (?, ?)
-  -- 1109, 1110
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID = any (?)
+  -- array[1110, 1109]
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?)
-  -- 1106, 1107, 1108
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1107, 1108]
 
 == contextUser: IS_ID_NE_CONTEXT_USER_ID
 count: 5
-Proband in any order: 1006 1007 1008 1009 1010
+Proband in this order: 1006 1007 1008 1009 1010
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.MODIFIED_USER_FK<>?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.MODIFIED_USER_FK<>?))
+  order by pi1_0.ID
   -- 121
 sql, executed 1x:
-  select animalcont0_.{12 columns}
-  from ANIMAL_CONTACT_PARTICULARS animalcont0_
-  where animalcont0_.ID in (?, ?)
-  -- 1109, 1110
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID = any (?)
+  -- array[1110, 1109]
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?)
-  -- 1106, 1107, 1108
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1107, 1108]
 
 == contextUser: IS_ID_EQ_CONTEXT_USER_ID
 count: 5
-Proband in any order: 1001 1002 1003 1004 1005
+Proband in this order: 1001 1002 1003 1004 1005
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.MODIFIED_USER_FK=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.MODIFIED_USER_FK=?))
+  order by pi1_0.ID
   -- 121
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?, ?, ?)
-  -- 1101, 1102, 1103, 1104, 1105
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1103, 1101, 1102, 1104, 1105]
 
 == contextUser: IS_EQ_CONTEXT_USER_DEPARTMENT_ID
 count: 7
-Proband in any order: 1001 1002 1003 1004 1006 1007 1009
+Proband in this order: 1001 1002 1003 1004 1006 1007 1009
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join DEPARTMENT department1_ on probandimp0_.DEPARTMENT_FK=department1_.ID
-  where department1_.ID=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.DEPARTMENT_FK=?))
+  order by pi1_0.ID
   -- 101
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?, ?, ?, ?)
-  -- 1101, 1102, 1103, 1104, 1106, 1107
-sql, executed 1x:
-  select animalcont0_.{12 columns}
-  from ANIMAL_CONTACT_PARTICULARS animalcont0_
-  where animalcont0_.ID=?
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID=?
   -- 1109
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1101, 1102, 1103, 1104, 1107]
 
 == contextUser: IS_NE_CONTEXT_USER_DEPARTMENT_ID
 count: 3
-Proband in any order: 1005 1008 1010
+Proband in this order: 1005 1008 1010
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join DEPARTMENT department1_ on probandimp0_.DEPARTMENT_FK=department1_.ID
-  where department1_.ID<>?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.DEPARTMENT_FK<>?))
+  order by pi1_0.ID
   -- 101
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?)
-  -- 1105, 1108
-sql, executed 1x:
-  select animalcont0_.{12 columns}
-  from ANIMAL_CONTACT_PARTICULARS animalcont0_
-  where animalcont0_.ID=?
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID=?
   -- 1110
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1105, 1108]
 
 == contextUser: IS_ID_EQ_CONTEXT_USER_DEPARTMENT_ID
 count: 7
-Proband in any order: 1001 1002 1003 1004 1006 1007 1009
+Proband in this order: 1001 1002 1003 1004 1006 1007 1009
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.DEPARTMENT_FK=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.DEPARTMENT_FK=?))
+  order by pi1_0.ID
   -- 101
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?, ?, ?, ?)
-  -- 1101, 1102, 1103, 1104, 1106, 1107
-sql, executed 1x:
-  select animalcont0_.{12 columns}
-  from ANIMAL_CONTACT_PARTICULARS animalcont0_
-  where animalcont0_.ID=?
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID=?
   -- 1109
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1101, 1102, 1103, 1104, 1107]
 
 == contextUser: IS_ID_NE_CONTEXT_USER_DEPARTMENT_ID
 count: 3
-Proband in any order: 1005 1008 1010
+Proband in this order: 1005 1008 1010
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.DEPARTMENT_FK<>?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.DEPARTMENT_FK<>?))
+  order by pi1_0.ID
   -- 101
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?)
-  -- 1105, 1108
-sql, executed 1x:
-  select animalcont0_.{12 columns}
-  from ANIMAL_CONTACT_PARTICULARS animalcont0_
-  where animalcont0_.ID=?
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID=?
   -- 1110
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1105, 1108]
 
 == date: EQ
 count: 1
-Proband in any order: 1005
+Proband in this order: 1005
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.AUTO_DELETE_DEADLINE=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.AUTO_DELETE_DEADLINE=?))
+  order by pi1_0.ID
   -- 2026-06-10
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1105
 
 == date: NE
 count: 4
-Proband in any order: 1001 1002 1003 1004
+Proband in this order: 1001 1002 1003 1004
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.AUTO_DELETE_DEADLINE<>?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.AUTO_DELETE_DEADLINE<>?))
+  order by pi1_0.ID
   -- 2026-06-10
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?, ?)
-  -- 1101, 1102, 1103, 1104
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1103, 1101, 1102, 1104]
 
 == date: GT
 count: 2
-Proband in any order: 1002 1003
+Proband in this order: 1002 1003
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.AUTO_DELETE_DEADLINE>?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.AUTO_DELETE_DEADLINE>?))
+  order by pi1_0.ID
   -- 2026-06-10
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?)
-  -- 1102, 1103
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1103, 1102]
 
 == date: GE
 count: 3
-Proband in any order: 1002 1003 1005
+Proband in this order: 1002 1003 1005
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.AUTO_DELETE_DEADLINE>=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.AUTO_DELETE_DEADLINE>=?))
+  order by pi1_0.ID
   -- 2026-06-10
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?)
-  -- 1102, 1103, 1105
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1103, 1102, 1105]
 
 == date: LT
 count: 2
-Proband in any order: 1001 1004
+Proband in this order: 1001 1004
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.AUTO_DELETE_DEADLINE<?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.AUTO_DELETE_DEADLINE<?))
+  order by pi1_0.ID
   -- 2026-06-10
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?)
-  -- 1101, 1104
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1101, 1104]
 
 == date: LE
 count: 3
-Proband in any order: 1001 1004 1005
+Proband in this order: 1001 1004 1005
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.AUTO_DELETE_DEADLINE<=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.AUTO_DELETE_DEADLINE<=?))
+  order by pi1_0.ID
   -- 2026-06-10
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?)
-  -- 1101, 1104, 1105
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1105, 1101, 1104]
 
 == date: IS_NULL
 count: 5
-Proband in any order: 1006 1007 1008 1009 1010
+Proband in this order: 1006 1007 1008 1009 1010
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.AUTO_DELETE_DEADLINE is null
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.AUTO_DELETE_DEADLINE is null))
+  order by pi1_0.ID
 sql, executed 1x:
-  select animalcont0_.{12 columns}
-  from ANIMAL_CONTACT_PARTICULARS animalcont0_
-  where animalcont0_.ID in (?, ?)
-  -- 1109, 1110
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID = any (?)
+  -- array[1110, 1109]
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?)
-  -- 1106, 1107, 1108
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1107, 1108]
 
 == date: IS_NOT_NULL
 count: 5
-Proband in any order: 1001 1002 1003 1004 1005
+Proband in this order: 1001 1002 1003 1004 1005
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.AUTO_DELETE_DEADLINE is not null
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.AUTO_DELETE_DEADLINE is not null))
+  order by pi1_0.ID
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?, ?, ?)
-  -- 1101, 1102, 1103, 1104, 1105
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1103, 1101, 1102, 1104, 1105]
 
 == decimal: EQ
 count: 1
-InputField in any order: 611
+InputField in this order: 611
 sql, executed 1x:
-  select distinct inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where inputfield0_.FLOAT_PRESET=?
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (ifi2_0.FLOAT_PRESET=?))
+  order by ifi1_0.ID
   -- 1.5
 
 == decimal: NE
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where inputfield0_.FLOAT_PRESET<>?
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (ifi2_0.FLOAT_PRESET<>?))
+  order by ifi1_0.ID
   -- 1.5
 
 == decimal: GT
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where inputfield0_.FLOAT_PRESET>?
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (ifi2_0.FLOAT_PRESET>?))
+  order by ifi1_0.ID
   -- 1.5
 
 == decimal: GE
 count: 1
-InputField in any order: 611
+InputField in this order: 611
 sql, executed 1x:
-  select distinct inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where inputfield0_.FLOAT_PRESET>=?
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (ifi2_0.FLOAT_PRESET>=?))
+  order by ifi1_0.ID
   -- 1.5
 
 == decimal: LT
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where inputfield0_.FLOAT_PRESET<?
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (ifi2_0.FLOAT_PRESET<?))
+  order by ifi1_0.ID
   -- 1.5
 
 == decimal: LE
 count: 1
-InputField in any order: 611
+InputField in this order: 611
 sql, executed 1x:
-  select distinct inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where inputfield0_.FLOAT_PRESET<=?
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (ifi2_0.FLOAT_PRESET<=?))
+  order by ifi1_0.ID
   -- 1.5
 
 == decimal: IS_NULL
 count: 14
-InputField in any order: 2091 2092 4021 4022 4023 4024 4025 4026 612 613 7001 7002 7003 7004
+InputField in this order: 612 613 2091 2092 4021 4022 4023 4024 4025 4026 7001 7002 7003 7004
 sql, executed 1x:
-  select distinct inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where inputfield0_.FLOAT_PRESET is null
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (ifi2_0.FLOAT_PRESET is null))
+  order by ifi1_0.ID
 
 == decimal: IS_NOT_NULL
 count: 1
-InputField in any order: 611
+InputField in this order: 611
 sql, executed 1x:
-  select distinct inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where inputfield0_.FLOAT_PRESET is not null
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (ifi2_0.FLOAT_PRESET is not null))
+  order by ifi1_0.ID
 
 == departmentJobCount: EQ
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct department0_.{12 columns}
-  from DEPARTMENT department0_
-  where (select count(jobs1_.DEPARTMENT_FK)
-  from JOB jobs1_
-  where department0_.ID=jobs1_.DEPARTMENT_FK)=?
+  select di1_0.{12 columns}
+  from DEPARTMENT di1_0
+  where di1_0.ID in (select distinct di2_0.ID
+  from DEPARTMENT di2_0
+  where ((select count(*)
+  from JOB j1_0
+  where di2_0.ID=j1_0.DEPARTMENT_FK)=?))
+  order by di1_0.ID
   -- 0
 
 == departmentJobCount: NE
 count: 2
-Department in any order: 101 102
+Department in this order: 101 102
 sql, executed 1x:
-  select distinct department0_.{12 columns}
-  from DEPARTMENT department0_
-  where (select count(jobs1_.DEPARTMENT_FK)
-  from JOB jobs1_
-  where department0_.ID=jobs1_.DEPARTMENT_FK)<>?
+  select di1_0.{12 columns}
+  from DEPARTMENT di1_0
+  where di1_0.ID in (select distinct di2_0.ID
+  from DEPARTMENT di2_0
+  where ((select count(*)
+  from JOB j1_0
+  where di2_0.ID=j1_0.DEPARTMENT_FK)<>?))
+  order by di1_0.ID
   -- 0
 
 == departmentJobCount: GT
 count: 2
-Department in any order: 101 102
+Department in this order: 101 102
 sql, executed 1x:
-  select distinct department0_.{12 columns}
-  from DEPARTMENT department0_
-  where (select count(jobs1_.DEPARTMENT_FK)
-  from JOB jobs1_
-  where department0_.ID=jobs1_.DEPARTMENT_FK)>?
+  select di1_0.{12 columns}
+  from DEPARTMENT di1_0
+  where di1_0.ID in (select distinct di2_0.ID
+  from DEPARTMENT di2_0
+  where ((select count(*)
+  from JOB j1_0
+  where di2_0.ID=j1_0.DEPARTMENT_FK)>?))
+  order by di1_0.ID
   -- 0
 
 == departmentJobCount: GE
 count: 2
-Department in any order: 101 102
+Department in this order: 101 102
 sql, executed 1x:
-  select distinct department0_.{12 columns}
-  from DEPARTMENT department0_
-  where (select count(jobs1_.DEPARTMENT_FK)
-  from JOB jobs1_
-  where department0_.ID=jobs1_.DEPARTMENT_FK)>=?
+  select di1_0.{12 columns}
+  from DEPARTMENT di1_0
+  where di1_0.ID in (select distinct di2_0.ID
+  from DEPARTMENT di2_0
+  where ((select count(*)
+  from JOB j1_0
+  where di2_0.ID=j1_0.DEPARTMENT_FK)>=?))
+  order by di1_0.ID
   -- 0
 
 == departmentJobCount: LT
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct department0_.{12 columns}
-  from DEPARTMENT department0_
-  where (select count(jobs1_.DEPARTMENT_FK)
-  from JOB jobs1_
-  where department0_.ID=jobs1_.DEPARTMENT_FK)<?
+  select di1_0.{12 columns}
+  from DEPARTMENT di1_0
+  where di1_0.ID in (select distinct di2_0.ID
+  from DEPARTMENT di2_0
+  where ((select count(*)
+  from JOB j1_0
+  where di2_0.ID=j1_0.DEPARTMENT_FK)<?))
+  order by di1_0.ID
   -- 0
 
 == departmentJobCount: LE
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct department0_.{12 columns}
-  from DEPARTMENT department0_
-  where (select count(jobs1_.DEPARTMENT_FK)
-  from JOB jobs1_
-  where department0_.ID=jobs1_.DEPARTMENT_FK)<=?
+  select di1_0.{12 columns}
+  from DEPARTMENT di1_0
+  where di1_0.ID in (select distinct di2_0.ID
+  from DEPARTMENT di2_0
+  where ((select count(*)
+  from JOB j1_0
+  where di2_0.ID=j1_0.DEPARTMENT_FK)<=?))
+  order by di1_0.ID
   -- 0
 
 == departmentReferences: signup settings
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct department0_.{12 columns}
-  from DEPARTMENT department0_
-  where exists (select signupinst1_.ID
-  from SIGNUP_INSTANCE signupinst1_
-  where textregexeq(signupinst1_.SETTINGS, (?||regexp_replace(department0_.NAME_L10N_KEY, ?, ?, 'g')||?))=?)
+  select di1_0.{12 columns}
+  from DEPARTMENT di1_0
+  where di1_0.ID in (select distinct di2_0.ID
+  from DEPARTMENT di2_0
+  where (exists(select sii1_0.ID
+  from SIGNUP_INSTANCE sii1_0
+  where textregexeq(sii1_0.SETTINGS,((?||regexp_replace(di2_0.NAME_L10N_KEY,?,?,'g'))||?))=?)))
+  order by di1_0.ID
   -- '(?n)^[ \t]*(trial_)?department:[ \t]*(['"]?)', '([.^$*+?()[\]{}|\\])', '\\\1', '\2[ \t\r]*($|\x23)', true
 
 == departmentReferences: signup settings by name
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct department0_.{12 columns}
-  from DEPARTMENT department0_
-  where exists (select signupinst1_.ID
-  from SIGNUP_INSTANCE signupinst1_
-  where textregexeq(signupinst1_.SETTINGS, (?||regexp_replace(department0_.NAME_L10N_KEY, ?, ?, 'g')||?))=? and signupinst1_.NAME=?)
+  select di1_0.{12 columns}
+  from DEPARTMENT di1_0
+  where di1_0.ID in (select distinct di2_0.ID
+  from DEPARTMENT di2_0
+  where (exists(select sii1_0.ID
+  from SIGNUP_INSTANCE sii1_0
+  where textregexeq(sii1_0.SETTINGS,((?||regexp_replace(di2_0.NAME_L10N_KEY,?,?,'g'))||?))=? and sii1_0.NAME=?)))
+  order by di1_0.ID
   -- '(?n)^[ \t]*(trial_)?department:[ \t]*(['"]?)', '([.^$*+?()[\]{}|\\])', '\\\1', '\2[ \t\r]*($|\x23)', true, 'signup'
 
 == departmentReferences: texts
 count: 2
-Department in any order: 101 102
+Department in this order: 101 102
 sql, executed 1x:
-  select distinct department0_.{12 columns}
-  from DEPARTMENT department0_
-  where exists (select bundletext1_.ID
-  from BUNDLE_TEXT bundletext1_
-  where (bundletext1_.DEPARTMENT_FK is null) and bundletext1_.BUNDLE=? and textregexeq(bundletext1_.TEXT, (?||regexp_replace(department0_.NAME_L10N_KEY, ?, ?, 'g')||?))=? and bundletext1_.VERSION=(select max(bundletext2_.VERSION)
-  from BUNDLE_TEXT bundletext2_
-  where (bundletext2_.DEPARTMENT_FK is null) and bundletext2_.BUNDLE=bundletext1_.BUNDLE and bundletext2_.LOCALE=bundletext1_.LOCALE))
+  select di1_0.{12 columns}
+  from DEPARTMENT di1_0
+  where di1_0.ID in (select distinct di2_0.ID
+  from DEPARTMENT di2_0
+  where (exists(select bti1_0.ID
+  from BUNDLE_TEXT bti1_0
+  where bti1_0.DEPARTMENT_FK is null and bti1_0.BUNDLE=? and textregexeq(bti1_0.TEXT,((?||regexp_replace(di2_0.NAME_L10N_KEY,?,?,'g'))||?))=? and bti1_0.VERSION=(select max(bti2_0.VERSION)
+  from BUNDLE_TEXT bti2_0
+  where bti2_0.DEPARTMENT_FK is null and bti2_0.BUNDLE=bti1_0.BUNDLE and bti2_0.LOCALE=bti1_0.LOCALE))))
+  order by di1_0.ID
   -- 'DEPARTMENT_NAMES', '(?n)^[ \t]*', '([.^$*+?()[\]{}|\\])', '\\\1', '([ \t]*[=:]|[ \t\r]|$)', true
 
 == departmentReferences: texts of a language
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct department0_.{12 columns}
-  from DEPARTMENT department0_
-  where exists (select bundletext1_.ID
-  from BUNDLE_TEXT bundletext1_
-  where (bundletext1_.DEPARTMENT_FK is null) and bundletext1_.BUNDLE=? and textregexeq(bundletext1_.TEXT, (?||regexp_replace(department0_.NAME_L10N_KEY, ?, ?, 'g')||?))=? and bundletext1_.LOCALE=? and bundletext1_.VERSION=(select max(bundletext2_.VERSION)
-  from BUNDLE_TEXT bundletext2_
-  where (bundletext2_.DEPARTMENT_FK is null) and bundletext2_.BUNDLE=bundletext1_.BUNDLE and bundletext2_.LOCALE=bundletext1_.LOCALE))
+  select di1_0.{12 columns}
+  from DEPARTMENT di1_0
+  where di1_0.ID in (select distinct di2_0.ID
+  from DEPARTMENT di2_0
+  where (exists(select bti1_0.ID
+  from BUNDLE_TEXT bti1_0
+  where bti1_0.DEPARTMENT_FK is null and bti1_0.BUNDLE=? and textregexeq(bti1_0.TEXT,((?||regexp_replace(di2_0.NAME_L10N_KEY,?,?,'g'))||?))=? and bti1_0.LOCALE=? and bti1_0.VERSION=(select max(bti2_0.VERSION)
+  from BUNDLE_TEXT bti2_0
+  where bti2_0.DEPARTMENT_FK is null and bti2_0.BUNDLE=bti1_0.BUNDLE and bti2_0.LOCALE=bti1_0.LOCALE))))
+  order by di1_0.ID
   -- 'DEPARTMENT_NAMES', '(?n)^[ \t]*', '([.^$*+?()[\]{}|\\])', '\\\1', '([ \t]*[=:]|[ \t\r]|$)', true, 'de'
 
 == departmentReferences: alias formats
 count: 2
-Department in any order: 101 102
+Department in this order: 101 102
 sql, executed 1x:
-  select distinct department0_.{12 columns}
-  from DEPARTMENT department0_
-  where exists (select trialimpl1_.ID
-  from TRIAL trialimpl1_
-  where textregexeq(trialimpl1_.PROBAND_ALIAS_FORMAT, (?||regexp_replace(department0_.NAME_L10N_KEY, ?, ?, 'g')||?))=?)
+  select di1_0.{12 columns}
+  from DEPARTMENT di1_0
+  where di1_0.ID in (select distinct di2_0.ID
+  from DEPARTMENT di2_0
+  where (exists(select ti1_0.ID
+  from TRIAL ti1_0
+  where textregexeq(ti1_0.PROBAND_ALIAS_FORMAT,((?||regexp_replace(di2_0.NAME_L10N_KEY,?,?,'g'))||?))=?)))
+  order by di1_0.ID
   -- '(^|[,}[:space:]])[[:space:]]*', '([.^$*+?()[\]{}|\\])', '\\\1', '[[:space:]]*[{]|[{][[:space:]]*0[[:space:]]*([}]|,(?![[:space:]]*select))', true
 
 == departmentReferences: alias formats by trial
 count: 2
-Department in any order: 101 102
+Department in this order: 101 102
 sql, executed 1x:
-  select distinct department0_.{12 columns}
-  from DEPARTMENT department0_
-  where exists (select trialimpl1_.ID
-  from TRIAL trialimpl1_
-  where textregexeq(trialimpl1_.PROBAND_ALIAS_FORMAT, (?||regexp_replace(department0_.NAME_L10N_KEY, ?, ?, 'g')||?))=? and trialimpl1_.NAME=?)
+  select di1_0.{12 columns}
+  from DEPARTMENT di1_0
+  where di1_0.ID in (select distinct di2_0.ID
+  from DEPARTMENT di2_0
+  where (exists(select ti1_0.ID
+  from TRIAL ti1_0
+  where textregexeq(ti1_0.PROBAND_ALIAS_FORMAT,((?||regexp_replace(di2_0.NAME_L10N_KEY,?,?,'g'))||?))=? and ti1_0.NAME=?)))
+  order by di1_0.ID
   -- '(^|[,}[:space:]])[[:space:]]*', '([.^$*+?()[\]{}|\\])', '\\\1', '[[:space:]]*[{]|[{][[:space:]]*0[[:space:]]*([}]|,(?![[:space:]]*select))', true, 'TRIAL-THREE'
 
 == flag: EQ
 count: 8
-Proband in any order: 1001 1002 1003 1004 1005 1006 1007 1008
+Proband in this order: 1001 1002 1003 1004 1005 1006 1007 1008
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.PERSON=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.PERSON=?))
+  order by pi1_0.ID
   -- true
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?, ?, ?, ?, ?, ?)
-  -- 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1101, 1102, 1103, 1104, 1105, 1107, 1108]
 
 == flag: NE
 count: 2
-Proband in any order: 1009 1010
+Proband in this order: 1009 1010
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.PERSON<>?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.PERSON<>?))
+  order by pi1_0.ID
   -- true
 sql, executed 1x:
-  select animalcont0_.{12 columns}
-  from ANIMAL_CONTACT_PARTICULARS animalcont0_
-  where animalcont0_.ID in (?, ?)
-  -- 1109, 1110
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID = any (?)
+  -- array[1110, 1109]
 
 == flag: EQ false
 count: 2
-Proband in any order: 1009 1010
+Proband in this order: 1009 1010
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.PERSON=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.PERSON=?))
+  order by pi1_0.ID
   -- false
 sql, executed 1x:
-  select animalcont0_.{12 columns}
-  from ANIMAL_CONTACT_PARTICULARS animalcont0_
-  where animalcont0_.ID in (?, ?)
-  -- 1109, 1110
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID = any (?)
+  -- array[1110, 1109]
 
 == hash: EQ
 count: 2
-Proband in any order: 1001 1005
+Proband in this order: 1001 1005
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join PROBAND_CONTACT_PARTICULARS probandcon1_ on probandimp0_.PERSON_PARTICULARS_FK=probandcon1_.ID
-  where position(case when octet_length(probandcon1_.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in probandcon1_.FIRST_NAME_HASH)=1
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join PROBAND_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=pi2_0.PERSON_PARTICULARS_FK
+  where (position(case when octet_length(pp2_0.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in pp2_0.FIRST_NAME_HASH)=1))
+  order by pi1_0.ID
   -- x'bc387ba0ade73ab6623a13b08605b61e', x'ed683d6a690e6d0af0e2bd78f27c9fc8'
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?)
-  -- 1101, 1105
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1105, 1101]
 
 == hash: NE
 count: 3
-Proband in any order: 1002 1003 1004
+Proband in this order: 1002 1003 1004
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join PROBAND_CONTACT_PARTICULARS probandcon1_ on probandimp0_.PERSON_PARTICULARS_FK=probandcon1_.ID
-  where position(case when octet_length(probandcon1_.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in probandcon1_.FIRST_NAME_HASH)<>1
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join PROBAND_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=pi2_0.PERSON_PARTICULARS_FK
+  where (not((position(case when octet_length(pp2_0.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in pp2_0.FIRST_NAME_HASH)=1))))
+  order by pi1_0.ID
   -- x'bc387ba0ade73ab6623a13b08605b61e', x'ed683d6a690e6d0af0e2bd78f27c9fc8'
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?)
-  -- 1102, 1103, 1104
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1103, 1102, 1104]
 
 == hash: LIKE
 count: 2
-Proband in any order: 1001 1005
+Proband in this order: 1001 1005
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join PROBAND_CONTACT_PARTICULARS probandcon1_ on probandimp0_.PERSON_PARTICULARS_FK=probandcon1_.ID
-  where position(case when octet_length(probandcon1_.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in probandcon1_.FIRST_NAME_HASH)>0
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join PROBAND_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=pi2_0.PERSON_PARTICULARS_FK
+  where (position(case when octet_length(pp2_0.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in pp2_0.FIRST_NAME_HASH)>0))
+  order by pi1_0.ID
   -- x'bc387ba0ade73ab6623a13b08605b61e', x'ed683d6a690e6d0af0e2bd78f27c9fc8'
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?)
-  -- 1101, 1105
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1105, 1101]
 
 == hash: NOT_LIKE
 count: 3
-Proband in any order: 1002 1003 1004
+Proband in this order: 1002 1003 1004
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join PROBAND_CONTACT_PARTICULARS probandcon1_ on probandimp0_.PERSON_PARTICULARS_FK=probandcon1_.ID
-  where position(case when octet_length(probandcon1_.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in probandcon1_.FIRST_NAME_HASH)<=0
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join PROBAND_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=pi2_0.PERSON_PARTICULARS_FK
+  where (not((position(case when octet_length(pp2_0.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in pp2_0.FIRST_NAME_HASH)>0))))
+  order by pi1_0.ID
   -- x'bc387ba0ade73ab6623a13b08605b61e', x'ed683d6a690e6d0af0e2bd78f27c9fc8'
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?)
-  -- 1102, 1103, 1104
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1103, 1102, 1104]
 
 == hash: IS_NULL
 count: 3
-Proband in any order: 1006 1007 1008
+Proband in this order: 1006 1007 1008
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join PROBAND_CONTACT_PARTICULARS probandcon1_ on probandimp0_.PERSON_PARTICULARS_FK=probandcon1_.ID
-  where (probandcon1_.ID is not null) and (probandcon1_.FIRST_NAME_HASH is null)
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join PROBAND_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=pi2_0.PERSON_PARTICULARS_FK
+  where ((pp2_0.ID is not null and pp2_0.FIRST_NAME_HASH is null)))
+  order by pi1_0.ID
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?)
-  -- 1106, 1107, 1108
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1107, 1108]
 
 == hash: IS_NOT_NULL
 count: 5
-Proband in any order: 1001 1002 1003 1004 1005
+Proband in this order: 1001 1002 1003 1004 1005
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join PROBAND_CONTACT_PARTICULARS probandcon1_ on probandimp0_.PERSON_PARTICULARS_FK=probandcon1_.ID
-  where probandcon1_.FIRST_NAME_HASH is not null
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join PROBAND_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=pi2_0.PERSON_PARTICULARS_FK
+  where (pp2_0.FIRST_NAME_HASH is not null))
+  order by pi1_0.ID
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?, ?, ?)
-  -- 1101, 1102, 1103, 1104, 1105
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1103, 1101, 1102, 1104, 1105]
 
 == hash: ILIKE
 error: IllegalArgumentException
@@ -1011,322 +1208,386 @@ error: IllegalArgumentException
 
 == hash: EQ, empty
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join PROBAND_CONTACT_PARTICULARS probandcon1_ on probandimp0_.PERSON_PARTICULARS_FK=probandcon1_.ID
-  where position(case when octet_length(probandcon1_.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in probandcon1_.FIRST_NAME_HASH)=1
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join PROBAND_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=pi2_0.PERSON_PARTICULARS_FK
+  where (position(case when octet_length(pp2_0.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in pp2_0.FIRST_NAME_HASH)=1))
+  order by pi1_0.ID
   -- x'73030767a56d7dff8e741a6a51e2355f', x'5da44590d043ffa0f1fcd0c66b03df43'
 
 == hash: LIKE, empty
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join PROBAND_CONTACT_PARTICULARS probandcon1_ on probandimp0_.PERSON_PARTICULARS_FK=probandcon1_.ID
-  where position(case when octet_length(probandcon1_.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in probandcon1_.FIRST_NAME_HASH)=1
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join PROBAND_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=pi2_0.PERSON_PARTICULARS_FK
+  where (position(case when octet_length(pp2_0.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in pp2_0.FIRST_NAME_HASH)=1))
+  order by pi1_0.ID
   -- x'73030767a56d7dff8e741a6a51e2355f', x'5da44590d043ffa0f1fcd0c66b03df43'
 
 == hash: NOT_LIKE, empty
 count: 5
-Proband in any order: 1001 1002 1003 1004 1005
+Proband in this order: 1001 1002 1003 1004 1005
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join PROBAND_CONTACT_PARTICULARS probandcon1_ on probandimp0_.PERSON_PARTICULARS_FK=probandcon1_.ID
-  where position(case when octet_length(probandcon1_.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in probandcon1_.FIRST_NAME_HASH)<>1
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join PROBAND_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=pi2_0.PERSON_PARTICULARS_FK
+  where (not((position(case when octet_length(pp2_0.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in pp2_0.FIRST_NAME_HASH)=1))))
+  order by pi1_0.ID
   -- x'73030767a56d7dff8e741a6a51e2355f', x'5da44590d043ffa0f1fcd0c66b03df43'
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?, ?, ?)
-  -- 1101, 1102, 1103, 1104, 1105
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1103, 1101, 1102, 1104, 1105]
 
 == hash: LIKE, part
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join PROBAND_CONTACT_PARTICULARS probandcon1_ on probandimp0_.PERSON_PARTICULARS_FK=probandcon1_.ID
-  where position(case when octet_length(probandcon1_.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in probandcon1_.FIRST_NAME_HASH)>0
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join PROBAND_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=pi2_0.PERSON_PARTICULARS_FK
+  where (position(case when octet_length(pp2_0.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in pp2_0.FIRST_NAME_HASH)>0))
+  order by pi1_0.ID
   -- x'0baacc588cb666879d8c5303af69f8ac', x'f2e66e20c98432d7d9d9749523479681'
 
 == hash: NOT_LIKE, part
 count: 5
-Proband in any order: 1001 1002 1003 1004 1005
+Proband in this order: 1001 1002 1003 1004 1005
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join PROBAND_CONTACT_PARTICULARS probandcon1_ on probandimp0_.PERSON_PARTICULARS_FK=probandcon1_.ID
-  where position(case when octet_length(probandcon1_.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in probandcon1_.FIRST_NAME_HASH)<=0
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join PROBAND_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=pi2_0.PERSON_PARTICULARS_FK
+  where (not((position(case when octet_length(pp2_0.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in pp2_0.FIRST_NAME_HASH)>0))))
+  order by pi1_0.ID
   -- x'0baacc588cb666879d8c5303af69f8ac', x'f2e66e20c98432d7d9d9749523479681'
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?, ?, ?)
-  -- 1101, 1102, 1103, 1104, 1105
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1103, 1101, 1102, 1104, 1105]
 
 == hash: normalized first name
 count: 1
-Proband in any order: 1003
+Proband in this order: 1003
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join PROBAND_CONTACT_PARTICULARS probandcon1_ on probandimp0_.PERSON_PARTICULARS_FK=probandcon1_.ID
-  where position(case when octet_length(probandcon1_.FIRST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in probandcon1_.FIRST_NAME_NORMALIZED_HASH)=1
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join PROBAND_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=pi2_0.PERSON_PARTICULARS_FK
+  where (position(case when octet_length(pp2_0.FIRST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in pp2_0.FIRST_NAME_NORMALIZED_HASH)=1))
+  order by pi1_0.ID
   -- x'cb5270e3fe2dd9b3b82efea86baa19c1', x'55a6e1d3d1031f05c1457507bd8a6043'
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1103
 
 == hash: normalized last name
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join PROBAND_CONTACT_PARTICULARS probandcon1_ on probandimp0_.PERSON_PARTICULARS_FK=probandcon1_.ID
-  where position(case when octet_length(probandcon1_.LAST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in probandcon1_.LAST_NAME_NORMALIZED_HASH)=1
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join PROBAND_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=pi2_0.PERSON_PARTICULARS_FK
+  where (position(case when octet_length(pp2_0.LAST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in pp2_0.LAST_NAME_NORMALIZED_HASH)=1))
+  order by pi1_0.ID
   -- x'daf0eb04fd5710292f019e14d79165d0', x'c4fe1a821010d60085dfa20e9df29c33'
 
 == hash: date EQ
 count: 2
-Proband in any order: 1001 1005
+Proband in this order: 1001 1005
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join PROBAND_CONTACT_PARTICULARS probandcon1_ on probandimp0_.PERSON_PARTICULARS_FK=probandcon1_.ID
-  where position(case when octet_length(probandcon1_.DATE_OF_BIRTH_HASH) % 16 = 0 then ? else ? end in probandcon1_.DATE_OF_BIRTH_HASH)=1
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join PROBAND_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=pi2_0.PERSON_PARTICULARS_FK
+  where (position(case when octet_length(pp2_0.DATE_OF_BIRTH_HASH) % 16 = 0 then ? else ? end in pp2_0.DATE_OF_BIRTH_HASH)=1))
+  order by pi1_0.ID
   -- x'2156d306d574f2558745cfe406dd28ee', x'81f7aa1dd790b39264330e80a15b99bc'
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?)
-  -- 1101, 1105
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1105, 1101]
 
 == hash: date NE
 count: 3
-Proband in any order: 1002 1003 1004
+Proband in this order: 1002 1003 1004
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join PROBAND_CONTACT_PARTICULARS probandcon1_ on probandimp0_.PERSON_PARTICULARS_FK=probandcon1_.ID
-  where position(case when octet_length(probandcon1_.DATE_OF_BIRTH_HASH) % 16 = 0 then ? else ? end in probandcon1_.DATE_OF_BIRTH_HASH)<>1
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join PROBAND_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=pi2_0.PERSON_PARTICULARS_FK
+  where (not((position(case when octet_length(pp2_0.DATE_OF_BIRTH_HASH) % 16 = 0 then ? else ? end in pp2_0.DATE_OF_BIRTH_HASH)=1))))
+  order by pi1_0.ID
   -- x'2156d306d574f2558745cfe406dd28ee', x'81f7aa1dd790b39264330e80a15b99bc'
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?)
-  -- 1102, 1103, 1104
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1103, 1102, 1104]
 
 == hash: date LIKE
 count: 2
-Proband in any order: 1001 1005
+Proband in this order: 1001 1005
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join PROBAND_CONTACT_PARTICULARS probandcon1_ on probandimp0_.PERSON_PARTICULARS_FK=probandcon1_.ID
-  where position(case when octet_length(probandcon1_.DATE_OF_BIRTH_HASH) % 16 = 0 then ? else ? end in probandcon1_.DATE_OF_BIRTH_HASH)=1
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join PROBAND_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=pi2_0.PERSON_PARTICULARS_FK
+  where (position(case when octet_length(pp2_0.DATE_OF_BIRTH_HASH) % 16 = 0 then ? else ? end in pp2_0.DATE_OF_BIRTH_HASH)=1))
+  order by pi1_0.ID
   -- x'2156d306d574f2558745cfe406dd28ee', x'81f7aa1dd790b39264330e80a15b99bc'
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?)
-  -- 1101, 1105
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1105, 1101]
 
 == hash: date NOT_LIKE
 count: 3
-Proband in any order: 1002 1003 1004
+Proband in this order: 1002 1003 1004
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join PROBAND_CONTACT_PARTICULARS probandcon1_ on probandimp0_.PERSON_PARTICULARS_FK=probandcon1_.ID
-  where position(case when octet_length(probandcon1_.DATE_OF_BIRTH_HASH) % 16 = 0 then ? else ? end in probandcon1_.DATE_OF_BIRTH_HASH)<>1
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join PROBAND_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=pi2_0.PERSON_PARTICULARS_FK
+  where (not((position(case when octet_length(pp2_0.DATE_OF_BIRTH_HASH) % 16 = 0 then ? else ? end in pp2_0.DATE_OF_BIRTH_HASH)=1))))
+  order by pi1_0.ID
   -- x'2156d306d574f2558745cfe406dd28ee', x'81f7aa1dd790b39264330e80a15b99bc'
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?)
-  -- 1102, 1103, 1104
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1103, 1102, 1104]
 
 == hashOtherTypes: flag
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join PROBAND_CONTACT_PARTICULARS probandcon1_ on probandimp0_.PERSON_PARTICULARS_FK=probandcon1_.ID
-  where position(case when octet_length(probandcon1_.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in probandcon1_.FIRST_NAME_HASH)=1
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join PROBAND_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=pi2_0.PERSON_PARTICULARS_FK
+  where (position(case when octet_length(pp2_0.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in pp2_0.FIRST_NAME_HASH)=1))
+  order by pi1_0.ID
   -- x'005d657f0abaa4b4bf38168b41a5cc56', x'c6da3ffe561742ac3d5e436072cf63e2'
 
 == hashOtherTypes: number
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join PROBAND_CONTACT_PARTICULARS probandcon1_ on probandimp0_.PERSON_PARTICULARS_FK=probandcon1_.ID
-  where position(case when octet_length(probandcon1_.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in probandcon1_.FIRST_NAME_HASH)=1
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join PROBAND_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=pi2_0.PERSON_PARTICULARS_FK
+  where (position(case when octet_length(pp2_0.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in pp2_0.FIRST_NAME_HASH)=1))
+  order by pi1_0.ID
   -- x'16b27014b6834480cbb030ed546ed2b5', x'6fec162c4a390e53ab0d3a307277a13e'
 
 == hashOtherTypes: decimal
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join PROBAND_CONTACT_PARTICULARS probandcon1_ on probandimp0_.PERSON_PARTICULARS_FK=probandcon1_.ID
-  where position(case when octet_length(probandcon1_.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in probandcon1_.FIRST_NAME_HASH)=1
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join PROBAND_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=pi2_0.PERSON_PARTICULARS_FK
+  where (position(case when octet_length(pp2_0.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in pp2_0.FIRST_NAME_HASH)=1))
+  order by pi1_0.ID
   -- x'b11357ba11f41324214a7d8426eddea3', x'83cff7f82f4c409b68e9c8048ba30f77'
 
 == hashOtherTypes: time
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join PROBAND_CONTACT_PARTICULARS probandcon1_ on probandimp0_.PERSON_PARTICULARS_FK=probandcon1_.ID
-  where position(case when octet_length(probandcon1_.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in probandcon1_.FIRST_NAME_HASH)=1
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join PROBAND_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=pi2_0.PERSON_PARTICULARS_FK
+  where (position(case when octet_length(pp2_0.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in pp2_0.FIRST_NAME_HASH)=1))
+  order by pi1_0.ID
   -- x'99b0682ce2adbbd70f2b50896d1ea59d', x'dafc14b2ad2670401366eacf706a5466'
 
 == hashOtherTypes: timestamp
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join PROBAND_CONTACT_PARTICULARS probandcon1_ on probandimp0_.PERSON_PARTICULARS_FK=probandcon1_.ID
-  where position(case when octet_length(probandcon1_.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in probandcon1_.FIRST_NAME_HASH)=1
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join PROBAND_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=pi2_0.PERSON_PARTICULARS_FK
+  where (position(case when octet_length(pp2_0.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in pp2_0.FIRST_NAME_HASH)=1))
+  order by pi1_0.ID
   -- x'74a53b9c85f26455f2df4c07ddf6f328', x'7e19725c1cc3deed9c7bc6f013bfa80f'
 
 == id: EQ
 count: 3
-Proband in any order: 1005 1008 1010
+Proband in this order: 1005 1008 1010
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join DEPARTMENT department1_ on probandimp0_.DEPARTMENT_FK=department1_.ID
-  where department1_.ID=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.DEPARTMENT_FK=?))
+  order by pi1_0.ID
   -- 102
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?)
-  -- 1105, 1108
-sql, executed 1x:
-  select animalcont0_.{12 columns}
-  from ANIMAL_CONTACT_PARTICULARS animalcont0_
-  where animalcont0_.ID=?
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID=?
   -- 1110
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1105, 1108]
 
 == id: NE
 count: 7
-Proband in any order: 1001 1002 1003 1004 1006 1007 1009
+Proband in this order: 1001 1002 1003 1004 1006 1007 1009
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join DEPARTMENT department1_ on probandimp0_.DEPARTMENT_FK=department1_.ID
-  where department1_.ID<>?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.DEPARTMENT_FK<>?))
+  order by pi1_0.ID
   -- 102
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?, ?, ?, ?)
-  -- 1101, 1102, 1103, 1104, 1106, 1107
-sql, executed 1x:
-  select animalcont0_.{12 columns}
-  from ANIMAL_CONTACT_PARTICULARS animalcont0_
-  where animalcont0_.ID=?
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID=?
   -- 1109
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1101, 1102, 1103, 1104, 1107]
 
 == id: ID_EQ
 count: 3
-Proband in any order: 1005 1008 1010
+Proband in this order: 1005 1008 1010
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.DEPARTMENT_FK=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.DEPARTMENT_FK=?))
+  order by pi1_0.ID
   -- 102
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?)
-  -- 1105, 1108
-sql, executed 1x:
-  select animalcont0_.{12 columns}
-  from ANIMAL_CONTACT_PARTICULARS animalcont0_
-  where animalcont0_.ID=?
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID=?
   -- 1110
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1105, 1108]
 
 == id: ID_NE
 count: 7
-Proband in any order: 1001 1002 1003 1004 1006 1007 1009
+Proband in this order: 1001 1002 1003 1004 1006 1007 1009
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.DEPARTMENT_FK<>?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.DEPARTMENT_FK<>?))
+  order by pi1_0.ID
   -- 102
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?, ?, ?, ?)
-  -- 1101, 1102, 1103, 1104, 1106, 1107
-sql, executed 1x:
-  select animalcont0_.{12 columns}
-  from ANIMAL_CONTACT_PARTICULARS animalcont0_
-  where animalcont0_.ID=?
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID=?
   -- 1109
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1101, 1102, 1103, 1104, 1107]
 
 == id: without the other record
 count: 2
-Inventory in any order: 5006 6041
+Inventory in this order: 5006 6041
 sql, executed 1x:
-  select distinct inventoryi0_.{14 columns}
-  from INVENTORY inventoryi0_
-  left outer join INVENTORY inventoryi1_ on inventoryi0_.PARENT_FK=inventoryi1_.ID
-  where inventoryi1_.ID is null
+  select ii1_0.{14 columns}
+  from INVENTORY ii1_0
+  where ii1_0.ID in (select distinct ii2_0.ID
+  from INVENTORY ii2_0
+  where (ii2_0.PARENT_FK is null))
+  order by ii1_0.ID
 
 == id: with the other record
 count: 2
-Inventory in any order: 5005 6042
+Inventory in this order: 5005 6042
 sql, executed 1x:
-  select distinct inventoryi0_.{14 columns}
-  from INVENTORY inventoryi0_
-  left outer join INVENTORY inventoryi1_ on inventoryi0_.PARENT_FK=inventoryi1_.ID
-  where inventoryi1_.ID is not null
+  select ii1_0.{14 columns}
+  from INVENTORY ii1_0
+  where ii1_0.ID in (select distinct ii2_0.ID
+  from INVENTORY ii2_0
+  where (ii2_0.PARENT_FK is not null))
+  order by ii1_0.ID
 
 == id: without the record of the other record
 count: 2
-User in any order: 9171 9172
+User in this order: 9171 9172
 sql, executed 1x:
-  select distinct userimpl0_.{45 columns}
-  from users userimpl0_
-  left outer join STAFF staffimpl1_ on userimpl0_.IDENTITY_FK=staffimpl1_.ID
-  left outer join STAFF_CATEGORY staffcateg2_ on staffimpl1_.CATEGORY_FK=staffcateg2_.ID
-  where staffcateg2_.ID<>?
+  select ui1_0.{45 columns}
+  from users ui1_0
+  where ui1_0.ID in (select distinct ui2_0.ID
+  from users ui2_0
+  left join STAFF i2_0 on i2_0.ID=ui2_0.IDENTITY_FK
+  where (i2_0.CATEGORY_FK<>?))
+  order by ui1_0.ID
   -- 0
 sql, executed 1x:
-  select keypairimp0_.{10 columns}
-  from KEY_PAIR keypairimp0_
-  where keypairimp0_.ID in (?, ?)
-  -- 9173, 9174
+  select kpi1_0.{10 columns}
+  from KEY_PAIR kpi1_0
+  where kpi1_0.ID = any (?)
+  -- array[9173, 9174]
 sql, executed 2x:
-  select userimpl0_.{45 columns}
-  from users userimpl0_
-  where userimpl0_.KEY_PAIR_FK=?
+  select ui1_0.{45 columns}
+  from users ui1_0
+  where ui1_0.KEY_PAIR_FK=?
   -- 9173
   -- 9174
 
 == incomplete: no restriction
-error: QuerySyntaxException
+error: SyntaxException
 
 == incomplete: value without a type
-error: QueryException
+error: QueryParameterException
 
 == incomplete: invalid path
 error: IllegalArgumentException
@@ -1336,144 +1597,177 @@ error: NullPointerException
 
 == lastBlockOrCategory: proband.diagnoses.code.systematics.blocks.preferredRubricLabel
 count: 1
-Proband in any order: 1002
+Proband in this order: 1002
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join DIAGNOSIS diagnoses1_ on probandimp0_.ID=diagnoses1_.PROBAND_FK
-  left outer join ALPHA_ID alphaidimp2_ on diagnoses1_.CODE_FK=alphaidimp2_.ID
-  left outer join ICD_SYST icdsystimp3_ on alphaidimp2_.SYSTEMATICS_FK=icdsystimp3_.ID
-  left outer join ICD_SYST_BLOCK blocks4_ on icdsystimp3_.ID=blocks4_.ICD_SYST_FK
-  where (blocks4_.PREFERRED_RUBRIC_LABEL like ?) and blocks4_.LAST=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join DIAGNOSIS d2_0 on pi2_0.ID=d2_0.PROBAND_FK
+  left join ALPHA_ID c2_0 on c2_0.ID=d2_0.CODE_FK
+  left join ICD_SYST s1_0 on s1_0.ID=c2_0.SYSTEMATICS_FK
+  left join ICD_SYST_BLOCK b1_0 on s1_0.ID=b1_0.ICD_SYST_FK
+  where (((b1_0.PREFERRED_RUBRIC_LABEL like ? escape '\') and ((b1_0.LAST=?)))))
+  order by pi1_0.ID
   -- '%', true
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1102
 
 == lastBlockOrCategory: proband.diagnoses.code.systematics.categories.preferredRubricLabel
 count: 2
-Proband in any order: 1002 1004
+Proband in this order: 1002 1004
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join DIAGNOSIS diagnoses1_ on probandimp0_.ID=diagnoses1_.PROBAND_FK
-  left outer join ALPHA_ID alphaidimp2_ on diagnoses1_.CODE_FK=alphaidimp2_.ID
-  left outer join ICD_SYST icdsystimp3_ on alphaidimp2_.SYSTEMATICS_FK=icdsystimp3_.ID
-  left outer join ICD_SYST_CATEGORY categories4_ on icdsystimp3_.ID=categories4_.ICD_SYST_FK
-  where (categories4_.PREFERRED_RUBRIC_LABEL like ?) and categories4_.LAST=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join DIAGNOSIS d2_0 on pi2_0.ID=d2_0.PROBAND_FK
+  left join ALPHA_ID c2_0 on c2_0.ID=d2_0.CODE_FK
+  left join ICD_SYST s1_0 on s1_0.ID=c2_0.SYSTEMATICS_FK
+  left join ICD_SYST_CATEGORY c3_0 on s1_0.ID=c3_0.ICD_SYST_FK
+  where (((c3_0.PREFERRED_RUBRIC_LABEL like ? escape '\') and ((c3_0.LAST=?)))))
+  order by pi1_0.ID
   -- '%', true
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?)
-  -- 1102, 1104
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1102, 1104]
 
 == lastBlockOrCategory: proband.procedures.code.systematics.blocks.preferredRubricLabel
 count: 2
-Proband in any order: 1002 1004
+Proband in this order: 1002 1004
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join PROCEDURE procedures1_ on probandimp0_.ID=procedures1_.PROBAND_FK
-  left outer join OPS_CODE opscodeimp2_ on procedures1_.CODE_FK=opscodeimp2_.ID
-  left outer join OPS_SYST opssystimp3_ on opscodeimp2_.SYSTEMATICS_FK=opssystimp3_.ID
-  left outer join OPS_SYST_BLOCK blocks4_ on opssystimp3_.ID=blocks4_.OPS_SYST_FK
-  where (blocks4_.PREFERRED_RUBRIC_LABEL like ?) and blocks4_.LAST=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join PROCEDURE p2_0 on pi2_0.ID=p2_0.PROBAND_FK
+  left join OPS_CODE c2_0 on c2_0.ID=p2_0.CODE_FK
+  left join OPS_SYST s1_0 on s1_0.ID=c2_0.SYSTEMATICS_FK
+  left join OPS_SYST_BLOCK b1_0 on s1_0.ID=b1_0.OPS_SYST_FK
+  where (((b1_0.PREFERRED_RUBRIC_LABEL like ? escape '\') and ((b1_0.LAST=?)))))
+  order by pi1_0.ID
   -- '%', true
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?)
-  -- 1102, 1104
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1102, 1104]
 
 == lastBlockOrCategory: proband.procedures.code.systematics.categories.preferredRubricLabel
 count: 2
-Proband in any order: 1002 1004
+Proband in this order: 1002 1004
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join PROCEDURE procedures1_ on probandimp0_.ID=procedures1_.PROBAND_FK
-  left outer join OPS_CODE opscodeimp2_ on procedures1_.CODE_FK=opscodeimp2_.ID
-  left outer join OPS_SYST opssystimp3_ on opscodeimp2_.SYSTEMATICS_FK=opssystimp3_.ID
-  left outer join OPS_SYST_CATEGORY categories4_ on opssystimp3_.ID=categories4_.OPS_SYST_FK
-  where (categories4_.PREFERRED_RUBRIC_LABEL like ?) and categories4_.LAST=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join PROCEDURE p2_0 on pi2_0.ID=p2_0.PROBAND_FK
+  left join OPS_CODE c2_0 on c2_0.ID=p2_0.CODE_FK
+  left join OPS_SYST s1_0 on s1_0.ID=c2_0.SYSTEMATICS_FK
+  left join OPS_SYST_CATEGORY c3_0 on s1_0.ID=c3_0.OPS_SYST_FK
+  where (((c3_0.PREFERRED_RUBRIC_LABEL like ? escape '\') and ((c3_0.LAST=?)))))
+  order by pi1_0.ID
   -- '%', true
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?)
-  -- 1102, 1104
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1102, 1104]
 
 == length: LENGTH_EQ
 count: 2
-Trial in any order: 321 322
+Trial in this order: 321 322
 sql, executed 1x:
-  select distinct trialimpl0_.{32 columns}
-  from TRIAL trialimpl0_
-  where coalesce(length(trialimpl0_.NAME), 0)=?
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (coalesce(character_length(ti2_0.NAME),0)=?))
+  order by ti1_0.ID
   -- 9
 
 == length: LENGTH_NE
 count: 3
-Trial in any order: 5001 9011 9012
+Trial in this order: 5001 9011 9012
 sql, executed 1x:
-  select distinct trialimpl0_.{32 columns}
-  from TRIAL trialimpl0_
-  where coalesce(length(trialimpl0_.NAME), 0)<>?
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (coalesce(character_length(ti2_0.NAME),0)<>?))
+  order by ti1_0.ID
   -- 9
 
 == length: LENGTH_GT
 count: 3
-Trial in any order: 5001 9011 9012
+Trial in this order: 5001 9011 9012
 sql, executed 1x:
-  select distinct trialimpl0_.{32 columns}
-  from TRIAL trialimpl0_
-  where coalesce(length(trialimpl0_.NAME), 0)>?
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (coalesce(character_length(ti2_0.NAME),0)>?))
+  order by ti1_0.ID
   -- 9
 
 == length: LENGTH_GE
 count: 5
-Trial in any order: 321 322 5001 9011 9012
+Trial in this order: 321 322 5001 9011 9012
 sql, executed 1x:
-  select distinct trialimpl0_.{32 columns}
-  from TRIAL trialimpl0_
-  where coalesce(length(trialimpl0_.NAME), 0)>=?
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (coalesce(character_length(ti2_0.NAME),0)>=?))
+  order by ti1_0.ID
   -- 9
 
 == length: LENGTH_LT
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct trialimpl0_.{32 columns}
-  from TRIAL trialimpl0_
-  where coalesce(length(trialimpl0_.NAME), 0)<?
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (coalesce(character_length(ti2_0.NAME),0)<?))
+  order by ti1_0.ID
   -- 9
 
 == length: LENGTH_LE
 count: 2
-Trial in any order: 321 322
+Trial in this order: 321 322
 sql, executed 1x:
-  select distinct trialimpl0_.{32 columns}
-  from TRIAL trialimpl0_
-  where coalesce(length(trialimpl0_.NAME), 0)<=?
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (coalesce(character_length(ti2_0.NAME),0)<=?))
+  order by ti1_0.ID
   -- 9
 
 == length: without a text
 count: 6
-Staff in any order: 141 142 6011 9031 9032 9033
+Staff in this order: 141 142 6011 9031 9032 9033
 sql, executed 1x:
-  select distinct staffimpl0_.{16 columns}
-  from STAFF staffimpl0_
-  left outer join PERSON_CONTACT_PARTICULARS personcont1_ on staffimpl0_.PERSON_PARTICULARS_FK=personcont1_.ID
-  where (personcont1_.ID is not null) and coalesce(length(personcont1_.CV_ACADEMIC_TITLE), 0)=?
+  select si1_0.{16 columns}
+  from STAFF si1_0
+  where si1_0.ID in (select distinct si2_0.ID
+  from STAFF si2_0
+  left join PERSON_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=si2_0.PERSON_PARTICULARS_FK
+  where ((pp2_0.ID is not null and coalesce(character_length(pp2_0.CV_ACADEMIC_TITLE),0)=?)))
+  order by si1_0.ID
   -- 0
 sql, executed 1x:
-  select personcont0_.{22 columns}
-  from PERSON_CONTACT_PARTICULARS personcont0_
-  where personcont0_.ID in (?, ?, ?, ?, ?, ?)
-  -- 151, 152, 6013, 9035, 9036, 9037
+  select pcpi1_0.{22 columns}
+  from PERSON_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[9037, 151, 152, 6013, 9035, 9036]
 
 == length: no number
 error: IllegalArgumentException
@@ -1489,423 +1783,516 @@ error: IllegalArgumentException
 
 == like: LIKE
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct trialimpl0_.{32 columns}
-  from TRIAL trialimpl0_
-  where trialimpl0_.NAME like ?
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (ti2_0.NAME like ? escape '\'))
+  order by ti1_0.ID
   -- '%T%o'
 
 == like: ILIKE
 count: 1
-Trial in any order: 322
+Trial in this order: 322
 sql, executed 1x:
-  select distinct trialimpl0_.{32 columns}
-  from TRIAL trialimpl0_
-  where lower(trialimpl0_.NAME) like lower(?)
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (lower(ti2_0.NAME) like lower(?) escape '\'))
+  order by ti1_0.ID
   -- '%T%o'
 
 == like: NOT_LIKE
 count: 5
-Trial in any order: 321 322 5001 9011 9012
+Trial in this order: 321 322 5001 9011 9012
 sql, executed 1x:
-  select distinct trialimpl0_.{32 columns}
-  from TRIAL trialimpl0_
-  where trialimpl0_.NAME not like ?
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (ti2_0.NAME not like ? escape '\'))
+  order by ti1_0.ID
   -- '%T%o'
 
 == like: NOT_ILIKE
 count: 4
-Trial in any order: 321 5001 9011 9012
+Trial in this order: 321 5001 9011 9012
 sql, executed 1x:
-  select distinct trialimpl0_.{32 columns}
-  from TRIAL trialimpl0_
-  where lower(trialimpl0_.NAME) not like lower(?)
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (lower(ti2_0.NAME) not like lower(?) escape '\'))
+  order by ti1_0.ID
   -- '%T%o'
 
 == like: LIKE, joined
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct staffimpl0_.{16 columns}
-  from STAFF staffimpl0_
-  left outer join PERSON_CONTACT_PARTICULARS personcont1_ on staffimpl0_.PERSON_PARTICULARS_FK=personcont1_.ID
-  where personcont1_.LAST_NAME like ?
+  select si1_0.{16 columns}
+  from STAFF si1_0
+  where si1_0.ID in (select distinct si2_0.ID
+  from STAFF si2_0
+  left join PERSON_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=si2_0.PERSON_PARTICULARS_FK
+  where (pp2_0.LAST_NAME like ? escape '\'))
+  order by si1_0.ID
   -- 'h_ber'
 
 == like: ILIKE, joined
 count: 2
-Staff in any order: 141 6011
+Staff in this order: 141 6011
 sql, executed 1x:
-  select distinct staffimpl0_.{16 columns}
-  from STAFF staffimpl0_
-  left outer join PERSON_CONTACT_PARTICULARS personcont1_ on staffimpl0_.PERSON_PARTICULARS_FK=personcont1_.ID
-  where lower(personcont1_.LAST_NAME) like lower(?)
+  select si1_0.{16 columns}
+  from STAFF si1_0
+  where si1_0.ID in (select distinct si2_0.ID
+  from STAFF si2_0
+  left join PERSON_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=si2_0.PERSON_PARTICULARS_FK
+  where (lower(pp2_0.LAST_NAME) like lower(?) escape '\'))
+  order by si1_0.ID
   -- 'h_ber'
 sql, executed 1x:
-  select personcont0_.{22 columns}
-  from PERSON_CONTACT_PARTICULARS personcont0_
-  where personcont0_.ID in (?, ?)
-  -- 151, 6013
+  select pcpi1_0.{22 columns}
+  from PERSON_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[6013, 151]
 
 == like: NOT_LIKE, joined
 count: 6
-Staff in any order: 141 142 6011 9031 9032 9033
+Staff in this order: 141 142 6011 9031 9032 9033
 sql, executed 1x:
-  select distinct staffimpl0_.{16 columns}
-  from STAFF staffimpl0_
-  left outer join PERSON_CONTACT_PARTICULARS personcont1_ on staffimpl0_.PERSON_PARTICULARS_FK=personcont1_.ID
-  where personcont1_.LAST_NAME not like ?
+  select si1_0.{16 columns}
+  from STAFF si1_0
+  where si1_0.ID in (select distinct si2_0.ID
+  from STAFF si2_0
+  left join PERSON_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=si2_0.PERSON_PARTICULARS_FK
+  where (pp2_0.LAST_NAME not like ? escape '\'))
+  order by si1_0.ID
   -- 'h_ber'
 sql, executed 1x:
-  select personcont0_.{22 columns}
-  from PERSON_CONTACT_PARTICULARS personcont0_
-  where personcont0_.ID in (?, ?, ?, ?, ?, ?)
-  -- 151, 152, 6013, 9035, 9036, 9037
+  select pcpi1_0.{22 columns}
+  from PERSON_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[9037, 151, 152, 6013, 9035, 9036]
 
 == like: NOT_ILIKE, joined
 count: 4
-Staff in any order: 142 9031 9032 9033
+Staff in this order: 142 9031 9032 9033
 sql, executed 1x:
-  select distinct staffimpl0_.{16 columns}
-  from STAFF staffimpl0_
-  left outer join PERSON_CONTACT_PARTICULARS personcont1_ on staffimpl0_.PERSON_PARTICULARS_FK=personcont1_.ID
-  where lower(personcont1_.LAST_NAME) not like lower(?)
+  select si1_0.{16 columns}
+  from STAFF si1_0
+  where si1_0.ID in (select distinct si2_0.ID
+  from STAFF si2_0
+  left join PERSON_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=si2_0.PERSON_PARTICULARS_FK
+  where (lower(pp2_0.LAST_NAME) not like lower(?) escape '\'))
+  order by si1_0.ID
   -- 'h_ber'
 sql, executed 1x:
-  select personcont0_.{22 columns}
-  from PERSON_CONTACT_PARTICULARS personcont0_
-  where personcont0_.ID in (?, ?, ?, ?)
-  -- 152, 9035, 9036, 9037
+  select pcpi1_0.{22 columns}
+  from PERSON_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[9037, 152, 9035, 9036]
 
 == normalizedText: first name
 count: 1
-Staff in any order: 141
+Staff in this order: 141
 sql, executed 1x:
-  select distinct staffimpl0_.{16 columns}
-  from STAFF staffimpl0_
-  left outer join PERSON_CONTACT_PARTICULARS personcont1_ on staffimpl0_.PERSON_PARTICULARS_FK=personcont1_.ID
-  where personcont1_.FIRST_NAME_NORMALIZED=?
+  select si1_0.{16 columns}
+  from STAFF si1_0
+  where si1_0.ID in (select distinct si2_0.ID
+  from STAFF si2_0
+  left join PERSON_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=si2_0.PERSON_PARTICULARS_FK
+  where (pp2_0.FIRST_NAME_NORMALIZED=?))
+  order by si1_0.ID
   -- 'doris'
 sql, executed 1x:
-  select personcont0_.{22 columns}
-  from PERSON_CONTACT_PARTICULARS personcont0_
-  where personcont0_.ID=?
+  select pcpi1_0.{22 columns}
+  from PERSON_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 151
 
 == normalizedText: last name
 count: 2
-Staff in any order: 141 6011
+Staff in this order: 141 6011
 sql, executed 1x:
-  select distinct staffimpl0_.{16 columns}
-  from STAFF staffimpl0_
-  left outer join PERSON_CONTACT_PARTICULARS personcont1_ on staffimpl0_.PERSON_PARTICULARS_FK=personcont1_.ID
-  where personcont1_.LAST_NAME_NORMALIZED=?
+  select si1_0.{16 columns}
+  from STAFF si1_0
+  where si1_0.ID in (select distinct si2_0.ID
+  from STAFF si2_0
+  left join PERSON_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=si2_0.PERSON_PARTICULARS_FK
+  where (pp2_0.LAST_NAME_NORMALIZED=?))
+  order by si1_0.ID
   -- 'huber'
 sql, executed 1x:
-  select personcont0_.{22 columns}
-  from PERSON_CONTACT_PARTICULARS personcont0_
-  where personcont0_.ID in (?, ?)
-  -- 151, 6013
+  select pcpi1_0.{22 columns}
+  from PERSON_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[6013, 151]
 
 == normalizedText: organisation
 count: 1
-Staff in any order: 9034
+Staff in this order: 9034
 sql, executed 1x:
-  select distinct staffimpl0_.{16 columns}
-  from STAFF staffimpl0_
-  left outer join ORGANISATION_CONTACT_PARTICULARS organisati1_ on staffimpl0_.ORGANISATION_PARTICULARS_FK=organisati1_.ID
-  where organisati1_.ORGANISATION_NAME_NORMALIZED=?
+  select si1_0.{16 columns}
+  from STAFF si1_0
+  where si1_0.ID in (select distinct si2_0.ID
+  from STAFF si2_0
+  left join ORGANISATION_CONTACT_PARTICULARS op2_0 on op2_0.ID=si2_0.ORGANISATION_PARTICULARS_FK
+  where (op2_0.ORGANISATION_NAME_NORMALIZED=?))
+  order by si1_0.ID
   -- 'vienna'
 sql, executed 1x:
-  select organisati0_.{4 columns}
-  from ORGANISATION_CONTACT_PARTICULARS organisati0_
-  where organisati0_.ID=?
+  select ocpi1_0.{4 columns}
+  from ORGANISATION_CONTACT_PARTICULARS ocpi1_0
+  where ocpi1_0.ID=?
   -- 9038
 
 == normalizedText: alias
 count: 1
-Proband in any order: 1006
+Proband in this order: 1006
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join PROBAND_CONTACT_PARTICULARS probandcon1_ on probandimp0_.PERSON_PARTICULARS_FK=probandcon1_.ID
-  where probandcon1_.ALIAS_NORMALIZED=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join PROBAND_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=pi2_0.PERSON_PARTICULARS_FK
+  where (pp2_0.ALIAS_NORMALIZED=?))
+  order by pi1_0.ID
   -- 'p001'
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1106
 
 == now: IS_EQ_NOW
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join JOURNAL_ENTRY journalent1_ on probandimp0_.ID=journalent1_.PROBAND_FK
-  where journalent1_.MODIFIED_TIMESTAMP=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join JOURNAL_ENTRY je1_0 on pi2_0.ID=je1_0.PROBAND_FK
+  where (je1_0.MODIFIED_TIMESTAMP=?))
+  order by pi1_0.ID
   -- <now>
 
 == now: IS_NE_NOW
 count: 3
-Proband in any order: 1001 1002 1005
+Proband in this order: 1001 1002 1005
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join JOURNAL_ENTRY journalent1_ on probandimp0_.ID=journalent1_.PROBAND_FK
-  where journalent1_.MODIFIED_TIMESTAMP<>?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join JOURNAL_ENTRY je1_0 on pi2_0.ID=je1_0.PROBAND_FK
+  where (je1_0.MODIFIED_TIMESTAMP<>?))
+  order by pi1_0.ID
   -- <now>
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?)
-  -- 1101, 1102, 1105
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1102, 1101, 1105]
 
 == now: IS_GT_NOW
 count: 3
-Proband in any order: 1001 1002 1005
+Proband in this order: 1001 1002 1005
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join JOURNAL_ENTRY journalent1_ on probandimp0_.ID=journalent1_.PROBAND_FK
-  where journalent1_.MODIFIED_TIMESTAMP>?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join JOURNAL_ENTRY je1_0 on pi2_0.ID=je1_0.PROBAND_FK
+  where (je1_0.MODIFIED_TIMESTAMP>?))
+  order by pi1_0.ID
   -- <now>
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?)
-  -- 1101, 1102, 1105
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1102, 1101, 1105]
 
 == now: IS_GE_NOW
 count: 3
-Proband in any order: 1001 1002 1005
+Proband in this order: 1001 1002 1005
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join JOURNAL_ENTRY journalent1_ on probandimp0_.ID=journalent1_.PROBAND_FK
-  where journalent1_.MODIFIED_TIMESTAMP>=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join JOURNAL_ENTRY je1_0 on pi2_0.ID=je1_0.PROBAND_FK
+  where (je1_0.MODIFIED_TIMESTAMP>=?))
+  order by pi1_0.ID
   -- <now>
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?)
-  -- 1101, 1102, 1105
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1102, 1101, 1105]
 
 == now: IS_LT_NOW
 count: 1
-Proband in any order: 1001
+Proband in this order: 1001
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join JOURNAL_ENTRY journalent1_ on probandimp0_.ID=journalent1_.PROBAND_FK
-  where journalent1_.MODIFIED_TIMESTAMP<?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join JOURNAL_ENTRY je1_0 on pi2_0.ID=je1_0.PROBAND_FK
+  where (je1_0.MODIFIED_TIMESTAMP<?))
+  order by pi1_0.ID
   -- <now>
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1101
 
 == now: IS_LE_NOW
 count: 1
-Proband in any order: 1001
+Proband in this order: 1001
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join JOURNAL_ENTRY journalent1_ on probandimp0_.ID=journalent1_.PROBAND_FK
-  where journalent1_.MODIFIED_TIMESTAMP<=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join JOURNAL_ENTRY je1_0 on pi2_0.ID=je1_0.PROBAND_FK
+  where (je1_0.MODIFIED_TIMESTAMP<=?))
+  order by pi1_0.ID
   -- <now>
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1101
 
 == now: IS_EQ_NOW_PLUS_PERIOD
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join JOURNAL_ENTRY journalent1_ on probandimp0_.ID=journalent1_.PROBAND_FK
-  where journalent1_.MODIFIED_TIMESTAMP=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join JOURNAL_ENTRY je1_0 on pi2_0.ID=je1_0.PROBAND_FK
+  where (je1_0.MODIFIED_TIMESTAMP=?))
+  order by pi1_0.ID
   -- <now + MONTH>
 
 == now: IS_NE_NOW_PLUS_PERIOD
 count: 3
-Proband in any order: 1001 1002 1005
+Proband in this order: 1001 1002 1005
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join JOURNAL_ENTRY journalent1_ on probandimp0_.ID=journalent1_.PROBAND_FK
-  where journalent1_.MODIFIED_TIMESTAMP<>?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join JOURNAL_ENTRY je1_0 on pi2_0.ID=je1_0.PROBAND_FK
+  where (je1_0.MODIFIED_TIMESTAMP<>?))
+  order by pi1_0.ID
   -- <now + MONTH>
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?)
-  -- 1101, 1102, 1105
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1102, 1101, 1105]
 
 == now: IS_GT_NOW_PLUS_PERIOD
 count: 3
-Proband in any order: 1001 1002 1005
+Proband in this order: 1001 1002 1005
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join JOURNAL_ENTRY journalent1_ on probandimp0_.ID=journalent1_.PROBAND_FK
-  where journalent1_.MODIFIED_TIMESTAMP>?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join JOURNAL_ENTRY je1_0 on pi2_0.ID=je1_0.PROBAND_FK
+  where (je1_0.MODIFIED_TIMESTAMP>?))
+  order by pi1_0.ID
   -- <now + MONTH>
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?)
-  -- 1101, 1102, 1105
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1102, 1101, 1105]
 
 == now: IS_GE_NOW_PLUS_PERIOD
 count: 3
-Proband in any order: 1001 1002 1005
+Proband in this order: 1001 1002 1005
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join JOURNAL_ENTRY journalent1_ on probandimp0_.ID=journalent1_.PROBAND_FK
-  where journalent1_.MODIFIED_TIMESTAMP>=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join JOURNAL_ENTRY je1_0 on pi2_0.ID=je1_0.PROBAND_FK
+  where (je1_0.MODIFIED_TIMESTAMP>=?))
+  order by pi1_0.ID
   -- <now + MONTH>
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?)
-  -- 1101, 1102, 1105
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1102, 1101, 1105]
 
 == now: IS_LT_NOW_PLUS_PERIOD
 count: 1
-Proband in any order: 1001
+Proband in this order: 1001
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join JOURNAL_ENTRY journalent1_ on probandimp0_.ID=journalent1_.PROBAND_FK
-  where journalent1_.MODIFIED_TIMESTAMP<?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join JOURNAL_ENTRY je1_0 on pi2_0.ID=je1_0.PROBAND_FK
+  where (je1_0.MODIFIED_TIMESTAMP<?))
+  order by pi1_0.ID
   -- <now + MONTH>
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1101
 
 == now: IS_LE_NOW_PLUS_PERIOD
 count: 1
-Proband in any order: 1001
+Proband in this order: 1001
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join JOURNAL_ENTRY journalent1_ on probandimp0_.ID=journalent1_.PROBAND_FK
-  where journalent1_.MODIFIED_TIMESTAMP<=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join JOURNAL_ENTRY je1_0 on pi2_0.ID=je1_0.PROBAND_FK
+  where (je1_0.MODIFIED_TIMESTAMP<=?))
+  order by pi1_0.ID
   -- <now + MONTH>
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1101
 
 == now: IS_EQ_NOW_MINUS_PERIOD
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join JOURNAL_ENTRY journalent1_ on probandimp0_.ID=journalent1_.PROBAND_FK
-  where journalent1_.MODIFIED_TIMESTAMP=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join JOURNAL_ENTRY je1_0 on pi2_0.ID=je1_0.PROBAND_FK
+  where (je1_0.MODIFIED_TIMESTAMP=?))
+  order by pi1_0.ID
   -- <now - MONTH>
 
 == now: IS_NE_NOW_MINUS_PERIOD
 count: 3
-Proband in any order: 1001 1002 1005
+Proband in this order: 1001 1002 1005
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join JOURNAL_ENTRY journalent1_ on probandimp0_.ID=journalent1_.PROBAND_FK
-  where journalent1_.MODIFIED_TIMESTAMP<>?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join JOURNAL_ENTRY je1_0 on pi2_0.ID=je1_0.PROBAND_FK
+  where (je1_0.MODIFIED_TIMESTAMP<>?))
+  order by pi1_0.ID
   -- <now - MONTH>
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?)
-  -- 1101, 1102, 1105
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1102, 1101, 1105]
 
 == now: IS_GT_NOW_MINUS_PERIOD
 count: 3
-Proband in any order: 1001 1002 1005
+Proband in this order: 1001 1002 1005
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join JOURNAL_ENTRY journalent1_ on probandimp0_.ID=journalent1_.PROBAND_FK
-  where journalent1_.MODIFIED_TIMESTAMP>?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join JOURNAL_ENTRY je1_0 on pi2_0.ID=je1_0.PROBAND_FK
+  where (je1_0.MODIFIED_TIMESTAMP>?))
+  order by pi1_0.ID
   -- <now - MONTH>
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?)
-  -- 1101, 1102, 1105
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1102, 1101, 1105]
 
 == now: IS_GE_NOW_MINUS_PERIOD
 count: 3
-Proband in any order: 1001 1002 1005
+Proband in this order: 1001 1002 1005
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join JOURNAL_ENTRY journalent1_ on probandimp0_.ID=journalent1_.PROBAND_FK
-  where journalent1_.MODIFIED_TIMESTAMP>=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join JOURNAL_ENTRY je1_0 on pi2_0.ID=je1_0.PROBAND_FK
+  where (je1_0.MODIFIED_TIMESTAMP>=?))
+  order by pi1_0.ID
   -- <now - MONTH>
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?)
-  -- 1101, 1102, 1105
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1102, 1101, 1105]
 
 == now: IS_LT_NOW_MINUS_PERIOD
 count: 1
-Proband in any order: 1001
+Proband in this order: 1001
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join JOURNAL_ENTRY journalent1_ on probandimp0_.ID=journalent1_.PROBAND_FK
-  where journalent1_.MODIFIED_TIMESTAMP<?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join JOURNAL_ENTRY je1_0 on pi2_0.ID=je1_0.PROBAND_FK
+  where (je1_0.MODIFIED_TIMESTAMP<?))
+  order by pi1_0.ID
   -- <now - MONTH>
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1101
 
 == now: IS_LE_NOW_MINUS_PERIOD
 count: 1
-Proband in any order: 1001
+Proband in this order: 1001
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join JOURNAL_ENTRY journalent1_ on probandimp0_.ID=journalent1_.PROBAND_FK
-  where journalent1_.MODIFIED_TIMESTAMP<=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join JOURNAL_ENTRY je1_0 on pi2_0.ID=je1_0.PROBAND_FK
+  where (je1_0.MODIFIED_TIMESTAMP<=?))
+  order by pi1_0.ID
   -- <now - MONTH>
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1101
 
 == now: two years ago
 count: 1
-Proband in any order: 1001
+Proband in this order: 1001
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join JOURNAL_ENTRY journalent1_ on probandimp0_.ID=journalent1_.PROBAND_FK
-  where journalent1_.MODIFIED_TIMESTAMP<?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join JOURNAL_ENTRY je1_0 on pi2_0.ID=je1_0.PROBAND_FK
+  where (je1_0.MODIFIED_TIMESTAMP<?))
+  order by pi1_0.ID
   -- <now - TWO_YEARS>
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1101
 
 == now: IS_LT_NOW_PLUS_PERIOD, explicit period
@@ -1925,190 +2312,235 @@ error: NullPointerException
 
 == number: EQ
 count: 1
-Proband in any order: 1004
+Proband in this order: 1004
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.RATING=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.RATING=?))
+  order by pi1_0.ID
   -- 996
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1104
 
 == number: NE
 count: 9
-Proband in any order: 1001 1002 1003 1005 1006 1007 1008 1009 1010
+Proband in this order: 1001 1002 1003 1005 1006 1007 1008 1009 1010
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.RATING<>?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.RATING<>?))
+  order by pi1_0.ID
   -- 996
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?, ?, ?, ?, ?)
-  -- 1101, 1102, 1103, 1105, 1106, 1107, 1108
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID = any (?)
+  -- array[1110, 1109]
 sql, executed 1x:
-  select animalcont0_.{12 columns}
-  from ANIMAL_CONTACT_PARTICULARS animalcont0_
-  where animalcont0_.ID in (?, ?)
-  -- 1109, 1110
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1101, 1102, 1103, 1105, 1107, 1108]
 
 == number: GT
 count: 3
-Proband in any order: 1001 1002 1003
+Proband in this order: 1001 1002 1003
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.RATING>?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.RATING>?))
+  order by pi1_0.ID
   -- 996
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?)
-  -- 1101, 1102, 1103
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1103, 1101, 1102]
 
 == number: GE
 count: 4
-Proband in any order: 1001 1002 1003 1004
+Proband in this order: 1001 1002 1003 1004
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.RATING>=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.RATING>=?))
+  order by pi1_0.ID
   -- 996
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?, ?)
-  -- 1101, 1102, 1103, 1104
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1103, 1101, 1102, 1104]
 
 == number: LT
 count: 6
-Proband in any order: 1005 1006 1007 1008 1009 1010
+Proband in this order: 1005 1006 1007 1008 1009 1010
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.RATING<?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.RATING<?))
+  order by pi1_0.ID
   -- 996
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?, ?)
-  -- 1105, 1106, 1107, 1108
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID = any (?)
+  -- array[1110, 1109]
 sql, executed 1x:
-  select animalcont0_.{12 columns}
-  from ANIMAL_CONTACT_PARTICULARS animalcont0_
-  where animalcont0_.ID in (?, ?)
-  -- 1109, 1110
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1105, 1107, 1108]
 
 == number: LE
 count: 7
-Proband in any order: 1004 1005 1006 1007 1008 1009 1010
+Proband in this order: 1004 1005 1006 1007 1008 1009 1010
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.RATING<=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.RATING<=?))
+  order by pi1_0.ID
   -- 996
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?, ?, ?)
-  -- 1104, 1105, 1106, 1107, 1108
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID = any (?)
+  -- array[1110, 1109]
 sql, executed 1x:
-  select animalcont0_.{12 columns}
-  from ANIMAL_CONTACT_PARTICULARS animalcont0_
-  where animalcont0_.ID in (?, ?)
-  -- 1109, 1110
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1104, 1105, 1107, 1108]
 
 == number: IS_NULL
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.RATING is null
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.RATING is null))
+  order by pi1_0.ID
 
 == number: IS_NOT_NULL
 count: 10
-Proband in any order: 1001 1002 1003 1004 1005 1006 1007 1008 1009 1010
+Proband in this order: 1001 1002 1003 1004 1005 1006 1007 1008 1009 1010
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.RATING is not null
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.RATING is not null))
+  order by pi1_0.ID
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?, ?, ?, ?, ?, ?)
-  -- 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID = any (?)
+  -- array[1110, 1109]
 sql, executed 1x:
-  select animalcont0_.{12 columns}
-  from ANIMAL_CONTACT_PARTICULARS animalcont0_
-  where animalcont0_.ID in (?, ?)
-  -- 1109, 1110
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1101, 1102, 1103, 1104, 1105, 1107, 1108]
 
 == regex: REGEX
 count: 2
-Trial in any order: 322 5001
+Trial in this order: 322 5001
 sql, executed 1x:
-  select distinct trialimpl0_.{32 columns}
-  from TRIAL trialimpl0_
-  where textregexeq(trialimpl0_.NAME, ?)=?
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (textregexeq(ti2_0.NAME,?)=?))
+  order by ti1_0.ID
   -- '^TRIAL-T', true
 
 == regex: IREGEX
 count: 2
-Trial in any order: 322 5001
+Trial in this order: 322 5001
 sql, executed 1x:
-  select distinct trialimpl0_.{32 columns}
-  from TRIAL trialimpl0_
-  where texticregexeq(trialimpl0_.NAME, ?)=?
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (texticregexeq(ti2_0.NAME,?)=?))
+  order by ti1_0.ID
   -- '^TRIAL-T', true
 
 == regex: NOT_REGEX
 count: 3
-Trial in any order: 321 9011 9012
+Trial in this order: 321 9011 9012
 sql, executed 1x:
-  select distinct trialimpl0_.{32 columns}
-  from TRIAL trialimpl0_
-  where textregexeq(trialimpl0_.NAME, ?)=?
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (textregexeq(ti2_0.NAME,?)=?))
+  order by ti1_0.ID
   -- '^TRIAL-T', false
 
 == regex: NOT_IREGEX
 count: 3
-Trial in any order: 321 9011 9012
+Trial in this order: 321 9011 9012
 sql, executed 1x:
-  select distinct trialimpl0_.{32 columns}
-  from TRIAL trialimpl0_
-  where texticregexeq(trialimpl0_.NAME, ?)=?
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (texticregexeq(ti2_0.NAME,?)=?))
+  order by ti1_0.ID
   -- '^TRIAL-T', false
 
 == regex: lower case, REGEX
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct trialimpl0_.{32 columns}
-  from TRIAL trialimpl0_
-  where textregexeq(trialimpl0_.NAME, ?)=?
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (textregexeq(ti2_0.NAME,?)=?))
+  order by ti1_0.ID
   -- '^TRIAL-one', true
 
 == regex: lower case, IREGEX
 count: 1
-Trial in any order: 321
+Trial in this order: 321
 sql, executed 1x:
-  select distinct trialimpl0_.{32 columns}
-  from TRIAL trialimpl0_
-  where texticregexeq(trialimpl0_.NAME, ?)=?
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (texticregexeq(ti2_0.NAME,?)=?))
+  order by ti1_0.ID
   -- '^TRIAL-one', true
 
 == regex: special characters
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct trialimpl0_.{32 columns}
-  from TRIAL trialimpl0_
-  where textregexeq(trialimpl0_.NAME, ?)=?
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (textregexeq(ti2_0.NAME,?)=?))
+  order by ti1_0.ID
   -- '^TRIAL-\(ONE\|TWO\)', true
 
 == regex: property without regular expression
@@ -2116,685 +2548,853 @@ error: IllegalArgumentException
 
 == text: EQ
 count: 1
-Trial in any order: 321
+Trial in this order: 321
 sql, executed 1x:
-  select distinct trialimpl0_.{32 columns}
-  from TRIAL trialimpl0_
-  where trialimpl0_.NAME=?
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (ti2_0.NAME=?))
+  order by ti1_0.ID
   -- 'TRIAL-ONE'
 
 == text: NE
 count: 4
-Trial in any order: 322 5001 9011 9012
+Trial in this order: 322 5001 9011 9012
 sql, executed 1x:
-  select distinct trialimpl0_.{32 columns}
-  from TRIAL trialimpl0_
-  where trialimpl0_.NAME<>?
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (ti2_0.NAME<>?))
+  order by ti1_0.ID
   -- 'TRIAL-ONE'
 
 == text: GT
 count: 2
-Trial in any order: 322 5001
+Trial in this order: 322 5001
 sql, executed 1x:
-  select distinct trialimpl0_.{32 columns}
-  from TRIAL trialimpl0_
-  where trialimpl0_.NAME>?
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (ti2_0.NAME>?))
+  order by ti1_0.ID
   -- 'TRIAL-ONE'
 
 == text: GE
 count: 3
-Trial in any order: 321 322 5001
+Trial in this order: 321 322 5001
 sql, executed 1x:
-  select distinct trialimpl0_.{32 columns}
-  from TRIAL trialimpl0_
-  where trialimpl0_.NAME>=?
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (ti2_0.NAME>=?))
+  order by ti1_0.ID
   -- 'TRIAL-ONE'
 
 == text: LT
 count: 2
-Trial in any order: 9011 9012
+Trial in this order: 9011 9012
 sql, executed 1x:
-  select distinct trialimpl0_.{32 columns}
-  from TRIAL trialimpl0_
-  where trialimpl0_.NAME<?
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (ti2_0.NAME<?))
+  order by ti1_0.ID
   -- 'TRIAL-ONE'
 
 == text: LE
 count: 3
-Trial in any order: 321 9011 9012
+Trial in this order: 321 9011 9012
 sql, executed 1x:
-  select distinct trialimpl0_.{32 columns}
-  from TRIAL trialimpl0_
-  where trialimpl0_.NAME<=?
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (ti2_0.NAME<=?))
+  order by ti1_0.ID
   -- 'TRIAL-ONE'
 
 == text: IS_NULL
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct staffimpl0_.{16 columns}
-  from STAFF staffimpl0_
-  left outer join PERSON_CONTACT_PARTICULARS personcont1_ on staffimpl0_.PERSON_PARTICULARS_FK=personcont1_.ID
-  where (personcont1_.ID is not null) and (personcont1_.LAST_NAME is null)
+  select si1_0.{16 columns}
+  from STAFF si1_0
+  where si1_0.ID in (select distinct si2_0.ID
+  from STAFF si2_0
+  left join PERSON_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=si2_0.PERSON_PARTICULARS_FK
+  where ((pp2_0.ID is not null and pp2_0.LAST_NAME is null)))
+  order by si1_0.ID
 
 == text: IS_NOT_NULL
 count: 6
-Staff in any order: 141 142 6011 9031 9032 9033
+Staff in this order: 141 142 6011 9031 9032 9033
 sql, executed 1x:
-  select distinct staffimpl0_.{16 columns}
-  from STAFF staffimpl0_
-  left outer join PERSON_CONTACT_PARTICULARS personcont1_ on staffimpl0_.PERSON_PARTICULARS_FK=personcont1_.ID
-  where personcont1_.LAST_NAME is not null
+  select si1_0.{16 columns}
+  from STAFF si1_0
+  where si1_0.ID in (select distinct si2_0.ID
+  from STAFF si2_0
+  left join PERSON_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=si2_0.PERSON_PARTICULARS_FK
+  where (pp2_0.LAST_NAME is not null))
+  order by si1_0.ID
 sql, executed 1x:
-  select personcont0_.{22 columns}
-  from PERSON_CONTACT_PARTICULARS personcont0_
-  where personcont0_.ID in (?, ?, ?, ?, ?, ?)
-  -- 151, 152, 6013, 9035, 9036, 9037
+  select pcpi1_0.{22 columns}
+  from PERSON_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[9037, 151, 152, 6013, 9035, 9036]
 
 == text: no value
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct trialimpl0_.{32 columns}
-  from TRIAL trialimpl0_
-  where trialimpl0_.NAME=?
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (ti2_0.NAME=?))
+  order by ti1_0.ID
   -- null
 
 == time: EQ
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where inputfield0_.MIN_TIME=?
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (ifi2_0.MIN_TIME=?))
+  order by ifi1_0.ID
   -- 10:30:00
 
 == time: NE
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where inputfield0_.MIN_TIME<>?
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (ifi2_0.MIN_TIME<>?))
+  order by ifi1_0.ID
   -- 10:30:00
 
 == time: GT
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where inputfield0_.MIN_TIME>?
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (ifi2_0.MIN_TIME>?))
+  order by ifi1_0.ID
   -- 10:30:00
 
 == time: GE
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where inputfield0_.MIN_TIME>=?
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (ifi2_0.MIN_TIME>=?))
+  order by ifi1_0.ID
   -- 10:30:00
 
 == time: LT
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where inputfield0_.MIN_TIME<?
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (ifi2_0.MIN_TIME<?))
+  order by ifi1_0.ID
   -- 10:30:00
 
 == time: LE
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where inputfield0_.MIN_TIME<=?
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (ifi2_0.MIN_TIME<=?))
+  order by ifi1_0.ID
   -- 10:30:00
 
 == time: IS_NULL
 count: 15
-InputField in any order: 2091 2092 4021 4022 4023 4024 4025 4026 611 612 613 7001 7002 7003 7004
+InputField in this order: 611 612 613 2091 2092 4021 4022 4023 4024 4025 4026 7001 7002 7003 7004
 sql, executed 1x:
-  select distinct inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where inputfield0_.MIN_TIME is null
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (ifi2_0.MIN_TIME is null))
+  order by ifi1_0.ID
 
 == time: IS_NOT_NULL
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct inputfield0_.{46 columns}
-  from INPUT_FIELD inputfield0_
-  where inputfield0_.MIN_TIME is not null
+  select ifi1_0.{46 columns}
+  from INPUT_FIELD ifi1_0
+  where ifi1_0.ID in (select distinct ifi2_0.ID
+  from INPUT_FIELD ifi2_0
+  where (ifi2_0.MIN_TIME is not null))
+  order by ifi1_0.ID
 
 == time: HOUR_EQ
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join INQUIRY_VALUE inquiryval1_ on probandimp0_.ID=inquiryval1_.PROBAND_FK
-  left outer join INPUT_FIELD_VALUE inputfield2_ on inquiryval1_.VALUE_FK=inputfield2_.ID
-  where extract(hour
-  from inputfield2_.TIME_VALUE)=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join INQUIRY_VALUE iv1_0 on pi2_0.ID=iv1_0.PROBAND_FK
+  left join INPUT_FIELD_VALUE v1_0 on v1_0.ID=iv1_0.VALUE_FK
+  where (extract(hour
+  from v1_0.TIME_VALUE)=?))
+  order by pi1_0.ID
   -- 10
 
 == time: HOUR_NE
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join INQUIRY_VALUE inquiryval1_ on probandimp0_.ID=inquiryval1_.PROBAND_FK
-  left outer join INPUT_FIELD_VALUE inputfield2_ on inquiryval1_.VALUE_FK=inputfield2_.ID
-  where extract(hour
-  from inputfield2_.TIME_VALUE)<>?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join INQUIRY_VALUE iv1_0 on pi2_0.ID=iv1_0.PROBAND_FK
+  left join INPUT_FIELD_VALUE v1_0 on v1_0.ID=iv1_0.VALUE_FK
+  where (extract(hour
+  from v1_0.TIME_VALUE)<>?))
+  order by pi1_0.ID
   -- 10
 
 == time: HOUR_GT
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join INQUIRY_VALUE inquiryval1_ on probandimp0_.ID=inquiryval1_.PROBAND_FK
-  left outer join INPUT_FIELD_VALUE inputfield2_ on inquiryval1_.VALUE_FK=inputfield2_.ID
-  where extract(hour
-  from inputfield2_.TIME_VALUE)>?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join INQUIRY_VALUE iv1_0 on pi2_0.ID=iv1_0.PROBAND_FK
+  left join INPUT_FIELD_VALUE v1_0 on v1_0.ID=iv1_0.VALUE_FK
+  where (extract(hour
+  from v1_0.TIME_VALUE)>?))
+  order by pi1_0.ID
   -- 10
 
 == time: HOUR_GE
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join INQUIRY_VALUE inquiryval1_ on probandimp0_.ID=inquiryval1_.PROBAND_FK
-  left outer join INPUT_FIELD_VALUE inputfield2_ on inquiryval1_.VALUE_FK=inputfield2_.ID
-  where extract(hour
-  from inputfield2_.TIME_VALUE)>=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join INQUIRY_VALUE iv1_0 on pi2_0.ID=iv1_0.PROBAND_FK
+  left join INPUT_FIELD_VALUE v1_0 on v1_0.ID=iv1_0.VALUE_FK
+  where (extract(hour
+  from v1_0.TIME_VALUE)>=?))
+  order by pi1_0.ID
   -- 10
 
 == time: HOUR_LT
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join INQUIRY_VALUE inquiryval1_ on probandimp0_.ID=inquiryval1_.PROBAND_FK
-  left outer join INPUT_FIELD_VALUE inputfield2_ on inquiryval1_.VALUE_FK=inputfield2_.ID
-  where extract(hour
-  from inputfield2_.TIME_VALUE)<?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join INQUIRY_VALUE iv1_0 on pi2_0.ID=iv1_0.PROBAND_FK
+  left join INPUT_FIELD_VALUE v1_0 on v1_0.ID=iv1_0.VALUE_FK
+  where (extract(hour
+  from v1_0.TIME_VALUE)<?))
+  order by pi1_0.ID
   -- 10
 
 == time: HOUR_LE
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join INQUIRY_VALUE inquiryval1_ on probandimp0_.ID=inquiryval1_.PROBAND_FK
-  left outer join INPUT_FIELD_VALUE inputfield2_ on inquiryval1_.VALUE_FK=inputfield2_.ID
-  where extract(hour
-  from inputfield2_.TIME_VALUE)<=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join INQUIRY_VALUE iv1_0 on pi2_0.ID=iv1_0.PROBAND_FK
+  left join INPUT_FIELD_VALUE v1_0 on v1_0.ID=iv1_0.VALUE_FK
+  where (extract(hour
+  from v1_0.TIME_VALUE)<=?))
+  order by pi1_0.ID
   -- 10
 
 == time: MINUTE_EQ
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join INQUIRY_VALUE inquiryval1_ on probandimp0_.ID=inquiryval1_.PROBAND_FK
-  left outer join INPUT_FIELD_VALUE inputfield2_ on inquiryval1_.VALUE_FK=inputfield2_.ID
-  where extract(minute
-  from inputfield2_.TIME_VALUE)=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join INQUIRY_VALUE iv1_0 on pi2_0.ID=iv1_0.PROBAND_FK
+  left join INPUT_FIELD_VALUE v1_0 on v1_0.ID=iv1_0.VALUE_FK
+  where (extract(minute
+  from v1_0.TIME_VALUE)=?))
+  order by pi1_0.ID
   -- 10
 
 == time: MINUTE_NE
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join INQUIRY_VALUE inquiryval1_ on probandimp0_.ID=inquiryval1_.PROBAND_FK
-  left outer join INPUT_FIELD_VALUE inputfield2_ on inquiryval1_.VALUE_FK=inputfield2_.ID
-  where extract(minute
-  from inputfield2_.TIME_VALUE)<>?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join INQUIRY_VALUE iv1_0 on pi2_0.ID=iv1_0.PROBAND_FK
+  left join INPUT_FIELD_VALUE v1_0 on v1_0.ID=iv1_0.VALUE_FK
+  where (extract(minute
+  from v1_0.TIME_VALUE)<>?))
+  order by pi1_0.ID
   -- 10
 
 == time: MINUTE_GT
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join INQUIRY_VALUE inquiryval1_ on probandimp0_.ID=inquiryval1_.PROBAND_FK
-  left outer join INPUT_FIELD_VALUE inputfield2_ on inquiryval1_.VALUE_FK=inputfield2_.ID
-  where extract(minute
-  from inputfield2_.TIME_VALUE)>?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join INQUIRY_VALUE iv1_0 on pi2_0.ID=iv1_0.PROBAND_FK
+  left join INPUT_FIELD_VALUE v1_0 on v1_0.ID=iv1_0.VALUE_FK
+  where (extract(minute
+  from v1_0.TIME_VALUE)>?))
+  order by pi1_0.ID
   -- 10
 
 == time: MINUTE_GE
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join INQUIRY_VALUE inquiryval1_ on probandimp0_.ID=inquiryval1_.PROBAND_FK
-  left outer join INPUT_FIELD_VALUE inputfield2_ on inquiryval1_.VALUE_FK=inputfield2_.ID
-  where extract(minute
-  from inputfield2_.TIME_VALUE)>=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join INQUIRY_VALUE iv1_0 on pi2_0.ID=iv1_0.PROBAND_FK
+  left join INPUT_FIELD_VALUE v1_0 on v1_0.ID=iv1_0.VALUE_FK
+  where (extract(minute
+  from v1_0.TIME_VALUE)>=?))
+  order by pi1_0.ID
   -- 10
 
 == time: MINUTE_LT
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join INQUIRY_VALUE inquiryval1_ on probandimp0_.ID=inquiryval1_.PROBAND_FK
-  left outer join INPUT_FIELD_VALUE inputfield2_ on inquiryval1_.VALUE_FK=inputfield2_.ID
-  where extract(minute
-  from inputfield2_.TIME_VALUE)<?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join INQUIRY_VALUE iv1_0 on pi2_0.ID=iv1_0.PROBAND_FK
+  left join INPUT_FIELD_VALUE v1_0 on v1_0.ID=iv1_0.VALUE_FK
+  where (extract(minute
+  from v1_0.TIME_VALUE)<?))
+  order by pi1_0.ID
   -- 10
 
 == time: MINUTE_LE
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join INQUIRY_VALUE inquiryval1_ on probandimp0_.ID=inquiryval1_.PROBAND_FK
-  left outer join INPUT_FIELD_VALUE inputfield2_ on inquiryval1_.VALUE_FK=inputfield2_.ID
-  where extract(minute
-  from inputfield2_.TIME_VALUE)<=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join INQUIRY_VALUE iv1_0 on pi2_0.ID=iv1_0.PROBAND_FK
+  left join INPUT_FIELD_VALUE v1_0 on v1_0.ID=iv1_0.VALUE_FK
+  where (extract(minute
+  from v1_0.TIME_VALUE)<=?))
+  order by pi1_0.ID
   -- 10
 
 == timestamp: EQ
 count: 1
-Proband in any order: 1003
+Proband in this order: 1003
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.MODIFIED_TIMESTAMP=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.MODIFIED_TIMESTAMP=?))
+  order by pi1_0.ID
   -- 2026-01-03 08:00:00.000
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1103
 
 == timestamp: NE
 count: 9
-Proband in any order: 1001 1002 1004 1005 1006 1007 1008 1009 1010
+Proband in this order: 1001 1002 1004 1005 1006 1007 1008 1009 1010
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.MODIFIED_TIMESTAMP<>?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.MODIFIED_TIMESTAMP<>?))
+  order by pi1_0.ID
   -- 2026-01-03 08:00:00.000
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?, ?, ?, ?, ?)
-  -- 1101, 1102, 1104, 1105, 1106, 1107, 1108
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID = any (?)
+  -- array[1110, 1109]
 sql, executed 1x:
-  select animalcont0_.{12 columns}
-  from ANIMAL_CONTACT_PARTICULARS animalcont0_
-  where animalcont0_.ID in (?, ?)
-  -- 1109, 1110
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1101, 1102, 1104, 1105, 1107, 1108]
 
 == timestamp: GT
 count: 7
-Proband in any order: 1004 1005 1006 1007 1008 1009 1010
+Proband in this order: 1004 1005 1006 1007 1008 1009 1010
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.MODIFIED_TIMESTAMP>?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.MODIFIED_TIMESTAMP>?))
+  order by pi1_0.ID
   -- 2026-01-03 08:00:00.000
 sql, executed 1x:
-  select animalcont0_.{12 columns}
-  from ANIMAL_CONTACT_PARTICULARS animalcont0_
-  where animalcont0_.ID in (?, ?)
-  -- 1109, 1110
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID = any (?)
+  -- array[1110, 1109]
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?, ?, ?)
-  -- 1104, 1105, 1106, 1107, 1108
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1104, 1105, 1107, 1108]
 
 == timestamp: GE
 count: 8
-Proband in any order: 1003 1004 1005 1006 1007 1008 1009 1010
+Proband in this order: 1003 1004 1005 1006 1007 1008 1009 1010
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.MODIFIED_TIMESTAMP>=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.MODIFIED_TIMESTAMP>=?))
+  order by pi1_0.ID
   -- 2026-01-03 08:00:00.000
 sql, executed 1x:
-  select animalcont0_.{12 columns}
-  from ANIMAL_CONTACT_PARTICULARS animalcont0_
-  where animalcont0_.ID in (?, ?)
-  -- 1109, 1110
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID = any (?)
+  -- array[1110, 1109]
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?, ?, ?, ?)
-  -- 1103, 1104, 1105, 1106, 1107, 1108
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1103, 1104, 1105, 1107, 1108]
 
 == timestamp: LT
 count: 2
-Proband in any order: 1001 1002
+Proband in this order: 1001 1002
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.MODIFIED_TIMESTAMP<?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.MODIFIED_TIMESTAMP<?))
+  order by pi1_0.ID
   -- 2026-01-03 08:00:00.000
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?)
-  -- 1101, 1102
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1102, 1101]
 
 == timestamp: LE
 count: 3
-Proband in any order: 1001 1002 1003
+Proband in this order: 1001 1002 1003
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.MODIFIED_TIMESTAMP<=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.MODIFIED_TIMESTAMP<=?))
+  order by pi1_0.ID
   -- 2026-01-03 08:00:00.000
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?)
-  -- 1101, 1102, 1103
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1103, 1101, 1102]
 
 == timestamp: IS_NULL
 count: 5
-Trial in any order: 321 322 5001 9011 9012
+Trial in this order: 321 322 5001 9011 9012
 sql, executed 1x:
-  select distinct trialimpl0_.{32 columns}
-  from TRIAL trialimpl0_
-  where trialimpl0_.DUTY_SELF_ALLOCATION_LOCKED_UNTIL is null
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (ti2_0.DUTY_SELF_ALLOCATION_LOCKED_UNTIL is null))
+  order by ti1_0.ID
 
 == timestamp: IS_NOT_NULL
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct trialimpl0_.{32 columns}
-  from TRIAL trialimpl0_
-  where trialimpl0_.DUTY_SELF_ALLOCATION_LOCKED_UNTIL is not null
+  select ti1_0.{32 columns}
+  from TRIAL ti1_0
+  where ti1_0.ID in (select distinct ti2_0.ID
+  from TRIAL ti2_0
+  where (ti2_0.DUTY_SELF_ALLOCATION_LOCKED_UNTIL is not null))
+  order by ti1_0.ID
 
 == today: IS_EQ_TODAY
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join JOURNAL_ENTRY journalent1_ on probandimp0_.ID=journalent1_.PROBAND_FK
-  where journalent1_.MODIFIED_TIMESTAMP=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join JOURNAL_ENTRY je1_0 on pi2_0.ID=je1_0.PROBAND_FK
+  where (je1_0.MODIFIED_TIMESTAMP=?))
+  order by pi1_0.ID
   -- <today>
 
 == today: IS_NE_TODAY
 count: 3
-Proband in any order: 1001 1002 1005
+Proband in this order: 1001 1002 1005
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join JOURNAL_ENTRY journalent1_ on probandimp0_.ID=journalent1_.PROBAND_FK
-  where journalent1_.MODIFIED_TIMESTAMP<>?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join JOURNAL_ENTRY je1_0 on pi2_0.ID=je1_0.PROBAND_FK
+  where (je1_0.MODIFIED_TIMESTAMP<>?))
+  order by pi1_0.ID
   -- <today>
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?)
-  -- 1101, 1102, 1105
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1102, 1101, 1105]
 
 == today: IS_GT_TODAY
 count: 3
-Proband in any order: 1001 1002 1005
+Proband in this order: 1001 1002 1005
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join JOURNAL_ENTRY journalent1_ on probandimp0_.ID=journalent1_.PROBAND_FK
-  where journalent1_.MODIFIED_TIMESTAMP>?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join JOURNAL_ENTRY je1_0 on pi2_0.ID=je1_0.PROBAND_FK
+  where (je1_0.MODIFIED_TIMESTAMP>?))
+  order by pi1_0.ID
   -- <today>
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?)
-  -- 1101, 1102, 1105
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1102, 1101, 1105]
 
 == today: IS_GE_TODAY
 count: 3
-Proband in any order: 1001 1002 1005
+Proband in this order: 1001 1002 1005
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join JOURNAL_ENTRY journalent1_ on probandimp0_.ID=journalent1_.PROBAND_FK
-  where journalent1_.MODIFIED_TIMESTAMP>=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join JOURNAL_ENTRY je1_0 on pi2_0.ID=je1_0.PROBAND_FK
+  where (je1_0.MODIFIED_TIMESTAMP>=?))
+  order by pi1_0.ID
   -- <today>
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?)
-  -- 1101, 1102, 1105
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1102, 1101, 1105]
 
 == today: IS_LT_TODAY
 count: 1
-Proband in any order: 1001
+Proband in this order: 1001
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join JOURNAL_ENTRY journalent1_ on probandimp0_.ID=journalent1_.PROBAND_FK
-  where journalent1_.MODIFIED_TIMESTAMP<?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join JOURNAL_ENTRY je1_0 on pi2_0.ID=je1_0.PROBAND_FK
+  where (je1_0.MODIFIED_TIMESTAMP<?))
+  order by pi1_0.ID
   -- <today>
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1101
 
 == today: IS_LE_TODAY
 count: 1
-Proband in any order: 1001
+Proband in this order: 1001
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join JOURNAL_ENTRY journalent1_ on probandimp0_.ID=journalent1_.PROBAND_FK
-  where journalent1_.MODIFIED_TIMESTAMP<=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join JOURNAL_ENTRY je1_0 on pi2_0.ID=je1_0.PROBAND_FK
+  where (je1_0.MODIFIED_TIMESTAMP<=?))
+  order by pi1_0.ID
   -- <today>
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1101
 
 == today: IS_EQ_TODAY_PLUS_PERIOD
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join JOURNAL_ENTRY journalent1_ on probandimp0_.ID=journalent1_.PROBAND_FK
-  where journalent1_.MODIFIED_TIMESTAMP=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join JOURNAL_ENTRY je1_0 on pi2_0.ID=je1_0.PROBAND_FK
+  where (je1_0.MODIFIED_TIMESTAMP=?))
+  order by pi1_0.ID
   -- <today + MONTH>
 
 == today: IS_NE_TODAY_PLUS_PERIOD
 count: 3
-Proband in any order: 1001 1002 1005
+Proband in this order: 1001 1002 1005
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join JOURNAL_ENTRY journalent1_ on probandimp0_.ID=journalent1_.PROBAND_FK
-  where journalent1_.MODIFIED_TIMESTAMP<>?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join JOURNAL_ENTRY je1_0 on pi2_0.ID=je1_0.PROBAND_FK
+  where (je1_0.MODIFIED_TIMESTAMP<>?))
+  order by pi1_0.ID
   -- <today + MONTH>
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?)
-  -- 1101, 1102, 1105
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1102, 1101, 1105]
 
 == today: IS_GT_TODAY_PLUS_PERIOD
 count: 3
-Proband in any order: 1001 1002 1005
+Proband in this order: 1001 1002 1005
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join JOURNAL_ENTRY journalent1_ on probandimp0_.ID=journalent1_.PROBAND_FK
-  where journalent1_.MODIFIED_TIMESTAMP>?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join JOURNAL_ENTRY je1_0 on pi2_0.ID=je1_0.PROBAND_FK
+  where (je1_0.MODIFIED_TIMESTAMP>?))
+  order by pi1_0.ID
   -- <today + MONTH>
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?)
-  -- 1101, 1102, 1105
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1102, 1101, 1105]
 
 == today: IS_GE_TODAY_PLUS_PERIOD
 count: 3
-Proband in any order: 1001 1002 1005
+Proband in this order: 1001 1002 1005
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join JOURNAL_ENTRY journalent1_ on probandimp0_.ID=journalent1_.PROBAND_FK
-  where journalent1_.MODIFIED_TIMESTAMP>=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join JOURNAL_ENTRY je1_0 on pi2_0.ID=je1_0.PROBAND_FK
+  where (je1_0.MODIFIED_TIMESTAMP>=?))
+  order by pi1_0.ID
   -- <today + MONTH>
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?)
-  -- 1101, 1102, 1105
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1102, 1101, 1105]
 
 == today: IS_LT_TODAY_PLUS_PERIOD
 count: 1
-Proband in any order: 1001
+Proband in this order: 1001
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join JOURNAL_ENTRY journalent1_ on probandimp0_.ID=journalent1_.PROBAND_FK
-  where journalent1_.MODIFIED_TIMESTAMP<?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join JOURNAL_ENTRY je1_0 on pi2_0.ID=je1_0.PROBAND_FK
+  where (je1_0.MODIFIED_TIMESTAMP<?))
+  order by pi1_0.ID
   -- <today + MONTH>
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1101
 
 == today: IS_LE_TODAY_PLUS_PERIOD
 count: 1
-Proband in any order: 1001
+Proband in this order: 1001
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join JOURNAL_ENTRY journalent1_ on probandimp0_.ID=journalent1_.PROBAND_FK
-  where journalent1_.MODIFIED_TIMESTAMP<=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join JOURNAL_ENTRY je1_0 on pi2_0.ID=je1_0.PROBAND_FK
+  where (je1_0.MODIFIED_TIMESTAMP<=?))
+  order by pi1_0.ID
   -- <today + MONTH>
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1101
 
 == today: IS_EQ_TODAY_MINUS_PERIOD
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join JOURNAL_ENTRY journalent1_ on probandimp0_.ID=journalent1_.PROBAND_FK
-  where journalent1_.MODIFIED_TIMESTAMP=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join JOURNAL_ENTRY je1_0 on pi2_0.ID=je1_0.PROBAND_FK
+  where (je1_0.MODIFIED_TIMESTAMP=?))
+  order by pi1_0.ID
   -- <today - MONTH>
 
 == today: IS_NE_TODAY_MINUS_PERIOD
 count: 3
-Proband in any order: 1001 1002 1005
+Proband in this order: 1001 1002 1005
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join JOURNAL_ENTRY journalent1_ on probandimp0_.ID=journalent1_.PROBAND_FK
-  where journalent1_.MODIFIED_TIMESTAMP<>?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join JOURNAL_ENTRY je1_0 on pi2_0.ID=je1_0.PROBAND_FK
+  where (je1_0.MODIFIED_TIMESTAMP<>?))
+  order by pi1_0.ID
   -- <today - MONTH>
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?)
-  -- 1101, 1102, 1105
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1102, 1101, 1105]
 
 == today: IS_GT_TODAY_MINUS_PERIOD
 count: 3
-Proband in any order: 1001 1002 1005
+Proband in this order: 1001 1002 1005
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join JOURNAL_ENTRY journalent1_ on probandimp0_.ID=journalent1_.PROBAND_FK
-  where journalent1_.MODIFIED_TIMESTAMP>?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join JOURNAL_ENTRY je1_0 on pi2_0.ID=je1_0.PROBAND_FK
+  where (je1_0.MODIFIED_TIMESTAMP>?))
+  order by pi1_0.ID
   -- <today - MONTH>
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?)
-  -- 1101, 1102, 1105
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1102, 1101, 1105]
 
 == today: IS_GE_TODAY_MINUS_PERIOD
 count: 3
-Proband in any order: 1001 1002 1005
+Proband in this order: 1001 1002 1005
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join JOURNAL_ENTRY journalent1_ on probandimp0_.ID=journalent1_.PROBAND_FK
-  where journalent1_.MODIFIED_TIMESTAMP>=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join JOURNAL_ENTRY je1_0 on pi2_0.ID=je1_0.PROBAND_FK
+  where (je1_0.MODIFIED_TIMESTAMP>=?))
+  order by pi1_0.ID
   -- <today - MONTH>
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?)
-  -- 1101, 1102, 1105
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1102, 1101, 1105]
 
 == today: IS_LT_TODAY_MINUS_PERIOD
 count: 1
-Proband in any order: 1001
+Proband in this order: 1001
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join JOURNAL_ENTRY journalent1_ on probandimp0_.ID=journalent1_.PROBAND_FK
-  where journalent1_.MODIFIED_TIMESTAMP<?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join JOURNAL_ENTRY je1_0 on pi2_0.ID=je1_0.PROBAND_FK
+  where (je1_0.MODIFIED_TIMESTAMP<?))
+  order by pi1_0.ID
   -- <today - MONTH>
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1101
 
 == today: IS_LE_TODAY_MINUS_PERIOD
 count: 1
-Proband in any order: 1001
+Proband in this order: 1001
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join JOURNAL_ENTRY journalent1_ on probandimp0_.ID=journalent1_.PROBAND_FK
-  where journalent1_.MODIFIED_TIMESTAMP<=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  left join JOURNAL_ENTRY je1_0 on pi2_0.ID=je1_0.PROBAND_FK
+  where (je1_0.MODIFIED_TIMESTAMP<=?))
+  order by pi1_0.ID
   -- <today - MONTH>
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1101
 
 == today: date
 count: 5
-Proband in any order: 1001 1002 1003 1004 1005
+Proband in this order: 1001 1002 1003 1004 1005
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.AUTO_DELETE_DEADLINE<?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.AUTO_DELETE_DEADLINE<?))
+  order by pi1_0.ID
   -- <today + TEN_YEARS>
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?, ?, ?)
-  -- 1101, 1102, 1103, 1104, 1105
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1103, 1101, 1102, 1104, 1105]
 

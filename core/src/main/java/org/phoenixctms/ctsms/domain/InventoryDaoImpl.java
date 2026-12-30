@@ -9,14 +9,14 @@ package org.phoenixctms.ctsms.domain;
 import java.util.Collection;
 import java.util.HashMap;
 
-import org.hibernate.Criteria;
-import org.hibernate.Query;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
+import org.hibernate.query.Query;
 import org.phoenixctms.ctsms.enumeration.DBModule;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.QueryUtil;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.vo.CriteriaInstantVO;
 import org.phoenixctms.ctsms.vo.DepartmentVO;
 import org.phoenixctms.ctsms.vo.InventoryCategoryVO;
@@ -33,8 +33,8 @@ import org.phoenixctms.ctsms.vocycle.InventoryReflexionGraph;
 public class InventoryDaoImpl
 		extends InventoryDaoBase {
 
-	private org.hibernate.Criteria createInventoryCriteria() {
-		org.hibernate.Criteria inventoryCriteria = this.getSession().createCriteria(Inventory.class);
+	private Criteria createInventoryCriteria() {
+		Criteria inventoryCriteria = this.createCriteria(Inventory.class);
 		return inventoryCriteria;
 	}
 
@@ -55,7 +55,7 @@ public class InventoryDaoImpl
 	@Override
 	protected Collection<Inventory> handleFindByIdDepartment(Long inventoryId,
 			Long departmentId, PSFVO psf) throws Exception {
-		org.hibernate.Criteria inventoryCriteria = createInventoryCriteria();
+		Criteria inventoryCriteria = createInventoryCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(Inventory.class, inventoryCriteria);
 		CriteriaUtil.applyIdDepartmentCriterion(inventoryCriteria, inventoryId, departmentId);
 		CriteriaUtil.applyPSFVO(criteriaMap, psf);
@@ -76,7 +76,7 @@ public class InventoryDaoImpl
 
 	@Override
 	protected long handleGetChildrenCount(Long inventoryId) throws Exception {
-		org.hibernate.Criteria inventoryCriteria = createInventoryCriteria();
+		Criteria inventoryCriteria = createInventoryCriteria();
 		inventoryCriteria.add(Restrictions.eq("parent.id", inventoryId.longValue()));
 		return (Long) inventoryCriteria.setProjection(Projections.rowCount()).uniqueResult();
 	}
@@ -308,7 +308,7 @@ public class InventoryDaoImpl
 
 	@Override
 	protected long handleGetCount(Long departmentId) throws Exception {
-		org.hibernate.Criteria inventoryCriteria = this.getSession().createCriteria(Inventory.class);
+		Criteria inventoryCriteria = this.createCriteria(Inventory.class);
 		inventoryCriteria.add(Restrictions.eq("department.id", departmentId.longValue()));
 		return (Long) inventoryCriteria.setProjection(Projections.rowCount()).uniqueResult();
 	}

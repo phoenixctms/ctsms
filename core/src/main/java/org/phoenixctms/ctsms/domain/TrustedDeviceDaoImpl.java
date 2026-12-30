@@ -10,9 +10,9 @@ package org.phoenixctms.ctsms.domain;
 import java.util.Collection;
 import java.util.Date;
 
-import org.hibernate.Criteria;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.security.TrustedDeviceUtil;
 import org.phoenixctms.ctsms.vo.TrustedDeviceOutVO;
 
@@ -23,7 +23,7 @@ public class TrustedDeviceDaoImpl
 		extends TrustedDeviceDaoBase {
 
 	private Criteria createTrustedDeviceCriteria() {
-		return this.getSession().createCriteria(TrustedDevice.class);
+		return this.createCriteria(TrustedDevice.class);
 	}
 
 	/**

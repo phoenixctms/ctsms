@@ -2,76 +2,76 @@
 count: 1
 Country in this order: 8263
 sql, executed 1x:
-  select this_.ID, this_.COUNTRY_NAME, this_.COUNTRY_CODE
-  from COUNTRY this_
-  where (this_.COUNTRY_NAME ilike ? and not (this_.COUNTRY_CODE=? or this_.COUNTRY_CODE is null))
-  order by this_.COUNTRY_NAME asc
-  limit ?
+  select ci1_0.ID,ci1_0.COUNTRY_CODE,ci1_0.COUNTRY_NAME
+  from COUNTRY ci1_0
+  where ((ci1_0.COUNTRY_NAME ilike ?)=true and not(((ci1_0.COUNTRY_CODE=? or ci1_0.COUNTRY_CODE is null))))
+  order by ci1_0.COUNTRY_NAME
+  fetch first ? rows only
   -- '%ustr%', '', 100
 
 == findCountries: code
 count: 1
 Country in this order: 8261
 sql, executed 1x:
-  select this_.ID, this_.COUNTRY_NAME, this_.COUNTRY_CODE
-  from COUNTRY this_
-  where (not (this_.COUNTRY_NAME=? or this_.COUNTRY_NAME is null) and this_.COUNTRY_CODE ilike ?)
-  order by this_.COUNTRY_NAME asc
-  limit ?
+  select ci1_0.ID,ci1_0.COUNTRY_CODE,ci1_0.COUNTRY_NAME
+  from COUNTRY ci1_0
+  where (not(((ci1_0.COUNTRY_NAME=? or ci1_0.COUNTRY_NAME is null))) and (ci1_0.COUNTRY_CODE ilike ?)=true)
+  order by ci1_0.COUNTRY_NAME
+  fetch first ? rows only
   -- '', '%g%', 100
 
 == findCountries: name and code
 count: 1
 Country in this order: 8262
 sql, executed 1x:
-  select this_.ID, this_.COUNTRY_NAME, this_.COUNTRY_CODE
-  from COUNTRY this_
-  where (this_.COUNTRY_NAME ilike ? and this_.COUNTRY_CODE ilike ?)
-  order by this_.COUNTRY_NAME asc
-  limit ?
+  select ci1_0.ID,ci1_0.COUNTRY_CODE,ci1_0.COUNTRY_NAME
+  from COUNTRY ci1_0
+  where ((ci1_0.COUNTRY_NAME ilike ?)=true and (ci1_0.COUNTRY_CODE ilike ?)=true)
+  order by ci1_0.COUNTRY_NAME
+  fetch first ? rows only
   -- '%g%', '%de%', 100
 
 == findCountries: no arguments, limit 2
 count: 2
 Country in this order: 8263 8262
 sql, executed 1x:
-  select this_.ID, this_.COUNTRY_NAME, this_.COUNTRY_CODE
-  from COUNTRY this_
-  where (not (this_.COUNTRY_NAME=? or this_.COUNTRY_NAME is null) and not (this_.COUNTRY_CODE=? or this_.COUNTRY_CODE is null))
-  order by this_.COUNTRY_NAME asc
-  limit ?
+  select ci1_0.ID,ci1_0.COUNTRY_CODE,ci1_0.COUNTRY_NAME
+  from COUNTRY ci1_0
+  where (not(((ci1_0.COUNTRY_NAME=? or ci1_0.COUNTRY_NAME is null))) and not(((ci1_0.COUNTRY_CODE=? or ci1_0.COUNTRY_CODE is null))))
+  order by ci1_0.COUNTRY_NAME
+  fetch first ? rows only
   -- '', '', 2
 
 == findCountryNames: name
 count: 1
 in this order: 'GREECE'
 sql, executed 1x:
-  select distinct this_.COUNTRY_NAME as y0_
-  from COUNTRY this_
-  where this_.COUNTRY_NAME ilike ? and not (this_.COUNTRY_NAME=? or this_.COUNTRY_NAME is null)
-  order by this_.COUNTRY_NAME asc
-  limit ?
+  select distinct ci1_0.COUNTRY_NAME
+  from COUNTRY ci1_0
+  where (ci1_0.COUNTRY_NAME ilike ?)=true and not(((ci1_0.COUNTRY_NAME=? or ci1_0.COUNTRY_NAME is null)))
+  order by ci1_0.COUNTRY_NAME
+  fetch first ? rows only
   -- '%gre%', '', 100
 
 == findCountryNames: no name
 count: 3
 in this order: 'AUSTRIA' 'GERMANY' 'GREECE'
 sql, executed 1x:
-  select distinct this_.COUNTRY_NAME as y0_
-  from COUNTRY this_
-  where not (this_.COUNTRY_NAME=? or this_.COUNTRY_NAME is null) and not (this_.COUNTRY_NAME=? or this_.COUNTRY_NAME is null)
-  order by this_.COUNTRY_NAME asc
-  limit ?
+  select distinct ci1_0.COUNTRY_NAME
+  from COUNTRY ci1_0
+  where not(((ci1_0.COUNTRY_NAME=? or ci1_0.COUNTRY_NAME is null))) and not(((ci1_0.COUNTRY_NAME=? or ci1_0.COUNTRY_NAME is null)))
+  order by ci1_0.COUNTRY_NAME
+  fetch first ? rows only
   -- '', '', 100
 
 == findCountryNames: no name, limit 1
 count: 1
 in this order: 'AUSTRIA'
 sql, executed 1x:
-  select distinct this_.COUNTRY_NAME as y0_
-  from COUNTRY this_
-  where not (this_.COUNTRY_NAME=? or this_.COUNTRY_NAME is null) and not (this_.COUNTRY_NAME=? or this_.COUNTRY_NAME is null)
-  order by this_.COUNTRY_NAME asc
-  limit ?
+  select distinct ci1_0.COUNTRY_NAME
+  from COUNTRY ci1_0
+  where not(((ci1_0.COUNTRY_NAME=? or ci1_0.COUNTRY_NAME is null))) and not(((ci1_0.COUNTRY_NAME=? or ci1_0.COUNTRY_NAME is null)))
+  order by ci1_0.COUNTRY_NAME
+  fetch first ? rows only
   -- '', '', 1
 

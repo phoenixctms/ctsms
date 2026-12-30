@@ -2,33 +2,33 @@
 count: 2
 TrialType in any order: 302 9133
 sql, executed 1x:
-  select this_.{4 columns}
-  from TRIAL_TYPE this_
+  select tti1_0.{4 columns}
+  from TRIAL_TYPE tti1_0
 
 == findByVisibleId: visible
 count: 1
 TrialType in any order: 302
 sql, executed 1x:
-  select this_.{4 columns}
-  from TRIAL_TYPE this_
-  where this_.VISIBLE=?
+  select tti1_0.{4 columns}
+  from TRIAL_TYPE tti1_0
+  where tti1_0.VISIBLE=?
   -- true
 
 == findByVisibleId: visible, or the id of a hidden one
 count: 2
 TrialType in any order: 302 9133
 sql, executed 1x:
-  select this_.{4 columns}
-  from TRIAL_TYPE this_
-  where (this_.VISIBLE=? or this_.ID = ?)
+  select tti1_0.{4 columns}
+  from TRIAL_TYPE tti1_0
+  where (tti1_0.VISIBLE=? or tti1_0.ID=?)
   -- true, 9133
 
 == findByVisibleId: id only
 count: 2
 TrialType in any order: 302 9133
 sql, executed 1x:
-  select this_.{4 columns}
-  from TRIAL_TYPE this_
-  where ((this_.VISIBLE=? or this_.VISIBLE=?) or this_.ID = ?)
+  select tti1_0.{4 columns}
+  from TRIAL_TYPE tti1_0
+  where ((tti1_0.VISIBLE=? or tti1_0.VISIBLE=?) or tti1_0.ID=?)
   -- true, false, 9133
 

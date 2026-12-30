@@ -14,18 +14,18 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 
-import org.hibernate.Criteria;
-import org.hibernate.Hibernate;
-import org.hibernate.criterion.CriteriaSpecification;
-import org.hibernate.criterion.Criterion;
-import org.hibernate.criterion.DetachedCriteria;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.ProjectionList;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
-import org.hibernate.criterion.Subqueries;
+import org.hibernate.type.StandardBasicTypes;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaSpecification;
+import org.phoenixctms.ctsms.query.criteria.Criterion;
+import org.phoenixctms.ctsms.query.criteria.DetachedCriteria;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.ProjectionList;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.Subqueries;
 import org.phoenixctms.ctsms.vo.PSFVO;
 import org.phoenixctms.ctsms.vo.ProbandGroupOutVO;
 import org.phoenixctms.ctsms.vo.ProbandListEntryInVO;
@@ -41,10 +41,10 @@ import org.phoenixctms.ctsms.vocycle.ProbandListEntryGraph;
 public class ProbandListEntryDaoImpl
 		extends ProbandListEntryDaoBase {
 
-	private static Criteria applyStratificationTagValuesCriterions(org.hibernate.Criteria listEntryCriteria, Set<Long> selectionSetValueIds) {
-		org.hibernate.Criteria tagValuesCriteria = listEntryCriteria.createCriteria("tagValues", CriteriaSpecification.INNER_JOIN);
+	private static Criteria applyStratificationTagValuesCriterions(Criteria listEntryCriteria, Set<Long> selectionSetValueIds) {
+		Criteria tagValuesCriteria = listEntryCriteria.createCriteria("tagValues", CriteriaSpecification.INNER_JOIN);
 		tagValuesCriteria.createCriteria("tag", CriteriaSpecification.INNER_JOIN).add(Restrictions.eq("stratification", true));
-		org.hibernate.Criteria selectionValuesCriteria = tagValuesCriteria.createCriteria("value", CriteriaSpecification.INNER_JOIN).createCriteria("selectionValues",
+		Criteria selectionValuesCriteria = tagValuesCriteria.createCriteria("value", CriteriaSpecification.INNER_JOIN).createCriteria("selectionValues",
 				CriteriaSpecification.INNER_JOIN);
 		selectionValuesCriteria.add(Restrictions.in("id", selectionSetValueIds));
 		ProjectionList proj = Projections.projectionList();
@@ -53,7 +53,7 @@ public class ProbandListEntryDaoImpl
 				"count(*) as selectionValuesCount",
 				"{alias}.id having count(*) = " + selectionSetValueIds.size(),
 				new String[] { "selectionValuesCount" },
-				new org.hibernate.type.Type[] { Hibernate.LONG }));
+				new org.hibernate.type.BindableType[] { StandardBasicTypes.LONG }));
 		listEntryCriteria.setProjection(proj);
 		return listEntryCriteria;
 	}
@@ -63,7 +63,7 @@ public class ProbandListEntryDaoImpl
 	 * randomization list must not change at that time. Randomized entries of a trial with locked randomization are never removed
 	 * and always count.
 	 */
-	private static void applyCountForRandomizationCriterion(org.hibernate.Criteria listEntryCriteria) {
+	private static void applyCountForRandomizationCriterion(Criteria listEntryCriteria) {
 		listEntryCriteria.createAlias("proband", "randomizationProband", CriteriaSpecification.INNER_JOIN);
 		listEntryCriteria.createAlias("trial", "randomizationTrial", CriteriaSpecification.INNER_JOIN);
 		listEntryCriteria.add(Restrictions.or(
@@ -76,7 +76,7 @@ public class ProbandListEntryDaoImpl
 	/**
 	 * The list entry has no value of the randomization attribute that meets the condition, whatever other attributes it has values of.
 	 */
-	private static Criterion getNoRandomizeTagValueCriterion(org.hibernate.Criteria listEntryCriteria, Criterion valueCriterion) {
+	private static Criterion getNoRandomizeTagValueCriterion(Criteria listEntryCriteria, Criterion valueCriterion) {
 		DetachedCriteria subQuery = DetachedCriteria.forClass(ProbandListEntryTagValueImpl.class, "randomizeTagValue"); // IMPL!!!!
 		subQuery.setProjection(Projections.id());
 		subQuery.add(Restrictions.eqProperty("listEntry.id", listEntryCriteria.getAlias() + ".id"));
@@ -85,8 +85,8 @@ public class ProbandListEntryDaoImpl
 		return Subqueries.notExists(subQuery);
 	}
 
-	private org.hibernate.Criteria createListEntryCriteria() {
-		org.hibernate.Criteria listEntryCriteria = this.getSession().createCriteria(ProbandListEntry.class);
+	private Criteria createListEntryCriteria() {
+		Criteria listEntryCriteria = this.createCriteria(ProbandListEntry.class);
 		return listEntryCriteria;
 	}
 
@@ -95,7 +95,7 @@ public class ProbandListEntryDaoImpl
 	 */
 	@SuppressWarnings("unchecked")
 	public List<Object[]> findTrialRows(Long trialId, Long probandDepartmentId) {
-		org.hibernate.Criteria listEntryCriteria = createListEntryCriteria();
+		Criteria listEntryCriteria = createListEntryCriteria();
 		if (trialId != null) {
 			listEntryCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
@@ -115,7 +115,7 @@ public class ProbandListEntryDaoImpl
 	protected Collection<ProbandListEntry> handleFindByTrialDepartmentGroupProbandCountPerson(
 			Long trialId, Long departmentId, Long probandGroupId, Long probandId, boolean total,
 			Boolean person, PSFVO psf) throws Exception {
-		org.hibernate.Criteria listEntryCriteria = createListEntryCriteria();
+		Criteria listEntryCriteria = createListEntryCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(ProbandListEntry.class, listEntryCriteria);
 		if (trialId != null) {
 			listEntryCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
@@ -156,7 +156,7 @@ public class ProbandListEntryDaoImpl
 	@Override
 	protected Collection<ProbandListEntry> handleFindByTrialPosition(
 			Long trialId, Long position) throws Exception {
-		org.hibernate.Criteria listEntryCriteria = createListEntryCriteria();
+		Criteria listEntryCriteria = createListEntryCriteria();
 		if (trialId != null) {
 			listEntryCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
@@ -169,7 +169,7 @@ public class ProbandListEntryDaoImpl
 	@Override
 	protected ProbandListEntry handleFindByTrialProband(
 			Long trialId, Long probandId) throws Exception {
-		org.hibernate.Criteria listEntryCriteria = createListEntryCriteria();
+		Criteria listEntryCriteria = createListEntryCriteria();
 		listEntryCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		listEntryCriteria.add(Restrictions.eq("proband.id", probandId.longValue()));
 		listEntryCriteria.setMaxResults(1);
@@ -179,7 +179,7 @@ public class ProbandListEntryDaoImpl
 	@Override
 	protected Collection<ProbandListEntry> handleFindByTrialProbandDepartmentEcrfs(
 			Long trialId, Long probandDepartmentId, Boolean hasEcrfs) throws Exception {
-		org.hibernate.Criteria listEntryCriteria = createListEntryCriteria();
+		Criteria listEntryCriteria = createListEntryCriteria();
 		if (trialId != null) {
 			listEntryCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
@@ -199,7 +199,7 @@ public class ProbandListEntryDaoImpl
 	@Override
 	protected Collection<ProbandListEntry> handleFindByTrialProbandSorted(Long trialId, Long probandId)
 			throws Exception {
-		org.hibernate.Criteria listEntryCriteria = createListEntryCriteria();
+		Criteria listEntryCriteria = createListEntryCriteria();
 		if (trialId != null) {
 			listEntryCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
@@ -213,7 +213,7 @@ public class ProbandListEntryDaoImpl
 
 	@Override
 	protected Long handleFindMaxPosition(Long trialId) throws Exception {
-		org.hibernate.Criteria listEntryCriteria = createListEntryCriteria();
+		Criteria listEntryCriteria = createListEntryCriteria();
 		if (trialId != null) {
 			listEntryCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
@@ -227,7 +227,7 @@ public class ProbandListEntryDaoImpl
 			throws Exception {
 		// http://stackoverflow.com/questions/1648426/hibernate-detached-queries-as-a-part-of-the-criteria-query
 		// https://forum.hibernate.org/viewtopic.php?p=2317841#2317841
-		org.hibernate.Criteria listEntryCriteria = createListEntryCriteria();
+		Criteria listEntryCriteria = createListEntryCriteria();
 		boolean distinctRoot = false;
 		if (trialId != null) {
 			listEntryCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
@@ -236,14 +236,14 @@ public class ProbandListEntryDaoImpl
 			listEntryCriteria.createCriteria("proband", CriteriaSpecification.INNER_JOIN).add(Restrictions.eq("department.id", departmentId.longValue()));
 		}
 		if (logLevel != null) {
-			org.hibernate.Criteria statusEntryCriteria;
+			Criteria statusEntryCriteria;
 			if (last) {
 				statusEntryCriteria = listEntryCriteria.createCriteria("statusEntries", "probandListStatusEntry0", CriteriaSpecification.INNER_JOIN);
 			} else {
 				statusEntryCriteria = listEntryCriteria.createCriteria("statusEntries", CriteriaSpecification.INNER_JOIN);
 			}
-			org.hibernate.Criteria statusTypeCriteria = statusEntryCriteria.createCriteria("status", CriteriaSpecification.INNER_JOIN);
-			org.hibernate.Criteria logLevelCriteria = statusTypeCriteria.createCriteria("logLevels", CriteriaSpecification.INNER_JOIN);
+			Criteria statusTypeCriteria = statusEntryCriteria.createCriteria("status", CriteriaSpecification.INNER_JOIN);
+			Criteria logLevelCriteria = statusTypeCriteria.createCriteria("logLevels", CriteriaSpecification.INNER_JOIN);
 			logLevelCriteria.add(Restrictions.eq("logLevel", logLevel));
 			if (last) {
 				DetachedCriteria subQuery = DetachedCriteria.forClass(ProbandListStatusEntryImpl.class, "probandListStatusEntry1"); // IMPL!!!!
@@ -266,7 +266,7 @@ public class ProbandListEntryDaoImpl
 	@Override
 	protected long handleGetTrialDepartmentGroupProbandCount(
 			Long trialId, Long departmentId, Long probandGroupId, Long probandId, boolean total) throws Exception {
-		org.hibernate.Criteria listEntryCriteria = createListEntryCriteria();
+		Criteria listEntryCriteria = createListEntryCriteria();
 		if (trialId != null) {
 			listEntryCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
@@ -289,7 +289,7 @@ public class ProbandListEntryDaoImpl
 	@Override
 	protected long handleGetTrialGroupStratificationTagValuesCount(
 			Long trialId, Long probandGroupId, Set<Long> selectionSetValueIds, Long excludeId) throws Exception {
-		org.hibernate.Criteria listEntryCriteria = createListEntryCriteria();
+		Criteria listEntryCriteria = createListEntryCriteria();
 		applyCountForRandomizationCriterion(listEntryCriteria);
 		if (trialId != null) {
 			listEntryCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
@@ -319,7 +319,7 @@ public class ProbandListEntryDaoImpl
 	@Override
 	protected long handleGetTrialStratificationTagValuesCount(
 			Long trialId, Long departmentId, Set<Long> selectionSetValueIds) throws Exception {
-		org.hibernate.Criteria listEntryCriteria = createListEntryCriteria();
+		Criteria listEntryCriteria = createListEntryCriteria();
 		if (trialId != null) {
 			listEntryCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
@@ -343,7 +343,7 @@ public class ProbandListEntryDaoImpl
 	@Override
 	protected ProbandListEntry handleGetByRandomizationListCode(
 			RandomizationListCode code) throws Exception {
-		org.hibernate.Criteria listEntryCriteria = createListEntryCriteria();
+		Criteria listEntryCriteria = createListEntryCriteria();
 		StratificationRandomizationList randomizationList = code.getRandomizationList();
 		Trial trial = null;
 		HashSet<Long> selectionSetValueIds = null;
@@ -358,7 +358,7 @@ public class ProbandListEntryDaoImpl
 			trial = code.getTrial();
 		}
 		listEntryCriteria.add(Restrictions.eq("trial.id", trial.getId().longValue()));
-		org.hibernate.Criteria tagValuesCriteria = listEntryCriteria.createCriteria("tagValues", CriteriaSpecification.INNER_JOIN);
+		Criteria tagValuesCriteria = listEntryCriteria.createCriteria("tagValues", CriteriaSpecification.INNER_JOIN);
 		tagValuesCriteria.createCriteria("tag", CriteriaSpecification.INNER_JOIN).add(Restrictions.eq("randomize", true));
 		tagValuesCriteria.createCriteria("value", CriteriaSpecification.INNER_JOIN).add(Restrictions.eq("stringValue", code.getCode()));
 		Iterator listEntryIt = listEntryCriteria.list().iterator();
@@ -379,13 +379,13 @@ public class ProbandListEntryDaoImpl
 	@Override
 	protected long handleGetTrialRandomizeSelectStratificationTagValuesCount(
 			Long trialId, Long randomizeSelectionSetValueId, Set<Long> selectionSetValueIds, Long excludeId) throws Exception {
-		org.hibernate.Criteria listEntryCriteria = createListEntryCriteria();
+		Criteria listEntryCriteria = createListEntryCriteria();
 		applyCountForRandomizationCriterion(listEntryCriteria);
 		if (trialId != null) {
 			listEntryCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
 		if (randomizeSelectionSetValueId != null) {
-			org.hibernate.Criteria tagValuesCriteria = listEntryCriteria.createCriteria("tagValues", CriteriaSpecification.INNER_JOIN);
+			Criteria tagValuesCriteria = listEntryCriteria.createCriteria("tagValues", CriteriaSpecification.INNER_JOIN);
 			tagValuesCriteria.createCriteria("tag", CriteriaSpecification.INNER_JOIN).add(Restrictions.eq("randomize", true));
 			tagValuesCriteria.createCriteria("value", CriteriaSpecification.INNER_JOIN).createCriteria("selectionValues", CriteriaSpecification.INNER_JOIN)
 					.add(Restrictions.idEq(randomizeSelectionSetValueId.longValue()));
@@ -415,14 +415,14 @@ public class ProbandListEntryDaoImpl
 	@Override
 	protected long handleGetTrialRandomizeTextStratificationTagValuesCount(
 			Long trialId, Boolean randomizeTextValueEmpty, Set<Long> selectionSetValueIds, Long excludeId) throws Exception {
-		org.hibernate.Criteria listEntryCriteria = createListEntryCriteria();
+		Criteria listEntryCriteria = createListEntryCriteria();
 		applyCountForRandomizationCriterion(listEntryCriteria);
 		if (trialId != null) {
 			listEntryCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
 		if (randomizeTextValueEmpty != null) {
 			if (!randomizeTextValueEmpty) {
-				org.hibernate.Criteria tagValuesCriteria = listEntryCriteria.createCriteria("tagValues", CriteriaSpecification.INNER_JOIN);
+				Criteria tagValuesCriteria = listEntryCriteria.createCriteria("tagValues", CriteriaSpecification.INNER_JOIN);
 				tagValuesCriteria.createCriteria("tag", CriteriaSpecification.INNER_JOIN).add(Restrictions.eq("randomize", true));
 				tagValuesCriteria.createCriteria("value", CriteriaSpecification.INNER_JOIN)
 						.add(Restrictions.not(Restrictions.or(Restrictions.isNull("stringValue"), Restrictions.eq("stringValue", ""))));

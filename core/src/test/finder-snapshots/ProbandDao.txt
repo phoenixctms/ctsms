@@ -1,115 +1,119 @@
 == findByCriteria: two criterions, no page
 count: 6
-Proband in any order: 1001 1002 1003 1004 1006 1007
+Proband in this order: 1001 1002 1003 1004 1006 1007
 sql, executed 2x:
-  select this_.ID, this_.TIE, this_.NAME_L10N_KEY
-  from CRITERION_TIE this_
-  order by this_.ID asc
+  select cti1_0.ID,cti1_0.NAME_L10N_KEY,cti1_0.TIE
+  from CRITERION_TIE cti1_0
+  order by cti1_0.ID
 sql, executed 1x:
-  select this_.{15 columns}
-  from CRITERION_PROPERTY this_
-  where this_.MODULE=?
-  order by this_.ID asc
+  select cpi1_0.{15 columns}
+  from CRITERION_PROPERTY cpi1_0
+  where cpi1_0.MODULE=?
+  order by cpi1_0.ID
   -- 'PROBAND_DB'
 sql, executed 1x:
-  select this_.ID, this_.RESTRICTION, this_.NAME_L10N_KEY
-  from CRITERION_RESTRICTION this_
-  order by this_.ID asc
+  select cri1_0.ID,cri1_0.NAME_L10N_KEY,cri1_0.RESTRICTION
+  from CRITERION_RESTRICTION cri1_0
+  order by cri1_0.ID
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join DEPARTMENT department1_ on probandimp0_.DEPARTMENT_FK=department1_.ID
-  where probandimp0_.PERSON=? and department1_.ID=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.PERSON=? and pi2_0.DEPARTMENT_FK=?))
+  order by pi1_0.ID
   -- true, 101
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?, ?, ?, ?)
-  -- 1101, 1102, 1103, 1104, 1106, 1107
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1101, 1102, 1103, 1104, 1107]
 
 == findByCriteria: two criterions, second page by id
 count: 2
 Proband in this order: 1003 1004
 row count: 6
 sql, executed 2x:
-  select this_.ID, this_.TIE, this_.NAME_L10N_KEY
-  from CRITERION_TIE this_
-  order by this_.ID asc
+  select cti1_0.ID,cti1_0.NAME_L10N_KEY,cti1_0.TIE
+  from CRITERION_TIE cti1_0
+  order by cti1_0.ID
 sql, executed 1x:
-  select this_.{15 columns}
-  from CRITERION_PROPERTY this_
-  where this_.MODULE=?
-  order by this_.ID asc
+  select cpi1_0.{15 columns}
+  from CRITERION_PROPERTY cpi1_0
+  where cpi1_0.MODULE=?
+  order by cpi1_0.ID
   -- 'PROBAND_DB'
 sql, executed 1x:
-  select this_.ID, this_.RESTRICTION, this_.NAME_L10N_KEY
-  from CRITERION_RESTRICTION this_
-  order by this_.ID asc
+  select cri1_0.ID,cri1_0.NAME_L10N_KEY,cri1_0.RESTRICTION
+  from CRITERION_RESTRICTION cri1_0
+  order by cri1_0.ID
 sql, executed 1x:
   select count(*)
-  from (select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join DEPARTMENT department1_ on probandimp0_.DEPARTMENT_FK=department1_.ID
-  where probandimp0_.PERSON=? and department1_.ID=?)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.PERSON=? and pi1_0.DEPARTMENT_FK=?)) resultset1_0(c0)
   -- true, 101
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join DEPARTMENT department1_ on probandimp0_.DEPARTMENT_FK=department1_.ID
-  where probandimp0_.PERSON=? and department1_.ID=?
-  order by ID asc
-  limit ?
-  offset ?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.PERSON=? and pi2_0.DEPARTMENT_FK=?))
+  order by pi1_0.ID
+  offset ? rows
+  fetch first ? rows only
   -- true, 101, 2, 2
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?)
-  -- 1103, 1104
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1103, 1104]
 
 == findByCriteria: union
 count: 2
 Proband in this order: 1009 1001
 row count: 2
 sql, executed 2x:
-  select this_.ID, this_.TIE, this_.NAME_L10N_KEY
-  from CRITERION_TIE this_
-  order by this_.ID asc
+  select cti1_0.ID,cti1_0.NAME_L10N_KEY,cti1_0.TIE
+  from CRITERION_TIE cti1_0
+  order by cti1_0.ID
 sql, executed 1x:
-  select this_.{15 columns}
-  from CRITERION_PROPERTY this_
-  where this_.MODULE=?
-  order by this_.ID asc
+  select cpi1_0.{15 columns}
+  from CRITERION_PROPERTY cpi1_0
+  where cpi1_0.MODULE=?
+  order by cpi1_0.ID
   -- 'PROBAND_DB'
 sql, executed 1x:
-  select this_.ID, this_.RESTRICTION, this_.NAME_L10N_KEY
-  from CRITERION_RESTRICTION this_
-  order by this_.ID asc
+  select cri1_0.ID,cri1_0.NAME_L10N_KEY,cri1_0.RESTRICTION
+  from CRITERION_RESTRICTION cri1_0
+  order by cri1_0.ID
 sql, executed 1x:
   select count(*)
-  from (select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.ID=? union select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.ID=?)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.ID=?) union select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID=?)) resultset1_0(c0)
   -- 1009, 1001
 sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.ID=? union select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.ID=?
-  order by ID desc
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID in (select distinct pi2_0.ID
+  from PROBAND pi2_0
+  where (pi2_0.ID=?) union select distinct pi3_0.ID
+  from PROBAND pi3_0
+  where (pi3_0.ID=?))
+  order by (pi1_0.ID+0) desc
   -- 1009, 1001
 sql, executed 1x:
-  select animalcont0_.{12 columns}
-  from ANIMAL_CONTACT_PARTICULARS animalcont0_
-  where animalcont0_.ID=?
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID=?
   -- 1109
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1101
 
 == findByIdDepartment: all, by id
@@ -117,105 +121,105 @@ count: 10
 Proband in this order: 1001 1002 1003 1004 1005 1006 1007 1008 1009 1010
 row count: 10
 sql, executed 1x:
-  select count(*) as y0_
-  from PROBAND this_
+  select count(*)
+  from PROBAND pi1_0
 sql, executed 1x:
-  select this_.{18 columns}
-  from PROBAND this_
-  order by this_.ID asc
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  order by pi1_0.ID
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?, ?, ?, ?, ?, ?)
-  -- 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID = any (?)
+  -- array[1110, 1109]
 sql, executed 1x:
-  select animalcont0_.{12 columns}
-  from ANIMAL_CONTACT_PARTICULARS animalcont0_
-  where animalcont0_.ID in (?, ?)
-  -- 1109, 1110
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1101, 1102, 1103, 1104, 1105, 1107, 1108]
 
 == findByIdDepartment: department, no page
 count: 3
 Proband in any order: 1005 1008 1010
 sql, executed 1x:
-  select this_.{18 columns}
-  from PROBAND this_
-  where this_.DEPARTMENT_FK=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.DEPARTMENT_FK=?
   -- 102
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?)
-  -- 1105, 1108
-sql, executed 1x:
-  select animalcont0_.{12 columns}
-  from ANIMAL_CONTACT_PARTICULARS animalcont0_
-  where animalcont0_.ID=?
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID=?
   -- 1110
+sql, executed 1x:
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1105, 1108]
 
 == findByIdDepartment: proband or department, by id descending
 count: 3
 Proband in this order: 1010 1008 1005
 row count: 4
 sql, executed 1x:
-  select count(*) as y0_
-  from PROBAND this_
-  where (this_.ID = ? or this_.DEPARTMENT_FK=?)
+  select count(*)
+  from PROBAND pi1_0
+  where (pi1_0.ID=? or pi1_0.DEPARTMENT_FK=?)
   -- 1001, 102
 sql, executed 1x:
-  select this_.{18 columns}
-  from PROBAND this_
-  where (this_.ID = ? or this_.DEPARTMENT_FK=?)
-  order by this_.ID desc
-  limit ?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where (pi1_0.ID=? or pi1_0.DEPARTMENT_FK=?)
+  order by pi1_0.ID desc
+  fetch first ? rows only
   -- 1001, 102, 3
 sql, executed 1x:
-  select animalcont0_.{12 columns}
-  from ANIMAL_CONTACT_PARTICULARS animalcont0_
-  where animalcont0_.ID=?
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID=?
   -- 1110
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?)
-  -- 1105, 1108
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1105, 1108]
 
 == findByIdDepartment: proband
 count: 1
 Proband in any order: 1001
 sql, executed 1x:
-  select this_.{18 columns}
-  from PROBAND this_
-  where this_.ID = ?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID=?
   -- 1001
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1101
 
 == findByInquiryValuesTrial: trial, no page
 count: 4
 Proband in any order: 1001 1002 1003 1005
 sql, executed 1x:
-  select distinct this_.ID as y0_
-  from PROBAND this_
-  inner join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.PROBAND_FK
-  inner join INQUIRY inquiryimp2_ on inquiryval1_.INQUIRY_FK=inquiryimp2_.ID
-  where inquiryimp2_.TRIAL_FK=?
+  select distinct pi1_0.ID
+  from PROBAND pi1_0
+  join INQUIRY_VALUE iv1_0 on pi1_0.ID=iv1_0.PROBAND_FK
+  join INQUIRY i1_0 on i1_0.ID=iv1_0.INQUIRY_FK
+  where i1_0.TRIAL_FK=?
   -- 321
 sql, executed 4x:
-  select probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.ID=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID=?
   -- 1001
   -- 1002
   -- 1003
   -- 1005
 sql, executed 4x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1101
   -- 1102
   -- 1103
@@ -225,23 +229,23 @@ sql, executed 4x:
 count: 2
 Proband in any order: 1001 1002
 sql, executed 1x:
-  select distinct this_.ID as y0_
-  from PROBAND this_
-  inner join INQUIRY_VALUE inquiryval2_ on this_.ID=inquiryval2_.PROBAND_FK
-  inner join INQUIRY inquiryimp3_ on inquiryval2_.INQUIRY_FK=inquiryimp3_.ID
-  inner join DEPARTMENT department1_ on this_.DEPARTMENT_FK=department1_.ID
-  where department1_.ID = ? and inquiryimp3_.TRIAL_FK=? and inquiryimp3_.ACTIVE=?
+  select distinct pi1_0.ID
+  from PROBAND pi1_0
+  join INQUIRY_VALUE iv1_0 on pi1_0.ID=iv1_0.PROBAND_FK
+  join INQUIRY i1_0 on i1_0.ID=iv1_0.INQUIRY_FK
+  join DEPARTMENT d1_0 on d1_0.ID=pi1_0.DEPARTMENT_FK
+  where d1_0.ID=? and i1_0.TRIAL_FK=? and i1_0.ACTIVE=?
   -- 101, 321, true
 sql, executed 2x:
-  select probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.ID=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID=?
   -- 1001
   -- 1002
 sql, executed 2x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1101
   -- 1102
 
@@ -249,21 +253,21 @@ sql, executed 2x:
 count: 1
 Proband in any order: 1003
 sql, executed 1x:
-  select distinct this_.ID as y0_
-  from PROBAND this_
-  inner join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.PROBAND_FK
-  inner join INQUIRY inquiryimp2_ on inquiryval1_.INQUIRY_FK=inquiryimp2_.ID
-  where inquiryimp2_.TRIAL_FK=? and inquiryimp2_.ACTIVE=?
+  select distinct pi1_0.ID
+  from PROBAND pi1_0
+  join INQUIRY_VALUE iv1_0 on pi1_0.ID=iv1_0.PROBAND_FK
+  join INQUIRY i1_0 on i1_0.ID=iv1_0.INQUIRY_FK
+  where i1_0.TRIAL_FK=? and i1_0.ACTIVE=?
   -- 321, false
 sql, executed 1x:
-  select probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.ID=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID=?
   -- 1003
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1103
 
 == findByInquiryValuesTrial: active on signup, first page by id
@@ -271,168 +275,168 @@ count: 1
 Proband in this order: 1001
 row count: 2
 sql, executed 1x:
-  select count(distinct this_.ID) as y0_
-  from PROBAND this_
-  inner join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.PROBAND_FK
-  inner join INQUIRY inquiryimp2_ on inquiryval1_.INQUIRY_FK=inquiryimp2_.ID
-  where inquiryimp2_.TRIAL_FK=? and inquiryimp2_.ACTIVE_SIGNUP=?
+  select count(distinct pi1_0.ID)
+  from PROBAND pi1_0
+  join INQUIRY_VALUE iv1_0 on pi1_0.ID=iv1_0.PROBAND_FK
+  join INQUIRY i1_0 on i1_0.ID=iv1_0.INQUIRY_FK
+  where i1_0.TRIAL_FK=? and i1_0.ACTIVE_SIGNUP=?
   -- 321, true
 sql, executed 1x:
-  select distinct this_.ID as y0_, this_.ID as y1_
-  from PROBAND this_
-  inner join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.PROBAND_FK
-  inner join INQUIRY inquiryimp2_ on inquiryval1_.INQUIRY_FK=inquiryimp2_.ID
-  where inquiryimp2_.TRIAL_FK=? and inquiryimp2_.ACTIVE_SIGNUP=?
-  order by this_.ID asc
-  limit ?
+  select distinct pi1_0.ID
+  from PROBAND pi1_0
+  join INQUIRY_VALUE iv1_0 on pi1_0.ID=iv1_0.PROBAND_FK
+  join INQUIRY i1_0 on i1_0.ID=iv1_0.INQUIRY_FK
+  where i1_0.TRIAL_FK=? and i1_0.ACTIVE_SIGNUP=?
+  order by pi1_0.ID
+  fetch first ? rows only
   -- 321, true, 1
 sql, executed 1x:
-  select probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.ID=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID=?
   -- 1001
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1101
 
 == findByMaxAlias: persons of a trial
 Proband value: 1007
 sql, executed 1x:
-  select this_.{18 columns}, particular2_.{45 columns}, probandlis1_.{13 columns}
-  from PROBAND this_
-  inner join PROBAND_CONTACT_PARTICULARS particular2_ on this_.PERSON_PARTICULARS_FK=particular2_.ID
-  inner join PROBAND_LIST_ENTRY probandlis1_ on this_.ID=probandlis1_.PROBAND_FK
-  where probandlis1_.TRIAL_FK=? and particular2_.ALIAS like ?
-  order by particular2_.ALIAS desc
-  limit ?
+  select pi1_0.{18 columns},tp1_0.{13 columns},pp1_0.{45 columns}
+  from PROBAND pi1_0
+  join PROBAND_CONTACT_PARTICULARS pp1_0 on pp1_0.ID=pi1_0.PERSON_PARTICULARS_FK
+  join PROBAND_LIST_ENTRY tp1_0 on pi1_0.ID=tp1_0.PROBAND_FK
+  where tp1_0.TRIAL_FK=? and (pp1_0.ALIAS like ?)=true
+  order by pp1_0.ALIAS desc
+  fetch first ? rows only
   -- 321, 'P-%', 1
 
 == findByMaxAlias: persons
 Proband value: 1008
 sql, executed 1x:
-  select this_.{18 columns}, particular1_.{45 columns}
-  from PROBAND this_
-  inner join PROBAND_CONTACT_PARTICULARS particular1_ on this_.PERSON_PARTICULARS_FK=particular1_.ID
-  where particular1_.ALIAS like ?
-  order by particular1_.ALIAS desc
-  limit ?
+  select pi1_0.{18 columns},pp1_0.{45 columns}
+  from PROBAND pi1_0
+  join PROBAND_CONTACT_PARTICULARS pp1_0 on pp1_0.ID=pi1_0.PERSON_PARTICULARS_FK
+  where (pp1_0.ALIAS like ?)=true
+  order by pp1_0.ALIAS desc
+  fetch first ? rows only
   -- 'P-%', 1
 
 == findByMaxAlias: animals of a trial
 Proband value: 1009
 sql, executed 1x:
-  select this_.{18 columns}, probandlis1_.{13 columns}, particular2_.{12 columns}
-  from PROBAND this_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on this_.ID=probandlis1_.PROBAND_FK
-  inner join ANIMAL_CONTACT_PARTICULARS particular2_ on this_.ANIMAL_PARTICULARS_FK=particular2_.ID
-  where probandlis1_.TRIAL_FK=? and particular2_.ALIAS like ?
-  order by particular2_.ALIAS desc
-  limit ?
+  select pi1_0.{18 columns},tp1_0.{13 columns},ap1_0.{12 columns}
+  from PROBAND pi1_0
+  join PROBAND_LIST_ENTRY tp1_0 on pi1_0.ID=tp1_0.PROBAND_FK
+  join ANIMAL_CONTACT_PARTICULARS ap1_0 on ap1_0.ID=pi1_0.ANIMAL_PARTICULARS_FK
+  where tp1_0.TRIAL_FK=? and (ap1_0.ALIAS like ?)=true
+  order by ap1_0.ALIAS desc
+  fetch first ? rows only
   -- 321, 'T-%', 1
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID=?
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID=?
   -- 1406
 
 == findByMaxAlias: animals
 Proband value: 1010
 sql, executed 1x:
-  select this_.{18 columns}, particular1_.{12 columns}
-  from PROBAND this_
-  inner join ANIMAL_CONTACT_PARTICULARS particular1_ on this_.ANIMAL_PARTICULARS_FK=particular1_.ID
-  where particular1_.ALIAS like ?
-  order by particular1_.ALIAS desc
-  limit ?
+  select pi1_0.{18 columns},ap1_0.{12 columns}
+  from PROBAND pi1_0
+  join ANIMAL_CONTACT_PARTICULARS ap1_0 on ap1_0.ID=pi1_0.ANIMAL_PARTICULARS_FK
+  where (ap1_0.ALIAS like ?)=true
+  order by ap1_0.ALIAS desc
+  fetch first ? rows only
   -- 'T-%', 1
 
 == findByMaxAlias: none
 value: null
 sql, executed 1x:
-  select this_.{18 columns}, particular1_.{45 columns}
-  from PROBAND this_
-  inner join PROBAND_CONTACT_PARTICULARS particular1_ on this_.PERSON_PARTICULARS_FK=particular1_.ID
-  where particular1_.ALIAS like ?
-  order by particular1_.ALIAS desc
-  limit ?
+  select pi1_0.{18 columns},pp1_0.{45 columns}
+  from PROBAND pi1_0
+  join PROBAND_CONTACT_PARTICULARS pp1_0 on pp1_0.ID=pi1_0.PERSON_PARTICULARS_FK
+  where (pp1_0.ALIAS like ?)=true
+  order by pp1_0.ALIAS desc
+  fetch first ? rows only
   -- 'X-%', 1
 
 == findByMaxAliasRegex: persons of a trial
 Proband value: 1007
 sql, executed 1x:
-  select this_.{18 columns}, particular2_.{45 columns}, probandlis1_.{13 columns}
-  from PROBAND this_
-  inner join PROBAND_CONTACT_PARTICULARS particular2_ on this_.PERSON_PARTICULARS_FK=particular2_.ID
-  inner join PROBAND_LIST_ENTRY probandlis1_ on this_.ID=probandlis1_.PROBAND_FK
-  where probandlis1_.TRIAL_FK=? and particular2_.alias ~ ?
-  order by particular2_.ALIAS desc
-  limit ?
+  select pi1_0.{18 columns},tp1_0.{13 columns},pp1_0.{45 columns}
+  from PROBAND pi1_0
+  join PROBAND_CONTACT_PARTICULARS pp1_0 on pp1_0.ID=pi1_0.PERSON_PARTICULARS_FK
+  join PROBAND_LIST_ENTRY tp1_0 on pi1_0.ID=tp1_0.PROBAND_FK
+  where tp1_0.TRIAL_FK=? and (pp1_0.ALIAS ~ ?)=true
+  order by pp1_0.ALIAS desc
+  fetch first ? rows only
   -- 321, '^P-', 1
 
 == findByMaxAliasRegex: persons
 Proband value: 1008
 sql, executed 1x:
-  select this_.{18 columns}, particular1_.{45 columns}
-  from PROBAND this_
-  inner join PROBAND_CONTACT_PARTICULARS particular1_ on this_.PERSON_PARTICULARS_FK=particular1_.ID
-  where particular1_.alias ~ ?
-  order by particular1_.ALIAS desc
-  limit ?
+  select pi1_0.{18 columns},pp1_0.{45 columns}
+  from PROBAND pi1_0
+  join PROBAND_CONTACT_PARTICULARS pp1_0 on pp1_0.ID=pi1_0.PERSON_PARTICULARS_FK
+  where (pp1_0.ALIAS ~ ?)=true
+  order by pp1_0.ALIAS desc
+  fetch first ? rows only
   -- '^P-', 1
 
 == findByMaxAliasRegex: animals of a trial
 Proband value: 1009
 sql, executed 1x:
-  select this_.{18 columns}, probandlis1_.{13 columns}, particular2_.{12 columns}
-  from PROBAND this_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on this_.ID=probandlis1_.PROBAND_FK
-  inner join ANIMAL_CONTACT_PARTICULARS particular2_ on this_.ANIMAL_PARTICULARS_FK=particular2_.ID
-  where probandlis1_.TRIAL_FK=? and particular2_.alias ~ ?
-  order by particular2_.ALIAS desc
-  limit ?
+  select pi1_0.{18 columns},tp1_0.{13 columns},ap1_0.{12 columns}
+  from PROBAND pi1_0
+  join PROBAND_LIST_ENTRY tp1_0 on pi1_0.ID=tp1_0.PROBAND_FK
+  join ANIMAL_CONTACT_PARTICULARS ap1_0 on ap1_0.ID=pi1_0.ANIMAL_PARTICULARS_FK
+  where tp1_0.TRIAL_FK=? and (ap1_0.ALIAS ~ ?)=true
+  order by ap1_0.ALIAS desc
+  fetch first ? rows only
   -- 321, '^T-', 1
 sql, executed 1x:
-  select probandlis0_.{11 columns}
-  from PROBAND_LIST_STATUS_ENTRY probandlis0_
-  where probandlis0_.ID=?
+  select plsei1_0.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY plsei1_0
+  where plsei1_0.ID=?
   -- 1406
 
 == findByMaxAliasRegex: animals
 Proband value: 1010
 sql, executed 1x:
-  select this_.{18 columns}, particular1_.{12 columns}
-  from PROBAND this_
-  inner join ANIMAL_CONTACT_PARTICULARS particular1_ on this_.ANIMAL_PARTICULARS_FK=particular1_.ID
-  where particular1_.alias ~ ?
-  order by particular1_.ALIAS desc
-  limit ?
+  select pi1_0.{18 columns},ap1_0.{12 columns}
+  from PROBAND pi1_0
+  join ANIMAL_CONTACT_PARTICULARS ap1_0 on ap1_0.ID=pi1_0.ANIMAL_PARTICULARS_FK
+  where (ap1_0.ALIAS ~ ?)=true
+  order by ap1_0.ALIAS desc
+  fetch first ? rows only
   -- '^T-', 1
 
 == findByMoneyTransferNoParticipation: trial
 count: 2
 Proband in any order: 1003 1004
 sql, executed 1x:
-  select distinct this_.ID as y0_
-  from PROBAND this_
-  inner join MONEY_TRANSFER moneytrans1_ on this_.ID=moneytrans1_.PROBAND_FK
-  where moneytrans1_.TRIAL_FK=? and not exists (select probandListEntry_.ID as y0_
-  from PROBAND_LIST_ENTRY probandListEntry_
-  inner join PROBAND_LIST_STATUS_ENTRY probandlis1_ on probandListEntry_.LAST_STATUS_FK=probandlis1_.ID
-  inner join PROBAND_LIST_STATUS_TYPE probandlis2_ on probandlis1_.STATUS_FK=probandlis2_.ID
-  where probandListEntry_.PROBAND_FK=this_.ID and probandListEntry_.TRIAL_FK=? and probandlis2_.COUNT=?)
+  select distinct pi1_0.ID
+  from PROBAND pi1_0
+  join MONEY_TRANSFER mt1_0 on pi1_0.ID=mt1_0.PROBAND_FK
+  where mt1_0.TRIAL_FK=? and not exists(select plei1_0.ID
+  from PROBAND_LIST_ENTRY plei1_0
+  join PROBAND_LIST_STATUS_ENTRY ls1_0 on ls1_0.ID=plei1_0.LAST_STATUS_FK
+  join PROBAND_LIST_STATUS_TYPE s1_0 on s1_0.ID=ls1_0.STATUS_FK
+  where plei1_0.PROBAND_FK=pi1_0.ID and plei1_0.TRIAL_FK=? and s1_0.COUNT=?)
   -- 321, 321, true
 sql, executed 2x:
-  select probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.ID=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID=?
   -- 1003
   -- 1004
 sql, executed 2x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1103
   -- 1104
 
@@ -440,56 +444,56 @@ sql, executed 2x:
 count: 1
 Proband in any order: 1004
 sql, executed 1x:
-  select distinct this_.ID as y0_
-  from PROBAND this_
-  inner join MONEY_TRANSFER moneytrans1_ on this_.ID=moneytrans1_.PROBAND_FK
-  where moneytrans1_.TRIAL_FK=? and not exists (select probandListEntry_.ID as y0_
-  from PROBAND_LIST_ENTRY probandListEntry_
-  where probandListEntry_.PROBAND_FK=this_.ID and probandListEntry_.TRIAL_FK=?)
+  select distinct pi1_0.ID
+  from PROBAND pi1_0
+  join MONEY_TRANSFER mt1_0 on pi1_0.ID=mt1_0.PROBAND_FK
+  where mt1_0.TRIAL_FK=? and not exists(select plei1_0.ID
+  from PROBAND_LIST_ENTRY plei1_0
+  where plei1_0.PROBAND_FK=pi1_0.ID and plei1_0.TRIAL_FK=?)
   -- 321, 321
 sql, executed 1x:
-  select probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.ID=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID=?
   -- 1004
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1104
 
 == findByMoneyTransferNoParticipation: department, method, paid, persons
 count: 1
 Proband in any order: 1004
 sql, executed 1x:
-  select distinct this_.ID as y0_
-  from PROBAND this_
-  inner join MONEY_TRANSFER moneytrans1_ on this_.ID=moneytrans1_.PROBAND_FK
-  where this_.PERSON=? and this_.DEPARTMENT_FK=? and moneytrans1_.TRIAL_FK=? and moneytrans1_.METHOD=? and moneytrans1_.PAID=? and not exists (select probandListEntry_.ID as y0_
-  from PROBAND_LIST_ENTRY probandListEntry_
-  where probandListEntry_.PROBAND_FK=this_.ID and probandListEntry_.TRIAL_FK=?)
+  select distinct pi1_0.ID
+  from PROBAND pi1_0
+  join MONEY_TRANSFER mt1_0 on pi1_0.ID=mt1_0.PROBAND_FK
+  where pi1_0.PERSON=? and pi1_0.DEPARTMENT_FK=? and mt1_0.TRIAL_FK=? and mt1_0.METHOD=? and mt1_0.PAID=? and not exists(select plei1_0.ID
+  from PROBAND_LIST_ENTRY plei1_0
+  where plei1_0.PROBAND_FK=pi1_0.ID and plei1_0.TRIAL_FK=?)
   -- true, 101, 321, 'PETTY_CASH', true, 321
 sql, executed 1x:
-  select probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.ID=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID=?
   -- 1004
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1104
 
 == findByMoneyTransferNoParticipation: cost type, animals
 count: 0
 in any order: 
 sql, executed 1x:
-  select distinct this_.ID as y0_
-  from PROBAND this_
-  inner join MONEY_TRANSFER moneytrans1_ on this_.ID=moneytrans1_.PROBAND_FK
-  where this_.PERSON=? and moneytrans1_.TRIAL_FK=? and moneytrans1_.COST_TYPE ilike ? and not exists (select probandListEntry_.ID as y0_
-  from PROBAND_LIST_ENTRY probandListEntry_
-  where probandListEntry_.PROBAND_FK=this_.ID and probandListEntry_.TRIAL_FK=?)
+  select distinct pi1_0.ID
+  from PROBAND pi1_0
+  join MONEY_TRANSFER mt1_0 on pi1_0.ID=mt1_0.PROBAND_FK
+  where pi1_0.PERSON=? and mt1_0.TRIAL_FK=? and (mt1_0.COST_TYPE ilike ?)=true and not exists(select plei1_0.ID
+  from PROBAND_LIST_ENTRY plei1_0
+  where plei1_0.PROBAND_FK=pi1_0.ID and plei1_0.TRIAL_FK=?)
   -- false, 321, 'food', 321
 
 == findByMoneyTransferNoParticipation: total, by id descending
@@ -497,214 +501,214 @@ count: 1
 Proband in this order: 1004
 row count: 1
 sql, executed 1x:
-  select count(distinct this_.ID) as y0_
-  from PROBAND this_
-  inner join MONEY_TRANSFER moneytrans1_ on this_.ID=moneytrans1_.PROBAND_FK
-  where moneytrans1_.TRIAL_FK=? and not exists (select probandListEntry_.ID as y0_
-  from PROBAND_LIST_ENTRY probandListEntry_
-  where probandListEntry_.PROBAND_FK=this_.ID and probandListEntry_.TRIAL_FK=?)
+  select count(distinct pi1_0.ID)
+  from PROBAND pi1_0
+  join MONEY_TRANSFER mt1_0 on pi1_0.ID=mt1_0.PROBAND_FK
+  where mt1_0.TRIAL_FK=? and not exists(select plei1_0.ID
+  from PROBAND_LIST_ENTRY plei1_0
+  where plei1_0.PROBAND_FK=pi1_0.ID and plei1_0.TRIAL_FK=?)
   -- 321, 321
 sql, executed 1x:
-  select distinct this_.ID as y0_, this_.ID as y1_
-  from PROBAND this_
-  inner join MONEY_TRANSFER moneytrans1_ on this_.ID=moneytrans1_.PROBAND_FK
-  where moneytrans1_.TRIAL_FK=? and not exists (select probandListEntry_.ID as y0_
-  from PROBAND_LIST_ENTRY probandListEntry_
-  where probandListEntry_.PROBAND_FK=this_.ID and probandListEntry_.TRIAL_FK=?)
-  order by this_.ID desc
-  limit ?
+  select distinct pi1_0.ID
+  from PROBAND pi1_0
+  join MONEY_TRANSFER mt1_0 on pi1_0.ID=mt1_0.PROBAND_FK
+  where mt1_0.TRIAL_FK=? and not exists(select plei1_0.ID
+  from PROBAND_LIST_ENTRY plei1_0
+  where plei1_0.PROBAND_FK=pi1_0.ID and plei1_0.TRIAL_FK=?)
+  order by pi1_0.ID desc
+  fetch first ? rows only
   -- 321, 321, 2
 sql, executed 1x:
-  select probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.ID=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID=?
   -- 1004
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1104
 
 == findByPhysician: all
 count: 10
 Proband in any order: 1001 1002 1003 1004 1005 1006 1007 1008 1009 1010
 sql, executed 1x:
-  select this_.{18 columns}
-  from PROBAND this_
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?, ?, ?, ?, ?, ?, ?)
-  -- 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108
+  select acpi1_0.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS acpi1_0
+  where acpi1_0.ID = any (?)
+  -- array[1110, 1109]
 sql, executed 1x:
-  select animalcont0_.{12 columns}
-  from ANIMAL_CONTACT_PARTICULARS animalcont0_
-  where animalcont0_.ID in (?, ?)
-  -- 1109, 1110
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1106, 1101, 1102, 1103, 1104, 1105, 1107, 1108]
 
 == findByPhysician: physician, by rating
 count: 2
 Proband in this order: 1002 1001
 row count: 3
 sql, executed 1x:
-  select count(*) as y0_
-  from PROBAND this_
-  where this_.PHYSICIAN_FK=?
+  select count(*)
+  from PROBAND pi1_0
+  where pi1_0.PHYSICIAN_FK=?
   -- 141
 sql, executed 1x:
-  select this_.{18 columns}
-  from PROBAND this_
-  where this_.PHYSICIAN_FK=?
-  order by this_.RATING asc
-  limit ?
-  offset ?
-  -- 141, 2, 1
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.PHYSICIAN_FK=?
+  order by pi1_0.RATING
+  offset ? rows
+  fetch first ? rows only
+  -- 141, 1, 2
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID in (?, ?)
-  -- 1101, 1102
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID = any (?)
+  -- array[1102, 1101]
 
 == findProbandDuplicatesByAlias: alias
 count: 1
 Proband in this order: 1006
 sql, executed 1x:
-  select this_.{18 columns}, probandcon1_.{45 columns}
-  from PROBAND this_
-  inner join PROBAND_CONTACT_PARTICULARS probandcon1_ on this_.PERSON_PARTICULARS_FK=probandcon1_.ID
-  where this_.PERSON=? and this_.BLINDED=? and (probandcon1_.ALIAS_NORMALIZED=? or probandcon1_.ALIAS_NORMALIZED=? or probandcon1_.ALIAS_NORMALIZED=?)
-  order by this_.ID asc
-  limit ?
+  select pi1_0.{18 columns},pp1_0.{45 columns}
+  from PROBAND pi1_0
+  join PROBAND_CONTACT_PARTICULARS pp1_0 on pp1_0.ID=pi1_0.PERSON_PARTICULARS_FK
+  where pi1_0.PERSON=? and pi1_0.BLINDED=? and (pp1_0.ALIAS_NORMALIZED=? or pp1_0.ALIAS_NORMALIZED=? or pp1_0.ALIAS_NORMALIZED=?)
+  order by pi1_0.ID
+  fetch first ? rows only
   -- true, true, 'p', '001', 'p001', 100
 
 == findProbandDuplicatesByAlias: alias, excluded
 count: 0
 in this order: 
 sql, executed 1x:
-  select this_.{18 columns}, probandcon1_.{45 columns}
-  from PROBAND this_
-  inner join PROBAND_CONTACT_PARTICULARS probandcon1_ on this_.PERSON_PARTICULARS_FK=probandcon1_.ID
-  where this_.PERSON=? and this_.BLINDED=? and (probandcon1_.ALIAS_NORMALIZED=? or probandcon1_.ALIAS_NORMALIZED=? or probandcon1_.ALIAS_NORMALIZED=?) and not this_.ID = ?
-  order by this_.ID asc
-  limit ?
+  select pi1_0.{18 columns},pp1_0.{45 columns}
+  from PROBAND pi1_0
+  join PROBAND_CONTACT_PARTICULARS pp1_0 on pp1_0.ID=pi1_0.PERSON_PARTICULARS_FK
+  where pi1_0.PERSON=? and pi1_0.BLINDED=? and (pp1_0.ALIAS_NORMALIZED=? or pp1_0.ALIAS_NORMALIZED=? or pp1_0.ALIAS_NORMALIZED=?) and not((pi1_0.ID=?))
+  order by pi1_0.ID
+  fetch first ? rows only
   -- true, true, 'p', '001', 'p001', 1006, 100
 
 == findProbandDuplicatesByAlias: no alias, limit 2
 count: 0
 in this order: 
 sql, executed 1x:
-  select this_.{18 columns}, probandcon1_.{45 columns}
-  from PROBAND this_
-  inner join PROBAND_CONTACT_PARTICULARS probandcon1_ on this_.PERSON_PARTICULARS_FK=probandcon1_.ID
-  where this_.PERSON=? and this_.BLINDED=? and (probandcon1_.ALIAS_NORMALIZED=?)
-  order by this_.ID asc
-  limit ?
+  select pi1_0.{18 columns},pp1_0.{45 columns}
+  from PROBAND pi1_0
+  join PROBAND_CONTACT_PARTICULARS pp1_0 on pp1_0.ID=pi1_0.PERSON_PARTICULARS_FK
+  where pi1_0.PERSON=? and pi1_0.BLINDED=? and (pp1_0.ALIAS_NORMALIZED=?)
+  order by pi1_0.ID
+  fetch first ? rows only
   -- true, true, '', 2
 
 == findProbandDuplicatesByName: name, own site only
 count: 1
 Proband in this order: 1001
 sql, executed 1x:
-  select this_.{18 columns}, probandcon1_.{45 columns}
-  from PROBAND this_
-  inner join PROBAND_CONTACT_PARTICULARS probandcon1_ on this_.PERSON_PARTICULARS_FK=probandcon1_.ID
-  where this_.DEPARTMENT_FK=? and this_.PERSON=? and this_.BLINDED=? and ((position(case when octet_length(probandcon1_.FIRST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in probandcon1_.FIRST_NAME_NORMALIZED_HASH) > 0 and position(case when octet_length(probandcon1_.LAST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in probandcon1_.LAST_NAME_NORMALIZED_HASH) > 0))
-  order by this_.ID asc
-  limit ?
+  select pi1_0.{18 columns},pp1_0.{45 columns}
+  from PROBAND pi1_0
+  join PROBAND_CONTACT_PARTICULARS pp1_0 on pp1_0.ID=pi1_0.PERSON_PARTICULARS_FK
+  where pi1_0.DEPARTMENT_FK=? and pi1_0.PERSON=? and pi1_0.BLINDED=? and (((position(case when octet_length(pp1_0.FIRST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in pp1_0.FIRST_NAME_NORMALIZED_HASH) > 0)=true and (position(case when octet_length(pp1_0.LAST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in pp1_0.LAST_NAME_NORMALIZED_HASH) > 0)=true))
+  order by pi1_0.ID
+  fetch first ? rows only
   -- 101, true, false, x'151e2efab24811594ab2100187f00ca6', x'54bba4065ee43aeec7a4995b63308049', x'124f3a3c9e31e94e1ba3eb6656367131', x'04389f92aec6ab0988cd8fc85d3ac795', 100
 
 == findProbandDuplicatesByName: name variants
 count: 1
 Proband in this order: 1003
 sql, executed 1x:
-  select this_.{18 columns}, probandcon1_.{45 columns}
-  from PROBAND this_
-  inner join PROBAND_CONTACT_PARTICULARS probandcon1_ on this_.PERSON_PARTICULARS_FK=probandcon1_.ID
-  where this_.DEPARTMENT_FK=? and this_.PERSON=? and this_.BLINDED=? and ((position(case when octet_length(probandcon1_.FIRST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in probandcon1_.FIRST_NAME_NORMALIZED_HASH) > 0 and position(case when octet_length(probandcon1_.LAST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in probandcon1_.LAST_NAME_NORMALIZED_HASH) > 0) or (position(case when octet_length(probandcon1_.FIRST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in probandcon1_.FIRST_NAME_NORMALIZED_HASH) > 0 and position(case when octet_length(probandcon1_.LAST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in probandcon1_.LAST_NAME_NORMALIZED_HASH) > 0) or (position(case when octet_length(probandcon1_.FIRST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in probandcon1_.FIRST_NAME_NORMALIZED_HASH) > 0 and position(case when octet_length(probandcon1_.LAST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in probandcon1_.LAST_NAME_NORMALIZED_HASH) > 0))
-  order by this_.ID asc
-  limit ?
+  select pi1_0.{18 columns},pp1_0.{45 columns}
+  from PROBAND pi1_0
+  join PROBAND_CONTACT_PARTICULARS pp1_0 on pp1_0.ID=pi1_0.PERSON_PARTICULARS_FK
+  where pi1_0.DEPARTMENT_FK=? and pi1_0.PERSON=? and pi1_0.BLINDED=? and (((position(case when octet_length(pp1_0.FIRST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in pp1_0.FIRST_NAME_NORMALIZED_HASH) > 0)=true and (position(case when octet_length(pp1_0.LAST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in pp1_0.LAST_NAME_NORMALIZED_HASH) > 0)=true) or ((position(case when octet_length(pp1_0.FIRST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in pp1_0.FIRST_NAME_NORMALIZED_HASH) > 0)=true and (position(case when octet_length(pp1_0.LAST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in pp1_0.LAST_NAME_NORMALIZED_HASH) > 0)=true) or ((position(case when octet_length(pp1_0.FIRST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in pp1_0.FIRST_NAME_NORMALIZED_HASH) > 0)=true and (position(case when octet_length(pp1_0.LAST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in pp1_0.LAST_NAME_NORMALIZED_HASH) > 0)=true))
+  order by pi1_0.ID
+  fetch first ? rows only
   -- 101, true, false, x'151e2efab24811594ab2100187f00ca6', x'54bba4065ee43aeec7a4995b63308049', x'64c936d808aaea376b4cb39aa281f563', x'5ffd4ed51fc4ee0bfd872eeb6b51cade', x'a137f04114c262b5eb7beddb1c7a719c', x'e3f1d4632243ad14b969815a2315445e', x'64c936d808aaea376b4cb39aa281f563', x'5ffd4ed51fc4ee0bfd872eeb6b51cade', x'cb5270e3fe2dd9b3b82efea86baa19c1', x'55a6e1d3d1031f05c1457507bd8a6043', x'64c936d808aaea376b4cb39aa281f563', x'5ffd4ed51fc4ee0bfd872eeb6b51cade', 100
 
 == findProbandDuplicatesByName: name with diacritics
 count: 1
 Proband in this order: 1004
 sql, executed 1x:
-  select this_.{18 columns}, probandcon1_.{45 columns}
-  from PROBAND this_
-  inner join PROBAND_CONTACT_PARTICULARS probandcon1_ on this_.PERSON_PARTICULARS_FK=probandcon1_.ID
-  where this_.DEPARTMENT_FK=? and this_.PERSON=? and this_.BLINDED=? and ((position(case when octet_length(probandcon1_.FIRST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in probandcon1_.FIRST_NAME_NORMALIZED_HASH) > 0 and position(case when octet_length(probandcon1_.LAST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in probandcon1_.LAST_NAME_NORMALIZED_HASH) > 0))
-  order by this_.ID asc
-  limit ?
+  select pi1_0.{18 columns},pp1_0.{45 columns}
+  from PROBAND pi1_0
+  join PROBAND_CONTACT_PARTICULARS pp1_0 on pp1_0.ID=pi1_0.PERSON_PARTICULARS_FK
+  where pi1_0.DEPARTMENT_FK=? and pi1_0.PERSON=? and pi1_0.BLINDED=? and (((position(case when octet_length(pp1_0.FIRST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in pp1_0.FIRST_NAME_NORMALIZED_HASH) > 0)=true and (position(case when octet_length(pp1_0.LAST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in pp1_0.LAST_NAME_NORMALIZED_HASH) > 0)=true))
+  order by pi1_0.ID
+  fetch first ? rows only
   -- 101, true, false, x'31e4abf0896577366a421b4a9cc358c0', x'b2a3fd693ace12ccdf6641eb3fe5f177', x'16e5b3d15ea7594955b2ebe1164a2db1', x'7bd26a594f83c928ba36a424f94361f8', 100
 
 == findProbandDuplicatesByName: name, date of birth
 count: 1
 Proband in this order: 1001
 sql, executed 1x:
-  select this_.{18 columns}, probandcon1_.{45 columns}
-  from PROBAND this_
-  inner join PROBAND_CONTACT_PARTICULARS probandcon1_ on this_.PERSON_PARTICULARS_FK=probandcon1_.ID
-  where this_.DEPARTMENT_FK=? and this_.PERSON=? and this_.BLINDED=? and ((position(case when octet_length(probandcon1_.FIRST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in probandcon1_.FIRST_NAME_NORMALIZED_HASH) > 0 and position(case when octet_length(probandcon1_.LAST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in probandcon1_.LAST_NAME_NORMALIZED_HASH) > 0)) and position(case when octet_length(probandcon1_.DATE_OF_BIRTH_HASH) % 16 = 0 then ? else ? end in probandcon1_.DATE_OF_BIRTH_HASH) > 0
-  order by this_.ID asc
-  limit ?
+  select pi1_0.{18 columns},pp1_0.{45 columns}
+  from PROBAND pi1_0
+  join PROBAND_CONTACT_PARTICULARS pp1_0 on pp1_0.ID=pi1_0.PERSON_PARTICULARS_FK
+  where pi1_0.DEPARTMENT_FK=? and pi1_0.PERSON=? and pi1_0.BLINDED=? and (((position(case when octet_length(pp1_0.FIRST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in pp1_0.FIRST_NAME_NORMALIZED_HASH) > 0)=true and (position(case when octet_length(pp1_0.LAST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in pp1_0.LAST_NAME_NORMALIZED_HASH) > 0)=true)) and (position(case when octet_length(pp1_0.DATE_OF_BIRTH_HASH) % 16 = 0 then ? else ? end in pp1_0.DATE_OF_BIRTH_HASH) > 0)=true
+  order by pi1_0.ID
+  fetch first ? rows only
   -- 101, true, false, x'151e2efab24811594ab2100187f00ca6', x'54bba4065ee43aeec7a4995b63308049', x'124f3a3c9e31e94e1ba3eb6656367131', x'04389f92aec6ab0988cd8fc85d3ac795', x'2156d306d574f2558745cfe406dd28ee', x'81f7aa1dd790b39264330e80a15b99bc', 100
 
 == findProbandDuplicatesByName: name, other date of birth
 count: 0
 in this order: 
 sql, executed 1x:
-  select this_.{18 columns}, probandcon1_.{45 columns}
-  from PROBAND this_
-  inner join PROBAND_CONTACT_PARTICULARS probandcon1_ on this_.PERSON_PARTICULARS_FK=probandcon1_.ID
-  where this_.DEPARTMENT_FK=? and this_.PERSON=? and this_.BLINDED=? and ((position(case when octet_length(probandcon1_.FIRST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in probandcon1_.FIRST_NAME_NORMALIZED_HASH) > 0 and position(case when octet_length(probandcon1_.LAST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in probandcon1_.LAST_NAME_NORMALIZED_HASH) > 0)) and position(case when octet_length(probandcon1_.DATE_OF_BIRTH_HASH) % 16 = 0 then ? else ? end in probandcon1_.DATE_OF_BIRTH_HASH) > 0
-  order by this_.ID asc
-  limit ?
+  select pi1_0.{18 columns},pp1_0.{45 columns}
+  from PROBAND pi1_0
+  join PROBAND_CONTACT_PARTICULARS pp1_0 on pp1_0.ID=pi1_0.PERSON_PARTICULARS_FK
+  where pi1_0.DEPARTMENT_FK=? and pi1_0.PERSON=? and pi1_0.BLINDED=? and (((position(case when octet_length(pp1_0.FIRST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in pp1_0.FIRST_NAME_NORMALIZED_HASH) > 0)=true and (position(case when octet_length(pp1_0.LAST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in pp1_0.LAST_NAME_NORMALIZED_HASH) > 0)=true)) and (position(case when octet_length(pp1_0.DATE_OF_BIRTH_HASH) % 16 = 0 then ? else ? end in pp1_0.DATE_OF_BIRTH_HASH) > 0)=true
+  order by pi1_0.ID
+  fetch first ? rows only
   -- 101, true, false, x'151e2efab24811594ab2100187f00ca6', x'54bba4065ee43aeec7a4995b63308049', x'124f3a3c9e31e94e1ba3eb6656367131', x'04389f92aec6ab0988cd8fc85d3ac795', x'f435e2dec2a22ce684c3dbde5a60e42e', x'd8c2586b302a88630453aadb5d82e85d', 100
 
 == findProbandDuplicatesByName: name, excluded, limit 1
 count: 0
 in this order: 
 sql, executed 1x:
-  select this_.{18 columns}, probandcon1_.{45 columns}
-  from PROBAND this_
-  inner join PROBAND_CONTACT_PARTICULARS probandcon1_ on this_.PERSON_PARTICULARS_FK=probandcon1_.ID
-  where this_.DEPARTMENT_FK=? and this_.PERSON=? and this_.BLINDED=? and ((position(case when octet_length(probandcon1_.FIRST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in probandcon1_.FIRST_NAME_NORMALIZED_HASH) > 0 and position(case when octet_length(probandcon1_.LAST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in probandcon1_.LAST_NAME_NORMALIZED_HASH) > 0)) and not this_.ID = ?
-  order by this_.ID asc
-  limit ?
+  select pi1_0.{18 columns},pp1_0.{45 columns}
+  from PROBAND pi1_0
+  join PROBAND_CONTACT_PARTICULARS pp1_0 on pp1_0.ID=pi1_0.PERSON_PARTICULARS_FK
+  where pi1_0.DEPARTMENT_FK=? and pi1_0.PERSON=? and pi1_0.BLINDED=? and (((position(case when octet_length(pp1_0.FIRST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in pp1_0.FIRST_NAME_NORMALIZED_HASH) > 0)=true and (position(case when octet_length(pp1_0.LAST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in pp1_0.LAST_NAME_NORMALIZED_HASH) > 0)=true)) and not((pi1_0.ID=?))
+  order by pi1_0.ID
+  fetch first ? rows only
   -- 101, true, false, x'151e2efab24811594ab2100187f00ca6', x'54bba4065ee43aeec7a4995b63308049', x'124f3a3c9e31e94e1ba3eb6656367131', x'04389f92aec6ab0988cd8fc85d3ac795', 1001, 1
 
 == findProbandDuplicatesByName: no name
 count: 2
 Proband in this order: 1001 1002
 sql, executed 1x:
-  select this_.{18 columns}, probandcon1_.{45 columns}
-  from PROBAND this_
-  inner join PROBAND_CONTACT_PARTICULARS probandcon1_ on this_.PERSON_PARTICULARS_FK=probandcon1_.ID
-  where this_.DEPARTMENT_FK=? and this_.PERSON=? and this_.BLINDED=? and 1=1
-  order by this_.ID asc
-  limit ?
+  select pi1_0.{18 columns},pp1_0.{45 columns}
+  from PROBAND pi1_0
+  join PROBAND_CONTACT_PARTICULARS pp1_0 on pp1_0.ID=pi1_0.PERSON_PARTICULARS_FK
+  where pi1_0.DEPARTMENT_FK=? and pi1_0.PERSON=? and pi1_0.BLINDED=? and 1=1
+  order by pi1_0.ID
+  fetch first ? rows only
   -- 101, true, false, 2
 
 == findToBeAutoDeleted: deadline today or passed
 count: 2
 Proband in any order: 1001 1005
 sql, executed 1x:
-  select this_.ID as y0_, this_.AUTO_DELETE_DEADLINE as y1_
-  from PROBAND this_
-  inner join PROBAND_CATEGORY probandcat1_ on this_.CATEGORY_FK=probandcat1_.ID
-  inner join PRIVACY_CONSENT_STATUS_TYPE privacycon2_ on this_.PRIVACY_CONSENT_STATUS_FK=privacycon2_.ID
-  where probandcat1_.PRIVACY_CONSENT_CONTROL=? and privacycon2_.AUTO_DELETE=? and this_.AUTO_DELETE_DEADLINE is not null
+  select pi1_0.ID,pi1_0.AUTO_DELETE_DEADLINE
+  from PROBAND pi1_0
+  join PROBAND_CATEGORY c1_0 on c1_0.ID=pi1_0.CATEGORY_FK
+  join PRIVACY_CONSENT_STATUS_TYPE pcs1_0 on pcs1_0.ID=pi1_0.PRIVACY_CONSENT_STATUS_FK
+  where c1_0.PRIVACY_CONSENT_CONTROL=? and pcs1_0.AUTO_DELETE=? and pi1_0.AUTO_DELETE_DEADLINE is not null
   -- true, true
 sql, executed 2x:
-  select probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.ID=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID=?
   -- 1001
   -- 1005
 sql, executed 2x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1101
   -- 1105
 
@@ -712,23 +716,23 @@ sql, executed 2x:
 count: 3
 Proband in any order: 1001 1002 1005
 sql, executed 1x:
-  select this_.ID as y0_, this_.AUTO_DELETE_DEADLINE as y1_
-  from PROBAND this_
-  inner join PROBAND_CATEGORY probandcat1_ on this_.CATEGORY_FK=probandcat1_.ID
-  inner join PRIVACY_CONSENT_STATUS_TYPE privacycon2_ on this_.PRIVACY_CONSENT_STATUS_FK=privacycon2_.ID
-  where probandcat1_.PRIVACY_CONSENT_CONTROL=? and privacycon2_.AUTO_DELETE=? and this_.AUTO_DELETE_DEADLINE is not null
+  select pi1_0.ID,pi1_0.AUTO_DELETE_DEADLINE
+  from PROBAND pi1_0
+  join PROBAND_CATEGORY c1_0 on c1_0.ID=pi1_0.CATEGORY_FK
+  join PRIVACY_CONSENT_STATUS_TYPE pcs1_0 on pcs1_0.ID=pi1_0.PRIVACY_CONSENT_STATUS_FK
+  where c1_0.PRIVACY_CONSENT_CONTROL=? and pcs1_0.AUTO_DELETE=? and pi1_0.AUTO_DELETE_DEADLINE is not null
   -- true, true
 sql, executed 3x:
-  select probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.ID=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID=?
   -- 1001
   -- 1002
   -- 1005
 sql, executed 3x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1101
   -- 1102
   -- 1105
@@ -737,45 +741,45 @@ sql, executed 3x:
 count: 1
 Proband in any order: 1002
 sql, executed 1x:
-  select this_.ID as y0_, this_.AUTO_DELETE_DEADLINE as y1_
-  from PROBAND this_
-  inner join PROBAND_CATEGORY probandcat1_ on this_.CATEGORY_FK=probandcat1_.ID
-  inner join PRIVACY_CONSENT_STATUS_TYPE privacycon2_ on this_.PRIVACY_CONSENT_STATUS_FK=privacycon2_.ID
-  where probandcat1_.PRIVACY_CONSENT_CONTROL=? and privacycon2_.AUTO_DELETE=? and this_.AUTO_DELETE_DEADLINE is not null
+  select pi1_0.ID,pi1_0.AUTO_DELETE_DEADLINE
+  from PROBAND pi1_0
+  join PROBAND_CATEGORY c1_0 on c1_0.ID=pi1_0.CATEGORY_FK
+  join PRIVACY_CONSENT_STATUS_TYPE pcs1_0 on pcs1_0.ID=pi1_0.PRIVACY_CONSENT_STATUS_FK
+  where c1_0.PRIVACY_CONSENT_CONTROL=? and pcs1_0.AUTO_DELETE=? and pi1_0.AUTO_DELETE_DEADLINE is not null
   -- true, true
 sql, executed 1x:
-  select probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.ID=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID=?
   -- 1002
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1102
 
 == findToBeAutoDeleted: reminder 300 days ahead
 count: 4
 Proband in any order: 1001 1002 1003 1005
 sql, executed 1x:
-  select this_.ID as y0_, this_.AUTO_DELETE_DEADLINE as y1_
-  from PROBAND this_
-  inner join PROBAND_CATEGORY probandcat1_ on this_.CATEGORY_FK=probandcat1_.ID
-  inner join PRIVACY_CONSENT_STATUS_TYPE privacycon2_ on this_.PRIVACY_CONSENT_STATUS_FK=privacycon2_.ID
-  where probandcat1_.PRIVACY_CONSENT_CONTROL=? and privacycon2_.AUTO_DELETE=? and this_.AUTO_DELETE_DEADLINE is not null
+  select pi1_0.ID,pi1_0.AUTO_DELETE_DEADLINE
+  from PROBAND pi1_0
+  join PROBAND_CATEGORY c1_0 on c1_0.ID=pi1_0.CATEGORY_FK
+  join PRIVACY_CONSENT_STATUS_TYPE pcs1_0 on pcs1_0.ID=pi1_0.PRIVACY_CONSENT_STATUS_FK
+  where c1_0.PRIVACY_CONSENT_CONTROL=? and pcs1_0.AUTO_DELETE=? and pi1_0.AUTO_DELETE_DEADLINE is not null
   -- true, true
 sql, executed 4x:
-  select probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.ID=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID=?
   -- 1001
   -- 1002
   -- 1003
   -- 1005
 sql, executed 4x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1101
   -- 1102
   -- 1103
@@ -785,22 +789,22 @@ sql, executed 4x:
 count: 2
 Proband in any order: 1001 1002
 sql, executed 1x:
-  select this_.ID as y0_, this_.AUTO_DELETE_DEADLINE as y1_
-  from PROBAND this_
-  inner join PROBAND_CATEGORY probandcat1_ on this_.CATEGORY_FK=probandcat1_.ID
-  inner join PRIVACY_CONSENT_STATUS_TYPE privacycon2_ on this_.PRIVACY_CONSENT_STATUS_FK=privacycon2_.ID
-  where this_.DEPARTMENT_FK=? and probandcat1_.ID=? and probandcat1_.PRIVACY_CONSENT_CONTROL=? and probandcat1_.DELETE=? and privacycon2_.AUTO_DELETE=? and this_.AUTO_DELETE_DEADLINE is not null
+  select pi1_0.ID,pi1_0.AUTO_DELETE_DEADLINE
+  from PROBAND pi1_0
+  join PROBAND_CATEGORY c1_0 on c1_0.ID=pi1_0.CATEGORY_FK
+  join PRIVACY_CONSENT_STATUS_TYPE pcs1_0 on pcs1_0.ID=pi1_0.PRIVACY_CONSENT_STATUS_FK
+  where pi1_0.DEPARTMENT_FK=? and c1_0.ID=? and c1_0.PRIVACY_CONSENT_CONTROL=? and c1_0.DELETE=? and pcs1_0.AUTO_DELETE=? and pi1_0.AUTO_DELETE_DEADLINE is not null
   -- 101, 201, true, true, true
 sql, executed 2x:
-  select probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.ID=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID=?
   -- 1001
   -- 1002
 sql, executed 2x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1101
   -- 1102
 
@@ -809,23 +813,23 @@ count: 2
 Proband in this order: 1003 1002
 row count: 4
 sql, executed 1x:
-  select this_.ID as y0_, this_.AUTO_DELETE_DEADLINE as y1_
-  from PROBAND this_
-  inner join PROBAND_CATEGORY probandcat1_ on this_.CATEGORY_FK=probandcat1_.ID
-  inner join PRIVACY_CONSENT_STATUS_TYPE privacycon2_ on this_.PRIVACY_CONSENT_STATUS_FK=privacycon2_.ID
-  where probandcat1_.PRIVACY_CONSENT_CONTROL=? and privacycon2_.AUTO_DELETE=? and this_.AUTO_DELETE_DEADLINE is not null and this_.PERSON=?
-  order by this_.ID desc
+  select pi1_0.ID,pi1_0.AUTO_DELETE_DEADLINE
+  from PROBAND pi1_0
+  join PROBAND_CATEGORY c1_0 on c1_0.ID=pi1_0.CATEGORY_FK
+  join PRIVACY_CONSENT_STATUS_TYPE pcs1_0 on pcs1_0.ID=pi1_0.PRIVACY_CONSENT_STATUS_FK
+  where c1_0.PRIVACY_CONSENT_CONTROL=? and pcs1_0.AUTO_DELETE=? and pi1_0.AUTO_DELETE_DEADLINE is not null and pi1_0.PERSON=?
+  order by pi1_0.ID desc
   -- true, true, true
 sql, executed 2x:
-  select probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.ID=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID=?
   -- 1003
   -- 1002
 sql, executed 2x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1103
   -- 1102
 
@@ -833,193 +837,187 @@ sql, executed 2x:
 count: 1
 Proband in any order: 1003
 sql, executed 1x:
-  select this_.ID as y0_, this_.AUTO_DELETE_DEADLINE as y1_
-  from PROBAND this_
-  inner join PROBAND_CATEGORY probandcat1_ on this_.CATEGORY_FK=probandcat1_.ID
-  inner join PRIVACY_CONSENT_STATUS_TYPE privacycon2_ on this_.PRIVACY_CONSENT_STATUS_FK=privacycon2_.ID
-  where probandcat1_.PRIVACY_CONSENT_CONTROL=? and probandcat1_.DELETE=? and privacycon2_.AUTO_DELETE=? and this_.AUTO_DELETE_DEADLINE is not null
+  select pi1_0.ID,pi1_0.AUTO_DELETE_DEADLINE
+  from PROBAND pi1_0
+  join PROBAND_CATEGORY c1_0 on c1_0.ID=pi1_0.CATEGORY_FK
+  join PRIVACY_CONSENT_STATUS_TYPE pcs1_0 on pcs1_0.ID=pi1_0.PRIVACY_CONSENT_STATUS_FK
+  where c1_0.PRIVACY_CONSENT_CONTROL=? and c1_0.DELETE=? and pcs1_0.AUTO_DELETE=? and pi1_0.AUTO_DELETE_DEADLINE is not null
   -- true, false, true
 sql, executed 1x:
-  select probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.ID=?
+  select pi1_0.{18 columns}
+  from PROBAND pi1_0
+  where pi1_0.ID=?
   -- 1003
 sql, executed 1x:
-  select probandcon0_.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS probandcon0_
-  where probandcon0_.ID=?
+  select pcpi1_0.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS pcpi1_0
+  where pcpi1_0.ID=?
   -- 1103
 
 == getChildrenCount: two children
 value: 2
 sql, executed 1x:
-  select count(*) as y0_
-  from PROBAND this_
-  inner join proband_children children3_ on this_.ID=children3_.PARENTS_FK
-  inner join PROBAND probandimp1_ on children3_.CHILDREN_FK=probandimp1_.ID
-  where this_.ID = ?
+  select count(*)
+  from PROBAND pi1_0
+  join proband_children c1_0 on pi1_0.ID=c1_0.PARENTS_FK
+  where pi1_0.ID=?
   -- 1001
 
 == getChildrenCount: none
 value: 0
 sql, executed 1x:
-  select count(*) as y0_
-  from PROBAND this_
-  inner join proband_children children3_ on this_.ID=children3_.PARENTS_FK
-  inner join PROBAND probandimp1_ on children3_.CHILDREN_FK=probandimp1_.ID
-  where this_.ID = ?
+  select count(*)
+  from PROBAND pi1_0
+  join proband_children c1_0 on pi1_0.ID=c1_0.PARENTS_FK
+  where pi1_0.ID=?
   -- 1002
 
 == getCount: department
 value: 7
 sql, executed 1x:
-  select count(*) as y0_
-  from PROBAND this_
-  where this_.DEPARTMENT_FK=?
+  select count(*)
+  from PROBAND pi1_0
+  where pi1_0.DEPARTMENT_FK=?
   -- 101
 
 == getCountByAlias: persons of a trial
 value: 2
 sql, executed 1x:
-  select count(*) as y0_
-  from PROBAND this_
-  inner join PROBAND_CONTACT_PARTICULARS probandcon2_ on this_.PERSON_PARTICULARS_FK=probandcon2_.ID
-  inner join PROBAND_LIST_ENTRY probandlis1_ on this_.ID=probandlis1_.PROBAND_FK
-  where probandlis1_.TRIAL_FK=? and probandcon2_.ALIAS like ?
+  select count(*)
+  from PROBAND pi1_0
+  join PROBAND_CONTACT_PARTICULARS pp1_0 on pp1_0.ID=pi1_0.PERSON_PARTICULARS_FK
+  join PROBAND_LIST_ENTRY tp1_0 on pi1_0.ID=tp1_0.PROBAND_FK
+  where tp1_0.TRIAL_FK=? and (pp1_0.ALIAS like ?)=true
   -- 321, 'P-%'
 
 == getCountByAlias: persons
 value: 3
 sql, executed 1x:
-  select count(*) as y0_
-  from PROBAND this_
-  inner join PROBAND_CONTACT_PARTICULARS probandcon1_ on this_.PERSON_PARTICULARS_FK=probandcon1_.ID
-  where probandcon1_.ALIAS like ?
+  select count(*)
+  from PROBAND pi1_0
+  join PROBAND_CONTACT_PARTICULARS pp1_0 on pp1_0.ID=pi1_0.PERSON_PARTICULARS_FK
+  where (pp1_0.ALIAS like ?)=true
   -- 'P-%'
 
 == getCountByAlias: animals of a trial
 value: 1
 sql, executed 1x:
-  select count(*) as y0_
-  from PROBAND this_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on this_.ID=probandlis1_.PROBAND_FK
-  inner join ANIMAL_CONTACT_PARTICULARS animalcont2_ on this_.ANIMAL_PARTICULARS_FK=animalcont2_.ID
-  where probandlis1_.TRIAL_FK=? and animalcont2_.ALIAS like ?
+  select count(*)
+  from PROBAND pi1_0
+  join PROBAND_LIST_ENTRY tp1_0 on pi1_0.ID=tp1_0.PROBAND_FK
+  join ANIMAL_CONTACT_PARTICULARS ap1_0 on ap1_0.ID=pi1_0.ANIMAL_PARTICULARS_FK
+  where tp1_0.TRIAL_FK=? and (ap1_0.ALIAS like ?)=true
   -- 321, 'T-%'
 
 == getCountByAlias: animals
 value: 2
 sql, executed 1x:
-  select count(*) as y0_
-  from PROBAND this_
-  inner join ANIMAL_CONTACT_PARTICULARS animalcont1_ on this_.ANIMAL_PARTICULARS_FK=animalcont1_.ID
-  where animalcont1_.ALIAS like ?
+  select count(*)
+  from PROBAND pi1_0
+  join ANIMAL_CONTACT_PARTICULARS ap1_0 on ap1_0.ID=pi1_0.ANIMAL_PARTICULARS_FK
+  where (ap1_0.ALIAS like ?)=true
   -- 'T-%'
 
 == getCountByAliasRegex: persons of a trial
 value: 2
 sql, executed 1x:
-  select count(*) as y0_
-  from PROBAND this_
-  inner join PROBAND_CONTACT_PARTICULARS probandcon2_ on this_.PERSON_PARTICULARS_FK=probandcon2_.ID
-  inner join PROBAND_LIST_ENTRY probandlis1_ on this_.ID=probandlis1_.PROBAND_FK
-  where probandlis1_.TRIAL_FK=? and probandcon2_.alias ~ ?
+  select count(*)
+  from PROBAND pi1_0
+  join PROBAND_CONTACT_PARTICULARS pp1_0 on pp1_0.ID=pi1_0.PERSON_PARTICULARS_FK
+  join PROBAND_LIST_ENTRY tp1_0 on pi1_0.ID=tp1_0.PROBAND_FK
+  where tp1_0.TRIAL_FK=? and (pp1_0.ALIAS ~ ?)=true
   -- 321, '^P-0+[12]$'
 
 == getCountByAliasRegex: persons
 value: 3
 sql, executed 1x:
-  select count(*) as y0_
-  from PROBAND this_
-  inner join PROBAND_CONTACT_PARTICULARS probandcon1_ on this_.PERSON_PARTICULARS_FK=probandcon1_.ID
-  where probandcon1_.alias ~ ?
+  select count(*)
+  from PROBAND pi1_0
+  join PROBAND_CONTACT_PARTICULARS pp1_0 on pp1_0.ID=pi1_0.PERSON_PARTICULARS_FK
+  where (pp1_0.ALIAS ~ ?)=true
   -- '^P-\d+$'
 
 == getCountByAliasRegex: animals of a trial
 value: 1
 sql, executed 1x:
-  select count(*) as y0_
-  from PROBAND this_
-  inner join PROBAND_LIST_ENTRY probandlis1_ on this_.ID=probandlis1_.PROBAND_FK
-  inner join ANIMAL_CONTACT_PARTICULARS animalcont2_ on this_.ANIMAL_PARTICULARS_FK=animalcont2_.ID
-  where probandlis1_.TRIAL_FK=? and animalcont2_.alias ~ ?
+  select count(*)
+  from PROBAND pi1_0
+  join PROBAND_LIST_ENTRY tp1_0 on pi1_0.ID=tp1_0.PROBAND_FK
+  join ANIMAL_CONTACT_PARTICULARS ap1_0 on ap1_0.ID=pi1_0.ANIMAL_PARTICULARS_FK
+  where tp1_0.TRIAL_FK=? and (ap1_0.ALIAS ~ ?)=true
   -- 321, '^T-'
 
 == getCountByAliasRegex: animals, case
 value: 0
 sql, executed 1x:
-  select count(*) as y0_
-  from PROBAND this_
-  inner join ANIMAL_CONTACT_PARTICULARS animalcont1_ on this_.ANIMAL_PARTICULARS_FK=animalcont1_.ID
-  where animalcont1_.alias ~ ?
+  select count(*)
+  from PROBAND pi1_0
+  join ANIMAL_CONTACT_PARTICULARS ap1_0 on ap1_0.ID=pi1_0.ANIMAL_PARTICULARS_FK
+  where (ap1_0.ALIAS ~ ?)=true
   -- '^t-'
 
 == getCountByCriteria: two criterions
 value: 6
 sql, executed 2x:
-  select this_.ID, this_.TIE, this_.NAME_L10N_KEY
-  from CRITERION_TIE this_
-  order by this_.ID asc
+  select cti1_0.ID,cti1_0.NAME_L10N_KEY,cti1_0.TIE
+  from CRITERION_TIE cti1_0
+  order by cti1_0.ID
 sql, executed 1x:
-  select this_.{15 columns}
-  from CRITERION_PROPERTY this_
-  where this_.MODULE=?
-  order by this_.ID asc
+  select cpi1_0.{15 columns}
+  from CRITERION_PROPERTY cpi1_0
+  where cpi1_0.MODULE=?
+  order by cpi1_0.ID
   -- 'PROBAND_DB'
 sql, executed 1x:
-  select this_.ID, this_.RESTRICTION, this_.NAME_L10N_KEY
-  from CRITERION_RESTRICTION this_
-  order by this_.ID asc
+  select cri1_0.ID,cri1_0.NAME_L10N_KEY,cri1_0.RESTRICTION
+  from CRITERION_RESTRICTION cri1_0
+  order by cri1_0.ID
 sql, executed 1x:
   select count(*)
-  from (select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join DEPARTMENT department1_ on probandimp0_.DEPARTMENT_FK=department1_.ID
-  where probandimp0_.PERSON=? and department1_.ID=?)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.PERSON=? and pi1_0.DEPARTMENT_FK=?)) resultset1_0(c0)
   -- true, 101
 
 == getCountByCriteria: two criterions, page
 value: 6
 row count: 6
 sql, executed 2x:
-  select this_.ID, this_.TIE, this_.NAME_L10N_KEY
-  from CRITERION_TIE this_
-  order by this_.ID asc
+  select cti1_0.ID,cti1_0.NAME_L10N_KEY,cti1_0.TIE
+  from CRITERION_TIE cti1_0
+  order by cti1_0.ID
 sql, executed 1x:
-  select this_.{15 columns}
-  from CRITERION_PROPERTY this_
-  where this_.MODULE=?
-  order by this_.ID asc
+  select cpi1_0.{15 columns}
+  from CRITERION_PROPERTY cpi1_0
+  where cpi1_0.MODULE=?
+  order by cpi1_0.ID
   -- 'PROBAND_DB'
 sql, executed 1x:
-  select this_.ID, this_.RESTRICTION, this_.NAME_L10N_KEY
-  from CRITERION_RESTRICTION this_
-  order by this_.ID asc
+  select cri1_0.ID,cri1_0.NAME_L10N_KEY,cri1_0.RESTRICTION
+  from CRITERION_RESTRICTION cri1_0
+  order by cri1_0.ID
 sql, executed 1x:
   select count(*)
-  from (select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  left outer join DEPARTMENT department1_ on probandimp0_.DEPARTMENT_FK=department1_.ID
-  where probandimp0_.PERSON=? and department1_.ID=?)
+  from (select distinct pi1_0.ID
+  from PROBAND pi1_0
+  where (pi1_0.PERSON=? and pi1_0.DEPARTMENT_FK=?)) resultset1_0(c0)
   -- true, 101
 
 == getParentsCount: two parents
 value: 2
 sql, executed 1x:
-  select count(*) as y0_
-  from PROBAND this_
-  inner join proband_children parents3_ on this_.ID=parents3_.CHILDREN_FK
-  inner join PROBAND probandimp1_ on parents3_.PARENTS_FK=probandimp1_.ID
-  where this_.ID = ?
+  select count(*)
+  from PROBAND pi1_0
+  join proband_children p1_0 on pi1_0.ID=p1_0.CHILDREN_FK
+  where pi1_0.ID=?
   -- 1002
 
 == getParentsCount: none
 value: 0
 sql, executed 1x:
-  select count(*) as y0_
-  from PROBAND this_
-  inner join proband_children parents3_ on this_.ID=parents3_.CHILDREN_FK
-  inner join PROBAND probandimp1_ on parents3_.PARENTS_FK=probandimp1_.ID
-  where this_.ID = ?
+  select count(*)
+  from PROBAND pi1_0
+  join proband_children p1_0 on pi1_0.ID=p1_0.CHILDREN_FK
+  where pi1_0.ID=?
   -- 1001
 

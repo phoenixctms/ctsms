@@ -8,11 +8,12 @@ package org.phoenixctms.ctsms.domain;
 
 import java.util.Collection;
 
-import org.hibernate.criterion.CriteriaSpecification;
-import org.hibernate.criterion.MatchMode;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaSpecification;
+import org.phoenixctms.ctsms.query.criteria.MatchMode;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 
 import org.phoenixctms.ctsms.query.CategoryCriterion;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
@@ -27,8 +28,8 @@ import org.phoenixctms.ctsms.util.Settings.Bundle;
 public class InputFieldValueDaoImpl
 		extends InputFieldValueDaoBase {
 
-	private org.hibernate.Criteria createInputFieldValueCriteria() {
-		org.hibernate.Criteria inputFieldValueCriteria = this.getSession().createCriteria(InputFieldValue.class);
+	private Criteria createInputFieldValueCriteria() {
+		Criteria inputFieldValueCriteria = this.createCriteria(InputFieldValue.class);
 		return inputFieldValueCriteria;
 	}
 
@@ -37,7 +38,7 @@ public class InputFieldValueDaoImpl
 	 */
 	@Override
 	protected Collection<String> handleFindTextValues(String textValueInfix, Integer limit) {
-		org.hibernate.Criteria inputFieldValueCriteria = createInputFieldValueCriteria();
+		Criteria inputFieldValueCriteria = createInputFieldValueCriteria();
 		CategoryCriterion.apply(inputFieldValueCriteria, new CategoryCriterion(textValueInfix, "truncatedStringValue", MatchMode.ANYWHERE));
 		inputFieldValueCriteria.addOrder(Order.asc("truncatedStringValue"));
 		inputFieldValueCriteria.setProjection(Projections.distinct(Projections.property("truncatedStringValue")));
@@ -48,9 +49,9 @@ public class InputFieldValueDaoImpl
 
 	@Override
 	protected long handleGetCount(Long selectionSetValueId) {
-		org.hibernate.Criteria inputFieldValueCriteria = createInputFieldValueCriteria();
+		Criteria inputFieldValueCriteria = createInputFieldValueCriteria();
 		if (selectionSetValueId != null) {
-			org.hibernate.Criteria selectionSetValueCriteria = inputFieldValueCriteria.createCriteria("selectionValues", CriteriaSpecification.INNER_JOIN);
+			Criteria selectionSetValueCriteria = inputFieldValueCriteria.createCriteria("selectionValues", CriteriaSpecification.INNER_JOIN);
 			selectionSetValueCriteria.add(Restrictions.idEq(selectionSetValueId));
 		} else {
 			inputFieldValueCriteria.add(Restrictions.not(Restrictions.isEmpty("selectionValues")));
@@ -60,7 +61,7 @@ public class InputFieldValueDaoImpl
 
 	@Override
 	protected long handleGetUnitCount(Long unitId) {
-		org.hibernate.Criteria inputFieldValueCriteria = createInputFieldValueCriteria();
+		Criteria inputFieldValueCriteria = createInputFieldValueCriteria();
 		if (unitId != null) {
 			inputFieldValueCriteria.add(Restrictions.eq("unit.id", unitId.longValue()));
 		} else {
@@ -75,13 +76,13 @@ public class InputFieldValueDaoImpl
 		inputFieldValue.setFileValue(null);
 		super.remove(inputFieldValue);
 		if (fileValue != null && handleGetFileValueCount(fileValue.getId()) == 0l) {
-			this.getSession().delete(fileValue);
+			this.getSession().remove(fileValue);
 		}
 	}
 
 	@Override
 	protected long handleGetFileValueCount(Long fileId) {
-		org.hibernate.Criteria inputFieldValueCriteria = createInputFieldValueCriteria();
+		Criteria inputFieldValueCriteria = createInputFieldValueCriteria();
 		if (fileId != null) {
 			inputFieldValueCriteria.add(Restrictions.eq("fileValue.id", fileId.longValue()));
 		} else {

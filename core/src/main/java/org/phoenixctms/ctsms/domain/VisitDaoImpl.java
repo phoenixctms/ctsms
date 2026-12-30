@@ -9,19 +9,19 @@ package org.phoenixctms.ctsms.domain;
 import java.text.MessageFormat;
 import java.util.Collection;
 
-import org.hibernate.Criteria;
-import org.hibernate.Hibernate;
-import org.hibernate.criterion.CriteriaSpecification;
-import org.hibernate.criterion.DetachedCriteria;
-import org.hibernate.criterion.Junction;
-import org.hibernate.criterion.MatchMode;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
-import org.hibernate.criterion.Subqueries;
+import org.hibernate.type.StandardBasicTypes;
 import org.phoenixctms.ctsms.query.CategoryCriterion;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaSpecification;
+import org.phoenixctms.ctsms.query.criteria.DetachedCriteria;
+import org.phoenixctms.ctsms.query.criteria.Junction;
+import org.phoenixctms.ctsms.query.criteria.MatchMode;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
+import org.phoenixctms.ctsms.query.criteria.Subqueries;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.DefaultSettings;
 import org.phoenixctms.ctsms.util.SettingCodes;
@@ -49,15 +49,15 @@ public class VisitDaoImpl
 		return null;
 	}
 
-	private org.hibernate.Criteria createVisitCriteria() {
-		org.hibernate.Criteria visitCriteria = this.getSession().createCriteria(Visit.class);
+	private Criteria createVisitCriteria() {
+		Criteria visitCriteria = this.createCriteria(Visit.class);
 		return visitCriteria;
 	}
 
 	@Override
 	protected Collection<Visit> handleFindByEcrfStatusEntry(Long ecrfId) throws Exception {
-		org.hibernate.Criteria visitCriteria = createVisitCriteria();
-		org.hibernate.Criteria ecrfStatusEntryCriteria = visitCriteria.createCriteria("ecrfStatusEntries", CriteriaSpecification.INNER_JOIN);
+		Criteria visitCriteria = createVisitCriteria();
+		Criteria ecrfStatusEntryCriteria = visitCriteria.createCriteria("ecrfStatusEntries", CriteriaSpecification.INNER_JOIN);
 		if (ecrfId != null) {
 			ecrfStatusEntryCriteria.add(Restrictions.eq("ecrf.id", ecrfId.longValue()));
 		}
@@ -67,7 +67,7 @@ public class VisitDaoImpl
 	@Override
 	protected Collection<Visit> handleFindByTrial(Long trialId, PSFVO psf)
 			throws Exception {
-		org.hibernate.Criteria visitCriteria = createVisitCriteria();
+		Criteria visitCriteria = createVisitCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(Visit.class, visitCriteria);
 		if (trialId != null) {
 			visitCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
@@ -79,7 +79,7 @@ public class VisitDaoImpl
 	@Override
 	protected Collection<Visit> handleFindByTrialTitleToken(Long trialId,
 			String title, String token) throws Exception {
-		org.hibernate.Criteria visitCriteria = createVisitCriteria();
+		Criteria visitCriteria = createVisitCriteria();
 		if (trialId != null) {
 			visitCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
@@ -112,7 +112,7 @@ public class VisitDaoImpl
 		// the unique name shown in the search: trial name - title
 		junction.add(Restrictions.sqlRestriction("lower(concat((select t.name from trial t where t.id = {alias}.trial_fk), ' - ', {alias}.title)) like ?",
 				MatchMode.ANYWHERE.toMatchString(nameInfix.toLowerCase()),
-				Hibernate.STRING));
+				StandardBasicTypes.STRING));
 	}
 
 	/**
@@ -142,7 +142,7 @@ public class VisitDaoImpl
 	 */
 	@Override
 	protected Collection<Visit> handleFindByInquiries(Long trialId, Boolean active, Boolean activeSignup) throws Exception {
-		org.hibernate.Criteria visitCriteria = createVisitCriteria();
+		Criteria visitCriteria = createVisitCriteria();
 		if (trialId != null) {
 			visitCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
@@ -163,7 +163,7 @@ public class VisitDaoImpl
 	@Override
 	protected long handleGetCount(Long trialId)
 			throws Exception {
-		org.hibernate.Criteria visitCriteria = createVisitCriteria();
+		Criteria visitCriteria = createVisitCriteria();
 		if (trialId != null) {
 			visitCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}

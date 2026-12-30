@@ -13,7 +13,6 @@ import org.phoenixctms.ctsms.security.VerifyMD5InputStream;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.CoreUtil;
 import org.springframework.transaction.support.TransactionSynchronization;
-import org.springframework.transaction.support.TransactionSynchronizationAdapter;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 public abstract class FileReEncrypter<T> extends ReEncrypter<T> {
@@ -66,7 +65,7 @@ public abstract class FileReEncrypter<T> extends ReEncrypter<T> {
 		// the old copy (encrypted with the old key) goes once the new file name is committed; on a rollback, the new copy goes instead.
 		// without a transaction, the old copy is kept, as it cannot be known whether the new file name is ever stored.
 		if (TransactionSynchronizationManager.isSynchronizationActive()) {
-			TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronizationAdapter() {
+			TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
 
 				@Override
 				public void afterCompletion(int status) {

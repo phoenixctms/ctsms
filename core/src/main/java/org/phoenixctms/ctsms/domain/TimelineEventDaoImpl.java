@@ -12,15 +12,15 @@ import java.util.Collection;
 import java.util.Date;
 import java.util.HashMap;
 
-import org.hibernate.Criteria;
-import org.hibernate.criterion.CriteriaSpecification;
-import org.hibernate.criterion.MatchMode;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.query.CategoryCriterion;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.query.criteria.Criteria;
+import org.phoenixctms.ctsms.query.criteria.CriteriaSpecification;
+import org.phoenixctms.ctsms.query.criteria.MatchMode;
+import org.phoenixctms.ctsms.query.criteria.Order;
+import org.phoenixctms.ctsms.query.criteria.Projections;
+import org.phoenixctms.ctsms.query.criteria.Restrictions;
 import org.phoenixctms.ctsms.util.DefaultSettings;
 import org.phoenixctms.ctsms.util.SettingCodes;
 import org.phoenixctms.ctsms.util.Settings;
@@ -41,8 +41,8 @@ import org.phoenixctms.ctsms.vocycle.TimelineEventReflexionGraph;
 public class TimelineEventDaoImpl
 		extends TimelineEventDaoBase {
 
-	private org.hibernate.Criteria createTimelineEventCriteria() {
-		org.hibernate.Criteria timelineEventCriteria = this.getSession().createCriteria(TimelineEvent.class);
+	private Criteria createTimelineEventCriteria() {
+		Criteria timelineEventCriteria = this.createCriteria(TimelineEvent.class);
 		return timelineEventCriteria;
 	}
 
@@ -392,7 +392,7 @@ public class TimelineEventDaoImpl
 
 	@Override
 	protected long handleGetChildrenCount(Long timelineEventId) throws Exception {
-		org.hibernate.Criteria timelineEventCriteria = createTimelineEventCriteria();
+		Criteria timelineEventCriteria = createTimelineEventCriteria();
 		timelineEventCriteria.add(Restrictions.eq("parent.id", timelineEventId.longValue()));
 		return (Long) timelineEventCriteria.setProjection(Projections.rowCount()).uniqueResult();
 	}
