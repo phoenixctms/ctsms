@@ -1,6 +1,5 @@
 package org.phoenixctms.ctsms.web.jersey.resource.staff;
 
-import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.text.ParseException;
 import java.util.Collection;
@@ -257,9 +256,7 @@ public class StaffResource extends ServiceResourceBase {
 	@Path("{id}/image")
 	public Response getStaffImage(@PathParam("id") Long id) throws AuthenticationException, AuthorisationException, ServiceException {
 		StaffImageOutVO out = WebUtil.getServiceLocator().getStaffService().getStaffImage(auth, id);
-		ResponseBuilder response = javax.ws.rs.core.Response.ok(new ByteArrayInputStream(out.getDatas()), out.getContentType().getMimeType());
-		response.header(HttpHeaders.CONTENT_LENGTH, out.getFileSize());
-		return response.build();
+		return ResourceUtils.getFileContentResponse(out.getDatas(), out.getContentType(), out.getFileSize());
 	}
 
 	@GET

@@ -1,6 +1,5 @@
 package org.phoenixctms.ctsms.web.jersey.resource.inputfield;
 
-import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 
 import javax.ws.rs.Consumes;
@@ -13,10 +12,8 @@ import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.Context;
-import javax.ws.rs.core.HttpHeaders;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
-import javax.ws.rs.core.Response.ResponseBuilder;
 import javax.ws.rs.core.UriInfo;
 
 import org.phoenixctms.ctsms.enumeration.FileModule;
@@ -154,9 +151,7 @@ public final class InputFieldResource extends ServiceResourceBase {
 	@Path("{id}/image")
 	public Response getInputFieldImage(@PathParam("id") Long id) throws AuthenticationException, AuthorisationException, ServiceException {
 		InputFieldImageVO out = WebUtil.getServiceLocator().getToolsService().getInputFieldImage(id);
-		ResponseBuilder response = javax.ws.rs.core.Response.ok(new ByteArrayInputStream(out.getDatas()), out.getContentType().getMimeType());
-		response.header(HttpHeaders.CONTENT_LENGTH, out.getFileSize());
-		return response.build();
+		return ResourceUtils.getFileContentResponse(out.getDatas(), out.getContentType(), out.getFileSize());
 	}
 
 	@GET

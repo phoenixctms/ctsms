@@ -1,6 +1,5 @@
 package org.phoenixctms.ctsms.web.jersey.resource.shared;
 
-import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 
 import javax.servlet.http.HttpServletRequest;
@@ -14,10 +13,8 @@ import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.core.Application;
 import javax.ws.rs.core.Context;
-import javax.ws.rs.core.HttpHeaders;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
-import javax.ws.rs.core.Response.ResponseBuilder;
 import javax.ws.rs.core.UriInfo;
 
 import org.phoenixctms.ctsms.enumeration.JobModule;
@@ -199,9 +196,7 @@ public final class JobResource {
 	@Path("{id}/file")
 	public Response getJobFile(@PathParam("id") Long id) throws AuthenticationException, AuthorisationException, ServiceException {
 		JobFileVO out = WebUtil.getServiceLocator().getJobService().getJobFile(auth, id);
-		ResponseBuilder response = javax.ws.rs.core.Response.ok(new ByteArrayInputStream(out.getDatas()), out.getContentType().getMimeType());
-		response.header(HttpHeaders.CONTENT_LENGTH, out.getFileSize());
-		return response.build();
+		return ResourceUtils.getFileContentResponse(out.getDatas(), out.getContentType(), out.getFileSize());
 	}
 
 	@GET

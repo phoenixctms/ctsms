@@ -1,6 +1,5 @@
 package org.phoenixctms.ctsms.web.jersey.resource.proband;
 
-import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.util.Collection;
 
@@ -224,9 +223,7 @@ public final class ProbandResource extends ServiceResourceBase {
 	@Path("{id}/image")
 	public Response getProbandImage(@PathParam("id") Long id) throws AuthenticationException, AuthorisationException, ServiceException {
 		ProbandImageOutVO out = WebUtil.getServiceLocator().getProbandService().getProbandImage(auth, id);
-		ResponseBuilder response = javax.ws.rs.core.Response.ok(new ByteArrayInputStream(out.getDatas()), out.getContentType().getMimeType());
-		response.header(HttpHeaders.CONTENT_LENGTH, out.getFileSize());
-		return response.build();
+		return ResourceUtils.getFileContentResponse(out.getDatas(), out.getContentType(), out.getFileSize());
 	}
 
 	@GET

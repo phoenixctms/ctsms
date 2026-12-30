@@ -1,5 +1,6 @@
 package org.phoenixctms.ctsms.web.jersey.resource;
 
+import java.io.ByteArrayInputStream;
 import java.io.UnsupportedEncodingException;
 import java.nio.ByteBuffer;
 import java.nio.charset.CharacterCodingException;
@@ -18,6 +19,7 @@ import org.phoenixctms.ctsms.util.AssociationPath;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.MethodTransfilter;
 import org.phoenixctms.ctsms.vo.FileStreamOutVO;
+import org.phoenixctms.ctsms.vo.MimeTypeVO;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 
 import com.sun.jersey.core.header.ContentDisposition;
@@ -34,6 +36,16 @@ public final class ResourceUtils {
 	private static final MethodTransfilter RESOURCE_METHOD_TRANSFILTER = MethodTransfilter.DEFAULT_TRANSFILTER;
 	private static final String CONTENT_DISPOSITION = "Content-Disposition";
 	private static final String X_CONTENT_TYPE_OPTIONS = "X-Content-Type-Options";
+
+	// an image or file that is stored with its record:
+	public static Response getFileContentResponse(byte[] datas, MimeTypeVO contentType, Long fileSize) {
+		if (datas == null) {
+			return Response.status(Response.Status.NOT_FOUND).build();
+		}
+		ResponseBuilder response = Response.ok(new ByteArrayInputStream(datas), contentType.getMimeType());
+		response.header(HttpHeaders.CONTENT_LENGTH, fileSize);
+		return response.build();
+	}
 
 	// serve uploaded files for download only, so the browser never renders them (e.g. html, svg) under the application's origin:
 	public static Response getAttachmentFileStreamResponse(FileStreamOutVO stream) throws UnsupportedEncodingException {
