@@ -94,6 +94,7 @@ public class ServiceFinderTest extends SearchTestBase {
 	@Test
 	public void deleteJournalEntry() throws Exception {
 		call("another one was deleted meanwhile", () -> {
+			CoreUtil.getUserContext().getInheritedUser().setDecrypt(true);
 			Session session = getBean(SessionFactory.class).getCurrentSession();
 			List<Long> ids = getDao(TrialDao.class).load(FinderDataset.TRIAL_1).getJournalEntries().stream().map(entry -> ((JournalEntry) entry).getId()).sorted()
 					.collect(Collectors.toList());
