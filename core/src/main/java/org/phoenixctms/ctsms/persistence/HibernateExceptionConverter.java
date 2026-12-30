@@ -7,20 +7,23 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 
-import jakarta.persistence.PersistenceException;
 import javax.sql.DataSource;
 
+import org.hibernate.DetachedObjectException;
 import org.hibernate.HibernateException;
 import org.hibernate.JDBCException;
 import org.hibernate.SessionFactory;
 import org.hibernate.cfg.AvailableSettings;
 import org.hibernate.exception.GenericJDBCException;
 import org.springframework.dao.DataAccessException;
+import org.springframework.dao.InvalidDataAccessApiUsageException;
 import org.springframework.jdbc.UncategorizedSQLException;
 import org.springframework.jdbc.support.SQLErrorCodeSQLExceptionTranslator;
 import org.springframework.jdbc.support.SQLExceptionTranslator;
 import org.springframework.jdbc.support.SQLStateSQLExceptionTranslator;
 import org.springframework.orm.jpa.hibernate.HibernateExceptionTranslator;
+
+import jakarta.persistence.PersistenceException;
 
 /**
  * Makes a DataAccessException of an exception of Hibernate, so that the callers of the DAOs see the same exceptions whatever the Hibernate version.
@@ -67,6 +70,10 @@ class HibernateExceptionConverter {
 			DataAccessException translated = getJdbcExceptionTranslator().translate(task, jdbcException.getSQL(), jdbcException.getSQLException());
 			// null if Spring does not know the code either
 			return translated != null ? translated : new UncategorizedSQLException(task, jdbcException.getSQL(), jdbcException.getSQLException());
+		}
+		if (ex instanceof DetachedObjectException) {
+			// Spring does not know it. Like the other wrong uses of a session
+			return new InvalidDataAccessApiUsageException(ex.getMessage(), ex);
 		}
 		return HIBERNATE_EXCEPTION_TRANSLATOR.translateExceptionIfPossible(ex);
 	}
