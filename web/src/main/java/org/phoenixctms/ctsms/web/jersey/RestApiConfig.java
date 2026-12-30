@@ -16,11 +16,14 @@ import javax.ws.rs.HttpMethod;
 import javax.ws.rs.Path;
 import javax.ws.rs.core.MediaType;
 
+import com.sun.jersey.multipart.FormDataParam;
+
 import io.swagger.jaxrs.Reader;
 import io.swagger.jaxrs.config.BeanConfig;
 import io.swagger.models.Model;
 import io.swagger.models.Operation;
 import io.swagger.models.Swagger;
+import io.swagger.models.parameters.FormParameter;
 import io.swagger.models.properties.Property;
 import io.swagger.util.PathUtils;
 
@@ -36,6 +39,7 @@ public class RestApiConfig extends BeanConfig {
 
 	private static final String MULTIPART_OPERATION_ID_SUFFIX = "Multipart";
 	private static final String PATH_DELIMITER = "/";
+	private static final String JSON_PART = "json";
 
 	/**
 	 * The HTTP method like the names in a path of the document (get, put ..), null if the method is no operation.
@@ -65,6 +69,26 @@ public class RestApiConfig extends BeanConfig {
 	private static boolean isMultipart(Method method) {
 		Consumes consumes = method.getAnnotation(Consumes.class);
 		return consumes != null && Arrays.asList(consumes.value()).contains(MediaType.MULTIPART_FORM_DATA);
+	}
+
+	private static boolean hasJsonPart(Method method) {
+		return Arrays.stream(method.getParameterAnnotations()).flatMap(Arrays::stream)
+				.anyMatch(annotation -> annotation instanceof FormDataParam && JSON_PART.equals(((FormDataParam) annotation).value()));
+	}
+
+	/**
+	 * The reader leaves out the part with the values, which the call needs, because of its type.
+	 */
+	private static void addJsonPart(Swagger swagger, String path, String httpMethod) {
+		Operation operation = getOperation(swagger, path + PATH_DELIMITER, httpMethod);
+		if (operation == null) {
+			operation = getOperation(swagger, path, httpMethod);
+		}
+		if (operation != null && operation.getParameters().stream().noneMatch(parameter -> JSON_PART.equals(parameter.getName()))) {
+			FormParameter parameter = new FormParameter().name(JSON_PART).type("string");
+			parameter.setRequired(true);
+			operation.getParameters().add(0, parameter);
+		}
 	}
 
 	private static Operation getOperation(Swagger swagger, String path, String httpMethod) {
@@ -102,10 +126,13 @@ public class RestApiConfig extends BeanConfig {
 			}
 			for (List<Method> methods : operations.values()) {
 				if (methods.size() > 1) {
-					addMultipartOperation(reader, swagger, resourceClass, methods);
+					separateOperations(reader, swagger, resourceClass, methods);
 				}
 			}
 			sortOperationIds(swagger, resourceClass, operations);
+			for (List<Method> methods : operations.values()) {
+				methods.stream().filter(RestApiConfig::hasJsonPart).forEach(method -> addJsonPart(swagger, getPath(resourceClass, method), getHttpMethod(method)));
+			}
 		}
 		swagger.setPaths(new TreeMap<String, io.swagger.models.Path>(swagger.getPaths()));
 		if (swagger.getDefinitions() != null) {
@@ -127,17 +154,26 @@ public class RestApiConfig extends BeanConfig {
 		}
 	}
 
-	private static void addMultipartOperation(Reader reader, Swagger swagger, Class<?> resourceClass, List<Method> methods) {
+	/**
+	 * The methods with the same path and HTTP method.
+	 */
+	private static void separateOperations(Reader reader, Swagger swagger, Class<?> resourceClass, List<Method> methods) {
 		Method multipartMethod = methods.stream().filter(RestApiConfig::isMultipart).findFirst().orElse(null);
 		Method method = methods.stream().filter(otherMethod -> !isMultipart(otherMethod)).findFirst().orElse(null);
-		if (multipartMethod == null || method == null) {
+		if (method == null) {
 			return;
 		}
 		String path = getPath(resourceClass, method);
 		String httpMethod = getHttpMethod(method);
-		// whichever of the two it is:
+		// whichever of them it is:
 		Operation listed = getOperation(swagger, path, httpMethod);
 		if (listed == null) {
+			return;
+		}
+		if (multipartMethod == null) {
+			// they differ in what they return: the first by name
+			method = methods.stream().min(Comparator.comparing(Method::getName)).get();
+			swagger.getPath(path).set(httpMethod, read(reader, method, listed, method.getName()));
 			return;
 		}
 		String multipartPath = path + PATH_DELIMITER;

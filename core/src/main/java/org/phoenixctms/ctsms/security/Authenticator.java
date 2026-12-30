@@ -702,9 +702,10 @@ public class Authenticator {
 				return true;
 			}
 			// not if the password was changed during this login, which seals the key pairs again: once more under the lock that
-			// takes. A query on the users saves the pending changes first (see replaceOutdatedKeyPair)
+			// waits for it. Shared, as the login has it already (see lockLastPassword): it holds the password too, so it must
+			// not wait for another login here. A query on the users saves the pending changes first (see replaceOutdatedKeyPair)
 			userDao.searchUniqueName(UserDao.TRANSFORM_NONE, user.getName());
-			userDao.refresh(user, LockMode.PESSIMISTIC_WRITE);
+			userDao.refresh(user, LockMode.PESSIMISTIC_READ);
 			if (!lastPassword.equals(passwordDao.findLastPassword(user.getId()))) {
 				return true;
 			}
