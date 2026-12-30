@@ -17,7 +17,7 @@
 		factory-bean="applicationContextBundle"
 		factory-method="getProperties" />
 	<bean
-		class="org.springframework.beans.factory.config.PropertyPlaceholderConfigurer">
+		class="org.springframework.context.support.PropertySourcesPlaceholderConfigurer">
 		<property name="properties">
 			<ref bean="applicationContextProperties" />
 		</property>

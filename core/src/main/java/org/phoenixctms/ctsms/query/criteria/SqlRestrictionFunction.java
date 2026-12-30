@@ -1,31 +1,27 @@
-// This file is part of the Phoenix CTMS project (www.phoenixctms.org),
-// distributed under LGPL v2.1. Copyright (C) 2011 - 2026.
-//
 package org.phoenixctms.ctsms.query.criteria;
 
 import java.util.List;
-
-import org.hibernate.QueryException;
-import org.hibernate.engine.spi.Mapping;
-import org.hibernate.engine.spi.SessionFactoryImplementor;
+import org.hibernate.metamodel.model.domain.ReturnableType;
+import org.hibernate.query.sqm.function.AbstractSqmSelfRenderingFunctionDescriptor;
+import org.hibernate.query.sqm.produce.function.*;
+import org.hibernate.sql.ast.SqlAstTranslator;
+import org.hibernate.sql.ast.spi.SqlAppender;
+import org.hibernate.sql.ast.tree.SqlAstNode;
 import org.hibernate.type.StandardBasicTypes;
-import org.hibernate.type.Type;
+import org.hibernate.type.spi.TypeConfiguration;
 
-/**
- * The HQL function "sql_restriction('sql with ? for each argument', argument, ...)": a condition in SQL. HQL has no functions as conditions, so it is used as
- * "sql_restriction(...) = true"; PostgreSQL drops the comparison when it plans the query.
- */
-public class SqlRestrictionFunction extends SqlExpressionFunction {
-
+/** sql_restriction of Hibernate 7.4: the builtin sql() as a boolean, in brackets */
+public class SqlRestrictionFunction extends AbstractSqmSelfRenderingFunctionDescriptor {
 	public final static String NAME = "sql_restriction";
+	private final org.hibernate.dialect.function.SqlFunction sql = new org.hibernate.dialect.function.SqlFunction();
 
-	@Override
-	public Type getReturnType(Type firstArgumentType, Mapping mapping) throws QueryException {
-		return StandardBasicTypes.BOOLEAN;
+	public SqlRestrictionFunction(TypeConfiguration types) {
+		super(NAME, StandardArgumentsValidators.min(1), StandardFunctionReturnTypeResolvers.invariant(types.getBasicTypeRegistry().resolve(StandardBasicTypes.BOOLEAN)), null);
 	}
 
-	@Override
-	public String render(Type firstArgumentType, List arguments, SessionFactoryImplementor factory) throws QueryException {
-		return "(" + super.render(firstArgumentType, arguments, factory) + ")";
+	public void render(SqlAppender appender, List<? extends SqlAstNode> arguments, ReturnableType<?> returnType, SqlAstTranslator<?> walker) {
+		appender.appendSql("(");
+		sql.render(appender, arguments, returnType, walker);
+		appender.appendSql(")");
 	}
 }

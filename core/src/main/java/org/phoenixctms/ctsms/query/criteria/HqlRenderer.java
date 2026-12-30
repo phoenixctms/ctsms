@@ -14,7 +14,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.hibernate.QueryException;
-import org.hibernate.type.Type;
+import org.hibernate.type.BindableType;
 
 /**
  * Renders a criteria query as HQL. Only used once, as it collects the parameters.
@@ -26,9 +26,9 @@ public class HqlRenderer {
 		final String name;
 		final Object value;
 		/** null for the one Hibernate finds */
-		final Type type;
+		final BindableType type;
 
-		private Parameter(String name, Object value, Type type) {
+		private Parameter(String name, Object value, BindableType type) {
 			this.name = name;
 			this.value = value;
 			this.type = type;
@@ -375,7 +375,7 @@ public class HqlRenderer {
 		return addParameter(value, null);
 	}
 
-	String addParameter(Object value, Type type) {
+	String addParameter(Object value, BindableType type) {
 		String name = PARAMETER_PREFIX + (parameters.size() + 1);
 		parameters.add(new Parameter(name, value, type));
 		return ":" + name;

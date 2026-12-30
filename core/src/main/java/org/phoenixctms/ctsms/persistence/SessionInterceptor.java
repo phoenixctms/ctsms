@@ -8,10 +8,12 @@ import org.aopalliance.intercept.MethodInvocation;
 import org.hibernate.HibernateException;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
-import org.hibernate.Transaction;
 import org.springframework.dao.DataAccessResourceFailureException;
-import org.springframework.orm.hibernate5.SessionFactoryUtils;
-import org.springframework.orm.hibernate5.SessionHolder;
+import org.springframework.orm.jpa.hibernate.HibernateTransactionManager;
+import org.springframework.orm.jpa.hibernate.SessionHolder;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionStatus;
+import org.springframework.transaction.support.DefaultTransactionDefinition;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
@@ -28,10 +30,13 @@ public class SessionInterceptor implements MethodInterceptor {
 	}
 
 	private SessionFactory sessionFactory;
+	private PlatformTransactionManager transactionManager;
 	private HibernateExceptionConverter exceptionConverter;
 
 	public void setSessionFactory(SessionFactory sessionFactory) {
 		this.sessionFactory = sessionFactory;
+		// Spring 7 does not let others set the transaction of its session holder
+		transactionManager = new HibernateTransactionManager(sessionFactory);
 		exceptionConverter = new HibernateExceptionConverter(sessionFactory);
 	}
 
@@ -42,13 +47,31 @@ public class SessionInterceptor implements MethodInterceptor {
 			if (!ownTransaction && TransactionSynchronizationManager.hasResource(sessionFactory)) {
 				return invocation.proceed();
 			}
-			return invokeWithNewSession(invocation, !ownTransaction);
+			return ownTransaction ? invokeWithNewSession(invocation) : invokeWithNewTransaction(invocation);
 		} catch (RuntimeException ex) {
 			throw exceptionConverter.convert(ex);
 		}
 	}
 
-	private Object invokeWithNewSession(MethodInvocation invocation, boolean beginTransaction) throws Throwable {
+	private Object invokeWithNewTransaction(MethodInvocation invocation) throws Throwable {
+		TransactionStatus transaction = transactionManager.getTransaction(new DefaultTransactionDefinition());
+		boolean completed = false;
+		try {
+			Object result = invocation.proceed();
+			// not left to the commit, which converts the exceptions in its own way
+			sessionFactory.getCurrentSession().flush();
+			completed = true;
+			return result;
+		} finally {
+			if (completed) {
+				transactionManager.commit(transaction);
+			} else {
+				rollback(transaction);
+			}
+		}
+	}
+
+	private Object invokeWithNewSession(MethodInvocation invocation) throws Throwable {
 		Session session = openSession();
 		SessionHolder sessionHolder = new SessionHolder(session);
 		// it is closed here, not at the end of a transaction around the call:
@@ -56,35 +79,19 @@ public class SessionInterceptor implements MethodInterceptor {
 		Object suspended = TransactionSynchronizationManager.unbindResourceIfPossible(sessionFactory);
 		TransactionSynchronizationManager.bindResource(sessionFactory, sessionHolder);
 		try {
-			if (!beginTransaction) {
-				return invocation.proceed();
-			}
-			Transaction transaction = session.beginTransaction();
-			sessionHolder.setTransaction(transaction);
-			boolean completed = false;
-			try {
-				Object result = invocation.proceed();
-				// the holder has another one after commitAndResumeTransaction()
-				sessionHolder.getTransaction().commit();
-				completed = true;
-				return result;
-			} finally {
-				if (!completed) {
-					rollback(sessionHolder.getTransaction());
-				}
-			}
+			return invocation.proceed();
 		} finally {
 			TransactionSynchronizationManager.unbindResource(sessionFactory);
 			if (suspended != null) {
 				TransactionSynchronizationManager.bindResource(sessionFactory, suspended);
 			}
-			SessionFactoryUtils.closeSession(session);
+			session.close();
 		}
 	}
 
-	private static void rollback(Transaction transaction) {
+	private void rollback(TransactionStatus transaction) {
 		try {
-			transaction.rollback();
+			transactionManager.rollback(transaction);
 		} catch (RuntimeException ex) {
 			// the exception that led to it is the one to report
 		}

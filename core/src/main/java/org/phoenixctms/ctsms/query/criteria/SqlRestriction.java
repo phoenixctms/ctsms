@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import org.hibernate.type.Type;
+import org.hibernate.type.BindableType;
 
 /**
  * A condition in SQL, rendered as a call of the function "sql_restriction" (SqlRestrictionFunction): its columns and values become the arguments.
@@ -21,9 +21,9 @@ class SqlRestriction implements Criterion {
 	private final static Pattern ARGUMENT_REGEXP = Pattern.compile("'(?:[^']|'')*'|\\?|\\{(\\w+)\\}\\.(\\w+)|\\{\\w+\\}");
 	private final String sql;
 	private final Object[] values;
-	private final Type[] types;
+	private final BindableType[] types;
 
-	SqlRestriction(String sql, Object[] values, Type[] types) {
+	SqlRestriction(String sql, Object[] values, BindableType[] types) {
 		if (values.length != types.length) {
 			throw new IllegalArgumentException(values.length + " values, but " + types.length + " types: " + sql);
 		}

@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.regex.Pattern;
 
+import java.util.ArrayList;
 import org.hibernate.SessionFactory;
 import org.hibernate.engine.spi.SessionFactoryImplementor;
 import org.hibernate.persister.entity.EntityPersister;
@@ -144,8 +145,10 @@ public class LazyPropertyTest {
 	@Test
 	public void testAllEntitiesWithLazyPropertyAreEnhanced() throws Exception {
 		int count = 0;
-		for (EntityPersister persister : ((SessionFactoryImplementor) FinderTestBase.getBean(SessionFactory.class)).getMetamodel().entityPersisters().values()) {
-			if (persister.getEntityMetamodel().hasLazyProperties()) {
+		List<EntityPersister> persisters = new ArrayList<EntityPersister>();
+		((SessionFactoryImplementor) FinderTestBase.getBean(SessionFactory.class)).getMappingMetamodel().forEachEntityDescriptor(persisters::add);
+		for (EntityPersister persister : persisters) {
+			if (persister.hasLazyProperties()) {
 				Assert.assertTrue(persister.getBytecodeEnhancementMetadata().isEnhancedForLazyLoading(), persister.getEntityName());
 				count++;
 			}

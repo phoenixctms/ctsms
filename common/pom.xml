@@ -92,10 +92,11 @@
 			<artifactId>xmlgraphics-commons</artifactId>
 			<version>2.7</version>
 		</dependency> -->
-				<dependency>
-		 	<groupId>com.sun.mail</groupId>
-			<artifactId>javax.mail</artifactId>  
-		</dependency> 
+		<dependency>
+			<groupId>org.eclipse.angus</groupId>
+			<!-- the API and the implementation -->
+			<artifactId>jakarta.mail</artifactId>
+		</dependency>
 		<dependency>
 			<groupId>org.apache.tika</groupId>
 			<artifactId>tika-core</artifactId>

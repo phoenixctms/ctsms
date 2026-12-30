@@ -3,7 +3,7 @@
 //
 package org.phoenixctms.ctsms.query.criteria;
 
-import org.hibernate.type.Type;
+import org.hibernate.type.BindableType;
 
 /**
  * An expression in SQL to select and what the query is grouped by, also in SQL. "{alias}.column" is a column of the root of the query.
@@ -15,7 +15,7 @@ class SqlGroupProjection extends SqlProjection {
 	/**
 	 * @param sql with " as " and the alias of the column at its end
 	 */
-	SqlGroupProjection(String sql, String groupBy, String[] columnAliases, Type[] types) {
+	SqlGroupProjection(String sql, String groupBy, String[] columnAliases, BindableType[] types) {
 		super(sql, columnAliases, types);
 		this.groupBy = groupBy;
 	}

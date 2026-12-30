@@ -199,6 +199,13 @@ final class FinderCallFormat {
 			return formatDate((Date) value);
 		} else if (value != null && value.getClass().isArray()) {
 			return value.getClass().getComponentType().getSimpleName() + "[" + Array.getLength(value) + "]";
+		} else if (value instanceof java.sql.Array) {
+			// Hibernate 6 and later: the ids of a batch
+			try {
+				return "array" + java.util.Arrays.toString((Object[]) ((java.sql.Array) value).getArray());
+			} catch (java.sql.SQLException e) {
+				throw new IllegalArgumentException(e);
+			}
 		} else if (value == null || value instanceof Number || value instanceof Boolean) {
 			return String.valueOf(value);
 		}

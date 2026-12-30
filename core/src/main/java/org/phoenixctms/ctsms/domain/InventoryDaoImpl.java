@@ -9,7 +9,7 @@ package org.phoenixctms.ctsms.domain;
 import java.util.Collection;
 import java.util.HashMap;
 
-import org.hibernate.Query;
+import org.hibernate.query.Query;
 import org.phoenixctms.ctsms.enumeration.DBModule;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.QueryUtil;

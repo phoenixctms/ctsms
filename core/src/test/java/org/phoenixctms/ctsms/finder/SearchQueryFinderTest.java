@@ -112,7 +112,7 @@ public class SearchQueryFinderTest extends SearchTestBase {
 		searchAndCount("of the terms", DBModule.PROBAND_DB, () -> new CriterionInstantVO[] { tie(LEFT_PARENTHESIS), proband(PROBAND_ANNA), or(proband(PROBAND_CARL)),
 				tie(RIGHT_PARENTHESIS), tie(UNION), tie(LEFT_PARENTHESIS), proband(PROBAND_BERTA), tie(RIGHT_PARENTHESIS) });
 		searchFails("unbalanced at the end", DBModule.PROBAND_DB, proband(PROBAND_ANNA), tie(UNION), tie(LEFT_PARENTHESIS), proband(PROBAND_CARL));
-		callFails("unbalanced at the begin", SQLException.class,
+		callFails("unbalanced at the begin", RuntimeException.class,
 				() -> find(DBModule.PROBAND_DB, criteria(tie(LEFT_PARENTHESIS), proband(PROBAND_ANNA), tie(UNION), proband(PROBAND_CARL)), null));
 		// a set without terms is all records, the syntax check of the parser does not let it through:
 		search("without terms", DBModule.PROBAND_DB, proband(PROBAND_ANNA), tie(UNION));

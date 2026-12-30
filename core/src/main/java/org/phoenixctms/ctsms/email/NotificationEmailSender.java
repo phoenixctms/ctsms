@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.Iterator;
 
-import javax.mail.internet.MimeMessage;
+import jakarta.mail.internet.MimeMessage;
 
 import org.phoenixctms.ctsms.domain.ContactDetailType;
 import org.phoenixctms.ctsms.domain.Notification;

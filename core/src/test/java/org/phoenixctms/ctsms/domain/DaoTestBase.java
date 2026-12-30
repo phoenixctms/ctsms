@@ -1,6 +1,6 @@
 package org.phoenixctms.ctsms.domain;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.testng.AbstractTransactionalTestNGSpringContextTests;

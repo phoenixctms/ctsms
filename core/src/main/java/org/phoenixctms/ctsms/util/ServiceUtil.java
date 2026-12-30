@@ -37,7 +37,7 @@ import org.apache.velocity.app.VelocityEngine;
 import org.hibernate.Hibernate;
 import org.hibernate.LockMode;
 import org.hibernate.SessionFactory;
-import org.hibernate.collection.internal.AbstractPersistentCollection;
+import org.hibernate.collection.spi.AbstractPersistentCollection;
 import org.hibernate.engine.spi.SharedSessionContractImplementor;
 import org.phoenixctms.ctsms.adapt.EcrfFieldValueInVOInputFieldValueEqualsAdapter;
 import org.phoenixctms.ctsms.adapt.ExpirationEntityAdapter;
@@ -137,7 +137,7 @@ import org.phoenixctms.ctsms.vo.LightInputFieldUnitOutVO;
 import org.phoenixctms.ctsms.vocycle.InputFieldSelectionSetValueGraph;
 import org.phoenixctms.ctsms.vocycle.ProbandListEntryGraph;
 import org.phoenixctms.ctsms.vocycle.UserReflexionGraph;
-import org.springframework.transaction.support.TransactionSynchronizationAdapter;
+import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 public final class ServiceUtil {
@@ -6203,22 +6203,22 @@ public final class ServiceUtil {
 
 	private static final Object EVICT_COLLECTIONS_AFTER_COMMIT_KEY = new Object();
 
-	private static void evictCollectionCache(final SessionFactory sessionFactory, String role, Serializable key) {
-		sessionFactory.getCache().evictCollection(role, key);
+	private static void evictCollectionCache(final SessionFactory sessionFactory, String role, Object key) {
+		sessionFactory.getCache().evictCollectionData(role, key);
 		if (TransactionSynchronizationManager.isSynchronizationActive()) {
 			@SuppressWarnings("unchecked")
 			Map<String, Object[]> pending = (Map<String, Object[]>) TransactionSynchronizationManager.getResource(EVICT_COLLECTIONS_AFTER_COMMIT_KEY);
 			if (pending == null) {
 				final Map<String, Object[]> evictions = new LinkedHashMap<String, Object[]>();
 				TransactionSynchronizationManager.bindResource(EVICT_COLLECTIONS_AFTER_COMMIT_KEY, evictions);
-				TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronizationAdapter() {
+				TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
 
 					@Override
 					public void afterCommit() {
 						Iterator<Object[]> it = evictions.values().iterator();
 						while (it.hasNext()) {
 							Object[] eviction = it.next();
-							sessionFactory.getCache().evictCollection((String) eviction[0], (Serializable) eviction[1]);
+							sessionFactory.getCache().evictCollectionData((String) eviction[0], (Serializable) eviction[1]);
 						}
 					}
 

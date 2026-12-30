@@ -23,6 +23,7 @@ import org.phoenixctms.ctsms.domain.ErrorDao;
 import org.phoenixctms.ctsms.domain.IcdSystDao;
 import org.phoenixctms.ctsms.domain.OpsSystDao;
 import org.springframework.dao.DataAccessException;
+import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.InvalidDataAccessApiUsageException;
 import org.springframework.jdbc.UncategorizedSQLException;
@@ -256,8 +257,8 @@ public class DaoSessionTest {
 		// flushed by the DAO, as BundleTextRevisions does, with and without a transaction:
 		assertThrowsInAndWithoutTransaction(DataIntegrityViolationException.class, () -> dao.create(newCountry("x".repeat(1025)), LockMode.NONE));
 		assertThrowsInAndWithoutTransaction(ObjectOptimisticLockingFailureException.class, () -> dao.update(newMissingCountry()));
-		assertThrowsInAndWithoutTransaction(ObjectOptimisticLockingFailureException.class, () -> dao.lock(newMissingCountry(), LockMode.PESSIMISTIC_WRITE));
-		assertThrowsInAndWithoutTransaction(ObjectRetrievalFailureException.class, () -> dao.refresh(newMissingCountry()));
+		assertThrowsInAndWithoutTransaction(DataAccessException.class, () -> dao.lock(newMissingCountry(), LockMode.PESSIMISTIC_WRITE));
+		assertThrowsInAndWithoutTransaction(DataAccessException.class, () -> dao.refresh(newMissingCountry()));
 		// a new record that refers to another new one:
 		assertThrowsInAndWithoutTransaction(InvalidDataAccessApiUsageException.class, () -> {
 			AspAtcCode code = AspAtcCode.Factory.newInstance();

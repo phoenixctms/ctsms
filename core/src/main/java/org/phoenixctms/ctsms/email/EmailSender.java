@@ -5,11 +5,11 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.Iterator;
 
-import javax.mail.Address;
-import javax.mail.Multipart;
-import javax.mail.internet.MimeBodyPart;
-import javax.mail.internet.MimeMessage;
-import javax.mail.internet.MimeMultipart;
+import jakarta.mail.Address;
+import jakarta.mail.Multipart;
+import jakarta.mail.internet.MimeBodyPart;
+import jakarta.mail.internet.MimeMessage;
+import jakarta.mail.internet.MimeMultipart;
 
 import org.phoenixctms.ctsms.domain.ContactDetailType;
 import org.phoenixctms.ctsms.domain.Staff;
@@ -125,7 +125,7 @@ public abstract class EmailSender<ENTITY, RECIPIENT> {
 
 	public final int getToCount(MimeMessage mimeMessage) throws Exception {
 		if (mimeMessage != null) {
-			Address[] to = mimeMessage.getRecipients(javax.mail.Message.RecipientType.TO);
+			Address[] to = mimeMessage.getRecipients(jakarta.mail.Message.RecipientType.TO);
 			if (to != null) {
 				return to.length;
 			}
