@@ -1,0 +1,26 @@
+Moien $courseparticipationstatusentry_staff_firstname,
+
+dëst ass eng Benoriichtegung fir dat follgend Evenement:
+
+   $type
+
+   • Cours:                  $courseparticipationstatusentry_course_name
+   • CV-Titel vum Cours:     $courseparticipationstatusentry_course_cvtitle
+   • Zentrum vum Cours:      $courseparticipationstatusentry_course_department
+   • Kategorie vum Cours:    $courseparticipationstatusentry_course_category
+
+   • Enn vum Cours:          $courseparticipationstatusentry_course_stop
+   • Enn vun der Gëltegkeet: $courseparticipationstatusentry_course_expiration
+
+Schreift Iech fir e passenden Opfrëschungscours an:
+
+   $http_base_url/staff/expiringParticipationOverview.jsf
+
+Merci!
+
+Dëst ass eng E-Mail, déi den $generated_on automatesch vum System erstallt gouf; den Inhalt kéint zwëschenzäitlech net méi aktuell sinn. Äntwert w.e.g. net op dës E-Mail.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instanz: $instance_name

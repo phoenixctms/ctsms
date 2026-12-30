@@ -1,0 +1,25 @@
+Léiwe Member vum Zentrum $probandstatusentry_proband_department,
+
+dëst ass eng Benoriichtegung fir dat follgend Evenement:
+
+   $type
+
+   • Participant:             #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
+
+   • Zentrum vum Participant: $probandstatusentry_proband_department
+   • Participantekat.:        $probandstatusentry_proband_category
+
+   • Typ:                     $probandstatusentry_type
+   • Vun:                     $probandstatusentry_start
+   • Bis:                     $probandstatusentry_stop
+
+Preparéiert Iech w.e.g. an/oder huelt déi néideg Moossnamen.
+
+Merci!
+
+Dëst ass eng E-Mail, déi den $generated_on automatesch vum System erstallt gouf; den Inhalt kéint zwëschenzäitlech net méi aktuell sinn. Äntwert w.e.g. net op dës E-Mail.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instanz: $instance_name

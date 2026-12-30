@@ -1,0 +1,33 @@
+Annwyl aelod o dîm y treial $visitscheduleitem_trial_name neu oruchwyliwr yr aelod o staff $staff_name,
+
+dyma hysbysiad am y digwyddiad canlynol:
+
+   $type
+
+   • Treial:             $visitscheduleitem_trial_name
+   • Ymweliad:           $visitscheduleitem_name
+#if($visit_schedule_item_day_date)
+   • Dyddiad:            $visit_schedule_item_day_date
+#else
+   • Dechrau'r ymweliad: $visitscheduleitem_start
+   • Diwedd yr ymweliad: $visitscheduleitem_stop
+#end
+
+   • Trothwy:            $inactive_staff_limit
+
+Cyflogeion (dim ar gael, nifer: $inactive_staff.size()):
+
+#foreach($employee in $inactive_staff)
+   • $employee.name
+#end
+
+Paratowch a/neu cymerwch gamau priodol.
+
+Diolch!
+
+E-bost a gynhyrchwyd gan y system yw hwn (crëwyd: $generated_on); gall fod wedi dyddio erbyn hyn. Peidiwch ag ateb.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+System: $instance_name

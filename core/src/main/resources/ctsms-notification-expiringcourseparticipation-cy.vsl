@@ -1,0 +1,26 @@
+Helo $courseparticipationstatusentry_staff_firstname,
+
+dyma hysbysiad am y digwyddiad canlynol:
+
+   $type
+
+   • Cwrs:                    $courseparticipationstatusentry_course_name
+   • Teitl CV y cwrs:         $courseparticipationstatusentry_course_cvtitle
+   • Safle'r cwrs:            $courseparticipationstatusentry_course_department
+   • Categori'r cwrs:         $courseparticipationstatusentry_course_category
+
+   • Diwedd y cwrs:           $courseparticipationstatusentry_course_stop
+   • Dilysrwydd yn dod i ben: $courseparticipationstatusentry_course_expiration
+
+Ewch i'r cyfeiriad isod i gofrestru ar gwrs gloywi addas:
+
+   $http_base_url/staff/expiringParticipationOverview.jsf
+
+Diolch!
+
+E-bost a gynhyrchwyd gan y system yw hwn (crëwyd: $generated_on); gall fod wedi dyddio erbyn hyn. Peidiwch ag ateb.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+System: $instance_name

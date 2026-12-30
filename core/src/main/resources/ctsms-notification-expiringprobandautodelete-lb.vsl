@@ -1,0 +1,32 @@
+Léiwe Member vum Zentrum $proband_department,
+
+dëst ass eng Benoriichtegung fir dat follgend Evenement:
+
+   $type
+
+   • Participant:               #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+
+   • Zentrum vum Participant:   $proband_department
+   • Kategorie vum Participant: $proband_category
+
+   • Läsche geplangt:           $proband_autodeletedeadline
+#if($proband_auto_delete_prevented)
+     $proband_auto_delete_prevented
+#end
+
+   • Lescht Ännerung:           $proband_modifiedtimestamp
+   • Lescht geännert vun:       #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end
+
+
+Ouni informéiert Awëllegung vum Participant muss den Dossier fir den Dateschutz geläscht ginn, fir déi sensibel Donnéeë vum Participant ze schützen an déi perséinlech identifizéierbar Informatiounen ze läschen. Dofir kann d'Läschen net réckgängeg gemaach ginn.
+
+Preparéiert Iech w.e.g. an/oder huelt déi néideg Moossnamen.
+
+Merci!
+
+Dëst ass eng E-Mail, déi den $generated_on automatesch vum System erstallt gouf; den Inhalt kéint zwëschenzäitlech net méi aktuell sinn. Äntwert w.e.g. net op dës E-Mail.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instanz: $instance_name

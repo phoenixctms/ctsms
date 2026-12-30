@@ -1,0 +1,46 @@
+Annwyl aelod o dîm y treial $ecrfstatusentry_listentry_trial_name neu aelod o'r safle $ecrfstatusentry_listentry_trial_department,
+
+dyma hysbysiad am y digwyddiad canlynol:
+
+   $type
+
+   • Treial:               $ecrfstatusentry_listentry_trial_name
+   • Safle'r treial:       $ecrfstatusentry_listentry_trial_department
+   • Cyfranogwr:           #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
+
+   • eCRF:                 $ecrf_repeat_name
+#if($notification.ecrfStatusEntry.listEntry.group)
+   • Grŵp cyfranogwyr:     $notification.ecrfStatusEntry.listEntry.group.title
+#end
+#if($notification.ecrfStatusEntry.visit)
+   • Ymweliad:             $notification.ecrfStatusEntry.visit.title
+#end
+
+   • Statws yr eCRF:       $ecrfstatusentry_status
+#if($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "OK")
+   • Dilysu mewnbwn:       $ecrfstatusentry_validationresponsemsg
+   • Stamp amser y dilysu: $ecrfstatusentry_validationtimestamp
+#elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "FAILED")
+   • $ecrfstatusentry_validationresponsemsg
+   • Stamp amser:          $ecrfstatusentry_validationtimestamp
+#elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "PENDING")
+   • Mae dilysu mewnbwn yn yr arfaeth.
+#end
+
+   • Addaswyd:             #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
+
+
+#if(!$notification.ecrfStatusEntry.status.done)
+Ewch ymlaen â'r camau nesaf i gwblhau mewnbynnu data'r eCRF.
+#else
+Mae mewnbynnu data'r eCRF wedi'i gwblhau.
+#end
+
+Diolch!
+
+E-bost a gynhyrchwyd gan y system yw hwn (crëwyd: $generated_on); gall fod wedi dyddio erbyn hyn. Peidiwch ag ateb.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+System: $instance_name

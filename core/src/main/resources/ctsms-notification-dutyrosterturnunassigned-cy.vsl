@@ -1,0 +1,40 @@
+Helo $staff_firstname,
+
+dyma hysbysiad am y digwyddiad canlynol:
+
+   $type
+
+   • Treial:          $dutyrosterturn_trial_name
+   • Dechrau'r sifft: $dutyrosterturn_start
+   • Diwedd y sifft:  $dutyrosterturn_stop
+
+   • Calendr:         $dutyrosterturn_calendar
+   • Teitl y sifft:   $dutyrosterturn_title
+   • Ymweliad:        $dutyrosterturn_visitscheduleitem_name
+
+   • Staff newydd:    $dutyrosterturn_staff_name
+#if($notification.dutyRosterTurn.selfAllocatable)
+   • Gellir hunanddyrannu'r sifft.
+#else
+   • Dim hunanddyrannu'r sifft.
+#end
+
+   • Addaswyd:        #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
+
+
+Sylw'r sifft:
+
+$dutyrosterturn_comment
+
+Mae neilltuo sifftiau yn orfodol, a gall newid nes i'r rota gael ei rhewi'n derfynol. Mae'r trosolwg cyfredol ar gael yn y cyfeiriad isod:
+
+   $http_base_url/trial/dutyRosterSchedule.jsf
+
+Diolch!
+
+E-bost a gynhyrchwyd gan y system yw hwn (crëwyd: $generated_on); gall fod wedi dyddio erbyn hyn. Peidiwch ag ateb.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+System: $instance_name

@@ -1,0 +1,43 @@
+Estimado/a $inventorybooking_onbehalfof_firstname:
+
+Esta é unha notificación do seguinte evento:
+
+   $type
+
+   • Inventario:          $inventorybooking_inventory_name
+   • Centro do inventario: $inventorybooking_inventory_department
+   • Categoría inv.:      $inventorybooking_inventory_category
+
+   • Tipo de estado:      $inventorystatusentry_type
+#if($notification.inventoryStatusEntry.originator)
+   • Solicitante:         $inventorystatusentry_originator_name
+#end
+   • Estado desde:        $inventorystatusentry_start
+   • Estado ata:          $inventorystatusentry_stop
+
+   • Reserva desde:       $inventorybooking_start
+   • Reserva ata:         $inventorybooking_stop
+
+   • Para o curso:        $inventorybooking_course_name
+   • Para o ensaio:       $inventorybooking_trial_name
+   • Para o participante: #if($string_utils.isEmpty($inventorybooking_proband_alias))$inventorybooking_proband_id#{else}$inventorybooking_proband_alias#end
+
+
+Comentario do estado:
+
+$inventorystatusentry_comment
+
+Comentario da reserva:
+
+$inventorybooking_comment
+
+Faga os preparativos e/ou tome as medidas oportunas.
+
+Grazas!
+
+Este é un correo electrónico xerado polo sistema o $generated_on; entretanto pode estar desactualizado. Non responda.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instancia: $instance_name
