@@ -66,7 +66,7 @@ public class SearchCombinationFinderTest extends SearchTestBase {
 			case BOOLEAN:
 				return List.of(true);
 			case LONG:
-				if (RECORDS.containsKey(property.getEntity())) {
+				if (property.getEntity() != null && RECORDS.containsKey(property.getEntity())) {
 					return List.of(RECORDS.get(property.getEntity()));
 				}
 				return "id".equals(lastPart) ? List.of(1002l) : List.of(1l, Integer.MAX_VALUE + 1l);
