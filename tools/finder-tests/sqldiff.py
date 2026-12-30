@@ -631,7 +631,7 @@ def joined_ids(query):
             node = keys[node[1]]
         return node
     for select in selects(query):
-        whole = any(expression[0] == 'columns' for expression, _ in select.items)
+        whole = any(expression[0] == 'columns' and expression[2] >= NUMBERS_OF_COLUMNS.get(table_of(expression[1]), 0) - 2 for expression, _ in select.items)
         # with whole records, the id is one of their columns
         select.items = [(('own', expression) if expression[0] == 'column' and whole else expression, alias) for expression, alias in select.items]
         for table in select.tables:
