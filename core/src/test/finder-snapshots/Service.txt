@@ -1,0 +1,23 @@
+== addMaintenanceScheduleItem: nobody
+count: 1
+in any order: 'INVENTORY_JOURNAL'
+
+== addMaintenanceScheduleItem: responsible person
+count: 2
+in any order: 'INVENTORY_JOURNAL' 'staff 141'
+
+== addMaintenanceScheduleItem: proxy
+count: 2
+in any order: 'INVENTORY_JOURNAL' 'staff 142'
+
+== addMaintenanceScheduleItem: responsible person and proxy
+count: 3
+in any order: 'INVENTORY_JOURNAL' 'staff 141' 'staff 142'
+
+== addMaintenanceScheduleItem: company contact
+count: 2
+in any order: 'INVENTORY_JOURNAL' 'staff 6012'
+
+== deleteInventory: maintenance item with a proxy only
+value: ('staff 141', 0)
+
