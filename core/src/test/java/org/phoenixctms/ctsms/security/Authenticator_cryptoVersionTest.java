@@ -72,6 +72,7 @@ public class Authenticator_cryptoVersionTest {
 				case "load":
 					return user;
 				case "refresh":
+				case "lock":
 					return null;
 				case "toUserInheritedVO":
 					UserInheritedVO inheritedUser = new UserInheritedVO();
