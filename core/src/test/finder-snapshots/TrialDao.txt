@@ -21,7 +21,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (ti2_0.ID=? or ti2_0.ID=?))
-  order by ti1_0.ID
+  order by (ti1_0.ID+0)
   -- 321, 9012
 
 == findByCriteria: two criterions, second page by id
@@ -54,7 +54,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (ti2_0.ID=? or ti2_0.ID=?))
-  order by ti1_0.ID desc
+  order by (ti1_0.ID+0) desc
   offset ? rows
   fetch first ? rows only
   -- 321, 9012, 1, 1

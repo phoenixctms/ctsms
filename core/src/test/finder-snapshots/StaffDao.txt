@@ -21,7 +21,7 @@ sql, executed 1x:
   where si1_0.ID in (select distinct si2_0.ID
   from STAFF si2_0
   where (si2_0.ID=? or si2_0.ID=?))
-  order by si1_0.ID
+  order by (si1_0.ID+0)
   -- 141, 142
 sql, executed 1x:
   select pcpi1_0.{22 columns}
@@ -59,7 +59,7 @@ sql, executed 1x:
   where si1_0.ID in (select distinct si2_0.ID
   from STAFF si2_0
   where (si2_0.ID=? or si2_0.ID=?))
-  order by si1_0.ID desc
+  order by (si1_0.ID+0) desc
   offset ? rows
   fetch first ? rows only
   -- 141, 142, 1, 1

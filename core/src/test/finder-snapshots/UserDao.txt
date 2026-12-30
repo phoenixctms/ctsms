@@ -21,7 +21,7 @@ sql, executed 1x:
   where ui1_0.ID in (select distinct ui2_0.ID
   from users ui2_0
   where (ui2_0.ID=? or ui2_0.ID=?))
-  order by ui1_0.ID
+  order by (ui1_0.ID+0)
   -- 121, 122
 sql, executed 1x:
   select kpi1_0.{10 columns}
@@ -65,7 +65,7 @@ sql, executed 1x:
   where ui1_0.ID in (select distinct ui2_0.ID
   from users ui2_0
   where (ui2_0.ID=? or ui2_0.ID=?))
-  order by ui1_0.ID desc
+  order by (ui1_0.ID+0) desc
   offset ? rows
   fetch first ? rows only
   -- 121, 122, 1, 1

@@ -43,7 +43,7 @@ sql, executed 1x:
   where di1_0.ID in (select distinct di2_0.ID
   from DEPARTMENT di2_0
   where ((lower(di2_0.NAME_L10N_KEY) like (('%'||lower(?))||'%') escape '\' or di2_0.NAME_L10N_KEY in (?))))
-  order by di1_0.ID
+  order by (di1_0.ID+0)
   -- 'alpha', 'department_a'
 
 == filterDepartment: name key
@@ -62,7 +62,7 @@ sql, executed 1x:
   where di1_0.ID in (select distinct di2_0.ID
   from DEPARTMENT di2_0
   where ((lower(di2_0.NAME_L10N_KEY) like (('%'||lower(?))||'%') escape '\' or di2_0.NAME_L10N_KEY in (?))))
-  order by di1_0.ID
+  order by (di1_0.ID+0)
   -- 'department_a', 'department_a'
 
 == filterDepartment: name, both
@@ -81,7 +81,7 @@ sql, executed 1x:
   where di1_0.ID in (select distinct di2_0.ID
   from DEPARTMENT di2_0
   where ((lower(di2_0.NAME_L10N_KEY) like (('%'||lower(?))||'%') escape '\' or di2_0.NAME_L10N_KEY in (?,?))))
-  order by di1_0.ID
+  order by (di1_0.ID+0)
   -- 'site', 'department_a', 'department_b'
 
 == filterDepartment: name, unknown
@@ -100,7 +100,7 @@ sql, executed 1x:
   where di1_0.ID in (select distinct di2_0.ID
   from DEPARTMENT di2_0
   where (lower(di2_0.NAME_L10N_KEY) like (('%'||lower(?))||'%') escape '\'))
-  order by di1_0.ID
+  order by (di1_0.ID+0)
   -- 'unknown'
 
 == filterDepartment: name of the other record's department
@@ -121,7 +121,7 @@ sql, executed 1x:
   from TRIAL ti2_0
   left join DEPARTMENT d2_0 on d2_0.ID=ti2_0.DEPARTMENT_FK
   where ((lower(d2_0.NAME_L10N_KEY) like (('%'||lower(?))||'%') escape '\' or d2_0.NAME_L10N_KEY in (?))))
-  order by ti1_0.ID
+  order by (ti1_0.ID+0)
   -- 'beta', 'department_b'
 
 == filterDepartment: name of another entity
@@ -144,7 +144,7 @@ sql, executed 1x:
   left join TEAM_MEMBER tm1_0 on si2_0.ID=tm1_0.STAFF_FK
   left join TRIAL t1_0 on t1_0.ID=tm1_0.TRIAL_FK
   where (lower(t1_0.NAME) like (('%'||lower(?))||'%') escape '\'))
-  order by si1_0.ID
+  order by (si1_0.ID+0)
   -- 'one'
 sql, executed 1x:
   select pcpi1_0.{22 columns}
@@ -172,7 +172,7 @@ sql, executed 1x:
   where ((select count(*)
   from JOB j1_0
   where di2_0.ID=j1_0.DEPARTMENT_FK)=?))
-  order by di1_0.ID
+  order by (di1_0.ID+0)
   -- 1
 
 == filterDepartment: job
@@ -197,7 +197,7 @@ sql, executed 1x:
   from JOB ji1_0
   join JOB_TYPE t1_0 on t1_0.ID=ji1_0.TYPE_FK
   where ji1_0.DEPARTMENT_FK=di2_0.ID and t1_0.NAME_L10N_KEY=?)))
-  order by di1_0.ID
+  order by (di1_0.ID+0)
   -- 'send_mass_mails'
 
 == filterDepartment: no job
@@ -222,7 +222,7 @@ sql, executed 1x:
   from JOB ji1_0
   join JOB_TYPE t1_0 on t1_0.ID=ji1_0.TYPE_FK
   where ji1_0.DEPARTMENT_FK=di2_0.ID and t1_0.NAME_L10N_KEY=?)))
-  order by di1_0.ID
+  order by (di1_0.ID+0)
   -- 'send_mass_mails'
 
 == filterDepartment: two jobs and a name
@@ -253,7 +253,7 @@ sql, executed 1x:
   from JOB ji2_0
   join JOB_TYPE t2_0 on t2_0.ID=ji2_0.TYPE_FK
   where ji2_0.DEPARTMENT_FK=di2_0.ID and t2_0.NAME_L10N_KEY=?) and (lower(di2_0.NAME_L10N_KEY) like (('%'||lower(?))||'%') escape '\' or di2_0.NAME_L10N_KEY in (?))))
-  order by di1_0.ID
+  order by (di1_0.ID+0)
   -- 'send_mass_mails', 'remove_probands', 'beta', 'department_b'
 
 == filterDepartment: job and a term
@@ -278,7 +278,7 @@ sql, executed 1x:
   from JOB ji1_0
   join JOB_TYPE t1_0 on t1_0.ID=ji1_0.TYPE_FK
   where ji1_0.DEPARTMENT_FK=di2_0.ID and t1_0.NAME_L10N_KEY=?)))
-  order by di1_0.ID
+  order by (di1_0.ID+0)
   -- true, 'send_mass_mails'
 
 == filterEnumerations: VariablePeriod
@@ -297,7 +297,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (ti2_0.BLOCKING_PERIOD=?))
-  order by ti1_0.ID
+  order by (ti1_0.ID+0)
   -- 'MONTH'
 
 == filterEnumerations: RandomizationMode
@@ -316,7 +316,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (ti2_0.RANDOMIZATION=?))
-  order by ti1_0.ID
+  order by (ti1_0.ID+0)
   -- 'GROUP_COIN'
 
 == filterEnumerations: EventImportance
@@ -337,7 +337,7 @@ sql, executed 1x:
   from TRIAL ti2_0
   left join TIMELINE_EVENT e1_0 on ti2_0.ID=e1_0.TRIAL_FK
   where (e1_0.IMPORTANCE=?))
-  order by ti1_0.ID
+  order by (ti1_0.ID+0)
   -- 'HIGH'
 
 == filterEnumerations: JobStatus
@@ -358,7 +358,7 @@ sql, executed 1x:
   from TRIAL ti2_0
   left join JOB j1_0 on ti2_0.ID=j1_0.TRIAL_FK
   where (j1_0.STATUS=?))
-  order by ti1_0.ID
+  order by (ti1_0.ID+0)
   -- 'OK'
 
 == filterEnumerations: HyperlinkModule
@@ -381,7 +381,7 @@ sql, executed 1x:
   left join HYPERLINK h1_0 on ti2_0.ID=h1_0.TRIAL_FK
   left join HYPERLINK_CATEGORY c1_0 on c1_0.ID=h1_0.CATEGORY_FK
   where (c1_0.MODULE=?))
-  order by ti1_0.ID
+  order by (ti1_0.ID+0)
   -- 'TRIAL_HYPERLINK'
 
 == filterEnumerations: FileModule
@@ -402,7 +402,7 @@ sql, executed 1x:
   from TRIAL ti2_0
   left join FILE f1_0 on ti2_0.ID=f1_0.TRIAL_FK
   where (f1_0.MODULE=?))
-  order by ti1_0.ID
+  order by (ti1_0.ID+0)
   -- 'TRIAL_DOCUMENT'
 
 == filterEnumerations: JournalModule
@@ -423,7 +423,7 @@ sql, executed 1x:
   from TRIAL ti2_0
   left join JOURNAL_ENTRY je1_0 on ti2_0.ID=je1_0.TRIAL_FK
   where (je1_0.SYSTEM_MESSAGE_MODULE=?))
-  order by ti1_0.ID
+  order by (ti1_0.ID+0)
   -- 'TRIAL_JOURNAL'
 
 == filterEnumerations: Color
@@ -444,7 +444,7 @@ sql, executed 1x:
   from TRIAL ti2_0
   left join TRIAL_STATUS_TYPE s3_0 on s3_0.ID=ti2_0.STATUS_FK
   where (s3_0.COLOR=?))
-  order by ti1_0.ID
+  order by (ti1_0.ID+0)
   -- 'WHITE'
 
 == filterEnumerations: DBModule
@@ -467,7 +467,7 @@ sql, executed 1x:
   left join JOB j1_0 on ti2_0.ID=j1_0.TRIAL_FK
   left join CRITERIA c1_0 on c1_0.ID=j1_0.CRITERIA_FK
   where (c1_0.MODULE=?))
-  order by ti1_0.ID
+  order by (ti1_0.ID+0)
   -- 'PROBAND_DB'
 
 == filterEnumerations: Sex
@@ -488,7 +488,7 @@ sql, executed 1x:
   from PROBAND pi2_0
   left join PROBAND_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=pi2_0.PERSON_PARTICULARS_FK
   where (pp2_0.GENDER=?))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- 'FEMALE'
 sql, executed 1x:
   select pcpi1_0.{45 columns}
@@ -512,7 +512,7 @@ sql, executed 1x:
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
   where (ifi2_0.FIELD_TYPE=?))
-  order by ifi1_0.ID
+  order by (ifi1_0.ID+0)
   -- 'INTEGER'
 
 == filterEnumerations: AuthenticationType
@@ -531,7 +531,7 @@ sql, executed 1x:
   where ui1_0.ID in (select distinct ui2_0.ID
   from users ui2_0
   where (ui2_0.AUTH_METHOD=?))
-  order by ui1_0.ID
+  order by (ui1_0.ID+0)
   -- 'LOCAL'
 sql, executed 1x:
   select kpi1_0.{10 columns}
@@ -565,7 +565,7 @@ sql, executed 1x:
   from users ui2_0
   left join PASSWORD lp2_0 on lp2_0.ID=ui2_0.LAST_PASSWORD_FK
   where (lp2_0.OTP_TYPE=?))
-  order by ui1_0.ID
+  order by (ui1_0.ID+0)
   -- 'EMAIL'
 
 == filterEnumerations: PaymentMethod
@@ -586,7 +586,7 @@ sql, executed 1x:
   from PROBAND pi2_0
   left join MONEY_TRANSFER mt1_0 on pi2_0.ID=mt1_0.PROBAND_FK
   where (mt1_0.METHOD=?))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- 'VOUCHER'
 sql, executed 1x:
   select pcpi1_0.{45 columns}
@@ -612,7 +612,7 @@ sql, executed 1x:
   from TRIAL ti2_0
   left join VISIT_SCHEDULE_ITEM vsi1_0 on ti2_0.ID=vsi1_0.TRIAL_FK
   where (vsi1_0.MODE=?))
-  order by ti1_0.ID
+  order by (ti1_0.ID+0)
   -- 'TAGS'
 
 == filterEnumerations: other type
@@ -636,7 +636,7 @@ sql, executed 1x:
   from PROBAND pi2_0
   left join PROBAND_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=pi2_0.PERSON_PARTICULARS_FK
   where (((position(case when octet_length(pp2_0.LAST_NAME_HASH) % 16 = 0 then ? else ? end in pp2_0.LAST_NAME_HASH)=1 or position(case when octet_length(pp2_0.LAST_NAME_HASH) % 16 = 0 then ? else ? end in pp2_0.LAST_NAME_HASH)>0) or (pp2_0.ALIAS_NORMALIZED=?) or (position(case when octet_length(pp2_0.LAST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in pp2_0.LAST_NAME_NORMALIZED_HASH)>0) or (position(case when octet_length(pp2_0.FIRST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in pp2_0.FIRST_NAME_NORMALIZED_HASH)>0) or lower(pp2_0.ALIAS) like (('%'||lower(?))||'%') escape '\')))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- x'c2c4e43917d54a069120df7701a89051', x'f7b75bc2680e3491c525e0f8a4c940d2', x'ff613987d0c75efac9d16b250c7253c8', x'760ab9f5b19e59740a9ad6915229478d', 'muster', x'124f3a3c9e31e94e1ba3eb6656367131', x'04389f92aec6ab0988cd8fc85d3ac795', x'124f3a3c9e31e94e1ba3eb6656367131', x'5585b2b52ad71933323fe5e0fedf1dde', 'Muster'
 sql, executed 1x:
   select pcpi1_0.{45 columns}
@@ -662,7 +662,7 @@ sql, executed 1x:
   from PROBAND pi2_0
   left join PROBAND_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=pi2_0.PERSON_PARTICULARS_FK
   where (((position(case when octet_length(pp2_0.LAST_NAME_HASH) % 16 = 0 then ? else ? end in pp2_0.LAST_NAME_HASH)=1 or position(case when octet_length(pp2_0.LAST_NAME_HASH) % 16 = 0 then ? else ? end in pp2_0.LAST_NAME_HASH)>0) or (pp2_0.ALIAS_NORMALIZED=? or pp2_0.ALIAS_NORMALIZED=? or pp2_0.ALIAS_NORMALIZED=?) or (position(case when octet_length(pp2_0.LAST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in pp2_0.LAST_NAME_NORMALIZED_HASH)>0 or position(case when octet_length(pp2_0.LAST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in pp2_0.LAST_NAME_NORMALIZED_HASH)>0 or position(case when octet_length(pp2_0.LAST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in pp2_0.LAST_NAME_NORMALIZED_HASH)>0) or (position(case when octet_length(pp2_0.FIRST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in pp2_0.FIRST_NAME_NORMALIZED_HASH)>0 or position(case when octet_length(pp2_0.FIRST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in pp2_0.FIRST_NAME_NORMALIZED_HASH)>0 or position(case when octet_length(pp2_0.FIRST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in pp2_0.FIRST_NAME_NORMALIZED_HASH)>0) or lower(pp2_0.ALIAS) like (('%'||lower(?))||'%') escape '\')))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- x'c2c4e43917d54a069120df7701a89051', x'f7b75bc2680e3491c525e0f8a4c940d2', x'50bd03ce9860f1629a6078df94d9d8e3', x'6d67d4be1dd3d9f891ef8899e365bb9d', 'anna', 'maria', 'annamaria', x'151e2efab24811594ab2100187f00ca6', x'8c901a7f4dd638f3fafdb71f61dc5a50', x'a137f04114c262b5eb7beddb1c7a719c', x'62cb1878635189b24e23eb247db50266', x'cb5270e3fe2dd9b3b82efea86baa19c1', x'1143b0531a2a8812b81b81ad12eff20c', x'151e2efab24811594ab2100187f00ca6', x'54bba4065ee43aeec7a4995b63308049', x'a137f04114c262b5eb7beddb1c7a719c', x'e3f1d4632243ad14b969815a2315445e', x'cb5270e3fe2dd9b3b82efea86baa19c1', x'55a6e1d3d1031f05c1457507bd8a6043', 'Anna-Maria'
 sql, executed 1x:
   select pcpi1_0.{45 columns}
@@ -688,7 +688,7 @@ sql, executed 1x:
   from PROBAND pi2_0
   left join PROBAND_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=pi2_0.PERSON_PARTICULARS_FK
   where (((position(case when octet_length(pp2_0.LAST_NAME_HASH) % 16 = 0 then ? else ? end in pp2_0.LAST_NAME_HASH)=1 or position(case when octet_length(pp2_0.LAST_NAME_HASH) % 16 = 0 then ? else ? end in pp2_0.LAST_NAME_HASH)>0) or (pp2_0.ALIAS_NORMALIZED=? or pp2_0.ALIAS_NORMALIZED=? or pp2_0.ALIAS_NORMALIZED=?) or (position(case when octet_length(pp2_0.LAST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in pp2_0.LAST_NAME_NORMALIZED_HASH)>0 or position(case when octet_length(pp2_0.LAST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in pp2_0.LAST_NAME_NORMALIZED_HASH)>0 or position(case when octet_length(pp2_0.LAST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in pp2_0.LAST_NAME_NORMALIZED_HASH)>0) or (position(case when octet_length(pp2_0.FIRST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in pp2_0.FIRST_NAME_NORMALIZED_HASH)>0 or position(case when octet_length(pp2_0.FIRST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in pp2_0.FIRST_NAME_NORMALIZED_HASH)>0 or position(case when octet_length(pp2_0.FIRST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in pp2_0.FIRST_NAME_NORMALIZED_HASH)>0) or lower(pp2_0.ALIAS) like (('%'||lower(?))||'%') escape '\')))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- x'c2c4e43917d54a069120df7701a89051', x'f7b75bc2680e3491c525e0f8a4c940d2', x'35c96b208d2146a4b1c14f6c7b5cd5f0', x'bfee7863398860e0753c4f7f6b30d55c', 'p', '001', 'p001', x'2a148cef5d3dd8ac626dfc0b5893031d', x'd38d37465d6da152dfdf53decb8e575f', x'b23333edba9eb0749e5142871f074fa1', x'1cb8ece3dab41d2647d846049656d6a1', x'bf334a15a078724364a175b4aa167a3f', x'55bc3883ee134caf2e7a67df9d25fe3e', x'2a148cef5d3dd8ac626dfc0b5893031d', x'675fb64a97d4125cf0014fbe58f2a008', x'b23333edba9eb0749e5142871f074fa1', x'ef97672f9428a4dc036e3f94b6b4ee08', x'bf334a15a078724364a175b4aa167a3f', x'161f89f399417b62d404b8a8a6b19a87', 'P-001'
 sql, executed 1x:
   select pcpi1_0.{45 columns}
@@ -714,7 +714,7 @@ sql, executed 1x:
   from PROBAND pi2_0
   left join PROBAND_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=pi2_0.PERSON_PARTICULARS_FK
   where (((position(case when octet_length(pp2_0.LAST_NAME_HASH) % 16 = 0 then ? else ? end in pp2_0.LAST_NAME_HASH)=1 or position(case when octet_length(pp2_0.LAST_NAME_HASH) % 16 = 0 then ? else ? end in pp2_0.LAST_NAME_HASH)=1 or position(case when octet_length(pp2_0.LAST_NAME_HASH) % 16 = 0 then ? else ? end in pp2_0.LAST_NAME_HASH)=1 or position(case when octet_length(pp2_0.LAST_NAME_HASH) % 16 = 0 then ? else ? end in pp2_0.LAST_NAME_HASH)>0) or (pp2_0.ALIAS_NORMALIZED=?) or (position(case when octet_length(pp2_0.LAST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in pp2_0.LAST_NAME_NORMALIZED_HASH)>0) or (position(case when octet_length(pp2_0.FIRST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in pp2_0.FIRST_NAME_NORMALIZED_HASH)>0) or lower(pp2_0.ALIAS) like (('%'||lower(?))||'%') escape '\')))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- x'c2c4e43917d54a069120df7701a89051', x'f7b75bc2680e3491c525e0f8a4c940d2', x'c9113a12334293d7bb9aacdd8cded00d', x'da549e0711f3e31ec8bcc785a6c386c7', x'61d32f738961a5d9f2b3c40269152824', x'25812e58c6c8dfe5f63a4ad71a61c21d', x'85d4b3308c2c40558959d2599a7f8bc3', x'90835e5d00b06f4502a57085c1ba68b4', '12', x'85d4b3308c2c40558959d2599a7f8bc3', x'5b465daf393452c1f1adb0478e400ec5', x'85d4b3308c2c40558959d2599a7f8bc3', x'97f7d0faf37ec9e0a063d3e8c2b7ed98', '12'
 
 == filterNames: proband, blank
@@ -735,7 +735,7 @@ sql, executed 1x:
   from PROBAND pi2_0
   left join PROBAND_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=pi2_0.PERSON_PARTICULARS_FK
   where (((position(case when octet_length(pp2_0.LAST_NAME_HASH) % 16 = 0 then ? else ? end in pp2_0.LAST_NAME_HASH)=1) or (pp2_0.ALIAS_NORMALIZED=?) or lower(pp2_0.ALIAS) like (('%'||lower(?))||'%') escape '\')))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- x'c2c4e43917d54a069120df7701a89051', x'f7b75bc2680e3491c525e0f8a4c940d2', '', ' '
 
 == filterNames: proband, date of birth
@@ -756,7 +756,7 @@ sql, executed 1x:
   from PROBAND pi2_0
   left join PROBAND_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=pi2_0.PERSON_PARTICULARS_FK
   where ((position(case when octet_length(pp2_0.DATE_OF_BIRTH_HASH) % 16 = 0 then ? else ? end in pp2_0.DATE_OF_BIRTH_HASH)=1 or position(case when octet_length(pp2_0.DATE_OF_BIRTH_HASH) % 16 = 0 then ? else ? end in pp2_0.DATE_OF_BIRTH_HASH)=1 or position(case when octet_length(pp2_0.DATE_OF_BIRTH_HASH) % 16 = 0 then ? else ? end in pp2_0.DATE_OF_BIRTH_HASH)>0)))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- x'c2c4e43917d54a069120df7701a89051', x'a72be081d4d9e0756f39f36c945ccb95', x'2156d306d574f2558745cfe406dd28ee', x'81f7aa1dd790b39264330e80a15b99bc', x'd143f8cdcd115bb59803932fb8c92465', x'f329444463fa7b32db9d3857c81ce1a9'
 sql, executed 1x:
   select pcpi1_0.{45 columns}
@@ -782,7 +782,7 @@ sql, executed 1x:
   from PROBAND pi2_0
   left join PROBAND_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=pi2_0.PERSON_PARTICULARS_FK
   where ((position(case when octet_length(pp2_0.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in pp2_0.FIRST_NAME_HASH)=1 or position(case when octet_length(pp2_0.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in pp2_0.FIRST_NAME_HASH)=1 or position(case when octet_length(pp2_0.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in pp2_0.FIRST_NAME_HASH)>0)))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- x'c2c4e43917d54a069120df7701a89051', x'7bdd0bbd602d4006bc4fd1a982b6070f', x'99b0682ce2adbbd70f2b50896d1ea59d', x'dafc14b2ad2670401366eacf706a5466', x'78b129fd4cd2ecc57eb371ecae9e4093', x'54fc25b93f606bd66438c39d5caeb0bd'
 
 == filterNames: proband, date and time
@@ -803,7 +803,7 @@ sql, executed 1x:
   from PROBAND pi2_0
   left join PROBAND_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=pi2_0.PERSON_PARTICULARS_FK
   where ((position(case when octet_length(pp2_0.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in pp2_0.FIRST_NAME_HASH)=1 or position(case when octet_length(pp2_0.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in pp2_0.FIRST_NAME_HASH)=1 or position(case when octet_length(pp2_0.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in pp2_0.FIRST_NAME_HASH)>0 or position(case when octet_length(pp2_0.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in pp2_0.FIRST_NAME_HASH)=1)))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- x'c2c4e43917d54a069120df7701a89051', x'7bdd0bbd602d4006bc4fd1a982b6070f', x'634f9998180bfcd9659cbb4bbf11b931', x'af11705eee449b62b5aab104d821f349', x'fb1f511e74c08cf1fcb97bac70a96bcf', x'ecf356080abdab7ee5be8a65dfccb0ab', x'74a53b9c85f26455f2df4c07ddf6f328', x'7e19725c1cc3deed9c7bc6f013bfa80f'
 
 == filterNames: proband, address
@@ -824,7 +824,7 @@ sql, executed 1x:
   from PROBAND pi2_0
   left join PROBAND_ADDRESS a1_0 on pi2_0.ID=a1_0.PROBAND_FK
   where ((position(case when octet_length(a1_0.ZIP_CODE_HASH) % 16 = 0 then ? else ? end in a1_0.ZIP_CODE_HASH)=1 or position(case when octet_length(a1_0.ZIP_CODE_HASH) % 16 = 0 then ? else ? end in a1_0.ZIP_CODE_HASH)=1 or position(case when octet_length(a1_0.ZIP_CODE_HASH) % 16 = 0 then ? else ? end in a1_0.ZIP_CODE_HASH)=1 or position(case when octet_length(a1_0.ZIP_CODE_HASH) % 16 = 0 then ? else ? end in a1_0.ZIP_CODE_HASH)>0)))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- x'c2c4e43917d54a069120df7701a89051', x'2de363e90b0cffc9a4e8b998cc4007a9', x'1b4d09e0240e823af38a19f6e8a5eacb', x'64242e48b94b746edc7d0505739c60a7', x'6c8bbcfb834a4e0e97fcccc97d7a1964', x'edb576addc4b29a2f715740ef1e8b869', x'077a66e6003342e0942f44d983d07d7b', x'3b7b76a251e074f7b1d1bd39965d2f26'
 
 == filterNames: organisation
@@ -845,7 +845,7 @@ sql, executed 1x:
   from STAFF si2_0
   left join ORGANISATION_CONTACT_PARTICULARS op2_0 on op2_0.ID=si2_0.ORGANISATION_PARTICULARS_FK
   where (lower(op2_0.ORGANISATION_NAME) like (('%'||lower(?))||'%') escape '\'))
-  order by si1_0.ID
+  order by (si1_0.ID+0)
   -- 'Vienna'
 sql, executed 1x:
   select ocpi1_0.{4 columns}
@@ -871,7 +871,7 @@ sql, executed 1x:
   from PROBAND pi2_0
   left join ANIMAL_CONTACT_PARTICULARS ap2_0 on ap2_0.ID=pi2_0.ANIMAL_PARTICULARS_FK
   where ((lower(ap2_0.ANIMAL_NAME) like (('%'||lower(?))||'%') escape '\' or lower(ap2_0.ALIAS) like (('%'||lower(?))||'%') escape '\')))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- 't-0', 't-0'
 sql, executed 1x:
   select acpi1_0.{12 columns}
@@ -897,7 +897,7 @@ sql, executed 1x:
   from STAFF si2_0
   left join PERSON_CONTACT_PARTICULARS pp2_0 on pp2_0.ID=si2_0.PERSON_PARTICULARS_FK
   where ((lower(pp2_0.LAST_NAME) like (('%'||lower(?))||'%') escape '\' or (pp2_0.LAST_NAME_NORMALIZED=?) or (pp2_0.FIRST_NAME_NORMALIZED=?) or lower(pp2_0.FIRST_NAME) like (('%'||lower(?))||'%') escape '\')))
-  order by si1_0.ID
+  order by (si1_0.ID+0)
   -- 'Doris', 'doris', 'doris', 'Doris'
 sql, executed 1x:
   select pcpi1_0.{22 columns}
@@ -925,7 +925,7 @@ sql, executed 1x:
   left join STAFF i2_0 on i2_0.ID=ui2_0.IDENTITY_FK
   left join PERSON_CONTACT_PARTICULARS pp1_0 on pp1_0.ID=i2_0.PERSON_PARTICULARS_FK
   where ((lower(pp1_0.LAST_NAME) like (('%'||lower(?))||'%') escape '\' or (pp1_0.LAST_NAME_NORMALIZED=?) or (pp1_0.FIRST_NAME_NORMALIZED=?) or lower(pp1_0.FIRST_NAME) like (('%'||lower(?))||'%') escape '\')))
-  order by ui1_0.ID
+  order by (ui1_0.ID+0)
   -- 'hub', 'hub', 'hub', 'hub'
 sql, executed 1x:
   select kpi1_0.{10 columns}
@@ -955,7 +955,7 @@ sql, executed 1x:
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   where (pi2_0.RATING=?))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- 999
 sql, executed 1x:
   select pcpi1_0.{45 columns}
@@ -979,7 +979,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (ti2_0.VERSION=?))
-  order by ti1_0.ID
+  order by (ti1_0.ID+0)
   -- 0
 
 == filterNumbers: Integer
@@ -998,7 +998,7 @@ sql, executed 1x:
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
   where (ifi2_0.MIN_SELECTIONS=?))
-  order by ifi1_0.ID
+  order by (ifi1_0.ID+0)
   -- 1
 
 == filterNumbers: int
@@ -1025,7 +1025,7 @@ sql, executed 1x:
   left join ICD_SYST s1_0 on s1_0.ID=c2_0.SYSTEMATICS_FK
   left join ICD_SYST_BLOCK b1_0 on s1_0.ID=b1_0.ICD_SYST_FK
   where (b1_0.LEVEL=?))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- 1
 
 == filterNumbers: Double
@@ -1044,7 +1044,7 @@ sql, executed 1x:
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
   where (ifi2_0.FLOAT_PRESET=?))
-  order by ifi1_0.ID
+  order by (ifi1_0.ID+0)
   -- 1.5
 
 == filterNumbers: Boolean
@@ -1063,7 +1063,7 @@ sql, executed 1x:
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
   where (ifi2_0.BOOLEAN_PRESET=?))
-  order by ifi1_0.ID
+  order by (ifi1_0.ID+0)
   -- true
 
 == filterNumbers: boolean
@@ -1082,7 +1082,7 @@ sql, executed 1x:
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   where (pi2_0.PERSON=?))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- false
 sql, executed 1x:
   select acpi1_0.{12 columns}
@@ -1109,7 +1109,7 @@ sql, executed 1x:
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   where (pi2_0.AUTO_DELETE_DEADLINE=?))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- 2026-06-10
 sql, executed 1x:
   select pcpi1_0.{45 columns}
@@ -1133,7 +1133,7 @@ sql, executed 1x:
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   where ((pi2_0.AUTO_DELETE_DEADLINE>=? and pi2_0.AUTO_DELETE_DEADLINE<=?)))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- 2026-06-10, 2026-06-10
 sql, executed 1x:
   select pcpi1_0.{45 columns}
@@ -1157,7 +1157,7 @@ sql, executed 1x:
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   where ((pi2_0.MODIFIED_TIMESTAMP>=? and pi2_0.MODIFIED_TIMESTAMP<=?)))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- 2026-01-03 00:00:00.000, 2026-01-03 23:59:59.999
 sql, executed 1x:
   select pcpi1_0.{45 columns}
@@ -1181,7 +1181,7 @@ sql, executed 1x:
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   where ((pi2_0.MODIFIED_TIMESTAMP>=? and pi2_0.MODIFIED_TIMESTAMP<=?)))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- 2026-01-03 08:00:00.000, 2026-01-03 09:00:00.000
 sql, executed 1x:
   select pcpi1_0.{45 columns}
@@ -1209,7 +1209,7 @@ sql, executed 1x:
   where ((extract(hour
   from ifi2_0.MIN_TIME)>=? and extract(hour
   from ifi2_0.MIN_TIME)<=?)))
-  order by ifi1_0.ID
+  order by (ifi1_0.ID+0)
   -- 10, 10
 
 == filterTimes: time, another hour
@@ -1232,7 +1232,7 @@ sql, executed 1x:
   where ((extract(hour
   from ifi2_0.MIN_TIME)>=? and extract(hour
   from ifi2_0.MIN_TIME)<=?)))
-  order by ifi1_0.ID
+  order by (ifi1_0.ID+0)
   -- 11, 11
 
 == filterTimes: time of a joined record
@@ -1259,7 +1259,7 @@ sql, executed 1x:
   where ((extract(hour
   from v1_0.TIME_VALUE)>=? and extract(hour
   from v1_0.TIME_VALUE)<=?)))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- 14, 14
 
 == filterTimes: no time
@@ -1281,7 +1281,7 @@ sql, executed 1x:
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   where ((pi2_0.MODIFIED_TIMESTAMP>=? and pi2_0.MODIFIED_TIMESTAMP<=?)))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- 2026-01-02 23:00:00.000, 2026-01-03 22:59:59.999
 sql, executed 1x:
   select pcpi1_0.{45 columns}
@@ -1305,7 +1305,7 @@ sql, executed 1x:
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   where (pi2_0.AUTO_DELETE_DEADLINE=?))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- 2026-01-03
 
 == filterTimes: timestamp in a time zone, 2026-01-03 08:00
@@ -1324,7 +1324,7 @@ sql, executed 1x:
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   where ((pi2_0.MODIFIED_TIMESTAMP>=? and pi2_0.MODIFIED_TIMESTAMP<=?)))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- 2026-01-03 07:00:00.000, 2026-01-03 08:00:00.000
 sql, executed 1x:
   select pcpi1_0.{45 columns}
@@ -1348,7 +1348,7 @@ sql, executed 1x:
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   where ((pi2_0.AUTO_DELETE_DEADLINE>=? and pi2_0.AUTO_DELETE_DEADLINE<=?)))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- 2026-01-03, 2026-01-03
 
 == filterTimes: no date
@@ -1370,7 +1370,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (lower(ti2_0.NAME) like (('%'||lower(?))||'%') escape '\'))
-  order by ti1_0.ID
+  order by (ti1_0.ID+0)
   -- 't-o'
 
 == filters: two
@@ -1389,7 +1389,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (lower(ti2_0.NAME) like (('%'||lower(?))||'%') escape '\' and ti2_0.DEPARTMENT_FK=?))
-  order by ti1_0.ID
+  order by (ti1_0.ID+0)
   -- 'trial', 101
 
 == filters: with the name of the module
@@ -1411,7 +1411,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (ti2_0.DEPARTMENT_FK=?) and (lower(ti2_0.NAME) like (('%'||lower(?))||'%') escape '\'))
-  order by ti1_0.ID
+  order by (ti1_0.ID+0)
   -- 101, 'o'
 
 == filters: with sets
@@ -1434,7 +1434,7 @@ sql, executed 1x:
   where (ti2_0.ID=?) and (lower(ti2_0.NAME) like (('%'||lower(?))||'%') escape '\') union select distinct ti3_0.ID
   from TRIAL ti3_0
   where (ti3_0.ID=?) and (lower(ti3_0.NAME) like (('%'||lower(?))||'%') escape '\'))
-  order by ti1_0.ID
+  order by (ti1_0.ID+0)
   -- 321, 'o', 322, 'o'
 
 == filters: path of a term too
@@ -1457,7 +1457,7 @@ sql, executed 1x:
   left join PROBAND_LIST_ENTRY tp1_0 on pi2_0.ID=tp1_0.PROBAND_FK
   left join PROBAND_GROUP g1_0 on g1_0.ID=tp1_0.GROUP_FK
   where (tp1_0.TRIAL_FK=?) and (lower(g1_0.TOKEN) like (('%'||lower(?))||'%') escape '\'))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- 321, 'a'
 sql, executed 1x:
   select pcpi1_0.{45 columns}
@@ -1477,7 +1477,7 @@ sql, executed 1x:
   where (iv1_0.INQUIRY_FK=? and cast(exists (select 1
   from input_field_value_selection _i
   where _i.INPUT_FIELD_VALUES_FK = iv1_0.VALUE_FK and _i.SELECTION_VALUES_FK = ?) as boolean)))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- 7022, 7013
 sql, executed 1x:
   select pcpi1_0.{45 columns}
@@ -1497,7 +1497,7 @@ sql, executed 1x:
   left join INPUT_FIELD_VALUE v1_0 on v1_0.ID=iv1_0.VALUE_FK
   left join input_field_value_selection sv1_0 on v1_0.ID=sv1_0.INPUT_FIELD_VALUES_FK
   where (sv1_0.SELECTION_VALUES_FK=? or v1_0.FLOAT_VALUE>?))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- 7011, 75.0
 sql, executed 1x:
   select pcpi1_0.{45 columns}
@@ -1517,7 +1517,7 @@ sql, executed 1x:
   where (cast(exists (select 1
   from input_field_value_selection _i
   where _i.INPUT_FIELD_VALUES_FK = iv1_0.VALUE_FK and _i.SELECTION_VALUES_FK = ?) as boolean) or iv1_0.INQUIRY_FK=?))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- 7011, 7023
 sql, executed 1x:
   select pcpi1_0.{45 columns}
@@ -1537,7 +1537,7 @@ sql, executed 1x:
   left join INPUT_FIELD_VALUE v1_0 on v1_0.ID=iv1_0.VALUE_FK
   left join input_field_value_selection sv1_0 on v1_0.ID=sv1_0.INPUT_FIELD_VALUES_FK
   where (sv1_0.SELECTION_VALUES_FK<>? and sv1_0.SELECTION_VALUES_FK<>?))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- 7013, 7011
 
 == items: one of two items
@@ -1552,7 +1552,7 @@ sql, executed 1x:
   left join INPUT_FIELD_VALUE v1_0 on v1_0.ID=iv1_0.VALUE_FK
   left join input_field_value_selection sv1_0 on v1_0.ID=sv1_0.INPUT_FIELD_VALUES_FK
   where (sv1_0.SELECTION_VALUES_FK=? or sv1_0.SELECTION_VALUES_FK=?))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- 7013, 7011
 sql, executed 1x:
   select pcpi1_0.{45 columns}
@@ -1573,7 +1573,7 @@ sql, executed 1x:
   left join input_field_value_selection sv1_0 on v1_0.ID=sv1_0.INPUT_FIELD_VALUES_FK
   left join INPUT_FIELD_SELECTION_SET_VALUE sv1_1 on sv1_1.ID=sv1_0.SELECTION_VALUES_FK
   where (sv1_0.SELECTION_VALUES_FK=? and sv1_1.VALUE<>?))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- 7013, 'x'
 sql, executed 1x:
   select pcpi1_0.{45 columns}
@@ -1595,7 +1595,7 @@ sql, executed 1x:
   where _i.INPUT_FIELD_VALUES_FK = iv1_0.VALUE_FK and _i.SELECTION_VALUES_FK != ?) as boolean) and cast((select count(*)
   from input_field_value_selection _i
   where _i.INPUT_FIELD_VALUES_FK = iv1_0.VALUE_FK) as bigint)=?))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- 7013, 1
 sql, executed 1x:
   select pcpi1_0.{45 columns}
@@ -1615,7 +1615,7 @@ sql, executed 1x:
   where (iv1_0.INQUIRY_FK=? and cast((select count(*)
   from input_field_value_selection _i
   where _i.INPUT_FIELD_VALUES_FK = iv1_0.VALUE_FK) as bigint)<?))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- 7023, 1
 sql, executed 1x:
   select pcpi1_0.{45 columns}
@@ -1635,7 +1635,7 @@ sql, executed 1x:
   where (cast(not exists (select 1
   from input_field_value_selection _i
   where _i.INPUT_FIELD_VALUES_FK = iv1_0.VALUE_FK) as boolean)))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
 sql, executed 1x:
   select acpi1_0.{12 columns}
   from ANIMAL_CONTACT_PARTICULARS acpi1_0
@@ -1669,7 +1669,7 @@ sql, executed 1x:
   where (cast(exists (select 1
   from input_field_value_selection _i
   where _i.INPUT_FIELD_VALUES_FK = iv3_0.VALUE_FK and _i.SELECTION_VALUES_FK = ?) as boolean)))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- 7011
 sql, executed 1x:
   select pcpi1_0.{45 columns}
@@ -1687,7 +1687,7 @@ sql, executed 1x:
   from PROBAND pi2_0
   left join PROBAND_LIST_ENTRY tp1_0 on pi2_0.ID=tp1_0.PROBAND_FK
   where (tp1_0.TRIAL_FK=? and tp1_0.GROUP_FK is not null))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- 321
 sql, executed 1x:
   select acpi1_0.{12 columns}
@@ -1712,7 +1712,7 @@ sql, executed 1x:
   left join PROBAND_LIST_ENTRY_TAG_VALUE tv1_0 on tp1_0.ID=tv1_0.LIST_ENTRY_FK
   left join INPUT_FIELD_VALUE v1_0 on v1_0.ID=tv1_0.VALUE_FK
   where (tp1_0.TRIAL_FK=? and v1_0.TIMESTAMP_VALUE>?))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- 321, 2026-06-12 00:00:00.000
 sql, executed 1x:
   select pcpi1_0.{45 columns}
@@ -1731,7 +1731,7 @@ sql, executed 1x:
   left join TEAM_MEMBER m1_0 on ti2_0.ID=m1_0.TRIAL_FK
   left join PROBAND_LIST_ENTRY ple1_0 on ti2_0.ID=ple1_0.TRIAL_FK
   where (m1_0.STAFF_FK=? or ple1_0.PROBAND_FK=?))
-  order by ti1_0.ID
+  order by (ti1_0.ID+0)
   -- 141, 1001
 
 == joins: same path in each set
@@ -1747,7 +1747,7 @@ sql, executed 1x:
   from PROBAND pi3_0
   left join PROBAND_LIST_ENTRY tp2_0 on pi3_0.ID=tp2_0.PROBAND_FK
   where (tp2_0.TRIAL_FK=?))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- 321, 322
 sql, executed 1x:
   select pcpi1_0.{45 columns}
@@ -1773,7 +1773,7 @@ sql, executed 1x:
   from PROBAND pi2_0
   left join PROBAND_LIST_ENTRY tp1_0 on pi2_0.ID=tp1_0.PROBAND_FK
   where (tp1_0.TRIAL_FK<>?))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   offset ? rows
   fetch first ? rows only
   -- 0, 1, 2
@@ -1791,7 +1791,7 @@ sql, executed 1x:
   from INVENTORY ii1_0
   where ii1_0.ID in (select distinct ii2_0.ID
   from INVENTORY ii2_0)
-  order by ii1_0.ID
+  order by (ii1_0.ID+0)
 
 == modules: INVENTORY_DB, no terms
 count: 2
@@ -1806,7 +1806,7 @@ sql, executed 1x:
   from INVENTORY ii1_0
   where ii1_0.ID in (select distinct ii2_0.ID
   from INVENTORY ii2_0)
-  order by ii1_0.ID desc
+  order by (ii1_0.ID+0) desc
   offset ? rows
   fetch first ? rows only
   -- 1, 2
@@ -1827,7 +1827,7 @@ sql, executed 1x:
   from STAFF si1_0
   where si1_0.ID in (select distinct si2_0.ID
   from STAFF si2_0)
-  order by si1_0.ID
+  order by (si1_0.ID+0)
 sql, executed 1x:
   select ocpi1_0.{4 columns}
   from ORGANISATION_CONTACT_PARTICULARS ocpi1_0
@@ -1852,7 +1852,7 @@ sql, executed 1x:
   from STAFF si1_0
   where si1_0.ID in (select distinct si2_0.ID
   from STAFF si2_0)
-  order by si1_0.ID desc
+  order by (si1_0.ID+0) desc
   offset ? rows
   fetch first ? rows only
   -- 1, 2
@@ -1878,7 +1878,7 @@ sql, executed 1x:
   from COURSE ci1_0
   where ci1_0.ID in (select distinct ci2_0.ID
   from COURSE ci2_0)
-  order by ci1_0.ID
+  order by (ci1_0.ID+0)
 
 == modules: COURSE_DB, no terms
 count: 2
@@ -1893,7 +1893,7 @@ sql, executed 1x:
   from COURSE ci1_0
   where ci1_0.ID in (select distinct ci2_0.ID
   from COURSE ci2_0)
-  order by ci1_0.ID desc
+  order by (ci1_0.ID+0) desc
   offset ? rows
   fetch first ? rows only
   -- 1, 2
@@ -1914,7 +1914,7 @@ sql, executed 1x:
   from users ui1_0
   where ui1_0.ID in (select distinct ui2_0.ID
   from users ui2_0)
-  order by ui1_0.ID
+  order by (ui1_0.ID+0)
 sql, executed 1x:
   select kpi1_0.{10 columns}
   from KEY_PAIR kpi1_0
@@ -1942,7 +1942,7 @@ sql, executed 1x:
   from users ui1_0
   where ui1_0.ID in (select distinct ui2_0.ID
   from users ui2_0)
-  order by ui1_0.ID desc
+  order by (ui1_0.ID+0) desc
   offset ? rows
   fetch first ? rows only
   -- 1, 2
@@ -1974,7 +1974,7 @@ sql, executed 1x:
   from TRIAL ti1_0
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0)
-  order by ti1_0.ID
+  order by (ti1_0.ID+0)
 
 == modules: TRIAL_DB, no terms
 count: 2
@@ -1989,7 +1989,7 @@ sql, executed 1x:
   from TRIAL ti1_0
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0)
-  order by ti1_0.ID desc
+  order by (ti1_0.ID+0) desc
   offset ? rows
   fetch first ? rows only
   -- 1, 2
@@ -2010,7 +2010,7 @@ sql, executed 1x:
   from PROBAND pi1_0
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0)
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
 sql, executed 1x:
   select acpi1_0.{12 columns}
   from ANIMAL_CONTACT_PARTICULARS acpi1_0
@@ -2035,7 +2035,7 @@ sql, executed 1x:
   from PROBAND pi1_0
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0)
-  order by pi1_0.ID desc
+  order by (pi1_0.ID+0) desc
   offset ? rows
   fetch first ? rows only
   -- 1, 2
@@ -2066,7 +2066,7 @@ sql, executed 1x:
   from INPUT_FIELD ifi1_0
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0)
-  order by ifi1_0.ID
+  order by (ifi1_0.ID+0)
 
 == modules: INPUT_FIELD_DB, no terms
 count: 2
@@ -2081,7 +2081,7 @@ sql, executed 1x:
   from INPUT_FIELD ifi1_0
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0)
-  order by ifi1_0.ID desc
+  order by (ifi1_0.ID+0) desc
   offset ? rows
   fetch first ? rows only
   -- 1, 2
@@ -2102,7 +2102,7 @@ sql, executed 1x:
   from MASS_MAIL mmi1_0
   where mmi1_0.ID in (select distinct mmi2_0.ID
   from MASS_MAIL mmi2_0)
-  order by mmi1_0.ID
+  order by (mmi1_0.ID+0)
 
 == modules: MASS_MAIL_DB, no terms
 count: 2
@@ -2117,7 +2117,7 @@ sql, executed 1x:
   from MASS_MAIL mmi1_0
   where mmi1_0.ID in (select distinct mmi2_0.ID
   from MASS_MAIL mmi2_0)
-  order by mmi1_0.ID desc
+  order by (mmi1_0.ID+0) desc
   offset ? rows
   fetch first ? rows only
   -- 1, 2
@@ -2138,7 +2138,7 @@ sql, executed 1x:
   from DEPARTMENT di1_0
   where di1_0.ID in (select distinct di2_0.ID
   from DEPARTMENT di2_0)
-  order by di1_0.ID
+  order by (di1_0.ID+0)
 
 == modules: DEPARTMENT_DB, no terms
 count: 1
@@ -2153,7 +2153,7 @@ sql, executed 1x:
   from DEPARTMENT di1_0
   where di1_0.ID in (select distinct di2_0.ID
   from DEPARTMENT di2_0)
-  order by di1_0.ID desc
+  order by (di1_0.ID+0) desc
   offset ? rows
   fetch first ? rows only
   -- 1, 2
@@ -2182,7 +2182,7 @@ sql, executed 1x:
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   where (pi2_0.PERSON=?))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   offset ? rows
   fetch first ? rows only
   -- true, 0, 3
@@ -2208,7 +2208,7 @@ sql, executed 1x:
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   where (pi2_0.PERSON=?))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   offset ? rows
   fetch first ? rows only
   -- true, 3, 3
@@ -2234,7 +2234,7 @@ sql, executed 1x:
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   where (pi2_0.PERSON=?))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   offset ? rows
   fetch first ? rows only
   -- true, 30, 3
@@ -2255,7 +2255,7 @@ sql, executed 1x:
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   where (pi2_0.PERSON=?))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   offset ? rows
   -- true, 6
 sql, executed 1x:
@@ -2280,7 +2280,7 @@ sql, executed 1x:
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   where (pi2_0.PERSON=?))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   fetch first ? rows only
   -- true, 2
 sql, executed 1x:
@@ -2309,7 +2309,7 @@ sql, executed 1x:
   where (pi2_0.ID=?) union select distinct pi3_0.ID
   from PROBAND pi3_0
   where (pi3_0.ID>=?))
-  order by pi1_0.ID desc
+  order by (pi1_0.ID+0) desc
   offset ? rows
   fetch first ? rows only
   -- 1001, 1004, 1, 1
@@ -2328,7 +2328,7 @@ sql, executed 1x:
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   where (pi2_0.PERSON=?))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   offset ? rows
   fetch first ? rows only
   -- true, 0, 3
@@ -2349,7 +2349,7 @@ sql, executed 1x:
   where (pi2_0.ID=?) union select distinct pi3_0.ID
   from PROBAND pi3_0
   where (pi3_0.ID=?))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- 1001, 1004
 sql, executed 1x:
   select pcpi1_0.{45 columns}
@@ -2382,7 +2382,7 @@ sql, executed 1x:
   where (pi2_0.PERSON=?) intersect select distinct pi3_0.ID
   from PROBAND pi3_0
   where (pi3_0.ID>=?))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- true, 1004
 sql, executed 1x:
   select pcpi1_0.{45 columns}
@@ -2415,7 +2415,7 @@ sql, executed 1x:
   where (pi2_0.PERSON=?) except select distinct pi3_0.ID
   from PROBAND pi3_0
   where (pi3_0.ID>=?))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- true, 1004
 sql, executed 1x:
   select pcpi1_0.{45 columns}
@@ -2450,7 +2450,7 @@ sql, executed 1x:
   where (pi3_0.ID=? or pi3_0.ID=?)) union select distinct pi4_0.ID
   from PROBAND pi4_0
   where (pi4_0.ID=?))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- true, 1004, 1004, 1001, 1002
 sql, executed 1x:
   select pcpi1_0.{45 columns}
@@ -2493,7 +2493,7 @@ sql, executed 1x:
   where (pi3_0.ID=?)) union select distinct pi4_0.ID
   from PROBAND pi4_0
   where (pi4_0.ID=?))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- true, 1004, 1001
 sql, executed 1x:
   select pcpi1_0.{45 columns}
@@ -2514,7 +2514,7 @@ sql, executed 1x:
   where (pi3_0.ID=?) union select distinct pi4_0.ID
   from PROBAND pi4_0
   where (pi4_0.ID=?)))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- true, 1001, 1004
 sql, executed 1x:
   select pcpi1_0.{45 columns}
@@ -2551,7 +2551,7 @@ sql, executed 1x:
   where (pi3_0.ID=?)) intersect select distinct pi4_0.ID
   from PROBAND pi4_0
   where (pi4_0.ID<=?))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- true, 1001, 1004
 sql, executed 1x:
   select pcpi1_0.{45 columns}
@@ -2590,7 +2590,7 @@ sql, executed 1x:
   where (pi4_0.ID>=?) except select distinct pi5_0.ID
   from PROBAND pi5_0
   where (pi5_0.ID=?))))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- true, 1001, 1004, 1004
 sql, executed 1x:
   select pcpi1_0.{45 columns}
@@ -2627,7 +2627,7 @@ sql, executed 1x:
   where ((pi2_0.ID=? or pi2_0.ID=?)) union select distinct pi3_0.ID
   from PROBAND pi3_0
   where ((pi3_0.ID=?)))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- 1001, 1004, 1002
 sql, executed 1x:
   select pcpi1_0.{45 columns}
@@ -2665,7 +2665,7 @@ sql, executed 1x:
   from PROBAND pi2_0
   where (pi2_0.ID=?) union select distinct pi3_0.ID
   from PROBAND pi3_0)
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- 1001
 sql, executed 1x:
   select acpi1_0.{12 columns}
@@ -2732,7 +2732,7 @@ sql, executed 1x:
   where ii1_0.ID in (select distinct ii2_0.ID
   from INVENTORY ii2_0
   where (ii2_0.ID=?))
-  order by ii1_0.ID
+  order by (ii1_0.ID+0)
   -- 6041
 
 == sortColumns: INVENTORY_DB, maxOverlappingBookings
@@ -2918,7 +2918,7 @@ sql, executed 1x:
   where si1_0.ID in (select distinct si2_0.ID
   from STAFF si2_0
   where (si2_0.ID=?))
-  order by si1_0.ID
+  order by (si1_0.ID+0)
   -- 141
 sql, executed 1x:
   select pcpi1_0.{22 columns}
@@ -3071,7 +3071,7 @@ sql, executed 1x:
   where ci1_0.ID in (select distinct ci2_0.ID
   from COURSE ci2_0
   where (ci2_0.ID=?))
-  order by ci1_0.ID
+  order by (ci1_0.ID+0)
   -- 831
 
 == sortColumns: COURSE_DB, name
@@ -3223,7 +3223,7 @@ sql, executed 1x:
   where ti1_0.ID in (select distinct ti2_0.ID
   from TRIAL ti2_0
   where (ti2_0.ID=?))
-  order by ti1_0.ID
+  order by (ti1_0.ID+0)
   -- 321
 
 == sortColumns: TRIAL_DB, name
@@ -3366,7 +3366,7 @@ sql, executed 1x:
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   where (pi2_0.ID=?))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- 1001
 sql, executed 1x:
   select pcpi1_0.{45 columns}
@@ -3495,7 +3495,7 @@ sql, executed 1x:
   where ifi1_0.ID in (select distinct ifi2_0.ID
   from INPUT_FIELD ifi2_0
   where (ifi2_0.ID=?))
-  order by ifi1_0.ID
+  order by (ifi1_0.ID+0)
   -- 611
 
 == sortColumns: INPUT_FIELD_DB, localized
@@ -3658,7 +3658,7 @@ sql, executed 1x:
   where ui1_0.ID in (select distinct ui2_0.ID
   from users ui2_0
   where (ui2_0.ID=?))
-  order by ui1_0.ID
+  order by (ui1_0.ID+0)
   -- 121
 sql, executed 1x:
   select kpi1_0.{10 columns}
@@ -3812,7 +3812,7 @@ sql, executed 1x:
   where mmi1_0.ID in (select distinct mmi2_0.ID
   from MASS_MAIL mmi2_0
   where (mmi2_0.ID=?))
-  order by mmi1_0.ID
+  order by (mmi1_0.ID+0)
   -- 5412
 
 == sortColumns: MASS_MAIL_DB, locale
@@ -4024,7 +4024,7 @@ sql, executed 1x:
   where di1_0.ID in (select distinct di2_0.ID
   from DEPARTMENT di2_0
   where (di2_0.ID=?))
-  order by di1_0.ID
+  order by (di1_0.ID+0)
   -- 101
 
 == sortColumns: DEPARTMENT_DB, jobCount
@@ -4500,7 +4500,7 @@ sql, executed 1x:
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   where (pi2_0.PERSON=?))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- true
 sql, executed 1x:
   select pcpi1_0.{45 columns}
@@ -4631,7 +4631,7 @@ sql, executed 1x:
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   where (pi2_0.ID>=? and pi2_0.ID<=?))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- 1002, 1004
 sql, executed 1x:
   select pcpi1_0.{45 columns}
@@ -4660,7 +4660,7 @@ sql, executed 1x:
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   where (pi2_0.ID=? or pi2_0.ID=?))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- 1001, 1004
 sql, executed 1x:
   select pcpi1_0.{45 columns}
@@ -4689,7 +4689,7 @@ sql, executed 1x:
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   where (pi2_0.ID=? or pi2_0.ID=? and pi2_0.PERSON<>?))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- 1001, 1004, true
 sql, executed 1x:
   select pcpi1_0.{45 columns}
@@ -4718,7 +4718,7 @@ sql, executed 1x:
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   where ((pi2_0.ID=? or pi2_0.ID=?) and pi2_0.PERSON<>?))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- 1001, 1004, true
 
 == terms: brackets, count
@@ -4742,7 +4742,7 @@ sql, executed 1x:
   where pi1_0.ID in (select distinct pi2_0.ID
   from PROBAND pi2_0
   where (pi2_0.PERSON=? and (pi2_0.ID=? or pi2_0.ID=?)))
-  order by pi1_0.ID
+  order by (pi1_0.ID+0)
   -- true, 1001, 1004
 sql, executed 1x:
   select pcpi1_0.{45 columns}
