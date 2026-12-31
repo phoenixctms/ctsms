@@ -29,6 +29,7 @@ import org.phoenixctms.ctsms.util.CoreUtil;
 import org.phoenixctms.ctsms.util.DefaultSettings;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.OmittedFields;
+import org.phoenixctms.ctsms.util.ServiceExceptionCodes;
 import org.phoenixctms.ctsms.util.SettingCodes;
 import org.phoenixctms.ctsms.util.Settings;
 import org.phoenixctms.ctsms.util.Settings.Bundle;
@@ -168,7 +169,11 @@ public class ErrorLogger implements ThrowsAdvice {
 	public ErrorLogger() {
 	}
 
-	public void afterThrowing(Method method, Object[] args, Object target, Throwable ex) {
+	/**
+	 * The caller gets the same exception, except for an error of the database: its text can have the statement and the values of the row in it, and the pages and the REST API show
+	 * the text to the user. That one stays in the server log.
+	 */
+	public void afterThrowing(Method method, Object[] args, Object target, Throwable ex) throws ServiceException {
 		logLine(method, args, ex);
 		if (ex instanceof ServiceException) {
 			if (Settings.getBoolean(SettingCodes.ENABLE_SERVICE_EXCEPTION_LOGGER, Bundle.SETTINGS, DefaultSettings.ENABLE_SERVICE_EXCEPTION_LOGGER)
@@ -188,7 +193,12 @@ public class ErrorLogger implements ThrowsAdvice {
 				logError(method, args, ex, ExceptionType.OTHER);
 			}
 		}
+		// in the language of the user:
+		ServiceException databaseError = DatabaseErrors.isDatabaseError(ex) ? L10nUtil.initServiceException(ServiceExceptionCodes.DATABASE_ERROR) : null;
 		CoreUtil.clearUserContext();
+		if (databaseError != null) {
+			throw databaseError;
+		}
 	}
 
 	/**
@@ -308,15 +318,16 @@ public class ErrorLogger implements ThrowsAdvice {
 			}
 		}
 		if (ex != null) {
+			boolean databaseError = DatabaseErrors.isDatabaseError(ex);
 			String message = ex.getMessage();
-			String logMessage = L10nUtil.getLogMessage(ex);
+			String logMessage = databaseError ? DatabaseErrors.getDescription(ex) : L10nUtil.getLogMessage(ex);
 			try {
 				// a longer one would not be stored, and the error with it
 				error.setMessage(logMessage != null ? CommonUtil.clipString(logMessage, MAX_MESSAGE_LENGTH) : null);
 			} catch (Exception e) {
 			}
 			try {
-				String stackTrace = CoreUtil.getStackTrace(ex);
+				String stackTrace = databaseError ? DatabaseErrors.getStackTrace(ex) : CoreUtil.getStackTrace(ex);
 				if (message != null && !message.equals(logMessage)) {
 					// the stack trace starts with the exception and its message
 					stackTrace = stackTrace.replace(message, logMessage);
