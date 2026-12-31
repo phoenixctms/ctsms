@@ -41,7 +41,7 @@
             </basic>
 #end
 ##
-##  The column is at the entity (renderJoinColumn): Hibernate 7 does not read the name of the foreign key here.
+##  The column is at the entity (renderJoinColumn, renderKeyColumn): Hibernate 7 does not read the name of the foreign key here.
 ##
 #macro (renderManyToOne $sourceEnd $otherEnd)
             <many-to-one name="$otherEnd.name" target-entity="$otherEnd.type.fullyQualifiedEntityImplementationName" fetch="#renderFetch($otherEnd)" fetch-mode="$stringUtils.upperCase($otherEnd.outerJoin)">
@@ -53,6 +53,14 @@
             <join-column name="$otherEnd.columnName" nullable="#if ($otherEnd.required)false#{else}true#end"#if ($sourceEnd.one2One && $otherEnd.unique) unique="true"#end#if ($generateDatabaseDependentCode) column-definition="$otherEnd.sqlType"#end/>
 #if ($generateDatabaseDependentCode)
             <foreign-key name="$otherEnd.foreignKeyConstraintName"/>
+#end
+        </association-override>
+#end
+#macro (renderKeyColumn $sourceEnd $otherEnd)
+        <association-override name="$otherEnd.name">
+            <join-column name="$sourceEnd.columnName"#if ($generateDatabaseDependentCode) column-definition="$sourceEnd.sqlType"#end/>
+#if ($generateDatabaseDependentCode)
+            <foreign-key name="$sourceEnd.foreignKeyConstraintName"/>
 #end
         </association-override>
 #end
@@ -73,11 +81,8 @@
             <one-to-many name="$otherEnd.name" target-entity="$otherEnd.type.fullyQualifiedEntityImplementationName" fetch="#renderFetch($otherEnd)" fetch-mode="$stringUtils.upperCase($otherEnd.outerJoin)" mapped-by="$sourceEnd.name" optimistic-lock="true" classification="$stringUtils.upperCase($otherEnd.collectionType)">
 #else
             <one-to-many name="$otherEnd.name" target-entity="$otherEnd.type.fullyQualifiedEntityImplementationName" fetch="#renderFetch($otherEnd)" fetch-mode="$stringUtils.upperCase($otherEnd.outerJoin)" classification="$stringUtils.upperCase($otherEnd.collectionType)">
-                <join-column name="$sourceEnd.columnName"#if ($generateDatabaseDependentCode) column-definition="$sourceEnd.sqlType"#end>
-#if ($generateDatabaseDependentCode)
-                    <foreign-key name="$sourceEnd.foreignKeyConstraintName"/>
-#end
-                </join-column>
+                <!-- without it a join table -->
+                <join-column name="$sourceEnd.columnName"#if ($generateDatabaseDependentCode) column-definition="$sourceEnd.sqlType"#end/>
 #end
 #renderCascade($otherEnd)
             </one-to-many>

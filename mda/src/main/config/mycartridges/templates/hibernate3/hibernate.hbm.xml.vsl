@@ -88,6 +88,8 @@
 #renderJoinColumn($sourceEnd $otherEnd)
 #elseif ($sourceEnd.one2One && ($sourceEnd.one2OnePrimary || !$sourceEnd.navigable))
 #renderJoinColumn($sourceEnd $otherEnd)
+#elseif ($sourceEnd.one2Many && !$otherEnd.hibernateInverse)
+#renderKeyColumn($sourceEnd $otherEnd)
 #end
 #end
 #end
