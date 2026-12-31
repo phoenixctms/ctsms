@@ -31,9 +31,9 @@
 #set ($otherEnd = $sourceEnd.otherEnd)
 #if ($otherEnd.navigable && !$otherEnd.transient)
 #if ($sourceEnd.many2One && !$sourceEnd.identifiersPresent)
-#renderManyToOne($otherEnd)
+#renderManyToOne($sourceEnd $otherEnd)
 #elseif ($sourceEnd.one2One && ($sourceEnd.one2OnePrimary || !$sourceEnd.navigable))
-#renderManyToOne($otherEnd)
+#renderManyToOne($sourceEnd $otherEnd)
 #end
 #end
 #end

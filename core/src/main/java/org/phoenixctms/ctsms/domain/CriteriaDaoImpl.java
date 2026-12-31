@@ -191,7 +191,7 @@ public class CriteriaDaoImpl
 		if (criterions.size() > 0) {
 			criterions = new ArrayList(criterions); //prevent changing VO
 			this.getCriterionDao().criterionInstantVOToEntityCollection(criterions);
-			criteria.setCriterions(criterions);
+			criteria.setCriterions(new LinkedHashSet<Criterion>(criterions));
 		}
 		return criteria;
 	}

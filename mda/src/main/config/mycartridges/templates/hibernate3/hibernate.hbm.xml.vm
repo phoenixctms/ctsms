@@ -40,9 +40,9 @@
 #end
             </basic>
 #end
-#macro (renderManyToOne $otherEnd)
+#macro (renderManyToOne $sourceEnd $otherEnd)
             <many-to-one name="$otherEnd.name" target-entity="$otherEnd.type.fullyQualifiedEntityImplementationName" fetch="#renderFetch($otherEnd)" fetch-mode="$stringUtils.upperCase($otherEnd.outerJoin)">
-                <join-column name="$otherEnd.columnName" nullable="#if ($otherEnd.required)false#{else}true#end"#if ($otherEnd.unique) unique="true"#end#if ($generateDatabaseDependentCode) column-definition="$otherEnd.sqlType"#end/>
+                <join-column name="$otherEnd.columnName" nullable="#if ($otherEnd.required)false#{else}true#end"#if ($sourceEnd.one2One && $otherEnd.unique) unique="true"#end#if ($generateDatabaseDependentCode) column-definition="$otherEnd.sqlType"#end/>
 #if ($generateDatabaseDependentCode)
                 <foreign-key name="$otherEnd.foreignKeyConstraintName"/>
 #end
