@@ -32,7 +32,7 @@ import org.phoenixctms.ctsms.web.jersey.resource.ResourceUtils;
 import org.phoenixctms.ctsms.web.jersey.wrapper.EcrfFieldValuesOutVOPage;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 
-import com.sun.jersey.multipart.FormDataMultiPart;
+import org.glassfish.jersey.media.multipart.FormDataMultiPart;
 
 import io.swagger.annotations.Api;
 

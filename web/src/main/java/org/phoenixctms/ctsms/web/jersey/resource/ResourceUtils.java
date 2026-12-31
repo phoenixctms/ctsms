@@ -8,12 +8,15 @@ import java.nio.charset.StandardCharsets;
 import java.text.MessageFormat;
 import java.util.Date;
 import java.util.List;
+import java.util.regex.Pattern;
 
 import javax.ws.rs.Path;
 import javax.ws.rs.core.HttpHeaders;
+import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.Response.ResponseBuilder;
+import javax.ws.rs.core.UriInfo;
 
 import org.phoenixctms.ctsms.exception.AuthorisationException;
 import org.phoenixctms.ctsms.util.AssociationPath;
@@ -24,7 +27,7 @@ import org.phoenixctms.ctsms.vo.MimeTypeVO;
 import org.phoenixctms.ctsms.web.util.Messages;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 
-import com.sun.jersey.core.header.ContentDisposition;
+import org.glassfish.jersey.media.multipart.ContentDisposition;
 
 public final class ResourceUtils {
 
@@ -38,6 +41,7 @@ public final class ResourceUtils {
 	private static final MethodTransfilter RESOURCE_METHOD_TRANSFILTER = MethodTransfilter.DEFAULT_TRANSFILTER;
 	private static final String CONTENT_DISPOSITION = "Content-Disposition";
 	private static final String X_CONTENT_TYPE_OPTIONS = "X-Content-Type-Options";
+	private static final Pattern ESCAPED_FILE_NAME_CHAR_REGEXP = Pattern.compile("\\\\([\"\\\\])");
 
 	// an image or file that is stored with its record:
 	public static Response getFileContentResponse(byte[] datas, MimeTypeVO contentType, Long fileSize) {
@@ -93,6 +97,14 @@ public final class ResourceUtils {
 
 	public static String getUploadFileName(ContentDisposition contentDisposition) {
 		String fileName = contentDisposition != null ? contentDisposition.getFileName() : null;
+		if (fileName != null) {
+			if (contentDisposition.getParameters().containsKey("filename*")) {
+				// sent with its charset (RFC 5987) and decoded already:
+				return fileName;
+			}
+			// ContentDisposition returns quotes and backslashes escaped:
+			fileName = ESCAPED_FILE_NAME_CHAR_REGEXP.matcher(fileName).replaceAll("$1");
+		}
 		if (fileName == null || !StandardCharsets.ISO_8859_1.newEncoder().canEncode(fileName)) {
 			return fileName;
 		}
@@ -126,6 +138,13 @@ public final class ResourceUtils {
 
 	public static String getQueryParamValue(String parameter, MultivaluedMap<String, String> queryParameters) {
 		return getQueryParamValue(queryParameters.get(parameter));
+	}
+
+	/**
+	 * The decoded query parameters, to take values out of them: those of the UriInfo cannot be changed.
+	 */
+	public static MultivaluedMap<String, String> getQueryParameters(UriInfo uriInfo) {
+		return new MultivaluedHashMap<String, String>(uriInfo.getQueryParameters(true));
 	}
 
 	public static String popQueryParamValue(String parameter, MultivaluedMap<String, String> queryParameters) {

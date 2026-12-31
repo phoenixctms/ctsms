@@ -28,6 +28,9 @@ import javax.ws.rs.core.Response;
 import javax.ws.rs.core.UriInfo;
 
 import org.apache.commons.lang3.ClassUtils;
+import org.glassfish.jersey.server.model.Parameter;
+import org.glassfish.jersey.server.model.Resource;
+import org.glassfish.jersey.server.model.ResourceMethod;
 import org.phoenixctms.ctsms.util.AssociationPath;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.MethodTransfilter;
@@ -36,7 +39,7 @@ import org.phoenixctms.ctsms.vo.FilePDFVO;
 import org.phoenixctms.ctsms.vo.PSFVO;
 import org.phoenixctms.ctsms.web.jersey.compare.ResourceClassComparator;
 import org.phoenixctms.ctsms.web.jersey.compare.ResourceMethodComparator;
-import org.phoenixctms.ctsms.web.jersey.compare.SubResourceMethodComparator;
+import org.phoenixctms.ctsms.web.jersey.compare.ResourcePathComparator;
 import org.phoenixctms.ctsms.web.jersey.index.CompleteIndex;
 import org.phoenixctms.ctsms.web.jersey.index.CourseListIndex;
 import org.phoenixctms.ctsms.web.jersey.index.IndexBase;
@@ -73,11 +76,6 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
-import com.sun.jersey.api.model.AbstractResource;
-import com.sun.jersey.api.model.AbstractResourceMethod;
-import com.sun.jersey.api.model.AbstractSubResourceMethod;
-import com.sun.jersey.api.model.Parameter;
-import com.sun.jersey.server.impl.modelapi.annotation.IntrospectionModeller;
 
 @Path("/")
 public final class IndexResource {
@@ -108,11 +106,11 @@ public final class IndexResource {
 	private final static String JS_PAGE_ROWS_FIELD = "rows";
 	private final static String JS_PAGE_JS_ROWS_FIELD = "js_rows";
 	private final static Comparator<Class<?>> RESOURCE_CLASS_COMPARATOR = new ResourceClassComparator();
-	private final static Comparator<AbstractResourceMethod> RESOURCE_METHOD_COMPARATOR = new ResourceMethodComparator();
-	private final static Comparator<AbstractSubResourceMethod> SUB_RESOURCE_METHOD_COMPARATOR = new SubResourceMethodComparator();
+	private final static Comparator<ResourceMethod> RESOURCE_METHOD_COMPARATOR = new ResourceMethodComparator();
+	private final static Comparator<Resource> RESOURCE_PATH_COMPARATOR = new ResourcePathComparator();
 	private final static MethodTransfilter VO_METHOD_TRANSFILTER = MethodTransfilter.getVoMethodTransfilter(false);
 
-	private static void addResource(JsonObject resourcesNode, String uriPrefix, AbstractResourceMethod method, String path) throws Exception {
+	private static void addResource(JsonObject resourcesNode, String uriPrefix, ResourceMethod method, String path) throws Exception {
 		if (resourcesNode.get(uriPrefix) == null) {
 			JsonObject resourceNode = new JsonObject();
 			resourceNode.addProperty(JS_PATH_FIELD, path);
@@ -121,33 +119,33 @@ public final class IndexResource {
 		}
 		JsonObject methodNode = new JsonObject();
 		methodNode.addProperty(JS_VERB_FIELD, method.getHttpMethod());
-		if (method.areInputTypesDeclared()) {
-			if (method.getSupportedInputTypes().contains(MediaType.valueOf(MediaType.APPLICATION_JSON))) {
-				Iterator<Parameter> it = method.getParameters().iterator();
+		if (!method.getConsumedTypes().isEmpty()) {
+			if (method.getConsumedTypes().contains(MediaType.valueOf(MediaType.APPLICATION_JSON))) {
+				Iterator<Parameter> it = method.getInvocable().getParameters().iterator();
 				while (it.hasNext()) {
 					Parameter parameter = it.next();
 					if (!parameter.isQualified()) {
-						methodNode.add(JS_IN_VO_FIELD, createVOInputTypeNode(parameter.getParameterClass(), parameter.getParameterType()));
+						methodNode.add(JS_IN_VO_FIELD, createVOInputTypeNode(parameter.getRawType(), parameter.getType()));
 						// first only:
 						break;
 					}
 				}
 			} else {
-				methodNode.add(JS_CONSUMES_FIELD, createMediaTypeNode(method.getSupportedInputTypes()));
+				methodNode.add(JS_CONSUMES_FIELD, createMediaTypeNode(method.getConsumedTypes()));
 			}
 		}
 		LinkedHashSet<NamedParameter> queryParams = new LinkedHashSet<NamedParameter>();
 		boolean hasUriInfo = false;
-		Iterator<Parameter> it = method.getParameters().iterator();
+		Iterator<Parameter> it = method.getInvocable().getParameters().iterator();
 		while (it.hasNext()) {
 			Parameter parameter = it.next();
-			hasUriInfo |= UriInfo.class.isAssignableFrom(parameter.getParameterClass());
+			hasUriInfo |= UriInfo.class.isAssignableFrom(parameter.getRawType());
 			if (parameter.isAnnotationPresent(QueryParam.class)) {
-				queryParams.add(new NamedParameter(parameter.getAnnotation(QueryParam.class).value(), parameter.getParameterClass()));
+				queryParams.add(new NamedParameter(parameter.getAnnotation(QueryParam.class).value(), parameter.getRawType()));
 			}
 		}
-		Class<?> returnType = method.getReturnType();
-		if (method.areOutputTypesDeclared() && !Response.class.isAssignableFrom(returnType)) {
+		Class<?> returnType = method.getInvocable().getRawResponseType();
+		if (!method.getProducedTypes().isEmpty() && !Response.class.isAssignableFrom(returnType)) {
 			JsonElement returnTypeNode;
 			if (IndexBase.class.isAssignableFrom(returnType)) {
 				if (CourseListIndex.class.equals(returnType)) {
@@ -179,13 +177,13 @@ public final class IndexResource {
 				methodNode.add(JS_OUT_VO_FIELD, returnTypeNode);
 			} else if (JsValuesOutVOPage.class.isAssignableFrom(returnType)) {
 				try {
-					returnType = (Class<?>) ((ParameterizedType) method.getGenericReturnType()).getActualTypeArguments()[0];
+					returnType = (Class<?>) ((ParameterizedType) method.getInvocable().getResponseType()).getActualTypeArguments()[0];
 				} catch (Exception e) {
 					returnType = Object.class;
 				}
 				Class<?> jsValuesReturnType;
 				try {
-					jsValuesReturnType = (Class<?>) ((ParameterizedType) method.getGenericReturnType()).getActualTypeArguments()[1];
+					jsValuesReturnType = (Class<?>) ((ParameterizedType) method.getInvocable().getResponseType()).getActualTypeArguments()[1];
 				} catch (Exception e) {
 					jsValuesReturnType = Object.class;
 				}
@@ -199,7 +197,7 @@ public final class IndexResource {
 				methodNode.add(JS_OUT_VO_FIELD, returnTypeNode);
 			} else if (Page.class.isAssignableFrom(returnType)) {
 				try {
-					returnType = (Class<?>) ((ParameterizedType) method.getGenericReturnType()).getActualTypeArguments()[0];
+					returnType = (Class<?>) ((ParameterizedType) method.getInvocable().getResponseType()).getActualTypeArguments()[0];
 				} catch (Exception e) {
 					returnType = Object.class;
 				}
@@ -208,7 +206,7 @@ public final class IndexResource {
 				methodNode.add(JS_QUERY_PARAMS_FIELD, createQueryParameterNode(queryParams));
 				methodNode.add(JS_OUT_VO_FIELD, returnTypeNode);
 			} else {
-				returnTypeNode = createVOReturnTypeNode(returnType, method.getGenericReturnType());
+				returnTypeNode = createVOReturnTypeNode(returnType, method.getInvocable().getResponseType());
 				if (FilePDFVO.class.equals(returnType)) {
 					queryParams.addAll(PSFUriPart.SLURPED_QUERY_PARAMETERS);
 				}
@@ -222,9 +220,18 @@ public final class IndexResource {
 			if (queryParams.size() > 0) {
 				methodNode.add(JS_QUERY_PARAMS_FIELD, createQueryParameterNode(queryParams));
 			}
-			methodNode.add(JS_PRODUCES_FIELD, createMediaTypeNode(method.getSupportedOutputTypes()));
+			methodNode.add(JS_PRODUCES_FIELD, createMediaTypeNode(method.getProducedTypes().isEmpty() ? Collections.singletonList(MediaType.WILDCARD_TYPE) : method.getProducedTypes()));
 		}
 		resourcesNode.getAsJsonObject(uriPrefix).getAsJsonArray(JS_METHODS_FIELD).add(methodNode);
+	}
+
+	private static void addResources(JsonObject resourcesNode, String uri, Resource resource, String basePath) throws Exception {
+		List<ResourceMethod> resourceMethods = new ArrayList<ResourceMethod>(resource.getResourceMethods());
+		Collections.sort(resourceMethods, RESOURCE_METHOD_COMPARATOR);
+		Iterator<ResourceMethod> resourceMethodsIt = resourceMethods.iterator();
+		while (resourceMethodsIt.hasNext()) {
+			addResource(resourcesNode, uri, resourceMethodsIt.next(), joinUri(basePath, uri));
+		}
 	}
 
 	private static JsonObject createJsValuesPageNode(Class<?> pageValuesReturnType, Class<?> jsValuesReturnType) throws Exception {
@@ -371,26 +378,19 @@ public final class IndexResource {
 
 	public static JsonObject getResourceIndexNode(Class<?> resourceClass, HttpServletRequest request) throws Exception {
 		String basePath = getBasePath(request);
-		AbstractResource resource = IntrospectionModeller.createResource(resourceClass);
+		Resource resource = Resource.from(resourceClass);
 		JsonObject classNode = new JsonObject();
 		classNode.addProperty(JS_CLASS_NAME_FIELD, resourceClass.getName());
-		classNode.addProperty(JS_CLASS_PATH_FIELD, resource.getPath().getValue());
+		classNode.addProperty(JS_CLASS_PATH_FIELD, resource.getPath());
 		JsonObject resourcesNode = new JsonObject();
-		String uriPrefix = resource.getPath().getValue();
-		List<AbstractResourceMethod> resourceMethods = resource.getResourceMethods();
-		Collections.sort(resourceMethods, RESOURCE_METHOD_COMPARATOR);
-		Iterator<AbstractResourceMethod> resourceMethodsIt = resourceMethods.iterator();
-		while (resourceMethodsIt.hasNext()) {
-			AbstractResourceMethod method = resourceMethodsIt.next();
-			addResource(resourcesNode, uriPrefix, method, joinUri(basePath, uriPrefix));
-		}
-		List<AbstractSubResourceMethod> subResourceMethods = resource.getSubResourceMethods();
-		Collections.sort(subResourceMethods, SUB_RESOURCE_METHOD_COMPARATOR);
-		Iterator<AbstractSubResourceMethod> subResourceMethodsIt = subResourceMethods.iterator();
-		while (subResourceMethodsIt.hasNext()) {
-			AbstractSubResourceMethod method = subResourceMethodsIt.next();
-			String uri = uriPrefix + "/" + method.getPath().getValue();
-			addResource(resourcesNode, uri, method, joinUri(basePath, uri));
+		String uriPrefix = resource.getPath();
+		addResources(resourcesNode, uriPrefix, resource, basePath);
+		List<Resource> childResources = new ArrayList<Resource>(resource.getChildResources());
+		Collections.sort(childResources, RESOURCE_PATH_COMPARATOR);
+		Iterator<Resource> childResourcesIt = childResources.iterator();
+		while (childResourcesIt.hasNext()) {
+			Resource childResource = childResourcesIt.next();
+			addResources(resourcesNode, uriPrefix + "/" + childResource.getPath(), childResource, basePath);
 		}
 		classNode.add(JS_RESOURCES_FIELD, resourcesNode);
 		return classNode;

@@ -16,7 +16,7 @@ import javax.ws.rs.HttpMethod;
 import javax.ws.rs.Path;
 import javax.ws.rs.core.MediaType;
 
-import com.sun.jersey.multipart.FormDataParam;
+import org.glassfish.jersey.media.multipart.FormDataParam;
 
 import io.swagger.jaxrs.Reader;
 import io.swagger.jaxrs.config.BeanConfig;
