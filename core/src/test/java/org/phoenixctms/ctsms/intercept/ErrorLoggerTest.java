@@ -3,9 +3,11 @@
 //
 package org.phoenixctms.ctsms.intercept;
 
+import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -14,22 +16,34 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
+import org.hibernate.StaleObjectStateException;
+import org.hibernate.exception.ConstraintViolationException;
 import org.phoenixctms.ctsms.domain.CriterionProperty;
 import org.phoenixctms.ctsms.domain.CriterionPropertyDao;
 import org.phoenixctms.ctsms.domain.ErrorDao;
+import org.phoenixctms.ctsms.exception.AuthenticationException;
+import org.phoenixctms.ctsms.exception.AuthorisationException;
+import org.phoenixctms.ctsms.exception.ServiceException;
 import org.phoenixctms.ctsms.service.proband.ProbandService;
+import org.phoenixctms.ctsms.service.proband.ProbandServiceException;
 import org.phoenixctms.ctsms.service.shared.DepartmentService;
 import org.phoenixctms.ctsms.service.shared.SearchService;
 import org.phoenixctms.ctsms.service.shared.ToolsService;
 import org.phoenixctms.ctsms.service.user.UserService;
 import org.phoenixctms.ctsms.util.CoreUtil;
+import org.phoenixctms.ctsms.util.L10nUtil;
+import org.phoenixctms.ctsms.util.ServiceExceptionCodes;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
 import org.phoenixctms.ctsms.vo.CriteriaInVO;
 import org.phoenixctms.ctsms.vo.CriterionInVO;
 import org.phoenixctms.ctsms.vo.OidcRequestVO;
 import org.phoenixctms.ctsms.vo.SignupInstanceInVO;
 import org.phoenixctms.ctsms.vo.PSFVO;
+import org.springframework.dao.CannotAcquireLockException;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.transaction.CannotCreateTransactionException;
 import org.testng.Assert;
+import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
 /**
@@ -67,6 +81,26 @@ public class ErrorLoggerTest {
 				});
 	}
 
+	private static ErrorLogger createErrorLogger(final ArrayList<org.phoenixctms.ctsms.domain.Error> errors) {
+		ErrorLogger errorLogger = new ErrorLogger();
+		errorLogger.setErrorDao((ErrorDao) Proxy.newProxyInstance(ErrorLoggerTest.class.getClassLoader(), new Class[] { ErrorDao.class }, new InvocationHandler() {
+
+			@Override
+			public Object invoke(Object proxy, Method method, Object[] args) {
+				errors.add((org.phoenixctms.ctsms.domain.Error) args[0]);
+				return args[0];
+			}
+		}));
+		return errorLogger;
+	}
+
+	@BeforeClass
+	public void setUpBundles() throws Exception {
+		Constructor<L10nUtil> constructor = L10nUtil.class.getDeclaredConstructor();
+		constructor.setAccessible(true);
+		constructor.newInstance().setServiceExceptionMessagesBundleBasename("ctsms-serviceexceptionmessages");
+	}
+
 	private static CriterionProperty createProperty(long id, String property) {
 		CriterionProperty result = CriterionProperty.Factory.newInstance();
 		result.setId(id);
@@ -91,19 +125,61 @@ public class ErrorLoggerTest {
 		Assert.assertEquals(ErrorLogger.toLogValue(name.toString()).length(), 103);
 	}
 
+	/**
+	 * The text of an exception of the database can have the statement and the values of the row in it: neither the caller nor the database error log gets it.
+	 */
+	@Test
+	public void testDatabaseErrorWithoutValues() throws Exception {
+		String statement = "insert into proband (comment) values ('SECRET')";
+		SQLException sqlException = new SQLException("Batch entry 0 " + statement + " was aborted", "23505");
+		ConstraintViolationException constraintViolation = new ConstraintViolationException("could not execute batch [" + sqlException.getMessage() + "]", sqlException, statement,
+				"proband_key");
+		Throwable[] exceptions = new Throwable[] {
+				// wrapped by the service base class, which keeps the root cause only
+				new ProbandServiceException("Error performing 'ProbandService.updateProband' --> " + constraintViolation, constraintViolation),
+				// when the session is flushed after the method
+				new DataIntegrityViolationException(constraintViolation.getMessage(), constraintViolation),
+				new CannotAcquireLockException(statement, sqlException),
+				new CannotCreateTransactionException(statement, sqlException),
+				new StaleObjectStateException("SECRET", 1L),
+				new IllegalStateException(statement, constraintViolation)
+		};
+		for (Throwable exception : exceptions) {
+			ArrayList<org.phoenixctms.ctsms.domain.Error> errors = new ArrayList<org.phoenixctms.ctsms.domain.Error>();
+			try {
+				createErrorLogger(errors).afterThrowing(getSearchMethod(), new Object[] { null, null, null, null, null }, null, exception);
+				Assert.fail(exception.getClass().getName());
+			} catch (ServiceException e) {
+				Assert.assertEquals(e.getErrorCode(), ServiceExceptionCodes.DATABASE_ERROR);
+				Assert.assertTrue(!e.getMessage().contains("SECRET") && !e.getMessage().contains("insert into"), e.getMessage());
+				Assert.assertNull(e.getCause());
+			}
+			Assert.assertEquals(errors.size(), 1);
+			String logged = errors.get(0).getMessage() + errors.get(0).getStackTrace();
+			Assert.assertFalse(logged.contains("SECRET") || logged.contains("insert into"), logged);
+			Assert.assertTrue(errors.get(0).getMessage().contains(exception.getClass().getName()), errors.get(0).getMessage());
+			Assert.assertTrue(errors.get(0).getStackTrace().contains("testDatabaseErrorWithoutValues"), errors.get(0).getStackTrace());
+		}
+		Assert.assertTrue(DatabaseErrors.getDescription(exceptions[1]).endsWith(", SQL state 23505, constraint proband_key"), DatabaseErrors.getDescription(exceptions[1]));
+	}
+
+	/**
+	 * They have a text for the user, or do not come from the database.
+	 */
+	@Test
+	public void testOtherExceptionsKept() throws Exception {
+		ErrorLogger errorLogger = createErrorLogger(new ArrayList<org.phoenixctms.ctsms.domain.Error>());
+		for (Throwable exception : new Throwable[] { new ServiceException("modified meanwhile", new SQLException("cause")), new AuthenticationException("a"),
+				new AuthorisationException("b"), new ProbandServiceException("c", new NullPointerException()), new IllegalArgumentException("d") }) {
+			errorLogger.afterThrowing(getSearchMethod(), new Object[] { null, null, null, null, null }, null, exception);
+		}
+	}
+
 	@Test
 	public void testLongMessageClipped() throws Exception {
 		// the column has 1024 characters: with a longer message the error would not be stored
-		final ArrayList<org.phoenixctms.ctsms.domain.Error> errors = new ArrayList<org.phoenixctms.ctsms.domain.Error>();
-		ErrorLogger errorLogger = new ErrorLogger();
-		errorLogger.setErrorDao((ErrorDao) Proxy.newProxyInstance(ErrorLoggerTest.class.getClassLoader(), new Class[] { ErrorDao.class }, new InvocationHandler() {
-
-			@Override
-			public Object invoke(Object proxy, Method method, Object[] args) {
-				errors.add((org.phoenixctms.ctsms.domain.Error) args[0]);
-				return args[0];
-			}
-		}));
+		ArrayList<org.phoenixctms.ctsms.domain.Error> errors = new ArrayList<org.phoenixctms.ctsms.domain.Error>();
+		ErrorLogger errorLogger = createErrorLogger(errors);
 		StringBuilder message = new StringBuilder("start");
 		for (int i = 0; i < 2000; i++) {
 			message.append('a');

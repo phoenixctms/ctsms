@@ -1038,4 +1038,5 @@ public interface ServiceExceptionCodes {
 	public static final String INPUT_FIELD_UNIT_DUPLICATE_ID = "input_field_unit_duplicate_id";
 	public static final String INPUT_FIELD_UNIT_FOR_WRONG_INPUT_FIELD = "input_field_unit_for_wrong_input_field";
 	public static final String INPUT_FIELD_UNIT_FIELD_ID_NOT_NULL = "input_field_unit_field_id_not_null";
+	public static final String DATABASE_ERROR = "database_error";
 }
