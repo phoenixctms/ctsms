@@ -18,7 +18,9 @@ import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.Application;
 import javax.ws.rs.core.Context;
+import javax.ws.rs.core.HttpHeaders;
 import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Response;
 import javax.ws.rs.core.UriInfo;
 
 import javax.ws.rs.NotFoundException;
@@ -55,13 +57,19 @@ import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiResponse;
+import io.swagger.annotations.ApiResponses;
 
 @Api(value = "shared")
 @Path("/search")
 public final class SearchResource {
 
+	private static final String TEXT_PLAIN_UTF8 = MediaType.TEXT_PLAIN + ";charset=UTF-8";
+
 	@Context
 	AuthenticationVO auth;
+	@Context
+	HttpHeaders headers;
 
 	@POST
 	@Consumes({ MediaType.APPLICATION_JSON })
@@ -381,11 +389,35 @@ public final class SearchResource {
 				Integer.valueOf(Settings.getInt(SettingCodes.MAX_CRITERIONS, Bundle.SETTINGS, DefaultSettings.MAX_CRITERIONS)));
 	}
 
+	/**
+	 * Called if the client accepts text, also if it accepts JSON too: then it gets what it names first.
+	 */
 	@GET
-	@Produces({ MediaType.TEXT_PLAIN + ";charset=UTF-8" })
+	@Produces({ TEXT_PLAIN_UTF8 })
 	@Path("{module}/facet")
-	public String collectFacet(@PathParam("module") String module, @QueryParam("name") String name, @QueryParam("term") List<String> terms,
+	@ApiResponses(@ApiResponse(code = 200, message = "successful operation", response = String.class))
+	public Response collectFacet(@PathParam("module") String module, @QueryParam("name") String name, @QueryParam("term") List<String> terms,
 			@QueryParam("json") boolean json)
+			throws AuthenticationException, AuthorisationException, ServiceException {
+		if (isJsonPreferred(headers.getAcceptableMediaTypes())) {
+			return Response.ok(collectFacetJson(module, name, terms, json), MediaType.APPLICATION_JSON_TYPE).build();
+		}
+		return Response.ok(collectFacetText(module, name, terms, json), TEXT_PLAIN_UTF8).build();
+	}
+
+	private static boolean isJsonPreferred(List<MediaType> acceptableMediaTypes) {
+		for (MediaType acceptableMediaType : acceptableMediaTypes) {
+			if (acceptableMediaType.isCompatible(MediaType.TEXT_PLAIN_TYPE)) {
+				return false;
+			}
+			if (acceptableMediaType.isCompatible(MediaType.APPLICATION_JSON_TYPE)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private String collectFacetText(String module, String name, List<String> terms, boolean json)
 			throws AuthenticationException, AuthorisationException, ServiceException {
 		DBModule dbModule = queryTextModule(module);
 		if (dbModule == null) {
@@ -401,13 +433,13 @@ public final class SearchResource {
 	 * The same text for a client that only accepts JSON, as {"text": ...}, instead of failing with 406.
 	 */
 	@GET
-	@Produces({ MediaType.APPLICATION_JSON + ";qs=0.5" }) // text, if the client accepts both
+	@Produces({ MediaType.APPLICATION_JSON + ";qs=0.5" }) // else see collectFacet
 	@Path("{module}/facet")
 	public Map<String, String> collectFacetJson(@PathParam("module") String module, @QueryParam("name") String name, @QueryParam("term") List<String> terms,
 			@QueryParam("json") boolean json)
 			throws AuthenticationException, AuthorisationException, ServiceException {
 		Map<String, String> result = new LinkedHashMap<String, String>();
-		result.put("text", collectFacet(module, name, terms, json));
+		result.put("text", collectFacetText(module, name, terms, json));
 		return result;
 	}
 
