@@ -207,7 +207,7 @@ public class AuthTokenManagerTest {
 		auth.setRealm(realm);
 		auth.setHost("127.0.0.1");
 		try {
-			authenticator.authenticate(auth, false, serviceMethod);
+			authenticator.authenticate(auth, serviceMethod);
 		} catch (AuthenticationException e) {
 			return e.getErrorCode();
 		}
@@ -360,7 +360,7 @@ public class AuthTokenManagerTest {
 		auth.setJwt(jwt);
 		auth.setRealm(realm);
 		auth.setHost("127.0.0.1");
-		authenticator.authenticate(auth, false);
+		authenticator.authenticate(auth);
 		try {
 			return job ? authenticator.issueJobJwt() : authenticator.issueJwt(60l, null);
 		} finally {

@@ -17,7 +17,7 @@ Another one: the variables of `psql` (`PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`
 ## Run
 
 In a source tree built with `mvn install -DskipTests` (Linux or Git Bash, with `psql` and Python 3). The mapping files are read from `core/target`, so build again after a change of the
-model or the templates. A changed template alone generates nothing: touch `mda/src/main/config/andromda.xml` before.
+model or the templates. After a change of a template only, run `mvn clean` before (a run of its own), else nothing is generated.
 
 | command | |
 | --- | --- |

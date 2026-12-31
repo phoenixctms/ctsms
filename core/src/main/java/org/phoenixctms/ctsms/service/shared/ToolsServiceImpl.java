@@ -54,6 +54,7 @@ import org.phoenixctms.ctsms.domain.InputFieldDao;
 import org.phoenixctms.ctsms.domain.InputFieldSelectionSetValueDao;
 import org.phoenixctms.ctsms.domain.InquiryDao;
 import org.phoenixctms.ctsms.domain.InventoryStatusEntry;
+import org.phoenixctms.ctsms.domain.JournalEntry;
 import org.phoenixctms.ctsms.domain.JournalEntryDao;
 import org.phoenixctms.ctsms.domain.MaintenanceScheduleItem;
 import org.phoenixctms.ctsms.domain.MassMailRecipient;
@@ -244,7 +245,7 @@ public class ToolsServiceImpl
 	 * them.
 	 */
 	private void authenticateLookup(AuthenticationVO auth, String methodName) throws Exception {
-		authenticator.authenticate(auth, false, CoreUtil.getServiceMethodName(ToolsService.class, methodName));
+		authenticator.authenticate(auth, CoreUtil.getServiceMethodName(ToolsService.class, methodName));
 	}
 
 	/**
@@ -998,7 +999,7 @@ public class ToolsServiceImpl
 
 	@Override
 	protected UserOutVO handleGetAuthenticatedUser(AuthenticationVO auth) throws Exception {
-		User user = authenticator.authenticate(auth, false, CoreUtil.getServiceMethodName(ToolsService.class, "getAuthenticatedUser")).getUser();
+		User user = authenticator.authenticate(auth, CoreUtil.getServiceMethodName(ToolsService.class, "getAuthenticatedUser")).getUser();
 		UserDao userDao = this.getUserDao();
 		UserOutVO result = userDao.toUserOutVO(user);
 		CommonUtil.copyInheritedUserToOut(userDao.toUserInheritedVO(user), result);
@@ -1152,7 +1153,7 @@ public class ToolsServiceImpl
 
 	@Override
 	protected PasswordInVO handleGetNewPassword(AuthenticationVO auth) throws Exception {
-		authenticator.authenticate(auth, false);
+		authenticator.authenticate(auth);
 		PasswordInVO newPassword = new PasswordInVO();
 		ServiceUtil.applyLogonLimitations(newPassword);
 		newPassword.setPassword(PasswordPolicy.USER.getDummyPassword());
@@ -1161,7 +1162,7 @@ public class ToolsServiceImpl
 
 	@Override
 	protected PasswordPolicyVO handleGetPasswordPolicy(AuthenticationVO auth) throws Exception {
-		authenticator.authenticate(auth, false);
+		authenticator.authenticate(auth);
 		return PasswordPolicy.USER.getPasswordPolicyVO();
 	}
 
@@ -1233,27 +1234,60 @@ public class ToolsServiceImpl
 		PasswordOutVO lastPasswordVO;
 		UserOutVO userVO;
 		try {
-			lastPassword = authenticator.authenticate(auth, true, CoreUtil.getServiceMethodName(ToolsService.class, "logon"));
-			user = lastPassword.getUser();
-			now = lastPassword.getLastSuccessfulLogonTimestamp();
+			Authenticator.Logon logon = authenticator.logon(auth, CoreUtil.getServiceMethodName(ToolsService.class, "logon"));
+			Password checkedPassword = logon.getPassword();
+			boolean keyPairCheckFailed = !authenticator.checkKeyPairs(checkedPassword);
+			lastPasswordVO = passwordDao.toPasswordOutVO(checkedPassword);
 			UserContext userContext = CoreUtil.getUserContext();
-			// an old password without authenticator secret gets it now (saved below):
-			if (ServiceUtil.createMissingOtpSecret(lastPassword, userContext.getPlainPassword())) {
-				logger.info("authenticator secret created for the password of user {} (it had none)", user.getName());
-			}
-			lastPasswordVO = passwordDao.toPasswordOutVO(lastPassword);
 			// a remembered device of the user needs no 2FA:
-			boolean effectiveOtp = lastPassword.isEnable2fa() && auth.isOtpRequired() && !userContext.isTrustedDevice();
-			lastPasswordVO.setOtpRequired(effectiveOtp);
+			boolean effectiveOtp = checkedPassword.isEnable2fa() && auth.isOtpRequired() && !userContext.isTrustedDevice();
 			lastPasswordVO.setTrustedHost(userContext.isTrustedHost());
-			lastPasswordVO.setKeyPairCheckFailed(!authenticator.checkKeyPairs(lastPassword));
-			if (effectiveOtp) {
-				OTPAuthenticator otpAuthenticator = OTPAuthenticator.getInstance(lastPassword.getOtpType());
-				lastPasswordVO.setOtpToken(otpAuthenticator.sendOtp(lastPassword, userContext.getPlainDepartmentPassword()));
-			} else {
-				userVO = lastPasswordVO.getInheritedUser();
-				ServiceUtil.logSystemMessage(user, userVO, now, user, SystemMessageCodes.SUCCESSFUL_LOGON, lastPasswordVO, null, journalEntryDao);
+			lastPasswordVO.setKeyPairCheckFailed(keyPairCheckFailed);
+			boolean counted = false;
+			if (!effectiveOtp && !ServiceUtil.isOtpSecretMissing(checkedPassword, userContext.getPlainPassword())) {
+				// other logins of the user wait while this one is counted: that comes last
+				user = checkedPassword.getUser();
+				now = new Timestamp(System.currentTimeMillis());
+				// without what others count at the same time
+				lastPasswordVO.setSuccessfulLogons(checkedPassword.getSuccessfulLogons() + 1);
+				lastPasswordVO.setWrongPasswordAttemptsSinceLastSuccessfulLogon(0);
+				lastPasswordVO.setLastLogonAttemptHost(auth.getHost());
+				lastPasswordVO.setLastLogonAttemptTimestamp(now);
+				lastPasswordVO.setLastSuccessfulLogonHost(auth.getHost());
+				lastPasswordVO.setLastSuccessfulLogonTimestamp(now);
+				JournalEntry journalEntry = ServiceUtil.logSystemMessage(user, lastPasswordVO.getInheritedUser(), now, user, SystemMessageCodes.SUCCESSFUL_LOGON,
+						lastPasswordVO, null, journalEntryDao);
+				counted = logon.countOnly(now);
+				if (counted) {
+					lastPassword = checkedPassword;
+				} else if (journalEntry != null) {
+					// a limit is reached, or the password was changed: decided below
+					ServiceUtil.removeFromInverseCollection(user.getJournalEntries(), journalEntry);
+					journalEntry.setUser(null);
+					journalEntryDao.remove(journalEntry);
+				}
 			}
+			if (!counted) {
+				lastPassword = logon.count();
+				user = lastPassword.getUser();
+				now = lastPassword.getLastSuccessfulLogonTimestamp();
+				// an old password without authenticator secret gets it now (saved below):
+				if (ServiceUtil.createMissingOtpSecret(lastPassword, userContext.getPlainPassword())) {
+					logger.info("authenticator secret created for the password of user {} (it had none)", user.getName());
+				}
+				lastPasswordVO = passwordDao.toPasswordOutVO(lastPassword);
+				effectiveOtp = lastPassword.isEnable2fa() && auth.isOtpRequired() && !userContext.isTrustedDevice();
+				lastPasswordVO.setTrustedHost(userContext.isTrustedHost());
+				lastPasswordVO.setKeyPairCheckFailed(keyPairCheckFailed);
+				if (effectiveOtp) {
+					OTPAuthenticator otpAuthenticator = OTPAuthenticator.getInstance(lastPassword.getOtpType());
+					lastPasswordVO.setOtpToken(otpAuthenticator.sendOtp(lastPassword, userContext.getPlainDepartmentPassword()));
+				} else {
+					ServiceUtil.logSystemMessage(user, lastPasswordVO.getInheritedUser(), now, user, SystemMessageCodes.SUCCESSFUL_LOGON, lastPasswordVO, null,
+							journalEntryDao);
+				}
+			}
+			lastPasswordVO.setOtpRequired(effectiveOtp);
 		} catch (AuthenticationException e) {
 			lastPassword = CoreUtil.getLastPassword();
 			user = CoreUtil.getUser();
@@ -1660,9 +1694,13 @@ public class ToolsServiceImpl
 
 	@Override
 	protected String handleIssueJwt(AuthenticationVO auth, Long validityPeriodSecs, String description) throws Exception {
-		Password lastPassword = authenticator.authenticate(auth, true, CoreUtil.getServiceMethodName(ToolsService.class, "issueJwt"));
+		Authenticator.Logon logon = authenticator.logon(auth, CoreUtil.getServiceMethodName(ToolsService.class, "issueJwt"));
 		// journaled only, the token is issued
-		authenticator.checkKeyPairs(lastPassword);
+		authenticator.checkKeyPairs(logon.getPassword());
+		// other logins of the user wait from here on. A JWT without expiry is journaled with the password
+		if (validityPeriodSecs == null || !logon.countOnly(new Timestamp(System.currentTimeMillis()))) {
+			logon.count();
+		}
 		return authenticator.issueJwt(validityPeriodSecs, description);
 	}
 

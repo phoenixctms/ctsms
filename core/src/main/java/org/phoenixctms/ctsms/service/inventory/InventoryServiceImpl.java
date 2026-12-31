@@ -703,20 +703,20 @@ public class InventoryServiceImpl
 			// already end state
 		}
 		InventoryBookingOutVO result = inventoryBookingDao.toInventoryBookingOutVO(inventoryBooking);
-		inventory.removeBookings(inventoryBooking);
+		ServiceUtil.removeFromInverseCollection(inventory.getBookings(), inventoryBooking);
 		inventoryBooking.setInventory(null);
-		onBehalfOf.removeInventoryBookings(inventoryBooking);
+		ServiceUtil.removeFromInverseCollection(onBehalfOf.getInventoryBookings(), inventoryBooking);
 		inventoryBooking.setOnBehalfOf(null);
 		if (proband != null) {
-			proband.removeInventoryBookings(inventoryBooking);
+			ServiceUtil.removeFromInverseCollection(proband.getInventoryBookings(), inventoryBooking);
 			inventoryBooking.setProband(null);
 		}
 		if (trial != null) {
-			trial.removeInventoryBookings(inventoryBooking);
+			ServiceUtil.removeFromInverseCollection(trial.getInventoryBookings(), inventoryBooking);
 			inventoryBooking.setTrial(null);
 		}
 		if (course != null) {
-			course.removeInventoryBookings(inventoryBooking);
+			ServiceUtil.removeFromInverseCollection(course.getInventoryBookings(), inventoryBooking);
 			inventoryBooking.setCourse(null);
 		}
 		ServiceUtil.removeNotifications(inventoryBooking.getNotifications(), this.getNotificationDao(), this.getNotificationRecipientDao());
@@ -744,10 +744,10 @@ public class InventoryServiceImpl
 		this.getInventoryDao().lock(inventory, LockMode.PESSIMISTIC_WRITE); // like adding or updating one, so the checks counting them cannot race with the delete
 		Staff originator = statusEntry.getOriginator();
 		InventoryStatusEntryOutVO result = statusEntryDao.toInventoryStatusEntryOutVO(statusEntry);
-		inventory.removeStatusEntries(statusEntry);
+		ServiceUtil.removeFromInverseCollection(inventory.getStatusEntries(), statusEntry);
 		statusEntry.setInventory(null);
 		if (originator != null) {
-			originator.removeLoans(statusEntry);
+			ServiceUtil.removeFromInverseCollection(originator.getLoans(), statusEntry);
 			statusEntry.setOriginator(null);
 		}
 		ServiceUtil.removeNotifications(statusEntry.getNotifications(), this.getNotificationDao(), this.getNotificationRecipientDao());
@@ -770,7 +770,7 @@ public class InventoryServiceImpl
 		Inventory inventory = tagValue.getInventory();
 		this.getInventoryDao().lock(inventory, LockMode.PESSIMISTIC_WRITE); // like adding or updating one, so the checks counting them cannot race with the delete
 		InventoryTagValueOutVO result = tagValueDao.toInventoryTagValueOutVO(tagValue);
-		inventory.removeTagValues(tagValue);
+		ServiceUtil.removeFromInverseCollection(inventory.getTagValues(), tagValue);
 		tagValue.setInventory(null);
 		tagValueDao.remove(tagValue);
 		Timestamp now = new Timestamp(System.currentTimeMillis());
@@ -790,18 +790,18 @@ public class InventoryServiceImpl
 		Staff responsiblePerson = maintenanceScheduleItem.getResponsiblePerson();
 		Staff responsiblePersonProxy = maintenanceScheduleItem.getResponsiblePersonProxy();
 		MaintenanceScheduleItemOutVO result = maintenanceScheduleItemDao.toMaintenanceScheduleItemOutVO(maintenanceScheduleItem);
-		inventory.removeMaintenanceScheduleItems(maintenanceScheduleItem);
+		ServiceUtil.removeFromInverseCollection(inventory.getMaintenanceScheduleItems(), maintenanceScheduleItem);
 		maintenanceScheduleItem.setInventory(null);
 		if (companyContact != null) {
-			companyContact.removeCompanyContactMaintenanceItems(maintenanceScheduleItem);
+			ServiceUtil.removeFromInverseCollection(companyContact.getCompanyContactMaintenanceItems(), maintenanceScheduleItem);
 			maintenanceScheduleItem.setCompanyContact(null);
 		}
 		if (responsiblePerson != null) {
-			responsiblePerson.removeResponsiblePersonMaintenanceItems(maintenanceScheduleItem);
+			ServiceUtil.removeFromInverseCollection(responsiblePerson.getResponsiblePersonMaintenanceItems(), maintenanceScheduleItem);
 			maintenanceScheduleItem.setResponsiblePerson(null);
 		}
 		if (responsiblePersonProxy != null) {
-			responsiblePersonProxy.removeResponsiblePersonProxyMaintenanceItems(maintenanceScheduleItem);
+			ServiceUtil.removeFromInverseCollection(responsiblePersonProxy.getResponsiblePersonProxyMaintenanceItems(), maintenanceScheduleItem);
 			maintenanceScheduleItem.setResponsiblePersonProxy(null);
 		}
 		ServiceUtil.removeNotifications(maintenanceScheduleItem.getNotifications(), this.getNotificationDao(), this.getNotificationRecipientDao());

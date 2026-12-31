@@ -225,7 +225,7 @@ public class StratificationRandomizationListDaoImpl
 		if (selectionSetValues.size() > 0) {
 			selectionSetValues = new ArrayList(selectionSetValues); //prevent changing VO
 			this.getInputFieldSelectionSetValueDao().inputFieldSelectionSetValueOutVOToEntityCollection(selectionSetValues);
-			target.setSelectionSetValues(selectionSetValues); // hashset-exception!!!
+			target.setSelectionSetValues(new HashSet<InputFieldSelectionSetValue>(selectionSetValues));
 		} else if (copyIfNull) {
 			target.getSelectionSetValues().clear();
 		}

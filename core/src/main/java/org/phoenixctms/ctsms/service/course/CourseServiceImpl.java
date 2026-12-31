@@ -537,9 +537,9 @@ public class CourseServiceImpl
 		Staff staff = courseParticipation.getStaff();
 		Course course = courseParticipation.getCourse();
 		CourseParticipationStatusEntryOutVO result = courseParticipationStatusEntryDao.toCourseParticipationStatusEntryOutVO(courseParticipation);
-		staff.removeParticipations(courseParticipation);
+		ServiceUtil.removeFromInverseCollection(staff.getParticipations(), courseParticipation);
 		courseParticipation.setStaff(null);
-		course.removeParticipations(courseParticipation);
+		ServiceUtil.removeFromInverseCollection(course.getParticipations(), courseParticipation);
 		courseParticipation.setCourse(null);
 		ServiceUtil.removeNotifications(courseParticipation.getNotifications(), this.getNotificationDao(), this.getNotificationRecipientDao());
 		courseParticipationStatusEntryDao.remove(courseParticipation);
@@ -560,9 +560,9 @@ public class CourseServiceImpl
 		this.getCourseDao().lock(course, LockMode.PESSIMISTIC_WRITE); // like adding or updating a lecturer, which counts them
 		Staff staff = lecturer.getStaff();
 		LecturerOutVO result = lecturerDao.toLecturerOutVO(lecturer);
-		course.removeLecturers(lecturer);
+		ServiceUtil.removeFromInverseCollection(course.getLecturers(), lecturer);
 		lecturer.setCourse(null);
-		staff.removeLectures(lecturer);
+		ServiceUtil.removeFromInverseCollection(staff.getLectures(), lecturer);
 		lecturer.setStaff(null);
 		lecturerDao.remove(lecturer);
 		Timestamp now = new Timestamp(System.currentTimeMillis());

@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>org.phoenixctms.ctsms</groupId>
 		<artifactId>ctsms</artifactId>
-		<version>1.9.1</version>
+		<version>2.0.1</version>
 	</parent>
 	<artifactId>ctsms-core</artifactId>
 	<packaging>jar</packaging>
@@ -367,7 +367,7 @@
 							<classpathScope>runtime</classpathScope>
 							<arguments>
 								<argument>${basedir}/target/src/main/java</argument>
-								<argument>hbm.xml</argument>
+								<argument>orm.xml</argument>
 								<argument>org.phoenixctms.ctsms.PostgreSQLDialect</argument>
 								<argument>${basedir}/db/schema-create.sql</argument>
 								<argument>${basedir}/db/schema-drop.sql</argument>

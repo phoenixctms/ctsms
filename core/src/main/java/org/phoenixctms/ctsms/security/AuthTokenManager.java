@@ -21,6 +21,7 @@ import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.DefaultSettings;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.ProtectedMessageArgument;
+import org.phoenixctms.ctsms.util.ServiceUtil;
 import org.phoenixctms.ctsms.util.SettingCodes;
 import org.phoenixctms.ctsms.util.Settings;
 import org.phoenixctms.ctsms.util.Settings.Bundle;
@@ -227,7 +228,7 @@ public class AuthTokenManager {
 
 	private static void remove(AuthToken authToken, AuthTokenDao authTokenDao) {
 		Password password = authToken.getPassword();
-		password.removeAuthTokens(authToken);
+		ServiceUtil.removeFromInverseCollection(password.getAuthTokens(), authToken);
 		authToken.setPassword(null);
 		authTokenDao.remove(authToken);
 	}

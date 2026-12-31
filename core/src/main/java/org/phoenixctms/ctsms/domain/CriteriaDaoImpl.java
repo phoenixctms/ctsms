@@ -11,6 +11,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.LinkedHashSet;
 
 import org.phoenixctms.ctsms.compare.FieldComparator;
 import org.phoenixctms.ctsms.enumeration.DBModule;
@@ -67,7 +68,7 @@ public class CriteriaDaoImpl
 		if (criterions.size() > 0) {
 			criterions = new ArrayList(criterions); //prevent changing VO
 			this.getCriterionDao().criterionInstantVOToEntityCollection(criterions);
-			target.setCriterions(criterions);
+			target.setCriterions(new LinkedHashSet<Criterion>(criterions));
 		} else if (copyIfNull) {
 			target.getCriterions().clear();
 		}
@@ -118,7 +119,7 @@ public class CriteriaDaoImpl
 		if (criterions.size() > 0) {
 			criterions = new ArrayList(criterions); //prevent changing VO
 			this.getCriterionDao().criterionOutVOToEntityCollection(criterions); // copyifnull!!
-			target.setCriterions(criterions);
+			target.setCriterions(new LinkedHashSet<Criterion>(criterions));
 		} else if (copyIfNull) {
 			target.getCriterions().clear();
 		}
@@ -190,7 +191,7 @@ public class CriteriaDaoImpl
 		if (criterions.size() > 0) {
 			criterions = new ArrayList(criterions); //prevent changing VO
 			this.getCriterionDao().criterionInstantVOToEntityCollection(criterions);
-			criteria.setCriterions(criterions);
+			criteria.setCriterions(new LinkedHashSet<Criterion>(criterions));
 		}
 		return criteria;
 	}

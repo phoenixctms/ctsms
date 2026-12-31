@@ -1,6 +1,7 @@
 package org.phoenixctms.ctsms.security;
 
 import java.sql.Timestamp;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.HashSet;
@@ -9,12 +10,15 @@ import java.util.List;
 
 import org.phoenixctms.ctsms.UserContext;
 import org.hibernate.LockMode;
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
 import org.phoenixctms.ctsms.domain.Department;
 import org.phoenixctms.ctsms.domain.DepartmentDao;
 import org.phoenixctms.ctsms.domain.JournalEntryDao;
 import org.phoenixctms.ctsms.domain.KeyPairDao;
 import org.phoenixctms.ctsms.domain.Password;
 import org.phoenixctms.ctsms.domain.PasswordDao;
+import org.phoenixctms.ctsms.domain.PasswordImpl;
 import org.phoenixctms.ctsms.domain.SignatureDao;
 import org.phoenixctms.ctsms.domain.TrustedDevice;
 import org.phoenixctms.ctsms.domain.TrustedDeviceDao;
@@ -47,6 +51,12 @@ import org.phoenixctms.ctsms.vo.PasswordOutVO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaUpdate;
+import jakarta.persistence.criteria.Path;
+import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
+
 
 public class Authenticator {
 
@@ -57,6 +67,7 @@ public class Authenticator {
 	}
 
 	private PasswordDao passwordDao;
+	private SessionFactory sessionFactory;
 	private TrustedDeviceDao trustedDeviceDao;
 	private UserDao userDao;
 	private DepartmentDao departmentDao;
@@ -148,11 +159,25 @@ public class Authenticator {
 	public Authenticator() {
 	}
 
-	public Password authenticate(AuthenticationVO auth, boolean logon) throws Exception {
-		return authenticate(auth, logon, null);
+	/**
+	 * A call other than the login.
+	 */
+	public Password authenticate(AuthenticationVO auth) throws Exception {
+		return authenticate(auth, null);
 	}
 
-	public Password authenticate(AuthenticationVO auth, boolean logon, String methodName) throws Exception {
+	public Password authenticate(AuthenticationVO auth, String methodName) throws Exception {
+		return authenticate(auth, false, methodName).getPassword();
+	}
+
+	/**
+	 * A login: the password is checked. The caller has to count it, see {@link Logon#count()}.
+	 */
+	public Logon logon(AuthenticationVO auth, String methodName) throws Exception {
+		return authenticate(auth, true, methodName);
+	}
+
+	private Logon authenticate(AuthenticationVO auth, boolean logon, String methodName) throws Exception {
 		if (auth != null && (auth.getUsername() != null || !CommonUtil.isEmptyString(auth.getJwt()))) {
 			// a JWT alone is a login with the JWT, in every call that presents it: nothing of it is written into auth
 			AuthTokenManager.Login jwtLogin = !CommonUtil.isEmptyString(auth.getJwt()) && CommonUtil.isEmptyString(auth.getUsername())
@@ -225,80 +250,233 @@ public class Authenticator {
 			if (jwtLogin != null) {
 				return authenticateJwt(auth, jwtLogin, user, logon);
 			}
-			if (logon) {
-				// before the login changes the row, which would save it as it was read
-				Password password = passwordDao.findLastPassword(user.getId());
-				if (password != null && password.getTokenKey() == null) {
-					// this login can lock the department and the user later on: in the order of all others, or it and e.g.
-					// the crypto upgrade wait for each other
-					Department department = user.getDepartment();
-					if (CryptoUtil.isLegacy(department)) {
-						departmentDao.refresh(department, LockMode.PESSIMISTIC_WRITE);
-					}
-					userDao.refresh(user, LockMode.PESSIMISTIC_WRITE);
-					authTokenManager.createMissingTokenKey(password);
-				}
-			}
-			Password lastPassword;
+			Logon login;
 			switch (user.getAuthMethod()) {
 				case LOCAL:
-					lastPassword = authenticateLocal(auth, user, logon);
+					login = authenticateLocal(auth, user, logon);
 					break;
 				case LDAP:
-					lastPassword = authenticateLdap(auth, user, logon);
+					login = authenticateLdap(auth, user, logon);
 					break;
 				case OIDC:
 					// a new JWT is no new login: the provider is not asked again
 					if (logon && !CoreUtil.getServiceMethodName(ToolsService.class, "issueJwt").equals(methodName)) {
-						lastPassword = authenticateOidc(auth, user);
+						login = authenticateOidc(auth, user);
 					} else {
-						lastPassword = authenticateLocal(auth, user, logon);
+						login = authenticateLocal(auth, user, logon);
 					}
 					break;
 				default:
 					throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.UNSUPPORTED_AUTHENTICATION_TYPE, DefaultMessages.UNSUPPORTED_AUTHENTICATION_TYPE,
 							new Object[] { user.getAuthMethod().toString() }));
 			}
-			checkTrustedDevice(auth, lastPassword, logon);
+			checkTrustedDevice(auth, login.password, logon);
 			if (logon) {
-				replaceOutdatedKeyPair(lastPassword);
+				replaceOutdatedKeyPair(login.password);
 			}
-			return lastPassword;
+			return login;
 		} else {
 			throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.AUTHENTICATION_REQUIRED);
 		}
 	}
 
 	/**
+	 * Who is authenticated, and the counting of a login.
+	 * <p>
+	 * A login checks the password first, without a lock: that can take long. To count it, the row is locked and read again, and
+	 * the limits are checked again. The lock is held until the login is saved, so that comes as late as possible: logins of
+	 * the user at the same time wait for each other for that part only.
+	 */
+	public final class Logon {
+
+		private final AuthenticationVO auth;
+		private final User user;
+		private Password password;
+		private Timestamp now;
+		private boolean locked = false;
+
+		private Logon(AuthenticationVO auth, User user, Password password) {
+			this.auth = auth;
+			this.user = user;
+			this.password = password;
+			CoreUtil.getUserContext().setLastPassword(password);
+		}
+
+		public Password getPassword() {
+			return password;
+		}
+
+		/**
+		 * Counts the successful login with a single statement, if the password is still the one that was checked and no limit is
+		 * reached. So other logins of the user wait for the end of this one only, not for reading the row as well.
+		 * <p>
+		 * The password is not read again: afterwards it must not be changed any more, and its counters are those before.
+		 *
+		 * @return false if it was not counted: {@link #count()} has to decide
+		 */
+		public boolean countOnly(Timestamp now) {
+			if (locked || password.getTokenKey() == null) {
+				return false;
+			}
+			Session session = sessionFactory.getCurrentSession();
+			// what the login has stored so far, before others wait
+			session.flush();
+			// see lock
+			userDao.lock(user, LockMode.PESSIMISTIC_READ);
+			CriteriaBuilder builder = session.getCriteriaBuilder();
+			CriteriaUpdate<PasswordImpl> update = builder.createCriteriaUpdate(PasswordImpl.class);
+			Root<PasswordImpl> root = update.from(PasswordImpl.class);
+			Path<Long> successfulLogons = root.get("successfulLogons");
+			update.set(successfulLogons, builder.sum(successfulLogons, 1l));
+			update.set(root.<Long> get("wrongPasswordAttemptsSinceLastSuccessfulLogon"), 0l);
+			update.set(root.<String> get("lastLogonAttemptHost"), auth.getHost());
+			update.set(root.<Date> get("lastLogonAttemptTimestamp"), now);
+			update.set(root.<String> get("lastSuccessfulLogonHost"), auth.getHost());
+			update.set(root.<Date> get("lastSuccessfulLogonTimestamp"), now);
+			List<Predicate> unchanged = new ArrayList<Predicate>();
+			unchanged.add(builder.equal(root.get("id"), password.getId()));
+			unchanged.add(builder.equal(root.get("passwordHash"), password.getPasswordHash()));
+			unchanged.add(builder.equal(root.get("encryptedDepartmentPassword"), password.getEncryptedDepartmentPassword()));
+			if (!AuthenticationType.LDAP.equals(user.getAuthMethod())) {
+				// see checkLogonLimitations
+				if (password.isLimitLogons()) {
+					unchanged.add(builder.lt(successfulLogons, password.getMaxSuccessfulLogons()));
+				}
+				if (password.isLimitWrongPasswordAttempts()) {
+					unchanged.add(builder.lt(root.<Long> get("wrongPasswordAttemptsSinceLastSuccessfulLogon"),
+							password.getMaxWrongPasswordAttemptsSinceLastSuccessfulLogon()));
+				}
+			}
+			update.where(unchanged.toArray(new Predicate[0]));
+			return session.createMutationQuery(update).executeUpdate() == 1;
+		}
+
+		/**
+		 * Counts the successful login, with the password read again under the lock.
+		 *
+		 * @return the password, which stays locked: changes of it are saved with the login
+		 */
+		public Password count() throws AuthenticationException {
+			UserContext userContext = CoreUtil.getUserContext();
+			AuthenticationType authMethod = user.getAuthMethod();
+			if (!lock(false) && !userContext.isJwtLogin()) {
+				PasswordKeys keys = checkLocalPassword(password, userContext.getPlainPassword());
+				if (keys == null) {
+					if (!AuthenticationType.LDAP.equals(authMethod)) {
+						checkLogonLimitations(password, true);
+						countWrongPassword();
+					}
+					throw L10nUtil.initAuthenticationException(AuthenticationType.LOCAL.equals(authMethod) ? AuthenticationExceptionCodes.WRONG_PASSWORD
+							: AuthenticationExceptionCodes.WRONG_LOCAL_PASSWORD, obfuscateWrongPassword(userContext.getPlainPassword()));
+				}
+				userContext.setPasswordKeys(keys);
+			}
+			if (!AuthenticationType.LDAP.equals(authMethod)) {
+				checkLogonLimitations(password, true);
+			}
+			password.setSuccessfulLogons(password.getSuccessfulLogons() + 1);
+			password.setWrongPasswordAttemptsSinceLastSuccessfulLogon(0);
+			password.setLastSuccessfulLogonHost(auth.getHost());
+			password.setLastSuccessfulLogonTimestamp(now);
+			return password;
+		}
+
+		/**
+		 * The limits before the password is checked. If one is reached, others may have counted meanwhile: once more under the
+		 * lock.
+		 */
+		private void checkLimitations() throws AuthenticationException {
+			try {
+				checkLogonLimitations(password, true);
+			} catch (AuthenticationException e) {
+				lock(false);
+				checkLogonLimitations(password, true);
+			}
+		}
+
+		/**
+		 * Locks the password until the login is saved, and notes the attempt.
+		 * <p>
+		 * The user is locked before the password, like by a password change. Shared if the login does not change the user after
+		 * it: that keeps password changes out, but neither waits for other logins nor for a long call of the user, whose new
+		 * rows refer to the user.
+		 *
+		 * @param changesUser whether the login is going to store a new password or key pair after it
+		 * @return false if the password is not the one that was checked any more: it has to be checked again
+		 */
+		private boolean lock(boolean changesUser) throws AuthenticationException {
+			if (locked) {
+				return true;
+			}
+			byte[] passwordHash = password.getPasswordHash();
+			byte[] encryptedDepartmentPassword = password.getEncryptedDepartmentPassword();
+			if (changesUser) {
+				userDao.refresh(user, LockMode.PESSIMISTIC_WRITE);
+			} else {
+				userDao.lock(user, LockMode.PESSIMISTIC_READ);
+			}
+			passwordDao.refresh(password, LockMode.PESSIMISTIC_WRITE);
+			boolean unchanged = Arrays.equals(passwordHash, password.getPasswordHash())
+					&& Arrays.equals(encryptedDepartmentPassword, password.getEncryptedDepartmentPassword());
+			if (!unchanged && CryptoUtil.isCleared(password)) {
+				// not the last one any more, see CryptoUtil.clearFormerPassword. A JWT and a remembered device belong to that one
+				if (CoreUtil.getUserContext().isJwtLogin()) {
+					throw createInvalidJwtException(auth);
+				}
+				CoreUtil.getUserContext().setTrustedDevice(false);
+				password = passwordDao.findLastPassword(user.getId());
+				passwordDao.refresh(password, LockMode.PESSIMISTIC_WRITE);
+				CoreUtil.getUserContext().setLastPassword(password);
+			}
+			locked = true;
+			// before the login changes the row, which would save it as it was read
+			authTokenManager.createMissingTokenKey(password);
+			now = new Timestamp(System.currentTimeMillis());
+			password.setLastLogonAttemptHost(auth.getHost());
+			password.setLastLogonAttemptTimestamp(now);
+			return unchanged;
+		}
+
+		private void countWrongPassword() {
+			password.setWrongPasswordAttemptsSinceLastSuccessfulLogon(password.getWrongPasswordAttemptsSinceLastSuccessfulLogon() + 1);
+		}
+	}
+
+	/**
+	 * Counts a wrong password of a call other than the login. The row is locked and read again, as the limit may be reached
+	 * meanwhile. A failed authentication does not roll back.
+	 */
+	private void countWrongPassword(Password lastPassword) throws AuthenticationException {
+		passwordDao.refresh(lastPassword, LockMode.PESSIMISTIC_WRITE);
+		checkLogonLimitations(lastPassword, false);
+		lastPassword.setWrongPasswordAttemptsSinceLastSuccessfulLogon(lastPassword.getWrongPasswordAttemptsSinceLastSuccessfulLogon() + 1);
+		passwordDao.update(lastPassword);
+	}
+
+	/**
 	 * A login with a JWT, for all kinds of users: neither the directory (LDAP) nor the OpenID provider is asked, and the
 	 * password is not known. The JWT gives the keys the password opens, except one with an audience.
 	 */
-	private Password authenticateJwt(AuthenticationVO auth, AuthTokenManager.Login jwtLogin, User user, boolean logon) throws Exception {
-		UserContext userContext = CoreUtil.getUserContext();
-		Timestamp now = new Timestamp(System.currentTimeMillis());
-		Password lastPassword = jwtLogin.getPassword();
-		userContext.setLastPassword(lastPassword);
-		if (logon) {
-			setLogonAttempt(lastPassword, auth, now);
-		}
+	private Logon authenticateJwt(AuthenticationVO auth, AuthTokenManager.Login jwtLogin, User user, boolean logon) throws Exception {
+		Logon login = new Logon(auth, user, jwtLogin.getPassword());
 		if (!AuthenticationType.LDAP.equals(user.getAuthMethod())) {
-			checkLogonLimitations(lastPassword, logon);
+			if (logon) {
+				login.checkLimitations();
+			} else {
+				checkLogonLimitations(login.password, false);
+			}
 		}
 		if (jwtLogin.getKeys() != null) {
-			userContext.setPasswordKeys(jwtLogin.getKeys());
+			CoreUtil.getUserContext().setPasswordKeys(jwtLogin.getKeys());
 		}
 		if (jwtLogin.getAuthToken() != null) {
 			authTokenManager.touch(jwtLogin.getAuthToken(), auth.getHost());
 		}
-		if (logon) {
-			setSuccessfullLogon(lastPassword, auth, now);
-		}
-		return lastPassword;
+		return login;
 	}
 
-	private Password authenticateLdap(AuthenticationVO auth, User user, boolean logon) throws Exception {
+	private Logon authenticateLdap(AuthenticationVO auth, User user, boolean logon) throws Exception {
 		UserContext userContext = CoreUtil.getUserContext();
-		Timestamp now = new Timestamp(System.currentTimeMillis());
 		boolean ldapFailover = false;
 		boolean remoteAuthenticated = false;
 		if (logon && !ldapFailover) {
@@ -320,45 +498,66 @@ public class Authenticator {
 				throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.NO_LOCAL_PASSWORD_SET, auth.getUsername());
 			}
 			if (logon) {
-				setLogonAttempt(lastPassword, auth, now);
+				return logonLdap(new Logon(auth, user, lastPassword), ldapFailover);
 			}
 			PasswordKeys keys = checkLocalPassword(lastPassword, auth.getPassword());
+			if (keys == null) {
+				throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.WRONG_LOCAL_PASSWORD, obfuscateWrongPassword(auth.getLocalPassword()));
+			}
+			// fine!
+			userContext.setPlainPassword(auth.getPassword());
+			userContext.setPasswordKeys(keys);
+			return new Logon(auth, user, lastPassword);
+		} else {
+			throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.WRONG_REMOTE_PASSWORD, obfuscateWrongPassword(auth.getPassword()));
+		}
+	}
+
+	private Logon logonLdap(Logon login, boolean ldapFailover) throws Exception {
+		AuthenticationVO auth = login.auth;
+		User user = login.user;
+		UserContext userContext = CoreUtil.getUserContext();
+		try {
+			PasswordKeys keys = checkLocalPassword(login.password, auth.getPassword());
+			boolean storePassword = keys == null && !ldapFailover && !CommonUtil.isEmptyString(auth.getLocalPassword())
+					&& checkLocalPassword(login.password, auth.getLocalPassword()) != null;
+			if (storePassword && !login.lock(true)) {
+				// e.g. another login of the user has stored the new password
+				keys = checkLocalPassword(login.password, auth.getPassword());
+			}
 			if (keys != null) {
 				// fine!
 				userContext.setPlainPassword(auth.getPassword());
 				userContext.setPasswordKeys(keys);
-			} else if (logon && !ldapFailover) {
-				if (auth.getLocalPassword() != null && auth.getLocalPassword().length() > 0) {
-					keys = checkLocalPassword(lastPassword, auth.getLocalPassword());
-					if (keys != null) {
-						userContext.setPlainPassword(auth.getLocalPassword());
-						userContext.setPasswordKeys(keys);
-						PasswordInVO localPassword = new PasswordInVO();
-						ServiceUtil.applyLogonLimitations(localPassword, lastPassword);
-						lastPassword = ServiceUtil.storePassword(false, false, passwordDao.passwordInVOToEntity(localPassword), user, now, lastPassword, auth.getPassword(),
-								userContext.getPlainDepartmentPassword(), keys, CoreUtil.getUser(), passwordDao, keyPairDao, journalEntryDao);
-						userContext.setLastPassword(lastPassword);
-						userContext.setPlainPassword(auth.getPassword());
-						DerivedKeyCache.removeUser(user.getId());
-						credentialSecretRefresh.afterUserPasswordChange(user, auth.getPassword(), userContext.getPlainDepartmentPassword(), null);
-						PasswordOutVO passwordVO = passwordDao.toPasswordOutVO(lastPassword);
-						ServiceUtil.logSystemMessage(user, passwordVO.getInheritedUser(), now, CoreUtil.getUser(), SystemMessageCodes.LOCAL_PASSWORD_CREATED, passwordVO, null,
-								journalEntryDao);
-					} else {
-						throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.WRONG_LOCAL_PASSWORD, obfuscateWrongPassword(auth.getLocalPassword()));
-					}
-				} else {
+			} else if (!ldapFailover) {
+				if (CommonUtil.isEmptyString(auth.getLocalPassword())) {
 					throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.LOCAL_PASSWORD_REQUIRED);
 				}
+				keys = storePassword ? checkLocalPassword(login.password, auth.getLocalPassword()) : null;
+				if (keys == null) {
+					throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.WRONG_LOCAL_PASSWORD, obfuscateWrongPassword(auth.getLocalPassword()));
+				}
+				userContext.setPlainPassword(auth.getLocalPassword());
+				userContext.setPasswordKeys(keys);
+				PasswordInVO localPassword = new PasswordInVO();
+				ServiceUtil.applyLogonLimitations(localPassword, login.password);
+				login.password = ServiceUtil.storePassword(false, false, passwordDao.passwordInVOToEntity(localPassword), user, login.now, login.password, auth.getPassword(),
+						userContext.getPlainDepartmentPassword(), keys, CoreUtil.getUser(), passwordDao, keyPairDao, journalEntryDao);
+				userContext.setLastPassword(login.password);
+				userContext.setPlainPassword(auth.getPassword());
+				DerivedKeyCache.removeUser(user.getId());
+				credentialSecretRefresh.afterUserPasswordChange(user, auth.getPassword(), userContext.getPlainDepartmentPassword(), null);
+				PasswordOutVO passwordVO = passwordDao.toPasswordOutVO(login.password);
+				ServiceUtil.logSystemMessage(user, passwordVO.getInheritedUser(), login.now, CoreUtil.getUser(), SystemMessageCodes.LOCAL_PASSWORD_CREATED, passwordVO, null,
+						journalEntryDao);
 			} else {
 				throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.WRONG_LOCAL_PASSWORD, obfuscateWrongPassword(auth.getLocalPassword()));
 			}
-			if (logon) {
-				setSuccessfullLogon(lastPassword, auth, now);
-			}
-			return lastPassword;
-		} else {
-			throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.WRONG_REMOTE_PASSWORD, obfuscateWrongPassword(auth.getPassword()));
+			return login;
+		} catch (AuthenticationException e) {
+			// a failed login is an attempt too
+			login.lock(false);
+			throw e;
 		}
 	}
 
@@ -366,80 +565,100 @@ public class Authenticator {
 	 * Login at the OpenID provider: the ID token tells who the user is, the local password needed to decrypt is stored with
 	 * an unlock key (see PasswordUnlocker) or asked for. All other calls only check the local password.
 	 */
-	private Password authenticateOidc(AuthenticationVO auth, User user) throws Exception {
+	private Logon authenticateOidc(AuthenticationVO auth, User user) throws Exception {
 		UserContext userContext = CoreUtil.getUserContext();
-		Timestamp now = new Timestamp(System.currentTimeMillis());
 		Password lastPassword = passwordDao.findLastPassword(user.getId());
-		userContext.setLastPassword(lastPassword);
 		if (lastPassword == null) {
 			throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.NO_LOCAL_PASSWORD_SET, auth.getUsername());
 		}
-		setLogonAttempt(lastPassword, auth, now);
-		OidcService.Identity identity = oidcService.verifyIdToken(user.getAuthProvider(), auth.getIdToken(), auth.getIdTokenNonce());
-		if (!user.getName().equals(identity.getUsername())) {
-			throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.OIDC_LOGIN_FAILED);
-		}
-		checkLogonLimitations(lastPassword, true);
-		String plainPassword;
-		PasswordKeys keys;
-		String unlockKey = identity.getUnlockKey() != null ? identity.getUnlockKey() : auth.getUnlockKey();
-		if (!CommonUtil.isEmptyString(auth.getLocalPassword())) {
-			plainPassword = auth.getLocalPassword();
-			keys = checkLocalPassword(lastPassword, plainPassword);
-			if (keys == null) {
-				lastPassword.setWrongPasswordAttemptsSinceLastSuccessfulLogon(lastPassword.getWrongPasswordAttemptsSinceLastSuccessfulLogon() + 1);
-				throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.WRONG_LOCAL_PASSWORD, obfuscateWrongPassword(plainPassword));
+		Logon login = new Logon(auth, user, lastPassword);
+		try {
+			OidcService.Identity identity = oidcService.verifyIdToken(user.getAuthProvider(), auth.getIdToken(), auth.getIdTokenNonce());
+			if (!user.getName().equals(identity.getUsername())) {
+				throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.OIDC_LOGIN_FAILED);
 			}
-			unlockKey = passwordUnlocker.store(lastPassword, identity.getUnlockKey(), plainPassword, now);
-		} else {
-			plainPassword = passwordUnlocker.unlock(lastPassword, unlockKey, now);
+			login.checkLimitations();
+			String unlockKey = identity.getUnlockKey() != null ? identity.getUnlockKey() : auth.getUnlockKey();
+			boolean typed = !CommonUtil.isEmptyString(auth.getLocalPassword());
+			String plainPassword = typed ? auth.getLocalPassword() : passwordUnlocker.unlock(login.password, unlockKey, new Timestamp(System.currentTimeMillis()));
 			// the stored password was checked when it was unlocked; here it gets its keys:
-			keys = plainPassword != null ? checkLocalPassword(lastPassword, plainPassword) : null;
-			if (keys == null) {
+			PasswordKeys keys = plainPassword != null ? checkLocalPassword(login.password, plainPassword) : null;
+			if (typed) {
+				// see replaceOutdatedKeyPair
+				if (!login.lock(user.getKeyPair() != null && CryptoUtil.isOutdated(user.getKeyPair()))) {
+					keys = checkLocalPassword(login.password, plainPassword);
+				}
+				checkLogonLimitations(login.password, true);
+				if (keys == null) {
+					login.countWrongPassword();
+					throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.WRONG_LOCAL_PASSWORD, obfuscateWrongPassword(plainPassword));
+				}
+				unlockKey = passwordUnlocker.store(login.password, identity.getUnlockKey(), plainPassword, login.now);
+			} else if (keys == null) {
 				throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.OIDC_LOCAL_PASSWORD_REQUIRED);
 			}
+			// for the further calls of the session; only a key of the browser is handed out:
+			auth.setPassword(plainPassword);
+			auth.setUnlockKey(identity.getUnlockKey() == null ? unlockKey : null);
+			userContext.setPlainPassword(plainPassword);
+			userContext.setPasswordKeys(keys);
+			return login;
+		} catch (AuthenticationException e) {
+			// a refused token is an attempt too
+			login.lock(false);
+			throw e;
 		}
-		// for the further calls of the session; only a key of the browser is handed out:
-		auth.setPassword(plainPassword);
-		auth.setUnlockKey(identity.getUnlockKey() == null ? unlockKey : null);
-		userContext.setPlainPassword(plainPassword);
-		userContext.setPasswordKeys(keys);
-		setSuccessfullLogon(lastPassword, auth, now);
-		return lastPassword;
 	}
 
-	private Password authenticateLocal(AuthenticationVO auth, User user, boolean logon) throws Exception {
+	private Logon authenticateLocal(AuthenticationVO auth, User user, boolean logon) throws Exception {
 		UserContext userContext = CoreUtil.getUserContext();
-		Timestamp now = new Timestamp(System.currentTimeMillis());
 		Password lastPassword = passwordDao.findLastPassword(user.getId());
 		userContext.setLastPassword(lastPassword);
 		if (lastPassword == null) {
 			throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.NO_PASSWORD_SET, auth.getUsername());
 		}
 		if (logon) {
-			setLogonAttempt(lastPassword, auth, now);
+			return logonLocal(new Logon(auth, user, lastPassword));
 		}
-		checkLogonLimitations(lastPassword, logon);
+		// the calls after the logon change nothing, unless the password is wrong
+		checkLogonLimitations(lastPassword, false);
 		// the password before, which was refused already: no slow check again with every call of the session
-		PasswordKeys keys = !logon && isKnownPreviousPassword(lastPassword, auth.getPassword()) ? null : checkLocalPassword(lastPassword, auth.getPassword());
+		PasswordKeys keys = isKnownPreviousPassword(lastPassword, auth.getPassword()) ? null : checkLocalPassword(lastPassword, auth.getPassword());
 		if (keys == null) {
-			// also for the calls after the logon: every service and REST call presents the password, so guessing is
-			// limited there as well (the logon saves the password, the other calls here: a failed authentication does
-			// not roll back)
-			if (logon || !isPreviousPassword(lastPassword, auth.getPassword())) {
-				lastPassword.setWrongPasswordAttemptsSinceLastSuccessfulLogon(lastPassword.getWrongPasswordAttemptsSinceLastSuccessfulLogon() + 1);
-				if (!logon) {
-					passwordDao.update(lastPassword);
-				}
+			// every service and REST call presents the password, so guessing is limited here as well
+			if (!isPreviousPassword(lastPassword, auth.getPassword())) {
+				countWrongPassword(lastPassword);
 			}
 			throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.WRONG_PASSWORD, obfuscateWrongPassword(auth.getPassword()));
 		}
 		userContext.setPlainPassword(auth.getPassword());
 		userContext.setPasswordKeys(keys);
-		if (logon) {
-			setSuccessfullLogon(lastPassword, auth, now);
+		return new Logon(auth, user, lastPassword);
+	}
+
+	private Logon logonLocal(Logon login) throws Exception {
+		String plainPassword = login.auth.getPassword();
+		try {
+			login.checkLimitations();
+			PasswordKeys keys = checkLocalPassword(login.password, plainPassword);
+			if (keys == null) {
+				if (!login.lock(false)) {
+					keys = checkLocalPassword(login.password, plainPassword);
+				}
+				checkLogonLimitations(login.password, true);
+				if (keys == null) {
+					login.countWrongPassword();
+					throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.WRONG_PASSWORD, obfuscateWrongPassword(plainPassword));
+				}
+			}
+			CoreUtil.getUserContext().setPlainPassword(plainPassword);
+			CoreUtil.getUserContext().setPasswordKeys(keys);
+			return login;
+		} catch (AuthenticationException e) {
+			// a failed login is an attempt too
+			login.lock(false);
+			throw e;
 		}
-		return lastPassword;
 	}
 
 	/**
@@ -555,12 +774,7 @@ public class Authenticator {
 				departmentDao.refresh(department, LockMode.PESSIMISTIC_WRITE);
 			}
 			userDao.refresh(user, LockMode.PESSIMISTIC_WRITE);
-			// the logon attempt of this call is set already, and not saved yet:
-			String lastLogonAttemptHost = lastPassword.getLastLogonAttemptHost();
-			Timestamp lastLogonAttemptTimestamp = lastPassword.getLastLogonAttemptTimestamp();
 			passwordDao.refresh(lastPassword);
-			lastPassword.setLastLogonAttemptHost(lastLogonAttemptHost);
-			lastPassword.setLastLogonAttemptTimestamp(lastLogonAttemptTimestamp);
 			if (!departmentId.equals(user.getDepartment().getId()) || cryptoVersion != lastPassword.getCryptoVersion()
 					|| !Arrays.equals(passwordHash, lastPassword.getPasswordHash())
 					|| !Arrays.equals(encryptedDepartmentPassword, lastPassword.getEncryptedDepartmentPassword())) {
@@ -583,6 +797,8 @@ public class Authenticator {
 				passwordDao.update(lastPassword);
 				UserKeyPairs.convert(user, departmentPasswordKey, keys.getSigningKey(lastPassword, plainPassword), new Timestamp(System.currentTimeMillis()), keyPairDao);
 				CoreUtil.getUserContext().resetKeyPair();
+				// saves it: a login reads the row again (see Logon.lock)
+				passwordDao.findLastPassword(user.getId());
 				logger.info("password and key pairs of user {} stored in crypto version {}", user.getName(), CryptoUtil.PASSWORD_CRYPTO_VERSION);
 			}
 		} catch (PasswordCheckBusyException e) {
@@ -653,7 +869,7 @@ public class Authenticator {
 			// not if the password was changed during this login, which seals the key pairs again: once more under the lock that
 			// takes. A query on the users saves the pending changes first (see replaceOutdatedKeyPair)
 			userDao.searchUniqueName(UserDao.TRANSFORM_NONE, user.getName());
-			userDao.refresh(user, LockMode.PESSIMISTIC_WRITE);
+			userDao.refresh(user, LockMode.PESSIMISTIC_READ);
 			if (!lastPassword.equals(passwordDao.findLastPassword(user.getId()))) {
 				return true;
 			}
@@ -708,11 +924,6 @@ public class Authenticator {
 		this.ldapService = ldapService;
 	}
 
-	private void setLogonAttempt(Password lastPassword, AuthenticationVO auth, Timestamp now) {
-		lastPassword.setLastLogonAttemptHost(auth.getHost());
-		lastPassword.setLastLogonAttemptTimestamp(now);
-	}
-
 	public void setOidcService(OidcService oidcService) {
 		this.oidcService = oidcService;
 	}
@@ -721,15 +932,12 @@ public class Authenticator {
 		this.passwordUnlocker = passwordUnlocker;
 	}
 
-	public void setPasswordDao(PasswordDao passwordDao) {
-		this.passwordDao = passwordDao;
+	public void setSessionFactory(SessionFactory sessionFactory) {
+		this.sessionFactory = sessionFactory;
 	}
 
-	private void setSuccessfullLogon(Password lastPassword, AuthenticationVO auth, Timestamp now) {
-		lastPassword.setSuccessfulLogons(lastPassword.getSuccessfulLogons() + 1);
-		lastPassword.setWrongPasswordAttemptsSinceLastSuccessfulLogon(0);
-		lastPassword.setLastSuccessfulLogonHost(auth.getHost());
-		lastPassword.setLastSuccessfulLogonTimestamp(now);
+	public void setPasswordDao(PasswordDao passwordDao) {
+		this.passwordDao = passwordDao;
 	}
 
 	public void setTrustedDeviceDao(TrustedDeviceDao trustedDeviceDao) {

@@ -1089,9 +1089,9 @@ public class MassMailServiceImpl
 		MassMailRecipientDao massMailRecpeintDao = this.getMassMailRecipientDao();
 		MassMailRecipientOutVO result = massMailRecpeintDao.toMassMailRecipientOutVO(recipient);
 		JournalEntryDao journalEntryDao = this.getJournalEntryDao();
-		massMail.removeRecipients(recipient);
+		ServiceUtil.removeFromInverseCollection(massMail.getRecipients(), recipient);
 		if (proband != null) {
-			proband.removeMassMailReceipts(recipient);
+			ServiceUtil.removeFromInverseCollection(proband.getMassMailReceipts(), recipient);
 		}
 		massMailRecpeintDao.remove(recipient);
 		if (proband != null) {

@@ -273,21 +273,21 @@ public class HyperlinkServiceImpl
 		switch (hyperlink.getCategory().getModule()) {
 			case INVENTORY_HYPERLINK:
 				Inventory inventory = hyperlink.getInventory();
-				inventory.removeHyperlinks(hyperlink);
+				ServiceUtil.removeFromInverseCollection(inventory.getHyperlinks(), hyperlink);
 				hyperlink.setInventory(null);
 				hyperlinkDao.remove(hyperlink);
 				logSystemMessage(inventory, result.getInventory(), now, user, SystemMessageCodes.HYPERLINK_DELETED, result, null, journalEntryDao);
 				break;
 			case STAFF_HYPERLINK:
 				Staff staff = hyperlink.getStaff();
-				staff.removeHyperlinks(hyperlink);
+				ServiceUtil.removeFromInverseCollection(staff.getHyperlinks(), hyperlink);
 				hyperlink.setStaff(null);
 				hyperlinkDao.remove(hyperlink);
 				logSystemMessage(staff, result.getStaff(), now, user, SystemMessageCodes.HYPERLINK_DELETED, result, null, journalEntryDao);
 				break;
 			case COURSE_HYPERLINK:
 				Course course = hyperlink.getCourse();
-				course.removeHyperlinks(hyperlink);
+				ServiceUtil.removeFromInverseCollection(course.getHyperlinks(), hyperlink);
 				hyperlink.setCourse(null);
 				hyperlinkDao.remove(hyperlink);
 				logSystemMessage(course, result.getCourse(), now, user, SystemMessageCodes.HYPERLINK_DELETED, result, null, journalEntryDao);
@@ -295,7 +295,7 @@ public class HyperlinkServiceImpl
 			case TRIAL_HYPERLINK:
 				Trial trial = hyperlink.getTrial();
 				ServiceUtil.checkTrialLocked(trial);
-				trial.removeHyperlinks(hyperlink);
+				ServiceUtil.removeFromInverseCollection(trial.getHyperlinks(), hyperlink);
 				hyperlink.setTrial(null);
 				hyperlinkDao.remove(hyperlink);
 				logSystemMessage(trial, result.getTrial(), now, user, SystemMessageCodes.HYPERLINK_DELETED, result, null, journalEntryDao);

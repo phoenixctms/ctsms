@@ -1,5 +1,6 @@
 package org.phoenixctms.ctsms.web.jersey.provider;
 
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.Response.ResponseBuilder;
@@ -28,6 +29,13 @@ abstract class ExceptionMapperBase {
 				type = t.getClass().getName();
 				if (t instanceof JsonSyntaxException && ((JsonSyntaxException) t).getCause() != null) {
 					message = ((JsonSyntaxException) t).getCause().getMessage();
+				} else if (t instanceof WebApplicationException && t.getCause() != null) {
+					// the reason, instead of the text of the status:
+					Throwable cause = t.getCause();
+					while (cause.getCause() != null) {
+						cause = cause.getCause();
+					}
+					message = cause.toString();
 				} else {
 					message = t.getMessage();
 					try {

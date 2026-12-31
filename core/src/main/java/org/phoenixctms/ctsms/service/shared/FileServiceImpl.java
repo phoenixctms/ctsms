@@ -513,21 +513,21 @@ public class FileServiceImpl
 		switch (file.getModule()) {
 			case INVENTORY_DOCUMENT:
 				Inventory inventory = file.getInventory();
-				inventory.removeFiles(file);
+				ServiceUtil.removeFromInverseCollection(inventory.getFiles(), file);
 				file.setInventory(null);
 				fileDao.remove(file);
 				logSystemMessage(inventory, result.getInventory(), now, user, SystemMessageCodes.FILE_DELETED, result, null, journalEntryDao);
 				break;
 			case STAFF_DOCUMENT:
 				Staff staff = file.getStaff();
-				staff.removeFiles(file);
+				ServiceUtil.removeFromInverseCollection(staff.getFiles(), file);
 				file.setStaff(null);
 				fileDao.remove(file);
 				logSystemMessage(staff, result.getStaff(), now, user, SystemMessageCodes.FILE_DELETED, result, null, journalEntryDao);
 				break;
 			case COURSE_DOCUMENT:
 				Course course = file.getCourse();
-				course.removeFiles(file);
+				ServiceUtil.removeFromInverseCollection(course.getFiles(), file);
 				file.setCourse(null);
 				fileDao.remove(file);
 				logSystemMessage(course, result.getCourse(), now, user, SystemMessageCodes.FILE_DELETED, result, null, journalEntryDao);
@@ -535,7 +535,7 @@ public class FileServiceImpl
 			case TRIAL_DOCUMENT:
 				Trial trial = file.getTrial();
 				ServiceUtil.checkTrialLocked(trial);
-				trial.removeFiles(file);
+				ServiceUtil.removeFromInverseCollection(trial.getFiles(), file);
 				file.setTrial(null);
 				fileDao.remove(file);
 				ServiceUtil.logSystemMessage(trial, result.getTrial(), now, user, SystemMessageCodes.FILE_DELETED, result, null, journalEntryDao);
@@ -543,7 +543,7 @@ public class FileServiceImpl
 			case PROBAND_DOCUMENT:
 				Proband proband = file.getProband();
 				ServiceUtil.checkProbandLocked(proband);
-				proband.removeFiles(file);
+				ServiceUtil.removeFromInverseCollection(proband.getFiles(), file);
 				file.setProband(null);
 				fileDao.remove(file);
 				ServiceUtil.logSystemMessage(proband, result.getProband(), now, user, SystemMessageCodes.FILE_DELETED, result, null, journalEntryDao);
@@ -551,7 +551,7 @@ public class FileServiceImpl
 			case MASS_MAIL_DOCUMENT:
 				MassMail massMail = file.getMassMail();
 				ServiceUtil.checkMassMailLocked(massMail);
-				massMail.removeFiles(file);
+				ServiceUtil.removeFromInverseCollection(massMail.getFiles(), file);
 				file.setMassMail(null);
 				fileDao.remove(file);
 				ServiceUtil.logSystemMessage(massMail, result.getMassMail(), now, user, SystemMessageCodes.FILE_DELETED, result, null, journalEntryDao);

@@ -28,8 +28,14 @@ import org.phoenixctms.ctsms.domain.CountryDao;
 import org.phoenixctms.ctsms.domain.CourseCategory;
 import org.phoenixctms.ctsms.domain.CourseCategoryDao;
 import org.phoenixctms.ctsms.domain.ErrorDao;
+import org.phoenixctms.ctsms.domain.JournalEntryImpl;
+import org.phoenixctms.ctsms.domain.TrialDao;
+import org.phoenixctms.ctsms.domain.UserDao;
 import org.phoenixctms.ctsms.enumeration.Color;
 import org.phoenixctms.ctsms.persistence.SessionInterceptor;
+import org.phoenixctms.ctsms.service.shared.JournalServiceImpl;
+import org.phoenixctms.ctsms.util.CoreUtil;
+import org.phoenixctms.ctsms.vo.UserInheritedVO;
 import org.springframework.aop.framework.ProxyFactory;
 import org.springframework.dao.CannotAcquireLockException;
 import org.springframework.dao.DataAccessException;
@@ -110,6 +116,7 @@ public class DaoConcurrencyTest {
 	private static final String CODE = "concurrency test";
 	private static final long ID = 9999010;
 	private static final long OTHER_ID = 9999011;
+	private static final long JOURNAL_CATEGORY_TRIAL = 807;
 	private static final long TIMEOUT_SECONDS = 20;
 	private static CountryDao dao;
 	private static TransactionTemplate transaction;
@@ -157,7 +164,8 @@ public class DaoConcurrencyTest {
 		threads.shutdownNow();
 		Assert.assertTrue(threads.awaitTermination(TIMEOUT_SECONDS, TimeUnit.SECONDS));
 		execute("drop trigger if exists concurrency_test on country", "drop function if exists concurrency_test()", "delete from country where country_code like '" + CODE + "%'",
-				"delete from error where username = '" + CODE + "'", "delete from course_category where name_l10n_key = '" + CODE + "'");
+				"delete from error where username = '" + CODE + "'", "delete from journal_entry where title = '" + CODE + "'",
+				"delete from course_category where name_l10n_key = '" + CODE + "'");
 		FinderTestBase.getBean(SessionFactory.class).getCache().evictAllRegions();
 	}
 
@@ -387,6 +395,34 @@ public class DaoConcurrencyTest {
 			complete(a);
 		}
 		assertRow(null);
+	}
+
+	/**
+	 * Another entry of the trial is deleted, while the list of its entries in the cache still has it: that is no matter of this delete.
+	 */
+	@Test
+	public void testDeleteJournalEntry() throws Exception {
+		try (Connection connection = FinderDatabase.openConnection()) {
+			FinderDatasetWriter db = new FinderDatasetWriter(connection);
+			for (long id : new long[] { ID, OTHER_ID }) {
+				db.insert("journal_entry", id, "title", CODE, "category_fk", JOURNAL_CATEGORY_TRIAL, "trial_fk", FinderDataset.TRIAL_1, "modified_user_fk", FinderDataset.USER_A);
+			}
+			db.flush(false);
+		}
+		complete(startTransaction(() -> Assert.assertTrue(FinderTestBase.getDao(TrialDao.class).load(FinderDataset.TRIAL_1).getJournalEntries().size() > 1)));
+		execute("delete from journal_entry where id = " + OTHER_ID);
+		FinderTestBase.getBean(SessionFactory.class).getCache().evict(JournalEntryImpl.class, OTHER_ID);
+		complete(startTransaction(() -> {
+			UserInheritedVO user = new UserInheritedVO();
+			user.setDecrypt(true);
+			CoreUtil.getUserContext().setUser(FinderTestBase.getDao(UserDao.class).load(FinderDataset.USER_A), user);
+			try {
+				FinderTestBase.getBean(JournalServiceImpl.class).deleteJournalEntry(null, ID);
+			} finally {
+				CoreUtil.clearUserContext();
+			}
+		}));
+		Assert.assertEquals(query("select count(*) from journal_entry where title = '" + CODE + "'"), "0");
 	}
 
 	private static CourseCategory newCourseCategory() {

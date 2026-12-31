@@ -116,7 +116,7 @@ public class DepartmentManager {
 		Exception[] failed = new Exception[1];
 		String l10nKey = new TransactionTemplate(transactionManager).execute(status -> {
 			try {
-				authenticator.authenticate(auth, false);
+				authenticator.authenticate(auth);
 				return CoreUtil.getUser().getDepartment().getNameL10nKey();
 			} catch (Exception e) {
 				// committed as in a service call: the wrong password is counted

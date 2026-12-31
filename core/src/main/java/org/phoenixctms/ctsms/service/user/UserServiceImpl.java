@@ -480,6 +480,8 @@ public class UserServiceImpl
 		this.getUserDao().refresh(user, LockMode.PESSIMISTIC_WRITE);
 		// read the last password under the lock, like adminSetPassword, not the one of the logon, so concurrent password changes are checked and chained in turn:
 		Password lastPassword = this.getPasswordDao().findLastPassword(user.getId());
+		// the number of logons is taken over: not as this call read it. The query saved what the authentication changed
+		this.getPasswordDao().refresh(lastPassword);
 		if (!AuthenticationType.LOCAL.equals(user.getAuthMethod()) && !AuthenticationType.OIDC.equals(user.getAuthMethod())) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.AUTHENTICATION_TYPE_NOT_LOCAL);
 		}

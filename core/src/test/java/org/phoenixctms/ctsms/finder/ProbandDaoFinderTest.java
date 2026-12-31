@@ -154,11 +154,11 @@ public class ProbandDaoFinderTest extends FinderTestBase {
 		call("deadline today or passed", null, psf -> dao.findToBeAutoDeleted(NOW, null, null, null, null, null, true, psf));
 		call("reminder a month ahead", null, psf -> dao.findToBeAutoDeleted(NOW, null, null, VariablePeriod.MONTH, null, null, true, psf));
 		call("reminder a month ahead, not passed yet", null, psf -> dao.findToBeAutoDeleted(NOW, null, null, VariablePeriod.MONTH, null, null, false, psf));
-		call("reminder 300 days ahead", null, psf -> dao.findToBeAutoDeleted(NOW, null, null, VariablePeriod.EXPLICIT, 300l, null, true, psf));
+		call("reminder 4000 days ahead", null, psf -> dao.findToBeAutoDeleted(NOW, null, null, VariablePeriod.EXPLICIT, 4000l, null, true, psf));
 		call("department, category, delete", null,
 				psf -> dao.findToBeAutoDeleted(NOW, DEPARTMENT_A, PROBAND_CATEGORY_DELETE, VariablePeriod.YEAR, null, true, true, psf));
 		call("second page by id descending, filtered", psf(1, 2, "id", false, "person", "true"),
-				psf -> dao.findToBeAutoDeleted(NOW, null, null, VariablePeriod.YEAR, null, null, true, psf));
+				psf -> dao.findToBeAutoDeleted(NOW, null, null, VariablePeriod.EXPLICIT, 4000l, null, true, psf));
 		// all deadlines are within the 200 years, whatever day it is:
 		call("today", null, psf -> dao.findToBeAutoDeleted(null, null, null, VariablePeriod.EXPLICIT, 73000l, false, true, psf));
 	}

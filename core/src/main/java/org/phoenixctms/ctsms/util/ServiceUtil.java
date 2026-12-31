@@ -2611,9 +2611,13 @@ public final class ServiceUtil {
 	 *
 	 * @return true if a secret was created
 	 */
+	public static boolean isOtpSecretMissing(Password password, String plainPassword) {
+		return password != null && password.getOtpType() != null && plainPassword != null
+				&& (password.getEncryptedOtpSecret() == null || password.getEncryptedOtpSecret().length == 0);
+	}
+
 	public static boolean createMissingOtpSecret(Password password, String plainPassword) throws Exception {
-		if (password == null || password.getOtpType() == null || plainPassword == null
-				|| (password.getEncryptedOtpSecret() != null && password.getEncryptedOtpSecret().length > 0)) {
+		if (!isOtpSecretMissing(password, plainPassword)) {
 			return false;
 		}
 		OTPAuthenticator otpAuthenticator = OTPAuthenticator.getInstance(password.getOtpType());

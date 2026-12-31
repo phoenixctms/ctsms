@@ -22,7 +22,7 @@
                 <!-- applicationContext hibernateMappingLocations merge-point -->
 #foreach($entity in $entities)
 #if ($entity.requiresHibernateMapping)
-                <value>classpath:${entity.packagePath}/${entity.entityName}.hbm.xml</value>
+                <value>classpath:${entity.packagePath}/${entity.entityName}.orm.xml</value>
 #end
 #end
             </list>

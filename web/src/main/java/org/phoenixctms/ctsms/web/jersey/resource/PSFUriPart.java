@@ -136,7 +136,7 @@ public class PSFUriPart extends PSFVO {
 	}
 
 	public PSFUriPart(UriInfo uriInfo, String... namedParameter) {
-		this(uriInfo.getQueryParameters(true), namedParameter);
+		this(ResourceUtils.getQueryParameters(uriInfo), namedParameter);
 	}
 
 	public Object shiftParameters(MultivaluedMap<String, String> queryParameters) throws Exception {

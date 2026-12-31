@@ -83,7 +83,7 @@ class EntityMetadata {
 	}
 
 	/**
-	 * @return the position in the mapping, -1 if there is no such property (or it is the id)
+	 * @return the position in the model, -1 if there is no such property (or it is the id)
 	 */
 	int getPropertyIndex(String propertyName) {
 		return PropertyOrder.of(factory.sessionFactory).getPropertyNames(getEntityName()).indexOf(propertyName);

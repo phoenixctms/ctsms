@@ -20,7 +20,7 @@ import org.phoenixctms.ctsms.web.jersey.index.IndexBase;
 import org.phoenixctms.ctsms.web.jersey.resource.shared.IndexResource;
 
 import com.google.gson.JsonElement;
-import com.sun.jersey.api.NotFoundException;
+import javax.ws.rs.NotFoundException;
 
 public abstract class ServiceResourceBase {
 
@@ -98,7 +98,7 @@ public abstract class ServiceResourceBase {
 
 	protected Page list(AuthenticationVO auth, Long id, String resource, UriInfo uriInfo) throws Throwable {
 		if (AssociationPath.methodExists(getServiceInterface(), resource, getGetListMethodNameTransformer())) {
-			MultivaluedMap<String, String> queryParameters = uriInfo.getQueryParameters(true);
+			MultivaluedMap<String, String> queryParameters = ResourceUtils.getQueryParameters(uriInfo);
 			PSFUriPart psf = new PSFUriPart();
 			ArgsUriPart args = getArgsUriPart(getServiceInterface(), resource, auth, getRootEntityIdMethodParamName(), getGetListMethodNameTransformer(), id, psf);
 			try {
