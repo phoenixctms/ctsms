@@ -2584,20 +2584,20 @@ end if;
 
 if get_database_version() < '010901068' then
 
-  -- the index of a unique constraint cannot hold values above about 2.7 kB: the photo and the comments of subjects. The encrypted values never repeat,
-  -- so the constraints were of no use. Upgraded databases lack some of them (or have those of the last two columns only), and they may have any name:
+  -- no unique constraint on encrypted content: its index cannot hold values above about 2.7 kB (photos, long comments), and encrypted values never repeat.
+  -- Databases differ in which of these constraints they have, so those that exist are dropped, whatever their name. The columns listed below are other ones
+  -- that only a part of the databases has a constraint on:
   for r in
     select i.indrelid::regclass as table_name, i.indexrelid::regclass as index_name, c.conname as constraint_name
-    from (values ('proband_contact_particulars', 'encrypted_data'), ('proband_contact_particulars', 'data_iv'),
-      ('proband_contact_particulars', 'encrypted_file_name'), ('proband_contact_particulars', 'file_name_iv'),
-      ('proband_contact_particulars', 'encrypted_comment'),
-      ('proband_contact_detail_value', 'encrypted_comment'), ('proband_contact_detail_value', 'comment_iv'),
-      ('proband_status_entry', 'encrypted_comment'), ('diagnosis', 'encrypted_comment'), ('medication', 'encrypted_comment'),
-      ('procedure', 'encrypted_comment'), ('money_transfer', 'encrypted_comment'),
-      ('proband_list_status_entry', 'encrypted_reason'), ('proband_list_status_entry', 'reason_iv')) as t (table_name, column_name)
-    join pg_attribute a on a.attrelid = to_regclass(t.table_name) and a.attname = t.column_name
-    join pg_index i on i.indrelid = a.attrelid and i.indisunique and i.indnatts = 1 and i.indkey[0] = a.attnum
+    from pg_index i
+    join pg_class t on t.oid = i.indrelid and pg_table_is_visible(t.oid)
+    join pg_attribute a on a.attrelid = i.indrelid and a.attnum = i.indkey[0]
     left join pg_constraint c on c.conindid = i.indexrelid and c.conrelid = i.indrelid and c.contype = 'u'
+    where i.indisunique and i.indnatts = 1 and a.atttypid = 'bytea'::regtype
+    and (a.attname like 'encrypted\_%' or (t.relname, a.attname) in (('password', 'password_iv'), ('password', 'password_salt'),
+      ('proband_contact_particulars', 'data_iv'), ('proband_contact_particulars', 'file_name_iv'), ('proband_contact_detail_value', 'comment_iv'),
+      ('proband_list_status_entry', 'reason_iv')))
+    order by t.relname, a.attname
   loop
     if r.constraint_name is not null then
       execute format('alter table %s drop constraint %I', r.table_name, r.constraint_name);

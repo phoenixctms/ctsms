@@ -5,6 +5,9 @@ package org.phoenixctms.ctsms.finder;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 import org.phoenixctms.ctsms.domain.ProbandDao;
@@ -13,8 +16,8 @@ import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
 /**
- * The columns with the photo and the comments of subjects can hold long values: an index on one of them could not (about 2.7 kB). An attribute of the model gets a unique
- * constraint if "is unique" is not unticked. Runs with the finder tests, as it needs their database; it has no snapshot and changes nothing.
+ * Encrypted content can be long: an index on it could not hold it (about 2.7 kB). An attribute of the model gets a unique constraint if "Is Unique" is not unticked. Runs with
+ * the finder tests, as it needs their database; it has no snapshot and changes nothing.
  */
 public class LongValueTest {
 
@@ -24,17 +27,12 @@ public class LongValueTest {
 	public Object[][] columns() {
 		return new Object[][] {
 				{ "proband_contact_particulars", "encrypted_data" },
-				{ "proband_contact_particulars", "encrypted_file_name" },
 				{ "proband_contact_particulars", "encrypted_comment" },
 				{ "proband_contact_detail_value", "encrypted_comment" },
-				{ "proband_status_entry", "encrypted_comment" },
+				{ "proband_tag_value", "encrypted_value" },
 				{ "proband_list_status_entry", "encrypted_reason" },
 				{ "diagnosis", "encrypted_comment" },
-				{ "medication", "encrypted_comment" },
-				{ "procedure", "encrypted_comment" },
-				{ "money_transfer", "encrypted_comment" },
 				{ "journal_entry", "encrypted_comment" },
-				{ "file", "encrypted_comment" },
 		};
 	}
 
@@ -54,5 +52,21 @@ public class LongValueTest {
 				connection.rollback();
 			}
 		}
+	}
+
+	@Test
+	public void testNoIndexOnEncryptedContent() throws Exception {
+		FinderTestBase.getDao(ProbandDao.class);
+		List<String> columns = new ArrayList<String>();
+		try (Connection connection = FinderDatabase.openConnection();
+				PreparedStatement statement = connection.prepareStatement("select i.indrelid::regclass || '.' || a.attname from pg_index i"
+						+ " join pg_class t on t.oid = i.indrelid and pg_table_is_visible(t.oid)"
+						+ " join pg_attribute a on a.attrelid = i.indrelid and a.attnum = any(i.indkey) where a.attname like 'encrypted\\_%' order by 1");
+				ResultSet rows = statement.executeQuery()) {
+			while (rows.next()) {
+				columns.add(rows.getString(1));
+			}
+		}
+		Assert.assertEquals(columns, new ArrayList<String>());
 	}
 }
