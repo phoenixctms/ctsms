@@ -40,15 +40,21 @@
 #end
             </basic>
 #end
+##
+##  The column is at the entity (renderJoinColumn): Hibernate 7 does not read the name of the foreign key here.
+##
 #macro (renderManyToOne $sourceEnd $otherEnd)
             <many-to-one name="$otherEnd.name" target-entity="$otherEnd.type.fullyQualifiedEntityImplementationName" fetch="#renderFetch($otherEnd)" fetch-mode="$stringUtils.upperCase($otherEnd.outerJoin)">
-                <join-column name="$otherEnd.columnName" nullable="#if ($otherEnd.required)false#{else}true#end"#if ($sourceEnd.one2One && $otherEnd.unique) unique="true"#end#if ($generateDatabaseDependentCode) column-definition="$otherEnd.sqlType"#end>
-#if ($generateDatabaseDependentCode)
-                    <foreign-key name="$otherEnd.foreignKeyConstraintName"/>
-#end
-                </join-column>
 #renderCascade($otherEnd)
             </many-to-one>
+#end
+#macro (renderJoinColumn $sourceEnd $otherEnd)
+        <association-override name="$otherEnd.name">
+            <join-column name="$otherEnd.columnName" nullable="#if ($otherEnd.required)false#{else}true#end"#if ($sourceEnd.one2One && $otherEnd.unique) unique="true"#end#if ($generateDatabaseDependentCode) column-definition="$otherEnd.sqlType"#end/>
+#if ($generateDatabaseDependentCode)
+            <foreign-key name="$otherEnd.foreignKeyConstraintName"/>
+#end
+        </association-override>
 #end
 ##
 ##  Bags and sets. A set needs a property of the type Set (specificCollectionInterfaces in andromda.xml): Hibernate goes by it, not by the classification.

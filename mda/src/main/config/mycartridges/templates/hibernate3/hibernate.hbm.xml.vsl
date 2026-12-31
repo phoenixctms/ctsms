@@ -81,5 +81,15 @@
 #if (!$entity.lazy)
         <lazy>false</lazy>
 #end
+#foreach ($sourceEnd in $entity.associationEnds)
+#set ($otherEnd = $sourceEnd.otherEnd)
+#if ($otherEnd.navigable && !$otherEnd.transient)
+#if ($sourceEnd.many2One && !$sourceEnd.identifiersPresent)
+#renderJoinColumn($sourceEnd $otherEnd)
+#elseif ($sourceEnd.one2One && ($sourceEnd.one2OnePrimary || !$sourceEnd.navigable))
+#renderJoinColumn($sourceEnd $otherEnd)
+#end
+#end
+#end
     </entity>
 </entity-mappings>

@@ -8,8 +8,8 @@ A finder made for the legacy API that comes in with a merge does not compile. It
 `this.getSession().createCriteria(...)`, and the changes listed below. After that `tools/finder-tests/run.sh results` (nothing may differ), then `tools/finder-tests/sqldiff.py` for the SQL,
 and only then record the snapshots again.
 
-The joins of the statement are in the order of the mapping, as before, not in the one of the calls. Hibernate 7 sorts the properties by name, so the builder keeps
-their order from the mapping (`PropertyOrder`). This matters: PostgreSQL is set up with `join_collapse_limit = 1`, so it joins
+The joins of the statement are in the order of the model, as before, not in the one of the calls. Hibernate 7 sorts the properties by name, so the builder keeps
+their order from the model (`PropertyOrder`, `property-order.properties`). This matters: PostgreSQL is set up with `join_collapse_limit = 1`, so it joins
 in the order of the statement.
 
 What differs from the legacy API:
