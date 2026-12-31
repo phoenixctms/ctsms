@@ -12,7 +12,7 @@ esac
 
 # what changes with the upgrade: the mapping files and the class of the dialect
 mappings=core/target/src/main/java
-extension=hbm.xml
+extension=orm.xml
 dialect=org.phoenixctms.ctsms.PostgreSQLDialect
 
 tools=tools/schema-snapshot

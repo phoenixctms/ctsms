@@ -176,6 +176,8 @@
                 <property name="cache">${core.generated.dir}</property>
 
 				<property name="hibernateAssociationCollectionType">bag</property>
+				<!-- Set and not Collection for the sets of the model: Hibernate decides by the type of the property between a set and a bag -->
+				<property name="specificCollectionInterfaces">true</property>
 
                 <property name="mergeMappingsUri">file:${conf.dir}/mappings/HibernateMergeMappings.xml</property>
                 <property name="entity-test">${core.manual.test.dir}</property>

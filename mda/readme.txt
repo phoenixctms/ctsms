@@ -99,7 +99,7 @@
          |              overwriten each time AndroMDA generates new code
          |              using the Spring cartridge; this includes both
          |              the Hibernate entities and the correponding
-         |              *.hbm.xml mapping files as well as the service
+         |              *.orm.xml mapping files as well as the service
          |              and DAO base classes. You'll also find the DDL
          |              for creating and dropping your schema within this
          |              directory.
