@@ -179,6 +179,7 @@ public class SessionScopeBean implements FilterItemsStore {
 	}
 
 	private HashMap<String, HashMap<String, Map<String, String>>> filterMaps;
+	private final static String IMAGE_STUB_MIME_TYPE = "image/png";
 	private MaxSizeHashMap<Object, StreamedContent> imageStore;
 	private ArrayList<SelectItem> filterBooleans;
 	private ArrayList<SelectItem> filterInverseBooleans;
@@ -747,7 +748,8 @@ public class SessionScopeBean implements FilterItemsStore {
 		FacesContext context = FacesContext.getCurrentInstance();
 		if (PhaseId.RENDER_RESPONSE.equals(context.getCurrentPhaseId())) {
 			// So, we're rendering the view. Return a stub StreamedContent so that it will generate right URL.
-			return new DefaultStreamedContent();
+			// The stub names a content type, or JSF looks one up for the resource name and logs that there is none (JSF1091).
+			return new DefaultStreamedContent(null, IMAGE_STUB_MIME_TYPE);
 		} else {
 			// So, browser is requesting the image. Return a real StreamedContent with the image bytes.
 			String uuid = WebUtil.getParamValue(GetParamNames.UUID);

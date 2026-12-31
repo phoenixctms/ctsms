@@ -38,6 +38,12 @@ public class ResourceHandlerWrapper extends PrimeResourceHandler {
 			Map<String, Object> session = context.getExternalContext().getSessionMap();
 			try {
 				String dynamicContentEL = (String) session.get(dynamicContentId);
+				if (dynamicContentEL == null) {
+					// the address was requested before (each one serves once) or belongs to another session:
+					((HttpServletResponse) context.getExternalContext().getResponse()).setStatus(HttpServletResponse.SC_NOT_FOUND);
+					context.responseComplete();
+					return;
+				}
 				if (!ALLOWED_EXPRESSIONS.contains(dynamicContentEL)) {
 					throw new Exception("prevented EL " + dynamicContentEL);
 				}
@@ -45,10 +51,16 @@ public class ResourceHandlerWrapper extends PrimeResourceHandler {
 				ValueExpression ve = context.getApplication().getExpressionFactory().createValueExpression(context.getELContext(), dynamicContentEL, StreamedContent.class);
 				StreamedContent content = (StreamedContent) ve.getValue(elContext);
 				HttpServletResponse response = (HttpServletResponse) context.getExternalContext().getResponse();
+				InputStream inputStream = content != null ? content.getStream() : null;
+				if (inputStream == null) {
+					// no (longer an) image for the request, e.g. a preview that was replaced meanwhile:
+					response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+					context.responseComplete();
+					return;
+				}
 				response.setContentType(content.getContentType());
 				byte[] buffer = new byte[2048];
 				int length;
-				InputStream inputStream = content.getStream();
 				while ((length = (inputStream.read(buffer))) >= 0) {
 					response.getOutputStream().write(buffer, 0, length);
 				}

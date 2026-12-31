@@ -38,13 +38,16 @@
 							styleClass="#{usePhotoEncryption ? 'ctsms-field-icon ctsms-icon-encryption' : ''}"
 							value="#{labels.photo_preview_label}" />
 					</f:facet>
-					<p:graphicImage
-						id="photo"
-						value="#{sessionScopeBean.getImage()}">
-						<f:param
-							name="#{applicationScopeBean.parameterName('UUID')}"
-							value="#{photoBean.uuid}" />
-					</p:graphicImage>
+					<!-- without a photo there is no preview to request: -->
+					<h:panelGroup id="photo">
+						<p:graphicImage
+							rendered="#{photoBean.hasPhoto}"
+							value="#{sessionScopeBean.getImage()}">
+							<f:param
+								name="#{applicationScopeBean.parameterName('UUID')}"
+								value="#{photoBean.uuid}" />
+						</p:graphicImage>
+					</h:panelGroup>
 				</p:panel>
 			</h:panelGrid>
 			<h:panelGrid
