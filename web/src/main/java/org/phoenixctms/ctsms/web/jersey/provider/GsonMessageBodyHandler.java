@@ -354,7 +354,8 @@ public class GsonMessageBodyHandler implements MessageBodyReader<Object>, Messag
 
 	@Override
 	public boolean isWriteable(Class<?> type, Type genericType, Annotation[] annotations, MediaType mediaType) {
-		return true;
+		// a json file to download is no object either
+		return !InputStream.class.isAssignableFrom(type);
 	}
 
 	@Override
