@@ -1465,7 +1465,7 @@ bag authTokens: one-to-many AuthTokenImpl, table AUTH_TOKEN, key PASSWORD_FK, in
 bag notifications: one-to-many NotificationImpl, table NOTIFICATION, key PASSWORD_FK, inverse, lazy, fetch select, cache read-write
 bag passwordUnlocks: one-to-many PasswordUnlockImpl, table PASSWORD_UNLOCK, key PASSWORD_FK, inverse, lazy, fetch select, cache read-write
 bag trustedDevices: one-to-many TrustedDeviceImpl, table TRUSTED_DEVICE, key PASSWORD_FK, inverse, lazy, fetch select, cache read-write
-many-to-one previousPassword: PasswordImpl, PREVIOUS_PASSWORD_FK, not lazy, fetch select, cascade delete
+many-to-one previousPassword: PasswordImpl, PREVIOUS_PASSWORD_FK, lazy, fetch select, cascade delete
 many-to-one user: UserImpl, USER_FK, lazy, fetch select, not null
 property cryptoVersion: CRYPTO_VERSION, java.lang.Long as BIGINT by long, not null
 property departmentPasswordIv: DEPARTMENT_PASSWORD_IV, byte[] as VARBINARY by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
