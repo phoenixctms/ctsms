@@ -2582,5 +2582,33 @@ if get_database_version() < '010901067' then
 
 end if;
 
+if get_database_version() < '010901068' then
+
+  -- no unique constraint on encrypted content: its index cannot hold values above about 2.7 kB (photos, long comments), and encrypted values never repeat.
+  -- Databases differ in which of these constraints they have, so those that exist are dropped, whatever their name. The columns listed below are other ones
+  -- that only a part of the databases has a constraint on:
+  for r in
+    select i.indrelid::regclass as table_name, i.indexrelid::regclass as index_name, c.conname as constraint_name
+    from pg_index i
+    join pg_class t on t.oid = i.indrelid and pg_table_is_visible(t.oid)
+    join pg_attribute a on a.attrelid = i.indrelid and a.attnum = i.indkey[0]
+    left join pg_constraint c on c.conindid = i.indexrelid and c.conrelid = i.indrelid and c.contype = 'u'
+    where i.indisunique and i.indnatts = 1 and a.atttypid = 'bytea'::regtype
+    and (a.attname like 'encrypted\_%' or (t.relname, a.attname) in (('password', 'password_iv'), ('password', 'password_salt'),
+      ('proband_contact_particulars', 'data_iv'), ('proband_contact_particulars', 'file_name_iv'), ('proband_contact_detail_value', 'comment_iv'),
+      ('proband_list_status_entry', 'reason_iv')))
+    order by t.relname, a.attname
+  loop
+    if r.constraint_name is not null then
+      execute format('alter table %s drop constraint %I', r.table_name, r.constraint_name);
+    else
+      execute format('drop index %s', r.index_name);
+    end if;
+  end loop;
+
+  perform set_database_version('010901068');
+
+end if;
+
 end
 $$;

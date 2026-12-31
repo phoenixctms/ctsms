@@ -132,12 +132,6 @@ unique (account_number_iv)
 unique (bank_code_number_iv)
 unique (bank_name_iv)
 unique (bic_iv)
-unique (encrypted_account_holder_name)
-unique (encrypted_account_number)
-unique (encrypted_bank_code_number)
-unique (encrypted_bank_name)
-unique (encrypted_bic)
-unique (encrypted_iban)
 unique (iban_iv)
 foreign key (modified_user_fk) references users(id), named bank_account_modified_user_fkc
 foreign key (proband_fk) references proband(id), named bank_account_proband_fkc
@@ -445,7 +439,6 @@ column visible: boolean not null
 primary key (id)
 unique (department_password_hash)
 unique (department_password_salt)
-unique (encrypted_key)
 unique (key_iv)
 unique (key_salt)
 unique (name_l10n_key)
@@ -465,7 +458,6 @@ column stop: timestamp without time zone
 column version: bigint not null
 primary key (id)
 unique (comment_iv)
-unique (encrypted_comment)
 foreign key (code_fk) references alpha_id(id), named diagnosis_code_fkc
 foreign key (modified_user_fk) references users(id), named diagnosis_modified_user_fkc
 foreign key (proband_fk) references proband(id), named diagnosis_proband_fkc
@@ -1255,7 +1247,6 @@ column private_key_salt: bytea
 column public_key: bytea not null
 column user_seal: bytea
 primary key (id)
-unique (encrypted_private_key)
 unique (private_key_iv)
 unique (private_key_salt)
 unique (public_key)
@@ -1489,7 +1480,6 @@ column stop: timestamp without time zone
 column version: bigint not null
 primary key (id)
 unique (comment_iv)
-unique (encrypted_comment)
 foreign key (asp_fk) references asp(id), named medication_asp_fkc
 foreign key (diagnosis_fk) references diagnosis(id), named medication_diagnosis_fkc
 foreign key (modified_user_fk) references users(id), named medication_modified_user_fkc
@@ -1533,7 +1523,6 @@ column version: bigint not null
 column voucher_code: character varying(1024)
 primary key (id)
 unique (comment_iv)
-unique (encrypted_comment)
 foreign key (bank_account_fk) references bank_account(id), named money_transfer_bank_account_fkc
 foreign key (modified_user_fk) references users(id), named money_transfer_modified_user_fkc
 foreign key (proband_fk) references proband(id), named money_transfer_proband_fkc
@@ -1718,15 +1707,10 @@ column wrong_password_attempts_since_last_successful_logon: bigint not null
 primary key (id)
 unique (department_password_iv)
 unique (department_password_salt)
-unique (encrypted_department_password)
-unique (encrypted_otp_secret)
-unique (encrypted_password)
 unique (otp_secret_iv)
 unique (otp_secret_salt)
 unique (password_hash)
 unique (password_hash_salt)
-unique (password_iv)
-unique (password_salt)
 unique (previous_password_fk)
 foreign key (previous_password_fk) references password(id), named password_previous_password_fkc
 foreign key (user_fk) references users(id), named password_user_fkc
@@ -1742,7 +1726,6 @@ column last_used: timestamp without time zone
 column password_fk: bigint not null
 column salt: bytea
 primary key (id)
-unique (encrypted_password)
 unique (iv)
 unique (key_hash)
 unique (salt)
@@ -1876,15 +1859,6 @@ unique (care_of_iv)
 unique (city_name_iv)
 unique (country_name_iv)
 unique (door_number_iv)
-unique (encrypted_care_of)
-unique (encrypted_city_name)
-unique (encrypted_country_name)
-unique (encrypted_door_number)
-unique (encrypted_entrance)
-unique (encrypted_house_number)
-unique (encrypted_province)
-unique (encrypted_street_name)
-unique (encrypted_zip_code)
 unique (entrance_iv)
 unique (house_number_iv)
 unique (province_iv)
@@ -1932,9 +1906,6 @@ column value_hash: bytea
 column value_iv: bytea not null
 column version: bigint not null
 primary key (id)
-unique (comment_iv)
-unique (encrypted_comment)
-unique (encrypted_value)
 unique (value_iv)
 foreign key (modified_user_fk) references users(id), named proband_contact_detail_value_modified_user_fkc
 foreign key (proband_fk) references proband(id), named proband_contact_detail_value_proband_fkc
@@ -1990,22 +1961,7 @@ column year_of_birth: bigint
 primary key (id)
 unique (citizenship_iv)
 unique (comment_iv)
-unique (data_iv)
 unique (date_of_birth_iv)
-unique (encrypted_citizenship)
-unique (encrypted_comment)
-unique (encrypted_data)
-unique (encrypted_date_of_birth)
-unique (encrypted_file_name)
-unique (encrypted_first_name)
-unique (encrypted_last_name)
-unique (encrypted_postpositioned_title1)
-unique (encrypted_postpositioned_title2)
-unique (encrypted_postpositioned_title3)
-unique (encrypted_prefixed_title1)
-unique (encrypted_prefixed_title2)
-unique (encrypted_prefixed_title3)
-unique (file_name_iv)
 unique (first_name_iv)
 unique (last_name_iv)
 unique (postpositioned_title1_iv)
@@ -2166,7 +2122,6 @@ column type_fk: bigint not null
 column version: bigint not null
 primary key (id)
 unique (comment_iv)
-unique (encrypted_comment)
 foreign key (modified_user_fk) references users(id), named proband_status_entry_modified_user_fkc
 foreign key (proband_fk) references proband(id), named proband_status_entry_proband_fkc
 foreign key (type_fk) references proband_status_type(id), named proband_status_entry_type_fkc
@@ -2204,7 +2159,6 @@ column value_hash: bytea
 column value_iv: bytea not null
 column version: bigint not null
 primary key (id)
-unique (encrypted_value)
 unique (value_iv)
 foreign key (modified_user_fk) references users(id), named proband_tag_value_modified_user_fkc
 foreign key (proband_fk) references proband(id), named proband_tag_value_proband_fkc
@@ -2224,7 +2178,6 @@ column stop: timestamp without time zone
 column version: bigint not null
 primary key (id)
 unique (comment_iv)
-unique (encrypted_comment)
 foreign key (code_fk) references ops_code(id), named procedure_code_fkc
 foreign key (modified_user_fk) references users(id), named procedure_modified_user_fkc
 foreign key (proband_fk) references proband(id), named procedure_proband_fkc
