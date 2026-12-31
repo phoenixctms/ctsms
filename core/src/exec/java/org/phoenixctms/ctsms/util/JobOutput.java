@@ -106,11 +106,25 @@ public class JobOutput extends JobEmailSenderBase implements ProcessorJobOutput 
 	}
 
 	private static boolean logDatabaseError(Throwable t) {
-		if (DatabaseErrors.isDatabaseError(t)) {
-			logger.error("database error", t);
+		Throwable error = getLoggedError(t);
+		if (DatabaseErrors.isDatabaseError(error)) {
+			logger.error("database error", error);
 			return true;
 		}
 		return false;
+	}
+
+	/**
+	 * The text of a failed login can have the submitted JWT in it: if the login failed for another error, only that one.
+	 */
+	static Throwable getLoggedError(Throwable t) {
+		Throwable result = t;
+		for (Throwable cause = t; cause != null; cause = cause.getCause()) {
+			if (cause instanceof AuthenticationException && cause.getCause() != null) {
+				result = cause.getCause();
+			}
+		}
+		return result;
 	}
 
 	public static int getCurrentThreadNumber() {

@@ -9,6 +9,7 @@ import java.util.Arrays;
 
 import org.hibernate.exception.ConstraintViolationException;
 import org.phoenixctms.ctsms.enumeration.JobStatus;
+import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.ServiceException;
 import org.phoenixctms.ctsms.service.shared.JobService;
 import org.phoenixctms.ctsms.vo.JobOutVO;
@@ -83,5 +84,26 @@ public class JobOutput_errorTest {
 		jobOutput.flushJob(JobStatus.OK);
 		Assert.assertEquals(statuses, Arrays.asList(JobStatus.PROCESSING, JobStatus.OK, JobStatus.FAILED));
 		Assert.assertEquals(jobOutput.getOutput(), "invalid job ID");
+	}
+
+	/**
+	 * A login that failed because of the database: neither the JWT nor the values, in the output and in the logged exception.
+	 */
+	@Test
+	public void testDatabaseErrorOfLogin() {
+		SQLException databaseError = new SQLException("ERROR: some statement", "57014");
+		AuthenticationException login = new AuthenticationException("invalid JWT abc.def.ghi");
+		login.initCause(databaseError);
+		for (Exception e : Arrays.asList(login, new IllegalArgumentException(login.getMessage(), login))) {
+			for (String text : Arrays.asList(JobOutput.getErrorMessage(e), JobOutput.getErrorText(e), JobOutput.getErrorStackTrace(e))) {
+				Assert.assertTrue(text.contains("SQL state 57014"), text);
+				Assert.assertFalse(text.contains("abc.def.ghi"), text);
+				Assert.assertFalse(text.contains("some statement"), text);
+			}
+			Assert.assertSame(JobOutput.getLoggedError(e), databaseError);
+		}
+		// any other failed login stays as it is:
+		AuthenticationException wrongPassword = new AuthenticationException("wrong password");
+		Assert.assertEquals(JobOutput.getErrorMessage(wrongPassword), "wrong password");
 	}
 }
