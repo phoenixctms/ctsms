@@ -80,8 +80,8 @@
 #if ($otherEnd.hibernateInverse)
             <one-to-many name="$otherEnd.name" target-entity="$otherEnd.type.fullyQualifiedEntityImplementationName" fetch="#renderFetch($otherEnd)" fetch-mode="$stringUtils.upperCase($otherEnd.outerJoin)" mapped-by="$sourceEnd.name" optimistic-lock="true" classification="$stringUtils.upperCase($otherEnd.collectionType)">
 #else
-            <one-to-many name="$otherEnd.name" target-entity="$otherEnd.type.fullyQualifiedEntityImplementationName" fetch="#renderFetch($otherEnd)" fetch-mode="$stringUtils.upperCase($otherEnd.outerJoin)" classification="$stringUtils.upperCase($otherEnd.collectionType)">
-                <!-- without it a join table -->
+            <one-to-many name="$otherEnd.name" target-entity="$otherEnd.type.fullyQualifiedEntityImplementationName" fetch="#renderFetch($otherEnd)" fetch-mode="$stringUtils.upperCase($otherEnd.outerJoin)" access="FIELD" classification="$stringUtils.upperCase($otherEnd.collectionType)">
+                <!-- without it a join table. Access to the field, as Hibernate 7 looks up the name of the foreign key (association-override) by the name of the member. -->
                 <join-column name="$sourceEnd.columnName"#if ($generateDatabaseDependentCode) column-definition="$sourceEnd.sqlType"#end/>
 #end
 #renderCascade($otherEnd)
