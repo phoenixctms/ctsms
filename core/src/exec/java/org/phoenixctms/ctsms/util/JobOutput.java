@@ -251,7 +251,9 @@ public class JobOutput extends JobEmailSenderBase implements ProcessorJobOutput 
 				this.job.setDatas(null);
 				this.job.setFileName(null);
 				this.job.setMimeType(null);
-				flushJob(JobStatus.FAILED);
+				// once more without the file, not with flushJob: it would end here again and again
+				this.job.setStatus(JobStatus.FAILED);
+				this.job.setJobOutput(output.toString());
 				try {
 					JobOutVO job = jobService.updateJob(auth, this.job);
 					this.job.setVersion(job.getVersion());

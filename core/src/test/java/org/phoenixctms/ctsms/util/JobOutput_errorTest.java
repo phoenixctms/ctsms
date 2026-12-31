@@ -1,11 +1,18 @@
 package org.phoenixctms.ctsms.util;
 
 import java.io.FileNotFoundException;
+import java.lang.reflect.Proxy;
 import java.sql.BatchUpdateException;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.Arrays;
 
 import org.hibernate.exception.ConstraintViolationException;
+import org.phoenixctms.ctsms.enumeration.JobStatus;
 import org.phoenixctms.ctsms.exception.ServiceException;
+import org.phoenixctms.ctsms.service.shared.JobService;
+import org.phoenixctms.ctsms.vo.JobOutVO;
+import org.phoenixctms.ctsms.vo.JobUpdateVO;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -50,5 +57,31 @@ public class JobOutput_errorTest {
 			Assert.assertEquals(JobOutput.getErrorText(e), e.toString());
 			Assert.assertEquals(JobOutput.getErrorStackTrace(e), CoreUtil.getStackTrace(e));
 		}
+	}
+
+	/**
+	 * A job that cannot be stored (e.g. deleted meanwhile): one more try, as failed and without the file.
+	 */
+	@Test
+	public void testJobNotStored() throws Exception {
+		ArrayList<JobStatus> statuses = new ArrayList<JobStatus>();
+		JobOutput jobOutput = new JobOutput();
+		jobOutput.jobService = (JobService) Proxy.newProxyInstance(JobService.class.getClassLoader(), new Class<?>[] { JobService.class }, (proxy, method, args) -> {
+			if ("getJob".equals(method.getName())) {
+				JobOutVO job = new JobOutVO();
+				job.setHasFile(false);
+				return job;
+			}
+			JobUpdateVO job = (JobUpdateVO) args[1];
+			statuses.add(job.getStatus());
+			if (JobStatus.PROCESSING.equals(job.getStatus())) {
+				return new JobOutVO();
+			}
+			throw new ServiceException("invalid job ID");
+		});
+		jobOutput.setJobId(1L);
+		jobOutput.flushJob(JobStatus.OK);
+		Assert.assertEquals(statuses, Arrays.asList(JobStatus.PROCESSING, JobStatus.OK, JobStatus.FAILED));
+		Assert.assertEquals(jobOutput.getOutput(), "invalid job ID");
 	}
 }
