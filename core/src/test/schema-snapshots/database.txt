@@ -132,12 +132,6 @@ unique (account_number_iv), named bank_account_account_number_iv_key
 unique (bank_code_number_iv), named bank_account_bank_code_number_iv_key
 unique (bank_name_iv), named bank_account_bank_name_iv_key
 unique (bic_iv), named bank_account_bic_iv_key
-unique (encrypted_account_holder_name), named bank_account_encrypted_account_holder_name_key
-unique (encrypted_account_number), named bank_account_encrypted_account_number_key
-unique (encrypted_bank_code_number), named bank_account_encrypted_bank_code_number_key
-unique (encrypted_bank_name), named bank_account_encrypted_bank_name_key
-unique (encrypted_bic), named bank_account_encrypted_bic_key
-unique (encrypted_iban), named bank_account_encrypted_iban_key
 unique (iban_iv), named bank_account_iban_iv_key
 foreign key (modified_user_fk) references users(id), named bank_account_modified_user_fkc
 foreign key (proband_fk) references proband(id), named bank_account_proband_fkc
@@ -445,7 +439,6 @@ column visible: boolean not null
 primary key (id), named department_pkey
 unique (department_password_hash), named department_department_password_hash_key
 unique (department_password_salt), named department_department_password_salt_key
-unique (encrypted_key), named department_encrypted_key_key
 unique (key_iv), named department_key_iv_key
 unique (key_salt), named department_key_salt_key
 unique (name_l10n_key), named department_name_l10n_key_key
@@ -465,7 +458,6 @@ column stop: timestamp without time zone
 column version: bigint not null
 primary key (id), named diagnosis_pkey
 unique (comment_iv), named diagnosis_comment_iv_key
-unique (encrypted_comment), named diagnosis_encrypted_comment_key
 foreign key (code_fk) references alpha_id(id), named diagnosis_code_fkc
 foreign key (modified_user_fk) references users(id), named diagnosis_modified_user_fkc
 foreign key (proband_fk) references proband(id), named diagnosis_proband_fkc
@@ -1255,7 +1247,6 @@ column private_key_salt: bytea
 column public_key: bytea not null
 column user_seal: bytea
 primary key (id), named key_pair_pkey
-unique (encrypted_private_key), named key_pair_encrypted_private_key_key
 unique (private_key_iv), named key_pair_private_key_iv_key
 unique (private_key_salt), named key_pair_private_key_salt_key
 unique (public_key), named key_pair_public_key_key
@@ -1489,7 +1480,6 @@ column stop: timestamp without time zone
 column version: bigint not null
 primary key (id), named medication_pkey
 unique (comment_iv), named medication_comment_iv_key
-unique (encrypted_comment), named medication_encrypted_comment_key
 foreign key (asp_fk) references asp(id), named medication_asp_fkc
 foreign key (diagnosis_fk) references diagnosis(id), named medication_diagnosis_fkc
 foreign key (modified_user_fk) references users(id), named medication_modified_user_fkc
@@ -1533,7 +1523,6 @@ column version: bigint not null
 column voucher_code: character varying(1024)
 primary key (id), named money_transfer_pkey
 unique (comment_iv), named money_transfer_comment_iv_key
-unique (encrypted_comment), named money_transfer_encrypted_comment_key
 foreign key (bank_account_fk) references bank_account(id), named money_transfer_bank_account_fkc
 foreign key (modified_user_fk) references users(id), named money_transfer_modified_user_fkc
 foreign key (proband_fk) references proband(id), named money_transfer_proband_fkc
@@ -1718,15 +1707,10 @@ column wrong_password_attempts_since_last_successful_logon: bigint not null
 primary key (id), named password_pkey
 unique (department_password_iv), named password_department_password_iv_key
 unique (department_password_salt), named password_department_password_salt_key
-unique (encrypted_department_password), named password_encrypted_department_password_key
-unique (encrypted_otp_secret), named password_encrypted_otp_secret_key
-unique (encrypted_password), named password_encrypted_password_key
 unique (otp_secret_iv), named password_otp_secret_iv_key
 unique (otp_secret_salt), named password_otp_secret_salt_key
 unique (password_hash), named password_password_hash_key
 unique (password_hash_salt), named password_password_hash_salt_key
-unique (password_iv), named password_password_iv_key
-unique (password_salt), named password_password_salt_key
 unique (previous_password_fk), named password_previous_password_fk_key
 foreign key (previous_password_fk) references password(id), named password_previous_password_fkc
 foreign key (user_fk) references users(id), named password_user_fkc
@@ -1742,7 +1726,6 @@ column last_used: timestamp without time zone
 column password_fk: bigint not null
 column salt: bytea
 primary key (id), named password_unlock_pkey
-unique (encrypted_password), named password_unlock_encrypted_password_key
 unique (iv), named password_unlock_iv_key
 unique (key_hash), named password_unlock_key_hash_key
 unique (salt), named password_unlock_salt_key
@@ -1876,15 +1859,6 @@ unique (care_of_iv), named proband_address_care_of_iv_key
 unique (city_name_iv), named proband_address_city_name_iv_key
 unique (country_name_iv), named proband_address_country_name_iv_key
 unique (door_number_iv), named proband_address_door_number_iv_key
-unique (encrypted_care_of), named proband_address_encrypted_care_of_key
-unique (encrypted_city_name), named proband_address_encrypted_city_name_key
-unique (encrypted_country_name), named proband_address_encrypted_country_name_key
-unique (encrypted_door_number), named proband_address_encrypted_door_number_key
-unique (encrypted_entrance), named proband_address_encrypted_entrance_key
-unique (encrypted_house_number), named proband_address_encrypted_house_number_key
-unique (encrypted_province), named proband_address_encrypted_province_key
-unique (encrypted_street_name), named proband_address_encrypted_street_name_key
-unique (encrypted_zip_code), named proband_address_encrypted_zip_code_key
 unique (entrance_iv), named proband_address_entrance_iv_key
 unique (house_number_iv), named proband_address_house_number_iv_key
 unique (province_iv), named proband_address_province_iv_key
@@ -1932,9 +1906,6 @@ column value_hash: bytea
 column value_iv: bytea not null
 column version: bigint not null
 primary key (id), named proband_contact_detail_value_pkey
-unique (comment_iv), named proband_contact_detail_value_comment_iv_key
-unique (encrypted_comment), named proband_contact_detail_value_encrypted_comment_key
-unique (encrypted_value), named proband_contact_detail_value_encrypted_value_key
 unique (value_iv), named proband_contact_detail_value_value_iv_key
 foreign key (modified_user_fk) references users(id), named proband_contact_detail_value_modified_user_fkc
 foreign key (proband_fk) references proband(id), named proband_contact_detail_value_proband_fkc
@@ -1990,22 +1961,7 @@ column year_of_birth: bigint
 primary key (id), named proband_contact_particulars_pkey
 unique (citizenship_iv), named proband_contact_particulars_citizenship_iv_key
 unique (comment_iv), named proband_contact_particulars_comment_iv_key
-unique (data_iv), named proband_contact_particulars_data_iv_key
 unique (date_of_birth_iv), named proband_contact_particulars_date_of_birth_iv_key
-unique (encrypted_citizenship), named proband_contact_particulars_encrypted_citizenship_key
-unique (encrypted_comment), named proband_contact_particulars_encrypted_comment_key
-unique (encrypted_data), named proband_contact_particulars_encrypted_data_key
-unique (encrypted_date_of_birth), named proband_contact_particulars_encrypted_date_of_birth_key
-unique (encrypted_file_name), named proband_contact_particulars_encrypted_file_name_key
-unique (encrypted_first_name), named proband_contact_particulars_encrypted_first_name_key
-unique (encrypted_last_name), named proband_contact_particulars_encrypted_last_name_key
-unique (encrypted_postpositioned_title1), named proband_contact_particulars_encrypted_postpositioned_title1_key
-unique (encrypted_postpositioned_title2), named proband_contact_particulars_encrypted_postpositioned_title2_key
-unique (encrypted_postpositioned_title3), named proband_contact_particulars_encrypted_postpositioned_title3_key
-unique (encrypted_prefixed_title1), named proband_contact_particulars_encrypted_prefixed_title1_key
-unique (encrypted_prefixed_title2), named proband_contact_particulars_encrypted_prefixed_title2_key
-unique (encrypted_prefixed_title3), named proband_contact_particulars_encrypted_prefixed_title3_key
-unique (file_name_iv), named proband_contact_particulars_file_name_iv_key
 unique (first_name_iv), named proband_contact_particulars_first_name_iv_key
 unique (last_name_iv), named proband_contact_particulars_last_name_iv_key
 unique (postpositioned_title1_iv), named proband_contact_particulars_postpositioned_title1_iv_key
@@ -2166,7 +2122,6 @@ column type_fk: bigint not null
 column version: bigint not null
 primary key (id), named proband_status_entry_pkey
 unique (comment_iv), named proband_status_entry_comment_iv_key
-unique (encrypted_comment), named proband_status_entry_encrypted_comment_key
 foreign key (modified_user_fk) references users(id), named proband_status_entry_modified_user_fkc
 foreign key (proband_fk) references proband(id), named proband_status_entry_proband_fkc
 foreign key (type_fk) references proband_status_type(id), named proband_status_entry_type_fkc
@@ -2204,7 +2159,6 @@ column value_hash: bytea
 column value_iv: bytea not null
 column version: bigint not null
 primary key (id), named proband_tag_value_pkey
-unique (encrypted_value), named proband_tag_value_encrypted_value_key
 unique (value_iv), named proband_tag_value_value_iv_key
 foreign key (modified_user_fk) references users(id), named proband_tag_value_modified_user_fkc
 foreign key (proband_fk) references proband(id), named proband_tag_value_proband_fkc
@@ -2224,7 +2178,6 @@ column stop: timestamp without time zone
 column version: bigint not null
 primary key (id), named procedure_pkey
 unique (comment_iv), named procedure_comment_iv_key
-unique (encrypted_comment), named procedure_encrypted_comment_key
 foreign key (code_fk) references ops_code(id), named procedure_code_fkc
 foreign key (modified_user_fk) references users(id), named procedure_modified_user_fkc
 foreign key (proband_fk) references proband(id), named procedure_proband_fkc
