@@ -1160,6 +1160,9 @@ public final class CoreUtil implements ApplicationContextAware {
 	// arguments as is, and a quote or space in it can't change how the command is split.
 	static final String COMMAND_PASSWORD_PLACEHOLDER = "password";
 
+	// The setting db_tool in the command format of a job type.
+	private static final String DB_TOOL_PLACEHOLDER = "{0}";
+
 	// Whitespace splits arguments. Text inside double quotes stays in that argument, and the
 	// quote characters are dropped. Backslashes are ordinary characters, so Windows paths
 	// (also quoted or UNC paths) in the db_tool and process.pl settings are kept as they are.
