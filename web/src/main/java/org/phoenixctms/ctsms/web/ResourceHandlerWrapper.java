@@ -38,6 +38,12 @@ public class ResourceHandlerWrapper extends PrimeResourceHandler {
 			Map<String, Object> session = context.getExternalContext().getSessionMap();
 			try {
 				String dynamicContentEL = (String) session.get(dynamicContentId);
+				if (dynamicContentEL == null) {
+					// the address was requested before (each one serves once) or belongs to another session:
+					((HttpServletResponse) context.getExternalContext().getResponse()).setStatus(HttpServletResponse.SC_NOT_FOUND);
+					context.responseComplete();
+					return;
+				}
 				if (!ALLOWED_EXPRESSIONS.contains(dynamicContentEL)) {
 					throw new Exception("prevented EL " + dynamicContentEL);
 				}
