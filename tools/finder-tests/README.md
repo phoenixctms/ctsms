@@ -100,4 +100,4 @@ permissions). It records results only. The user of a call may not decrypt, unles
 
 `DaoSessionTest` runs with them, because it needs the database, but has no snapshot: when the DAOs open, flush and close a Hibernate session with and without a transaction, what
 `commitAndResumeTransaction` keeps, and the classes of the exceptions. It uses Spring and removes the rows it writes. `DaoLockTest` (row locks against a second connection) and
-`LazyPropertyTest` (the content of files is read only when asked for) are like it.
+`LazyPropertyTest` (the content of files is read only when asked for) and `LongValueTest` (no index on the photo and the comments of subjects) are like it.
