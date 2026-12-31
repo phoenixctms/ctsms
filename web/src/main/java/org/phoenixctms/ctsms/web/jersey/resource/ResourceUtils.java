@@ -98,6 +98,10 @@ public final class ResourceUtils {
 	public static String getUploadFileName(ContentDisposition contentDisposition) {
 		String fileName = contentDisposition != null ? contentDisposition.getFileName() : null;
 		if (fileName != null) {
+			if (contentDisposition.getParameters().containsKey("filename*")) {
+				// sent with its charset (RFC 5987) and decoded already:
+				return fileName;
+			}
 			// ContentDisposition returns quotes and backslashes escaped:
 			fileName = ESCAPED_FILE_NAME_CHAR_REGEXP.matcher(fileName).replaceAll("$1");
 		}
