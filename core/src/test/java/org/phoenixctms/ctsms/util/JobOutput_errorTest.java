@@ -1,0 +1,54 @@
+package org.phoenixctms.ctsms.util;
+
+import java.io.FileNotFoundException;
+import java.sql.BatchUpdateException;
+import java.sql.SQLException;
+
+import org.hibernate.exception.ConstraintViolationException;
+import org.phoenixctms.ctsms.exception.ServiceException;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.testng.Assert;
+import org.testng.annotations.Test;
+
+/**
+ * What the output of a job, which is stored and mailed, gets of an exception.
+ */
+public class JobOutput_errorTest {
+
+	private final static String STATEMENT = "insert into zip (zip, city) values ('SECRET')";
+
+	private static void assertReduced(String text, String... parts) {
+		Assert.assertFalse(text.contains("SECRET") || text.contains("insert into") || text.contains("Detail"), text);
+		Assert.assertTrue(text.startsWith("database error: ") && text.endsWith("details are in the log"), text);
+		for (String part : parts) {
+			Assert.assertTrue(text.contains(part), text);
+		}
+	}
+
+	@Test
+	public void testDatabaseErrorReduced() {
+		SQLException cause = new SQLException("ERROR: duplicate key value\n  Detail: Key (zip)=(SECRET) already exists.", "23505");
+		BatchUpdateException batch = new BatchUpdateException("Batch entry 0 " + STATEMENT + " was aborted: " + cause.getMessage(), "23505", new int[0], cause);
+		ConstraintViolationException constraintViolation = new ConstraintViolationException("could not execute batch [" + batch.getMessage() + "]", batch, STATEMENT, "zip_key");
+		for (Exception e : new Exception[] { cause, batch, constraintViolation, new DataIntegrityViolationException(constraintViolation.getMessage(), constraintViolation),
+				// as the importers and the job dispatcher wrap them
+				new IllegalArgumentException("line 5: error reading line", constraintViolation),
+				new IllegalArgumentException(constraintViolation.getMessage(), constraintViolation) }) {
+			assertReduced(JobOutput.getErrorMessage(e), e.getClass().getName(), ", SQL state 23505");
+			assertReduced(JobOutput.getErrorText(e), e.getClass().getName(), ", SQL state 23505");
+			assertReduced(JobOutput.getErrorStackTrace(e), e.getClass().getName(), ", SQL state 23505", "\n\tat " + JobOutput_errorTest.class.getName() + ".testDatabaseErrorReduced");
+		}
+		assertReduced(JobOutput.getErrorMessage(constraintViolation), ", constraint zip_key");
+	}
+
+	@Test
+	public void testOtherErrorsKept() {
+		for (Exception e : new Exception[] { new FileNotFoundException("/tmp/a.csv (No such file or directory)"), new IllegalArgumentException("username required"),
+				new ServiceException("database error: the operation failed"), new IllegalArgumentException("line 5: error reading line", new ServiceException("trial is locked")),
+				new NullPointerException() }) {
+			Assert.assertEquals(JobOutput.getErrorMessage(e), e.getMessage());
+			Assert.assertEquals(JobOutput.getErrorText(e), e.toString());
+			Assert.assertEquals(JobOutput.getErrorStackTrace(e), CoreUtil.getStackTrace(e));
+		}
+	}
+}

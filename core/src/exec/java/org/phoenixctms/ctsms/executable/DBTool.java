@@ -1364,7 +1364,7 @@ public class DBTool {
 					}
 				}
 				dbTool.getJobOutput().printExecutionTime(true);
-				dbTool.getJobOutput().println(CoreUtil.getStackTrace(t));
+				dbTool.getJobOutput().println(JobOutput.getErrorStackTrace(t));
 				if (job != null && !CommonUtil.isEmptyString(job.getDescription())) {
 					try {
 						int toCount = dbTool.getJobOutput().send("ERROR - {0}", job, line, true);
@@ -1372,7 +1372,7 @@ public class DBTool {
 							dbTool.getJobOutput().println("email sent to " + toCount + " recipients");
 						}
 					} catch (Exception e) {
-						dbTool.getJobOutput().println(e.getMessage());
+						dbTool.getJobOutput().println(JobOutput.getErrorMessage(e));
 					}
 				}
 				dbTool.getJobOutput().flushJob(JobStatus.FAILED);
@@ -1391,7 +1391,7 @@ public class DBTool {
 					dbTool.getJobOutput().println("email sent to " + toCount + " recipients");
 				}
 			} catch (Exception e) {
-				dbTool.getJobOutput().println(e.getMessage());
+				dbTool.getJobOutput().println(JobOutput.getErrorMessage(e));
 			}
 		}
 		dbTool.getJobOutput().flushJob(JobStatus.OK);

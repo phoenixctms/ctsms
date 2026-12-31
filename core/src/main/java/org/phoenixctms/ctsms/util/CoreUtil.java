@@ -1,6 +1,7 @@
 package org.phoenixctms.ctsms.util;
 
 import java.awt.Dimension;
+import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.FileInputStream;
@@ -1033,10 +1034,12 @@ public final class CoreUtil implements ApplicationContextAware {
 
 		private final String[] arguments;
 		private final String jwt;
+		private final boolean dbTool;
 
-		private JobCommand(String[] arguments, String jwt) {
+		private JobCommand(String[] arguments, String jwt, boolean dbTool) {
 			this.arguments = arguments;
 			this.jwt = jwt;
+			this.dbTool = dbTool;
 		}
 
 		public String[] getArguments() {
@@ -1045,6 +1048,10 @@ public final class CoreUtil implements ApplicationContextAware {
 
 		public String getJwt() {
 			return jwt;
+		}
+
+		public boolean isDbTool() {
+			return dbTool;
 		}
 	}
 
@@ -1069,7 +1076,7 @@ public final class CoreUtil implements ApplicationContextAware {
 		try {
 			HashMap<String, String> environment = new HashMap<String, String>();
 			environment.put(JOB_JWT_ENVIRONMENT_VARIABLE, command.getJwt());
-			return runProcess(command.getArguments(), environment, blocking);
+			return runProcess(command.getArguments(), environment, blocking, command.isDbTool());
 		} catch (Exception e) {
 			throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.START_JOB_ERROR, DefaultMessages.START_JOB_ERROR,
 					new Object[] { e.getMessage() }), e);
@@ -1136,7 +1143,7 @@ public final class CoreUtil implements ApplicationContextAware {
 					// the name key of the site of a site job (e.g. -dlk "{15}" for tasks that take a site):
 					job.getDepartment() != null ? job.getDepartment().getNameL10nKey() : null,
 					Settings.getString(SettingCodes.ACCOUNT_CREATOR_PROCESS_PL, Bundle.SETTINGS, DefaultSettings.ACCOUNT_CREATOR_PROCESS_PL));
-			return new JobCommand(splitCommand(command, password), jwtAuth);
+			return new JobCommand(splitCommand(command, password), jwtAuth, job.getType().getCommandFormat().contains(DB_TOOL_PLACEHOLDER));
 		} catch (Exception e) {
 			throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.START_JOB_ERROR, DefaultMessages.START_JOB_ERROR,
 					new Object[] { e.getMessage() }), e);
@@ -1238,11 +1245,34 @@ public final class CoreUtil implements ApplicationContextAware {
 		return thread;
 	}
 
-	private static Process runProcess(String[] command, boolean blocking) throws Exception {
-		return runProcess(command, null, blocking);
+	/**
+	 * The DBTool writes the output of a job to the job, and only its log lines to stdout, unless the logging is set to a file.
+	 * They get into the log of the process that started it, or an error in a job would not be logged anywhere.
+	 */
+	private static Thread passOnProcessLog(final InputStream in) {
+		Thread thread = new Thread(() -> {
+			try (BufferedReader reader = new BufferedReader(new InputStreamReader(in))) {
+				String line;
+				while ((line = reader.readLine()) != null) {
+					System.out.println(line);
+				}
+			} catch (IOException e) {
+				// The child closed the pipe, or the process was destroyed.
+			}
+		}, "process-log");
+		thread.setDaemon(true);
+		thread.start();
+		return thread;
 	}
 
-	private static Process runProcess(String[] command, Map<String, String> environment, boolean blocking) throws Exception {
+	private static Process runProcess(String[] command, boolean blocking) throws Exception {
+		return runProcess(command, null, blocking, false);
+	}
+
+	/**
+	 * @param logOutput whether stdout is the log of the process, to be passed on
+	 */
+	private static Process runProcess(String[] command, Map<String, String> environment, boolean blocking, boolean logOutput) throws Exception {
 		if (command == null || command.length == 0) {
 			throw new IllegalArgumentException("Empty command");
 		}
@@ -1260,7 +1290,7 @@ public final class CoreUtil implements ApplicationContextAware {
 		}
 		Process process = processBuilder.start();
 		StringBuffer stderr = new StringBuffer();
-		Thread stdoutDrain = drainProcessStream(process.getInputStream(), null, 0);
+		Thread stdoutDrain = logOutput ? passOnProcessLog(process.getInputStream()) : drainProcessStream(process.getInputStream(), null, 0);
 		Thread stderrDrain = drainProcessStream(process.getErrorStream(), stderr, PROCESS_STDERR_CAPTURE_LIMIT);
 		boolean finished;
 		if (blocking) {

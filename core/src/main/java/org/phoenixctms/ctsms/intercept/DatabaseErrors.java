@@ -18,12 +18,12 @@ import jakarta.persistence.PersistenceException;
 /**
  * The exceptions of the database layer. Their texts can have the statement, its parameters and the values of the row in them.
  */
-final class DatabaseErrors {
+public final class DatabaseErrors {
 
 	/**
 	 * What failed, without the texts of the exceptions: their classes, the SQL state and the constraint.
 	 */
-	static String getDescription(Throwable ex) {
+	public static String getDescription(Throwable ex) {
 		StringBuilder result = new StringBuilder("database error: ");
 		String sqlState = null;
 		String constraint = null;
@@ -50,7 +50,7 @@ final class DatabaseErrors {
 	/**
 	 * Where it failed, without the texts of the exceptions.
 	 */
-	static String getStackTrace(Throwable ex) {
+	public static String getStackTrace(Throwable ex) {
 		StringBuilder result = new StringBuilder(getDescription(ex));
 		for (StackTraceElement element : ex.getStackTrace()) {
 			result.append("\n\tat ").append(element);
@@ -61,7 +61,7 @@ final class DatabaseErrors {
 	/**
 	 * Not the intended exceptions of the services, which have a text for the user: the generated service base classes wrap any other one into a subclass of ServiceException.
 	 */
-	static boolean isDatabaseError(Throwable ex) {
+	public static boolean isDatabaseError(Throwable ex) {
 		if (ex == null || ex.getClass() == ServiceException.class || ex instanceof AuthenticationException || ex instanceof AuthorisationException) {
 			return false;
 		}

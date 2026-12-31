@@ -14,6 +14,7 @@ import org.phoenixctms.ctsms.exception.AuthorisationException;
 import org.phoenixctms.ctsms.exception.ServiceException;
 import org.phoenixctms.ctsms.fileprocessors.ProcessorJobOutput;
 import org.phoenixctms.ctsms.fileprocessors.xls.XlsArchive;
+import org.phoenixctms.ctsms.intercept.DatabaseErrors;
 import org.phoenixctms.ctsms.service.shared.JobService;
 import org.phoenixctms.ctsms.test.JobEmailSenderBase;
 import org.phoenixctms.ctsms.util.Settings.Bundle;
@@ -21,6 +22,8 @@ import org.phoenixctms.ctsms.vo.AuthenticationVO;
 import org.phoenixctms.ctsms.vo.JobFileVO;
 import org.phoenixctms.ctsms.vo.JobOutVO;
 import org.phoenixctms.ctsms.vo.JobUpdateVO;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -29,6 +32,8 @@ public class JobOutput extends JobEmailSenderBase implements ProcessorJobOutput 
 
 	@Autowired
 	protected JobService jobService;
+	private final static Logger logger = LoggerFactory.getLogger(JobOutput.class);
+	private final static String DATABASE_ERROR_DETAILS = "details are in the log";
 	private final static String LINE_FORMAT = "{0}";
 	private final static String LINE_FORMAT_WITH_TIMESTAMP = "{0}: {1}";
 	private final static String LINE_FORMAT_WITH_THREAD = "[{0}] {1}";
@@ -76,6 +81,36 @@ public class JobOutput extends JobEmailSenderBase implements ProcessorJobOutput 
 
 	public static void clearLinePrefixThreadNumber() {
 		linePrefixThreadNumber.remove();
+	}
+
+	/**
+	 * The text of an exception for the output. An error of the database can have the statement and the values of the row in
+	 * it, and the output is stored with the job and mailed: it is reduced to the kind of the error, and logged as a whole.
+	 */
+	public static String getErrorMessage(Throwable t) {
+		return logDatabaseError(t) ? DatabaseErrors.getDescription(t) + ", " + DATABASE_ERROR_DETAILS : t.getMessage();
+	}
+
+	/**
+	 * Like {@link #getErrorMessage(Throwable)}, with the class of the exception.
+	 */
+	public static String getErrorText(Throwable t) {
+		return logDatabaseError(t) ? DatabaseErrors.getDescription(t) + ", " + DATABASE_ERROR_DETAILS : t.toString();
+	}
+
+	/**
+	 * Like {@link #getErrorMessage(Throwable)}, with the stack trace.
+	 */
+	public static String getErrorStackTrace(Throwable t) {
+		return logDatabaseError(t) ? DatabaseErrors.getStackTrace(t) + "\n" + DATABASE_ERROR_DETAILS : CoreUtil.getStackTrace(t);
+	}
+
+	private static boolean logDatabaseError(Throwable t) {
+		if (DatabaseErrors.isDatabaseError(t)) {
+			logger.error("database error", t);
+			return true;
+		}
+		return false;
 	}
 
 	public static int getCurrentThreadNumber() {

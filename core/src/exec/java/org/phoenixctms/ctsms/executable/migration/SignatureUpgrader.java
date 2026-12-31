@@ -431,7 +431,7 @@ public class SignatureUpgrader {
 					}
 				} catch (Exception e) {
 					// rolled back: the signatures of the form stay as they were, the others go on
-					result.failed.add("form id " + id + ": " + e);
+					result.failed.add("form id " + id + ": " + JobOutput.getErrorText(e));
 				} finally {
 					CoreUtil.clearUserContext();
 					JobOutput.clearLinePrefixThreadNumber();
@@ -530,7 +530,7 @@ public class SignatureUpgrader {
 					return removed;
 				}));
 			} catch (Exception e) {
-				result.failed.add("trial id " + id + ": " + (e instanceof NotRecreatableException ? e.getMessage() : e));
+				result.failed.add("trial id " + id + ": " + (e instanceof NotRecreatableException ? e.getMessage() : JobOutput.getErrorText(e)));
 			} finally {
 				CoreUtil.clearUserContext();
 			}

@@ -11,6 +11,7 @@ import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.ExecDefaultSettings;
 import org.phoenixctms.ctsms.util.ExecSettingCodes;
 import org.phoenixctms.ctsms.util.ExecSettings;
+import org.phoenixctms.ctsms.util.JobOutput;
 import org.phoenixctms.ctsms.vo.InputFieldImageVO;
 import org.phoenixctms.ctsms.vo.InputFieldOutVO;
 import org.phoenixctms.ctsms.vo.MimeTypeVO;
@@ -343,7 +344,7 @@ public class InputFieldRowWriter extends RowWriter {
 			try {
 				values[fileNameColumnIndex] = addFile(inputField);
 			} catch (Exception e) {
-				jobOutput.println("failed to export image of input field " + inputField.getName() + ": " + e.getMessage());
+				jobOutput.println("failed to export image of input field " + inputField.getName() + ": " + JobOutput.getErrorMessage(e));
 				values[fileNameColumnIndex] = null;
 			}
 		}
