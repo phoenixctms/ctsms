@@ -979,7 +979,7 @@ sql, executed 1x:
 count: 8
 in any order: (4601, 2026-06-12 08:00:00.000, 2026-06-12 10:00:00.000) (4602, 2026-06-14 08:00:00.000, 2026-06-16 12:00:00.000) (4604, null, null) (4605, null, null) (4606, null, null) (4608, 2026-06-01 08:00:00.000, 2026-06-02 08:00:00.000) (4611, 2026-06-13 08:00:00.000, 2026-06-14 08:00:00.000) (4612, null, null)
 sql, executed 1x:
-  select vsii1_0.{18 columns},t1_0.{32 columns},ple2_0.{13 columns},g1_0.{9 columns},ple1_0.{13 columns}
+  select vsii1_0.{18 columns},t1_0.{32 columns},ple2_0.{13 columns},g1_0.{9 columns},ple1_0.{12 columns}
   from VISIT_SCHEDULE_ITEM vsii1_0
   left join PROBAND_GROUP g1_0 on g1_0.ID=vsii1_0.GROUP_FK
   left join PROBAND_LIST_ENTRY ple1_0 on g1_0.ID=ple1_0.GROUP_FK

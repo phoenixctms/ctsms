@@ -1836,7 +1836,7 @@ sql, executed 1x:
   where c1_0.MODULE=?
   -- 'TRIAL_HYPERLINK'
 sql, executed 1x:
-  select pi1_0.{18 columns},tp1_0.{13 columns},t1_0.{32 columns},h1_0.{13 columns},c1_0.{5 columns}
+  select pi1_0.{18 columns},tp1_0.{13 columns},t1_0.{32 columns},h1_0.{12 columns},c1_0.{5 columns}
   from PROBAND pi1_0
   join PROBAND_LIST_ENTRY tp1_0 on pi1_0.ID=tp1_0.PROBAND_FK
   join TRIAL t1_0 on t1_0.ID=tp1_0.TRIAL_FK
@@ -1874,7 +1874,7 @@ sql, executed 1x:
   where rc1_0.CODE=?
   -- 'ABC'
 sql, executed 1x:
-  select pi1_0.{18 columns},tp1_0.{13 columns},t1_0.{32 columns},rc1_0.{11 columns}
+  select pi1_0.{18 columns},tp1_0.{13 columns},t1_0.{32 columns},rc1_0.{10 columns}
   from PROBAND pi1_0
   join PROBAND_LIST_ENTRY tp1_0 on pi1_0.ID=tp1_0.PROBAND_FK
   join TRIAL t1_0 on t1_0.ID=tp1_0.TRIAL_FK
@@ -2055,7 +2055,7 @@ sql, executed 1x:
   where c1_0.MODULE=?
   -- 'TRIAL_JOURNAL'
 sql, executed 1x:
-  select pi1_0.{18 columns},je1_0.{27 columns},c1_0.{8 columns}
+  select pi1_0.{18 columns},je1_0.{26 columns},c1_0.{8 columns}
   from PROBAND pi1_0
   join JOURNAL_ENTRY je1_0 on pi1_0.ID=je1_0.PROBAND_FK
   join JOURNAL_CATEGORY c1_0 on c1_0.ID=je1_0.CATEGORY_FK
@@ -2074,7 +2074,7 @@ sql, executed 1x:
   where f1_0.MODULE=?
   -- 'TRIAL_DOCUMENT'
 sql, executed 1x:
-  select pi1_0.{18 columns},f1_0.{34 columns}
+  select pi1_0.{18 columns},f1_0.{33 columns}
   from PROBAND pi1_0
   join FILE f1_0 on pi1_0.ID=f1_0.PROBAND_FK
   where f1_0.MODULE=?
@@ -2092,7 +2092,7 @@ sql, executed 1x:
   where j1_0.STATUS=?
   -- 'OK'
 sql, executed 1x:
-  select pi1_0.{18 columns},j1_0.{23 columns}
+  select pi1_0.{18 columns},j1_0.{22 columns}
   from PROBAND pi1_0
   join JOB j1_0 on pi1_0.ID=j1_0.PROBAND_FK
   where j1_0.STATUS=?
@@ -2116,7 +2116,7 @@ sql, executed 1x:
   where c1_0.MODULE=?
   -- 'PROBAND_DB'
 sql, executed 1x:
-  select pi1_0.{18 columns},j1_0.{23 columns},c1_0.{11 columns}
+  select pi1_0.{18 columns},j1_0.{22 columns},c1_0.{11 columns}
   from PROBAND pi1_0
   join JOB j1_0 on pi1_0.ID=j1_0.PROBAND_FK
   join CRITERIA c1_0 on c1_0.ID=j1_0.CRITERIA_FK
