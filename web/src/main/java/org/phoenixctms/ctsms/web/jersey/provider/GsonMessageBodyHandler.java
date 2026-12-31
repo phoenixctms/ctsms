@@ -74,7 +74,7 @@ public class GsonMessageBodyHandler implements MessageBodyReader<Object>, Messag
 	private final static String FIELD_VALUE_VO_TIME_FIELD_NAME = "timeValue";
 	private final static String INVALID_JSON = "invalid JSON";
 	private final static String INVALID_JSON_DATE = "dates have to be sent as '" + API_JSON_DATETIME_PATTERN + "'";
-	private final static Pattern JSON_TOKENS_REGEXP = Pattern.compile("Expected an? ([A-Za-z_]+) but was ([A-Z_]+)");
+	private final static Pattern JSON_TOKENS_REGEXP = Pattern.compile("Expected (?:an? )?([A-Za-z_]+) but was ([A-Z_]+)");
 	private final static Pattern JSON_LOCATION_REGEXP = Pattern.compile(" at line \\d+ column \\d+");
 	private final Gson serializer = buildSerializer();
 	private final Gson shortcutSerializer = buildShortcutSerializer();
