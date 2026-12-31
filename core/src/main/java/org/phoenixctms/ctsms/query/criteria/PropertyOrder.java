@@ -5,9 +5,12 @@ package org.phoenixctms.ctsms.query.criteria;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
+import org.hibernate.MappingException;
 import org.hibernate.boot.Metadata;
 import org.hibernate.boot.registry.StandardServiceRegistryBuilder;
 import org.hibernate.boot.spi.BootstrapContext;
@@ -17,10 +20,11 @@ import org.hibernate.mapping.PersistentClass;
 import org.hibernate.mapping.Property;
 import org.hibernate.service.Service;
 import org.hibernate.service.spi.ServiceContributor;
+import org.phoenixctms.ctsms.persistence.MappingProperties;
 
 /**
- * The order of the properties in the mapping of each entity. A session factory sorts them by name (Hibernate 6 and later), so they are read before that: Hibernate calls the
- * Contributor for each session factory it makes, whoever asks for it (META-INF/services).
+ * The order of the properties of each entity in the model. Hibernate does not know it: the mapping files have them by kind, and it sorts them by name. So the order comes from a
+ * file that is generated with the mapping files. Hibernate calls the Contributor for each session factory it makes, whoever asks for it (META-INF/services).
  */
 class PropertyOrder implements Service {
 
@@ -45,7 +49,12 @@ class PropertyOrder implements Service {
 
 	private void read(Metadata metadata) {
 		for (PersistentClass entity : metadata.getEntityBindings()) {
-			propertyNamesByEntity.put(entity.getEntityName(), entity.getProperties().stream().map(Property::getName).collect(Collectors.toList()));
+			List<String> propertyNames = MappingProperties.getPropertyNames(entity.getEntityName());
+			Set<String> mapped = entity.getProperties().stream().map(Property::getName).collect(Collectors.toCollection(TreeSet::new));
+			if (propertyNames.size() != mapped.size() || !mapped.equals(new TreeSet<String>(propertyNames))) {
+				throw new MappingException(entity.getEntityName() + " has the properties " + mapped + ", but in the order of the model are " + propertyNames);
+			}
+			propertyNamesByEntity.put(entity.getEntityName(), propertyNames);
 		}
 	}
 

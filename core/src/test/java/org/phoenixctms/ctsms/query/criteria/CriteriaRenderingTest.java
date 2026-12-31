@@ -10,7 +10,6 @@ import static org.testng.Assert.assertTrue;
 import static org.testng.Assert.expectThrows;
 
 import java.io.File;
-import java.io.StringReader;
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -59,9 +58,9 @@ import org.phoenixctms.ctsms.domain.VisitScheduleItem;
 import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
+import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
-import org.xml.sax.InputSource;
 
 /**
  * The HQL of each construct of the criteria builder, and that Hibernate can translate it with the mappings of all entities. Needs no database.
@@ -84,7 +83,7 @@ public class CriteriaRenderingTest {
 				.applySetting("hibernate.cache.use_second_level_cache", "false")
 				.build();
 		MetadataSources sources = new MetadataSources(registry);
-		mappings = new File(ProbandGroup.class.getResource("ProbandGroup.hbm.xml").toURI()).getParentFile().listFiles((directory, name) -> name.endsWith(".hbm.xml"));
+		mappings = new File(ProbandGroup.class.getResource("ProbandGroup.orm.xml").toURI()).getParentFile().listFiles((directory, name) -> name.endsWith(".orm.xml"));
 		Arrays.sort(mappings);
 		for (File mapping : mappings) {
 			sources.addFile(mapping);
@@ -336,25 +335,29 @@ public class CriteriaRenderingTest {
 	}
 
 	/**
-	 * For all entities, as Hibernate sorts the properties by name when it makes the session factory.
+	 * For all entities, as Hibernate sorts the properties by name. The mapping files have them by kind, and in the order of the model within a kind.
 	 */
 	@Test
 	public void propertyOrder() throws Exception {
-		Set<String> tags = Set.of("property", "many-to-one", "one-to-one", "set", "bag");
+		Set<String> tags = Set.of("basic", "many-to-one", "one-to-many", "one-to-one", "many-to-many");
 		DocumentBuilder parser = DocumentBuilderFactory.newInstance().newDocumentBuilder();
-		// not the DTD from the web
-		parser.setEntityResolver((publicId, systemId) -> new InputSource(new StringReader("")));
 		int sorted = 0;
 		for (File mapping : mappings) {
-			Element entity = (Element) parser.parse(mapping).getElementsByTagName("class").item(0);
-			List<String> names = new ArrayList<String>();
-			for (Node node = entity.getFirstChild(); node != null; node = node.getNextSibling()) {
+			Document document = parser.parse(mapping);
+			String entityName = ((Element) document.getElementsByTagName("entity").item(0)).getAttribute("class");
+			Map<String, List<String>> namesByTag = new LinkedHashMap<String, List<String>>();
+			for (Node node = document.getElementsByTagName("attributes").item(0).getFirstChild(); node != null; node = node.getNextSibling()) {
 				if (tags.contains(node.getNodeName())) {
-					names.add(((Element) node).getAttribute("name"));
+					namesByTag.computeIfAbsent(node.getNodeName(), tag -> new ArrayList<String>()).add(((Element) node).getAttribute("name"));
 				}
 			}
-			assertEquals(PropertyOrder.of(sessionFactory).getPropertyNames(entity.getAttribute("name")), names, mapping.getName());
-			List<String> namesOfHibernate = Arrays.asList(sessionFactory.getMappingMetamodel().getEntityDescriptor(entity.getAttribute("name")).getPropertyNames());
+			List<String> names = PropertyOrder.of(sessionFactory).getPropertyNames(entityName);
+			for (List<String> namesOfTag : namesByTag.values()) {
+				List<String> expected = new ArrayList<String>(names);
+				expected.retainAll(namesOfTag);
+				assertEquals(namesOfTag, expected, mapping.getName());
+			}
+			List<String> namesOfHibernate = Arrays.asList(sessionFactory.getMappingMetamodel().getEntityDescriptor(entityName).getPropertyNames());
 			assertEquals(new HashSet<String>(namesOfHibernate), new HashSet<String>(names), mapping.getName());
 			if (names.equals(namesOfHibernate)) {
 				sorted++;

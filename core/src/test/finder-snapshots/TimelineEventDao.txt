@@ -409,7 +409,7 @@ sql, executed 1x:
   where tei1_0.TRIAL_FK=? and tei1_0.DISMISSED=? and (c1_0.TITLE ilike ?)=true
   -- 5001, false, '%monitoring%'
 sql, executed 1x:
-  select tei1_0.{18 columns},c1_0.{18 columns}
+  select tei1_0.{18 columns},c1_0.{17 columns}
   from TIMELINE_EVENT tei1_0
   join TIMELINE_EVENT c1_0 on tei1_0.ID=c1_0.PARENT_FK
   where tei1_0.TRIAL_FK=? and tei1_0.DISMISSED=? and (c1_0.TITLE ilike ?)=true
@@ -427,7 +427,7 @@ sql, executed 1x:
   where tei1_0.TRIAL_FK=? and tei1_0.DISMISSED=? and (c1_0.TITLE ilike ?)=true
   -- 5001, false, '%monitoring%'
 sql, executed 1x:
-  select tei1_0.{18 columns},c1_0.{18 columns}
+  select tei1_0.{18 columns},c1_0.{17 columns}
   from TIMELINE_EVENT tei1_0
   join TIMELINE_EVENT c1_0 on tei1_0.ID=c1_0.PARENT_FK
   where tei1_0.TRIAL_FK=? and tei1_0.DISMISSED=? and (c1_0.TITLE ilike ?)=true

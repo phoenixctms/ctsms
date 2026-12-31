@@ -21,7 +21,7 @@ import org.hibernate.bytecode.internal.bytebuddy.BytecodeProviderImpl;
 
 /**
  * Build step (run by the exec-maven-plugin in the process-classes phase, see core/pom.xml): Hibernate only honours
- * &lt;property lazy="true"&gt; for entity classes enhanced at build time, and loads the column with the entity otherwise.
+ * &lt;basic fetch="LAZY"&gt; for entity classes enhanced at build time, and loads the column with the entity otherwise.
  * <p>
  * Enhances every entity with a lazy property in its mapping with Hibernate's own enhancer: the mapped Impl class as the
  * entity, and the AndroMDA base class that declares the fields as its mapped superclass. All mapped fields have to be
@@ -72,10 +72,10 @@ public final class LazyPropertyEnhancer {
 		}
 	}
 
-	private final static Pattern CLASS_NAME_PATTERN = Pattern.compile("<class\\s+name=\"([^\"]+)\"");
-	private final static Pattern LAZY_PROPERTY_PATTERN = Pattern.compile("<property\\s[^>]*lazy=\"true\"");
-	private final static Pattern FIELD_PATTERN = Pattern.compile("<(?:id|property|many-to-one|one-to-one|bag|set|list|map)\\s+name=\"([^\"]+)\"");
-	private final static String MAPPING_FILE_SUFFIX = ".hbm.xml";
+	private final static Pattern CLASS_NAME_PATTERN = Pattern.compile("<entity\\s+class=\"([^\"]+)\"");
+	private final static Pattern LAZY_PROPERTY_PATTERN = Pattern.compile("<basic\\s[^>]*fetch=\"LAZY\"");
+	private final static Pattern FIELD_PATTERN = Pattern.compile("<(?:id|basic|many-to-one|one-to-one|one-to-many|many-to-many)\\s+name=\"([^\"]+)\"");
+	private final static String MAPPING_FILE_SUFFIX = ".orm.xml";
 	private final static String CLASS_FILE_SUFFIX = ".class";
 
 	/**

@@ -374,7 +374,7 @@ public class CourseDaoImpl
 		} else {
 			now = currentTimestamp;
 		}
-		// will only work for count statement if removing the order-by attribute from course.hbm.xml->participations....:
+		// will only work for count statement if removing the order-by attribute from the mapping of Course.participations....:
 		// criteriaMap.createCriteria("participations",CriteriaSpecification.LEFT_JOIN).add(
 		// Restrictions.or(
 		// Restrictions.and(

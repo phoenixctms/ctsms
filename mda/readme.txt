@@ -99,7 +99,7 @@
          |              overwriten each time AndroMDA generates new code
          |              using the Spring cartridge; this includes both
          |              the Hibernate entities and the correponding
-         |              *.hbm.xml mapping files as well as the service
+         |              *.orm.xml mapping files as well as the service
          |              and DAO base classes. You'll also find the DDL
          |              for creating and dropping your schema within this
          |              directory.
@@ -245,6 +245,29 @@
 
         (*nix)
         /home/Rene Krenn/.m2/repository/ctsms/
+
+    The mapping files
+    -----------------
+
+    For each entity <Entity>.orm.xml in core/target, in the format mapping.xml of Hibernate 7
+    (http://www.hibernate.org/xsd/orm/mapping), written by
+    mda/src/main/config/mycartridges/templates/hibernate3/hibernate.hbm.xml.vsl (the name is the one the cartridge asks for).
+    What this format cannot say is generated beside them:
+
+        property-order.properties    the properties of each entity in the order of the model. The criteria builder joins
+                                     in this order, and the columns of schema-create.sql have it.
+        collection-cache.properties  the collections with a second level cache. Their regions are in ehcache.xml.
+        @DynamicUpdate               on the class, for an entity with the tagged value for dynamic updates.
+
+    Hibernate finds the classes that read the first two (CollectionCaches, ColumnOrder, PropertyOrder) by META-INF/services.
+    It does not start with files that do not fit the mapping.
+
+    A collection modeled as a set has the type java.util.Set in the entity, all others java.util.Collection. For something
+    the template does not know (inheritance, composite identifiers, lists, maps, conditions and orders of collections, cascades
+    other than "delete") it writes an element that Hibernate refuses, <not-in-the-template what="...">: extend the template then.
+
+    After a change of a template only, run "mvn clean" first, else AndroMDA generates nothing.
+
 
     For questions or feature requests please use our forum:
     http://forum.andromda.org/

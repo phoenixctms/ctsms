@@ -9,6 +9,19 @@
     <!-- 
     <extends>LicenseMerge</extends> 
     -->
+    <!--
+      Hibernate 7 has dynamic-insert and dynamic-update in the format of the mapping files, but does not read them
+    -->
+    <mapping>
+        <from><![CDATA[// HibernateEntityImpl.vsl annotations merge-point]]></from>
+        <to><![CDATA[#if ($entity.dynamicInsert)
+@org.hibernate.annotations.DynamicInsert
+#end
+#if ($entity.dynamicUpdate)
+@org.hibernate.annotations.DynamicUpdate
+#end
+]]></to>
+    </mapping>
     <mapping>
         <from><![CDATA[<!-- namespace-propertyGroup merge-point -->]]></from>
         <to>
@@ -37,19 +50,38 @@
 ]]>
         </to>
     </mapping>
-    <!--
-      One sequence for all tables, one id per call: an id is unique across the tables
-    -->
-    <mapping>
-        <from><![CDATA[<!-- id-generator merge-point -->]]></from>
-        <to><![CDATA[
-                <param name="sequence_name">hibernate_sequence</param>
-                <param name="increment_size">1</param>
-    ]]></to>
-    </mapping>
     <mapping>
         <from><![CDATA[<!-- cartridge-template merge-point -->]]></from>
         <to><![CDATA[
+    <!--
+      What the mapping files cannot say, beside ehcache.xml
+    -->
+    <template
+        path="templates/hibernate3/property-order.properties.vsl"
+        outputPattern="property-order.properties"
+        outlet="cache"
+        overwrite="true"
+        outputToSingleFile="true"
+        outputOnEmptyElements="false">
+        <modelElements variable="entities">
+            <modelElement>
+                <type name="org.andromda.cartridges.hibernate.metafacades.HibernateEntity"/>
+            </modelElement>
+        </modelElements>
+    </template>
+    <template
+        path="templates/hibernate3/collection-cache.properties.vsl"
+        outputPattern="collection-cache.properties"
+        outlet="cache"
+        overwrite="true"
+        outputToSingleFile="true"
+        outputOnEmptyElements="false">
+        <modelElements variable="entities">
+            <modelElement>
+                <type name="org.andromda.cartridges.hibernate.metafacades.HibernateEntity"/>
+            </modelElement>
+        </modelElements>
+    </template>
     <!--
       Entity operation tests
     -->

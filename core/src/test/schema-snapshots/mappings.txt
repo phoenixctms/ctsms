@@ -716,7 +716,7 @@ property preferredRubricLabel: PREFERRED_RUBRIC_LABEL, java.lang.String as VARCH
 table: ICD_SYST_CATEGORY
 id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, increment 1
 cache: read-write
-bag modifiers: one-to-many IcdSystModifierImpl, table ICD_SYST_MODIFIER, key ICD_SYST_CATEGORY_FK, lazy, fetch select, cache read-write
+bag modifiers: one-to-many IcdSystModifierImpl, table ICD_SYST_MODIFIER, key ICD_SYST_CATEGORY_FK, lazy, fetch select, cache read-write, access field
 property code: CODE, java.lang.String as VARCHAR by string, not null
 property last: LAST, java.lang.Boolean as BOOLEAN by boolean, not null
 property level: LEVEL, java.lang.Integer as INTEGER by integer, not null
@@ -727,8 +727,8 @@ table: ICD_SYST
 id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, increment 1
 cache: read-write
 bag alphaIds: one-to-many AlphaIdImpl, table ALPHA_ID, key SYSTEMATICS_FK, inverse, lazy, fetch select, cache read-write
-bag blocks: one-to-many IcdSystBlockImpl, table ICD_SYST_BLOCK, key ICD_SYST_FK, lazy, fetch select, cache read-write
-bag categories: one-to-many IcdSystCategoryImpl, table ICD_SYST_CATEGORY, key ICD_SYST_FK, lazy, fetch select, cache read-write
+bag blocks: one-to-many IcdSystBlockImpl, table ICD_SYST_BLOCK, key ICD_SYST_FK, lazy, fetch select, cache read-write, access field
+bag categories: one-to-many IcdSystCategoryImpl, table ICD_SYST_CATEGORY, key ICD_SYST_FK, lazy, fetch select, cache read-write, access field
 property chapterCode: CHAPTER_CODE, java.lang.String as VARCHAR by string, not null
 property chapterPreferredRubricLabel: CHAPTER_PREFERRED_RUBRIC_LABEL, java.lang.String as VARCHAR by string, not null
 property hash: HASH, java.lang.Long as BIGINT by long, not null
@@ -1422,7 +1422,7 @@ property preferredRubricLabel: PREFERRED_RUBRIC_LABEL, java.lang.String as VARCH
 table: OPS_SYST_CATEGORY
 id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, increment 1
 cache: read-write
-bag modifiers: one-to-many OpsSystModifierImpl, table OPS_SYST_MODIFIER, key OPS_SYST_CATEGORY_FK, lazy, fetch select, cache read-write
+bag modifiers: one-to-many OpsSystModifierImpl, table OPS_SYST_MODIFIER, key OPS_SYST_CATEGORY_FK, lazy, fetch select, cache read-write, access field
 property code: CODE, java.lang.String as VARCHAR by string, not null
 property last: LAST, java.lang.Boolean as BOOLEAN by boolean, not null
 property level: LEVEL, java.lang.Integer as INTEGER by integer, not null
@@ -1432,8 +1432,8 @@ property preferredRubricLabel: PREFERRED_RUBRIC_LABEL, java.lang.String as VARCH
 table: OPS_SYST
 id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, increment 1
 cache: read-write
-bag blocks: one-to-many OpsSystBlockImpl, table OPS_SYST_BLOCK, key OPS_SYST_FK, lazy, fetch select, cache read-write
-bag categories: one-to-many OpsSystCategoryImpl, table OPS_SYST_CATEGORY, key OPS_SYST_FK, lazy, fetch select, cache read-write
+bag blocks: one-to-many OpsSystBlockImpl, table OPS_SYST_BLOCK, key OPS_SYST_FK, lazy, fetch select, cache read-write, access field
+bag categories: one-to-many OpsSystCategoryImpl, table OPS_SYST_CATEGORY, key OPS_SYST_FK, lazy, fetch select, cache read-write, access field
 bag codes: one-to-many OpsCodeImpl, table OPS_CODE, key SYSTEMATICS_FK, inverse, lazy, fetch select, cache read-write
 property chapterCode: CHAPTER_CODE, java.lang.String as VARCHAR by string, not null
 property chapterPreferredRubricLabel: CHAPTER_PREFERRED_RUBRIC_LABEL, java.lang.String as VARCHAR by string, not null
