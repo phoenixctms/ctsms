@@ -60,7 +60,12 @@
         </attributes>
     </mapped-superclass>
     <!-- access to its fields: the getters a class written by hand adds are no properties -->
+## Hibernate 7 does not read dynamic-insert and dynamic-update (8 does), so the class has the annotations (HibernateMergeMappings.xml)
+#if ($entity.dynamicInsert || $entity.dynamicUpdate)
+    <entity class="$entity.fullyQualifiedEntityImplementationName" access="FIELD" metadata-complete="false">
+#else
     <entity class="$entity.fullyQualifiedEntityImplementationName" access="FIELD" metadata-complete="true">
+#end
         <table name="$entity.tableName"#if ($stringUtils.isNotBlank($entity.schema)) schema="$entity.schema"#end>
 #renderUniqueConstraints($entity)
         </table>

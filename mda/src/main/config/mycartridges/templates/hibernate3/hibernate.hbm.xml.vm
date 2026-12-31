@@ -42,10 +42,11 @@
 #end
 #macro (renderManyToOne $sourceEnd $otherEnd)
             <many-to-one name="$otherEnd.name" target-entity="$otherEnd.type.fullyQualifiedEntityImplementationName" fetch="#renderFetch($otherEnd)" fetch-mode="$stringUtils.upperCase($otherEnd.outerJoin)">
-                <join-column name="$otherEnd.columnName" nullable="#if ($otherEnd.required)false#{else}true#end"#if ($sourceEnd.one2One && $otherEnd.unique) unique="true"#end#if ($generateDatabaseDependentCode) column-definition="$otherEnd.sqlType"#end/>
+                <join-column name="$otherEnd.columnName" nullable="#if ($otherEnd.required)false#{else}true#end"#if ($sourceEnd.one2One && $otherEnd.unique) unique="true"#end#if ($generateDatabaseDependentCode) column-definition="$otherEnd.sqlType"#end>
 #if ($generateDatabaseDependentCode)
-                <foreign-key name="$otherEnd.foreignKeyConstraintName"/>
+                    <foreign-key name="$otherEnd.foreignKeyConstraintName"/>
 #end
+                </join-column>
 #renderCascade($otherEnd)
             </many-to-one>
 #end
@@ -63,13 +64,14 @@
 #macro (renderOneToMany $sourceEnd $otherEnd)
 #renderCollectionChecks($otherEnd)
 #if ($otherEnd.hibernateInverse)
-            <one-to-many name="$otherEnd.name" target-entity="$otherEnd.type.fullyQualifiedEntityImplementationName" fetch="#renderFetch($otherEnd)" fetch-mode="$stringUtils.upperCase($otherEnd.outerJoin)" mapped-by="$sourceEnd.name" classification="$stringUtils.upperCase($otherEnd.collectionType)">
+            <one-to-many name="$otherEnd.name" target-entity="$otherEnd.type.fullyQualifiedEntityImplementationName" fetch="#renderFetch($otherEnd)" fetch-mode="$stringUtils.upperCase($otherEnd.outerJoin)" mapped-by="$sourceEnd.name" optimistic-lock="true" classification="$stringUtils.upperCase($otherEnd.collectionType)">
 #else
             <one-to-many name="$otherEnd.name" target-entity="$otherEnd.type.fullyQualifiedEntityImplementationName" fetch="#renderFetch($otherEnd)" fetch-mode="$stringUtils.upperCase($otherEnd.outerJoin)" classification="$stringUtils.upperCase($otherEnd.collectionType)">
-                <join-column name="$sourceEnd.columnName"#if ($generateDatabaseDependentCode) column-definition="$sourceEnd.sqlType"#end/>
+                <join-column name="$sourceEnd.columnName"#if ($generateDatabaseDependentCode) column-definition="$sourceEnd.sqlType"#end>
 #if ($generateDatabaseDependentCode)
-                <foreign-key name="$sourceEnd.foreignKeyConstraintName"/>
+                    <foreign-key name="$sourceEnd.foreignKeyConstraintName"/>
 #end
+                </join-column>
 #end
 #renderCascade($otherEnd)
             </one-to-many>
@@ -77,7 +79,7 @@
 #macro (renderManyToMany $sourceEnd $otherEnd)
 #renderCollectionChecks($otherEnd)
 #if ($otherEnd.hibernateInverse)
-            <many-to-many name="$otherEnd.name" target-entity="$otherEnd.type.fullyQualifiedEntityImplementationName" fetch="#renderFetch($otherEnd)" fetch-mode="$stringUtils.upperCase($otherEnd.outerJoin)" mapped-by="$sourceEnd.name" classification="$stringUtils.upperCase($otherEnd.collectionType)">
+            <many-to-many name="$otherEnd.name" target-entity="$otherEnd.type.fullyQualifiedEntityImplementationName" fetch="#renderFetch($otherEnd)" fetch-mode="$stringUtils.upperCase($otherEnd.outerJoin)" mapped-by="$sourceEnd.name" optimistic-lock="true" classification="$stringUtils.upperCase($otherEnd.collectionType)">
 #else
             <many-to-many name="$otherEnd.name" target-entity="$otherEnd.type.fullyQualifiedEntityImplementationName" fetch="#renderFetch($otherEnd)" fetch-mode="$stringUtils.upperCase($otherEnd.outerJoin)" classification="$stringUtils.upperCase($otherEnd.collectionType)">
                 <join-table name="$otherEnd.association.tableName">

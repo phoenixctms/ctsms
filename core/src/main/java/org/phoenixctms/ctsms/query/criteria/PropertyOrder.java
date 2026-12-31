@@ -3,10 +3,8 @@
 //
 package org.phoenixctms.ctsms.query.criteria;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.Properties;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.concurrent.ConcurrentHashMap;
@@ -50,12 +48,11 @@ class PropertyOrder implements Service {
 	private final Map<String, List<String>> propertyNamesByEntity = new ConcurrentHashMap<String, List<String>>();
 
 	private void read(Metadata metadata) {
-		Properties order = MappingProperties.load(MappingProperties.PROPERTY_ORDER);
 		for (PersistentClass entity : metadata.getEntityBindings()) {
-			List<String> propertyNames = Arrays.asList(order.getProperty(entity.getEntityName(), "").split(","));
+			List<String> propertyNames = MappingProperties.getPropertyNames(entity.getEntityName());
 			Set<String> mapped = entity.getProperties().stream().map(Property::getName).collect(Collectors.toCollection(TreeSet::new));
 			if (propertyNames.size() != mapped.size() || !mapped.equals(new TreeSet<String>(propertyNames))) {
-				throw new MappingException(entity.getEntityName() + " has the properties " + mapped + ", but in " + MappingProperties.PROPERTY_ORDER + " are " + propertyNames);
+				throw new MappingException(entity.getEntityName() + " has the properties " + mapped + ", but in the order of the model are " + propertyNames);
 			}
 			propertyNamesByEntity.put(entity.getEntityName(), propertyNames);
 		}

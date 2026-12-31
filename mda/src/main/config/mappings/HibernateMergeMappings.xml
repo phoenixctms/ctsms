@@ -9,6 +9,19 @@
     <!-- 
     <extends>LicenseMerge</extends> 
     -->
+    <!--
+      Hibernate 7 has dynamic-insert and dynamic-update in the format of the mapping files, but does not read them
+    -->
+    <mapping>
+        <from><![CDATA[// HibernateEntityImpl.vsl annotations merge-point]]></from>
+        <to><![CDATA[#if ($entity.dynamicInsert)
+@org.hibernate.annotations.DynamicInsert
+#end
+#if ($entity.dynamicUpdate)
+@org.hibernate.annotations.DynamicUpdate
+#end
+]]></to>
+    </mapping>
     <mapping>
         <from><![CDATA[<!-- namespace-propertyGroup merge-point -->]]></from>
         <to>

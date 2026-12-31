@@ -12,10 +12,10 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import org.hibernate.boot.Metadata;
 import org.hibernate.boot.MetadataSources;
 import org.hibernate.boot.registry.StandardServiceRegistry;
 import org.hibernate.boot.registry.StandardServiceRegistryBuilder;
+import org.hibernate.boot.spi.MetadataImplementor;
 import org.hibernate.tool.schema.spi.SchemaManagementToolCoordinator;
 
 /**
@@ -62,7 +62,9 @@ public final class SchemaScripts {
 			for (Path file : mappingFiles) {
 				sources.addFile(file.toFile());
 			}
-			Metadata metadata = sources.buildMetadata();
+			MetadataImplementor metadata = (MetadataImplementor) sources.buildMetadata();
+			// the order of ColumnOrder
+			metadata.orderColumns(true);
 			SchemaManagementToolCoordinator.process(metadata, registry, settings, null);
 		} finally {
 			StandardServiceRegistryBuilder.destroy(registry);
@@ -70,7 +72,7 @@ public final class SchemaScripts {
 	}
 
 	/**
-	 * Sorted, because the order of the columns of the join tables follows it.
+	 * Sorted, for the same script each time.
 	 */
 	private static List<Path> getMappingFiles(Path directory, String extension) throws IOException {
 		if (Files.isDirectory(directory)) {
