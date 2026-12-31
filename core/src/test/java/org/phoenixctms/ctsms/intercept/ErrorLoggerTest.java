@@ -3,6 +3,7 @@
 //
 package org.phoenixctms.ctsms.intercept;
 
+import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
@@ -30,6 +31,7 @@ import org.phoenixctms.ctsms.service.shared.SearchService;
 import org.phoenixctms.ctsms.service.shared.ToolsService;
 import org.phoenixctms.ctsms.service.user.UserService;
 import org.phoenixctms.ctsms.util.CoreUtil;
+import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.ServiceExceptionCodes;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
 import org.phoenixctms.ctsms.vo.CriteriaInVO;
@@ -41,6 +43,7 @@ import org.springframework.dao.CannotAcquireLockException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.transaction.CannotCreateTransactionException;
 import org.testng.Assert;
+import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
 /**
@@ -89,6 +92,13 @@ public class ErrorLoggerTest {
 			}
 		}));
 		return errorLogger;
+	}
+
+	@BeforeClass
+	public void setUpBundles() throws Exception {
+		Constructor<L10nUtil> constructor = L10nUtil.class.getDeclaredConstructor();
+		constructor.setAccessible(true);
+		constructor.newInstance().setServiceExceptionMessagesBundleBasename("ctsms-serviceexceptionmessages");
 	}
 
 	private static CriterionProperty createProperty(long id, String property) {
@@ -141,7 +151,7 @@ public class ErrorLoggerTest {
 				Assert.fail(exception.getClass().getName());
 			} catch (ServiceException e) {
 				Assert.assertEquals(e.getErrorCode(), ServiceExceptionCodes.DATABASE_ERROR);
-				Assert.assertTrue(e.getMessage().startsWith("database error: "), e.getMessage());
+				Assert.assertTrue(!e.getMessage().contains("SECRET") && !e.getMessage().contains("insert into"), e.getMessage());
 				Assert.assertNull(e.getCause());
 			}
 			Assert.assertEquals(errors.size(), 1);
