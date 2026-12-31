@@ -332,7 +332,7 @@ public class ErrorLogger implements ThrowsAdvice {
 					// the stack trace starts with the exception and its message
 					stackTrace = stackTrace.replace(message, logMessage);
 				}
-				error.setStackTrace(stackTrace.substring(0, MAX_STACK_TRACE_LENGTH - 1));
+				error.setStackTrace(stackTrace.substring(0, Math.min(stackTrace.length(), MAX_STACK_TRACE_LENGTH - 1)));
 			} catch (Exception e) {
 			}
 		}
