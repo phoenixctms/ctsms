@@ -5725,54 +5725,6 @@ sql, executed 1x:
   where bai1_0.BIC_IV=?
   -- x'010203'
 
-== searchUnique: BankAccountDao.searchUniqueEncryptedAccountHolderName
-value: null
-sql, executed 1x:
-  select bai1_0.{25 columns}
-  from BANK_ACCOUNT bai1_0
-  where bai1_0.ENCRYPTED_ACCOUNT_HOLDER_NAME=?
-  -- x'010203'
-
-== searchUnique: BankAccountDao.searchUniqueEncryptedAccountNumber
-value: null
-sql, executed 1x:
-  select bai1_0.{25 columns}
-  from BANK_ACCOUNT bai1_0
-  where bai1_0.ENCRYPTED_ACCOUNT_NUMBER=?
-  -- x'010203'
-
-== searchUnique: BankAccountDao.searchUniqueEncryptedBankCodeNumber
-value: null
-sql, executed 1x:
-  select bai1_0.{25 columns}
-  from BANK_ACCOUNT bai1_0
-  where bai1_0.ENCRYPTED_BANK_CODE_NUMBER=?
-  -- x'010203'
-
-== searchUnique: BankAccountDao.searchUniqueEncryptedBankName
-value: null
-sql, executed 1x:
-  select bai1_0.{25 columns}
-  from BANK_ACCOUNT bai1_0
-  where bai1_0.ENCRYPTED_BANK_NAME=?
-  -- x'010203'
-
-== searchUnique: BankAccountDao.searchUniqueEncryptedBic
-value: null
-sql, executed 1x:
-  select bai1_0.{25 columns}
-  from BANK_ACCOUNT bai1_0
-  where bai1_0.ENCRYPTED_BIC=?
-  -- x'010203'
-
-== searchUnique: BankAccountDao.searchUniqueEncryptedIban
-value: null
-sql, executed 1x:
-  select bai1_0.{25 columns}
-  from BANK_ACCOUNT bai1_0
-  where bai1_0.ENCRYPTED_IBAN=?
-  -- x'010203'
-
 == searchUnique: BankAccountDao.searchUniqueIbanIv
 value: null
 sql, executed 1x:
@@ -5877,14 +5829,6 @@ sql, executed 1x:
   where di1_0.DEPARTMENT_PASSWORD_SALT=?
   -- x'010203'
 
-== searchUnique: DepartmentDao.searchUniqueEncryptedKey
-value: null
-sql, executed 1x:
-  select di1_0.{12 columns}
-  from DEPARTMENT di1_0
-  where di1_0.ENCRYPTED_KEY=?
-  -- x'010203'
-
 == searchUnique: DepartmentDao.searchUniqueKeyIv
 value: null
 sql, executed 1x:
@@ -5915,14 +5859,6 @@ sql, executed 1x:
   select di1_0.{11 columns}
   from DIAGNOSIS di1_0
   where di1_0.COMMENT_IV=?
-  -- x'010203'
-
-== searchUnique: DiagnosisDao.searchUniqueEncryptedComment
-value: null
-sql, executed 1x:
-  select di1_0.{11 columns}
-  from DIAGNOSIS di1_0
-  where di1_0.ENCRYPTED_COMMENT=?
   -- x'010203'
 
 == searchUnique: ECRFFieldStatusTypeDao.searchUniqueNameL10nKey
@@ -6003,14 +5939,6 @@ sql, executed 1x:
   where iti1_0.NAME_L10N_KEY=?
   -- 'inventory_tag.name_l10n_key.8231'
 
-== searchUnique: KeyPairDao.searchUniqueEncryptedPrivateKey
-value: null
-sql, executed 1x:
-  select kpi1_0.{10 columns}
-  from KEY_PAIR kpi1_0
-  where kpi1_0.ENCRYPTED_PRIVATE_KEY=?
-  -- x'010203'
-
 == searchUnique: KeyPairDao.searchUniquePrivateKeyIv
 value: null
 sql, executed 1x:
@@ -6083,28 +6011,12 @@ sql, executed 1x:
   where mi1_0.COMMENT_IV=?
   -- x'010203'
 
-== searchUnique: MedicationDao.searchUniqueEncryptedComment
-value: null
-sql, executed 1x:
-  select mi1_0.{15 columns}
-  from MEDICATION mi1_0
-  where mi1_0.ENCRYPTED_COMMENT=?
-  -- x'010203'
-
 == searchUnique: MoneyTransferDao.searchUniqueCommentIv
 value: null
 sql, executed 1x:
   select mti1_0.{19 columns}
   from MONEY_TRANSFER mti1_0
   where mti1_0.COMMENT_IV=?
-  -- x'010203'
-
-== searchUnique: MoneyTransferDao.searchUniqueEncryptedComment
-value: null
-sql, executed 1x:
-  select mti1_0.{19 columns}
-  from MONEY_TRANSFER mti1_0
-  where mti1_0.ENCRYPTED_COMMENT=?
   -- x'010203'
 
 == searchUnique: NotificationTypeDao.searchUniqueNameL10nKey
@@ -6155,30 +6067,6 @@ sql, executed 1x:
   where pi1_0.DEPARTMENT_PASSWORD_SALT=?
   -- x'010203'
 
-== searchUnique: PasswordDao.searchUniqueEncryptedDepartmentPassword
-value: null
-sql, executed 1x:
-  select pi1_0.{40 columns}
-  from PASSWORD pi1_0
-  where pi1_0.ENCRYPTED_DEPARTMENT_PASSWORD=?
-  -- x'010203'
-
-== searchUnique: PasswordDao.searchUniqueEncryptedOtpSecret
-value: null
-sql, executed 1x:
-  select pi1_0.{40 columns}
-  from PASSWORD pi1_0
-  where pi1_0.ENCRYPTED_OTP_SECRET=?
-  -- x'010203'
-
-== searchUnique: PasswordDao.searchUniqueEncryptedPassword
-value: null
-sql, executed 1x:
-  select pi1_0.{40 columns}
-  from PASSWORD pi1_0
-  where pi1_0.ENCRYPTED_PASSWORD=?
-  -- x'010203'
-
 == searchUnique: PasswordDao.searchUniqueOtpSecretIv
 value: null
 sql, executed 1x:
@@ -6209,30 +6097,6 @@ sql, executed 1x:
   select pi1_0.{40 columns}
   from PASSWORD pi1_0
   where pi1_0.PASSWORD_HASH_SALT=?
-  -- x'010203'
-
-== searchUnique: PasswordDao.searchUniquePasswordIv
-value: null
-sql, executed 1x:
-  select pi1_0.{40 columns}
-  from PASSWORD pi1_0
-  where pi1_0.PASSWORD_IV=?
-  -- x'010203'
-
-== searchUnique: PasswordDao.searchUniquePasswordSalt
-value: null
-sql, executed 1x:
-  select pi1_0.{40 columns}
-  from PASSWORD pi1_0
-  where pi1_0.PASSWORD_SALT=?
-  -- x'010203'
-
-== searchUnique: PasswordUnlockDao.searchUniqueEncryptedPassword
-value: null
-sql, executed 1x:
-  select pui1_0.{9 columns}
-  from PASSWORD_UNLOCK pui1_0
-  where pui1_0.ENCRYPTED_PASSWORD=?
   -- x'010203'
 
 == searchUnique: PasswordUnlockDao.searchUniqueIv
@@ -6299,78 +6163,6 @@ sql, executed 1x:
   where pai1_0.DOOR_NUMBER_IV=?
   -- x'010203'
 
-== searchUnique: ProbandAddressDao.searchUniqueEncryptedCareOf
-value: null
-sql, executed 1x:
-  select pai1_0.{36 columns}
-  from PROBAND_ADDRESS pai1_0
-  where pai1_0.ENCRYPTED_CARE_OF=?
-  -- x'010203'
-
-== searchUnique: ProbandAddressDao.searchUniqueEncryptedCityName
-value: null
-sql, executed 1x:
-  select pai1_0.{36 columns}
-  from PROBAND_ADDRESS pai1_0
-  where pai1_0.ENCRYPTED_CITY_NAME=?
-  -- x'010203'
-
-== searchUnique: ProbandAddressDao.searchUniqueEncryptedCountryName
-value: null
-sql, executed 1x:
-  select pai1_0.{36 columns}
-  from PROBAND_ADDRESS pai1_0
-  where pai1_0.ENCRYPTED_COUNTRY_NAME=?
-  -- x'010203'
-
-== searchUnique: ProbandAddressDao.searchUniqueEncryptedDoorNumber
-value: null
-sql, executed 1x:
-  select pai1_0.{36 columns}
-  from PROBAND_ADDRESS pai1_0
-  where pai1_0.ENCRYPTED_DOOR_NUMBER=?
-  -- x'010203'
-
-== searchUnique: ProbandAddressDao.searchUniqueEncryptedEntrance
-value: null
-sql, executed 1x:
-  select pai1_0.{36 columns}
-  from PROBAND_ADDRESS pai1_0
-  where pai1_0.ENCRYPTED_ENTRANCE=?
-  -- x'010203'
-
-== searchUnique: ProbandAddressDao.searchUniqueEncryptedHouseNumber
-value: null
-sql, executed 1x:
-  select pai1_0.{36 columns}
-  from PROBAND_ADDRESS pai1_0
-  where pai1_0.ENCRYPTED_HOUSE_NUMBER=?
-  -- x'010203'
-
-== searchUnique: ProbandAddressDao.searchUniqueEncryptedProvince
-value: null
-sql, executed 1x:
-  select pai1_0.{36 columns}
-  from PROBAND_ADDRESS pai1_0
-  where pai1_0.ENCRYPTED_PROVINCE=?
-  -- x'010203'
-
-== searchUnique: ProbandAddressDao.searchUniqueEncryptedStreetName
-value: null
-sql, executed 1x:
-  select pai1_0.{36 columns}
-  from PROBAND_ADDRESS pai1_0
-  where pai1_0.ENCRYPTED_STREET_NAME=?
-  -- x'010203'
-
-== searchUnique: ProbandAddressDao.searchUniqueEncryptedZipCode
-value: null
-sql, executed 1x:
-  select pai1_0.{36 columns}
-  from PROBAND_ADDRESS pai1_0
-  where pai1_0.ENCRYPTED_ZIP_CODE=?
-  -- x'010203'
-
 == searchUnique: ProbandAddressDao.searchUniqueEntranceIv
 value: null
 sql, executed 1x:
@@ -6419,30 +6211,6 @@ sql, executed 1x:
   where pci1_0.NAME_L10N_KEY=?
   -- 'proband_category.name_l10n_key.201'
 
-== searchUnique: ProbandContactDetailValueDao.searchUniqueCommentIv
-value: null
-sql, executed 1x:
-  select pcdvi1_0.{14 columns}
-  from PROBAND_CONTACT_DETAIL_VALUE pcdvi1_0
-  where pcdvi1_0.COMMENT_IV=?
-  -- x'010203'
-
-== searchUnique: ProbandContactDetailValueDao.searchUniqueEncryptedComment
-value: null
-sql, executed 1x:
-  select pcdvi1_0.{14 columns}
-  from PROBAND_CONTACT_DETAIL_VALUE pcdvi1_0
-  where pcdvi1_0.ENCRYPTED_COMMENT=?
-  -- x'010203'
-
-== searchUnique: ProbandContactDetailValueDao.searchUniqueEncryptedValue
-value: null
-sql, executed 1x:
-  select pcdvi1_0.{14 columns}
-  from PROBAND_CONTACT_DETAIL_VALUE pcdvi1_0
-  where pcdvi1_0.ENCRYPTED_VALUE=?
-  -- x'010203'
-
 == searchUnique: ProbandContactDetailValueDao.searchUniqueValueIv
 value: null
 sql, executed 1x:
@@ -6467,132 +6235,12 @@ sql, executed 1x:
   where pcpi1_0.COMMENT_IV=?
   -- x'010203'
 
-== searchUnique: ProbandContactParticularsDao.searchUniqueDataIv
-value: null
-sql, executed 1x:
-  select pcpi1_0.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS pcpi1_0
-  where pcpi1_0.DATA_IV=?
-  -- x'010203'
-
 == searchUnique: ProbandContactParticularsDao.searchUniqueDateOfBirthIv
 value: null
 sql, executed 1x:
   select pcpi1_0.{45 columns}
   from PROBAND_CONTACT_PARTICULARS pcpi1_0
   where pcpi1_0.DATE_OF_BIRTH_IV=?
-  -- x'010203'
-
-== searchUnique: ProbandContactParticularsDao.searchUniqueEncryptedCitizenship
-value: null
-sql, executed 1x:
-  select pcpi1_0.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS pcpi1_0
-  where pcpi1_0.ENCRYPTED_CITIZENSHIP=?
-  -- x'010203'
-
-== searchUnique: ProbandContactParticularsDao.searchUniqueEncryptedComment
-value: null
-sql, executed 1x:
-  select pcpi1_0.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS pcpi1_0
-  where pcpi1_0.ENCRYPTED_COMMENT=?
-  -- x'010203'
-
-== searchUnique: ProbandContactParticularsDao.searchUniqueEncryptedData
-value: null
-sql, executed 1x:
-  select pcpi1_0.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS pcpi1_0
-  where pcpi1_0.ENCRYPTED_DATA=?
-  -- x'010203'
-
-== searchUnique: ProbandContactParticularsDao.searchUniqueEncryptedDateOfBirth
-value: null
-sql, executed 1x:
-  select pcpi1_0.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS pcpi1_0
-  where pcpi1_0.ENCRYPTED_DATE_OF_BIRTH=?
-  -- x'010203'
-
-== searchUnique: ProbandContactParticularsDao.searchUniqueEncryptedFileName
-value: null
-sql, executed 1x:
-  select pcpi1_0.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS pcpi1_0
-  where pcpi1_0.ENCRYPTED_FILE_NAME=?
-  -- x'010203'
-
-== searchUnique: ProbandContactParticularsDao.searchUniqueEncryptedFirstName
-value: null
-sql, executed 1x:
-  select pcpi1_0.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS pcpi1_0
-  where pcpi1_0.ENCRYPTED_FIRST_NAME=?
-  -- x'010203'
-
-== searchUnique: ProbandContactParticularsDao.searchUniqueEncryptedLastName
-value: null
-sql, executed 1x:
-  select pcpi1_0.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS pcpi1_0
-  where pcpi1_0.ENCRYPTED_LAST_NAME=?
-  -- x'010203'
-
-== searchUnique: ProbandContactParticularsDao.searchUniqueEncryptedPostpositionedTitle1
-value: null
-sql, executed 1x:
-  select pcpi1_0.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS pcpi1_0
-  where pcpi1_0.ENCRYPTED_POSTPOSITIONED_TITLE1=?
-  -- x'010203'
-
-== searchUnique: ProbandContactParticularsDao.searchUniqueEncryptedPostpositionedTitle2
-value: null
-sql, executed 1x:
-  select pcpi1_0.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS pcpi1_0
-  where pcpi1_0.ENCRYPTED_POSTPOSITIONED_TITLE2=?
-  -- x'010203'
-
-== searchUnique: ProbandContactParticularsDao.searchUniqueEncryptedPostpositionedTitle3
-value: null
-sql, executed 1x:
-  select pcpi1_0.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS pcpi1_0
-  where pcpi1_0.ENCRYPTED_POSTPOSITIONED_TITLE3=?
-  -- x'010203'
-
-== searchUnique: ProbandContactParticularsDao.searchUniqueEncryptedPrefixedTitle1
-value: null
-sql, executed 1x:
-  select pcpi1_0.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS pcpi1_0
-  where pcpi1_0.ENCRYPTED_PREFIXED_TITLE1=?
-  -- x'010203'
-
-== searchUnique: ProbandContactParticularsDao.searchUniqueEncryptedPrefixedTitle2
-value: null
-sql, executed 1x:
-  select pcpi1_0.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS pcpi1_0
-  where pcpi1_0.ENCRYPTED_PREFIXED_TITLE2=?
-  -- x'010203'
-
-== searchUnique: ProbandContactParticularsDao.searchUniqueEncryptedPrefixedTitle3
-value: null
-sql, executed 1x:
-  select pcpi1_0.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS pcpi1_0
-  where pcpi1_0.ENCRYPTED_PREFIXED_TITLE3=?
-  -- x'010203'
-
-== searchUnique: ProbandContactParticularsDao.searchUniqueFileNameIv
-value: null
-sql, executed 1x:
-  select pcpi1_0.{45 columns}
-  from PROBAND_CONTACT_PARTICULARS pcpi1_0
-  where pcpi1_0.FILE_NAME_IV=?
   -- x'010203'
 
 == searchUnique: ProbandContactParticularsDao.searchUniqueFirstNameIv
@@ -6709,14 +6357,6 @@ sql, executed 1x:
   where psei1_0.COMMENT_IV=?
   -- x'010203'
 
-== searchUnique: ProbandStatusEntryDao.searchUniqueEncryptedComment
-value: null
-sql, executed 1x:
-  select psei1_0.{11 columns}
-  from PROBAND_STATUS_ENTRY psei1_0
-  where psei1_0.ENCRYPTED_COMMENT=?
-  -- x'010203'
-
 == searchUnique: ProbandStatusTypeDao.searchUniqueNameL10nKey
 ProbandStatusType value: 6071
 sql, executed 1x:
@@ -6733,14 +6373,6 @@ sql, executed 1x:
   where pti1_0.NAME_L10N_KEY=?
   -- 'proband_tag.name_l10n_key.8431'
 
-== searchUnique: ProbandTagValueDao.searchUniqueEncryptedValue
-value: null
-sql, executed 1x:
-  select ptvi1_0.{9 columns}
-  from PROBAND_TAG_VALUE ptvi1_0
-  where ptvi1_0.ENCRYPTED_VALUE=?
-  -- x'010203'
-
 == searchUnique: ProbandTagValueDao.searchUniqueValueIv
 value: null
 sql, executed 1x:
@@ -6755,14 +6387,6 @@ sql, executed 1x:
   select pi1_0.{11 columns}
   from PROCEDURE pi1_0
   where pi1_0.COMMENT_IV=?
-  -- x'010203'
-
-== searchUnique: ProcedureDao.searchUniqueEncryptedComment
-value: null
-sql, executed 1x:
-  select pi1_0.{11 columns}
-  from PROCEDURE pi1_0
-  where pi1_0.ENCRYPTED_COMMENT=?
   -- x'010203'
 
 == searchUnique: SponsoringTypeDao.searchUniqueNameL10nKey
