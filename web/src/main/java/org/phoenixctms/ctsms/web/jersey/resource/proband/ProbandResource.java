@@ -390,8 +390,7 @@ public final class ProbandResource extends ServiceResourceBase {
 			@FormDataParam("data") FormDataBodyPart content,
 			@FormDataParam("data") FormDataContentDisposition contentDisposition,
 			@FormDataParam("data") final InputStream input) throws Exception {
-		json.setMediaType(MediaType.APPLICATION_JSON_TYPE);
-		ProbandImageInVO in = json.getValueAs(ProbandImageInVO.class);
+		ProbandImageInVO in = ResourceUtils.getJsonPart(json, content, ProbandImageInVO.class);
 		in.setDatas(CommonUtil.inputStreamToByteArray(input));
 		in.setMimeType(content.getMediaType().toString());
 		in.setFileName(ResourceUtils.getUploadFileName(contentDisposition));

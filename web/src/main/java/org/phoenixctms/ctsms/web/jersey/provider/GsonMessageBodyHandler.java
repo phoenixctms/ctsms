@@ -348,7 +348,8 @@ public class GsonMessageBodyHandler implements MessageBodyReader<Object>, Messag
 
 	@Override
 	public boolean isReadable(Class<?> type, Type genericType, Annotation[] annotations, MediaType mediaType) {
-		return true;
+		// the content of an uploaded json file is taken as it is:
+		return type != InputStream.class;
 	}
 
 	@Override
