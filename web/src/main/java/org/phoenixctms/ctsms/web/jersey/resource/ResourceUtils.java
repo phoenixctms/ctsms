@@ -12,6 +12,7 @@ import java.util.regex.Pattern;
 
 import javax.ws.rs.Path;
 import javax.ws.rs.core.HttpHeaders;
+import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
 import javax.ws.rs.core.Response;
@@ -28,11 +29,16 @@ import org.phoenixctms.ctsms.web.util.Messages;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 
 import org.glassfish.jersey.media.multipart.ContentDisposition;
+import org.glassfish.jersey.media.multipart.FormDataBodyPart;
 
 public final class ResourceUtils {
 
 	private static final String DATE_QUERY_PARAM_REQUIRED = "query parameter ''{0}'' is required";
 	private static final String INVALID_DATE_QUERY_PARAM = "query parameter ''{0}'': cannot convert ''{1}'' to a date";
+	private static final String JSON_PART_NAME = "json";
+	private static final String DATA_PART_NAME = "data";
+	private static final String PART_REQUIRED = "multipart part ''{0}'' required";
+	private static final String PART_EMPTY = "multipart part ''{0}'' is empty";
 	public static final Integer LIST_GRAPH_MAX_INVENTORY_INSTANCES = 2;
 	public static final Integer LIST_GRAPH_MAX_STAFF_INSTANCES = 2;
 	public static final Integer LIST_GRAPH_MAX_COURSE_INSTANCES = 1;
@@ -93,6 +99,24 @@ public final class ResourceUtils {
 		} catch (Exception e) {
 			throw new IllegalArgumentException(MessageFormat.format(INVALID_DATE_QUERY_PARAM, name, value), e);
 		}
+	}
+
+	/**
+	 * Reads the part "json" of a multipart call that uploads a file. A missing part "json" or "data" is the client's error (400).
+	 */
+	public static <T> T getJsonPart(FormDataBodyPart json, FormDataBodyPart data, Class<T> type) {
+		if (json == null) {
+			throw new IllegalArgumentException(MessageFormat.format(PART_REQUIRED, JSON_PART_NAME));
+		}
+		if (data == null) {
+			throw new IllegalArgumentException(MessageFormat.format(PART_REQUIRED, DATA_PART_NAME));
+		}
+		json.setMediaType(MediaType.APPLICATION_JSON_TYPE);
+		T in = json.getValueAs(type);
+		if (in == null) {
+			throw new IllegalArgumentException(MessageFormat.format(PART_EMPTY, JSON_PART_NAME));
+		}
+		return in;
 	}
 
 	public static String getUploadFileName(ContentDisposition contentDisposition) {

@@ -17,6 +17,8 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.TimeZone;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import javax.ws.rs.Consumes;
 import javax.ws.rs.Produces;
@@ -70,11 +72,37 @@ public class GsonMessageBodyHandler implements MessageBodyReader<Object>, Messag
 	private final static String FIELD_VALUE_VO_TIMESTAMP_FIELD_NAME = "timestampValue";
 	private final static String FIELD_VALUE_VO_DATE_FIELD_NAME = "dateValue";
 	private final static String FIELD_VALUE_VO_TIME_FIELD_NAME = "timeValue";
+	private final static String INVALID_JSON = "invalid JSON";
+	private final static String INVALID_JSON_DATE = "dates have to be sent as '" + API_JSON_DATETIME_PATTERN + "'";
+	private final static Pattern JSON_TOKENS_REGEXP = Pattern.compile("Expected (?:an? )?([A-Za-z_]+) but was ([A-Z_]+)");
+	private final static Pattern JSON_LOCATION_REGEXP = Pattern.compile(" at line \\d+ column \\d+");
 	private final Gson serializer = buildSerializer();
 	private final Gson shortcutSerializer = buildShortcutSerializer();
 	private final Gson deserializer = buildDeserializer();
 	@Context
 	UriInfo uriInfo;
+
+	/**
+	 * What is wrong and where, but not the text of the exception: it can have the content that was sent in it.
+	 */
+	static String getInvalidJsonMessage(JsonParseException e) {
+		StringBuilder result = new StringBuilder(INVALID_JSON);
+		String message = e.getMessage();
+		if (message != null) {
+			if (message.equals(INVALID_JSON_DATE)) {
+				return result.append(": ").append(message).toString();
+			}
+			Matcher tokens = JSON_TOKENS_REGEXP.matcher(message);
+			if (tokens.find()) {
+				result.append(": expected ").append(tokens.group(1)).append(" but was ").append(tokens.group(2));
+			}
+			Matcher location = JSON_LOCATION_REGEXP.matcher(message);
+			if (location.find()) {
+				result.append(location.group());
+			}
+		}
+		return result.toString();
+	}
 
 	public static TimeZone getTimezone(String timeZoneId) {
 		if (ENABLE_TIMEZONE_CONVERSION && !CommonUtil.isEmptyString(timeZoneId)) {
@@ -121,10 +149,15 @@ public class GsonMessageBodyHandler implements MessageBodyReader<Object>, Messag
 					JsonDeserializationContext context) throws JsonParseException {
 				if (json != null) {
 					TimeZone timeZone = getTimezone();
-					if (timeZone != null) {
-						return CommonUtil.parseDate(json.getAsString(), API_JSON_DATETIME_PATTERN, timeZone);
-					} else {
-						return CommonUtil.parseDate(json.getAsString(), API_JSON_DATETIME_PATTERN);
+					try {
+						if (timeZone != null) {
+							return CommonUtil.parseDate(json.getAsString(), API_JSON_DATETIME_PATTERN, timeZone);
+						} else {
+							return CommonUtil.parseDate(json.getAsString(), API_JSON_DATETIME_PATTERN);
+						}
+					} catch (RuntimeException e) {
+						// the text of the exception has the value in it
+						throw new JsonParseException(INVALID_JSON_DATE);
 					}
 				}
 				return null;
@@ -348,12 +381,14 @@ public class GsonMessageBodyHandler implements MessageBodyReader<Object>, Messag
 
 	@Override
 	public boolean isReadable(Class<?> type, Type genericType, Annotation[] annotations, MediaType mediaType) {
-		return true;
+		// the content of an uploaded json file is taken as it is:
+		return type != InputStream.class;
 	}
 
 	@Override
 	public boolean isWriteable(Class<?> type, Type genericType, Annotation[] annotations, MediaType mediaType) {
-		return true;
+		// a json file to download is no object either
+		return !InputStream.class.isAssignableFrom(type);
 	}
 
 	@Override
@@ -362,8 +397,12 @@ public class GsonMessageBodyHandler implements MessageBodyReader<Object>, Messag
 		try {
 			InputStreamReader r = new InputStreamReader(entityStream, API_JSON_DESERIALIZE_VALUE_CHARSET);
 			return deserializer.fromJson(r, genericType);
-		} catch (IllegalArgumentException e) {
-			throw new WebApplicationException(e);
+		} catch (JsonParseException e) {
+			// the client's error (400)
+			throw new IllegalArgumentException(getInvalidJsonMessage(e));
+		} catch (NumberFormatException | IllegalStateException | ClassCastException | UnsupportedOperationException e) {
+			// another kind of element than expected, in an own deserializer
+			throw new IllegalArgumentException(INVALID_JSON);
 		}
 	}
 

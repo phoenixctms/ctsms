@@ -75,8 +75,7 @@ public final class InputFieldResource extends ServiceResourceBase {
 			@FormDataParam("data") FormDataBodyPart content,
 			@FormDataParam("data") FormDataContentDisposition contentDisposition,
 			@FormDataParam("data") final InputStream input) throws Exception {
-		json.setMediaType(MediaType.APPLICATION_JSON_TYPE);
-		InputFieldInVO in = json.getValueAs(InputFieldInVO.class);
+		InputFieldInVO in = ResourceUtils.getJsonPart(json, content, InputFieldInVO.class);
 		in.setDatas(CommonUtil.inputStreamToByteArray(input));
 		in.setMimeType(content.getMediaType().toString());
 		in.setFileName(ResourceUtils.getUploadFileName(contentDisposition));
@@ -226,8 +225,7 @@ public final class InputFieldResource extends ServiceResourceBase {
 			@FormDataParam("data") FormDataBodyPart content,
 			@FormDataParam("data") FormDataContentDisposition contentDisposition,
 			@FormDataParam("data") final InputStream input) throws Exception {
-		json.setMediaType(MediaType.APPLICATION_JSON_TYPE);
-		InputFieldInVO in = json.getValueAs(InputFieldInVO.class);
+		InputFieldInVO in = ResourceUtils.getJsonPart(json, content, InputFieldInVO.class);
 		in.setDatas(CommonUtil.inputStreamToByteArray(input));
 		in.setMimeType(content.getMediaType().toString());
 		in.setFileName(ResourceUtils.getUploadFileName(contentDisposition));

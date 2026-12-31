@@ -55,8 +55,7 @@ public final class JobResource {
 			@FormDataParam("data") FormDataBodyPart content,
 			@FormDataParam("data") FormDataContentDisposition contentDisposition,
 			@FormDataParam("data") final InputStream input) throws Exception {
-		json.setMediaType(MediaType.APPLICATION_JSON_TYPE);
-		JobAddVO in = json.getValueAs(JobAddVO.class);
+		JobAddVO in = ResourceUtils.getJsonPart(json, content, JobAddVO.class);
 		in.setDatas(CommonUtil.inputStreamToByteArray(input));
 		in.setMimeType(WebUtil.getUploadMimeType(content.getMediaType().toString(), ResourceUtils.getUploadFileName(contentDisposition)));
 		in.setFileName(ResourceUtils.getUploadFileName(contentDisposition));
@@ -226,8 +225,7 @@ public final class JobResource {
 			@FormDataParam("data") FormDataContentDisposition contentDisposition,
 			@FormDataParam("data") final InputStream input) throws Exception {
 		//https://stackoverflow.com/questions/27609569/file-upload-along-with-other-object-in-jersey-restful-web-service/27614403
-		json.setMediaType(MediaType.APPLICATION_JSON_TYPE);
-		JobUpdateVO in = json.getValueAs(JobUpdateVO.class);
+		JobUpdateVO in = ResourceUtils.getJsonPart(json, content, JobUpdateVO.class);
 		in.setDatas(CommonUtil.inputStreamToByteArray(input));
 		in.setMimeType(WebUtil.getUploadMimeType(content.getMediaType().toString(), ResourceUtils.getUploadFileName(contentDisposition)));
 		in.setFileName(ResourceUtils.getUploadFileName(contentDisposition));

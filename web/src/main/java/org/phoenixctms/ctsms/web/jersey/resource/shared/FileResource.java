@@ -57,8 +57,7 @@ public final class FileResource {
 			@FormDataParam("data") FormDataContentDisposition contentDisposition,
 			@FormDataParam("data") final InputStream input) throws AuthenticationException, AuthorisationException, ServiceException {
 		// https://stackoverflow.com/questions/27609569/file-upload-along-with-other-object-in-jersey-restful-web-service
-		json.setMediaType(MediaType.APPLICATION_JSON_TYPE);
-		FileInVO in = json.getValueAs(FileInVO.class);
+		FileInVO in = ResourceUtils.getJsonPart(json, content, FileInVO.class);
 		FileStreamInVO stream = new FileStreamInVO();
 		stream.setStream(input);
 		stream.setMimeType(content.getMediaType().toString());
@@ -180,8 +179,7 @@ public final class FileResource {
 			@FormDataParam("data") FormDataBodyPart content,
 			@FormDataParam("data") FormDataContentDisposition contentDisposition,
 			@FormDataParam("data") final InputStream input) throws AuthenticationException, AuthorisationException, ServiceException {
-		json.setMediaType(MediaType.APPLICATION_JSON_TYPE);
-		FileInVO in = json.getValueAs(FileInVO.class);
+		FileInVO in = ResourceUtils.getJsonPart(json, content, FileInVO.class);
 		FileStreamInVO stream = new FileStreamInVO();
 		stream.setStream(input);
 		stream.setMimeType(content.getMediaType().toString());
