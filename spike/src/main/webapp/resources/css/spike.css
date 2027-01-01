@@ -14,6 +14,10 @@ html { font-size: 14px; }
 .p-datatable th .p-column-filter, .p-datatable th .p-selectonemenu, .p-datatable th select { width: 100% !important; min-width: 0 !important; box-sizing: border-box; }
 .p-message-error, .p-message-error * { color: var(--p-red-600, #dc2626); }
 .p-message-error-detail { white-space: nowrap; }
+/* the cell rule of the data table (overflow: hidden) also hits tables nested in a cell; with style="width:0%" they vanish */
+.p-datatable td table td { overflow: visible; }
+/* p:dataView: its column does not stretch the table inside (p:dataGrid was a full width table) */
+.p-dataview-column > table { width: 100%; }
 /* phone: the tables of h:panelGrid become blocks; data tables scroll inside their own box */
 @media (max-width: 600px) {
 	html.spike-phone { font-size: 14px; }

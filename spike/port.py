@@ -17,6 +17,8 @@ JAKARTA = [
 ]
 RULES = list(JAKARTA)
 exec((pathlib.Path(__file__).parent / 'port_rules.py').read_text(encoding='utf-8'))
+import os
+if os.environ.get('SPIKE_ONLY_JAKARTA'): RULES, EXCLUDE, PER_FILE = list(JAKARTA), [], {} # to count what a PrimeFaces version costs
 if out.exists(): shutil.rmtree(out)
 n = 0
 for f in sorted(src.rglob('*.java')):
