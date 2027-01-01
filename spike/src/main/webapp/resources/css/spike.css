@@ -1,2 +1,14 @@
-/* SPIKE: what our pages need on PrimeFaces 17 */
+/* SPIKE: what our pages need on PrimeFaces 17 (after default.css) */
 body, button, input, select, textarea { font-family: "Segoe UI", Roboto, Arial, sans-serif; }
+body { background: var(--p-content-background); color: var(--p-text-color); font-size: 1rem; }
+/* the smaller root font makes all sizes of the theme smaller, they are in rem */
+html.spike-dense { font-size: 12px; }
+html { font-size: 14px; }
+/* tables of h:panelGrid in the header of a data table */
+.p-datatable-header table, .p-datatable-header table td { border: 0 none; }
+/* p:datePicker has its button inside the width of the field */
+.p-datepicker.p-calendar { display: inline-flex; width: auto !important; }
+.p-datepicker.p-calendar > input { width: 8.5rem !important; }
+.p-datepicker.ctsms-calendar-datetime > input { width: 11.5rem !important; }
+/* filters */
+.p-datatable th .p-column-filter, .p-datatable th .p-selectonemenu, .p-datatable th select { width: 100% !important; min-width: 0 !important; box-sizing: border-box; }

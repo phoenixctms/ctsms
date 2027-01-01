@@ -82,7 +82,7 @@ def view(s):
     s = sub('p:ajax timeSelect is gone (dateSelect)', r'<p:ajax\b[^>]*event="timeSelect"[^>]*?/>', '', s)
     s = re.sub(r'#\{[^}]*\}', lambda m: sub('EL: property named like a java keyword', r"(?<=[\w)])\.(abstract|assert|boolean|break|byte|case|catch|char|class|const|continue|default|do|double|else|enum|extends|final|finally|float|for|goto|if|implements|import|int|interface|long|native|new|package|private|protected|public|return|short|static|super|switch|synchronized|this|throw|throws|transient|try|void|volatile|while)\b(?!\()", r"['\1']", m[0]), s)
     s = sub('p:tabView onTabShow index', r'index\.index\(\)', 'index', s)
-    s = sub('jQuery UI icon -> PrimeIcons', r'ui-icon ui-icon-([a-z0-9-]+)', icon, s)
+    s = sub('jQuery UI icon -> PrimeIcons', r'(?:ui-icon )?ui-icon-([a-z0-9-]+)', icon, s)
     s = sub('style classes ui-* -> p-*', r'(?<=[\s"\'])ui-(?!icon)(?=[a-z])', 'p-', s); s = re.sub(r'\bp-widget\b', 'p-component', s); s = s.replace('p-widget-', 'p-component-')
     return s
 def css(s):
@@ -109,7 +109,7 @@ for f in sorted(src.rglob('*')):
 b = out / 'META-INF/templates/baseTemplate.xhtml'; s = b.read_text(encoding='utf-8')
 s = re.sub(r'<h:output(Stylesheet|Script) library="primefaces" name="editor/[^>]*/>', '', s)
 s = re.sub(r'<h:outputStylesheet name="fullcalendar\.min\.css"[^>]*/>', '', s)
-s = s.replace('name="primefacesOverrides.min.js"', 'name="spikeCompat.js"').replace('name="jquery/jquery.js"\n\t\t\ttarget="head" />', 'name="jquery/jquery.js" target="head" /><h:outputScript library="primefaces" name="core.js" target="head" /><h:outputScript library="primefaces" name="components.js" target="head" />').replace('<html ', '<html data-p-density="#{sessionScope.spikeDensity}" style="color-scheme: #{sessionScope.spikeScheme}" ', 1)
+s = s.replace('name="primefacesOverrides.min.js"', 'name="spikeCompat.js"').replace('name="jquery/jquery.js"\n\t\t\ttarget="head" />', 'name="jquery/jquery.js" target="head" /><h:outputScript library="primefaces" name="core.js" target="head" /><h:outputScript library="primefaces" name="components.js" target="head" />').replace('<html ', '<html data-p-density="#{sessionScope.spikeDensity eq 'dense' ? 'compact' : sessionScope.spikeDensity}" class="spike-#{sessionScope.spikeDensity}" style="color-scheme: #{sessionScope.spikeScheme}" ', 1)
 s = s.replace('<h:outputStylesheet name="default.min.css"', '<link rel="stylesheet" href="#{request.contextPath}/webjars/primeicons/7.0.0/primeicons.css" />\n<h:outputStylesheet name="default.min.css" rendered="#{sessionScope.spikeCss ne \'none\'}"', 1)
 s = s.replace('<h:outputStylesheet name="colors.min.css"', '<h:outputStylesheet name="spike.css" library="css" target="head" />\n<h:outputStylesheet name="colors.min.css"', 1)
 b.write_text(s, encoding='utf-8')
