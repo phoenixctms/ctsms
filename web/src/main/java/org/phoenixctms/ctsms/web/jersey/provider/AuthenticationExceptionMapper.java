@@ -24,6 +24,9 @@ public class AuthenticationExceptionMapper extends ExceptionMapperBase implement
 
 	@Override
 	public Response toResponse(AuthenticationException ex) {
+		if (isPasswordCheckBusy(ex.getErrorCode())) {
+			return buildBusyResponse(ex).build();
+		}
 		return buildJsonResponse(Status.UNAUTHORIZED, ex).header(HttpHeaders.WWW_AUTHENTICATE,
 				getWwwAuthenticateValue()).build();
 	}

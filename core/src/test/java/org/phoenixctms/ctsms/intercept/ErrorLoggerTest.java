@@ -24,12 +24,14 @@ import org.phoenixctms.ctsms.domain.ErrorDao;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.AuthorisationException;
 import org.phoenixctms.ctsms.exception.ServiceException;
+import org.phoenixctms.ctsms.security.PasswordCheckBusyException;
 import org.phoenixctms.ctsms.service.proband.ProbandService;
 import org.phoenixctms.ctsms.service.proband.ProbandServiceException;
 import org.phoenixctms.ctsms.service.shared.DepartmentService;
 import org.phoenixctms.ctsms.service.shared.SearchService;
 import org.phoenixctms.ctsms.service.shared.ToolsService;
 import org.phoenixctms.ctsms.service.user.UserService;
+import org.phoenixctms.ctsms.util.AuthenticationExceptionCodes;
 import org.phoenixctms.ctsms.util.CoreUtil;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.ServiceExceptionCodes;
@@ -98,7 +100,9 @@ public class ErrorLoggerTest {
 	public void setUpBundles() throws Exception {
 		Constructor<L10nUtil> constructor = L10nUtil.class.getDeclaredConstructor();
 		constructor.setAccessible(true);
-		constructor.newInstance().setServiceExceptionMessagesBundleBasename("ctsms-serviceexceptionmessages");
+		L10nUtil l10nUtil = constructor.newInstance();
+		l10nUtil.setServiceExceptionMessagesBundleBasename("ctsms-serviceexceptionmessages");
+		l10nUtil.setAuthenticationExceptionMessagesBundleBasename("ctsms-authenticationexceptionmessages");
 	}
 
 	private static CriterionProperty createProperty(long id, String property) {
@@ -172,6 +176,22 @@ public class ErrorLoggerTest {
 		for (Throwable exception : new Throwable[] { new ServiceException("modified meanwhile", new SQLException("cause")), new AuthenticationException("a"),
 				new AuthorisationException("b"), new ProbandServiceException("c", new NullPointerException()), new IllegalArgumentException("d") }) {
 			errorLogger.afterThrowing(getSearchMethod(), new Object[] { null, null, null, null, null }, null, exception);
+		}
+	}
+
+	/**
+	 * A key derivation refused within a service method is no unexpected error for the caller: the text and the code of the
+	 * refused password check, as an exception every service method declares.
+	 */
+	@Test
+	public void testPasswordCheckBusyTranslated() throws Exception {
+		ErrorLogger errorLogger = createErrorLogger(new ArrayList<org.phoenixctms.ctsms.domain.Error>());
+		try {
+			errorLogger.afterThrowing(getSearchMethod(), new Object[] { null, null, null, null, null }, null, new PasswordCheckBusyException("busy"));
+			Assert.fail("not translated");
+		} catch (ServiceException e) {
+			Assert.assertEquals(e.getErrorCode(), AuthenticationExceptionCodes.PASSWORD_CHECK_BUSY);
+			Assert.assertEquals(e.getMessage(), "too many password checks at the moment, please try again");
 		}
 	}
 

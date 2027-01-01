@@ -13,6 +13,7 @@ import javax.faces.event.ExceptionQueuedEventContext;
 import javax.servlet.http.HttpServletRequest;
 
 import org.phoenixctms.ctsms.exception.AuthenticationException;
+import org.phoenixctms.ctsms.util.AuthenticationExceptionCodes;
 import org.phoenixctms.ctsms.js.JsUtil;
 import org.phoenixctms.ctsms.web.model.SessionScopeBean;
 import org.phoenixctms.ctsms.web.util.DefaultSettings;
@@ -54,6 +55,11 @@ public class ExceptionHandler extends ExceptionHandlerWrapper {
 				viewExpiredExceptionEventContext = eventContext;
 				it.remove();
 			} else if (e instanceof AuthenticationException) {
+				if (AuthenticationExceptionCodes.PASSWORD_CHECK_BUSY.equals(((AuthenticationException) e).getErrorCode())) {
+					// the password was not checked, so the session stays: the page shows the message, the user tries again
+					it.remove();
+					continue;
+				}
 				authenticationExceptionEventContext = eventContext;
 				it.remove();
 			} else if (e instanceof FacesException || e instanceof ELException) {

@@ -27,6 +27,8 @@ import org.phoenixctms.ctsms.service.user.UserService;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.CoreUtil;
 import org.phoenixctms.ctsms.util.DefaultSettings;
+import org.phoenixctms.ctsms.security.PasswordCheckBusyException;
+import org.phoenixctms.ctsms.util.AuthenticationExceptionCodes;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.OmittedFields;
 import org.phoenixctms.ctsms.util.ServiceExceptionCodes;
@@ -195,9 +197,19 @@ public class ErrorLogger implements ThrowsAdvice {
 		}
 		// in the language of the user:
 		ServiceException databaseError = DatabaseErrors.isDatabaseError(ex) ? L10nUtil.initServiceException(ServiceExceptionCodes.DATABASE_ERROR) : null;
+		// a key derivation refused within the service method (the authentication reports its own, see Authenticator): the
+		// same text and code, as an exception every service method declares
+		ServiceException busy = null;
+		if (ex instanceof PasswordCheckBusyException) {
+			busy = new ServiceException(L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.PASSWORD_CHECK_BUSY).getMessage());
+			busy.setErrorCode(AuthenticationExceptionCodes.PASSWORD_CHECK_BUSY);
+		}
 		CoreUtil.clearUserContext();
 		if (databaseError != null) {
 			throw databaseError;
+		}
+		if (busy != null) {
+			throw busy;
 		}
 	}
 
