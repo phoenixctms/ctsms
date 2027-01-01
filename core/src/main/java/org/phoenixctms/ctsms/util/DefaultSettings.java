@@ -40,6 +40,8 @@ public final class DefaultSettings {
 	public static final VariablePeriod MASS_MAIL_VISIT_SCHEDULE_ITEM_REMINDER_PERIOD = VariablePeriod.EXPLICIT;
 	public static final Long MASS_MAIL_VISIT_SCHEDULE_ITEM_REMINDER_PERIOD_DAYS = 10l;
 	public static final boolean LDAP_FAILOVER = false;
+	public static final int LDAP_CONNECT_TIMEOUT_SECS = 10; // 0: no limit
+	public static final int LDAP_READ_TIMEOUT_SECS = 10; // 0: no limit
 	public static final String LDAP_BASE_FORMAT = "";
 	public static final boolean LDAP_ANONYMOUS_READ_ONLY = false;
 	public static final boolean LDAP_POOLED = false;

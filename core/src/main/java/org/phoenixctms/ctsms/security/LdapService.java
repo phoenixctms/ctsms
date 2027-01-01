@@ -34,9 +34,8 @@ import org.springframework.ldap.support.LdapNameBuilder;
 public class LdapService {
 
 	private final static String USERNAME_ATTRIBUTE_ID = "cn";
-	// like OidcService. By default the JDK waits without end for a directory that does not answer, and each waiting login holds a
-	// database connection:
-	private final static String TIMEOUT_MILLIS = Long.toString(Duration.ofSeconds(10).toMillis());
+	// by default the JDK waits without end for a directory that does not answer, and each waiting login holds a database
+	// connection:
 	private final static String CONNECT_TIMEOUT_PROPERTY = "com.sun.jndi.ldap.connect.timeout";
 	private final static String READ_TIMEOUT_PROPERTY = "com.sun.jndi.ldap.read.timeout";
 	private final ConcurrentHashMap<String, LdapTemplate> ldapTemplates = new ConcurrentHashMap<String, LdapTemplate>();
@@ -53,6 +52,10 @@ public class LdapService {
 		return result;
 	}
 
+	private static String getTimeoutMillis(String settingCode, int defaultSecs) {
+		return Long.toString(Duration.ofSeconds(Settings.getInt(settingCode, Bundle.SETTINGS, defaultSecs)).toMillis());
+	}
+
 	private static LdapTemplate createLdapTemplate(String provider) {
 		LdapContextSource contextSource = new LdapContextSource();
 		contextSource.setUrl(getRequiredSetting(provider, SettingCodes.LDAP_URL));
@@ -64,8 +67,8 @@ public class LdapService {
 		contextSource.setPooled(Settings.getBoolean(AuthProviders.getSettingCode(AuthenticationType.LDAP, provider, SettingCodes.LDAP_POOLED),
 				Bundle.SETTINGS, DefaultSettings.LDAP_POOLED));
 		Map<String, Object> environment = new HashMap<String, Object>();
-		environment.put(CONNECT_TIMEOUT_PROPERTY, TIMEOUT_MILLIS);
-		environment.put(READ_TIMEOUT_PROPERTY, TIMEOUT_MILLIS);
+		environment.put(CONNECT_TIMEOUT_PROPERTY, getTimeoutMillis(SettingCodes.LDAP_CONNECT_TIMEOUT_SECS, DefaultSettings.LDAP_CONNECT_TIMEOUT_SECS));
+		environment.put(READ_TIMEOUT_PROPERTY, getTimeoutMillis(SettingCodes.LDAP_READ_TIMEOUT_SECS, DefaultSettings.LDAP_READ_TIMEOUT_SECS));
 		contextSource.setBaseEnvironmentProperties(environment);
 		contextSource.afterPropertiesSet();
 		return new LdapTemplate(contextSource);
