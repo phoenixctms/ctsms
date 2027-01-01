@@ -168,14 +168,30 @@ public class Authenticator {
 	}
 
 	public Password authenticate(AuthenticationVO auth, String methodName) throws Exception {
-		return authenticate(auth, false, false, methodName).getPassword();
+		try {
+			return authenticate(auth, false, false, methodName).getPassword();
+		} catch (PasswordCheckBusyException e) {
+			throw createBusyException();
+		}
+	}
+
+	/**
+	 * Every key derivation of the authentication can be refused (see CryptoUtil.deriveMasterKey), also those of the
+	 * unlock key and of the department password: the caller gets the same answer for all of them.
+	 */
+	private static AuthenticationException createBusyException() {
+		return L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.PASSWORD_CHECK_BUSY);
 	}
 
 	/**
 	 * A login: the password is checked. The caller has to count it, see {@link Logon#count()}.
 	 */
 	public Logon logon(AuthenticationVO auth, String methodName) throws Exception {
-		return authenticate(auth, true, false, methodName);
+		try {
+			return authenticate(auth, true, false, methodName);
+		} catch (PasswordCheckBusyException e) {
+			throw createBusyException();
+		}
 	}
 
 	/**
@@ -185,7 +201,11 @@ public class Authenticator {
 	 * the directory.
 	 */
 	public Logon logonForJwt(AuthenticationVO auth, Long validityPeriodSecs, String methodName) throws Exception {
-		return authenticate(auth, true, AuthTokenManager.isShortLived(validityPeriodSecs), methodName);
+		try {
+			return authenticate(auth, true, AuthTokenManager.isShortLived(validityPeriodSecs), methodName);
+		} catch (PasswordCheckBusyException e) {
+			throw createBusyException();
+		}
 	}
 
 	private Logon authenticate(AuthenticationVO auth, boolean logon, boolean renewal, String methodName) throws Exception {
