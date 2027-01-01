@@ -42,7 +42,7 @@ SEARCHES = {'inventory/inventorySearch.xhtml': 'inventory', 'staff/staffSearch.x
             'inputfield/inputFieldSearch.xhtml': 'inputfield', 'user/userSearch.xhtml': 'user', 'massmail/massMailSearch.xhtml': 'massmail', 'department/departmentSearch.xhtml': 'department',
             'shared/inventoryPicker.xhtml': 'inventory', 'shared/staffPicker.xhtml': 'staff', 'shared/coursePicker.xhtml': 'course', 'shared/trialPicker.xhtml': 'trial', 'shared/probandPicker.xhtml': 'proband',
             'shared/inputFieldPicker.xhtml': 'inputfield', 'shared/userPicker.xhtml': 'user', 'shared/massMailPicker.xhtml': 'massmail'}
-WIDGETS = ['legend', 'submenu', 'button', 'menu', 'date', 'autocomplete', 'select', 'expand', 'page', 'sort', 'filter', 'dialog']
+WIDGETS = ['legend', 'submenu', 'button', 'menu', 'date', 'autocomplete', 'select', 'expand', 'page', 'sort', 'filter', 'calendar', 'event', 'dialog']
 # write pass: page, entity, tab, fields of the tab form (None: the first choice of a menu), the field changed afterwards
 WRITE = [
     ('trial/trial.xhtml', 'write_trial', 'visits', 'visit_form', [('visittype', None), ('visittoken', 'W1'), ('visittitle', '')]),
@@ -274,11 +274,13 @@ class Lane:
             if self.js('dialogs') > n:
                 self.step(name + ' close', unit, lambda: self.click('close', 'close'), shot=False, check=lambda: (None if self.js('dialogs') == n else 'dialog still shown', []))
         elif kind == 'expand':
-            n = self.js('expanded')
+            n, tabs = self.js('expanded'), set(self.js('list', 'tab'))
             self.step(name, unit, lambda: self.click(kind, key), check=lambda: (None if self.js('expanded') > n else 'row not expanded', []))
+            # the tabs of the expanded row
+            self.nested(unit, name, [], tabs)
             self.step(name + ' again', unit, lambda: self.click(kind, key), shot=False, check=lambda: (None if self.js('expanded') == n else 'row still expanded', []))
         else:
-            self.step(name, unit, lambda: self.click(kind, key), shot=kind == 'select')
+            self.step(name, unit, lambda: self.click(kind, key), shot=kind in ('select', 'calendar', 'event'))
 
 
 def write(lane, unit, views, ids):

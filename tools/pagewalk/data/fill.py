@@ -216,7 +216,7 @@ def trial():
     for n, (day, a, b) in enumerate([(-7, 9, 12), (0, 9, 11), (0, 10, 12), (1, 9, 12), (3, 14, 16), (30, 9, 10), (8, 8, 9)]):
         call('trial', 'addVisitScheduleItem', dict(token='A%d' % n, mode='STATIC', start=d(day, a), stop=d(day, b), notify=n < 3, visitId='$visit%d' % (n % 6), groupId='$group0' if n % 2 else None, internal=n == 5, description='appointment %d' % n, **t), 'item%d' % n)
     call('trial', 'addVisitScheduleItem', dict(token='AT', mode='TAG_DURATION', startTagId='$tag3', duration=7200, offsetSeconds=86400 * 7, notify=True, visitId='$visit1', description='appointment by attribute', **t), 'item_tag')
-    for n, (day, a, b, s) in enumerate([(0, 8, 13, 1), (0, 10, 14, 1), (1, 13, 17, 0), (40, 9, 12, None), (2, 8, 12, 0), (-3, 8, 12, 2), (3, 8, 12, None)]):
+    for n, (day, a, b, s) in enumerate([(0, 8, 13, 0), (0, 10, 14, 1), (1, 13, 17, 0), (40, 9, 12, None), (2, 8, 12, 0), (-3, 8, 12, 2), (3, 8, 12, None)]):
         call('staff', 'addDutyRosterTurn', dict(title='duty %d' % n, calendar=['ward', 'lab'][n % 2], selfAllocatable=s is None, start=d(day, a), stop=d(day, b), staffId=None if s is None else '$staff%d' % s, visitScheduleItemId='$item%d' % (n + 1) if n < 2 else None, comment='duty', **t))
     inquiry_fields = [f for f in ('single_line_text', 'multi_line_text', 'select_one_dropdown', 'select_one_radio_h', 'select_one_radio_v', 'autocomplete', 'select_many_h', 'select_many_v', 'select_matrix_one', 'select_matrix_many', 'checkbox', 'integer', 'float',
                                   'integer_unit', 'date', 'timestamp', 'time', 'sketch', 'file')]

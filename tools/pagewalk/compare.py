@@ -148,7 +148,7 @@ def main():
     section('For information: errors that are gone', group(gone_errors), lambda e: '- %s\n  in %s' % (e[0], steps_of(e[1])))
     section('For information: additional steps', added, lambda n: '- `%s`' % n)
     found, silent = reached(views, new)
-    rest = sorted(set(views) - found - silent)
+    rest = sorted(n for n in set(views) - found - silent if not n.startswith('META-INF/templates/'))
     section('For information: .xhtml files the run has not shown', rest, lambda n: '- %s' % n)
     out.append('\n%d of %d .xhtml files shown; %d have no id to tell by.' % (len(found), len(views), len(silent)))
     text = '\n'.join(out) + '\n'

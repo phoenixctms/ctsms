@@ -129,6 +129,13 @@ window.pagewalk = (function () {
 		submenu: function () {
 			return all(A.submenus()).filter(visible).map(function (e, n) { return ['menu bar ' + n, e]; });
 		},
+		// the calendars: a library of the application itself (jquery.fullCalendar.js), not of PrimeFaces
+		calendar: function () {
+			return ['next', 'month', 'agendaDay', 'today'].map(function (b) { return [b, all('.fc-button-' + b + ', .fc-' + b + '-button').filter(visible)[0]]; }).filter(function (x) { return x[1]; });
+		},
+		event: function () {
+			return all('.fc-event').filter(visible).slice(0, 1).map(function (e) { return ['first', e]; });
+		},
 		// write pass: a button by its label, in the dialog on top if there is one
 		action: function () {
 			return all('button', openDialogs().pop() || document).filter(function (b) { return visible(b) && !b.disabled; }).map(function (b) { return [clean(b.textContent), b]; });
