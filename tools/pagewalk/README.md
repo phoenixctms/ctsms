@@ -18,7 +18,7 @@ On the machine with the browser (Python 3.9 or later, Edge or Chrome, no package
     py walk.py work/stage3 --url https://192.168.1.162
     py compare.py <baseline> work/stage3 -o work/stage3.md
 
-Exit code 0 of `compare.py` means nothing new. `--only 'trial/trial visits'` walks a part, `--passes pages` leaves the
+The baseline of 3.3.1 is in `D:\ctsms\pagewalk\baseline-3.3.1`. A run takes 15 minutes. Exit code 0 of `compare.py` means nothing new. `--only 'trial/trial visits'` walks a part, `--passes pages` leaves the
 clicks out: both for looking at one problem, a stage is checked with a full run.
 
 ## What a run does
@@ -26,7 +26,7 @@ clicks out: both for looking at one problem, a stage is checked with a full run.
 | Pass | What |
 |---|---|
 | `pages` | every page; every tab of the entity pages by its address (`?trialid=..&tab=n`); tabs within tabs by click |
-| `widgets` | on the same pages: fieldsets, menu bar, menu buttons, select menus, date pickers, autocompletes, select a row, expand a row, next page, sort, filter, open and close each dialog that a visible button opens |
+| `widgets` | on the same pages: fieldsets, menu bar, menu buttons, select menus, date pickers, autocompletes, select a row, show collisions, expand a row and open its tabs, next page, sort, filter, open and close each dialog that a visible button opens |
 | `write` | on throw-away entities: save without a change; add, select, change and delete a row in one or more tabs of each |
 
 The list of pages, tabs and component ids comes from the `.xhtml` files (`views.py`), so a new page or tab is found by
@@ -37,6 +37,11 @@ the report lists the `.xhtml` files no step has shown.
 A step is one line in `steps.jsonl`: `problem` (what the walk could not do), `errors` (script errors, console errors,
 responses from 400 on, `<error>` in an ajax response), `messages` (error messages on the page), `text`, `values` (of the
 controls, by id), `ids` (components of the `.xhtml` files), `ms`, `shot`.
+
+Not covered: what a button does apart from those of the write pass (most need a click that changes data), downloads, uploads,
+PDF and Excel files, drag and drop, dialogs that only another action opens, the layout (look at the screenshots), languages
+other than English, users with fewer permissions, the two-factor and single sign-on logins, the Google calendar links (need a setting),
+and Firefox. Errors that are on master already are not reported again; `steps.jsonl` of the baseline has them.
 
 ## What a later stage has to do
 
