@@ -133,4 +133,4 @@ c = re.sub(r'<render-kit>\s*<renderer>(?:(?!</render-kit>).)*?(?:datatable\.Data
 c = re.sub(r'<component>\s*<component-type>ctsms\.PhotoCam.*?</component>', '', c, flags=re.S)
 c = c.replace('<resource-handler>', '<system-event-listener><system-event-listener-class>org.phoenixctms.spike.EagerBeans</system-event-listener-class><system-event-class>jakarta.faces.event.PostConstructApplicationEvent</system-event-class></system-event-listener>\n\t\t<resource-handler>')
 (out / 'WEB-INF/faces-config.xml').write_text(c, encoding='utf-8')
-(out / 'WEB-INF/beans.xml').write_text('<beans xmlns="https://jakarta.ee/xml/ns/jakartaee" bean-discovery-mode="annotated" version="4.0"/>\n', encoding='utf-8')
+(out / 'WEB-INF/beans.xml').write_text('<beans xmlns="https://jakarta.ee/xml/ns/jakartaee" bean-discovery-mode="all" version="4.0"/>\n', encoding='utf-8')
