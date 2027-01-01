@@ -271,9 +271,9 @@ public class ToolsServiceImpl
 	private static ServiceException createLdapSearchException(String provider, Exception e) {
 		if (e instanceof org.springframework.ldap.NamingException) {
 			logger.warn("LDAP search failed, the directory {} is not available: {}", provider, e.toString());
-			ServiceException notAvailable = new ServiceException(L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.DIRECTORY_NOT_AVAILABLE).getMessage());
-			notAvailable.setErrorCode(AuthenticationExceptionCodes.DIRECTORY_NOT_AVAILABLE);
-			return notAvailable;
+			// without an error code, like the other errors of the search: with one, the user page takes the account as
+			// missing in the directory, which is not known here
+			return new ServiceException(L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.DIRECTORY_NOT_AVAILABLE).getMessage());
 		}
 		return new ServiceException(e.getMessage());
 	}
