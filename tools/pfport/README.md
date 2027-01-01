@@ -15,13 +15,16 @@ any time: on a converted tree it changes nothing, and code that comes from `mast
 
 ## Changed by hand
 
-A merge from `master` that touches one of these needs a look, the script does not convert them:
+A merge from `master` that touches one of these needs a look, the script does not convert them. The list is what is left
+when the script runs on the tree before the port and the result is compared with this one:
 
 - `pom.xml`, `web/pom.xml`, `swagger/pom.xml` (the converted jar of swagger 1.6), `.github/workflows/`
 - `WEB-INF/web.xml`, `faces-config.xml`, `beans.xml`, `ctsms-taglib.xml`, `META-INF/templates/*.xhtml`
 - own components in `org.phoenixctms.ctsms.web.component`: `datatable`, `datagrid`, `schedule`, `photocam`, `captcha`, `tagcloud`, `sketchpad`
-- `org.phoenixctms.ctsms.web.scope`, `model.chart`, `LazyScheduleModelBase`, `ScheduleEventBase`, `RecentEntityMenuBase`, `ResourceHandlerWrapper`, `IDVOTreeNode`,
-  the schedule dates in `DateUtil`, `SessionScopeBean.getTheme()`, the time range of `TimelineTrialTimelineEventBean` and `ProbandEcrfChartsBean`
+- `org.phoenixctms.ctsms.web.scope`, `model.chart` (with `DepartmentChartBean`, `EnrollmentChartBean`), `LazyDataModel`, `LazyScheduleModelBase`,
+  `ScheduleEventBase`, `RecentEntityMenuBase`, `ResourceHandlerWrapper`, `DefaultTreeNode`, `IDVOTreeNode`, the schedule dates in `DateUtil`,
+  `SessionScopeBean.getTheme()` and `getImage()`, the time range of `TimelineTrialTimelineEventBean` and `ProbandEcrfChartsBean`, `DefaultSettings`, `SettingCodes`
+- `inventoryBookingSchedule.xhtml`, `dutyRosterSchedule.xhtml`: no FullCalendar script of our own
 - `resources/js/primefacesOverrides.js` was written again, `photoCam.js` and `tagCloud.js` are components of PrimeFaces 17 now; the trial timeline in `trial.js`
 - a script that uses widgets in a `load` handler of the window has to wait for `ready()` too, jQuery 4 can run it later: `transposeTabIndexes.xhtml`, `baseTemplate.xhtml`
 - `resources/css/primeicons.css` is a copy of the one in the library with the address of the font as JSF resource, to be copied again with a new version
