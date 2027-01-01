@@ -7,7 +7,7 @@
 #   version.txt      source and schema version the data was made with
 set -e
 . "$(dirname "$0")/sudo.sh"
-TO=${2:-$HOME/pagewalk}; mkdir -p "$TO"
+TO=${2:-$HOME/pagewalk}; mkdir -p "$TO"; TO=$(cd "$TO" && pwd)
 # into a folder of its own first: a failure must not leave half of a new data set in the old one
 W=$(mktemp -d "$TO.XXXXXX"); trap 'rm -rf "$W"' EXIT
 (cd / && sudo -u postgres pg_dump -Fc ctsms) > "$W/ctsms.dump"

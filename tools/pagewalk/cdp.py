@@ -57,7 +57,7 @@ class Socket:
                 self.s.settimeout(timeout)
                 try:
                     self.buffer = self.s.recv(65536)
-                except (TimeoutError, BlockingIOError):
+                except (socket.timeout, BlockingIOError):
                     return None
                 finally:
                     self.s.settimeout(60)
