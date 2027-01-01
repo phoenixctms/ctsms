@@ -110,6 +110,7 @@ import org.phoenixctms.ctsms.security.OidcService;
 import org.phoenixctms.ctsms.security.PasswordPolicy;
 import org.phoenixctms.ctsms.security.PasswordReset;
 import org.phoenixctms.ctsms.security.otp.OTPAuthenticator;
+import org.phoenixctms.ctsms.util.AuthenticationExceptionCodes;
 import org.phoenixctms.ctsms.util.CheckIDUtil;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.Compile;
@@ -263,12 +264,26 @@ public class ToolsServiceImpl
 		return limit;
 	}
 
+	/**
+	 * A directory that is stopped, does not answer or refuses Phoenix: the text of the login for it, the reason (host, port)
+	 * is for the administrators only.
+	 */
+	private static ServiceException createLdapSearchException(String provider, Exception e) {
+		if (e instanceof org.springframework.ldap.NamingException) {
+			logger.warn("LDAP search failed, the directory {} is not available: {}", provider, e.toString());
+			ServiceException notAvailable = new ServiceException(L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.DIRECTORY_NOT_AVAILABLE).getMessage());
+			notAvailable.setErrorCode(AuthenticationExceptionCodes.DIRECTORY_NOT_AVAILABLE);
+			return notAvailable;
+		}
+		return new ServiceException(e.getMessage());
+	}
+
 	private Collection<LdapEntryVO> findLdapEntries(String provider, String nameInfix, Integer limit) throws Exception {
 		if (!CommonUtil.isEmptyString(nameInfix) && !CommonUtil.isEmptyString(provider)) {
 			try {
 				return authenticator.search(provider, limit, nameInfix);
 			} catch (Exception e) {
-				throw new ServiceException(e.getMessage());
+				throw createLdapSearchException(provider, e);
 			}
 		}
 		return new ArrayList<LdapEntryVO>();
@@ -281,7 +296,7 @@ public class ToolsServiceImpl
 			try {
 				ldapEntries = authenticator.searchAuth(provider, username);
 			} catch (Exception e) {
-				throw new ServiceException(e.getMessage());
+				throw createLdapSearchException(provider, e);
 			}
 			if (ldapEntries.size() == 0) {
 				throw L10nUtil.initServiceException(ServiceExceptionCodes.ZERO_LDAP_USERS, username);
