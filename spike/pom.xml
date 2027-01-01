@@ -137,7 +137,7 @@
 						<configuration>
 							<sources><source>target/ported-java</source></sources>
 							<resources>
-								<resource><directory>../web/src/main/resources</directory></resource>
+								<resource><directory>../web/target/classes</directory><excludes><exclude>**/*.class</exclude></excludes></resource>
 								<resource><directory>target/ported-java</directory><excludes><exclude>**/*.java</exclude></excludes></resource>
 							</resources>
 						</configuration>
