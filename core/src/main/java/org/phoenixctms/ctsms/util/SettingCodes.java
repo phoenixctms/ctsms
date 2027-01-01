@@ -354,6 +354,7 @@ public interface SettingCodes {
 	public static final String TOTP_STEP_SIZE_SECS = "totp_step_size_secs";
 	public static final String OTP_CODE_LENGTH = "otp_code_length";
 	public static final String OTP_CODE_VALIDITY_SECS = "otp_code_validity_secs";
+	public static final String OTP_WRONG_CODE_WAIT_SECS = "otp_wrong_code_wait_secs";
 	public static final String PASSWORD_RESET_ENABLED = "password_reset_enabled";
 	public static final String PASSWORD_RESET_CODE_VALIDITY_SECS = "password_reset_code_validity_secs";
 	public static final String PASSWORD_RESET_REQUEST_INTERVAL_SECS = "password_reset_request_interval_secs";

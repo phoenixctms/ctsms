@@ -279,6 +279,7 @@ public final class DefaultSettings {
 	public static final int TOTP_STEP_SIZE_SECS = 30;
 	public static final int OTP_CODE_LENGTH = 6;
 	public static final long OTP_CODE_VALIDITY_SECS = 300l;
+	public static final long OTP_WRONG_CODE_WAIT_SECS = 2l;
 	public static final boolean PASSWORD_RESET_ENABLED = true;
 	public static final long PASSWORD_RESET_CODE_VALIDITY_SECS = 600l;
 	public static final long PASSWORD_RESET_REQUEST_INTERVAL_SECS = 60l;
