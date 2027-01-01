@@ -36,11 +36,12 @@ window.pagewalk = (function () {
 	function values() {
 		var result = {};
 		all('input[id], textarea[id], select[id]').forEach(function (e) {
-			if (e.type === 'hidden' || e.type === 'password' || /_(focus|filter)$/.test(e.id) || /time_?zone|csrf|j_idt|_rppDD|_jtp/i.test(e.id) || !e.checkVisibility({ visibilityProperty: true })) {
+			if (e.type === 'hidden' || e.type === 'password' || /_(focus|filter)$/.test(e.id) || /time_?zone|csrf|j_idt\d+(_input)?$|_rppDD|_jtp/i.test(e.id) || !e.checkVisibility({ visibilityProperty: true })) {
 				return;
 			}
 			var v = e.type === 'checkbox' || e.type === 'radio' ? (e.checked ? 'on' : 'off') : e.tagName === 'SELECT' ? Array.prototype.map.call(e.selectedOptions, function (o) { return clean(o.text); }).join(', ') : clean(e.value);
-			result[e.id.replace(/_(input|editableInput)$/, '')] = v;
+			var key = e.id.replace(/_(input|editableInput)$/, '').replace(/j_idt\d+/g, '_');
+			result[key] = key in result ? result[key] + ' | ' + v : v;
 		});
 		return result;
 	}
@@ -271,8 +272,9 @@ window.pagewalk = (function () {
 		state: function () {
 			var ids = {};
 			all('[id]').forEach(function (e) {
-				if (!/j_idt/.test(e.id)) {
-					ids[e.id.replace(/:\d+(?=:|$)/g, ':#')] = true;
+				// without an id of its own; within such a container the component counts
+				if (!/j_idt\d+[^:]*$/.test(e.id)) {
+					ids[e.id.replace(/j_idt\d+/g, '_').replace(/:\d+(?=:|$)/g, ':#')] = true;
 				}
 			});
 			return {
