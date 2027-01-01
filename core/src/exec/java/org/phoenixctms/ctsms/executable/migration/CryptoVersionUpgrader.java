@@ -359,7 +359,8 @@ public class CryptoVersionUpgrader {
 			return null;
 		}
 		departmentDao.refresh(user.getDepartment());
-		if (!CryptoUtil.checkDepartmentPassword(user.getDepartment(), key)) {
+		// the key itself is written with: a department with the same plain password has another salt
+		if (!CryptoUtil.isDepartmentPasswordKey(user.getDepartment(), key) || !CryptoUtil.checkDepartmentPassword(user.getDepartment(), key)) {
 			jobOutput.println("user " + user.getName() + ": moved to another department, or the department password changed meanwhile: not upgraded");
 			return null;
 		}

@@ -466,6 +466,14 @@ public final class CryptoUtil {
 		return getDepartmentPasswordKey(department, key.getPlainPassword());
 	}
 
+	/**
+	 * A key with the same plain password, but derived with the salt of another department (or of the department
+	 * password before), is not the key of the department: what it wraps cannot be opened with the department's own.
+	 */
+	public static boolean isDepartmentPasswordKey(Department department, DepartmentPasswordKey key) {
+		return Arrays.equals(key.getSalt(), department.getDepartmentPasswordSalt());
+	}
+
 	public static boolean checkDepartmentPassword(Department department, String plainDepartmentPassword) throws Exception {
 		return checkDepartmentPassword(department, getDepartmentPasswordKey(department, plainDepartmentPassword));
 	}
