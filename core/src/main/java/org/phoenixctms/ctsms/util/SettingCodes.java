@@ -36,6 +36,8 @@ public interface SettingCodes {
 	public static final String SQL_COLUMN_MATCHES_REGEX_OPERATOR_NOT = "sql_column_matches_regex_operator_not";
 	public static final String SQL_COLUMN_MATCHES_REGEX_OPERATOR_CASE_INSENSITIVE_NOT = "sql_column_matches_regex_operator_case_insensitive_not";
 	public static final String LDAP_FAILOVER = "ldap_failover";
+	public static final String LDAP_CONNECT_TIMEOUT_SECS = "ldap_connect_timeout_secs";
+	public static final String LDAP_READ_TIMEOUT_SECS = "ldap_read_timeout_secs";
 	public static final String LDAP_PROVIDERS = "ldap_providers";
 	public static final String OIDC_PROVIDERS = "oidc_providers";
 	// the settings of a provider: <prefix><provider>_<name>
@@ -352,6 +354,7 @@ public interface SettingCodes {
 	public static final String TOTP_STEP_SIZE_SECS = "totp_step_size_secs";
 	public static final String OTP_CODE_LENGTH = "otp_code_length";
 	public static final String OTP_CODE_VALIDITY_SECS = "otp_code_validity_secs";
+	public static final String OTP_WRONG_CODE_WAIT_SECS = "otp_wrong_code_wait_secs";
 	public static final String PASSWORD_RESET_ENABLED = "password_reset_enabled";
 	public static final String PASSWORD_RESET_CODE_VALIDITY_SECS = "password_reset_code_validity_secs";
 	public static final String PASSWORD_RESET_REQUEST_INTERVAL_SECS = "password_reset_request_interval_secs";

@@ -32,6 +32,7 @@ import org.phoenixctms.ctsms.util.SecretStore;
 import org.phoenixctms.ctsms.util.Settings;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
 import org.phoenixctms.ctsms.vo.UserInheritedVO;
+import org.springframework.ldap.CommunicationException;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -56,6 +57,8 @@ public class AuthTokenManagerTest {
 	private static final String USER_PASSWORD = CryptoUtil_keyDerivationTest.USER_PASSWORD;
 	private static final String DEPARTMENT_PASSWORD = CryptoUtil_keyDerivationTest.DEPARTMENT_PASSWORD;
 	private static final String METHOD = "org.phoenixctms.ctsms.service.shared.SelectionSetService.getAllDepartments";
+	private static final String LOGON_METHOD = "org.phoenixctms.ctsms.service.shared.ToolsService.logon";
+	private static final String ISSUE_JWT_METHOD = "org.phoenixctms.ctsms.service.shared.ToolsService.issueJwt";
 	private AuthTokenManager authTokenManager;
 	private Authenticator authenticator;
 	private Department department;
@@ -64,6 +67,9 @@ public class AuthTokenManagerTest {
 	private HashMap<Long, User> users;
 	private HashMap<Long, Password> lastPasswords;
 	private HashMap<String, AuthToken> authTokens;
+	// what the directory (LDAP) says: the answer, or the exception
+	private Object directory;
+	private int directoryCalls;
 	private long ids;
 	private int touched;
 
@@ -77,6 +83,8 @@ public class AuthTokenManagerTest {
 		authTokens = new HashMap<String, AuthToken>();
 		ids = 1l;
 		touched = 0;
+		directory = true;
+		directoryCalls = 0;
 		PasswordDao passwordDao = (PasswordDao) Proxy.newProxyInstance(PasswordDao.class.getClassLoader(), new Class[] { PasswordDao.class }, (proxy, method, args) -> {
 			switch (method.getName()) {
 				case "findLastPassword":
@@ -118,6 +126,7 @@ public class AuthTokenManagerTest {
 				case "load":
 					return users.get(args[0]);
 				case "refresh":
+				case "lock":
 					return null;
 				case "toUserInheritedVO":
 					UserInheritedVO inheritedUser = new UserInheritedVO();
@@ -137,6 +146,17 @@ public class AuthTokenManagerTest {
 		authenticator.setPasswordDao(passwordDao);
 		authenticator.setUserDao(userDao);
 		authenticator.setAuthTokenManager(authTokenManager);
+		authenticator.setLdapService(new LdapService() {
+
+			@Override
+			public boolean authenticate(String provider, AuthenticationVO auth) {
+				directoryCalls++;
+				if (directory instanceof RuntimeException) {
+					throw (RuntimeException) directory;
+				}
+				return (Boolean) directory;
+			}
+		});
 		department = CryptoUtil_keyDerivationTest.currentDepartment(DEPARTMENT_PASSWORD, CryptoUtil.createRandomKey().getEncoded());
 		user = createUser();
 		password = lastPasswords.get(user.getId());
@@ -430,6 +450,191 @@ public class AuthTokenManagerTest {
 		}
 		Assert.assertEquals(authTokens.size(), 1);
 		Assert.assertEquals(CryptoUtil.getMasterKeyDerivationCount(), derivations);
+	}
+
+	private AuthenticationVO ldapLogin(String jwt) {
+		user.setAuthMethod(AuthenticationType.LDAP);
+		user.setAuthProvider("test");
+		AuthenticationVO auth = new AuthenticationVO();
+		auth.setUsername(user.getName());
+		auth.setPassword(USER_PASSWORD);
+		auth.setJwt(jwt);
+		auth.setHost("127.0.0.1");
+		return auth;
+	}
+
+	private String logonError(AuthenticationVO auth) throws Exception {
+		CoreUtil.clearUserContext();
+		try {
+			authenticator.logon(auth, LOGON_METHOD);
+		} catch (AuthenticationException e) {
+			return e.getErrorCode();
+		}
+		return null;
+	}
+
+	@Test
+	public void testDirectoryNotAvailable() throws Exception {
+		AuthenticationVO auth = ldapLogin(null);
+		Assert.assertNull(logonError(auth));
+		directory = new CommunicationException(new javax.naming.CommunicationException("10.1.2.3:389"));
+		CoreUtil.clearUserContext();
+		try {
+			authenticator.logon(auth, LOGON_METHOD);
+			Assert.fail("logged in without the directory");
+		} catch (AuthenticationException e) {
+			Assert.assertEquals(e.getErrorCode(), AuthenticationExceptionCodes.DIRECTORY_NOT_AVAILABLE);
+			// the address is for the log only
+			Assert.assertFalse(e.getMessage().contains("10.1.2.3"), e.getMessage());
+			Assert.assertSame(e.getCause(), directory);
+		}
+		// other calls do not ask it
+		int calls = directoryCalls;
+		authenticator.authenticate(auth, METHOD);
+		Assert.assertEquals(directoryCalls, calls);
+		directory = false;
+		Assert.assertEquals(logonError(auth), AuthenticationExceptionCodes.WRONG_REMOTE_PASSWORD);
+	}
+
+	/**
+	 * A calendar link is a JWT to keep, also if its validity is set as short as the one of a session.
+	 */
+	@Test
+	public void testCalendarLinkIsNoRenewal() {
+		AuthenticationVO session = new AuthenticationVO();
+		Assert.assertTrue(Authenticator.isRenewal(session, 60l));
+		Assert.assertFalse(Authenticator.isRenewal(session, null));
+		AuthenticationVO queryText = new AuthenticationVO();
+		queryText.setRealm(CommonUtil.QUERY_TEXT_REALM);
+		Assert.assertTrue(Authenticator.isRenewal(queryText, 60l));
+		AuthenticationVO calendar = new AuthenticationVO();
+		calendar.setRealm(CommonUtil.DUTYROSTER_ICS_REALM);
+		Assert.assertFalse(Authenticator.isRenewal(calendar, 60l));
+		Assert.assertFalse(Authenticator.isRenewal(calendar, null));
+	}
+
+	private String renewalError(String jwt, Long validityPeriodSecs) throws Exception {
+		CoreUtil.clearUserContext();
+		try {
+			Assert.assertSame(authenticator.logonForJwt(ldapLogin(jwt), validityPeriodSecs, ISSUE_JWT_METHOD).getPassword(), lastPasswords.get(user.getId()));
+		} catch (AuthenticationException e) {
+			return e.getErrorCode();
+		}
+		// the new JWT has the key of the session's password
+		authTokenManager.verify(authenticator.issueJwt(validityPeriodSecs, null));
+		return null;
+	}
+
+	/**
+	 * The directory is asked at the login only: an open session, which has the JWT of it, goes on without.
+	 */
+	@Test
+	public void testOpenSessionGoesOnWithoutDirectory() throws Exception {
+		String notAvailable = AuthenticationExceptionCodes.DIRECTORY_NOT_AVAILABLE;
+		String jwt = issue(password, null, 60l);
+		directory = new CommunicationException(new javax.naming.CommunicationException("10.1.2.3:389"));
+		Assert.assertNull(renewalError(jwt, 60l));
+		// a page opened after the JWT of the last one expired
+		String expired = issue(password, null, -1l);
+		Assert.assertNull(renewalError(expired, 60l));
+		assertRefused(expired, null);
+		Assert.assertEquals(directoryCalls, 0);
+		// a user who was removed there
+		directory = false;
+		Assert.assertNull(renewalError(jwt, 60l));
+		Assert.assertEquals(directoryCalls, 0);
+		directory = new CommunicationException(new javax.naming.CommunicationException("10.1.2.3:389"));
+		// not the login itself, whatever JWT is there
+		Assert.assertEquals(logonError(ldapLogin(jwt)), notAvailable);
+		// not without the JWT of a login: POST tools/login
+		Assert.assertEquals(renewalError(null, 60l), notAvailable);
+		// no JWT to keep
+		Assert.assertEquals(renewalError(jwt, null), notAvailable);
+		Assert.assertEquals(renewalError(jwt, AuthTokenManager.getJobValidityPeriodSecs() + 1l), notAvailable);
+		// nor with one that is not of a session of the user
+		Assert.assertEquals(renewalError("x", 60l), notAvailable);
+		Assert.assertEquals(renewalError(withPayload(jwt, payload(jwt).replace("\"exp\":", "\"exp\":9")), 60l), notAvailable);
+		Assert.assertEquals(renewalError(issue(password, CommonUtil.QUERY_TEXT_REALM, 60l), 60l), notAvailable);
+		Assert.assertEquals(renewalError(issue(password, null, null), 60l), notAvailable);
+		Assert.assertEquals(renewalError(issue(lastPasswords.get(createUser().getId()), null, 60l), 60l), notAvailable);
+		// the local password is still checked
+		AuthenticationVO wrong = ldapLogin(jwt);
+		wrong.setPassword(USER_PASSWORD + "x");
+		CoreUtil.clearUserContext();
+		try {
+			authenticator.logonForJwt(wrong, 60l, ISSUE_JWT_METHOD);
+			Assert.fail("wrong password");
+		} catch (AuthenticationException e) {
+			Assert.assertEquals(e.getErrorCode(), AuthenticationExceptionCodes.WRONG_LOCAL_PASSWORD);
+		}
+		// it ends with the password
+		changePassword(user, USER_PASSWORD);
+		Assert.assertEquals(renewalError(jwt, 60l), notAvailable);
+	}
+
+	private String callError(String jwt, String plainPassword) throws Exception {
+		CoreUtil.clearUserContext();
+		AuthenticationVO auth = ldapLogin(jwt);
+		auth.setPassword(plainPassword);
+		try {
+			authenticator.authenticate(auth, METHOD);
+		} catch (AuthenticationException e) {
+			return e.getErrorCode();
+		}
+		return null;
+	}
+
+	/**
+	 * Wrong passwords of the calls of an LDAP user: only the local password is checked there, so the directory cannot lock.
+	 */
+	@Test
+	public void testWrongPasswordsOfLdapUserAreLimited() throws Exception {
+		String wrong = AuthenticationExceptionCodes.WRONG_LOCAL_PASSWORD;
+		String limitExceeded = AuthenticationExceptionCodes.WRONG_PASSWORD_ATTEMPT_LIMIT_EXCEEDED;
+		String jwt = issue(password, null, 60l);
+		password.setWrongPasswordAttemptsSinceLastSuccessfulLogon(0l);
+		password.setLimitWrongPasswordAttempts(false);
+		for (int i = 1; i <= 10; i++) {
+			Assert.assertEquals(callError(null, USER_PASSWORD + i), wrong);
+			Assert.assertEquals(password.getWrongPasswordAttemptsSinceLastSuccessfulLogon(), i);
+		}
+		// no limit
+		Assert.assertNull(callError(null, USER_PASSWORD));
+		password.setWrongPasswordAttemptsSinceLastSuccessfulLogon(0l);
+		password.setLimitWrongPasswordAttempts(true);
+		password.setMaxWrongPasswordAttemptsSinceLastSuccessfulLogon(3l);
+		// these do not apply to LDAP users
+		password.setLimitLogons(true);
+		password.setMaxSuccessfulLogons(1l);
+		password.setSuccessfulLogons(100l);
+		for (int i = 0; i < 4; i++) {
+			Assert.assertNull(callError(null, USER_PASSWORD));
+			Assert.assertEquals(callError(null, USER_PASSWORD + i), wrong);
+		}
+		Assert.assertEquals(callError(null, USER_PASSWORD + "x"), limitExceeded);
+		Assert.assertEquals(callError(null, USER_PASSWORD), limitExceeded);
+		Assert.assertEquals(password.getWrongPasswordAttemptsSinceLastSuccessfulLogon(), 4l);
+		// an open session goes on, with its password only
+		Assert.assertNull(callError(jwt, USER_PASSWORD));
+		Assert.assertEquals(callError(jwt, USER_PASSWORD + "x"), limitExceeded);
+		Assert.assertNull(renewalError(jwt, 60l));
+		Assert.assertEquals(directoryCalls, 0);
+		// a login at the directory is never refused for it; one the directory refuses is not counted
+		directory = false;
+		Assert.assertEquals(logonError(ldapLogin(null)), AuthenticationExceptionCodes.WRONG_REMOTE_PASSWORD);
+		Assert.assertEquals(password.getWrongPasswordAttemptsSinceLastSuccessfulLogon(), 4l);
+		directory = true;
+		CoreUtil.clearUserContext();
+		authenticator.logon(ldapLogin(null), LOGON_METHOD).count();
+		Assert.assertEquals(password.getWrongPasswordAttemptsSinceLastSuccessfulLogon(), 0l);
+		Assert.assertNull(callError(null, USER_PASSWORD));
+		// a client that still has the password before is not guessing
+		Password next = changePassword(user, USER_PASSWORD + "2");
+		next.setWrongPasswordAttemptsSinceLastSuccessfulLogon(0l);
+		Assert.assertEquals(callError(null, USER_PASSWORD), wrong);
+		Assert.assertEquals(next.getWrongPasswordAttemptsSinceLastSuccessfulLogon(), 0l);
+		Assert.assertEquals(callError(null, USER_PASSWORD + "x"), wrong);
+		Assert.assertEquals(next.getWrongPasswordAttemptsSinceLastSuccessfulLogon(), 1l);
 	}
 
 	@Test

@@ -62,6 +62,7 @@ import org.phoenixctms.ctsms.security.UserKeyPairs;
 import org.phoenixctms.ctsms.security.PasswordUnlocker;
 import org.phoenixctms.ctsms.security.TrustedDeviceUtil;
 import org.phoenixctms.ctsms.security.otp.OTPAuthenticator;
+import org.phoenixctms.ctsms.security.otp.WrongCodeWait;
 import org.phoenixctms.ctsms.util.AuthenticationExceptionCodes;
 import org.phoenixctms.ctsms.util.CheckIDUtil;
 import org.phoenixctms.ctsms.util.CommonUtil;
@@ -889,21 +890,37 @@ public class UserServiceImpl
 		if (plainDepartmentPassword == null) {
 			plainDepartmentPassword = getPlainDepartmentPassword();
 		}
-		String deviceToken = null;
 		Password password = this.getPasswordDao().findLastPassword(user.getId());
-		if (password != null) {
-			// re-read under a lock: concurrent verifications cannot both use the same one-time code
-			this.getPasswordDao().refresh(password, LockMode.PESSIMISTIC_WRITE);
+		if (password == null || !password.isEnable2fa()) {
+			return null;
 		}
-		if (password != null && password.isEnable2fa()) {
+		// before the lock, so a refused one does not wait for it. Nothing is stored for it, also no journal entry: the
+		// refusal is in the log of the authentication
+		if (!WrongCodeWait.begin(user.getId())) {
+			throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.OTP_NOT_CHECKED);
+		}
+		try {
+			return verifyOtp(auth, user, password, otpToken, plainDepartmentPassword);
+		} finally {
+			WrongCodeWait.end(user.getId());
+		}
+	}
+
+	private String verifyOtp(AuthenticationVO auth, User user, Password password, String otpToken, String plainDepartmentPassword) throws Exception {
+		String deviceToken = null;
+		// re-read under a lock: concurrent verifications cannot both use the same one-time code
+		this.getPasswordDao().refresh(password, LockMode.PESSIMISTIC_WRITE);
+		if (password.isEnable2fa()) {
 			PasswordOutVO passwordVO = this.getPasswordDao().toPasswordOutVO(password);
 			Timestamp now = new Timestamp(System.currentTimeMillis());
 			String otp = auth.getOtp();
 			if (!OTPAuthenticator.getInstance(password.getOtpType())
 					.verifyOtp(password, CryptoUtil.decryptOtpSecret(password, CryptoUtil.getDepartmentPasswordKey(user.getDepartment(), plainDepartmentPassword)), otp,
 							otpToken)) {
-				ServiceUtil.logSystemMessage(user, passwordVO.getInheritedUser(), now, user, SystemMessageCodes.FAILED_LOGON, passwordVO, null, otp,
-						this.getJournalEntryDao());
+				WrongCodeWait.wrong(user.getId());
+				// not what is no code: it may be a password typed into the wrong field
+				ServiceUtil.logSystemMessage(user, passwordVO.getInheritedUser(), now, user, SystemMessageCodes.FAILED_LOGON, passwordVO, null,
+						OTPAuthenticator.isCode(otp) ? otp : CoreUtil.OBFUSCATED_STRING, this.getJournalEntryDao());
 				throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.INVALID_OTP);
 			} else {
 				if (password.isShowOtpRegistrationInfo()) {

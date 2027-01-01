@@ -1613,11 +1613,7 @@ public class SessionScopeBean implements FilterItemsStore {
 				authenticationFailedMessage = e.getMessage();
 			} else {
 				failedAttempts++;
-				if (Settings.getBoolean(SettingCodes.HIDE_DETAILED_AUTHENTICATION_ERROR, Bundle.SETTINGS, DefaultSettings.HIDE_DETAILED_AUTHENTICATION_ERROR)) {
-					authenticationFailedMessage = Messages.getString(MessageCodes.OPAQUE_AUTHENTICATION_ERROR_MESSAGE);
-				} else {
-					authenticationFailedMessage = e.getMessage();
-				}
+				authenticationFailedMessage = getAuthenticationFailedMessage(e);
 			}
 			outcome = getLoginOutcome(false);
 		} catch (AuthorisationException e) {
@@ -1653,6 +1649,18 @@ public class SessionScopeBean implements FilterItemsStore {
 		AuthenticationVO result = new AuthenticationVO();
 		result.setLocale(CommonUtil.localeToString(getLocale()));
 		return result;
+	}
+
+	/**
+	 * Why a login failed is not told by default. That a one-time code was not checked yet is: it comes after the right
+	 * password only, and the user has to know to wait.
+	 */
+	private static String getAuthenticationFailedMessage(AuthenticationException e) {
+		if (Settings.getBoolean(SettingCodes.HIDE_DETAILED_AUTHENTICATION_ERROR, Bundle.SETTINGS, DefaultSettings.HIDE_DETAILED_AUTHENTICATION_ERROR)
+				&& !AuthenticationExceptionCodes.OTP_NOT_CHECKED.equals(e.getErrorCode())) {
+			return Messages.getString(MessageCodes.OPAQUE_AUTHENTICATION_ERROR_MESSAGE);
+		}
+		return e.getMessage();
 	}
 
 	private void setPasswordResetFailed(Exception e) {
@@ -1901,11 +1909,7 @@ public class SessionScopeBean implements FilterItemsStore {
 				logon = null;
 				failedAttempts++;
 				authenticationFailed = true;
-				if (Settings.getBoolean(SettingCodes.HIDE_DETAILED_AUTHENTICATION_ERROR, Bundle.SETTINGS, DefaultSettings.HIDE_DETAILED_AUTHENTICATION_ERROR)) {
-					authenticationFailedMessage = Messages.getString(MessageCodes.OPAQUE_AUTHENTICATION_ERROR_MESSAGE);
-				} else {
-					authenticationFailedMessage = e.getMessage();
-				}
+				authenticationFailedMessage = getAuthenticationFailedMessage(e);
 				outcome = getLoginOutcome(false);
 			} catch (AuthorisationException e) {
 				logon = null;

@@ -50,6 +50,7 @@ import org.phoenixctms.ctsms.vo.PasswordInVO;
 import org.phoenixctms.ctsms.vo.PasswordOutVO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.ldap.NamingException;
 
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaUpdate;
@@ -168,7 +169,7 @@ public class Authenticator {
 
 	public Password authenticate(AuthenticationVO auth, String methodName) throws Exception {
 		try {
-			return authenticate(auth, false, methodName).getPassword();
+			return authenticate(auth, false, false, methodName).getPassword();
 		} catch (PasswordCheckBusyException e) {
 			throw createBusyException();
 		}
@@ -187,13 +188,35 @@ public class Authenticator {
 	 */
 	public Logon logon(AuthenticationVO auth, String methodName) throws Exception {
 		try {
-			return authenticate(auth, true, methodName);
+			return authenticate(auth, true, false, methodName);
 		} catch (PasswordCheckBusyException e) {
 			throw createBusyException();
 		}
 	}
 
-	private Logon authenticate(AuthenticationVO auth, boolean logon, String methodName) throws Exception {
+	/**
+	 * A login to get a JWT. An open session gets a new one with each of its pages, which is no new login: it presents the JWT
+	 * before together with the password, and the directory (LDAP) is not asked again. So a session goes on while the directory
+	 * is not available, and until its end if the user is removed there. A JWT to keep (e.g. of a calendar link) always needs
+	 * the directory.
+	 */
+	public Logon logonForJwt(AuthenticationVO auth, Long validityPeriodSecs, String methodName) throws Exception {
+		try {
+			return authenticate(auth, true, isRenewal(auth, validityPeriodSecs), methodName);
+		} catch (PasswordCheckBusyException e) {
+			throw createBusyException();
+		}
+	}
+
+	/**
+	 * Whether the JWT asked for is one for the calls of a session. The one of a calendar link is to keep, whatever its
+	 * validity is set to.
+	 */
+	static boolean isRenewal(AuthenticationVO auth, Long validityPeriodSecs) {
+		return AuthTokenManager.isShortLived(validityPeriodSecs) && (auth == null || !CommonUtil.DUTYROSTER_ICS_REALM.equals(auth.getRealm()));
+	}
+
+	private Logon authenticate(AuthenticationVO auth, boolean logon, boolean renewal, String methodName) throws Exception {
 		if (auth != null && (auth.getUsername() != null || !CommonUtil.isEmptyString(auth.getJwt()))) {
 			// a JWT alone is a login with the JWT, in every call that presents it: nothing of it is written into auth
 			AuthTokenManager.Login jwtLogin = !CommonUtil.isEmptyString(auth.getJwt()) && CommonUtil.isEmptyString(auth.getUsername())
@@ -272,7 +295,7 @@ public class Authenticator {
 					login = authenticateLocal(auth, user, logon);
 					break;
 				case LDAP:
-					login = authenticateLdap(auth, user, logon);
+					login = authenticateLdap(auth, user, logon && !(renewal && authTokenManager.isSessionJwt(auth.getJwt(), user)));
 					break;
 				case OIDC:
 					// a new JWT is no new login: the provider is not asked again
@@ -310,8 +333,15 @@ public class Authenticator {
 		private Password password;
 		private Timestamp now;
 		private boolean locked = false;
+		// whether the limits of the password apply: not if the directory (LDAP) has checked the login, which has its own
+		private final boolean limited;
 
 		private Logon(AuthenticationVO auth, User user, Password password) {
+			this(auth, user, password, !AuthenticationType.LDAP.equals(user.getAuthMethod()));
+		}
+
+		private Logon(AuthenticationVO auth, User user, Password password, boolean limited) {
+			this.limited = limited;
 			this.auth = auth;
 			this.user = user;
 			this.password = password;
@@ -353,9 +383,9 @@ public class Authenticator {
 			unchanged.add(builder.equal(root.get("id"), password.getId()));
 			unchanged.add(builder.equal(root.get("passwordHash"), password.getPasswordHash()));
 			unchanged.add(builder.equal(root.get("encryptedDepartmentPassword"), password.getEncryptedDepartmentPassword()));
-			if (!AuthenticationType.LDAP.equals(user.getAuthMethod())) {
+			if (limited) {
 				// see checkLogonLimitations
-				if (password.isLimitLogons()) {
+				if (password.isLimitLogons() && !AuthenticationType.LDAP.equals(user.getAuthMethod())) {
 					unchanged.add(builder.lt(successfulLogons, password.getMaxSuccessfulLogons()));
 				}
 				if (password.isLimitWrongPasswordAttempts()) {
@@ -378,7 +408,7 @@ public class Authenticator {
 			if (!lock(false) && !userContext.isJwtLogin()) {
 				PasswordKeys keys = checkLocalPassword(password, userContext.getPlainPassword());
 				if (keys == null) {
-					if (!AuthenticationType.LDAP.equals(authMethod)) {
+					if (limited) {
 						checkLogonLimitations(password, true);
 						countWrongPassword();
 					}
@@ -387,7 +417,7 @@ public class Authenticator {
 				}
 				userContext.setPasswordKeys(keys);
 			}
-			if (!AuthenticationType.LDAP.equals(authMethod)) {
+			if (limited) {
 				checkLogonLimitations(password, true);
 			}
 			password.setSuccessfulLogons(password.getSuccessfulLogons() + 1);
@@ -491,33 +521,55 @@ public class Authenticator {
 		return login;
 	}
 
-	private Logon authenticateLdap(AuthenticationVO auth, User user, boolean logon) throws Exception {
+	/**
+	 * @param askDirectory for a login; the calls of a session only check the local password
+	 */
+	private Logon authenticateLdap(AuthenticationVO auth, User user, boolean askDirectory) throws Exception {
 		UserContext userContext = CoreUtil.getUserContext();
 		boolean ldapFailover = false;
 		boolean remoteAuthenticated = false;
-		if (logon && !ldapFailover) {
+		if (askDirectory) {
 			try {
 				// http://docs.spring.io/spring-ldap/docs/1.3.x/reference/html/user-authentication.html
 				remoteAuthenticated = ldapService.authenticate(user.getAuthProvider(), auth);
 			} catch (Exception e) {
 				ldapFailover = Settings.getBoolean(SettingCodes.LDAP_FAILOVER, Bundle.SETTINGS, DefaultSettings.LDAP_FAILOVER);
 				if (!ldapFailover) {
+					if (e instanceof NamingException) {
+						// stopped, no answer, Phoenix refused by the directory: the reason is for the administrators only
+						logger.warn("LDAP authentication of user {} failed, the directory {} is not available: {}", auth.getUsername(), user.getAuthProvider(), e.toString());
+						AuthenticationException notAvailable = L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.DIRECTORY_NOT_AVAILABLE);
+						notAvailable.initCause(e);
+						throw notAvailable;
+					}
 					throw L10nUtil.initAuthenticationException(e.getMessage());
 				}
 				logger.warn("LDAP authentication of user {} failed, the local password is checked instead (ldap failover): {}", auth.getUsername(), e.toString());
 			}
 		}
-		if (!logon || remoteAuthenticated || ldapFailover) {
+		if (!askDirectory || remoteAuthenticated || ldapFailover) {
 			Password lastPassword = passwordDao.findLastPassword(user.getId());
 			userContext.setLastPassword(lastPassword);
 			if (lastPassword == null) {
 				throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.NO_LOCAL_PASSWORD_SET, auth.getUsername());
 			}
-			if (logon) {
-				return logonLdap(new Logon(auth, user, lastPassword), ldapFailover);
+			if (askDirectory) {
+				return logonLdap(new Logon(auth, user, lastPassword, ldapFailover), ldapFailover);
 			}
-			PasswordKeys keys = checkLocalPassword(lastPassword, auth.getPassword());
+			// the directory does not see the wrong passwords of these calls, so guessing is limited here. Until the next login at
+			// the directory, which is never refused for it; an open session goes on too
+			try {
+				checkLogonLimitations(lastPassword, false);
+			} catch (AuthenticationException e) {
+				if (!authTokenManager.isSessionJwt(auth.getJwt(), user)) {
+					throw e;
+				}
+			}
+			PasswordKeys keys = isKnownPreviousPassword(lastPassword, auth.getPassword()) ? null : checkLocalPassword(lastPassword, auth.getPassword());
 			if (keys == null) {
+				if (!isPreviousPassword(lastPassword, auth.getPassword())) {
+					countWrongPassword(lastPassword);
+				}
 				throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.WRONG_LOCAL_PASSWORD, obfuscateWrongPassword(auth.getLocalPassword()));
 			}
 			// fine!
@@ -534,7 +586,20 @@ public class Authenticator {
 		User user = login.user;
 		UserContext userContext = CoreUtil.getUserContext();
 		try {
+			if (ldapFailover) {
+				login.checkLimitations();
+			}
 			PasswordKeys keys = checkLocalPassword(login.password, auth.getPassword());
+			if (keys == null && ldapFailover) {
+				// like a login with a local password, see logonLocal
+				if (!login.lock(false)) {
+					keys = checkLocalPassword(login.password, auth.getPassword());
+				}
+				checkLogonLimitations(login.password, true);
+				if (keys == null) {
+					login.countWrongPassword();
+				}
+			}
 			boolean storePassword = keys == null && !ldapFailover && !CommonUtil.isEmptyString(auth.getLocalPassword())
 					&& checkLocalPassword(login.password, auth.getLocalPassword()) != null;
 			if (storePassword && !login.lock(true)) {
@@ -678,10 +743,12 @@ public class Authenticator {
 	}
 
 	/**
-	 * Logons left, wrong password attempts and expiry of the local password.
+	 * Logons left, wrong password attempts and expiry of the local password. Of a user of a directory (LDAP), only the wrong
+	 * password attempts.
 	 */
 	private static void checkLogonLimitations(Password lastPassword, boolean logon) throws AuthenticationException {
-		if (lastPassword.isLimitLogons() && (lastPassword.getSuccessfulLogons() - (logon ? 0 : 1)) >= lastPassword.getMaxSuccessfulLogons()) {
+		boolean ldap = AuthenticationType.LDAP.equals(lastPassword.getUser().getAuthMethod());
+		if (!ldap && lastPassword.isLimitLogons() && (lastPassword.getSuccessfulLogons() - (logon ? 0 : 1)) >= lastPassword.getMaxSuccessfulLogons()) {
 			throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.SUCCESSFUL_LOGON_LIMIT_EXCEEDED, lastPassword.getSuccessfulLogons(),
 					lastPassword.getMaxSuccessfulLogons());
 		}
@@ -690,7 +757,7 @@ public class Authenticator {
 			throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.WRONG_PASSWORD_ATTEMPT_LIMIT_EXCEEDED,
 					lastPassword.getWrongPasswordAttemptsSinceLastSuccessfulLogon(), lastPassword.getMaxWrongPasswordAttemptsSinceLastSuccessfulLogon());
 		}
-		if (lastPassword.isExpires()) {
+		if (!ldap && lastPassword.isExpires()) {
 			Date expiration = ServiceUtil.getLogonExpirationDate(lastPassword);
 			if ((new Date()).compareTo(expiration) >= 0) {
 				AuthenticationException exception = L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.PASSWORD_EXPIRED);

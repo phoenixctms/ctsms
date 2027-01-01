@@ -40,6 +40,8 @@ public final class DefaultSettings {
 	public static final VariablePeriod MASS_MAIL_VISIT_SCHEDULE_ITEM_REMINDER_PERIOD = VariablePeriod.EXPLICIT;
 	public static final Long MASS_MAIL_VISIT_SCHEDULE_ITEM_REMINDER_PERIOD_DAYS = 10l;
 	public static final boolean LDAP_FAILOVER = false;
+	public static final int LDAP_CONNECT_TIMEOUT_SECS = 10; // 0: no limit
+	public static final int LDAP_READ_TIMEOUT_SECS = 10; // 0: no limit
 	public static final String LDAP_BASE_FORMAT = "";
 	public static final boolean LDAP_ANONYMOUS_READ_ONLY = false;
 	public static final boolean LDAP_POOLED = false;
@@ -277,6 +279,7 @@ public final class DefaultSettings {
 	public static final int TOTP_STEP_SIZE_SECS = 30;
 	public static final int OTP_CODE_LENGTH = 6;
 	public static final long OTP_CODE_VALIDITY_SECS = 300l;
+	public static final long OTP_WRONG_CODE_WAIT_SECS = 2l;
 	public static final boolean PASSWORD_RESET_ENABLED = true;
 	public static final long PASSWORD_RESET_CODE_VALIDITY_SECS = 600l;
 	public static final long PASSWORD_RESET_REQUEST_INTERVAL_SECS = 60l;

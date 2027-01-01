@@ -110,6 +110,7 @@ import org.phoenixctms.ctsms.security.OidcService;
 import org.phoenixctms.ctsms.security.PasswordPolicy;
 import org.phoenixctms.ctsms.security.PasswordReset;
 import org.phoenixctms.ctsms.security.otp.OTPAuthenticator;
+import org.phoenixctms.ctsms.util.AuthenticationExceptionCodes;
 import org.phoenixctms.ctsms.util.CheckIDUtil;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.Compile;
@@ -263,12 +264,26 @@ public class ToolsServiceImpl
 		return limit;
 	}
 
+	/**
+	 * A directory that is stopped, does not answer or refuses Phoenix: the text of the login for it, the reason (host, port)
+	 * is for the administrators only.
+	 */
+	private static ServiceException createLdapSearchException(String provider, Exception e) {
+		if (e instanceof org.springframework.ldap.NamingException) {
+			logger.warn("LDAP search failed, the directory {} is not available: {}", provider, e.toString());
+			// without an error code, like the other errors of the search: with one, the user page takes the account as
+			// missing in the directory, which is not known here
+			return new ServiceException(L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.DIRECTORY_NOT_AVAILABLE).getMessage());
+		}
+		return new ServiceException(e.getMessage());
+	}
+
 	private Collection<LdapEntryVO> findLdapEntries(String provider, String nameInfix, Integer limit) throws Exception {
 		if (!CommonUtil.isEmptyString(nameInfix) && !CommonUtil.isEmptyString(provider)) {
 			try {
 				return authenticator.search(provider, limit, nameInfix);
 			} catch (Exception e) {
-				throw new ServiceException(e.getMessage());
+				throw createLdapSearchException(provider, e);
 			}
 		}
 		return new ArrayList<LdapEntryVO>();
@@ -281,7 +296,7 @@ public class ToolsServiceImpl
 			try {
 				ldapEntries = authenticator.searchAuth(provider, username);
 			} catch (Exception e) {
-				throw new ServiceException(e.getMessage());
+				throw createLdapSearchException(provider, e);
 			}
 			if (ldapEntries.size() == 0) {
 				throw L10nUtil.initServiceException(ServiceExceptionCodes.ZERO_LDAP_USERS, username);
@@ -1694,7 +1709,7 @@ public class ToolsServiceImpl
 
 	@Override
 	protected String handleIssueJwt(AuthenticationVO auth, Long validityPeriodSecs, String description) throws Exception {
-		Authenticator.Logon logon = authenticator.logon(auth, CoreUtil.getServiceMethodName(ToolsService.class, "issueJwt"));
+		Authenticator.Logon logon = authenticator.logonForJwt(auth, validityPeriodSecs, CoreUtil.getServiceMethodName(ToolsService.class, "issueJwt"));
 		// journaled only, the token is issued
 		authenticator.checkKeyPairs(logon.getPassword());
 		// other logins of the user wait from here on. A JWT without expiry is journaled with the password
