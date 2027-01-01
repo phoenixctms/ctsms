@@ -32,8 +32,11 @@
    function reverseTabIndex(index) {
    	return reverseIndexMap[index];
    }
-   jQuery(window).bind('load', function() {
-   	restoreTabIndexParam(window['#{tabViewWidgetVar}']);
+   jQuery(window).on('load', function() {
+   	// the widgets are created by ready(), which can come after the load event
+   	jQuery(function() {
+   		restoreTabIndexParam(window['#{tabViewWidgetVar}']);
+   	});
    });
 </script>
 	</ui:composition>

@@ -96,8 +96,11 @@ def streamed_content(text, report):
             return text
         args, end = arguments(text, m.end() - 1)
         new = 'DefaultStreamedContent.builder()'
+        if not args or args[0] in ('', 'null'):
+            # the builder insists on a stream, which may give nothing
+            new += '.stream(() -> null)'
         for method, value in zip(('stream(() -> %s)', 'contentType(%s)', 'name(%s)'), args):
-            if value != 'null':
+            if value not in ('', 'null'):
                 new += '.' + method % value
         text = text[:m.start()] + new + '.build()' + text[end:]
         report.add(rule)

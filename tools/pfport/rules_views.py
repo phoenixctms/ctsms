@@ -261,6 +261,7 @@ def timeline_events(text, report):
 
 
 SIMPLE = [
+    ('views: style sheet of a CodeMirror mode dropped (gone)', r'[ \t]*<h:outputStylesheet\s+name="codemirror/mode/[^>]*/>\r?\n', ''),
     ('views: PrimeFaces.widget -> PrimeFaces.component', r'\bPrimeFaces\.widget\.', 'PrimeFaces.component.'),
     ('views: namespaces', r'http://java\.sun\.com/jsf/(facelets|core|html|composite)', r'jakarta.faces.\1'),
     ('views: namespaces', r'http://java\.sun\.com/jsp/jstl/(core|functions)', r'jakarta.tags.\1'),

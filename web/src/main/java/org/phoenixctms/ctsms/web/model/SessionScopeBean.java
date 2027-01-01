@@ -749,14 +749,14 @@ public class SessionScopeBean implements FilterItemsStore {
 		if (PhaseId.RENDER_RESPONSE.equals(context.getCurrentPhaseId())) {
 			// So, we're rendering the view. Return a stub StreamedContent so that it will generate right URL.
 			// The stub names a content type, or JSF looks one up for the resource name and logs that there is none (JSF1091).
-			return DefaultStreamedContent.builder().contentType(IMAGE_STUB_MIME_TYPE).build();
+			return DefaultStreamedContent.builder().stream(() -> null).contentType(IMAGE_STUB_MIME_TYPE).build();
 		} else {
 			// So, browser is requesting the image. Return a real StreamedContent with the image bytes.
 			String uuid = WebUtil.getParamValue(GetParamNames.UUID);
 			if (imageStore.containsKey(uuid)) {
 				return imageStore.get(uuid);
 			}
-			return DefaultStreamedContent.builder().build();
+			return DefaultStreamedContent.builder().stream(() -> null).build();
 		}
 	}
 
