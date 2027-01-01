@@ -135,13 +135,15 @@ def timeline(tag):
     tag.replace('showButtonNew', 'editableAdd')
     tag.replace('timeZone', 'timeZone', '"#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}"')
     tag.drop('showNavigation', 'groupsOnRight', 'snapEvents', 'dragAreaWidth')
-    timeline_height(tag)
+    timeline_defaults(tag)
 
 
-def timeline_height(tag):
-    """ as high as its events without the attribute, "auto" became a height of zero """
+def timeline_defaults(tag):
+    """ as high as its events without the attribute, "auto" became a height of zero; "box" is used for events with an end, too, now """
     if tag.get('height') == '"auto"':
         tag.drop('height')
+    if tag.get('eventStyle') == '"box"':
+        tag.drop('eventStyle')
 
 
 def schedule(tag):
@@ -209,7 +211,7 @@ TAGS = [
     ('views: p:inputMask placeHolder -> slotChar', 'p:inputMask', lambda tag: tag.replace('placeHolder', 'slotChar'), None),
     ('views: pe:codeMirror readOnly -> readonly', 'pe:codeMirror', lambda tag: tag.replace('readOnly', 'readonly'), None),
     ('views: pe:timeline -> p:timeline', 'pe:timeline', timeline, 'p:timeline'),
-    ('views: p:timeline height="auto" dropped', 'p:timeline', timeline_height, None),
+    ('views: p:timeline height="auto" and eventStyle="box" dropped', 'p:timeline', timeline_defaults, None),
     ('views: pe:javascript -> p:callback', 'pe:javascript', nothing, 'p:callback'),
     ('views: p:lineChart, p:donutChart -> p:chart', 'p:lineChart', line_chart, 'p:chart'),
     ('views: p:lineChart, p:donutChart -> p:chart', 'p:donutChart', donut_chart, 'p:chart'),
