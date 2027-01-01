@@ -37,8 +37,10 @@ fi
 if [ -n "$CLOCK" ]; then
 	L=$(ls /usr/lib/*/faketime/libfaketime.so.1 | head -1)
 	[ -n "$L" ] || { echo "package libfaketime is missing" >&2; exit 1; }
-	# with FAKETIME_DONT_FAKE_MONOTONIC=1 or libfaketimeMT every time call of Java is 5 to 15 times slower and a page takes 30 s
-	printf '[Service]\nEnvironment="LD_PRELOAD=%s" "FAKETIME=@%s" "FAKETIME_DISABLE_SHM=1" "FAKETIME_FORCE_MONOTONIC_FIX=0"\n' "$L" "$CLOCK" | sudo tee $DROPIN > /dev/null
+	# The last two belong together: waits and timeouts of Java go by the monotonic clock, which stays the real one. With
+	# the monotonic fix of libfaketime they return at once (threads spin, a page takes 30 s), with a faked monotonic
+	# clock and no fix they never return (Tomcat does not stop).
+	printf '[Service]\nEnvironment="LD_PRELOAD=%s" "FAKETIME=@%s" "FAKETIME_DISABLE_SHM=1" "FAKETIME_DONT_FAKE_MONOTONIC=1" "FAKETIME_FORCE_MONOTONIC_FIX=0"\n' "$L" "$CLOCK" | sudo tee $DROPIN > /dev/null
 else
 	sudo rm -f $DROPIN
 fi
