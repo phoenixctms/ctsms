@@ -226,6 +226,13 @@ public class AuthTokenManager {
 		return validityPeriodSecs != null && validityPeriodSecs > 0l ? validityPeriodSecs : DefaultSettings.JOB_JWT_VALIDITY_SECS;
 	}
 
+	/**
+	 * Whether a JWT of this validity is one for the calls of a session, and not one to keep.
+	 */
+	static boolean isShortLived(Long validityPeriodSecs) {
+		return validityPeriodSecs != null && validityPeriodSecs <= getJobValidityPeriodSecs();
+	}
+
 	private static void remove(AuthToken authToken, AuthTokenDao authTokenDao) {
 		Password password = authToken.getPassword();
 		ServiceUtil.removeFromInverseCollection(password.getAuthTokens(), authToken);
@@ -303,6 +310,27 @@ public class AuthTokenManager {
 	 * @throws AuthenticationException invalid_jwt, with the reason as cause
 	 */
 	Login verify(String jwt) throws AuthenticationException {
+		return verify(jwt, false);
+	}
+
+	/**
+	 * Whether it is a JWT of a session of the user: it shows that the user has logged in with the last password. It may have
+	 * expired, as a session can last longer than the JWT it got with its last page. Only for a caller that has the session's
+	 * password too: an expired JWT alone is good for nothing.
+	 */
+	boolean isSessionJwt(String jwt, User user) {
+		if (CommonUtil.isEmptyString(jwt)) {
+			return false;
+		}
+		try {
+			Login login = verify(jwt, true);
+			return login.getAudience() == null && login.getAuthToken() == null && user.equals(login.getUser());
+		} catch (AuthenticationException e) {
+			return false;
+		}
+	}
+
+	private Login verify(String jwt, boolean ignoreExpiration) throws AuthenticationException {
 		try {
 			// the claims that tell which key to check the signature with; they are checked with it
 			String userId = getSubject(jwt);
@@ -318,6 +346,7 @@ public class AuthTokenManager {
 				throw new IllegalArgumentException("no JWT was issued for the password");
 			}
 			Jws<Claims> jws = Jwts.parserBuilder().setSigningKey(CryptoUtil.createTokenSignatureKey(password.getTokenKey()))
+					.setClock(() -> new Date(ignoreExpiration ? 0l : System.currentTimeMillis()))
 					// a copy of the database has the key and the rows too: a JWT revoked here would go on there, and vice versa.
 					// So a new instance name ends all JWTs
 					.requireIssuer(Settings.getInstanceName())

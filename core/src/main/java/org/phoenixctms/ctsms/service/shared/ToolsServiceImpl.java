@@ -1694,7 +1694,7 @@ public class ToolsServiceImpl
 
 	@Override
 	protected String handleIssueJwt(AuthenticationVO auth, Long validityPeriodSecs, String description) throws Exception {
-		Authenticator.Logon logon = authenticator.logon(auth, CoreUtil.getServiceMethodName(ToolsService.class, "issueJwt"));
+		Authenticator.Logon logon = authenticator.logonForJwt(auth, validityPeriodSecs, CoreUtil.getServiceMethodName(ToolsService.class, "issueJwt"));
 		// journaled only, the token is issued
 		authenticator.checkKeyPairs(logon.getPassword());
 		// other logins of the user wait from here on. A JWT without expiry is journaled with the password

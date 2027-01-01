@@ -4850,7 +4850,11 @@ public final class WebUtil {
 		} catch (ServiceException | AuthorisationException | RuntimeException e) {
 			// logged by the service, also one of the commit; the caller shows that there is no link
 		} catch (AuthenticationException e) {
-			publishException(e);
+			// a link to keep needs the directory (LDAP), the session goes on without it
+			if (!AuthenticationExceptionCodes.DIRECTORY_NOT_AVAILABLE.equals(e.getErrorCode())
+					&& !AuthenticationExceptionCodes.WRONG_REMOTE_PASSWORD.equals(e.getErrorCode())) {
+				publishException(e);
+			}
 		}
 		return null;
 	}

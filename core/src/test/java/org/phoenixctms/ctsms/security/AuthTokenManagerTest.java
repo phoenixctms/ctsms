@@ -58,6 +58,7 @@ public class AuthTokenManagerTest {
 	private static final String DEPARTMENT_PASSWORD = CryptoUtil_keyDerivationTest.DEPARTMENT_PASSWORD;
 	private static final String METHOD = "org.phoenixctms.ctsms.service.shared.SelectionSetService.getAllDepartments";
 	private static final String LOGON_METHOD = "org.phoenixctms.ctsms.service.shared.ToolsService.logon";
+	private static final String ISSUE_JWT_METHOD = "org.phoenixctms.ctsms.service.shared.ToolsService.issueJwt";
 	private AuthTokenManager authTokenManager;
 	private Authenticator authenticator;
 	private Department department;
@@ -493,6 +494,65 @@ public class AuthTokenManagerTest {
 		Assert.assertEquals(directoryCalls, calls);
 		directory = false;
 		Assert.assertEquals(logonError(auth), AuthenticationExceptionCodes.WRONG_REMOTE_PASSWORD);
+	}
+
+	private String renewalError(String jwt, Long validityPeriodSecs) throws Exception {
+		CoreUtil.clearUserContext();
+		try {
+			Assert.assertSame(authenticator.logonForJwt(ldapLogin(jwt), validityPeriodSecs, ISSUE_JWT_METHOD).getPassword(), lastPasswords.get(user.getId()));
+		} catch (AuthenticationException e) {
+			return e.getErrorCode();
+		}
+		// the new JWT has the key of the session's password
+		authTokenManager.verify(authenticator.issueJwt(validityPeriodSecs, null));
+		return null;
+	}
+
+	/**
+	 * The directory is asked at the login only: an open session, which has the JWT of it, goes on without.
+	 */
+	@Test
+	public void testOpenSessionGoesOnWithoutDirectory() throws Exception {
+		String notAvailable = AuthenticationExceptionCodes.DIRECTORY_NOT_AVAILABLE;
+		String jwt = issue(password, null, 60l);
+		directory = new CommunicationException(new javax.naming.CommunicationException("10.1.2.3:389"));
+		Assert.assertNull(renewalError(jwt, 60l));
+		// a page opened after the JWT of the last one expired
+		String expired = issue(password, null, -1l);
+		Assert.assertNull(renewalError(expired, 60l));
+		assertRefused(expired, null);
+		Assert.assertEquals(directoryCalls, 0);
+		// a user who was removed there
+		directory = false;
+		Assert.assertNull(renewalError(jwt, 60l));
+		Assert.assertEquals(directoryCalls, 0);
+		directory = new CommunicationException(new javax.naming.CommunicationException("10.1.2.3:389"));
+		// not the login itself, whatever JWT is there
+		Assert.assertEquals(logonError(ldapLogin(jwt)), notAvailable);
+		// not without the JWT of a login: POST tools/login
+		Assert.assertEquals(renewalError(null, 60l), notAvailable);
+		// no JWT to keep
+		Assert.assertEquals(renewalError(jwt, null), notAvailable);
+		Assert.assertEquals(renewalError(jwt, AuthTokenManager.getJobValidityPeriodSecs() + 1l), notAvailable);
+		// nor with one that is not of a session of the user
+		Assert.assertEquals(renewalError("x", 60l), notAvailable);
+		Assert.assertEquals(renewalError(withPayload(jwt, payload(jwt).replace("\"exp\":", "\"exp\":9")), 60l), notAvailable);
+		Assert.assertEquals(renewalError(issue(password, CommonUtil.QUERY_TEXT_REALM, 60l), 60l), notAvailable);
+		Assert.assertEquals(renewalError(issue(password, null, null), 60l), notAvailable);
+		Assert.assertEquals(renewalError(issue(lastPasswords.get(createUser().getId()), null, 60l), 60l), notAvailable);
+		// the local password is still checked
+		AuthenticationVO wrong = ldapLogin(jwt);
+		wrong.setPassword(USER_PASSWORD + "x");
+		CoreUtil.clearUserContext();
+		try {
+			authenticator.logonForJwt(wrong, 60l, ISSUE_JWT_METHOD);
+			Assert.fail("wrong password");
+		} catch (AuthenticationException e) {
+			Assert.assertEquals(e.getErrorCode(), AuthenticationExceptionCodes.WRONG_LOCAL_PASSWORD);
+		}
+		// it ends with the password
+		changePassword(user, USER_PASSWORD);
+		Assert.assertEquals(renewalError(jwt, 60l), notAvailable);
 	}
 
 	@Test

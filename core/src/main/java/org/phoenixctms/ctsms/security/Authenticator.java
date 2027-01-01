@@ -168,17 +168,27 @@ public class Authenticator {
 	}
 
 	public Password authenticate(AuthenticationVO auth, String methodName) throws Exception {
-		return authenticate(auth, false, methodName).getPassword();
+		return authenticate(auth, false, false, methodName).getPassword();
 	}
 
 	/**
 	 * A login: the password is checked. The caller has to count it, see {@link Logon#count()}.
 	 */
 	public Logon logon(AuthenticationVO auth, String methodName) throws Exception {
-		return authenticate(auth, true, methodName);
+		return authenticate(auth, true, false, methodName);
 	}
 
-	private Logon authenticate(AuthenticationVO auth, boolean logon, String methodName) throws Exception {
+	/**
+	 * A login to get a JWT. An open session gets a new one with each of its pages, which is no new login: it presents the JWT
+	 * before together with the password, and the directory (LDAP) is not asked again. So a session goes on while the directory
+	 * is not available, and until its end if the user is removed there. A JWT to keep (e.g. of a calendar link) always needs
+	 * the directory.
+	 */
+	public Logon logonForJwt(AuthenticationVO auth, Long validityPeriodSecs, String methodName) throws Exception {
+		return authenticate(auth, true, AuthTokenManager.isShortLived(validityPeriodSecs), methodName);
+	}
+
+	private Logon authenticate(AuthenticationVO auth, boolean logon, boolean renewal, String methodName) throws Exception {
 		if (auth != null && (auth.getUsername() != null || !CommonUtil.isEmptyString(auth.getJwt()))) {
 			// a JWT alone is a login with the JWT, in every call that presents it: nothing of it is written into auth
 			AuthTokenManager.Login jwtLogin = !CommonUtil.isEmptyString(auth.getJwt()) && CommonUtil.isEmptyString(auth.getUsername())
@@ -257,7 +267,7 @@ public class Authenticator {
 					login = authenticateLocal(auth, user, logon);
 					break;
 				case LDAP:
-					login = authenticateLdap(auth, user, logon);
+					login = authenticateLdap(auth, user, logon && !(renewal && authTokenManager.isSessionJwt(auth.getJwt(), user)));
 					break;
 				case OIDC:
 					// a new JWT is no new login: the provider is not asked again
@@ -476,11 +486,14 @@ public class Authenticator {
 		return login;
 	}
 
-	private Logon authenticateLdap(AuthenticationVO auth, User user, boolean logon) throws Exception {
+	/**
+	 * @param askDirectory for a login; the calls of a session only check the local password
+	 */
+	private Logon authenticateLdap(AuthenticationVO auth, User user, boolean askDirectory) throws Exception {
 		UserContext userContext = CoreUtil.getUserContext();
 		boolean ldapFailover = false;
 		boolean remoteAuthenticated = false;
-		if (logon && !ldapFailover) {
+		if (askDirectory) {
 			try {
 				// http://docs.spring.io/spring-ldap/docs/1.3.x/reference/html/user-authentication.html
 				remoteAuthenticated = ldapService.authenticate(user.getAuthProvider(), auth);
@@ -499,13 +512,13 @@ public class Authenticator {
 				logger.warn("LDAP authentication of user {} failed, the local password is checked instead (ldap failover): {}", auth.getUsername(), e.toString());
 			}
 		}
-		if (!logon || remoteAuthenticated || ldapFailover) {
+		if (!askDirectory || remoteAuthenticated || ldapFailover) {
 			Password lastPassword = passwordDao.findLastPassword(user.getId());
 			userContext.setLastPassword(lastPassword);
 			if (lastPassword == null) {
 				throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.NO_LOCAL_PASSWORD_SET, auth.getUsername());
 			}
-			if (logon) {
+			if (askDirectory) {
 				return logonLdap(new Logon(auth, user, lastPassword), ldapFailover);
 			}
 			PasswordKeys keys = checkLocalPassword(lastPassword, auth.getPassword());
