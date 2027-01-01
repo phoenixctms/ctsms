@@ -24,6 +24,7 @@ when the script runs on the tree before the port and the result is compared with
 - `org.phoenixctms.ctsms.web.scope`, `model.chart` (with `DepartmentChartBean`, `EnrollmentChartBean`), `LazyDataModel`, `LazyScheduleModelBase`,
   `ScheduleEventBase`, `RecentEntityMenuBase`, `ResourceHandlerWrapper`, `DefaultTreeNode`, `IDVOTreeNode`, the schedule dates in `DateUtil`,
   `SessionScopeBean.getTheme()` and `getImage()`, the time range of `TimelineTrialTimelineEventBean` and `ProbandEcrfChartsBean`, `DefaultSettings`, `SettingCodes`
+- `GsonMessageBodyHandler.isWriteable()`: leaves the swagger.json to Swagger
 - `inventoryBookingSchedule.xhtml`, `dutyRosterSchedule.xhtml`: no FullCalendar script of our own
 - `resources/js/primefacesOverrides.js` was written again, `photoCam.js` and `tagCloud.js` are components of PrimeFaces 17 now; the trial timeline in `trial.js`
 - a script that uses widgets in a `load` handler of the window has to wait for `ready()` too, jQuery 4 can run it later: `transposeTabIndexes.xhtml`, `baseTemplate.xhtml`
