@@ -22,6 +22,7 @@ public interface AuthenticationExceptionCodes {
 	public final static String WRONG_PASSWORD_ATTEMPT_LIMIT_EXCEEDED = "wrong_password_attempt_limit_exceeded";
 	public final static String PASSWORD_CHECK_BUSY = "password_check_busy";
 	public final static String WRONG_REMOTE_PASSWORD = "wrong_remote_password";
+	public final static String DIRECTORY_NOT_AVAILABLE = "directory_not_available";
 	public final static String INVALID_JWT = "invalid_jwt";
 	public final static String JWT_WITHOUT_KEY = "jwt_without_key";
 	public final static String INVALID_OTP = "invalid_otp";

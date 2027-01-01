@@ -32,6 +32,7 @@ import org.phoenixctms.ctsms.util.SecretStore;
 import org.phoenixctms.ctsms.util.Settings;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
 import org.phoenixctms.ctsms.vo.UserInheritedVO;
+import org.springframework.ldap.CommunicationException;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -56,6 +57,7 @@ public class AuthTokenManagerTest {
 	private static final String USER_PASSWORD = CryptoUtil_keyDerivationTest.USER_PASSWORD;
 	private static final String DEPARTMENT_PASSWORD = CryptoUtil_keyDerivationTest.DEPARTMENT_PASSWORD;
 	private static final String METHOD = "org.phoenixctms.ctsms.service.shared.SelectionSetService.getAllDepartments";
+	private static final String LOGON_METHOD = "org.phoenixctms.ctsms.service.shared.ToolsService.logon";
 	private AuthTokenManager authTokenManager;
 	private Authenticator authenticator;
 	private Department department;
@@ -64,6 +66,9 @@ public class AuthTokenManagerTest {
 	private HashMap<Long, User> users;
 	private HashMap<Long, Password> lastPasswords;
 	private HashMap<String, AuthToken> authTokens;
+	// what the directory (LDAP) says: the answer, or the exception
+	private Object directory;
+	private int directoryCalls;
 	private long ids;
 	private int touched;
 
@@ -77,6 +82,8 @@ public class AuthTokenManagerTest {
 		authTokens = new HashMap<String, AuthToken>();
 		ids = 1l;
 		touched = 0;
+		directory = true;
+		directoryCalls = 0;
 		PasswordDao passwordDao = (PasswordDao) Proxy.newProxyInstance(PasswordDao.class.getClassLoader(), new Class[] { PasswordDao.class }, (proxy, method, args) -> {
 			switch (method.getName()) {
 				case "findLastPassword":
@@ -118,6 +125,7 @@ public class AuthTokenManagerTest {
 				case "load":
 					return users.get(args[0]);
 				case "refresh":
+				case "lock":
 					return null;
 				case "toUserInheritedVO":
 					UserInheritedVO inheritedUser = new UserInheritedVO();
@@ -137,6 +145,17 @@ public class AuthTokenManagerTest {
 		authenticator.setPasswordDao(passwordDao);
 		authenticator.setUserDao(userDao);
 		authenticator.setAuthTokenManager(authTokenManager);
+		authenticator.setLdapService(new LdapService() {
+
+			@Override
+			public boolean authenticate(String provider, AuthenticationVO auth) {
+				directoryCalls++;
+				if (directory instanceof RuntimeException) {
+					throw (RuntimeException) directory;
+				}
+				return (Boolean) directory;
+			}
+		});
 		department = CryptoUtil_keyDerivationTest.currentDepartment(DEPARTMENT_PASSWORD, CryptoUtil.createRandomKey().getEncoded());
 		user = createUser();
 		password = lastPasswords.get(user.getId());
@@ -430,6 +449,50 @@ public class AuthTokenManagerTest {
 		}
 		Assert.assertEquals(authTokens.size(), 1);
 		Assert.assertEquals(CryptoUtil.getMasterKeyDerivationCount(), derivations);
+	}
+
+	private AuthenticationVO ldapLogin(String jwt) {
+		user.setAuthMethod(AuthenticationType.LDAP);
+		user.setAuthProvider("test");
+		AuthenticationVO auth = new AuthenticationVO();
+		auth.setUsername(user.getName());
+		auth.setPassword(USER_PASSWORD);
+		auth.setJwt(jwt);
+		auth.setHost("127.0.0.1");
+		return auth;
+	}
+
+	private String logonError(AuthenticationVO auth) throws Exception {
+		CoreUtil.clearUserContext();
+		try {
+			authenticator.logon(auth, LOGON_METHOD);
+		} catch (AuthenticationException e) {
+			return e.getErrorCode();
+		}
+		return null;
+	}
+
+	@Test
+	public void testDirectoryNotAvailable() throws Exception {
+		AuthenticationVO auth = ldapLogin(null);
+		Assert.assertNull(logonError(auth));
+		directory = new CommunicationException(new javax.naming.CommunicationException("10.1.2.3:389"));
+		CoreUtil.clearUserContext();
+		try {
+			authenticator.logon(auth, LOGON_METHOD);
+			Assert.fail("logged in without the directory");
+		} catch (AuthenticationException e) {
+			Assert.assertEquals(e.getErrorCode(), AuthenticationExceptionCodes.DIRECTORY_NOT_AVAILABLE);
+			// the address is for the log only
+			Assert.assertFalse(e.getMessage().contains("10.1.2.3"), e.getMessage());
+			Assert.assertSame(e.getCause(), directory);
+		}
+		// other calls do not ask it
+		int calls = directoryCalls;
+		authenticator.authenticate(auth, METHOD);
+		Assert.assertEquals(directoryCalls, calls);
+		directory = false;
+		Assert.assertEquals(logonError(auth), AuthenticationExceptionCodes.WRONG_REMOTE_PASSWORD);
 	}
 
 	@Test

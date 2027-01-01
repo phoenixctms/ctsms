@@ -50,6 +50,7 @@ import org.phoenixctms.ctsms.vo.PasswordInVO;
 import org.phoenixctms.ctsms.vo.PasswordOutVO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.ldap.NamingException;
 
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaUpdate;
@@ -486,6 +487,13 @@ public class Authenticator {
 			} catch (Exception e) {
 				ldapFailover = Settings.getBoolean(SettingCodes.LDAP_FAILOVER, Bundle.SETTINGS, DefaultSettings.LDAP_FAILOVER);
 				if (!ldapFailover) {
+					if (e instanceof NamingException) {
+						// stopped, no answer, Phoenix refused by the directory: the reason is for the administrators only
+						logger.warn("LDAP authentication of user {} failed, the directory {} is not available: {}", auth.getUsername(), user.getAuthProvider(), e.toString());
+						AuthenticationException notAvailable = L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.DIRECTORY_NOT_AVAILABLE);
+						notAvailable.initCause(e);
+						throw notAvailable;
+					}
 					throw L10nUtil.initAuthenticationException(e.getMessage());
 				}
 				logger.warn("LDAP authentication of user {} failed, the local password is checked instead (ldap failover): {}", auth.getUsername(), e.toString());
