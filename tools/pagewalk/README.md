@@ -18,7 +18,7 @@ On the machine with the browser (Python 3.9 or later, Edge or Chrome, no package
     py walk.py work/stage3 --url https://192.168.1.162
     py compare.py <baseline> work/stage3 -o work/stage3.md
 
-The baseline of 3.3.1 is in `D:\ctsms\pagewalk\baseline-3.3.1`. A run takes 15 minutes. Exit code 0 of `compare.py` means nothing new. `--only 'trial/trial visits'` walks a part, `--passes pages` leaves the
+The baseline of 3.3.1 is in `D:\ctsms\pagewalk\baseline-3.3.1`. A run takes 15 to 19 minutes. Exit code 0 of `compare.py` means nothing new. `--only 'trial/trial visits'` walks a part, `--passes pages` leaves the
 clicks out: both for looking at one problem, a stage is checked with a full run.
 
 ## What a run does
