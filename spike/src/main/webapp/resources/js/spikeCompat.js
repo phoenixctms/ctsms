@@ -59,3 +59,4 @@ jQuery.isFunction = jQuery.isFunction || function (f) { return typeof f === 'fun
 jQuery.now = jQuery.now || Date.now;
 jQuery.type = jQuery.type || function (o) { return o === null ? 'null' : Object.prototype.toString.call(o).slice(8, -1).toLowerCase(); };
 jQuery.isNumeric = jQuery.isNumeric || function (o) { return (typeof o === 'number' || typeof o === 'string') && !isNaN(o - parseFloat(o)); };
+jQuery.browser = jQuery.browser || {};
