@@ -1047,7 +1047,7 @@ public class SessionScopeBean implements FilterItemsStore {
 		if (logon != null && !otpRequired) {
 			theme = logon.getInheritedUser().getTheme();
 		}
-		if (!Settings.getThemes().containsKey(theme)) { // none, or one of an earlier PrimeFaces version
+		if (theme == null || !Settings.getThemes().containsKey(theme)) { // none, or one of an earlier PrimeFaces version
 			theme = Settings.getString(SettingCodes.DEFAULT_THEME, Bundle.SETTINGS, DefaultSettings.THEME);
 			if (!Settings.getThemes().containsKey(theme)) {
 				theme = DefaultSettings.THEME;
