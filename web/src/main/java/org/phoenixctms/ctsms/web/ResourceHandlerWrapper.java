@@ -3,7 +3,9 @@ package org.phoenixctms.ctsms.web;
 import java.io.IOException;
 import java.util.HashSet;
 import java.util.Map;
+import java.util.regex.Pattern;
 
+import jakarta.faces.application.Resource;
 import jakarta.faces.application.ResourceHandler;
 import jakarta.faces.context.FacesContext;
 import jakarta.servlet.http.HttpServletResponse;
@@ -16,6 +18,8 @@ import org.slf4j.LoggerFactory;
 public class ResourceHandlerWrapper extends PrimeResourceHandler {
 
 	private final static Logger logger = LoggerFactory.getLogger(ResourceHandlerWrapper.class);
+	private final static Pattern LOCALE_RESOURCE_REGEXP = Pattern.compile("^locales/locale-[a-z]+\\.js$");
+	private final static String DEFAULT_LOCALE_RESOURCE = "locales/locale-en.js";
 	private static final HashSet<String> ALLOWED_EXPRESSIONS = new HashSet<String>();
 	static {
 		ALLOWED_EXPRESSIONS.add("#{sessionScopeBean.getImage()}");
@@ -23,6 +27,18 @@ public class ResourceHandlerWrapper extends PrimeResourceHandler {
 
 	public ResourceHandlerWrapper(ResourceHandler wrapped) {
 		super(wrapped);
+	}
+
+	/**
+	 * PrimeFaces has no texts for some of our languages, their pages get the English ones.
+	 */
+	@Override
+	public Resource createResource(String resourceName, String libraryName) {
+		Resource resource = super.createResource(resourceName, libraryName);
+		if (resource == null && Constants.LIBRARY.equals(libraryName) && LOCALE_RESOURCE_REGEXP.matcher(resourceName).find()) {
+			return super.createResource(DEFAULT_LOCALE_RESOURCE, libraryName);
+		}
+		return resource;
 	}
 
 	/**
