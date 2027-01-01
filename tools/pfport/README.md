@@ -23,6 +23,9 @@ A merge from `master` that touches one of these needs a look, the script does no
 - `org.phoenixctms.ctsms.web.scope`, `model.chart`, `LazyScheduleModelBase`, `ScheduleEventBase`, `RecentEntityMenuBase`, `ResourceHandlerWrapper`, `IDVOTreeNode`,
   the schedule dates in `DateUtil`, `SessionScopeBean.getTheme()`, the time range of `TimelineTrialTimelineEventBean` and `ProbandEcrfChartsBean`
 - `resources/js/primefacesOverrides.js` was written again, `photoCam.js` and `tagCloud.js` are components of PrimeFaces 17 now; the trial timeline in `trial.js`
+- a script that uses widgets in a `load` handler of the window has to wait for `ready()` too, jQuery 4 can run it later: `transposeTabIndexes.xhtml`, `baseTemplate.xhtml`
+- `resources/css/primeicons.css` is a copy of the one in the library with the address of the font as JSF resource, to be copied again with a new version
+- names of the JSF loggers in `core/src/main/resources/ctsms-logging.properties`
 - `themes.properties` and the theme settings in `settings.properties`
 - removed: the PrimeFaces 3.3.1 files in `repository/`, the patched jQuery and `tools/jquery`, `jqplot*.js`, `jquery.fullCalendar.js`, `fullcalendar*.css`, `primefaces*MessageProperties.js`
   (PrimeFaces has the texts of all its languages)
