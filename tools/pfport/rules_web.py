@@ -7,7 +7,8 @@ from rules_views import style_class
 EXCLUDED = ('raphael', 'd3', 'venn', 'js-joda', 'numerals', 'json2', 'sprintf', 'countdown', 'jquery.base64', 'primefacesOverrides')
 
 JS = [
-    ('js: ajax functions', r'\bPrimeFaces\.ajax\.AjaxRequest\(', 'PrimeFaces.ajax.Request.handle('),
+    ('js: ajax functions', r'\bPrimeFaces\.ajax\.AjaxRequest\b', 'PrimeFaces.ajax.Request.handle'),
+    ('js: ajax functions', r'\bPrimeFaces\.ajax\.AjaxUtils\.send\b', 'PrimeFaces.ajax.Request.send'),
     ('js: ajaxComplete -> pfAjaxComplete (requests of PrimeFaces are not global ones of jQuery any more)', r'\bjQuery\(document\)\.ajaxComplete\(', "jQuery(document).on('pfAjaxComplete', "),
     ('js: names of the widgets without widgetVar', r"'widget_'", "'pf_'"),
     ('js: functions jQuery has no more', r'\bjQuery\.trim\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)', r'(\1).trim()'),

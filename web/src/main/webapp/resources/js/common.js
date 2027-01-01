@@ -1646,15 +1646,15 @@ function sendBuildTabParam(tabViewWidgetVar) {
 	_buildTabWidgetVar = tabViewWidgetVar;
 	// take the tab when a request is created, not when it is sent: a request can wait in the queue
 	// while another tab is selected, and still needs the components of its own tab.
-	var ajaxRequest = PrimeFaces.ajax.AjaxRequest;
-	PrimeFaces.ajax.AjaxRequest = function(cfg, ext) {
+	var ajaxRequest = PrimeFaces.ajax.Request.handle;
+	PrimeFaces.ajax.Request.handle = function(cfg, ext) {
 		if (cfg && cfg.buildTab === undefined) {
 			cfg.buildTab = _getBuildTab(cfg.source);
 		}
 		return ajaxRequest.apply(this, arguments);
 	};
-	var send = PrimeFaces.ajax.AjaxUtils.send;
-	PrimeFaces.ajax.AjaxUtils.send = function(cfg) {
+	var send = PrimeFaces.ajax.Request.send;
+	PrimeFaces.ajax.Request.send = function(cfg) {
 		_sendingBuildTab = (cfg && cfg.buildTab != null) ? cfg.buildTab : null;
 		try {
 			return send.apply(this, arguments);

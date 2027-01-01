@@ -144,7 +144,8 @@ public class DataTable extends org.primefaces.component.datatable.DataTable {
 		getFilters().clear();
 		// initialized again when needed
 		setFilterByAsMap(null);
-		setFirst(0);
+		// not setFirst(): beans clear the filters while they are created, the data model is theirs then
+		super.setFirst(0);
 	}
 
 	public static void clearFilters(String id) {
