@@ -291,7 +291,7 @@ def probands():
             for index in ((0, 1) if e == 4 else (None,)):
                 call('trial', 'setEcrfFieldValues', force=True, ecrfFieldValuesIns=[dict(ecrfFieldId='$ecrf%d_%s' % (e, f), listEntryId=key['probandListEntryId'], visitId=key['visitId'], repeatIndex=repeat, index=index, reasonForChange=None, **value(f, k))])
         for queue, s in (('ANNOTATION', 'annotation'), ('QUERY', 'query_new')) if not statuses else ():
-            call('trial', 'addEcrfFieldStatusEntry', dict(comment=queue.lower(), statusId=ref('ecrf_field_status_type', s), listEntryId=key['probandListEntryId'], ecrfFieldId='$ecrf%d_integer' % e, visitId=key['visitId'], repeatIndex=repeat, index=0 if e == 4 else None), queue=queue)
+            call('trial', 'addEcrfFieldStatusEntry', dict(comment=queue.lower(), statusId=ref('ecrf_field_status_type', s), listEntryId=key['probandListEntryId'], ecrfFieldId='$ecrf%d_integer' % e, visitId=key['visitId'], repeatIndex=repeat, index=0 if e == 4 else None), 'issue%d' % k, queue=queue)
         for s in statuses:
             call('trial', 'getEcrfStatusEntry', save='status%d' % k, **key)
             call('trial', 'setEcrfStatusEntry', save='status%d' % k, ecrfStatusEntryId='$status%d' % k, version='$status%d.version' % k, ecrfStatusTypeId=ref('ecrf_status_type', s), **key)
@@ -343,7 +343,17 @@ def jobs():
                 "from job_type t, users u where u.name = 'walk' and t.name_l10n_key = '%s'" % (owner, ['OK', 'FAILED'][n % 2], d(-n, 8), id, type))
 
 
+def searches():
+    """a saved search of each module that finds the entities of the walk"""
+    for module, prefix, lowest in (('INVENTORY', 'inventory', 'inventory0'), ('STAFF', 'staff', 'organisation'), ('COURSE', 'course', 'course0'), ('TRIAL', 'trial', 'trial'), ('PROBAND', 'proband', 'proband0'), ('INPUT_FIELD', 'inputfield', 'field_single_line_text'),
+                                   ('USER', 'user', 'user'), ('MASS_MAIL', 'massmail', 'mail0'), ('DEPARTMENT', 'department', 'department')):
+        property = int(psql("select id from criterion_property where module = '%s_DB' and lower(property) = '%s.id'" % (module, prefix)))
+        call('search', 'addCriteria', dict(module=module + '_DB', label='PW search', category='page walk', comment='finds the entities of the page walk', loadByDefault=False), 'criteria_' + prefix,
+             newCriterions=[dict(position=1, propertyId=property, restrictionId=int(psql("select id from criterion_restriction where restriction = 'GE'")), longValue='$' + lowest)])
+
+
 if __name__ == '__main__':
+    CALLS.append(dict(ids=dict(department=DEPARTMENT, walk_user=int(psql("select id from users where name = 'walk'")))))
     staff()
     inventory()
     fields()
@@ -355,4 +365,5 @@ if __name__ == '__main__':
     users()
     codes()
     jobs()
+    searches()
     print('\n'.join(json.dumps(c) for c in CALLS))

@@ -39,7 +39,7 @@ import com.google.gson.JsonParser;
  *   vo    the value object argument (the first parameter whose type ends with InVO), by property name
  *   a     other arguments by parameter name; what is missing is null, 0 or false
  *   save  keeps the id of the result; "$visit" is that id in a later call, "${visit}" within a text
- * or a statement: {"sql":"update ..."}. Lines that fail are printed, the others go on. The saved ids go to ids.json.
+ * or a statement: {"sql":"update ..."}, or ids known before: {"ids":{"department":1}}. Lines that fail are printed, the others go on. The saved ids go to ids.json.
  */
 public class Calls {
 
@@ -196,7 +196,11 @@ public class Calls {
 			JsonObject c = JsonParser.parseString(line).getAsJsonObject();
 			count++;
 			try {
-				if (c.has("sql")) {
+				if (c.has("ids")) {
+					for (Map.Entry<String, JsonElement> e : c.getAsJsonObject("ids").entrySet()) {
+						ids.put(e.getKey(), e.getValue().getAsLong());
+					}
+				} else if (c.has("sql")) {
 					try (java.sql.Connection connection = dataSource.getConnection(); java.sql.Statement statement = connection.createStatement()) {
 						statement.executeUpdate(text(c.get("sql").getAsString()));
 						if (!connection.getAutoCommit()) {
