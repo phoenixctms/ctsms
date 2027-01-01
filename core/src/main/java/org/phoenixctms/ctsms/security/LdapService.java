@@ -1,6 +1,8 @@
 package org.phoenixctms.ctsms.security;
 
 import java.text.MessageFormat;
+import java.time.Duration;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -32,6 +34,11 @@ import org.springframework.ldap.support.LdapNameBuilder;
 public class LdapService {
 
 	private final static String USERNAME_ATTRIBUTE_ID = "cn";
+	// like OidcService. By default the JDK waits without end for a directory that does not answer, and each waiting login holds a
+	// database connection:
+	private final static String TIMEOUT_MILLIS = Long.toString(Duration.ofSeconds(10).toMillis());
+	private final static String CONNECT_TIMEOUT_PROPERTY = "com.sun.jndi.ldap.connect.timeout";
+	private final static String READ_TIMEOUT_PROPERTY = "com.sun.jndi.ldap.read.timeout";
 	private final ConcurrentHashMap<String, LdapTemplate> ldapTemplates = new ConcurrentHashMap<String, LdapTemplate>();
 
 	private static String getSetting(String provider, String name, String defaultValue) {
@@ -56,6 +63,10 @@ public class LdapService {
 				Bundle.SETTINGS, DefaultSettings.LDAP_ANONYMOUS_READ_ONLY));
 		contextSource.setPooled(Settings.getBoolean(AuthProviders.getSettingCode(AuthenticationType.LDAP, provider, SettingCodes.LDAP_POOLED),
 				Bundle.SETTINGS, DefaultSettings.LDAP_POOLED));
+		Map<String, Object> environment = new HashMap<String, Object>();
+		environment.put(CONNECT_TIMEOUT_PROPERTY, TIMEOUT_MILLIS);
+		environment.put(READ_TIMEOUT_PROPERTY, TIMEOUT_MILLIS);
+		contextSource.setBaseEnvironmentProperties(environment);
 		contextSource.afterPropertiesSet();
 		return new LdapTemplate(contextSource);
 	}
