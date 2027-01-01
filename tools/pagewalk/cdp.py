@@ -287,7 +287,7 @@ class Page(Connection):
             self.command('Input.dispatchKeyEvent', type=type, key=key, windowsVirtualKeyCode=code)
 
     def screenshot(self, path):
-        # the window only: captureBeyondViewport resizes the page, after which Edge 14x hangs in some pages
+        # the window only (it is high enough for most pages): captureBeyondViewport would resize the page
         data = self.command('Page.captureScreenshot', format='webp', quality=50)['data']
         with open(path, 'wb') as f:
             f.write(base64.b64decode(data))
