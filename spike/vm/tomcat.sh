@@ -11,6 +11,6 @@ cp /etc/tomcat10/web.xml /etc/tomcat10/context.xml $B/conf/
 cat > $B/conf/server.xml <<X
 <Server port="-1"><Service name="Catalina"><Connector port="18080" address="127.0.0.1" protocol="HTTP/1.1" maxPostSize="-1" /><Engine name="Catalina" defaultHost="localhost"><Host name="localhost" appBase="webapps" autoDeploy="false" deployOnStartup="true" /></Engine></Service></Server>
 X
-echo "<Context docBase=\"$S/target/pfspike\"><CookieProcessor sameSiteCookies=\"lax\" /></Context>" > $B/conf/Catalina/localhost/pfspike.xml
+echo "<Context docBase=\"$S/target/pfspike\"><Resources cacheMaxSize=\"200000\" /><CookieProcessor sameSiteCookies=\"lax\" /></Context>" > $B/conf/Catalina/localhost/pfspike.xml
 rm -rf $B/work/* $B/logs/*; chown -R tomcat:phoenix $B; chmod -R g+rX $B
 runuser -u tomcat -- /usr/share/tomcat10/bin/catalina.sh start

@@ -59,3 +59,9 @@ PER_FILE = {
     'ResourceHandlerWrapper.java': [('pf: PrimeResourceHandler package', r'org\.primefaces\.application\.PrimeResourceHandler', 'org.primefaces.application.resource.PrimeResourceHandler'),
         ('pf: streamed content supplier', r'content\.getStream\(\)', 'content.getStream().get()')],
 }
+
+import os
+if os.environ.get('SPIKE_SERIALIZABLE'): # what the standard scopes ask for; 'final' also removes the final methods
+    RULES += [('bean: implements Serializable', r'^(public (?:abstract )?class \w*Bean(?:Base)?(?: extends [\w<>, ]+?)?)( implements ([^{]+))? \{', lambda m: '%s implements java.io.Serializable%s {' % (m[1], ', ' + m[3] if m[3] else ''))]
+    if os.environ['SPIKE_SERIALIZABLE'] == 'final':
+        RULES += [('bean: final methods', r'^(\t(?:public|protected) )final ((?!static)[^=;]*\()', r'\1\2')]
