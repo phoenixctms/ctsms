@@ -118,6 +118,31 @@
 			<plugin>
 				<artifactId>maven-war-plugin</artifactId>
 				<version>3.4.0</version>
+				<configuration>
+					<webXml>target/ported-webapp/WEB-INF/web.xml</webXml>
+					<webResources>
+						<resource><directory>target/ported-webapp</directory></resource>
+					</webResources>
+				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>build-helper-maven-plugin</artifactId>
+				<version>3.6.0</version>
+				<executions>
+					<execution>
+						<id>ported</id>
+						<phase>generate-sources</phase>
+						<goals><goal>add-source</goal><goal>add-resource</goal></goals>
+						<configuration>
+							<sources><source>target/ported-java</source></sources>
+							<resources>
+								<resource><directory>../web/src/main/resources</directory></resource>
+								<resource><directory>target/ported-java</directory><excludes><exclude>**/*.java</exclude></excludes></resource>
+							</resources>
+						</configuration>
+					</execution>
+				</executions>
 			</plugin>
 			<plugin>
 				<artifactId>maven-compiler-plugin</artifactId>
