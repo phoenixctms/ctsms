@@ -64,7 +64,7 @@ def png(width, height):
 
 
 TEXT = base64.b64encode(b'text file of the page walk').decode()
-PICTURE = dict(fileName='picture.png', mimeType='image/png', datas=png(200, 150))
+PICTURE = dict(fileName='picture.png', mimeType='image/png', datas=png(400, 300))
 MANY = 7  # more than a page (5 rows) of the tables in the tabs
 DEPARTMENT = int(psql("select id from department where name_l10n_key = 'my_department'"))
 
@@ -104,7 +104,7 @@ def staff():
         for i, (t, v) in enumerate([('business_phone_number', '+433163850001'), ('business_email_address', 'staff%d@example.org' % n), ('mobile_phone_number', '+436641234567'), ('fax_number', '+433163850002'),
                                     ('web_page_url', 'http://example.org/staff'), ('home_phone_number', '+433163850003')]):
             call('staff', 'addStaffContactDetailValue', dict(value=v, typeId=ref('contact_detail_type', t), staffId=s))
-        for i, t in enumerate(('01_role', '02_description', 'social_security_number', 'badge_number', 'mug_badge_number', 'klinikum_badge_number')):
+        for i, t in enumerate(('01_role', '02_description', 'social_security_number', 'mug_badge_number', 'klinikum_badge_number')):
             call('staff', 'addStaffTagValue', dict(value='tag %d' % i, tagId=ref('staff_tag', t), staffId=s))
         for i, t in enumerate(('present_position', 'relevant_education', 'relevant_previous_positions', 'relevant_clinical_trial_and_research_experience', 'relevant_education', 'relevant_previous_positions')):
             call('staff', 'addCvPosition', dict(title='position %d' % i, start=d(-3000 + i * 300), stop=d(-2800 + i * 300) if i else None, showCv=i != 3, showCommentCv=i == 1, comment='comment %d' % i,
@@ -121,8 +121,8 @@ def inventory():
              ownerId='$staff0', parentId='$inventory0' if n == 3 else None), 'inventory%d' % n)
     for n in range(2):
         i = '$inventory%d' % n
-        for k, (t, a, b, lent) in enumerate([('lent', -300, -290, 1), ('defective', -200, -190, 0), ('in_repair', -2, 10, 0), ('servicing', 60, 75, 0), ('inspection', 90, 91, 0), ('calibration', -20, -19, 0), ('quarantine', 120, 121, 0)]):
-            call('inventory', 'addInventoryStatusEntry', dict(typeId=ref('inventory_status_type', t), start=d(a, 8), stop=d(b, 8), comment='status %d' % k, inventoryId=i, **(dict(originatorId='$staff1', addresseeId='$staff2') if lent else {})))
+        for k, (t, a, b) in enumerate([('lent', -300, -290), ('defective', -200, -190), ('in_repair', -2, 10), ('servicing', 60, 75), ('inspection', 90, 91), ('calibration', -20, -19), ('quarantine', 120, 121)]):
+            call('inventory', 'addInventoryStatusEntry', dict(typeId=ref('inventory_status_type', t), start=d(a, 8), stop=d(b, 8), comment='status %d' % k, inventoryId=i, **(dict(originatorId='$staff1', addresseeId='$staff2') if t not in ('defective', 'quarantine') else {})))
         for k, (t, day, period) in enumerate([('servicing', 20, 'YEAR'), ('inspection', 3, None), ('calibration', -400, 'SIX_MONTHS'), ('warranty_expiration', 200, None), ('other', -2, 'THREE_MONTHS'), ('reorder', 10, None)]):
             call('inventory', 'addMaintenanceScheduleItem', dict(title='maintenance %d' % k, date=d(day), charge=10.5 * k, active=k != 3, recurring=period is not None, recurrencePeriod=period, notify=k < 3, reminderPeriod='MONTH',
                  inventoryId=i, responsiblePersonId='$staff0', responsiblePersonProxyId='$staff1', companyContactId='$organisation', typeId=ref('maintenance_type', t), comment='comment'))
@@ -141,13 +141,13 @@ def fields():
     field('multi line text', 'MULTI_LINE_TEXT')
     for t in ('SELECT_ONE_DROPDOWN', 'SELECT_ONE_RADIO_H', 'SELECT_ONE_RADIO_V', 'AUTOCOMPLETE', 'SELECT_MANY_H', 'SELECT_MANY_V'):
         key = t.lower().replace('_', ' ')
-        field(key, t, **(dict(minSelections=0, maxSelections=3) if 'MANY' in t else dict(learn=True, strict=False) if t == 'AUTOCOMPLETE' else {}))
+        field(key, t, **(dict(minSelections=0, maxSelections=3, validationErrorMsg='up to 3') if 'MANY' in t else dict(learn=True, strict=False) if t == 'AUTOCOMPLETE' else {}))
         for v in 'ABC':
             call('inputField', 'addSelectionSetValue', dict(fieldId='$field_' + t.lower(), name='option ' + v, value='value' + v, preset=False), 'value_%s_%s' % (t.lower(), v))
     for n in range(4):
         call('inputField', 'addSelectionSetValue', dict(fieldId='$field_select_one_dropdown', name='more %d' % n, value='more%d' % n, preset=False))
     for t in ('SELECT_MATRIX_ONE', 'SELECT_MATRIX_MANY'):
-        field(t.lower().replace('_', ' '), t, **(dict(minSelections=0, maxSelections=4) if 'MANY' in t else {}))
+        field(t.lower().replace('_', ' '), t, **(dict(minSelections=0, maxSelections=4, validationErrorMsg='up to 4') if 'MANY' in t else {}))
         for r in (1, 2):
             for c in (1, 2, 3):
                 call('inputField', 'addSelectionSetValue', dict(fieldId='$field_' + t.lower(), name='row %d column %d' % (r, c), value='r%dc%d' % (r, c), row='row %d' % r, column='column %d' % c, preset=False), 'value_%s_%d%d' % (t.lower(), r, c))
@@ -160,7 +160,7 @@ def fields():
     field('date', 'DATE')
     field('timestamp', 'TIMESTAMP')
     field('time', 'TIME')
-    field('sketch', 'SKETCH', width=200, height=150, minSelections=0, maxSelections=10, **PICTURE)
+    field('sketch', 'SKETCH', width=200, height=150, minSelections=0, maxSelections=10, validationErrorMsg='up to 10', **PICTURE)
     field('file', 'FILE', photo=False, allowedMimeTypeIds=[int(psql("select id from mime_type where mime_type = 'text/plain' and module = 'INPUT_FIELD_VALUE_FILE'"))])
     call('inputField', 'addInputField', dict(fieldType='SELECT_ONE_DROPDOWN', name='PW write field', title='write', category='page walk'), 'write_field')
     for f in ('$field_select_one_dropdown', '$field_integer_unit'):
@@ -169,16 +169,14 @@ def fields():
 
 def course():
     for n, (name, a, b) in enumerate((('PW course', 10, 12), ('PW past course', -360, -355), ('PW write course', 30, 31))):
-        call('course', 'addCourse', dict(name=name, description='description', selfRegistration=n == 0, maxNumberOfParticipants=10, participationDeadline=d(a - 2), start=d(a), stop=d(b), cvTitle='cv title', showCvPreset=False, certificate=True,
+        call('course', 'addCourse', dict(name=name, description='description', selfRegistration=n == 0, maxNumberOfParticipants=10 if n == 0 else None, participationDeadline=d(a - 2) if n == 0 else None, start=d(a), stop=d(b), cvTitle='cv title', showCvPreset=False, certificate=True,
              expires=True, validityPeriod='YEAR', departmentId=DEPARTMENT, categoryId=ref('course_category', 'gcp'), institutionId='$organisation', trialId='$trial' if n == 0 else None), 'course%d' % n)
     for n in range(2):
         c = '$course%d' % n
         for k in range(2):
             call('course', 'addLecturer', dict(courseId=c, staffId='$staff%d' % k, competenceId=ref('lecturer_competence', ['lecturer', 'examiner'][k])))
-        for k in range(1, 4):
-            for s in ('invited', 'registered', 'acknowledged', 'passed'):
-                call('course', 'addCourseParticipationStatusEntry', dict(comment='participation', courseId=c, statusId=ref('course_participation_status_type', s), staffId='$staff%d' % k))
-        call('course', 'addCourseParticipationStatusEntry', dict(comment='participation', courseId=c, statusId=ref('course_participation_status_type', 'invited'), staffId='$staff0'))
+        for k, status in enumerate(('invited', 'registered', 'acknowledged', 'passed')):
+            call('course', 'addCourseParticipationStatusEntry', dict(comment='participation', courseId=c, statusId=ref('course_participation_status_type', status), staffId='$staff%d' % k))
         links('course', 'COURSE_HYPERLINK', ['course_material'], courseId=c)
         journal('course', 'COURSE_JOURNAL', courseId=c)
         files('course', 'COURSE_DOCUMENT', courseId=c)
@@ -187,7 +185,7 @@ def course():
 def trial():
     def trial(name, save, codes=None, **a):
         call('trial', 'addTrial', dict(name=name, title=name + ' title', description='description', statusId=ref('trial_status_type', 'planned'), departmentId=DEPARTMENT, typeId=ref('trial_type', 'amg'),
-             sponsoringId=ref('sponsoring_type', 'academic_trial'), surveyStatusId=ref('survey_status_type', 'na'), blockingPeriod='MONTH', recruitmentTarget=20, recruitmentStart=d(-100), recruitmentEnd=d(200), **a), save, **(dict(newCodes=codes) if codes else {}))
+             sponsoringId=ref('sponsoring_type', 'academic_trial'), surveyStatusId=ref('survey_status_type', 'na'), blockingPeriod='MONTH', recruitmentTarget=20, recruitmentStart=d(-100), recruitmentEnd=d(200), inquiryValueInputEnabled=True, ecrfValueInputEnabled=True, **a), save, **(dict(newCodes=codes) if codes else {}))
     trial('PW trial', 'trial', randomization='GROUP_STRATIFIED', signupProbandList=True, signupInquiries=True, signupDescription='sign up', dutySelfAllocationLocked=False)
     numbers = ['C%d' % n for n in range(8)]
     trial('PW codes trial', 'codes_trial', randomization='TAG_TEXT_LIST', randomizationList=','.join(numbers),
@@ -226,7 +224,7 @@ def trial():
         call('trial', 'addEcrf', dict(name=name, title=name + ' title', active=True, revision='1', enableBrowserFieldCalculation=True, charge=12.5, visitIds=visits, groupIds=groups, repeatable=repeat, **t), 'ecrf%d' % e)
         for n, f in enumerate(inquiry_fields if e == 0 else inquiry_fields[:1] + inquiry_fields[10:13] + inquiry_fields[14:15] if e < 5 else []):
             calculated = e == 0 and f == 'float'
-            call('trial', 'addEcrfField', dict(section='series' if e == 4 else 'section %d' % (1 + n // 10), series=e == 4, position=n + 1, ref='r%d' % n, optional=True, auditTrail=True, reasonForChangeRequired=f == 'integer', notify=f == 'checkbox',
+            call('trial', 'addEcrfField', dict(section='series' if e == 4 else 'section %d' % (1 + n // 10), series=e == 4, position=n + 1, ref='r%d' % n, optional=True, auditTrail=True, reasonForChangeRequired=f == 'integer', notify=calculated,
                  ecrfId='$ecrf%d' % e, fieldId='$field_' + f, jsVariableName='v%d' % n, jsValueExpression='function($integer) { return $integer / 2.0; }'.replace('$integer', 'v11') if calculated else None,
                  jsOutputExpression="function(v12) { return 'half of the number: ' + v12; }" if calculated else None, **t), 'ecrf%d_%s' % (e, f))
     links('trial', 'TRIAL_HYPERLINK', ['trial_related_resource', 'trial_related_sop'], trialId='$trial')
@@ -254,7 +252,7 @@ def probands():
         p = dict(probandId='$proband%d' % n)
         for k, (type, a, b) in enumerate([('vacation', -300, -285), ('sick', -2, 5), ('no_time', 40, 50), ('vacation', 60, 65), ('other_trial', -100, -90), ('sick', -60, -59)]):
             call('proband', 'addProbandStatusEntry', dict(typeId=ref('proband_status_type', type), start=d(a), stop=d(b), comment='status %d' % k, **p))
-        for k, type in enumerate(('home', 'term_time')):
+        for k, type in enumerate(('home', 'other')):
             call('proband', 'addProbandAddress', dict(countryName='Austria', zipCode='8010', cityName='Graz', streetName='Probenweg', houseNumber=str(k + 1), deliver=k == 0, typeId=ref('address_type', type), **p))
         for k, (type, v) in enumerate([('home_phone_number', '+433162222001'), ('other_email_address', 'subject%d@example.org' % n), ('mobile_phone_number', '+436641234500'), ('business_phone_number', '+433162222002'), ('business_email_address', 'work%d@example.org' % n), ('web_page_url', 'http://example.org/p')]):
             call('proband', 'addProbandContactDetailValue', dict(value=v, notify=k == 1, typeId=ref('contact_detail_type', type), **p))
@@ -271,7 +269,9 @@ def probands():
         call('proband', 'setProbandImage', dict(id='$proband%d' % n, version='$proband%d.version' % n, **PICTURE))
     for n in range(7):
         call('trial', 'addProbandListEntry', dict(trialId='$trial', probandId='$proband%d' % n, position=n + 1, groupId='$group%d' % (n % 2) if n < 5 else None, rating=3, ratingMax=5), 'entry%d' % n)
-        for k, s in enumerate(['contacted', 'acceptance', 'ic_signed', 'screening_ok', 'ongoing', 'completed'][:6 - n % 3]):
+        # the first status is that of now: before DAY - 30, as if the walk was prepared long ago
+        sql("update proband_list_status_entry set real_timestamp = '%s' where list_entry_fk = ${entry%d}" % (d(-30 + n), n))
+        for k, s in enumerate((['contacted', 'acceptance', 'ic_signed', 'screening_ok', 'ongoing'] if n < 5 else ['contacted', 'cancelled'])[:7 - n]):
             call('trial', 'addProbandListStatusEntry', dict(reason='reason %d' % k, realTimestamp=d(-20 + n + k, 8), statusId=ref('proband_list_status_type', s), listEntryId='$entry%d' % n))
         tags = ('select_one_dropdown', 'date', 'single_line_text', 'timestamp', 'checkbox', 'integer', 'float')
         call('trial', 'setProbandListEntryTagValues', probandListEntryTagValuesIns=[dict(listEntryId='$entry%d' % n, tagId='$tag%d' % k, **value(f, n)) for k, f in enumerate(tags)], force=True)
@@ -284,9 +284,9 @@ def probands():
              reference='reference %d' % n if n % 4 < 2 else None, costType=['travel', 'fee'][n % 2], paid=n != 2, trialId='$trial', showComment=True, comment='comment'))
     fields_entered = ('single_line_text', 'multi_line_text', 'select_one_dropdown', 'select_one_radio_h', 'select_one_radio_v', 'autocomplete', 'select_many_h', 'select_many_v', 'select_matrix_one', 'select_matrix_many', 'checkbox', 'integer', 'float', 'integer_unit', 'date', 'timestamp', 'time', 'file')
     progress = ref('ecrf_status_type', 'in_progress')
-    for k, (entry, e, visit, repeat, statuses) in enumerate([(0, 0, 0, None, []), (1, 0, 0, None, ['complete']), (0, 1, 2, None, ['complete']), (0, 2, None, 0, []), (0, 2, None, 1, []), (0, 3, 4, None, ['complete', 'complete_verified']), (0, 4, None, None, []), (2, 0, 0, None, []), (2, 3, 4, None, ['complete', 'complete_verified', 'complete_signed'])]):
+    for k, (entry, e, visit, repeat, statuses) in enumerate([(0, 0, 0, None, []), (1, 0, 0, None, ['validated', 'complete']), (0, 1, 2, None, ['validated', 'complete']), (0, 2, None, 0, []), (0, 2, None, 1, []), (0, 3, 4, None, ['validated', 'complete', 'complete_verified']), (0, 4, None, None, []), (2, 0, 0, None, []), (2, 3, 4, None, ['validated', 'complete', 'complete_verified', 'complete_signed'])]):
         key = dict(probandListEntryId='$entry%d' % entry, ecrfId='$ecrf%d' % e, visitId=None if visit is None else '$visit%d' % visit, repeatIndex=repeat)
-        call('trial', 'setEcrfStatusEntry', save='status%d' % k, ecrfStatusTypeId=progress, **key)
+        call('trial', 'setEcrfStatusEntry', save='status%d' % k, version=0, ecrfStatusTypeId=progress, **key)
         for f in fields_entered if e == 0 else ('single_line_text', 'checkbox', 'integer', 'float', 'date'):
             for index in ((0, 1) if e == 4 else (None,)):
                 call('trial', 'setEcrfFieldValues', force=True, ecrfFieldValuesIns=[dict(ecrfFieldId='$ecrf%d_%s' % (e, f), listEntryId=key['probandListEntryId'], visitId=key['visitId'], repeatIndex=repeat, index=index, reasonForChange=None, **value(f, k))])
@@ -302,7 +302,7 @@ def probands():
 def bookings():
     for n, (day, a, b, owner) in enumerate([(0, 9, 12, dict(trialId='$trial')), (0, 10, 13, dict(probandId='$proband0')), (1, 9, 12, dict(courseId='$course0')), (-7, 9, 17, dict(trialId='$trial', probandId='$proband0')), (20, 9, 17, dict(courseId='$course0')), (2, 13, 15, {}), (3, 9, 12, dict(trialId='$trial', probandId='$proband1')), (30, 9, 12, dict(courseId='$course1'))]):
         for i in range(2):
-            call('inventory', 'addInventoryBooking', dict(calendar=['room', 'device'][n % 2], start=d(day, a + i), stop=d(day, b + i), comment='booking %d' % n, inventoryId='$inventory%d' % i, onBehalfOfId='$staff%d' % (n % 2), **owner))
+            call('inventory', 'addInventoryBooking', dict(calendar=['room', 'device'][n % 2], start=d(day, a + i), stop=d(day, b + i), comment='booking %d' % n, inventoryId='$inventory%d' % i, onBehalfOfId='$staff%d' % (n % 2 if owner else 0), **owner))
 
 
 def mails():
@@ -318,7 +318,7 @@ def users():
     walk = int(psql("select id from users where name = 'walk'"))
     for name, save in (('pw_user', 'user'), ('pw_write_user', 'write_user')):
         call('tools', 'addUser', dict(name=name, departmentId=DEPARTMENT, identityId='$staff%d' % (1 if save == 'user' else 3), parentId=None, locale='en', timeZone='UTC', authMethod='LOCAL', decrypt=True, showTooltips=True, **{'enable%sModule' % m: True for m in ('Inventory', 'Staff', 'Course', 'Trial', 'InputField', 'Proband', 'MassMail', 'User', 'Department')}),
-             save, newPassword=dict(password='walk-password', expires=False, limitLogons=False, limitWrongPasswordAttempts=False, prolongable=True), plainDepartmentPassword='walk-department')
+             save, newPassword=dict(password='walk-password', expires=True, validityPeriod='TEN_YEARS', limitLogons=False, limitWrongPasswordAttempts=False, prolongable=True), plainDepartmentPassword='walk-department')
         journal('user', 'USER_JOURNAL', userId='$' + save)
     journal('walk user', 'USER_JOURNAL', userId=walk)
     for n in range(2):
@@ -344,12 +344,12 @@ def jobs():
 
 
 def searches():
-    """a saved search of each module that finds the entities of the walk"""
-    for module, prefix, lowest in (('INVENTORY', 'inventory', 'inventory0'), ('STAFF', 'staff', 'organisation'), ('COURSE', 'course', 'course0'), ('TRIAL', 'trial', 'trial'), ('PROBAND', 'proband', 'proband0'), ('INPUT_FIELD', 'inputfield', 'field_single_line_text'),
-                                   ('USER', 'user', 'user'), ('MASS_MAIL', 'massmail', 'mail0'), ('DEPARTMENT', 'department', 'department')):
+    """a saved search of each module that finds everything"""
+    for module, prefix in (('INVENTORY', 'inventory'), ('STAFF', 'staff'), ('COURSE', 'course'), ('TRIAL', 'trial'), ('PROBAND', 'proband'), ('INPUT_FIELD', 'inputfield'),
+                                   ('USER', 'user'), ('MASS_MAIL', 'massmail'), ('DEPARTMENT', 'department')):
         property = int(psql("select id from criterion_property where module = '%s_DB' and lower(property) = '%s.id'" % (module, prefix)))
-        call('search', 'addCriteria', dict(module=module + '_DB', label='PW search', category='page walk', comment='finds the entities of the page walk', loadByDefault=False), 'criteria_' + prefix,
-             newCriterions=[dict(position=1, propertyId=property, restrictionId=int(psql("select id from criterion_restriction where restriction = 'GE'")), longValue='$' + lowest)])
+        call('search', 'addCriteria', dict(module=module + '_DB', label='PW search', category='page walk', comment='finds everything', loadByDefault=False), 'criteria_' + prefix,
+             newCriterions=[dict(position=1, propertyId=property, restrictionId=int(psql("select id from criterion_restriction where restriction = 'TRUE'")))])
 
 
 if __name__ == '__main__':
