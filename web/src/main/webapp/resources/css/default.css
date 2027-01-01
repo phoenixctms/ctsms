@@ -3591,3 +3591,14 @@ body, button, input, select, textarea {
 	margin: 0;
 	padding: 0;
 }
+
+/* PrimeFaces gives all tables within a table component columns of equal or given width. Our layout tables in the cells and
+   headers keep columns as wide as their content; tables of components (with a role) are left alone */
+.p-datatable table table:where(:not([role])),
+.p-datatable .p-datatable-header table,
+.p-datatable .p-datatable-footer table,
+.p-treetable table table:where(:not([role])),
+.p-treetable .p-treetable-header table,
+.p-treetable .p-treetable-footer table {
+	table-layout: auto;
+}
