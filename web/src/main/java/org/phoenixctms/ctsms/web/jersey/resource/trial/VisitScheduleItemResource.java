@@ -65,7 +65,7 @@ public class VisitScheduleItemResource {
 			@QueryParam("to") String to, @QueryParam("sort") Boolean sort) throws Exception {
 		return WebUtil.getServiceLocator().getTrialService().getVisitScheduleItemInterval(auth, trialId, null, null, probandId, null, null,
 				(Date) (CommonUtil.isEmptyString(from) ? null : StringConverter.getConverter(Date.class).convert(from)),
-				(Date) (CommonUtil.isEmptyString(to) ? null : StringConverter.getConverter(Date.class).convert(to)), sort);
+				(Date) (CommonUtil.isEmptyString(to) ? null : StringConverter.getConverter(Date.class).convert(to)), sort != null && sort);
 	}
 
 	@GET
