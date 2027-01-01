@@ -177,21 +177,35 @@ window.pagewalk = (function () {
 			return x ? [['close', x]] : [];
 		}
 	};
+	// the elements of a kind. A component without an id gets one from JSF (j_idt1348), another one in every version: named by its label or number instead
+	function entries(kind) {
+		var count = {};
+		return kinds[kind]().map(function (e) {
+			var key = e[0].replace(/j_idt\d+/g, '_');
+			if (/(^|:)_$/.test(e[0].replace(/j_idt\d+/g, '_')) && key !== e[0]) {
+				var label = kind === 'button' ? clean((e[1].parentElement.querySelector('button') || e[1]).textContent) : '';
+				count[key] = (count[key] || 0) + 1;
+				key = key.replace(/_$/, '') + (label ? '"' + label + '"' : /:\d+:/.test(key) ? '_' : 'no ' + count[key]);
+			}
+			return [key, e[1]];
+		});
+	}
+
 	// one of each: rows and repeated blocks have the same id with another number
-	function unique(entries) {
+	function unique(list) {
 		var seen = {};
-		return entries.filter(function (e) {
+		return list.filter(function (e) {
 			var k = e[0].replace(/:\d+(?=:|$)/g, ':#');
-			return !/j_idt\d+$/.test(k) && !seen[k] && (seen[k] = true);
+			return !seen[k] && (seen[k] = true);
 		});
 	}
 
 	return {
 		busy: function () { return document.body ? A.busy() : 'loading'; },
-		list: function (kind) { return unique(kinds[kind]()).map(function (e) { return e[0]; }); },
+		list: function (kind) { return unique(entries(kind)).map(function (e) { return e[0]; }); },
 		// scrolls to it; where to click, and what covers it there
 		point: function (kind, key) {
-			var e = (kinds[kind]().filter(function (x) { return x[0] === key; })[0] || [])[1];
+			var e = (entries(kind).filter(function (x) { return x[0] === key; })[0] || [])[1];
 			if (!e) {
 				return null;
 			}
@@ -225,7 +239,7 @@ window.pagewalk = (function () {
 			return true;
 		},
 		focus: function (kind, key) {
-			var f = kinds[kind]().filter(function (x) { return x[0] === key; })[0];
+			var f = entries(kind).filter(function (x) { return x[0] === key; })[0];
 			if (!f) {
 				return false;
 			}
@@ -235,13 +249,14 @@ window.pagewalk = (function () {
 			return true;
 		},
 		tabOpen: function (key) {
-			return tabLinks().some(function (a) { var e = document.getElementById(tabId(a)); return tabKey(a) === key && !!e && visible(e); });
+			return entries('tab').some(function (x) { var e = x[0] === key && document.getElementById(tabId(x[1])); return !!e && visible(e); });
 		},
 		dialogs: function () { return openDialogs().length; },
 		expanded: function () { return all(A.expandedRow()).filter(visible).length; },
 		// the overlay a click opened
 		overlay: function (kind, key) {
-			var panel = kind === 'menu' ? document.getElementById(key + '_panel') : all(kind === 'date' ? A.datePanel() : kind === 'autocomplete' ? A.autocompletePanel() : A.menus()).filter(visible).pop();
+			var opener = kind === 'menu' && entries(kind).filter(function (x) { return x[0] === key; })[0];
+			var panel = opener ? document.getElementById(opener[1].closest('[id]').id + '_panel') : all(kind === 'date' ? A.datePanel() : kind === 'autocomplete' ? A.autocompletePanel() : A.menus()).filter(visible).pop();
 			if (!panel || !visible(panel)) {
 				return null;
 			}
