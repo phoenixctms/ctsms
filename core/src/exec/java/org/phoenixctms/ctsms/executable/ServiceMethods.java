@@ -50,7 +50,6 @@ import org.phoenixctms.ctsms.service.trial.TrialService;
 import org.phoenixctms.ctsms.service.user.UserService;
 import org.phoenixctms.ctsms.util.ChunkedDaoOperationAdapter;
 import org.phoenixctms.ctsms.util.CommonUtil;
-import org.phoenixctms.ctsms.util.CoreUtil;
 import org.phoenixctms.ctsms.util.ServiceExceptionCodes;
 import org.phoenixctms.ctsms.util.ExecDefaultSettings;
 import org.phoenixctms.ctsms.util.ExecSettingCodes;
@@ -142,7 +141,7 @@ public class ServiceMethods {
 						// marked before the randomization was locked or before a value was saved with the unit, not a failure:
 						sm.jobOutput.println(entityLabel + " ID " + CommonUtil.getEntityId(entity) + " skipped: " + cause.getMessage());
 					} else {
-						sm.jobOutput.println("error when removing " + entityLabel + " ID " + CommonUtil.getEntityId(entity) + ": " + CoreUtil.getStackTrace(e));
+						sm.jobOutput.println("error when removing " + entityLabel + " ID " + CommonUtil.getEntityId(entity) + ": " + JobOutput.getErrorStackTrace(e));
 						inOut.put("failed", ((Long) inOut.get("failed")) + 1l);
 					}
 				}

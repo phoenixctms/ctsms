@@ -249,7 +249,7 @@ public class FileSystemLoader {
 				if (!SKIP_ERRORS) {
 					throw t;
 				} else {
-					jobOutput.println(t.getMessage());
+					jobOutput.println(JobOutput.getErrorMessage(t));
 				}
 			} finally {
 				if (inputStream != null) {

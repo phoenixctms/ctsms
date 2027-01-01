@@ -521,7 +521,7 @@ public class EncryptedValueUpgrader {
 		} catch (Exception e) {
 			// rolled back: the rows stay as they were, the others go on
 			result.failedRows.addAndGet(chunk[2]);
-			jobOutput.println(table.name + " id " + chunk[0] + " to " + chunk[1] + ": not upgraded: " + e);
+			jobOutput.println(table.name + " id " + chunk[0] + " to " + chunk[1] + ": not upgraded: " + JobOutput.getErrorText(e));
 		} finally {
 			long chunks = result.chunks.incrementAndGet();
 			if (chunks % PROGRESS_CHUNKS == 0l) {

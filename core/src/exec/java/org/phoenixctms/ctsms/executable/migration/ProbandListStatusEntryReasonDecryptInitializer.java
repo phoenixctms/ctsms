@@ -9,6 +9,7 @@ import org.phoenixctms.ctsms.domain.ProbandListStatusEntryDao;
 import org.phoenixctms.ctsms.security.CryptoUtil;
 import org.phoenixctms.ctsms.util.ChunkedDaoOperationAdapter;
 import org.phoenixctms.ctsms.util.ChunkedDaoOperationAdapter.PageSizes;
+import org.phoenixctms.ctsms.util.JobOutput;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -45,7 +46,7 @@ public class ProbandListStatusEntryReasonDecryptInitializer extends EncryptedFie
 					jobOutput.println("row updated");
 					inOut.put("updated", ((Long) inOut.get("updated")) + 1l);
 				} catch (Exception e) {
-					jobOutput.println("row skipped: " + e.getMessage());
+					jobOutput.println("row skipped: " + JobOutput.getErrorMessage(e));
 					inOut.put("skipped", ((Long) inOut.get("skipped")) + 1l);
 				}
 				return true;

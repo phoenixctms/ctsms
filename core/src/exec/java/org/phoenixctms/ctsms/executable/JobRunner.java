@@ -131,7 +131,7 @@ public class JobRunner {
 				return null;
 			});
 		} catch (Exception e) {
-			jobOutput.println("job ID " + Long.toString(jobId) + ": status not updated: " + e.getMessage());
+			jobOutput.println("job ID " + Long.toString(jobId) + ": status not updated: " + JobOutput.getErrorMessage(e));
 		}
 	}
 
@@ -149,7 +149,7 @@ public class JobRunner {
 			AuthenticationVO masked = new AuthenticationVO();
 			masked.setJwt(jwt);
 			masked.setPassword(auth.getPassword());
-			throw new IllegalArgumentException(maskCredentials(e.getMessage(), masked));
+			throw new IllegalArgumentException(maskCredentials(JobOutput.getErrorMessage(e), masked));
 		}
 		ArrayList<Long> jobIds = transactionTemplate.execute(status -> {
 			authenticate(auth);
@@ -197,10 +197,11 @@ public class JobRunner {
 			} catch (Exception e) {
 				// the other jobs of the department still run:
 				failed++;
-				jobOutput.println("job ID " + Long.toString(jobId) + " failed: " + e.getMessage());
+				String message = JobOutput.getErrorMessage(e);
+				jobOutput.println("job ID " + Long.toString(jobId) + " failed: " + message);
 				// if it was started here: a job that is PROCESSING otherwise is run by another process
 				if (command != null) {
-					markFailed(transactionTemplate, jobId, e.getMessage());
+					markFailed(transactionTemplate, jobId, message);
 				}
 			}
 		}

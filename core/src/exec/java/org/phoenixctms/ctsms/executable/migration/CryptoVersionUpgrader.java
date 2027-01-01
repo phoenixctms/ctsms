@@ -155,7 +155,7 @@ public class CryptoVersionUpgrader {
 					updated += upgradeDepartment(departmentId, plainDepartmentPassword, departmentKeys, passwordKeys, userIds, executor);
 				} catch (Exception e) {
 					// rolled back: the department stays as it was (its users are upgraded when they log in), the others go on
-					jobOutput.println("department id " + departmentId + ": not upgraded: " + e);
+					jobOutput.println("department id " + departmentId + ": not upgraded: " + JobOutput.getErrorText(e));
 				}
 			}
 			updated += signatureUpgrader.upgrade(new SignatureUpgrader.DepartmentKeys(departmentKeys, passwordKeys),
@@ -338,7 +338,7 @@ public class CryptoVersionUpgrader {
 			return inTransaction(() -> task.process(userId));
 		} catch (Exception e) {
 			// rolled back: the key pairs and the passwords of the user stay as they were, the others go on
-			jobOutput.println("user id " + userId + ": not upgraded: " + e);
+			jobOutput.println("user id " + userId + ": not upgraded: " + JobOutput.getErrorText(e));
 			return new long[] { 0l, 0l };
 		} finally {
 			CoreUtil.clearUserContext();
@@ -511,7 +511,7 @@ public class CryptoVersionUpgrader {
 					return null;
 				});
 			} catch (Exception e) {
-				jobOutput.println("user id " + userId + ": no new JWTs: " + e);
+				jobOutput.println("user id " + userId + ": no new JWTs: " + JobOutput.getErrorText(e));
 			}
 			if (skipped[0]) {
 				// only one department is upgraded, and it is not the one of the user
