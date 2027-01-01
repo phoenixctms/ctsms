@@ -51,3 +51,11 @@ function addHiddenContainerOnshowHandler(jq, handler) { handler(); }
 		setValue: function (v) { v = (v || []).map(String); this.jq.find('input:checkbox').each(function () { this.checked = v.indexOf(this.value) >= 0; jQuery(this).closest('.p-checkbox').toggleClass('p-checkbox-checked', this.checked); }); }
 	});
 })();
+// gone in the jQuery of PrimeFaces 17
+jQuery.trim = jQuery.trim || function (s) { return s == null ? '' : String(s).trim(); };
+jQuery.isArray = jQuery.isArray || Array.isArray;
+jQuery.parseJSON = jQuery.parseJSON || JSON.parse;
+jQuery.isFunction = jQuery.isFunction || function (f) { return typeof f === 'function'; };
+jQuery.now = jQuery.now || Date.now;
+jQuery.type = jQuery.type || function (o) { return o === null ? 'null' : Object.prototype.toString.call(o).slice(8, -1).toLowerCase(); };
+jQuery.isNumeric = jQuery.isNumeric || function (o) { return (typeof o === 'number' || typeof o === 'string') && !isNaN(o - parseFloat(o)); };
