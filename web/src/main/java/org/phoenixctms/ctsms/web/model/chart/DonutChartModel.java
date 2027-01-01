@@ -56,6 +56,6 @@ public class DonutChartModel extends ChartModelBase {
 		}
 		JsonObject config = createConfig("doughnut", datasets, "right");
 		config.getAsJsonObject("data").add("labels", labels);
-		return config.toString();
+		return toScript(config);
 	}
 }

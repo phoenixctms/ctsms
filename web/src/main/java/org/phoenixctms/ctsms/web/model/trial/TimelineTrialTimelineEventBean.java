@@ -79,12 +79,15 @@ public class TimelineTrialTimelineEventBean extends TimelineEventBeanBase {
 	}
 
 	private static void setGroup(org.primefaces.model.timeline.TimelineEvent event, TrialOutVO trial) {
+		String title = CommonUtil.trialOutVOToString(trial);
+		// HTML: the title in a script of an attribute, and as text
 		event.setGroup(Messages.getMessage(MessageCodes.TIMELINE_TRIAL_GROUP_TITLE,
 				trial.getStatus().getId(),
 				Long.toString(trial.getId()),
 				"",
 				trial.getStatus().getNodeStyleClass(),
-				WebUtil.quoteJSString(CommonUtil.trialOutVOToString(trial), false)));
+				WebUtil.escapeHtml(WebUtil.quoteJSString(title, false)),
+				WebUtil.escapeHtml(title)));
 	}
 
 	ArrayList<SelectItem> departments;

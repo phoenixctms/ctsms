@@ -18,6 +18,7 @@ import org.primefaces.renderkit.CoreRenderer;
 import org.primefaces.expression.SearchExpressionUtils;
 import org.primefaces.util.ComponentScriptBuilder;
 
+import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 
 @ResourceDependencies({
@@ -125,6 +126,6 @@ public class PhotoCamRenderer extends CoreRenderer<PhotoCam> {
 		addMessage(messages, "error", MessageCodes.PHOTO_CAM_ERROR);
 		addMessage(messages, "device", MessageCodes.PHOTO_CAM_DEVICE_LABEL);
 		// Gson escapes the characters with a meaning in HTML
-		script.nativeAttr("msgs", messages.toString()).finish();
+		script.nativeAttr("msgs", new Gson().toJson(messages)).finish();
 	}
 }

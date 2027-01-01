@@ -10,6 +10,7 @@ import pathlib
 import sys
 
 import rules_java
+import rules_texts
 import rules_views
 import rules_web
 
@@ -44,7 +45,8 @@ def main():
     report = Report()
     changed = []
     for folder, pattern, rules in ((web / 'main/java', '*.java', rules_java), (web / 'test/java', '*.java', rules_java),
-            (web / 'main/webapp', '*', rules_views), (web / 'main/webapp', '*', rules_web)):
+            (web / 'main/webapp', '*', rules_views), (web / 'main/webapp', '*', rules_web),
+            (web / 'main/resources', '*.properties', rules_texts)):
         for path in sorted(folder.rglob(pattern)):
             name = path.relative_to(folder).as_posix()
             if not path.is_file() or not rules.wanted(name):

@@ -74,9 +74,13 @@ public abstract class ScheduleEventBase<IN> implements ScheduleEvent {
 		return DateUtil.toScheduleDate(getStart());
 	}
 
+	/**
+	 * The calendar takes the end of an all day event as the first day after it, getStop() is its last day.
+	 */
 	@Override
 	public final LocalDateTime getEndDate() {
-		return DateUtil.toScheduleDate(getStop());
+		LocalDateTime end = DateUtil.toScheduleDate(getStop());
+		return end != null && isAllDay() ? end.plusDays(1) : end;
 	}
 
 	/**

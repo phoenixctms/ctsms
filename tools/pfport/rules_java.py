@@ -8,7 +8,8 @@ SCOPES = 'org.phoenixctms.ctsms.web.scope'
 # what the rule changes, pattern, replacement
 RULES = [
     ('java: @ManagedBean -> @Named, same default names', r'^import javax\.faces\.bean\.ManagedBean;', 'import jakarta.inject.Named;'),
-    ('java: @ManagedBean -> @Named, same default names', r'^@ManagedBean\b(?:\(eager = true\))?', '@Named'),
+    ('java: eager = true dropped, CHECK: an application bean has to be added to EagerBeans', r'^@ManagedBean\(eager = true\)', '@Named'),
+    ('java: @ManagedBean -> @Named, same default names', r'^@ManagedBean\b', '@Named'),
     ('java: JSF bean scopes -> own CDI scopes', r'^import javax\.faces\.bean\.(View|Session|Application|Request)Scoped;',
         r'import %s.\1Scoped;' % SCOPES),
     ('java: javax.* -> jakarta.*',

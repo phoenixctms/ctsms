@@ -30,14 +30,25 @@ public class CartesianChartModel extends ChartModelBase {
 		return series;
 	}
 
+	/**
+	 * ISO 8601, without offset: as entered by the user.
+	 */
+	private static String toLocalDate(Object date) {
+		return date.toString().replace(' ', 'T');
+	}
+
+	private static JsonPrimitive toLimit(Object value) {
+		return value instanceof Number ? new JsonPrimitive((Number) value) : new JsonPrimitive(toLocalDate(value));
+	}
+
 	private static JsonObject createAxis(String type, Object min, Object max, String label) {
 		JsonObject axis = new JsonObject();
 		axis.addProperty("type", type);
 		if (min != null) {
-			axis.add("min", new JsonPrimitive((Number) min));
+			axis.add("min", toLimit(min));
 		}
 		if (max != null) {
-			axis.add("max", new JsonPrimitive((Number) max));
+			axis.add("max", toLimit(max));
 		}
 		if (!CommonUtil.isEmptyString(label)) {
 			JsonObject title = new JsonObject();
@@ -49,7 +60,7 @@ public class CartesianChartModel extends ChartModelBase {
 	}
 
 	/**
-	 * The configuration for p:chart. The limits are numbers (milliseconds for x) or null.
+	 * The configuration for p:chart. The limits are numbers, dates (text, like the x values) or null.
 	 */
 	public String toJson(Object minX, Object maxX, Object minY, Object maxY, boolean stacked, boolean fill, String xLabel, String yLabel, String seriesColors) {
 		JsonArray datasets = new JsonArray();
@@ -57,8 +68,7 @@ public class CartesianChartModel extends ChartModelBase {
 			JsonArray points = new JsonArray();
 			for (Entry<Object, Number> value : line.getData().entrySet()) {
 				JsonObject point = new JsonObject();
-				// ISO 8601, without offset: as entered by the user
-				point.addProperty("x", value.getKey().toString().replace(' ', 'T'));
+				point.addProperty("x", toLocalDate(value.getKey()));
 				point.addProperty("y", value.getValue());
 				points.add(point);
 			}
@@ -78,6 +88,6 @@ public class CartesianChartModel extends ChartModelBase {
 		scales.add("x", createAxis("time", minX, maxX, xLabel));
 		scales.add("y", y);
 		config.getAsJsonObject("options").add("scales", scales);
-		return config.toString();
+		return toScript(config);
 	}
 }

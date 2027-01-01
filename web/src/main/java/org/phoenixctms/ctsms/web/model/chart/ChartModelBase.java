@@ -1,5 +1,6 @@
 package org.phoenixctms.ctsms.web.model.chart;
 
+import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -30,6 +31,14 @@ abstract class ChartModelBase {
 	protected static String getColor(String seriesColors, int index) {
 		String[] colors = seriesColors.split(",");
 		return "#" + colors[index % colors.length];
+	}
+
+	/**
+	 * The renderer writes the configuration into an inline script as it is. Gson escapes the characters with a meaning in HTML,
+	 * JsonElement.toString() does not.
+	 */
+	protected static String toScript(JsonObject config) {
+		return new Gson().toJson(config);
 	}
 
 	protected static JsonObject object(String name, JsonElement value) {

@@ -115,16 +115,16 @@ public class DepartmentChartBean extends ManagedBeanBase {
 		}
 	}
 
-	public long getMaxX() {
-		return (maxX != null ? maxX : WebUtil.subIntervals(new Date(), VariablePeriod.MONTH, null, 1)).getTime();
+	public String getMaxX() {
+		return dateToString(maxX != null ? maxX : WebUtil.subIntervals(new Date(), VariablePeriod.MONTH, null, 1));
 	}
 
 	public Integer getMaxY() {
 		return maxY;
 	}
 
-	public long getMinX() {
-		return (minX != null ? minX : new Date()).getTime();
+	public String getMinX() {
+		return dateToString(minX != null ? minX : new Date());
 	}
 
 	public StreamedContent getPreScreeningLogExcelStreamedContent() throws Exception {

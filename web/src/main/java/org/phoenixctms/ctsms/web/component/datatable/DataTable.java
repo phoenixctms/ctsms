@@ -148,6 +148,15 @@ public class DataTable extends org.primefaces.component.datatable.DataTable {
 		super.setFirst(0);
 	}
 
+	/**
+	 * Takes the number of rows before the first row: the page is computed from both, the base class sets them the other way round.
+	 */
+	@Override
+	public void updatePaginationData(FacesContext context) {
+		super.updatePaginationData(context);
+		setFirst(Integer.parseInt(context.getExternalContext().getRequestParameterMap().get(getClientId(context) + "_first")));
+	}
+
 	public static void clearFilters(String id) {
 		DataTable dataTable = (DataTable) WebUtil.findComponentById(id);
 		if (dataTable != null) {
