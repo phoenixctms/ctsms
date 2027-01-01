@@ -15,7 +15,7 @@ public class DataTable extends org.primefaces.component.datatable.DataTable {
 
 	/** replaces the own DataTableRenderer: head, rows, foot and filters of PrimeFaces 17 all ask here */
 	@Override
-	protected List<UIColumn> collectColumns() {
+	public List<UIColumn> collectColumns() {
 		List<UIColumn> columns = new ArrayList<UIColumn>();
 		for (UIColumn column : super.collectColumns()) {
 			if (!(column instanceof Column) || ColumnManagementBean.isVisible((Column) column)) {
