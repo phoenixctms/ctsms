@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html
 	xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:h="jakarta.faces.html"
 	xmlns:ctsms="http://phoenixctms.org/ctsms-taglib">
 <h:head>
 	<title>photo capture and upload</title>
@@ -98,15 +98,13 @@
 				<p:fileUpload
 					rendered="#{photoBean.inputVisible}"
 					id="imageUpload"
-					fileUploadListener="#{photoBean.handleFileUpload}"
+					listener="#{photoBean.handleFileUpload}"
 					mode="advanced"
 					update="photo,photo_input"
 					multiple="false"
 					auto="true"
 					label="#{labels.choose_file_button_label}"
-					styleClass="ctsms-upload-control"
-					sizeLimit="#{photoBean.getUploadSizeLimit()}"
-					allowTypes="#{photoBean.allowTypes}" />
+					styleClass="ctsms-upload-control"><p:validateFile sizeLimit="#{photoBean.getUploadSizeLimit()}" allowTypes="#{photoBean.allowTypes}" /></p:fileUpload>
 				<h:outputLabel rendered="#{!photoBean.inputVisible}" />
 				<h:outputLabel rendered="#{!photoBean.inputVisible}" />
 				<p:messages />
@@ -114,7 +112,7 @@
 					<p:toolbarGroup align="right">
 						<p:commandButton
 							type="button"
-							icon="ui-icon ui-icon-video"
+							icon="pi pi-video"
 							value="#{labels.capture_photo_label}"
 							disabled="true"
 							styleClass="ctsms-photocam-capture"
@@ -122,14 +120,14 @@
 						<script type="text/javascript">
 							// enable capture only while the camera is live:
 							$(function() {
-								PrimeFaces.widget.PhotoCam.bindCaptureButton('photocam', '.ctsms-photocam-capture');
+								PrimeFaces.component.PhotoCam.bindCaptureButton('photocam', '.ctsms-photocam-capture');
 							});
 						</script>
 						<p:commandButton
 							process="@this"
 							value="#{labels.clear_photo_label}"
 							actionListener="#{photoBean.clearImage}"
-							icon="ui-icon ui-icon-close"
+							icon="pi pi-times"
 							ajax="true"
 							disabled="#{!photoBean.hasPhoto}"
 							update="photo,photo_input" />
@@ -138,7 +136,7 @@
 							id="update"
 							value="#{labels.update_button_label}"
 							actionListener="#{photoBean.update}"
-							icon="ui-icon ui-icon-disk"
+							icon="pi pi-save"
 							ajax="true"
 							oncomplete="#{oncomplete}"
 							disabled="#{!photoBean.editable}"
@@ -147,13 +145,13 @@
 							process="@this"
 							value="#{labels.load_button_label}"
 							actionListener="#{photoBean.load}"
-							icon="ui-icon-refresh"
+							icon="pi pi-refresh"
 							ajax="true"
 							oncomplete="#{oncomplete}"
 							disabled="#{!photoBean.created}"
 							update="photo,photo_input" />
 					</p:toolbarGroup>
-					<p:separator />
+					<p:divider />
 					<p:toolbarGroup align="right">
 						<ui:include src="toolbarAjaxStatus.xhtml" />
 					</p:toolbarGroup>

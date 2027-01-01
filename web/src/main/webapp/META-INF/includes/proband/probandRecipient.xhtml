@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html"
-	xmlns:c="http://java.sun.com/jsp/jstl/core">
+	xmlns:h="jakarta.faces.html"
+	xmlns:c="jakarta.tags.core">
 <h:head>
 	<title>mass mail recipients</title>
 </h:head>
@@ -51,7 +51,7 @@
 							</h:panelGroup>
 							<p:commandButton type="button"
 								title="#{labels.open_table_columns_dialog_button_label}"
-								icon="ui-icon ui-icon-wrench"
+								icon="pi pi-wrench"
 								styleClass="ctsms-list-header-button"
 								onclick="probandRecipientTableColumnsDialog.show()" />
 						</h:panelGrid>
@@ -83,8 +83,8 @@
 					</p:column>
 
 					<p:column sortBy="#{massMailRecipient.vo.massMail.type}"
-						filterBy="#{massMailRecipient.vo.massMail.id}"
-						filterOptions="#{sessionScopeBean.filterMassMailTypes}">
+						filterBy="#{massMailRecipient.vo.massMail.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterMassMailTypes}" /></p:selectOneMenu></f:facet>
 						<f:facet name="header">
 							<h:outputText
 								value="#{probandlabels.mass_mail_recipient_probandrecipient_list_mass_mail_type_column}" />
@@ -108,8 +108,8 @@
 					</p:column>
 
 					<p:column
-						filterBy="#{massMailRecipient.vo.massMail.probandListStates.id}"
-						filterOptions="#{sessionScopeBean.filterProbandListStatusTypes}">
+						filterBy="#{massMailRecipient.vo.massMail.probandListStates.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterProbandListStatusTypes}" /></p:selectOneMenu></f:facet>
 						<f:attribute name="visibleDefault" value="false" />
 						<f:facet name="header">
 							<h:outputText
@@ -134,12 +134,12 @@
 					<p:column style="width:64px;white-space:nowrap;">
 						<p:commandButton
 							title="#{massmaillabels.reset_mass_mail_recipient_button_title}"
-							icon="ui-icon ui-icon-arrowrefresh-1-e" type="button"
+							icon="pi pi-sync" type="button"
 							disabled="#{massMailRecipient.vo.timesProcessed == 0}"
 							onclick="resetMassMailRecipient(prepareRemoteCommandParameters({#{applicationScopeBean.parameterName('MASS_MAIL_RECIPIENT_ID')}:'#{massMailRecipient.vo.id}',#{applicationScopeBean.parameterName('VERSION')}:'#{massMailRecipient.vo.version}' }));" />
 						<p:commandButton type="button"
 							title="#{labels.open_mass_mail_button_label}"
-							icon="ui-icon ui-icon-extlink"
+							icon="pi pi-external-link"
 							onclick="openMassMail(#{massMailRecipient.vo.massMail.id})" />
 					</p:column>
 					<p:rowExpansion
@@ -175,15 +175,15 @@
 									<p:commandButton id="probandRecipientMassMailName"
 										value="#{applicationScopeBean.clipStringPicker(probandRecipientBean.massMailName)}"
 										title="#{probandlabels.proband_recipient_mass_mail_tooltip}#{labels.open_mass_mail_button_label}"
-										styleClass="ctsms-picker" icon="ui-icon ui-icon-extlink"
+										styleClass="ctsms-picker" icon="pi pi-external-link"
 										type="button"
 										onclick="openPickedMassMail(':tabView:massmailrecipient_form:probandRecipientMassMail')" />
 								</h:panelGroup>
 								<p:commandButton title="#{labels.pick_mass_mail_button_label}"
-									icon="ui-icon ui-icon-search" type="button"
+									icon="pi pi-search" type="button"
 									onclick="openMassMailPickerAjax(':tabView:massmailrecipient_form:probandRecipientMassMail',':tabView:massmailrecipient_form:probandRecipientMassMailName')" />
 								<p:commandButton title="#{labels.clear_mass_mail_button_label}"
-									icon="ui-icon ui-icon-close" type="button"
+									icon="pi pi-times" type="button"
 									onclick="clearIDAjax(':tabView:massmailrecipient_form:probandRecipientMassMail',':tabView:massmailrecipient_form:probandRecipientMassMailName','#{applicationScopeBean.noMassMailPickedMessage}')" />
 							</h:panelGrid>
 							<p:message for="probandRecipientMassMail" />
@@ -200,24 +200,24 @@
 								<h:outputText styleClass="ctsms-toolbar-text"
 									value="#{probandRecipientBean.created ? probandRecipientBean.modifiedAnnotation : ''}" />
 							</p:toolbarGroup>
-							<p:separator />
+							<p:divider />
 							<p:toolbarGroup align="right">
 								<p:commandButton process="@this"
 									value="#{labels.reset_button_label}"
 									actionListener="#{probandRecipientBean.reset}"
 									oncomplete="handleUpdateProbandTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-close" ajax="true" disabled="false"
+									icon="pi pi-times" ajax="true" disabled="false"
 									update="probandrecipient_list,probandrecipient_input" />
 								<p:commandButton process="@this,probandrecipient_input" id="add"
 									value="#{labels.add_button_label}"
 									actionListener="#{probandRecipientBean.add}"
 									oncomplete="handleUpdateProbandTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-plusthick" ajax="true"
+									icon="pi pi-plus" ajax="true"
 									disabled="#{!probandRecipientBean.createable}"
 									update="probandrecipient_list,probandrecipient_input" />
 								<p:commandButton
 									value="#{massmaillabels.reset_mass_mail_recipient_button_title}"
-									icon="ui-icon ui-icon-arrowrefresh-1-e" type="button"
+									icon="pi pi-sync" type="button"
 									disabled="#{!probandRecipientBean.editable or probandRecipientBean.out.pending}"
 									onclick="resetMassMailRecipient(prepareRemoteCommandParameters({#{applicationScopeBean.parameterName('MASS_MAIL_RECIPIENT_ID')}:'#{probandRecipientBean.in.id}',#{applicationScopeBean.parameterName('VERSION')}:'#{probandRecipientBean.in.version}' }));" />
 								
@@ -225,19 +225,19 @@
 									value="#{labels.delete_button_label}"
 									actionListener="#{probandRecipientBean.delete}"
 									oncomplete="handleUpdateProbandTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-trash" ajax="true"
+									icon="pi pi-trash" ajax="true"
 									disabled="#{!probandRecipientBean.removable}"
 									update="probandrecipient_list,probandrecipient_input" />
 								<p:commandButton process="@this"
 									value="#{labels.load_button_label}"
 									actionListener="#{probandRecipientBean.load}"
 									oncomplete="handleUpdateProbandTabTitles(xhr, status, args)"
-									icon="ui-icon-refresh" ajax="true"
+									icon="pi pi-refresh" ajax="true"
 									disabled="#{!probandRecipientBean.created}"
 									update="probandrecipient_list,probandrecipient_input" />
 								
 							</p:toolbarGroup>
-							<p:separator />
+							<p:divider />
 							<p:toolbarGroup align="right">
 								<ui:include src="../shared/toolbarAjaxStatus.xhtml" />
 							</p:toolbarGroup>

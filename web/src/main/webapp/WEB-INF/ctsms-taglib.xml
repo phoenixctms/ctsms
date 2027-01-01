@@ -1,8 +1,8 @@
 <facelet-taglib
-	xmlns="http://java.sun.com/xml/ns/javaee"
+	xmlns="https://jakarta.ee/xml/ns/jakartaee"
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-	xsi:schemaLocation="http://java.sun.com/xml/ns/javaee http://java.sun.com/xml/ns/javaee/web-facelettaglibrary_2_0.xsd"
-	version="2.0">
+	xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-facelettaglibrary_4_0.xsd"
+	version="4.0">
 	<namespace>http://phoenixctms.org/ctsms-taglib</namespace>
 	<tag>
 		<tag-name>sketchPad</tag-name>
@@ -40,7 +40,7 @@
 			<description><![CDATA[An el expression referring to a server side UIComponent instance in a backing bean.]]></description>
 			<name>binding</name>
 			<required>false</required>
-			<type>javax.faces.component.UIComponent</type>
+			<type>jakarta.faces.component.UIComponent</type>
 		</attribute>
 		<attribute>
 			<description><![CDATA[Name of the client side widget.]]></description>
@@ -126,7 +126,7 @@
 			<description><![CDATA[An el expression referring to a server side UIComponent instance in a backing bean.]]></description>
 			<name>binding</name>
 			<required>false</required>
-			<type>javax.faces.component.UIComponent</type>
+			<type>jakarta.faces.component.UIComponent</type>
 		</attribute>
 		<attribute>
 			<description><![CDATA[Name of the client side widget.]]></description>
@@ -182,7 +182,7 @@
 			<description><![CDATA[An el expression referring to a server side UIComponent instance in a backing bean.]]></description>
 			<name>binding</name>
 			<required>false</required>
-			<type>javax.faces.component.UIComponent</type>
+			<type>jakarta.faces.component.UIComponent</type>
 		</attribute>
 		<attribute>
 			<description><![CDATA[Value of the component.]]></description>
@@ -213,13 +213,13 @@
 			<description><![CDATA[A method expression referring to a method validationg the input.]]></description>
 			<name>validator</name>
 			<required>false</required>
-			<type>javax.faces.validator.Validator</type>
+			<type>jakarta.faces.validator.Validator</type>
 		</attribute>
 		<attribute>
 			<description><![CDATA[A method binding expression referring to a method for handling a valuchangeevent.]]></description>
 			<name>valueChangeListener</name>
 			<required>false</required>
-			<type>javax.faces.event.ValueChangeListener</type>
+			<type>jakarta.faces.event.ValueChangeListener</type>
 		</attribute>
 		<attribute>
 			<description><![CDATA[Message to display when required field validation fails.]]></description>
@@ -294,7 +294,7 @@
 			<description><![CDATA[An el expression referring to a server side UIComponent instance in a backing bean.]]></description>
 			<name>binding</name>
 			<required>false</required>
-			<type>javax.faces.component.UIComponent</type>
+			<type>jakarta.faces.component.UIComponent</type>
 		</attribute>
 		<attribute>
 			<description><![CDATA[Name of the client side widget.]]></description>

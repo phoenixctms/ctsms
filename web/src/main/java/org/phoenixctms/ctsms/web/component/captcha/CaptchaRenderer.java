@@ -18,13 +18,12 @@ package org.phoenixctms.ctsms.web.component.captcha;
 import java.io.IOException;
 import java.util.Map;
 
-import javax.faces.FacesException;
-import javax.faces.application.ResourceDependencies;
-import javax.faces.application.ResourceDependency;
-import javax.faces.component.UIComponent;
-import javax.faces.context.FacesContext;
-import javax.faces.context.ResponseWriter;
-import javax.faces.render.FacesRenderer;
+import jakarta.faces.FacesException;
+import jakarta.faces.application.ResourceDependencies;
+import jakarta.faces.application.ResourceDependency;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.context.ResponseWriter;
+import jakarta.faces.render.FacesRenderer;
 
 import org.phoenixctms.ctsms.web.component.captcha.Captcha.ReCaptchaVersions;
 import org.phoenixctms.ctsms.web.util.DefaultSettings;
@@ -34,20 +33,20 @@ import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.primefaces.renderkit.CoreRenderer;
 
 @ResourceDependencies({
-		@ResourceDependency(library = "primefaces", name = "primefaces.css"),
+		@ResourceDependency(library = "primefaces", name = "components.css"),
 		@ResourceDependency(library = "primefaces", name = "jquery/jquery.js"),
-		@ResourceDependency(library = "primefaces", name = "primefaces.js")
+		@ResourceDependency(library = "primefaces", name = "core.js"),
+		@ResourceDependency(library = "primefaces", name = "components.js")
 })
-@FacesRenderer(componentFamily = "javax.faces.Input", rendererType = "ctsms.Captcha")
-public class CaptchaRenderer extends CoreRenderer {
+@FacesRenderer(componentFamily = "jakarta.faces.Input", rendererType = "ctsms.Captcha")
+public class CaptchaRenderer extends CoreRenderer<Captcha> {
 
 	private final static String CHALLENGE_FIELD = "recaptcha_challenge_field";
 	private final static String RESPONSE_FIELD = "recaptcha_response_field";
 	private final static String TOKEN_FIELD = "g-recaptcha-response";
 
 	@Override
-	public void decode(FacesContext context, UIComponent component) {
-		Captcha captcha = (Captcha) component;
+	public void decode(FacesContext context, Captcha captcha) {
 		Map<String, String> params = context.getExternalContext().getRequestParameterMap();
 		if (ReCaptchaVersions.V1.equals(Captcha.RECAPTCHA_VERSION)) {
 			String challenge = params.get(CHALLENGE_FIELD);
@@ -78,9 +77,8 @@ public class CaptchaRenderer extends CoreRenderer {
 	}
 
 	@Override
-	public void encodeEnd(FacesContext context, UIComponent component) throws IOException {
+	public void encodeEnd(FacesContext context, Captcha captcha) throws IOException {
 		ResponseWriter writer = context.getResponseWriter();
-		Captcha captcha = (Captcha) component;
 		captcha.setRequired(true);
 		String protocol = captcha.isSecure() ? "https" : "http";
 		String publicKey = Settings.getString(SettingCodes.PUBLIC_CAPTCHA_KEY, Bundle.SETTINGS, DefaultSettings.PUBLIC_CAPTCHA_KEY);

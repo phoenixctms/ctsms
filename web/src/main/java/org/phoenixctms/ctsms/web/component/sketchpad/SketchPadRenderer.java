@@ -4,17 +4,17 @@ import java.io.IOException;
 import java.text.MessageFormat;
 import java.util.List;
 
-import javax.el.ValueExpression;
-import javax.faces.application.ResourceDependencies;
-import javax.faces.application.ResourceDependency;
-import javax.faces.component.UIComponent;
-import javax.faces.component.UIInput;
-import javax.faces.context.FacesContext;
-import javax.faces.context.ResponseWriter;
-import javax.faces.convert.Converter;
-import javax.faces.convert.ConverterException;
-import javax.faces.render.FacesRenderer;
-import javax.faces.render.Renderer;
+import jakarta.el.ValueExpression;
+import jakarta.faces.application.ResourceDependencies;
+import jakarta.faces.application.ResourceDependency;
+import jakarta.faces.component.UIComponent;
+import jakarta.faces.component.UIInput;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.context.ResponseWriter;
+import jakarta.faces.convert.Converter;
+import jakarta.faces.convert.ConverterException;
+import jakarta.faces.render.FacesRenderer;
+import jakarta.faces.render.Renderer;
 
 import org.phoenixctms.ctsms.web.util.DefaultSettings;
 import org.phoenixctms.ctsms.web.util.MessageCodes;
@@ -34,7 +34,7 @@ import org.primefaces.component.tooltip.Tooltip;
 		@ResourceDependency(library = "js", name = "sketch.min.js", target = "head"),
 		@ResourceDependency(library = "css", name = "colorPicker.min.css"),
 		@ResourceDependency(library = "css", name = "sketch.min.css") })
-@FacesRenderer(componentFamily = "javax.faces.Input", rendererType = "ctsms.SketchPad")
+@FacesRenderer(componentFamily = "jakarta.faces.Input", rendererType = "ctsms.SketchPad")
 public class SketchPadRenderer extends Renderer {
 
 	private static void endScript(ResponseWriter writer) throws IOException {
@@ -196,12 +196,19 @@ public class SketchPadRenderer extends Renderer {
 			ResponseWriter writer = context.getResponseWriter();
 			writer.startElement("div", null);
 			writer.writeAttribute("id", tooltipId, null);
-			writer.writeAttribute("class", Tooltip.CONTAINER_CLASS, null);
+			writer.writeAttribute("class", Tooltip.CONTAINER_CLASS + " p-tooltip-right", null);
+			writer.writeAttribute("role", "tooltip", null);
+			writer.startElement("div", null);
+			writer.writeAttribute("class", "p-tooltip-arrow", null);
+			writer.endElement("div");
+			writer.startElement("div", null);
+			writer.writeAttribute("class", "p-tooltip-text", null);
 			writer.writeText(tooltipText, null);
+			writer.endElement("div");
 			writer.endElement("div");
 			startScript(writer, tooltipId + "_script");
 			writer.write("$(function() {");
-			writer.write("PrimeFaces.cw('Tooltip','" + "widget_" + tooltipId + "',{");
+			writer.write("PrimeFaces.cw('Tooltip','" + "pf_" + tooltipId + "',{");
 			writer.write("id:'" + tooltipId + "'");
 			writer.write(",target:'" + targetId + "'");
 			writer.write(",showEffect:'fade'");

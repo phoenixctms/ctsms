@@ -3,15 +3,16 @@ package org.phoenixctms.ctsms.web.model.trial;
 import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.Iterator;
 import java.util.Map;
 
-import javax.annotation.PostConstruct;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
-import javax.faces.context.FacesContext;
-import javax.faces.model.SelectItem;
+import jakarta.annotation.PostConstruct;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.ViewScoped;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.model.SelectItem;
 
 import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.AuthorisationException;
@@ -33,19 +34,19 @@ import org.phoenixctms.ctsms.web.util.SettingCodes;
 import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.context.RequestContext;
-import org.primefaces.extensions.event.timeline.TimelineModificationEvent;
-import org.primefaces.extensions.model.timeline.TimelineModel;
+import org.primefaces.PrimeFaces;
+import org.primefaces.event.timeline.TimelineModificationEvent;
+import org.primefaces.model.timeline.TimelineModel;
 
-@ManagedBean
+@Named
 @ViewScoped
 public class TimelineTrialTimelineEventBean extends TimelineEventBeanBase {
 
-	private static org.primefaces.extensions.model.timeline.TimelineEvent createTimelineEventFromOut(TimelineEventOutVO timelineEvent, boolean group) {
-		org.primefaces.extensions.model.timeline.TimelineEvent event = new org.primefaces.extensions.model.timeline.TimelineEvent();
+	private static org.primefaces.model.timeline.TimelineEvent createTimelineEventFromOut(TimelineEventOutVO timelineEvent, boolean group) {
+		org.primefaces.model.timeline.TimelineEvent event = new org.primefaces.model.timeline.TimelineEvent();
 		event.setData(new IDVO(timelineEvent));
-		event.setStartDate(DateUtil.systemDayToClient(timelineEvent.getStart()));
-		event.setEndDate(DateUtil.systemDayToClient(timelineEvent.getStop()));
+		event.setStartDate(DateUtil.toScheduleDate(DateUtil.systemDayToClient(timelineEvent.getStart())));
+		event.setEndDate(DateUtil.toScheduleDate(DateUtil.systemDayToClient(timelineEvent.getStop())));
 		if (group) {
 			setGroup(event, timelineEvent.getTrial());
 		}
@@ -53,11 +54,11 @@ public class TimelineTrialTimelineEventBean extends TimelineEventBeanBase {
 		return event;
 	}
 
-	private static org.primefaces.extensions.model.timeline.TimelineEvent createTimelineEventFromOut(VisitScheduleItemOutVO visitScheduleItem, boolean group) {
-		org.primefaces.extensions.model.timeline.TimelineEvent event = new org.primefaces.extensions.model.timeline.TimelineEvent();
+	private static org.primefaces.model.timeline.TimelineEvent createTimelineEventFromOut(VisitScheduleItemOutVO visitScheduleItem, boolean group) {
+		org.primefaces.model.timeline.TimelineEvent event = new org.primefaces.model.timeline.TimelineEvent();
 		event.setData(new IDVO(visitScheduleItem));
-		event.setStartDate(visitScheduleItem.getStart());
-		event.setEndDate(visitScheduleItem.getStop());
+		event.setStartDate(DateUtil.toScheduleDate(visitScheduleItem.getStart()));
+		event.setEndDate(DateUtil.toScheduleDate(visitScheduleItem.getStop()));
 		if (group) {
 			setGroup(event, visitScheduleItem.getTrial());
 		}
@@ -65,11 +66,11 @@ public class TimelineTrialTimelineEventBean extends TimelineEventBeanBase {
 		return event;
 	}
 
-	private static org.primefaces.extensions.model.timeline.TimelineEvent createTimelineEventFromOut(VisitScheduleAppointmentVO visitScheduleAppointment, boolean group) {
-		org.primefaces.extensions.model.timeline.TimelineEvent event = new org.primefaces.extensions.model.timeline.TimelineEvent();
+	private static org.primefaces.model.timeline.TimelineEvent createTimelineEventFromOut(VisitScheduleAppointmentVO visitScheduleAppointment, boolean group) {
+		org.primefaces.model.timeline.TimelineEvent event = new org.primefaces.model.timeline.TimelineEvent();
 		event.setData(new IDVO(visitScheduleAppointment));
-		event.setStartDate(visitScheduleAppointment.getStart());
-		event.setEndDate(visitScheduleAppointment.getStop());
+		event.setStartDate(DateUtil.toScheduleDate(visitScheduleAppointment.getStart()));
+		event.setEndDate(DateUtil.toScheduleDate(visitScheduleAppointment.getStop()));
 		if (group) {
 			setGroup(event, visitScheduleAppointment.getTrial());
 		}
@@ -77,7 +78,7 @@ public class TimelineTrialTimelineEventBean extends TimelineEventBeanBase {
 		return event;
 	}
 
-	private static void setGroup(org.primefaces.extensions.model.timeline.TimelineEvent event, TrialOutVO trial) {
+	private static void setGroup(org.primefaces.model.timeline.TimelineEvent event, TrialOutVO trial) {
 		event.setGroup(Messages.getMessage(MessageCodes.TIMELINE_TRIAL_GROUP_TITLE,
 				trial.getStatus().getId(),
 				Long.toString(trial.getId()),
@@ -128,10 +129,10 @@ public class TimelineTrialTimelineEventBean extends TimelineEventBeanBase {
 
 	@Override
 	protected void appendRequestContextCallbackArgs(boolean operationSuccess) {
-		RequestContext requestContext = RequestContext.getCurrentInstance();
+		PrimeFaces requestContext = PrimeFaces.current();
 		if (requestContext != null) {
-			requestContext.addCallbackParam(JSValues.AJAX_DIALOG_TITLE_BASE64.toString(), JsUtil.encodeBase64(getTitle(), false));
-			requestContext.addCallbackParam(JSValues.AJAX_OPERATION_SUCCESS.toString(), operationSuccess);
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_DIALOG_TITLE_BASE64.toString(), JsUtil.encodeBase64(getTitle(), false));
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_OPERATION_SUCCESS.toString(), operationSuccess);
 		}
 	}
 
@@ -155,12 +156,12 @@ public class TimelineTrialTimelineEventBean extends TimelineEventBeanBase {
 		return filterVisitTypeId;
 	}
 
-	public Date getRangeEnd() {
-		return rangeEnd;
+	public LocalDateTime getRangeEnd() {
+		return DateUtil.toScheduleDate(rangeEnd);
 	}
 
-	public Date getRangeStart() {
-		return rangeStart;
+	public LocalDateTime getRangeStart() {
+		return DateUtil.toScheduleDate(rangeStart);
 	}
 
 	public Long getStatusId() {
@@ -289,16 +290,16 @@ public class TimelineTrialTimelineEventBean extends TimelineEventBeanBase {
 
 	public void onChange(TimelineModificationEvent e) {
 		// get clone of the TimelineEvent to be changed with new start / end dates
-		org.primefaces.extensions.model.timeline.TimelineEvent trialTimelineEvent = e.getTimelineEvent();
+		org.primefaces.model.timeline.TimelineEvent trialTimelineEvent = e.getTimelineEvent();
 		// update booking in DB..
 		setSelectedTimelineEvent((IDVO) trialTimelineEvent.getData());
-		this.in.setStart(DateUtil.clientDayToSystem(trialTimelineEvent.getStartDate()));
-		this.in.setStop(DateUtil.clientDayToSystem(trialTimelineEvent.getEndDate()));
+		this.in.setStart(DateUtil.clientDayToSystem(DateUtil.fromScheduleDate(trialTimelineEvent.getStartDate())));
+		this.in.setStop(DateUtil.clientDayToSystem(DateUtil.fromScheduleDate(trialTimelineEvent.getEndDate())));
 		this.update();
 	}
 
 	public void onEdit(TimelineModificationEvent e) {
-		org.primefaces.extensions.model.timeline.TimelineEvent trialTimelineEvent = e.getTimelineEvent();
+		org.primefaces.model.timeline.TimelineEvent trialTimelineEvent = e.getTimelineEvent();
 		setSelectedTimelineEvent((IDVO) trialTimelineEvent.getData());
 		appendRequestContextCallbackArgs(true);
 	}

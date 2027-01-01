@@ -6,8 +6,8 @@ import java.util.Iterator;
 import java.util.Locale;
 import java.util.Map;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.model.SelectItem;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.model.SelectItem;
 
 import org.phoenixctms.ctsms.enumeration.TextBundle;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
@@ -23,7 +23,7 @@ import org.phoenixctms.ctsms.web.util.JSValues;
 import org.phoenixctms.ctsms.web.util.MessageCodes;
 import org.phoenixctms.ctsms.web.util.Messages;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.context.RequestContext;
+import org.primefaces.PrimeFaces;
 
 /**
  * A localization (L10n) tab: the editable localization texts of some bundles in one locale, and the keys of the
@@ -150,9 +150,9 @@ public abstract class L10nBeanBase extends ManagedBeanBase {
 
 	@Override
 	protected void appendRequestContextCallbackArgs(boolean operationSuccess) {
-		RequestContext requestContext = RequestContext.getCurrentInstance();
+		PrimeFaces requestContext = PrimeFaces.current();
 		if (requestContext != null) {
-			requestContext.addCallbackParam(JSValues.AJAX_OPERATION_SUCCESS.toString(), operationSuccess);
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_OPERATION_SUCCESS.toString(), operationSuccess);
 		}
 	}
 

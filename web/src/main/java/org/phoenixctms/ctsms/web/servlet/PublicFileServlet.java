@@ -3,9 +3,8 @@ package org.phoenixctms.ctsms.web.servlet;
 import java.io.IOException;
 import java.io.InputStream;
 
-import javax.faces.bean.ManagedBean;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.AuthorisationException;
@@ -15,7 +14,6 @@ import org.phoenixctms.ctsms.vo.MimeTypeVO;
 import org.phoenixctms.ctsms.web.util.GetParamNames;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 
-@ManagedBean
 public class PublicFileServlet extends FileServletBase {
 
 	@Override

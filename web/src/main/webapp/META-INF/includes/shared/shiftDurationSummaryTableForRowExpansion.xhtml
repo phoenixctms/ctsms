@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html
 	xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>shift duration summary table for row expansion</title>
 </h:head>
@@ -38,7 +38,7 @@
 				</h:panelGroup>
 				<h:outputText value=" " />
 				<h:panelGroup>
-					<p:calendar
+					<p:datePicker
 						id="shiftDurationSummaryStartRE"
 						value="#{shiftDurationSummaryModel.startRe}"
 						required="false"
@@ -46,12 +46,14 @@
 						pattern="#{sessionScopeBean.inputDateTimePattern}"
 						yearRange="#{applicationScopeBean.calendarYearRange}"
 						showWeek="true"
-						navigator="true"
+						monthNavigator="true"
 						locale="#{sessionScopeBean.locale}"
-						styleClass="ctsms-calendar-datetime">
+						styleClass="ctsms-calendar-datetime"
+						showTime="true"
+						yearNavigator="true">
 						<f:converter converterId="ctsms.DateTime" />
 						<f:attribute name="timeZone" value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
-					</p:calendar>
+					</p:datePicker>
 					<p:tooltip
 						rendered="#{enableTooltips}"
 						for="shiftDurationSummaryStartRE">
@@ -62,7 +64,7 @@
 				</h:panelGroup>
 				<h:outputText value="#{labels.shift_duration_summary_table_header_2}" />
 				<h:panelGroup>
-					<p:calendar
+					<p:datePicker
 						id="shiftDurationSummaryStopRE"
 						value="#{shiftDurationSummaryModel.stopRe}"
 						required="false"
@@ -70,12 +72,14 @@
 						pattern="#{sessionScopeBean.inputDateTimePattern}"
 						yearRange="#{applicationScopeBean.calendarYearRange}"
 						showWeek="true"
-						navigator="true"
+						monthNavigator="true"
 						locale="#{sessionScopeBean.locale}"
-						styleClass="ctsms-calendar-datetime">
+						styleClass="ctsms-calendar-datetime"
+						showTime="true"
+						yearNavigator="true">
 						<f:converter converterId="ctsms.DateTime" />
 						<f:attribute name="timeZone" value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
-					</p:calendar>
+					</p:datePicker>
 					<p:tooltip
 						rendered="#{enableTooltips}"
 						for="shiftDurationSummaryStopRE">
@@ -88,7 +92,7 @@
 				<p:commandButton
 					title="#{labels.update_shift_summary_button_title}"
 					id="updateShiftDurationSummaryRE"
-					icon="ui-icon-refresh"
+					icon="pi pi-refresh"
 					styleClass="ctsms-list-header-button"
 					type="button"
 					onclick="ajaxRequest('#{namingContainer}:shiftDurationSummaryDataTable:updateShiftDurationSummaryRE','#{namingContainer}:shiftDurationSummaryDataTable:shiftDurationSummaryStartRE,#{namingContainer}:shiftDurationSummaryDataTable:shiftDurationSummaryStopRE','#{namingContainer}:shiftDurationSummaryDataTable')" />

@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html"
-	xmlns:c="http://java.sun.com/jsp/jstl/core">
+	xmlns:h="jakarta.faces.html"
+	xmlns:c="jakarta.tags.core">
 <h:head>
 	<title>admin course participation status entries</title>
 </h:head>
@@ -70,7 +70,7 @@
 							
 							<p:commandButton type="button"
 								title="#{labels.open_table_columns_dialog_button_label}"
-								icon="ui-icon ui-icon-wrench"
+								icon="pi pi-wrench"
 								styleClass="ctsms-list-header-button"
 								onclick="courseParticipationStatusTableColumnsDialog.show()" />
 						</h:panelGrid>							
@@ -100,8 +100,8 @@
 						</ui:include>
 					</p:column>
 					<p:column sortBy="#{statusEntry.vo.status}"
-						filterBy="#{statusEntry.vo.status.id}"
-						filterOptions="#{sessionScopeBean.filterCourseParticipationStatusTypes}">
+						filterBy="#{statusEntry.vo.status.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterCourseParticipationStatusTypes}" /></p:selectOneMenu></f:facet>
 						<f:facet name="header">
 							<h:outputText
 								value="#{courselabels.admin_course_participation_status_courseparticipationstatus_list_status_type_column}" />
@@ -118,8 +118,8 @@
 						</ui:include>
 					</p:column>
 					<p:column sortBy="#{statusEntry.vo.cvSection}"
-						filterBy="#{statusEntry.vo.cvSection.id}"
-						filterOptions="#{sessionScopeBean.filterCvSections}">
+						filterBy="#{statusEntry.vo.cvSection.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterCvSections}" /></p:selectOneMenu></f:facet>
 						<f:facet name="header">
 							<h:outputText
 								value="#{courselabels.admin_course_participation_status_courseparticipationstatus_list_cv_section_name_column}" />
@@ -137,8 +137,8 @@
 						</ui:include>
 					</p:column>
 					<p:column sortBy="#{statusEntry.vo.showTrainingRecord}"
-						filterBy="#{statusEntry.vo.showTrainingRecord}"
-						filterOptions="#{sessionScopeBean.filterBooleans}">
+						filterBy="#{statusEntry.vo.showTrainingRecord}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 						<f:facet name="header">
 							<h:outputText
 								value="#{courselabels.admin_course_participation_status_courseparticipationstatus_list_show_training_record_column}" />
@@ -148,8 +148,8 @@
 						</ui:include>
 					</p:column>	
 					<p:column sortBy="#{statusEntry.vo.trainingRecordSection}"
-						filterBy="#{statusEntry.vo.trainingRecordSection.id}"
-						filterOptions="#{sessionScopeBean.filterTrainingRecordSections}">
+						filterBy="#{statusEntry.vo.trainingRecordSection.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterTrainingRecordSections}" /></p:selectOneMenu></f:facet>
 						<f:facet name="header">
 							<h:outputText
 								value="#{courselabels.admin_course_participation_status_courseparticipationstatus_list_training_record_section_name_column}" />
@@ -220,13 +220,13 @@
 					<p:column style="width:64px;white-space:nowrap;">
 						<p:commandButton immediate="true" ajax="false"
 							title="#{courselabels.open_course_certificate_button_label}"
-							icon="ui-icon ui-icon-pdf">
+							icon="pi pi-file-pdf">
 							<p:fileDownload
 								value="#{adminCourseParticipationStatusBean.getCourseCertificatePdfStreamedContent(statusEntry.vo)}" />
 						</p:commandButton>
 						<p:commandButton type="button"
 							title="#{labels.open_staff_button_label}"
-							icon="ui-icon ui-icon-extlink"
+							icon="pi pi-external-link"
 							onclick="openStaff(#{statusEntry.vo.staff.id})" />
 					</p:column>
 					<p:rowExpansion rendered="#{adminCourseParticipationStatusBean.showCollisions}">
@@ -318,10 +318,10 @@
 						styleClass="ctsms-sidepanel ctsms-panel-maxheight">
 						<f:facet name="header">
 							<h:panelGroup>
-								<a href="#" class="ui-panel-titlebar-icon ui-corner-all ui-state-default ctsms-sidepanel-toggler"
+								<a href="#" class="p-panel-titlebar-icon p-corner-all p-state-default ctsms-sidepanel-toggler"
 									title="#{labels.bulk_creation_label}"><span
-									class="ui-icon ui-icon-triangle-1-w ctsms-sidepanel-collapse-icon">&#160;</span><span
-									class="ui-icon ui-icon-triangle-1-e ctsms-sidepanel-expand-icon">&#160;</span></a>
+									class="pi pi-caret-left ctsms-sidepanel-collapse-icon">&#160;</span><span
+									class="pi pi-caret-right ctsms-sidepanel-expand-icon">&#160;</span></a>
 								<h:outputText value="#{labels.bulk_creation_label}" />
 							</h:panelGroup>
 						</f:facet>
@@ -333,19 +333,19 @@
 								<h:outputText
 									value="#{adminCourseParticipationStatusBean.staffMultiPicker.count} #{courselabels.participants_picked_label}" />
 								<p:commandButton title="#{labels.multipick_staff_button_label}"
-									icon="ui-icon ui-icon-cart" type="button"
+									icon="pi pi-shopping-cart" type="button"
 									onclick="openStaffMultiPicker(':tabView:admincourseparticipationstatus_form:lastPickedStaffIds','addStaffIDs')" />
 								<p:commandButton process="@this"
 									title="#{labels.multipick_clear_all_button_label}"
 									actionListener="#{adminCourseParticipationStatusBean.staffMultiPicker.clear}"
-									icon="ui-icon ui-icon-close" ajax="true"
+									icon="pi pi-times" ajax="true"
 									disabled="#{!adminCourseParticipationStatusBean.staffMultiPicker.isEnabled}"
 									update="courseparticipationstatus_bulkadd" />
 								<h:inputHidden id="lastPickedStaffIds" required="false"
 									value="#{adminCourseParticipationStatusBean.staffMultiPicker.ids}">
 								</h:inputHidden>
 							</h:panelGrid>
-							<p:dataList type="#{multiPickerDataListsType}"
+							<p:dataView
 								rows="#{multiPickerDataListsRows}"
 								paginator="#{multiPickerDataListsPaginator}"
 								paginatorTemplate="#{multiPickerDataListsPaginatorTemplate}"
@@ -355,39 +355,40 @@
 								paginatorAlwaysVisible="#{multiPickerDataListsPaginatorAlwaysVisible}"
 								id="staff_selection" var="staff"
 								styleClass="ctsms-admincourseparticipationstatus-staffpicker-list"
-								value="#{adminCourseParticipationStatusBean.staffMultiPicker.selection}">
-								<f:facet name="description">
+								value="#{adminCourseParticipationStatusBean.staffMultiPicker.selection}"
+								layout="list"><p:dataViewListItem>
+								<h:panelGroup layout="block" styleClass="ctsms-datalist-description">
 									<h:outputText value="" />
-								</f:facet>
-								<p:column>
+								</h:panelGroup>
+								<h:panelGroup styleClass="ctsms-datalist-column">
 									<h:outputText value="#{staff.rowPosition}." />
-								</p:column>
-								<p:column>
+								</h:panelGroup>
+								<h:panelGroup styleClass="ctsms-datalist-column">
 									<h:outputText value=" " />
-								</p:column>
-								<p:column style="width:32px;">
+								</h:panelGroup>
+								<h:panelGroup styleClass="ctsms-datalist-column" style="width:32px;">
 									<p:commandButton type="button"
 										title="#{labels.open_staff_button_label}"
-										icon="ui-icon ui-icon-extlink"
+										icon="pi pi-external-link"
 										onclick="openStaff(#{staff.vo.id})" />
-								</p:column>
-								<p:column style="width:32px;">
+								</h:panelGroup>
+								<h:panelGroup styleClass="ctsms-datalist-column" style="width:32px;">
 									<p:commandButton process="@this"
 										title="#{labels.multipick_clear_button_label}"
 										actionListener="#{adminCourseParticipationStatusBean.staffMultiPicker.removeId(staff.vo.id)}"
-										icon="ui-icon ui-icon-close"
+										icon="pi pi-times"
 										update=":tabView:admincourseparticipationstatus_form:courseparticipationstatus_bulkadd" />
-								</p:column>
-								<p:column>
+								</h:panelGroup>
+								<h:panelGroup styleClass="ctsms-datalist-column">
 									<h:outputText value=" " />
-								</p:column>
-								<p:column>
+								</h:panelGroup>
+								<h:panelGroup styleClass="ctsms-datalist-column">
 									<h:outputText
 									    styleClass="#{staff.vo.deferredDelete ? 'ctsms-strikethrough' : ''}"
 										value="#{applicationScopeBean.escapeHtml(staff.vo.name)}"
 										escape="false" />
-								</p:column>
-							</p:dataList>
+								</h:panelGroup>
+							</p:dataViewListItem></p:dataView>
 							<p:messages />
 							<p:toolbar>
 								<p:toolbarGroup align="right">
@@ -395,7 +396,7 @@
 										value="#{labels.add_button_label}"
 										actionListener="#{adminCourseParticipationStatusBean.addBulk}"
 										oncomplete="handleUpdateCourseTabTitles(xhr, status, args)"
-										icon="ui-icon ui-icon-plusthick" ajax="true"
+										icon="pi pi-plus" ajax="true"
 										disabled="#{!adminCourseParticipationStatusBean.staffBulkCreateable}"
 										update="courseparticipationstatus_list,courseparticipationstatus_bulkadd" />
 								</p:toolbarGroup>
@@ -424,18 +425,18 @@
 										<p:commandButton id="participationStaffName"
 											value="#{applicationScopeBean.clipStringPicker(adminCourseParticipationStatusBean.staffName)}"
 											title="#{courselabels.admin_course_participation_status_staff_tooltip}#{labels.open_staff_button_label}"
-											styleClass="ctsms-picker" icon="ui-icon ui-icon-extlink"
+											styleClass="ctsms-picker" icon="pi pi-external-link"
 											type="button"
 											onclick="openPickedStaff(':tabView:admincourseparticipationstatus_form:participationStaff')" />
 									</h:panelGroup>
 									<p:commandButton title="#{labels.pick_staff_button_label}"
-										icon="ui-icon ui-icon-search" type="button"
+										icon="pi pi-search" type="button"
 										onclick="openStaffPickerAjax(':tabView:admincourseparticipationstatus_form:participationStaff',':tabView:admincourseparticipationstatus_form:participationStaffName')" />
 									<p:commandButton title="#{labels.clear_staff_button_label}"
-										icon="ui-icon ui-icon-close" type="button"
+										icon="pi pi-times" type="button"
 										onclick="clearIDAjax(':tabView:admincourseparticipationstatus_form:participationStaff',':tabView:admincourseparticipationstatus_form:participationStaffName','#{applicationScopeBean.noStaffPickedMessage}')" />
 									<p:commandButton title="#{messages.create_new_staff}"
-										icon="ui-icon ui-icon-plusthick" type="button"
+										icon="pi pi-plus" type="button"
 										onclick="openNewStaff()" />
 								</h:panelGrid>
 								<p:message for="participationStaff" />
@@ -647,12 +648,10 @@
 								<p:fileUpload
 									rendered="#{adminCourseParticipationStatusBean.createable or adminCourseParticipationStatusBean.editable}"
 									id="fileupload"
-									fileUploadListener="#{adminCourseParticipationStatusBean.handleFileUpload}" mode="advanced"
+									listener="#{adminCourseParticipationStatusBean.handleFileUpload}" mode="advanced"
 									update="clearfilebutton,filelink,messages" multiple="false"
 									auto="true" label="#{labels.choose_file_button_label}"
-									styleClass="ctsms-upload-control"
-									sizeLimit="#{adminCourseParticipationStatusBean.getUploadSizeLimit()}"
-									allowTypes="#{adminCourseParticipationStatusBean.allowTypes}" />
+									styleClass="ctsms-upload-control"><p:validateFile sizeLimit="#{adminCourseParticipationStatusBean.getUploadSizeLimit()}" allowTypes="#{adminCourseParticipationStatusBean.allowTypes}" /></p:fileUpload>
 							</h:panelGrid>
 							<p:messages id="messages"/>
 							<p:toolbar>
@@ -660,26 +659,26 @@
 									<h:outputText styleClass="ctsms-toolbar-text"
 										value="#{adminCourseParticipationStatusBean.created ? adminCourseParticipationStatusBean.modifiedAnnotation : ''}" />
 								</p:toolbarGroup>
-								<p:separator />
+								<p:divider />
 								<p:toolbarGroup align="right">
 									<p:commandButton process="@this" id="clearfilebutton"
 										value="#{courselabels.clear_course_participation_file_label}"
 										actionListener="#{adminCourseParticipationStatusBean.clearFile}"
-										icon="ui-icon ui-icon-close" ajax="true"
+										icon="pi pi-times" ajax="true"
 										disabled="#{(!adminCourseParticipationStatusBean.createable and !adminCourseParticipationStatusBean.editable) or !adminCourseParticipationStatusBean.hasFile}"
 										update="filelink,fileupload,messages,clearfilebutton" />
 									<p:commandButton process="@this"
 										title="#{labels.reset_button_label}"
 										actionListener="#{adminCourseParticipationStatusBean.reset}"
 										oncomplete="handleUpdateCourseTabTitles(xhr, status, args)"
-										icon="ui-icon ui-icon-close" ajax="true" disabled="false"
+										icon="pi pi-times" ajax="true" disabled="false"
 										update="courseparticipationstatus_list,courseparticipationstatus_input" />
 									<p:commandButton
 										process="@this,courseparticipationstatus_input" id="add"
 										value="#{labels.add_button_label}"
 										actionListener="#{adminCourseParticipationStatusBean.add}"
 										oncomplete="handleUpdateCourseTabTitles(xhr, status, args)"
-										icon="ui-icon ui-icon-plusthick" ajax="true"
+										icon="pi pi-plus" ajax="true"
 										disabled="#{!adminCourseParticipationStatusBean.createable}"
 										update="courseparticipationstatus_list,courseparticipationstatus_input" />
 									<p:commandButton
@@ -687,39 +686,39 @@
 										value="#{labels.update_button_label}"
 										actionListener="#{adminCourseParticipationStatusBean.update}"
 										oncomplete="handleUpdateCourseTabTitles(xhr, status, args)"
-										icon="ui-icon ui-icon-disk" ajax="true"
+										icon="pi pi-save" ajax="true"
 										disabled="#{!adminCourseParticipationStatusBean.editable}"
 										update="courseparticipationstatus_list,courseparticipationstatus_input" />
 									<p:commandButton process="@this"
 										value="#{labels.delete_button_label}"
 										actionListener="#{adminCourseParticipationStatusBean.delete}"
 										oncomplete="handleUpdateCourseTabTitles(xhr, status, args)"
-										icon="ui-icon ui-icon-trash" ajax="true"
+										icon="pi pi-trash" ajax="true"
 										disabled="#{!adminCourseParticipationStatusBean.removable}"
 										update="courseparticipationstatus_list,courseparticipationstatus_input" />
 									<p:commandButton process="@this"
 										title="#{labels.load_button_label}"
 										actionListener="#{adminCourseParticipationStatusBean.load}"
 										oncomplete="handleUpdateCourseTabTitles(xhr, status, args)"
-										icon="ui-icon-refresh" ajax="true"
+										icon="pi pi-refresh" ajax="true"
 										disabled="#{!adminCourseParticipationStatusBean.created}"
 										update="courseparticipationstatus_list,courseparticipationstatus_input" />
 									<p:commandButton immediate="true" ajax="false"
 										value="#{courselabels.open_course_participant_list_button_label}"
-										icon="ui-icon ui-icon-pdf">
+										icon="pi pi-file-pdf">
 										<p:fileDownload
 											value="#{adminCourseParticipationStatusBean.courseParticipantListPdfStreamedContent}" />
 									</p:commandButton>
 									<p:commandButton immediate="true" ajax="false"
 										value="#{courselabels.open_course_certificates_button_label}"
-										icon="ui-icon ui-icon-pdf">
+										icon="pi pi-file-pdf">
 										<p:fileDownload
 											value="#{adminCourseParticipationStatusBean.courseCertificatesPdfStreamedContent}" />
 									</p:commandButton>
 									<p:splitButton immediate="true" ajax="false"
 										disabled="#{!adminCourseParticipationStatusBean.person}"
 										value="#{adminCourseParticipationStatusBean.getTrainingRecordPdfButtonLabel(false,false)}"
-										icon="ui-icon ui-icon-pdf">
+										icon="pi pi-file-pdf">
 										<p:fileDownload
 											value="#{adminCourseParticipationStatusBean.getTrainingRecordPdfStreamedContent(false,false)}" />
 										
@@ -764,7 +763,7 @@
 										</c:forEach>
 									</p:splitButton>									
 								</p:toolbarGroup>
-								<p:separator />
+								<p:divider />
 								<p:toolbarGroup align="right">
 									<ui:include src="../shared/toolbarAjaxStatus.xhtml" />
 								</p:toolbarGroup>
@@ -773,7 +772,7 @@
 					</p:panel>
 				</h:panelGrid>
 			</h:panelGrid>
-			<p:confirmDialog appendToBody="false" severity="info"
+			<p:confirmDialog appendTo="@(body)" severity="info"
 				widgetVar="courseParticipationStatusEntryCvSectionShowCvPresetOverrideConfirmation">
 				<f:facet name="message">
 					<h:outputText
@@ -787,7 +786,7 @@
 					onclick="setCourseParticipationStatusEntryCvSectionShowCv(false)"
 					type="button" />
 			</p:confirmDialog>
-			<p:confirmDialog appendToBody="false" severity="info"
+			<p:confirmDialog appendTo="@(body)" severity="info"
 				widgetVar="courseParticipationStatusEntryTrainingRecordSectionShowTrainingRecordPresetOverrideConfirmation">
 				<f:facet name="message">
 					<h:outputText

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>hyperlinks</title>
 </h:head>
@@ -44,8 +44,8 @@
 					<h:outputText value="#{hyperlink.vo.id}" />
 				</p:column>
 				<p:column sortBy="#{hyperlink.vo.category}"
-					filterBy="#{hyperlink.vo.category.id}"
-					filterOptions="#{hyperlinkBean.filterCategories}">
+					filterBy="#{hyperlink.vo.category.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{hyperlinkBean.filterCategories}" /></p:selectOneMenu></f:facet>
 					<f:facet name="header">
 						<h:outputText
 							value="#{labels.hyperlink_hyperlink_list_category_column}" />
@@ -74,8 +74,8 @@
 						value="#{hyperlink.vo.url}" />  -->
 				</p:column>
 				<p:column rendered="#{hyperlinkBean.approval}"
-					sortBy="#{hyperlink.vo.active}" filterBy="#{hyperlink.vo.active}"
-					filterOptions="#{sessionScopeBean.filterBooleans}">
+					sortBy="#{hyperlink.vo.active}" filterBy="#{hyperlink.vo.active}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 					<f:facet name="header">
 						<h:outputText
 							value="#{labels.hyperlink_hyperlink_list_active_column}" />
@@ -189,7 +189,6 @@
 								minQueryLength="#{autoCompleteMinQueryLengthDepartment}"
 								maxResults="#{autoCompleteMaxResultsDepartment}"
 								queryDelay="#{autoCompleteQueryDelayDepartment}"
-								global="#{autoCompleteGlobalDepartment}"
 								scrollHeight="#{autoCompleteScrollHeightDepartment}"
 								completeMethod="#{hyperlinkBean.completeDepartment}"
 								multiple="true" var="department" itemValue="#{department}"
@@ -219,44 +218,44 @@
 							<h:outputText styleClass="ctsms-toolbar-text"
 								value="#{hyperlinkBean.created ? hyperlinkBean.modifiedAnnotation : ''}" />
 						</p:toolbarGroup>
-						<p:separator />
+						<p:divider />
 						<p:toolbarGroup align="right">
 							<p:commandButton process="@this"
 								value="#{labels.reset_button_label}"
 								actionListener="#{hyperlinkBean.reset}"
 								oncomplete="#{jsUpdateTabTitles}(xhr, status, args)"
-								icon="ui-icon ui-icon-close" ajax="true" disabled="false"
+								icon="pi pi-times" ajax="true" disabled="false"
 								update="hyperlink_list,hyperlink_input" />
 							<p:commandButton process="@this,hyperlink_input"
 								id="addHyperlink" value="#{labels.add_button_label}"
 								actionListener="#{hyperlinkBean.add}"
 								oncomplete="#{jsUpdateTabTitles}(xhr, status, args)"
-								icon="ui-icon ui-icon-plusthick" ajax="true"
+								icon="pi pi-plus" ajax="true"
 								disabled="#{!hyperlinkBean.createable}"
 								update="hyperlink_list,hyperlink_input" />
 							<p:commandButton process="@this,hyperlink_input"
 								id="updateHyperlink" value="#{labels.update_button_label}"
 								actionListener="#{hyperlinkBean.update}"
 								oncomplete="#{jsUpdateTabTitles}(xhr, status, args)"
-								icon="ui-icon ui-icon-disk" ajax="true"
+								icon="pi pi-save" ajax="true"
 								disabled="#{!hyperlinkBean.editable}"
 								update="hyperlink_list,hyperlink_input" />
 							<p:commandButton process="@this"
 								value="#{labels.delete_button_label}"
 								actionListener="#{hyperlinkBean.delete}"
 								oncomplete="#{jsUpdateTabTitles}(xhr, status, args)"
-								icon="ui-icon ui-icon-trash" ajax="true"
+								icon="pi pi-trash" ajax="true"
 								disabled="#{!hyperlinkBean.removable}"
 								update="hyperlink_list,hyperlink_input" />
 							<p:commandButton process="@this"
 								value="#{labels.load_button_label}"
 								actionListener="#{hyperlinkBean.load}"
 								oncomplete="#{jsUpdateTabTitles}(xhr, status, args)"
-								icon="ui-icon-refresh" ajax="true"
+								icon="pi pi-refresh" ajax="true"
 								disabled="#{!hyperlinkBean.created}"
 								update="hyperlink_list,hyperlink_input" />
 						</p:toolbarGroup>
-						<p:separator />
+						<p:divider />
 						<p:toolbarGroup align="right">
 							<ui:include src="toolbarAjaxStatus.xhtml" />
 						</p:toolbarGroup>
@@ -264,7 +263,7 @@
 				</h:panelGrid>
 			</p:panel>
 		</h:panelGrid>
-		<p:confirmDialog appendToBody="false" severity="info"
+		<p:confirmDialog appendTo="@(body)" severity="info"
 			widgetVar="hyperlinkTitlePresetOverrideConfirmation">
 			<f:facet name="message">
 				<h:outputText

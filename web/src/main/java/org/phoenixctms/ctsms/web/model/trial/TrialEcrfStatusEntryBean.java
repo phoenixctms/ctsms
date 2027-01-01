@@ -1,8 +1,8 @@
 package org.phoenixctms.ctsms.web.model.trial;
 
-import javax.annotation.PostConstruct;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
+import jakarta.annotation.PostConstruct;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.ViewScoped;
 
 import org.phoenixctms.ctsms.vo.TrialOutVO;
 import org.phoenixctms.ctsms.web.model.shared.EcrfStatusEntryBeanBase;
@@ -15,9 +15,9 @@ import org.phoenixctms.ctsms.web.util.SettingCodes;
 import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.context.RequestContext;
+import org.primefaces.PrimeFaces;
 
-@ManagedBean
+@Named
 @ViewScoped
 public class TrialEcrfStatusEntryBean extends EcrfStatusEntryBeanBase {
 
@@ -30,7 +30,7 @@ public class TrialEcrfStatusEntryBean extends EcrfStatusEntryBeanBase {
 
 	@Override
 	protected void appendRequestContextCallbackArgs(boolean operationSuccess) {
-		RequestContext requestContext = null;
+		PrimeFaces requestContext = null;
 		if (operationSuccess && probandListEntry != null) {
 			WebUtil.appendRequestContextCallbackTabTitleArgs(requestContext,
 					JSValues.AJAX_ECRF_FIELD_STATUS_TAB_TITLE_BASE64,

@@ -435,8 +435,8 @@ var Sketch = Sketch || {};
 
 			});
 			// the plugin appends its palette to the body: give it the theme's look (colorPicker.css keeps only the sizes)
-			jQuery(".colorPicker-palette").not(".ui-widget").addClass("ui-widget ui-widget-content ui-corner-all ui-shadow")
-				.find(".colorPicker_hexWrap input").addClass("ui-inputfield ui-inputtext ui-widget ui-state-default ui-corner-all");
+			jQuery(".colorPicker-palette").not(".p-component").addClass("p-component p-component-content p-corner-all p-shadow")
+				.find(".colorPicker_hexWrap input").addClass("p-inputfield p-inputtext p-component p-state-default p-corner-all");
 
 			colorPicker.change(function() {
 				pen.color(colorPicker.val());

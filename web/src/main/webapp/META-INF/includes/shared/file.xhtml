@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>files</title>
 </h:head>
@@ -39,7 +39,6 @@
 								maxResults="#{autoCompleteMaxResultsLogicalPath}"
 								queryDelay="#{autoCompleteQueryDelayLogicalPath}"
 								dropdown="#{autoCompleteDropdownLogicalPath}"
-								global="#{autoCompleteGlobalLogicalPath}"
 								scrollHeight="#{autoCompleteScrollHeightLogicalPath}"
 								completeMethod="#{fileBean.completeLogicalPathFilter}">
 								<p:ajax listener="#{fileBean.handleLogicalPathFilterSelect}"
@@ -105,7 +104,7 @@
 							value="#{labels.file_active_filter_label}" />
 						<h:panelGroup rendered="#{fileBean.approval}" >
 							<p:selectOneRadio id="active_filter" layout="lineDirection"
-								styleClass="ui-widget-content ui-corner-all"
+								styleClass="p-component-content p-corner-all"
 								value="#{fileBean.activeFilter}">
 								<f:selectItem
 									itemLabel="#{labels.file_active_filter_all_option_label}"
@@ -130,7 +129,7 @@
 							value="#{labels.file_public_filter_label}" />
 						<h:panelGroup>
 							<p:selectOneRadio id="public_filter" layout="lineDirection"
-								styleClass="ui-widget-content ui-corner-all"
+								styleClass="p-component-content p-corner-all"
 								value="#{fileBean.publicFilter}">
 								<f:selectItem
 									itemLabel="#{labels.file_public_filter_all_option_label}"
@@ -155,7 +154,7 @@
 
 						<p:commandButton immediate="true" ajax="false"
 							title="#{labels.open_aggregated_pdf_files_button_title}"
-							icon="ui-icon ui-icon-pdf">
+							icon="pi pi-file-pdf">
 							<p:fileDownload
 								value="#{fileBean.aggregatedPdfFilesStreamedContent}" />
 						</p:commandButton>
@@ -164,7 +163,7 @@
 							title="#{labels.delete_files_button_title}"
 							onclick="deleteFilesConfirmation.show();"
 							disabled="#{!fileBean.bulkRemovable}"
-							icon="ui-icon ui-icon-trash" type="button" />
+							icon="pi pi-trash" type="button" />
 					</h:panelGrid>
 					<p:treeTable styleClass="ctsms-filetreetable" id="file_treetable"
 						rendered="#{!fileBean.dynamic}" value="#{fileBean.fileRoot}"
@@ -307,7 +306,6 @@
 									maxResults="#{autoCompleteMaxResultsLogicalPath}"
 									queryDelay="#{autoCompleteQueryDelayLogicalPath}"
 									dropdown="#{autoCompleteDropdownLogicalPath}"
-									global="#{autoCompleteGlobalLogicalPath}"
 									scrollHeight="#{autoCompleteScrollHeightLogicalPath}"
 									completeMethod="#{fileBean.completeLogicalPath}">
 									<p:ajax listener="#{fileBean.handleLogicalPathSelect}"
@@ -357,7 +355,6 @@
 									minQueryLength="#{autoCompleteMinQueryLengthDepartment}"
 									maxResults="#{autoCompleteMaxResultsDepartment}"
 									queryDelay="#{autoCompleteQueryDelayDepartment}"
-									global="#{autoCompleteGlobalDepartment}"
 									scrollHeight="#{autoCompleteScrollHeightDepartment}"
 									completeMethod="#{fileBean.completeDepartment}" multiple="true"
 									var="department" itemValue="#{department}"
@@ -398,7 +395,7 @@
 								value="#{labels.file_public_link_signup_label}" />
 							<h:panelGroup rendered="#{fileBean.created and not empty fileBean.publicFileSignupUrl}">
 								<h:outputLink
-									styleClass="#{fileBean.out.publicFile ? '' : 'ui-state-disabled'}"
+									styleClass="#{fileBean.out.publicFile ? '' : 'p-state-disabled'}"
 									id="publicfilelinksignup"
 									disabled="#{not fileBean.out.publicFile}"
 									value="#{fileBean.publicFileSignupUrl}" target="_blank">
@@ -418,7 +415,7 @@
 								for="publicfilelink" value="#{labels.file_public_link_label}" />
 							<h:panelGroup rendered="#{fileBean.created and not fileBean.useFileEncryption}">
 								<h:outputLink
-									styleClass="#{fileBean.out.publicFile ? '' : 'ui-state-disabled'}"
+									styleClass="#{fileBean.out.publicFile ? '' : 'p-state-disabled'}"
 									id="publicfilelink"
 									disabled="#{not fileBean.out.publicFile}"
 									value="#{fileBean.publicFileUrl}" target="_blank">
@@ -494,13 +491,13 @@
 						<p:commandButton process="@this"
 							actionListener="#{fileBean.reset}"
 							oncomplete="#{jsUpdateTabTitles}(xhr, status, args)"
-							icon="ui-icon ui-icon-close" title="#{labels.reset_button_label}"
+							icon="pi pi-times" title="#{labels.reset_button_label}"
 							ajax="true" disabled="false"
 							update="file_filters,file_treetable,file_tree,file_inputs,messages,toolbar" />
 						<p:commandButton process="@this,file_inputs"
 							actionListener="#{fileBean.add}"
 							oncomplete="#{jsUpdateTabTitles}(xhr, status, args)"
-							icon="ui-icon ui-icon-plusthick"
+							icon="pi pi-plus"
 							title="#{labels.add_button_label}" ajax="true"
 							disabled="#{!fileBean.createable}"
 							update="file_filters,file_treetable,file_tree,file_inputs,messages,toolbar" />
@@ -509,7 +506,7 @@
 							value="#{labels.update_file_metadata_button_label}"
 							actionListener="#{fileBean.update}"
 							oncomplete="#{jsUpdateTabTitles}(xhr, status, args)"
-							icon="ui-icon ui-icon-disk"
+							icon="pi pi-save"
 							title="#{labels.update_file_metadata_button_title}" ajax="true"
 							disabled="#{!fileBean.editable}"
 							update="file_filters,file_treetable,file_tree,file_inputs,messages,toolbar" />
@@ -518,37 +515,35 @@
 							actionListener="#{fileBean.updateFile}"
 							oncomplete="#{jsUpdateTabTitles}(xhr, status, args)"
 							title="#{labels.update_file_button_title}"
-							icon="ui-icon ui-icon-disk" ajax="true"
+							icon="pi pi-save" ajax="true"
 							disabled="#{!fileBean.fileUpdateEnabled}"
 							update="file_filters,file_treetable,file_tree,file_inputs,messages,toolbar" />
 						<p:commandButton process="@this"
 							actionListener="#{fileBean.delete}"
 							oncomplete="#{jsUpdateTabTitles}(xhr, status, args)"
-							icon="ui-icon ui-icon-trash"
+							icon="pi pi-trash"
 							title="#{labels.delete_button_label}" ajax="true"
 							disabled="#{!fileBean.removable}"
 							update="file_filters,file_treetable,file_tree,file_inputs,messages,toolbar" />
 						<p:commandButton process="@this" actionListener="#{fileBean.load}"
 							oncomplete="#{jsUpdateTabTitles}(xhr, status, args)"
-							icon="ui-icon-refresh" title="#{labels.reload_button_label}"
+							icon="pi pi-refresh" title="#{labels.reload_button_label}"
 							ajax="true" disabled="#{!fileBean.created}"
 							update="file_filters,file_treetable,file_tree,file_inputs,messages,toolbar" />
 					</p:toolbarGroup>
-					<p:separator />
+					<p:divider />
 					<p:toolbarGroup align="right">
 						<ui:include src="toolbarAjaxStatus.xhtml" />
 					</p:toolbarGroup>
 				</p:toolbar>
 				<p:fileUpload rendered="#{fileBean.inputVisible}" id="fileUpload"
-					fileUploadListener="#{fileBean.handleFileUpload}" mode="advanced"
+					listener="#{fileBean.handleFileUpload}" mode="advanced"
 					update="messages" oncomplete="uploadComplete()" multiple="true"
 					auto="true" label="#{labels.choose_file_button_label}"
-					styleClass="#{fileBean.useFileEncryption ? 'ctsms-upload-control-encryption' : (markUnEncrypted ? 'ctsms-upload-control-noencryption' : 'ctsms-upload-control')}"
-					sizeLimit="#{fileBean.getUploadSizeLimit()}"
-					allowTypes="#{fileBean.allowTypes}" />
+					styleClass="#{fileBean.useFileEncryption ? 'ctsms-upload-control-encryption' : (markUnEncrypted ? 'ctsms-upload-control-noencryption' : 'ctsms-upload-control')}"><p:validateFile sizeLimit="#{fileBean.getUploadSizeLimit()}" allowTypes="#{fileBean.allowTypes}" /></p:fileUpload>
 			</h:panelGrid>
 		</h:panelGrid>
-		<p:confirmDialog appendToBody="false" severity="alert"
+		<p:confirmDialog appendTo="@(body)" severity="alert"
 			widgetVar="deleteFilesConfirmation">
 			<f:facet name="message">
 				<h:outputText
@@ -560,7 +555,7 @@
 				actionListener="#{fileBean.deleteBulk}"
 				onstart="deleteFilesConfirmation.hide();"
 				oncomplete="#{jsUpdateTabTitles}(xhr, status, args)"
-				icon="ui-icon ui-icon-trash" ajax="true"
+				icon="pi pi-trash" ajax="true"
 				update="#{namingContainer}:file_filters,#{namingContainer}:file_treetable,#{namingContainer}:file_tree,#{namingContainer}:file_inputs,#{namingContainer}:messages,#{namingContainer}:toolbar" />
 
 			<p:commandButton value="#{labels.no_button_label}"

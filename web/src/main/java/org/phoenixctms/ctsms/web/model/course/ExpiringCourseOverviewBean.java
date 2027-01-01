@@ -2,9 +2,9 @@ package org.phoenixctms.ctsms.web.model.course;
 
 import java.util.Date;
 
-import javax.annotation.PostConstruct;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
+import jakarta.annotation.PostConstruct;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.ViewScoped;
 
 import org.phoenixctms.ctsms.enumeration.VariablePeriod;
 import org.phoenixctms.ctsms.vo.CourseOutVO;
@@ -18,7 +18,7 @@ import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 
-@ManagedBean
+@Named
 @ViewScoped
 public class ExpiringCourseOverviewBean extends ManagedBeanBase implements VariablePeriodSelectorListener {
 

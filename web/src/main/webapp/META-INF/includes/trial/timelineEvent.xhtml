@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>timeline events</title>
 </h:head>
@@ -46,7 +46,7 @@
 							</h:panelGroup>
 							<p:commandButton type="button"
 								title="#{labels.open_table_columns_dialog_button_label}"
-								icon="ui-icon ui-icon-wrench"
+								icon="pi pi-wrench"
 								styleClass="ctsms-list-header-button"
 								onclick="timelineEventTableColumnsDialog.show()" />
 						</h:panelGrid>
@@ -59,8 +59,8 @@
 						<h:outputText value="#{timelineEvent.vo.id}" />
 					</p:column>
 					<p:column sortBy="#{timelineEvent.vo.type}"
-						filterBy="#{timelineEvent.vo.type.id}"
-						filterOptions="#{sessionScopeBean.filterTimelineEventTypes}">
+						filterBy="#{timelineEvent.vo.type.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterTimelineEventTypes}" /></p:selectOneMenu></f:facet>
 						<f:facet name="header">
 							<h:outputText
 								value="#{triallabels.timeline_event_timelineevent_list_event_type_column}" />
@@ -120,8 +120,8 @@
 						<h:outputText value="#{applicationScopeBean.clipStringMid(applicationScopeBean.timelineEventsToString(timelineEvent.vo.children))}" />
 					</p:column>					
 					<p:column sortBy="#{timelineEvent.vo.show}"
-						filterBy="#{timelineEvent.vo.show}"
-						filterOptions="#{sessionScopeBean.filterBooleans}">
+						filterBy="#{timelineEvent.vo.show}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 						<f:attribute name="visibleDefault" value="false" />
 						<f:facet name="header">
 							<h:outputText
@@ -132,8 +132,8 @@
 						</ui:include>
 					</p:column>
 					<p:column sortBy="#{timelineEvent.vo.notify}"
-						filterBy="#{timelineEvent.vo.notify}"
-						filterOptions="#{sessionScopeBean.filterBooleans}">
+						filterBy="#{timelineEvent.vo.notify}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 						<f:facet name="header">
 							<h:outputText
 								value="#{triallabels.timeline_event_timelineevent_list_notify_column}" />
@@ -211,44 +211,44 @@
 								<h:outputText styleClass="ctsms-toolbar-text"
 									value="#{timelineEventBean.created ? timelineEventBean.modifiedAnnotation : ''}" />
 							</p:toolbarGroup>
-							<p:separator />
+							<p:divider />
 							<p:toolbarGroup align="right">
 								<p:commandButton process="@this"
 									value="#{labels.reset_button_label}"
 									actionListener="#{timelineEventBean.reset}"
 									oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-close" ajax="true" disabled="false"
+									icon="pi pi-times" ajax="true" disabled="false"
 									update="timelineevent_list,timelineevent_input" />
 								<p:commandButton process="@this,timelineevent_input" id="add"
 									value="#{labels.add_button_label}"
 									actionListener="#{timelineEventBean.add}"
 									oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-plusthick" ajax="true"
+									icon="pi pi-plus" ajax="true"
 									disabled="#{!timelineEventBean.createable}"
 									update="timelineevent_list,timelineevent_input" />
 								<p:commandButton process="@this,timelineevent_input" id="update"
 									value="#{labels.update_button_label}"
 									actionListener="#{timelineEventBean.update}"
 									oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-disk" ajax="true"
+									icon="pi pi-save" ajax="true"
 									disabled="#{!timelineEventBean.editable}"
 									update="timelineevent_list,timelineevent_input" />
 								<p:commandButton process="@this"
 									value="#{labels.delete_button_label}"
 									actionListener="#{timelineEventBean.delete}"
 									oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-trash" ajax="true"
+									icon="pi pi-trash" ajax="true"
 									disabled="#{!timelineEventBean.removable}"
 									update="timelineevent_list,timelineevent_input" />
 								<p:commandButton process="@this"
 									value="#{labels.load_button_label}"
 									actionListener="#{timelineEventBean.load}"
 									oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
-									icon="ui-icon-refresh" ajax="true"
+									icon="pi pi-refresh" ajax="true"
 									disabled="#{!timelineEventBean.created}"
 									update="timelineevent_list,timelineevent_input" />
 							</p:toolbarGroup>
-							<p:separator />
+							<p:divider />
 							<p:toolbarGroup align="right">
 								<ui:include src="../shared/toolbarAjaxStatus.xhtml" />
 							</p:toolbarGroup>

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:h="jakarta.faces.html"
 	xmlns:ctsms="http://phoenixctms.org/ctsms-taglib">
 <h:head>
 	<title>duty roster schedule</title>
@@ -17,8 +17,6 @@
 			<h:outputStylesheet name="mimetypes.min.css" library="css"
 				target="head" />
 			<h:outputScript name="staff.min.js" library="js" target="head" />
-			<h:outputScript name="jquery.fullCalendar.min.js" library="js"
-				target="head" />
 		</ui:define>
 		<ui:define name="content">
 			<h:form id="dutyrosterschedule_form">
@@ -86,12 +84,10 @@
 										minQueryLength="#{autoCompleteMinQueryLengthCategory}"
 										maxResults="#{autoCompleteMaxResultsCategory}"
 										queryDelay="#{autoCompleteQueryDelayCategory}"
-										global="#{autoCompleteGlobalCategory}"
 										scrollHeight="#{autoCompleteScrollHeightCategory}"
-				                        onstart="setSupressWait()"
 				                        completeMethod="#{scheduleDutyRosterTurnBean.completeCalendar}"
 				                        multiple="true" var="calendar" itemValue="#{calendar}"
-										itemLabel="#{calendar}">
+										itemLabel="#{calendar}"><p:ajax event="query" onstart="setSupressWait()" />
 										<p:ajax
 											onstart="setSupressWait()"
 											listener="#{scheduleDutyRosterTurnBean.dutyRosterScheduleModel.handleCalendarSelect}"
@@ -160,15 +156,15 @@
 										<p:commandButton id="trial_filterName"
 											value="#{applicationScopeBean.clipStringPicker(scheduleDutyRosterTurnBean.dutyRosterScheduleModel.trialName)}"
 											title="#{triallabels.duty_roster_schedule_trial_filter_tooltip}#{labels.open_trial_button_label}"
-											styleClass="ctsms-picker" icon="ui-icon ui-icon-extlink"
+											styleClass="ctsms-picker" icon="pi pi-external-link"
 											type="button"
 											onclick="openPickedTrial(':dutyrosterschedule_form:trial_filter')" />
 									</h:panelGroup>
 									<p:commandButton title="#{labels.pick_trial_button_label}"
-										icon="ui-icon ui-icon-search" type="button"
+										icon="pi pi-search" type="button"
 										onclick="openTrialPicker(':dutyrosterschedule_form:trial_filter',':dutyrosterschedule_form:trial_filterName','changeTrial')" />
 									<p:commandButton title="#{labels.clear_trial_button_label}"
-										icon="ui-icon ui-icon-close" type="button"
+										icon="pi pi-times" type="button"
 										onclick="clearID(':dutyrosterschedule_form:trial_filter',':dutyrosterschedule_form:trial_filterName','#{applicationScopeBean.noTrialPickedMessage}','changeTrial')" />
 								</h:panelGrid>
 								<p:message
@@ -226,20 +222,20 @@
 										<p:commandButton id="teammember_filterName"
 											value="#{applicationScopeBean.clipStringPicker(scheduleDutyRosterTurnBean.dutyRosterScheduleModel.teamMemberStaffName)}"
 											title="#{triallabels.duty_roster_schedule_team_member_filter_tooltip}#{labels.open_staff_button_label}"
-											styleClass="ctsms-picker" icon="ui-icon ui-icon-extlink"
+											styleClass="ctsms-picker" icon="pi pi-external-link"
 											type="button"
 											onclick="openPickedStaff(':dutyrosterschedule_form:teammember_filter')" />
 									</h:panelGroup>
 									<p:commandButton
 										title="#{labels.pick_active_identity_staff_button_label}"
-										icon="ui-icon ui-icon-person" type="button"
+										icon="pi pi-user" type="button"
 										disabled="#{!sessionScopeBean.hasUserIdentity}"
 										onclick="setID(':dutyrosterschedule_form:teammember_filter',#{sessionScopeBean.hasUserIdentity ? sessionScopeBean.userIdentity.id : 'null'},':dutyrosterschedule_form:teammember_filterName','#{sessionScopeBean.userIdentityName}','changeTeamMemberStaff')" />
 									<p:commandButton title="#{labels.pick_staff_button_label}"
-										icon="ui-icon ui-icon-search" type="button"
+										icon="pi pi-search" type="button"
 										onclick="openStaffPicker(':dutyrosterschedule_form:teammember_filter',':dutyrosterschedule_form:teammember_filterName','changeTeamMemberStaff')" />
 									<p:commandButton title="#{labels.clear_staff_button_label}"
-										icon="ui-icon ui-icon-close" type="button"
+										icon="pi pi-times" type="button"
 										onclick="clearID(':dutyrosterschedule_form:teammember_filter',':dutyrosterschedule_form:teammember_filterName','#{applicationScopeBean.noStaffPickedMessage}','changeTeamMemberStaff')" />
 								</h:panelGrid>
 								<p:message
@@ -515,25 +511,24 @@
 								<p:commandButton type="button"
 									onclick="calendarPrintPreview('#{labels.schedule_print_window_title}')"
 									title="#{labels.print_schedule_button_title}"
-									icon="ui-icon-print" />
+									icon="pi pi-print" />
 								<ui:include src="/META-INF/includes/shared/ajaxStatus.xhtml" />
 								<p:commandButton type="button"
 									onclick="updateDutyRosterSchedule()"
 									title="#{triallabels.refresh_duty_roster_schedule_button_title}"
-									icon="ui-icon-refresh" />
+									icon="pi pi-refresh" />
 							</h:panelGrid>
 						</h:panelGrid>
 					</p:panel>
 					<ctsms:schedule
-						value="#{scheduleDutyRosterTurnBean.dutyRosterScheduleModel}"
-						editable="true" draggable="true" resizable="true"
+						value="#{scheduleDutyRosterTurnBean.dutyRosterScheduleModel}" draggable="true" resizable="true"
 						widgetVar="dutyRosterSchedule" showWeekends="true"
-						axisFormat="#{applicationScopeBean.scheduleTimePattern}"
+						slotLabelFormat="#{applicationScopeBean.scheduleTimePattern}"
 						timeFormat="#{applicationScopeBean.scheduleTimePattern}"
 						styleClass="ctsms-schedule" locale="#{sessionScopeBean.locale}"
 						timeZone="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}"
 						view="agendaDay" leftHeaderTemplate="prev,today,next"
-						centerTemplate="title"
+						centerHeaderTemplate="title"
 						rightHeaderTemplate="#{applicationScopeBean.scheduleRightHeaderTemplate}"
 						weekNumberOnClick="openDateRangePeriodDialog(prepareRemoteCommandParameters({#{applicationScopeBean.parameterName('DATE')}:time,#{applicationScopeBean.parameterName('RANGE_PERIOD')}:'WEEK',#{applicationScopeBean.parameterName('RANGE_LABEL')}:label}));"
 						dateOnClick="openDateRangePeriodDialog(prepareRemoteCommandParameters({#{applicationScopeBean.parameterName('DATE')}:time,#{applicationScopeBean.parameterName('RANGE_PERIOD')}:'DAY',#{applicationScopeBean.parameterName('RANGE_LABEL')}:label}));"
@@ -589,24 +584,24 @@
 											<p:commandButton id="staffName"
 												value="#{applicationScopeBean.clipStringPicker(scheduleDutyRosterTurnBean.staffName)}"
 												title="#{triallabels.duty_roster_schedule_staff_tooltip}#{labels.open_staff_button_label}"
-												styleClass="ctsms-picker" icon="ui-icon ui-icon-extlink"
+												styleClass="ctsms-picker" icon="pi pi-external-link"
 												type="button"
 												onclick="openPickedStaff(':dutyrosterschedule_form:tabView:staff')" />
 										</h:panelGroup>
 										<p:commandButton
 											title="#{labels.pick_active_identity_staff_button_label}"
-											icon="ui-icon ui-icon-person" type="button"
+											icon="pi pi-user" type="button"
 											disabled="#{!sessionScopeBean.hasUserIdentity}"
 											onclick="setIDAjax(':dutyrosterschedule_form:tabView:staff',#{sessionScopeBean.hasUserIdentity ? sessionScopeBean.userIdentity.id : 'null'},':dutyrosterschedule_form:tabView:staffName','#{sessionScopeBean.userIdentityName}')" />
 										<p:commandButton
 											title="#{labels.pick_trial_team_member_button_label}"
-											icon="ui-icon ui-icon-team" type="button"
+											icon="pi pi-users" type="button"
 											onclick="openTrialTeamMemberPickerAjax(':dutyrosterschedule_form:tabView:trial',dutyRosterTurnStart.getDate(),dutyRosterTurnStop.getDate(),':dutyrosterschedule_form:tabView:staff',':dutyrosterschedule_form:tabView:staffName')" />
 										<p:commandButton title="#{labels.pick_staff_button_label}"
-											icon="ui-icon ui-icon-search" type="button"
+											icon="pi pi-search" type="button"
 											onclick="openStaffPickerAjax(':dutyrosterschedule_form:tabView:staff',':dutyrosterschedule_form:tabView:staffName')" />
 										<p:commandButton title="#{labels.clear_staff_button_label}"
-											icon="ui-icon ui-icon-close" type="button"
+											icon="pi pi-times" type="button"
 											onclick="clearIDAjax(':dutyrosterschedule_form:tabView:staff',':dutyrosterschedule_form:tabView:staffName','#{applicationScopeBean.noStaffPickedMessage}')" />
 									</h:panelGrid>
 									<p:message for="staff" />
@@ -637,19 +632,19 @@
 										<h:outputText styleClass="ctsms-toolbar-text"
 											value="#{scheduleDutyRosterTurnBean.created ? scheduleDutyRosterTurnBean.modifiedAnnotation : ''}" />
 									</p:toolbarGroup>
-									<p:separator />
+									<p:divider />
 									<p:toolbarGroup align="right">
 										<p:commandButton process="@this"
 											value="#{labels.reset_button_label}"
 											onstart="setSupressWait()"
 											actionListener="#{scheduleDutyRosterTurnBean.reset}"
-											icon="ui-icon ui-icon-close" ajax="true" disabled="false"
+											icon="pi pi-times" ajax="true" disabled="false"
 											update=":dutyrosterschedule_form:tabView" />
 										<p:commandButton process="@this,dutyrosterschedule_input"
 											id="add" value="#{labels.add_button_label}"
 											onstart="setSupressWait()"
 											actionListener="#{scheduleDutyRosterTurnBean.add}"
-											icon="ui-icon ui-icon-plusthick"
+											icon="pi pi-plus"
 											oncomplete="updateDutyRosterSchedule()" ajax="true"
 											disabled="#{!scheduleDutyRosterTurnBean.createable}"
 											update=":dutyrosterschedule_form:tabView,:dutyrosterschedule_form:calendar_filter" />
@@ -657,7 +652,7 @@
 											id="update" value="#{labels.update_button_label}"
 											onstart="setSupressWait()"
 											actionListener="#{scheduleDutyRosterTurnBean.update}"
-											icon="ui-icon ui-icon-disk"
+											icon="pi pi-save"
 											oncomplete="updateDutyRosterSchedule()" ajax="true"
 											disabled="#{!scheduleDutyRosterTurnBean.editable}"
 											update=":dutyrosterschedule_form:tabView,:dutyrosterschedule_form:calendar_filter" />
@@ -665,7 +660,7 @@
 											value="#{labels.delete_button_label}"
 											onstart="setSupressWait()"
 											actionListener="#{scheduleDutyRosterTurnBean.delete}"
-											icon="ui-icon ui-icon-trash"
+											icon="pi pi-trash"
 											oncomplete="updateDutyRosterSchedule()" ajax="true"
 											disabled="#{!scheduleDutyRosterTurnBean.removable}"
 											update=":dutyrosterschedule_form:tabView,:dutyrosterschedule_form:calendar_filter" />
@@ -673,11 +668,11 @@
 											value="#{labels.load_button_label}"
 											onstart="setSupressWait()"
 											actionListener="#{scheduleDutyRosterTurnBean.load}"
-											icon="ui-icon ui-icon-refresh" ajax="true"
+											icon="pi pi-refresh" ajax="true"
 											disabled="#{!scheduleDutyRosterTurnBean.created}"
 											update=":dutyrosterschedule_form:tabView" />
 									</p:toolbarGroup>
-									<p:separator />
+									<p:divider />
 									<p:toolbarGroup align="right">
 										<ui:include
 											src="/META-INF/includes/shared/toolbarAjaxStatus.xhtml" />
@@ -761,13 +756,13 @@
 										<h:outputText styleClass="ctsms-toolbar-text"
 											value="#{scheduleDutyRosterTurnBean.created ? scheduleDutyRosterTurnBean.modifiedAnnotation : ''}" />
 									</p:toolbarGroup>
-									<p:separator />
+									<p:divider />
 									<p:toolbarGroup align="right">
 										<p:commandButton process="@this"
 											value="#{triallabels.self_allocate_button_label}"
 											onstart="setSupressWait()"
 											actionListener="#{scheduleDutyRosterTurnBean.selfAllocate}"
-											icon="ui-icon ui-icon-person"
+											icon="pi pi-user"
 											oncomplete="updateDutyRosterSchedule()" ajax="true"
 											disabled="#{!scheduleDutyRosterTurnBean.selfAllocatable}"
 											update=":dutyrosterschedule_form:tabView" />
@@ -775,7 +770,7 @@
 											value="#{triallabels.release_self_allocation_button_label}"
 											onstart="setSupressWait()"
 											actionListener="#{scheduleDutyRosterTurnBean.releaseSelfAllocation}"
-											icon="ui-icon ui-icon-close"
+											icon="pi pi-times"
 											oncomplete="updateDutyRosterSchedule()" ajax="true"
 											disabled="#{!scheduleDutyRosterTurnBean.selfAllocationReleasable}"
 											update=":dutyrosterschedule_form:tabView" />
@@ -783,11 +778,11 @@
 											value="#{labels.load_button_label}"
 											onstart="setSupressWait()"
 											actionListener="#{scheduleDutyRosterTurnBean.load}"
-											icon="ui-icon ui-icon-refresh" ajax="true"
+											icon="pi pi-refresh" ajax="true"
 											disabled="#{!scheduleDutyRosterTurnBean.created}"
 											update=":dutyrosterschedule_form:tabView" />
 									</p:toolbarGroup>
-									<p:separator />
+									<p:divider />
 									<p:toolbarGroup align="right">
 										<ui:include
 											src="/META-INF/includes/shared/toolbarAjaxStatus.xhtml" />

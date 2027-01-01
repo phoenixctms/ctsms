@@ -1,6 +1,6 @@
 package org.phoenixctms.ctsms.web.conversion;
 
-import javax.faces.convert.FacesConverter;
+import jakarta.faces.convert.FacesConverter;
 
 import org.phoenixctms.ctsms.enumeration.FileModule;
 import org.phoenixctms.ctsms.vo.MimeTypeVO;

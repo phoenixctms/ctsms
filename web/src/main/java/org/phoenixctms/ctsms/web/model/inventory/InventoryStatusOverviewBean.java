@@ -2,9 +2,9 @@ package org.phoenixctms.ctsms.web.model.inventory;
 
 import java.util.HashMap;
 
-import javax.annotation.PostConstruct;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
+import jakarta.annotation.PostConstruct;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.ViewScoped;
 
 import org.phoenixctms.ctsms.vo.InventoryStatusEntryOutVO;
 import org.phoenixctms.ctsms.web.component.datatable.DataTable;
@@ -16,7 +16,7 @@ import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 
-@ManagedBean
+@Named
 @ViewScoped
 public class InventoryStatusOverviewBean extends ManagedBeanBase {
 

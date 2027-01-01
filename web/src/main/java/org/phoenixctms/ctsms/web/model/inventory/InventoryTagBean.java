@@ -4,11 +4,11 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
 
-import javax.annotation.PostConstruct;
-import javax.faces.application.FacesMessage;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
-import javax.faces.model.SelectItem;
+import jakarta.annotation.PostConstruct;
+import jakarta.faces.application.FacesMessage;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.ViewScoped;
+import jakarta.faces.model.SelectItem;
 
 import org.phoenixctms.ctsms.enumeration.JournalModule;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
@@ -26,9 +26,9 @@ import org.phoenixctms.ctsms.web.util.JSValues;
 import org.phoenixctms.ctsms.web.util.MessageCodes;
 import org.phoenixctms.ctsms.web.util.Messages;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.context.RequestContext;
+import org.primefaces.PrimeFaces;
 
-@ManagedBean
+@Named
 @ViewScoped
 public class InventoryTagBean extends ManagedBeanBase {
 
@@ -89,7 +89,7 @@ public class InventoryTagBean extends ManagedBeanBase {
 
 	@Override
 	protected void appendRequestContextCallbackArgs(boolean operationSuccess) {
-		RequestContext requestContext = WebUtil.appendRequestContextCallbackTabTitleArgs(null, JSValues.AJAX_INVENTORY_TAG_TAB_TITLE_BASE64,
+		PrimeFaces requestContext = WebUtil.appendRequestContextCallbackTabTitleArgs(null, JSValues.AJAX_INVENTORY_TAG_TAB_TITLE_BASE64,
 				JSValues.AJAX_INVENTORY_TAG_VALUE_COUNT, MessageCodes.INVENTORY_TAGS_TAB_TITLE, MessageCodes.INVENTORY_TAGS_TAB_TITLE_WITH_COUNT,
 				new Long(tagValueModel.getRowCount()));
 		if (operationSuccess && in.getInventoryId() != null) {

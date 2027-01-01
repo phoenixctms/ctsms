@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>trial proband groups</title>
 </h:head>
@@ -46,7 +46,7 @@
 							</h:panelGroup>
 							<p:commandButton type="button"
 								title="#{labels.open_table_columns_dialog_button_label}"
-								icon="ui-icon ui-icon-wrench"
+								icon="pi pi-wrench"
 								styleClass="ctsms-list-header-button"
 								onclick="probandGroupTableColumnsDialog.show()" />
 						</h:panelGrid>
@@ -88,8 +88,8 @@
 							value="#{applicationScopeBean.clipStringTrailing(probandGroup.vo.description)}" />
 					</p:column>
 					<p:column sortBy="#{probandGroup.vo.randomize}"
-						filterBy="#{probandGroup.vo.randomize}"
-						filterOptions="#{sessionScopeBean.filterBooleans}">
+						filterBy="#{probandGroup.vo.randomize}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 						<f:facet name="header">
 							<h:outputText
 								value="#{triallabels.proband_group_probandgroup_list_randomize_column}" />
@@ -202,8 +202,8 @@
 		
 								<p:column
 								    sortBy="#{probandListEntry.vo.proband.gender.name}"
-									filterBy="#{probandListEntry.vo.proband.gender.sex}"
-									filterOptions="#{sessionScopeBean.filterSexes}" >
+									filterBy="#{probandListEntry.vo.proband.gender.sex}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterSexes}" /></p:selectOneMenu></f:facet>
 									
 									<f:facet name="header">
 										<h:outputText
@@ -239,7 +239,7 @@
 								</ui:include>
 								<p:column style="width:32px;">
 									<p:commandButton title="#{labels.open_proband_button_label}"
-										type="button" icon="ui-icon ui-icon-extlink"
+										type="button" icon="pi pi-external-link"
 										onclick="openProband(#{probandListEntry.vo.proband.id})" />
 								</p:column>
 							</p:dataTable>
@@ -330,42 +330,42 @@
 								<h:outputText styleClass="ctsms-toolbar-text"
 									value="#{probandGroupBean.created ? probandGroupBean.modifiedAnnotation : ''}" />
 							</p:toolbarGroup>
-							<p:separator />
+							<p:divider />
 							<p:toolbarGroup align="right">
 								<p:commandButton process="@this"
 									value="#{labels.reset_button_label}"
 									actionListener="#{probandGroupBean.reset}"
 									oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-close" ajax="true" disabled="false"
+									icon="pi pi-times" ajax="true" disabled="false"
 									update="probandgroup_list,probandgroup_input" />
 								<p:commandButton process="@this,probandgroup_input" id="add"
 									value="#{labels.add_button_label}"
 									actionListener="#{probandGroupBean.add}"
 									oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-plusthick" ajax="true"
+									icon="pi pi-plus" ajax="true"
 									disabled="#{!probandGroupBean.createable}"
 									update="probandgroup_list,probandgroup_input" />
 								<p:commandButton process="@this,probandgroup_input" id="update"
 									value="#{labels.update_button_label}"
 									actionListener="#{probandGroupBean.update}"
 									oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-disk" ajax="true"
+									icon="pi pi-save" ajax="true"
 									disabled="#{!probandGroupBean.editable}"
 									update="probandgroup_list,probandgroup_input" />
 								<p:commandButton process="@this"
 									value="#{labels.delete_button_label}"
 									onclick="probandGroupDeleteConfirmation.show()"
 									disabled="#{!probandGroupBean.removable}"
-									icon="ui-icon ui-icon-trash" type="button" />
+									icon="pi pi-trash" type="button" />
 								<p:commandButton process="@this"
 									value="#{labels.load_button_label}"
 									actionListener="#{probandGroupBean.load}"
 									oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
-									icon="ui-icon-refresh" ajax="true"
+									icon="pi pi-refresh" ajax="true"
 									disabled="#{!probandGroupBean.created}"
 									update="probandgroup_list,probandgroup_input" />
 							</p:toolbarGroup>
-							<p:separator />
+							<p:divider />
 							<p:toolbarGroup align="right">
 								<ui:include src="../shared/toolbarAjaxStatus.xhtml" />
 							</p:toolbarGroup>
@@ -373,7 +373,7 @@
 					</h:panelGrid>
 				</p:panel>
 			</h:panelGrid>
-			<p:confirmDialog appendToBody="false" severity="alert"
+			<p:confirmDialog appendTo="@(body)" severity="alert"
 				widgetVar="probandGroupDeleteConfirmation">
 				<f:facet name="message">
 					<h:outputText

@@ -12,8 +12,10 @@
 	<packaging>war</packaging>
 	<name>Clinical Trial Site Management System Web</name>
 	<properties>
-		<theme.version>1.0.6</theme.version>
-		<jersey.version>2.48</jersey.version>
+		<faces.version>4.0.33</faces.version>
+		<weld.version>5.1.7.Final</weld.version>
+		<jersey.version>3.1.12</jersey.version>
+		<primefaces.version>17.0.0-M3</primefaces.version>
 		<langchain4j.version>1.22.0</langchain4j.version>
 		<jackson.version>2.22.1</jackson.version>
 		<sonar.projectKey>phoenixctms_ctsms_web</sonar.projectKey>
@@ -65,127 +67,66 @@
 			<groupId>commons-digester</groupId>
 			<artifactId>commons-digester</artifactId>
 		</dependency>
+		<!-- Tomcat 10.1: Servlet 6.0, EL 5.0 -->
 		<dependency>
-			<groupId>javax.xml.bind</groupId>
-			<artifactId>jaxb-api</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>com.sun.xml.bind</groupId>
-			<artifactId>jaxb-impl</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>javax.annotation</groupId>
-			<artifactId>javax.annotation-api</artifactId>
-			<version>1.3.1</version>
-		</dependency>
-		<dependency>
-			<groupId>javax.activation</groupId>
-			<artifactId>activation</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>javax.servlet</groupId>
-			<artifactId>javax.servlet-api</artifactId>
-			<version>3.1.0</version>
+			<groupId>jakarta.servlet</groupId>
+			<artifactId>jakarta.servlet-api</artifactId>
+			<version>6.0.0</version>
 			<scope>provided</scope>
 		</dependency>
 		<dependency>
-			<groupId>javax.servlet</groupId>
-			<artifactId>jstl</artifactId>
-			<version>1.2</version>
-			<scope>runtime</scope>
-		</dependency>
-		<dependency>
-			<groupId>com.sun.faces</groupId>
-			<artifactId>jsf-api</artifactId>
-			<version>2.1.28</version>
-		</dependency>
-		<dependency>
-			<groupId>com.sun.faces</groupId>
-			<artifactId>jsf-impl</artifactId>
-			<version>2.1.28</version>
-		</dependency>
-		<dependency>
-			<groupId>javax.el</groupId>
-			<artifactId>el-api</artifactId>
-			<version>2.2</version>
+			<groupId>jakarta.el</groupId>
+			<artifactId>jakarta.el-api</artifactId>
+			<version>5.0.1</version>
 			<scope>provided</scope>
 		</dependency>
+		<!-- Mojarra 4.1 and Weld 6 need Tomcat 11 -->
 		<dependency>
-			<groupId>org.glassfish.web</groupId>
-			<artifactId>el-impl</artifactId>
-			<version>2.2</version>
+			<groupId>org.glassfish</groupId>
+			<artifactId>jakarta.faces</artifactId>
+			<version>${faces.version}</version>
 		</dependency>
-		<!-- without the jars whose classes the war has already: javax.annotation-api (jakarta.annotation-api 3 is the jakarta one),
-			validation-api, spring-aop -->
+		<dependency>
+			<groupId>org.jboss.weld.servlet</groupId>
+			<artifactId>weld-servlet-core</artifactId>
+			<version>${weld.version}</version>
+		</dependency>
 		<dependency>
 			<groupId>org.glassfish.jersey.containers</groupId>
 			<artifactId>jersey-container-servlet-core</artifactId>
 			<version>${jersey.version}</version>
-			<exclusions>
-				<exclusion>
-					<groupId>jakarta.annotation</groupId>
-					<artifactId>jakarta.annotation-api</artifactId>
-				</exclusion>
-				<exclusion>
-					<groupId>jakarta.validation</groupId>
-					<artifactId>jakarta.validation-api</artifactId>
-				</exclusion>
-			</exclusions>
 		</dependency>
 		<dependency>
 			<groupId>org.glassfish.jersey.inject</groupId>
 			<artifactId>jersey-hk2</artifactId>
 			<version>${jersey.version}</version>
-			<exclusions>
-				<exclusion>
-					<groupId>jakarta.annotation</groupId>
-					<artifactId>jakarta.annotation-api</artifactId>
-				</exclusion>
-				<exclusion>
-					<groupId>jakarta.validation</groupId>
-					<artifactId>jakarta.validation-api</artifactId>
-				</exclusion>
-				<exclusion>
-					<groupId>org.glassfish.hk2.external</groupId>
-					<artifactId>aopalliance-repackaged</artifactId>
-				</exclusion>
-			</exclusions>
 		</dependency>
 		<dependency>
 			<groupId>org.glassfish.jersey.media</groupId>
 			<artifactId>jersey-media-multipart</artifactId>
 			<version>${jersey.version}</version>
-			<exclusions>
-				<exclusion>
-					<groupId>jakarta.annotation</groupId>
-					<artifactId>jakarta.annotation-api</artifactId>
-				</exclusion>
-				<exclusion>
-					<groupId>jakarta.validation</groupId>
-					<artifactId>jakarta.validation-api</artifactId>
-				</exclusion>
-			</exclusions>
 		</dependency>
+		<!-- Swagger 1.6 on jakarta -->
 		<dependency>
-			<groupId>io.swagger</groupId>
-			<artifactId>swagger-jersey2-jaxrs</artifactId>
-			<version>1.6.16</version>
-			<exclusions>
-				<!-- jaxb-api and activation are already provided above -->
-				<exclusion>
-					<groupId>jakarta.xml.bind</groupId>
-					<artifactId>jakarta.xml.bind-api</artifactId>
-				</exclusion>
-				<exclusion>
-					<groupId>jakarta.activation</groupId>
-					<artifactId>jakarta.activation-api</artifactId>
-				</exclusion>
-			</exclusions>
+			<groupId>${project.groupId}</groupId>
+			<artifactId>ctsms-swagger</artifactId>
+			<version>${project.version}</version>
 		</dependency>
 		<dependency>
 			<groupId>org.primefaces</groupId>
 			<artifactId>primefaces</artifactId>
-			<version>3.3.1</version>
+			<version>${primefaces.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.primefaces.extensions</groupId>
+			<artifactId>primefaces-extensions</artifactId>
+			<version>${primefaces.version}</version>
+		</dependency>
+		<!-- the icon font of PrimeFaces -->
+		<dependency>
+			<groupId>org.webjars.npm</groupId>
+			<artifactId>primeicons</artifactId>
+			<version>7.0.0</version>
 		</dependency>
 		<dependency>
 			<groupId>com.google.code.gson</groupId>
@@ -200,207 +141,6 @@
 			<groupId>dev.langchain4j</groupId>
 			<artifactId>langchain4j-open-ai</artifactId>
 			<version>${langchain4j.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.primefaces.extensions</groupId>
-			<artifactId>primefaces-extensions</artifactId>
-			<version>0.7.0</version>
-		</dependency>
-		<dependency>
-			<groupId>org.primefaces.extensions</groupId>
-			<artifactId>resources-codemirror</artifactId>
-			<version>0.7.0</version>
-		</dependency>
-		<dependency>
-			<groupId>org.primefaces.themes</groupId>
-			<artifactId>afterdark</artifactId>
-			<version>${theme.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.primefaces.themes</groupId>
-			<artifactId>afternoon</artifactId>
-			<version>${theme.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.primefaces.themes</groupId>
-			<artifactId>afterwork</artifactId>
-			<version>${theme.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.primefaces.themes</groupId>
-			<artifactId>black-tie</artifactId>
-			<version>${theme.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.primefaces.themes</groupId>
-			<artifactId>blitzer</artifactId>
-			<version>${theme.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.primefaces.themes</groupId>
-			<artifactId>bluesky</artifactId>
-			<version>${theme.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.primefaces.themes</groupId>
-			<artifactId>casablanca</artifactId>
-			<version>${theme.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.primefaces.themes</groupId>
-			<artifactId>cruze</artifactId>
-			<version>${theme.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.primefaces.themes</groupId>
-			<artifactId>cupertino</artifactId>
-			<version>${theme.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.primefaces.themes</groupId>
-			<artifactId>dark-hive</artifactId>
-			<version>${theme.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.primefaces.themes</groupId>
-			<artifactId>dot-luv</artifactId>
-			<version>${theme.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.primefaces.themes</groupId>
-			<artifactId>eggplant</artifactId>
-			<version>${theme.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.primefaces.themes</groupId>
-			<artifactId>excite-bike</artifactId>
-			<version>${theme.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.primefaces.themes</groupId>
-			<artifactId>flick</artifactId>
-			<version>${theme.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.primefaces.themes</groupId>
-			<artifactId>glass-x</artifactId>
-			<version>${theme.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.primefaces.themes</groupId>
-			<artifactId>home</artifactId>
-			<version>${theme.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.primefaces.themes</groupId>
-			<artifactId>hot-sneaks</artifactId>
-			<version>${theme.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.primefaces.themes</groupId>
-			<artifactId>humanity</artifactId>
-			<version>${theme.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.primefaces.themes</groupId>
-			<artifactId>le-frog</artifactId>
-			<version>${theme.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.primefaces.themes</groupId>
-			<artifactId>midnight</artifactId>
-			<version>${theme.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.primefaces.themes</groupId>
-			<artifactId>mint-choc</artifactId>
-			<version>${theme.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.primefaces.themes</groupId>
-			<artifactId>overcast</artifactId>
-			<version>${theme.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.primefaces.themes</groupId>
-			<artifactId>pepper-grinder</artifactId>
-			<version>${theme.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.primefaces.themes</groupId>
-			<artifactId>redmond</artifactId>
-			<version>${theme.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.primefaces.themes</groupId>
-			<artifactId>rocket</artifactId>
-			<version>${theme.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.primefaces.themes</groupId>
-			<artifactId>sam</artifactId>
-			<version>${theme.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.primefaces.themes</groupId>
-			<artifactId>smoothness</artifactId>
-			<version>${theme.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.primefaces.themes</groupId>
-			<artifactId>south-street</artifactId>
-			<version>${theme.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.primefaces.themes</groupId>
-			<artifactId>start</artifactId>
-			<version>${theme.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.primefaces.themes</groupId>
-			<artifactId>sunny</artifactId>
-			<version>${theme.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.primefaces.themes</groupId>
-			<artifactId>swanky-purse</artifactId>
-			<version>${theme.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.primefaces.themes</groupId>
-			<artifactId>trontastic</artifactId>
-			<version>${theme.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.primefaces.themes</groupId>
-			<artifactId>ui-darkness</artifactId>
-			<version>${theme.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.primefaces.themes</groupId>
-			<artifactId>ui-lightness</artifactId>
-			<version>${theme.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.primefaces.themes</groupId>
-			<artifactId>vader</artifactId>
-			<version>${theme.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.primefaces.themes</groupId>
-			<artifactId>bootstrap</artifactId>
-			<version>1.0.8</version>
-		</dependency>
-		<dependency>
-			<groupId>org.primefaces.themes</groupId>
-			<artifactId>delta</artifactId>
-			<version>1.0.10</version>
-		</dependency>
-		<dependency>
-			<groupId>commons-fileupload</groupId>
-			<artifactId>commons-fileupload</artifactId>
-			<version>1.6.0</version>
-			<scope>runtime</scope>
 		</dependency>
 
 		<!-- layout of the state diagrams -->
@@ -441,7 +181,27 @@
 							</jsSourceIncludes>
 							<jsSourceExcludes>
 								<jsSourceExclude>*.min.js</jsSourceExclude>
+								<jsSourceExclude>photoCam.js</jsSourceExclude>
+								<jsSourceExclude>tagCloud.js</jsSourceExclude>
 							</jsSourceExcludes>
+						</configuration>
+						<goals>
+							<goal>minify</goal>
+						</goals>
+					</execution>
+					<execution>
+						<!-- our components are ES6 classes like those of PrimeFaces 17, which the default compressor does not know -->
+						<id>minify-components</id>
+						<configuration>
+							<skipMerge>true</skipMerge>
+							<jsEngine>CLOSURE</jsEngine>
+							<closureLanguageIn>ECMASCRIPT_2018</closureLanguageIn>
+							<closureLanguageOut>ECMASCRIPT_2018</closureLanguageOut>
+							<jsSourceDir>resources/js</jsSourceDir>
+							<jsSourceFiles>
+								<jsSourceFile>photoCam.js</jsSourceFile>
+								<jsSourceFile>tagCloud.js</jsSourceFile>
+							</jsSourceFiles>
 						</configuration>
 						<goals>
 							<goal>minify</goal>
@@ -452,29 +212,6 @@
 			<plugin>
 				<artifactId>maven-war-plugin</artifactId>
 				<version>3.2.2</version>
-			</plugin>
-			<plugin>
-				<!-- fails the build if the JSF 2.1 annotation scanner misses an annotated class (runs with -DskipTests too) -->
-				<groupId>org.codehaus.mojo</groupId>
-				<artifactId>exec-maven-plugin</artifactId>
-				<version>3.1.0</version>
-				<executions>
-					<execution>
-						<id>jsf-annotation-scan-check</id>
-						<phase>process-test-classes</phase>
-						<goals>
-							<goal>java</goal>
-						</goals>
-						<configuration>
-							<mainClass>org.phoenixctms.ctsms.web.JsfAnnotationScanCheck</mainClass>
-							<classpathScope>test</classpathScope>
-							<arguments>
-								<argument>${project.build.outputDirectory}</argument>
-								<argument>${basedir}/src/main/webapp/WEB-INF/faces-config.xml</argument>
-							</arguments>
-						</configuration>
-					</execution>
-				</executions>
 			</plugin>
 			<plugin>
 				<groupId>org.andromda.maven.plugins</groupId>
@@ -498,28 +235,6 @@
 			<build>
 				<plugins>
 					<plugin>
-						<groupId>org.codehaus.mojo</groupId>
-						<artifactId>exec-maven-plugin</artifactId>
-						<version>3.1.0</version>
-						<executions>
-							<execution>
-								<id>jakarta-migrate</id>
-								<phase>install</phase>
-								<goals>
-									<goal>exec</goal>
-								</goals>
-								<configuration>
-									<executable>cmd</executable>
-									<arguments>
-										<argument>/c</argument>
-										<argument>migrate.bat</argument>
-										<argument>${project.version}</argument>
-									</arguments>
-								</configuration>
-							</execution>
-						</executions>
-					</plugin>
-					<plugin>
 						<groupId>org.apache.tomcat.maven</groupId>
 						<artifactId>tomcat7-maven-plugin</artifactId>
 						<version>2.2</version>
@@ -533,8 +248,7 @@
 								<configuration>
 									<url>http://localhost:8080/manager/text</url>
 									<server>TomcatServer</server>
-									<warFile>
-										${project.build.directory}/ctsms-${project.version}-migrated.war</warFile>
+									<warFile>${project.build.directory}/ctsms-${project.version}.war</warFile>
 									<path>/ctsms-web</path>
 									<update>true</update>
 								</configuration>

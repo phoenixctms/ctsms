@@ -9,11 +9,11 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 
-import javax.annotation.PostConstruct;
-import javax.faces.application.FacesMessage;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
-import javax.faces.model.SelectItem;
+import jakarta.annotation.PostConstruct;
+import jakarta.faces.application.FacesMessage;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.ViewScoped;
+import jakarta.faces.model.SelectItem;
 
 import org.phoenixctms.ctsms.enumeration.DBModule;
 import org.phoenixctms.ctsms.enumeration.FileModule;
@@ -55,14 +55,14 @@ import org.phoenixctms.ctsms.web.util.SettingCodes;
 import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.context.RequestContext;
+import org.primefaces.PrimeFaces;
 import org.primefaces.event.SelectEvent;
 import org.primefaces.event.UnselectEvent;
 import org.primefaces.model.DefaultStreamedContent;
 import org.primefaces.model.StreamedContent;
 import org.primefaces.model.TreeNode;
 
-@ManagedBean
+@Named
 @ViewScoped
 public class CourseBean extends ManagedBeanBase implements VariablePeriodSelectorListener {
 
@@ -259,12 +259,12 @@ public class CourseBean extends ManagedBeanBase implements VariablePeriodSelecto
 
 	@Override
 	protected void appendRequestContextCallbackArgs(boolean operationSuccess) {
-		RequestContext requestContext = RequestContext.getCurrentInstance();
+		PrimeFaces requestContext = PrimeFaces.current();
 		if (requestContext != null) {
-			requestContext.addCallbackParam(JSValues.AJAX_WINDOW_TITLE_BASE64.toString(), JsUtil.encodeBase64(getTitle(operationSuccess), false));
-			requestContext.addCallbackParam(JSValues.AJAX_WINDOW_NAME.toString(), getWindowName(operationSuccess));
-			requestContext.addCallbackParam(JSValues.AJAX_OPERATION_SUCCESS.toString(), operationSuccess);
-			requestContext.addCallbackParam(JSValues.AJAX_ROOT_ENTITY_CREATED.toString(), out != null);
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_WINDOW_TITLE_BASE64.toString(), JsUtil.encodeBase64(getTitle(operationSuccess), false));
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_WINDOW_NAME.toString(), getWindowName(operationSuccess));
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_OPERATION_SUCCESS.toString(), operationSuccess);
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_ROOT_ENTITY_CREATED.toString(), out != null);
 			WebUtil.appendRequestContextCallbackTabTitleArgs(requestContext, JSValues.AJAX_LECTURER_TAB_TITLE_BASE64, JSValues.AJAX_LECTURER_COUNT,
 					MessageCodes.LECTURERS_TAB_TITLE, MessageCodes.LECTURERS_TAB_TITLE_WITH_COUNT, tabCountMap.get(JSValues.AJAX_LECTURER_COUNT.toString()));
 			WebUtil.appendRequestContextCallbackTabTitleArgs(requestContext, JSValues.AJAX_COURSE_INVENTORY_BOOKING_TAB_TITLE_BASE64, JSValues.AJAX_COURSE_INVENTORY_BOOKING_COUNT,
@@ -492,7 +492,7 @@ public class CourseBean extends ManagedBeanBase implements VariablePeriodSelecto
 		if (out != null) {
 			try {
 				CourseCertificatePDFVO certificate = WebUtil.getServiceLocator().getCourseService().renderBlankCourseCertificate(WebUtil.getAuthentication(), out.getId());
-				return new DefaultStreamedContent(new ByteArrayInputStream(certificate.getDocumentDatas()), certificate.getContentType().getMimeType(), certificate.getFileName());
+				return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(certificate.getDocumentDatas())).contentType(certificate.getContentType().getMimeType()).name(certificate.getFileName()).build();
 			} catch (AuthenticationException e) {
 				WebUtil.publishException(e);
 				throw e;
@@ -508,8 +508,7 @@ public class CourseBean extends ManagedBeanBase implements VariablePeriodSelecto
 			try {
 				CourseParticipantListPDFVO participantList = WebUtil.getServiceLocator().getCourseService()
 						.renderCourseParticipantList(WebUtil.getAuthentication(), out.getId(), true);
-				return new DefaultStreamedContent(new ByteArrayInputStream(participantList.getDocumentDatas()), participantList.getContentType().getMimeType(),
-						participantList.getFileName());
+				return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(participantList.getDocumentDatas())).contentType(participantList.getContentType().getMimeType()).name(participantList.getFileName()).build();
 			} catch (AuthenticationException e) {
 				WebUtil.publishException(e);
 				throw e;
@@ -664,17 +663,17 @@ public class CourseBean extends ManagedBeanBase implements VariablePeriodSelecto
 
 	public void handleCvSectionPresetChange() {
 		loadCvSelectedSection();
-		RequestContext requestContext = RequestContext.getCurrentInstance();
+		PrimeFaces requestContext = PrimeFaces.current();
 		if (requestContext != null && cvSection != null) {
-			requestContext.addCallbackParam(JSValues.AJAX_CV_SECTION_SHOW_CV_PRESET.toString(), cvSection.getShowCvPreset());
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_CV_SECTION_SHOW_CV_PRESET.toString(), cvSection.getShowCvPreset());
 		}
 	}
 
 	public void handleTrainingRecordSectionPresetChange() {
 		loadTrainingRecordSelectedSection();
-		RequestContext requestContext = RequestContext.getCurrentInstance();
+		PrimeFaces requestContext = PrimeFaces.current();
 		if (requestContext != null && trainingRecordSection != null) {
-			requestContext.addCallbackParam(JSValues.AJAX_TRAINING_RECORD_SECTION_SHOW_TRAINING_RECORD_PRESET.toString(), trainingRecordSection.getShowTrainingRecordPreset());
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_TRAINING_RECORD_SECTION_SHOW_TRAINING_RECORD_PRESET.toString(), trainingRecordSection.getShowTrainingRecordPreset());
 		}
 	}
 

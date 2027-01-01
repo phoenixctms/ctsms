@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:h="jakarta.faces.html"
 	xmlns:ctsms="http://phoenixctms.org/ctsms-taglib">
 <h:head>
 	<title>index page</title>
@@ -22,12 +22,12 @@
 		<ui:define name="menu">
 			<h:form id="menubar_form">
 				<h:panelGrid columns="3" cellpadding="0" styleClass="ctsms-menubar"
-					columnClasses="ui-widget-content ui-corner-all ctsms-logo-column,ctsms-usermenubar-column,ctsms-welcome-column">
+					columnClasses="p-component-content p-corner-all ctsms-logo-column,ctsms-usermenubar-column,ctsms-welcome-column">
 					<h:outputLink value="https://www.phoenixctms.org" target="_blank"
 						title="www.phoenixctms.org" styleClass="ctsms-logo-link" />
 					<ui:include src="/META-INF/includes/shared/userMenuBar.xhtml" />
 					<h:panelGrid columns="3" cellpadding="0"
-						styleClass="ui-widget ui-widget-content ui-corner-all ui-menu ui-menubar ctsms-welcome-panelgrid"
+						styleClass="p-component p-component-content p-corner-all p-menu p-menubar ctsms-welcome-panelgrid"
 						columnClasses="ctsms-welcome-leftcolumn,ctsms-welcome-centercolumn,ctsms-welcome-rightcolumn"
 						rowClasses="ctsms-welcometitle-row,ctsms-welcomedetail-row">
 						<h:outputText value="" />
@@ -72,18 +72,18 @@
 			<h:form id="portal_form">
 				<h:panelGrid columns="1" cellpadding="0"
 					styleClass="ctsms-content-panelgrid">
-					<p:dataGrid var="module" value="#{portalBean.portalModuleItems}"
-						emptyMessage="#{labels.modules_empty_message}" paginator="false"
-						columns="5" styleClass="ctsms-portalitems-datagrid"
-						id="moduleitems">
+					<p:dataView var="module" value="#{portalBean.portalModuleItems}"
+						emptyMessage="#{labels.modules_empty_message}" paginator="false" styleClass="ctsms-portalitems-datagrid"
+						id="moduleitems"
+						layout="grid"><p:dataViewGridItem columns="5">
 						<p:column>
 							<p:panel styleClass="ctsms-sidepanel">
 								<f:facet name="header">
 									<h:panelGroup>
-										<a href="#" role="button" class="ui-panel-titlebar-icon ui-corner-all ui-state-default ctsms-sidepanel-toggler"
+										<a href="#" role="button" class="p-panel-titlebar-icon p-corner-all p-state-default ctsms-sidepanel-toggler"
 											data-module="#{module.key}" title="#{module.label}" aria-expanded="true"><span
-											class="ui-icon ui-icon-triangle-1-w ctsms-sidepanel-collapse-icon">&#160;</span><span
-											class="ui-icon ui-icon-triangle-1-e ctsms-sidepanel-expand-icon">&#160;</span></a>
+											class="pi pi-caret-left ctsms-sidepanel-collapse-icon">&#160;</span><span
+											class="pi pi-caret-right ctsms-sidepanel-expand-icon">&#160;</span></a>
 										<h:outputLink value="#" styleClass="ctsms-portalitem-title"
 											onclick="#{module.onClick};return false;">
 											<h:outputText value="#{module.label}" />
@@ -133,7 +133,7 @@
 									model="#{module.tagModel}" />
 							</p:panel>
 						</p:column>
-					</p:dataGrid>
+					</p:dataViewGridItem></p:dataView>
 					<script type="text/javascript">
 						PortalTiles.init('portal_form:moduleitems', '#{sessionScopeBean.inheritedUser.id}');
 					</script>
@@ -158,7 +158,7 @@
 								<p:commandButton process="@this"
 									actionListener="#{portalBean.load}"
 									title="#{labels.update_notification_list_button_title}"
-									icon="ui-icon-refresh" styleClass="ctsms-list-header-button"
+									icon="pi pi-refresh" styleClass="ctsms-list-header-button"
 									ajax="true" update=":portal_form:notification_list" />
 							</h:panelGrid>
 						</f:facet>
@@ -200,8 +200,8 @@
 							</ui:include>
 						</p:column>
 						<p:column sortBy="#{notification.vo.type}"
-							filterBy="#{notification.vo.type.id}"
-							filterOptions="#{portalBean.filterNotificationTypes}">
+							filterBy="#{notification.vo.type.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{portalBean.filterNotificationTypes}" /></p:selectOneMenu></f:facet>
 							<f:facet name="header">
 								<h:outputText
 									value="#{labels.notification_list_notification_type_column}" />
@@ -243,7 +243,7 @@
 								type="button"
 								rendered="#{portalBean.isOpenEntityRendered(notification.vo)}"
 								disabled="#{!portalBean.isOpenEntityEnabled(notification.vo)}"
-								icon="ui-icon ui-icon-extlink"
+								icon="pi pi-external-link"
 								onclick="#{portalBean.getOpenEntityJSCall(notification.vo)}" />
 						</p:column>
 						<p:rowExpansion>
@@ -253,10 +253,11 @@
 								<h:panelGroup
 									rendered="#{notification.vo.department == null and applicationScopeBean.getListSize(notification.vo.recipients) > 0}">
 									<h:outputText value="#{labels.notification_receiver_label}" />
-									<p:dataList value="#{notification.vo.recipients}"
-										var="recipient" itemType="disc">
+									<p:dataView value="#{notification.vo.recipients}"
+										var="recipient"
+										layout="list"><p:dataViewListItem>
 										<h:outputText value="#{recipient.staff.name}" />
-									</p:dataList>
+									</p:dataViewListItem></p:dataView>
 								</h:panelGroup>
 								<h:panelGroup rendered="#{notification.vo.department != null}">
 									<h:outputText value="#{labels.notification_receiver_label}" />

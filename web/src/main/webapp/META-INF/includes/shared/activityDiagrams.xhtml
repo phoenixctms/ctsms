@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>activity diagrams</title>
 </h:head>
@@ -19,20 +19,21 @@
 						columnClasses="ctsms-label-for-column,ctsms-input-column,ctsms-input-column,ctsms-label-for-column,ctsms-input-column,ctsms-input-column">
 						<h:outputLabel for="activity_from" value="#{labels.activity_from_label}" />
 						<h:panelGroup>
-							<p:calendar id="activity_from"
+							<p:datePicker id="activity_from"
 								value="#{activityBean.from}" required="true"
 								label="#{labels.activity_from}"
 								pattern="#{sessionScopeBean.inputDatePattern}"
 								yearRange="#{applicationScopeBean.calendarYearRange}"
-								showWeek="true" navigator="true"
+								showWeek="true" monthNavigator="true"
 								locale="#{sessionScopeBean.locale}"
-								styleClass="ctsms-calendar-date">
+								styleClass="ctsms-calendar-date"
+								yearNavigator="true">
 								<f:converter converterId="ctsms.Date" />
 								<f:attribute name="timeZone" value="#{applicationScopeBean.defaultTimeZone}" />
 								<p:ajax event="dateSelect" process="@this"
 									listener="#{activityBean.handleFilterChange}"
 									update="activity_from_message,activity_diagrams" />
-							</p:calendar>
+							</p:datePicker>
 							<p:tooltip rendered="#{enableTooltips}" for="activity_from">
 								<h:outputText value="#{labels.activity_from_tooltip}" escape="false" />
 							</p:tooltip>
@@ -40,20 +41,21 @@
 						<p:message id="activity_from_message" for="activity_from" />
 						<h:outputLabel for="activity_to" value="#{labels.activity_to_label}" />
 						<h:panelGroup>
-							<p:calendar id="activity_to"
+							<p:datePicker id="activity_to"
 								value="#{activityBean.to}" required="true"
 								label="#{labels.activity_to}"
 								pattern="#{sessionScopeBean.inputDatePattern}"
 								yearRange="#{applicationScopeBean.calendarYearRange}"
-								showWeek="true" navigator="true"
+								showWeek="true" monthNavigator="true"
 								locale="#{sessionScopeBean.locale}"
-								styleClass="ctsms-calendar-date">
+								styleClass="ctsms-calendar-date"
+								yearNavigator="true">
 								<f:converter converterId="ctsms.Date" />
 								<f:attribute name="timeZone" value="#{applicationScopeBean.defaultTimeZone}" />
 								<p:ajax event="dateSelect" process="@this"
 									listener="#{activityBean.handleFilterChange}"
 									update="activity_to_message,activity_diagrams" />
-							</p:calendar>
+							</p:datePicker>
 							<p:tooltip rendered="#{enableTooltips}" for="activity_to">
 								<h:outputText value="#{labels.activity_to_tooltip}" escape="false" />
 							</p:tooltip>
@@ -66,7 +68,7 @@
 						<p:commandButton process="@form"
 							actionListener="#{activityBean.handleFilterChange}"
 							title="#{labels.activity_refresh_button_title}"
-							icon="ui-icon-refresh"
+							icon="pi pi-refresh"
 							update="activity_from_message,activity_to_message,activity_diagrams" />
 					</h:panelGrid>
 				</h:panelGrid>
@@ -89,7 +91,7 @@
 				<h:panelGroup id="activity_diagrams" layout="block">
 					<p:messages globalOnly="true" />
 					<h:panelGroup layout="block" rendered="#{activityBean.denied or activityBean.emptyPeriod}"
-						styleClass="ui-datatable ui-widget ui-widget-content ui-corner-all ctsms-activity-content">
+						styleClass="p-datatable p-component p-component-content p-corner-all ctsms-activity-content">
 						<h:outputText value="#{labels.datatable_permission_empty_message}" rendered="#{activityBean.denied}" />
 						<h:outputText value="#{labels.activity_empty_message}" rendered="#{activityBean.emptyPeriod}" />
 					</h:panelGroup>

@@ -10,11 +10,11 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.concurrent.ConcurrentHashMap;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.component.UIComponent;
-import javax.faces.component.html.HtmlOutputText;
-import javax.faces.component.html.HtmlPanelGroup;
-import javax.faces.event.ActionEvent;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.component.UIComponent;
+import jakarta.faces.component.html.HtmlOutputText;
+import jakarta.faces.component.html.HtmlPanelGroup;
+import jakarta.faces.event.ActionEvent;
 
 import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.AuthorisationException;
@@ -25,7 +25,7 @@ import org.phoenixctms.ctsms.web.util.MessageCodes;
 import org.phoenixctms.ctsms.web.util.Messages;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 import org.primefaces.component.column.Column;
-import org.primefaces.context.RequestContext;
+import org.primefaces.PrimeFaces;
 
 public class ColumnManagementBean {
 
@@ -58,7 +58,7 @@ public class ColumnManagementBean {
 	public static void resetVisibleMap(String dataTableId) {
 		DataTable dataTable = (DataTable) WebUtil.findComponentById(dataTableId);
 		if (dataTable != null) {
-			WebUtil.getSessionScopeBean().getColumnManager().clearVisibleMap(":" + dataTable.getClientId());
+			WebUtil.getSessionScopeBean().getColumnManager().clearVisibleMap(":" + DataTable.getBaseClientId(dataTable));
 		}
 	}
 
@@ -150,7 +150,7 @@ public class ColumnManagementBean {
 		String dataTableClientId = null;
 		String headerTextEl = null;
 		try {
-			dataTableClientId = column.getNamingContainer().getClientId();
+			dataTableClientId = DataTable.getBaseClientId(column.getNamingContainer());
 			headerTextEl = getColumnName(column);
 		} catch (Exception e) {
 		}
@@ -169,9 +169,9 @@ public class ColumnManagementBean {
 	}
 
 	private void appendRequestContextCallbackArgs(boolean operationSuccess) {
-		RequestContext requestContext = RequestContext.getCurrentInstance();
+		PrimeFaces requestContext = PrimeFaces.current();
 		if (requestContext != null) {
-			requestContext.addCallbackParam(JSValues.AJAX_OPERATION_SUCCESS.toString(), operationSuccess);
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_OPERATION_SUCCESS.toString(), operationSuccess);
 		}
 	}
 

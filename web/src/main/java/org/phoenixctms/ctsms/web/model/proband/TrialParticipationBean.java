@@ -2,10 +2,10 @@ package org.phoenixctms.ctsms.web.model.proband;
 
 import java.io.ByteArrayInputStream;
 
-import javax.annotation.PostConstruct;
-import javax.faces.application.FacesMessage;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
+import jakarta.annotation.PostConstruct;
+import jakarta.faces.application.FacesMessage;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.ViewScoped;
 
 import org.phoenixctms.ctsms.enumeration.JournalModule;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
@@ -26,11 +26,11 @@ import org.phoenixctms.ctsms.web.util.SettingCodes;
 import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.context.RequestContext;
+import org.primefaces.PrimeFaces;
 import org.primefaces.model.DefaultStreamedContent;
 import org.primefaces.model.StreamedContent;
 
-@ManagedBean
+@Named
 @ViewScoped
 public class TrialParticipationBean extends ProbandListEntryBeanBase {
 
@@ -55,7 +55,7 @@ public class TrialParticipationBean extends ProbandListEntryBeanBase {
 
 	@Override
 	protected void appendRequestContextCallbackArgs(boolean operationSuccess) {
-		RequestContext requestContext = WebUtil.appendRequestContextCallbackTabTitleArgs(null, JSValues.AJAX_TRIAL_PARTICIPATION_TAB_TITLE_BASE64,
+		PrimeFaces requestContext = WebUtil.appendRequestContextCallbackTabTitleArgs(null, JSValues.AJAX_TRIAL_PARTICIPATION_TAB_TITLE_BASE64,
 				JSValues.AJAX_TRIAL_PARTICIPATION_COUNT, MessageCodes.TRIAL_PARTICIPATIONS_TAB_TITLE, MessageCodes.TRIAL_PARTICIPATIONS_TAB_TITLE_WITH_COUNT, new Long(
 						probandListEntryModel.getRowCount()));
 		if (operationSuccess && in.getProbandId() != null) {
@@ -113,8 +113,7 @@ public class TrialParticipationBean extends ProbandListEntryBeanBase {
 			try {
 				ProbandListEntryTagsPDFVO probandListEntryTagsPdf = WebUtil.getServiceLocator().getTrialService()
 						.renderProbandListEntryTags(WebUtil.getAuthentication(), null, probandId, blank);
-				return new DefaultStreamedContent(new ByteArrayInputStream(probandListEntryTagsPdf.getDocumentDatas()), probandListEntryTagsPdf.getContentType().getMimeType(),
-						probandListEntryTagsPdf.getFileName());
+				return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(probandListEntryTagsPdf.getDocumentDatas())).contentType(probandListEntryTagsPdf.getContentType().getMimeType()).name(probandListEntryTagsPdf.getFileName()).build();
 			} catch (AuthenticationException e) {
 				WebUtil.publishException(e);
 				throw e;

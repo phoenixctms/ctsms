@@ -191,7 +191,7 @@ function _isSelectionSetValueRegionPath(path) {
 
 // the strokes of the JSON text, or null if it is incomplete or the sketch can't show it
 function _parseSelectionSetValueRegionsJson(text) {
-	text = jQuery.trim(text);
+	text = (text).trim();
 	if (text.length == 0) {
 		return [];
 	}
@@ -201,7 +201,7 @@ function _parseSelectionSetValueRegionsJson(text) {
 	} catch (e) {
 		return null;
 	}
-	if (!jQuery.isArray(strokes)) {
+	if (!Array.isArray(strokes)) {
 		return null;
 	}
 	for (var i = 0; i < strokes.length; i++) {

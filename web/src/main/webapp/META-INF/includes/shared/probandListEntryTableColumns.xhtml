@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html
 	xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:h="jakarta.faces.html"
 	xmlns:pe="http://primefaces.org/ui/extensions">
 <h:head>
 	<title>proband list entry columns</title>
@@ -14,8 +14,8 @@
 		<p:column
 			rendered="#{person and lazyModel}"
 			sortBy="#{probandListEntry.vo.lastStatus.status}"
-			filterBy="#{probandListEntry.vo.lastStatus.status.id}"
-			filterOptions="#{sessionScopeBean.filterPersonProbandListStatusTypes}">
+			filterBy="#{probandListEntry.vo.lastStatus.status.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterPersonProbandListStatusTypes}" /></p:selectOneMenu></f:facet>
 			<f:facet name="header">
 				<h:outputText value="#{triallabels.probandlistentry_list_last_status_column}" />
 			</f:facet>
@@ -24,8 +24,8 @@
 		<p:column
 			rendered="#{!person and lazyModel}"
 			sortBy="#{probandListEntry.vo.lastStatus.status}"
-			filterBy="#{probandListEntry.vo.lastStatus.status.id}"
-			filterOptions="#{sessionScopeBean.filterAnimalProbandListStatusTypes}">
+			filterBy="#{probandListEntry.vo.lastStatus.status.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterAnimalProbandListStatusTypes}" /></p:selectOneMenu></f:facet>
 			<f:facet name="header">
 				<h:outputText value="#{triallabels.probandlistentry_list_last_status_column}" />
 			</f:facet>
@@ -34,8 +34,8 @@
 		<p:column
 			rendered="#{person and !lazyModel}"
 			sortBy="#{probandListEntry.vo.lastStatus.status.id}"
-			filterBy="#{probandListEntry.vo.lastStatus.status.id}"
-			filterOptions="#{sessionScopeBean.filterPersonProbandListStatusTypes}">
+			filterBy="#{probandListEntry.vo.lastStatus.status.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterPersonProbandListStatusTypes}" /></p:selectOneMenu></f:facet>
 			<f:facet name="header">
 				<h:outputText value="#{triallabels.probandlistentry_list_last_status_column}" />
 			</f:facet>
@@ -44,8 +44,8 @@
 		<p:column
 			rendered="#{!person and !lazyModel}"
 			sortBy="#{probandListEntry.vo.lastStatus.status.id}"
-			filterBy="#{probandListEntry.vo.lastStatus.status.id}"
-			filterOptions="#{sessionScopeBean.filterAnimalProbandListStatusTypes}">
+			filterBy="#{probandListEntry.vo.lastStatus.status.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterAnimalProbandListStatusTypes}" /></p:selectOneMenu></f:facet>
 			<f:facet name="header">
 				<h:outputText value="#{triallabels.probandlistentry_list_last_status_column}" />
 			</f:facet>
@@ -140,7 +140,7 @@
 							var="selectItem"
 							itemLabel="#{selectItem.label}"
 							itemValue="#{selectItem.value}" />
-						<pe:javascript
+						<p:callback
 							execute="ajaxRequest('#{probandlistentry_list}:columnProbandListEntryTagA','#{probandlistentry_list}:columnProbandListEntryTagA','#{probandlistentry_list}',null,ext)" />
 					</p:selectOneMenu>
 					<p:tooltip
@@ -184,7 +184,7 @@
 							var="selectItem"
 							itemLabel="#{selectItem.label}"
 							itemValue="#{selectItem.value}" />
-						<pe:javascript
+						<p:callback
 							execute="ajaxRequest('#{probandlistentry_list}:columnProbandListEntryTagB','#{probandlistentry_list}:columnProbandListEntryTagB','#{probandlistentry_list}',null,ext)" />
 					</p:selectOneMenu>
 					<p:tooltip
@@ -228,7 +228,7 @@
 							var="selectItem"
 							itemLabel="#{selectItem.label}"
 							itemValue="#{selectItem.value}" />
-						<pe:javascript
+						<p:callback
 							execute="ajaxRequest('#{probandlistentry_list}:columnProbandListEntryTagC','#{probandlistentry_list}:columnProbandListEntryTagC','#{probandlistentry_list}',null,ext)" />
 					</p:selectOneMenu>
 					<p:tooltip
@@ -271,7 +271,7 @@
 							var="selectItem"
 							itemLabel="#{selectItem.label}"
 							itemValue="#{selectItem.value}" />
-						<pe:javascript execute="ajaxRequest('#{probandlistentry_list}:columnInquiry','#{probandlistentry_list}:columnInquiry','#{probandlistentry_list}',null,ext)" />
+						<p:callback execute="ajaxRequest('#{probandlistentry_list}:columnInquiry','#{probandlistentry_list}:columnInquiry','#{probandlistentry_list}',null,ext)" />
 					</p:selectOneMenu>
 					<p:tooltip
 						rendered="#{enableTooltips}"
@@ -313,7 +313,7 @@
 							var="selectItem"
 							itemLabel="#{selectItem.label}"
 							itemValue="#{selectItem.value}" />
-						<pe:javascript
+						<p:callback
 							execute="ajaxRequest('#{probandlistentry_list}:columnProbandListEntryTagInputFieldA','#{probandlistentry_list}:columnProbandListEntryTagInputFieldA','#{probandlistentry_list}',null,ext)" />
 					</p:selectOneMenu>
 					<p:tooltip
@@ -325,12 +325,12 @@
 					</p:tooltip>
 				</h:panelGroup>
 			</f:facet>
-			<p:dataList
+			<p:dataView
 				value="#{probandListEntryModel.getProbandListEntryTagInputFieldAValues(probandListEntry.vo)}"
 				var="tagValue"
-				type="definition">
+				layout="list"><p:dataViewListItem>
 				<h:outputText value="#{probandListEntryModel.getProbandListEntryTagValueLabel(tagValue)}" />
-				<f:facet name="description">
+				<h:panelGroup layout="block" styleClass="ctsms-datalist-description">
 					<h:panelGroup
 						rendered="#{applicationScopeBean.clipStringMid(probandListEntryModel.isProbandListEntryTagValueBoolean(tagValue))}"
 						layout="block">
@@ -343,8 +343,8 @@
 					<h:outputText
 						rendered="#{!probandListEntryModel.isProbandListEntryTagValueBoolean(tagValue)}"
 						value="#{probandListEntryModel.probandListEntryTagValueToString(tagValue)}" />
-				</f:facet>
-			</p:dataList>
+				</h:panelGroup>
+			</p:dataViewListItem></p:dataView>
 		</p:column>
 		
 		<p:column rendered="#{lazyModel and probandListEntryModel.showProbandListEntryTagColumn and byTagInputField}">
@@ -366,7 +366,7 @@
 							var="selectItem"
 							itemLabel="#{selectItem.label}"
 							itemValue="#{selectItem.value}" />
-						<pe:javascript
+						<p:callback
 							execute="ajaxRequest('#{probandlistentry_list}:columnProbandListEntryTagInputFieldB','#{probandlistentry_list}:columnProbandListEntryTagInputFieldB','#{probandlistentry_list}',null,ext)" />
 					</p:selectOneMenu>
 					<p:tooltip
@@ -378,12 +378,12 @@
 					</p:tooltip>
 				</h:panelGroup>
 			</f:facet>
-			<p:dataList
+			<p:dataView
 				value="#{probandListEntryModel.getProbandListEntryTagInputFieldBValues(probandListEntry.vo)}"
 				var="tagValue"
-				type="definition">
+				layout="list"><p:dataViewListItem>
 				<h:outputText value="#{probandListEntryModel.getProbandListEntryTagValueLabel(tagValue)}" />
-				<f:facet name="description">
+				<h:panelGroup layout="block" styleClass="ctsms-datalist-description">
 					<h:panelGroup
 						rendered="#{applicationScopeBean.clipStringMid(probandListEntryModel.isProbandListEntryTagValueBoolean(tagValue))}"
 						layout="block">
@@ -396,8 +396,8 @@
 					<h:outputText
 						rendered="#{!probandListEntryModel.isProbandListEntryTagValueBoolean(tagValue)}"
 						value="#{probandListEntryModel.probandListEntryTagValueToString(tagValue)}" />
-				</f:facet>
-			</p:dataList>
+				</h:panelGroup>
+			</p:dataViewListItem></p:dataView>
 		</p:column>
 		
 		<p:column rendered="#{lazyModel and probandListEntryModel.showProbandListEntryTagColumn and byTagInputField}">
@@ -419,7 +419,7 @@
 							var="selectItem"
 							itemLabel="#{selectItem.label}"
 							itemValue="#{selectItem.value}" />
-						<pe:javascript
+						<p:callback
 							execute="ajaxRequest('#{probandlistentry_list}:columnProbandListEntryTagInputFieldC','#{probandlistentry_list}:columnProbandListEntryTagInputFieldC','#{probandlistentry_list}',null,ext)" />
 					</p:selectOneMenu>
 					<p:tooltip
@@ -431,12 +431,12 @@
 					</p:tooltip>
 				</h:panelGroup>
 			</f:facet>
-			<p:dataList
+			<p:dataView
 				value="#{probandListEntryModel.getProbandListEntryTagInputFieldCValues(probandListEntry.vo)}"
 				var="tagValue"
-				type="definition">
+				layout="list"><p:dataViewListItem>
 				<h:outputText value="#{probandListEntryModel.getProbandListEntryTagValueLabel(tagValue)}" />
-				<f:facet name="description">
+				<h:panelGroup layout="block" styleClass="ctsms-datalist-description">
 					<h:panelGroup
 						rendered="#{applicationScopeBean.clipStringMid(probandListEntryModel.isProbandListEntryTagValueBoolean(tagValue))}"
 						layout="block">
@@ -449,8 +449,8 @@
 					<h:outputText
 						rendered="#{!probandListEntryModel.isProbandListEntryTagValueBoolean(tagValue)}"
 						value="#{probandListEntryModel.probandListEntryTagValueToString(tagValue)}" />
-				</f:facet>
-			</p:dataList>
+				</h:panelGroup>
+			</p:dataViewListItem></p:dataView>
 		</p:column>		
 		
 		<p:column rendered="#{probandListEntryModel.showInquiryColumn and byInquiryInputField}">
@@ -471,7 +471,7 @@
 							var="selectItem"
 							itemLabel="#{selectItem.label}"
 							itemValue="#{selectItem.value}" />
-						<pe:javascript
+						<p:callback
 							execute="ajaxRequest('#{probandlistentry_list}:columnInquiryInputField','#{probandlistentry_list}:columnInquiryInputField','#{probandlistentry_list}',null,ext)" />
 					</p:selectOneMenu>
 					<p:tooltip
@@ -483,12 +483,12 @@
 					</p:tooltip>
 				</h:panelGroup>
 			</f:facet>
-			<p:dataList
+			<p:dataView
 				value="#{allTrials ? probandListEntryModel.getAllTrialsInquiryInputFieldValues(probandListEntry.vo) : probandListEntryModel.getInquiryInputFieldValues(probandListEntry.vo)}"
 				var="inquiryValue"
-				type="definition">
+				layout="list"><p:dataViewListItem>
 				<h:outputText value="#{applicationScopeBean.clipStringMid(probandListEntryModel.getAllTrialsInquiryValueLabel(inquiryValue,allTrials),64)}" />
-				<f:facet name="description">
+				<h:panelGroup layout="block" styleClass="ctsms-datalist-description">
 					<h:panelGroup
 						rendered="#{probandListEntryModel.isInquiryValueBoolean(inquiryValue)}"
 						layout="block">
@@ -501,8 +501,8 @@
 					<h:outputText
 						rendered="#{!probandListEntryModel.isInquiryValueBoolean(inquiryValue)}"
 						value="#{probandListEntryModel.inquiryValueToString(inquiryValue)}" />
-				</f:facet>
-			</p:dataList>
+				</h:panelGroup>
+			</p:dataViewListItem></p:dataView>
 		</p:column>
 	</ui:composition>
 </h:body>

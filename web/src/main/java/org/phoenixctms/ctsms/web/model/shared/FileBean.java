@@ -12,12 +12,12 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 
-import javax.annotation.PostConstruct;
-import javax.faces.application.FacesMessage;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
-import javax.faces.context.FacesContext;
-import javax.servlet.http.HttpServletRequest;
+import jakarta.annotation.PostConstruct;
+import jakarta.faces.application.FacesMessage;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.ViewScoped;
+import jakarta.faces.context.FacesContext;
+import jakarta.servlet.http.HttpServletRequest;
 
 import org.phoenixctms.ctsms.enumeration.FileModule;
 import org.phoenixctms.ctsms.enumeration.JournalModule;
@@ -55,7 +55,7 @@ import org.phoenixctms.ctsms.web.util.SettingCodes;
 import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.context.RequestContext;
+import org.primefaces.PrimeFaces;
 import org.primefaces.event.FileUploadEvent;
 import org.primefaces.event.NodeExpandEvent;
 import org.primefaces.event.SelectEvent;
@@ -63,9 +63,9 @@ import org.primefaces.event.UnselectEvent;
 import org.primefaces.model.DefaultStreamedContent;
 import org.primefaces.model.StreamedContent;
 import org.primefaces.model.TreeNode;
-import org.primefaces.model.UploadedFile;
+import org.primefaces.model.file.UploadedFile;
 
-@ManagedBean
+@Named
 @ViewScoped
 public class FileBean extends ManagedBeanBase {
 
@@ -283,7 +283,7 @@ public class FileBean extends ManagedBeanBase {
 	@Override
 	protected void appendRequestContextCallbackArgs(boolean operationSuccess) {
 		if (module != null) {
-			RequestContext requestContext;
+			PrimeFaces requestContext;
 			switch (module) {
 				case INVENTORY_DOCUMENT:
 					requestContext = WebUtil.appendRequestContextCallbackTabTitleArgs(null, JSValues.AJAX_INVENTORY_FILE_TAB_TITLE_BASE64, JSValues.AJAX_INVENTORY_FILE_COUNT,
@@ -556,8 +556,7 @@ public class FileBean extends ManagedBeanBase {
 			try {
 				FilePDFVO aggregatedPDFFiles = WebUtil.getServiceLocator().getFileService()
 						.aggregatePDFFiles(WebUtil.getAuthentication(), module, entityId, null, false, isApproval(), null, null, createSFVO());
-				return new DefaultStreamedContent(new ByteArrayInputStream(aggregatedPDFFiles.getDocumentDatas()), aggregatedPDFFiles.getContentType().getMimeType(),
-						aggregatedPDFFiles.getFileName());
+				return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(aggregatedPDFFiles.getDocumentDatas())).contentType(aggregatedPDFFiles.getContentType().getMimeType()).name(aggregatedPDFFiles.getFileName()).build();
 			} catch (AuthenticationException e) {
 				WebUtil.publishException(e);
 				throw e;
@@ -596,7 +595,7 @@ public class FileBean extends ManagedBeanBase {
 		if (out != null) {
 			try {
 				FileStreamOutVO streamOut = WebUtil.getServiceLocator().getFileService().getFileStream(WebUtil.getAuthentication(), out.getId());
-				return new DefaultStreamedContent(streamOut.getStream(), streamOut.getContentType().getMimeType(), streamOut.getFileName());
+				return DefaultStreamedContent.builder().stream(() -> streamOut.getStream()).contentType(streamOut.getContentType().getMimeType()).name(streamOut.getFileName()).build();
 			} catch (AuthorisationException | ServiceException | IllegalArgumentException e) {
 				throw e;
 			} catch (AuthenticationException e) {
@@ -705,7 +704,7 @@ public class FileBean extends ManagedBeanBase {
 			streamIn.setMimeType(uploadedFile.getContentType());
 			streamIn.setSize(uploadedFile.getSize());
 			try {
-				streamIn.setStream(uploadedFile.getInputstream());
+				streamIn.setStream(uploadedFile.getInputStream());
 				addOperationSuccessMessage(MessageCodes.UPLOAD_OPERATION_SUCCESSFUL);
 			} catch (IOException e) {
 				streamIn = null;
@@ -717,7 +716,7 @@ public class FileBean extends ManagedBeanBase {
 			contentIn = new FileContentInVO();
 			contentIn.setFileName(uploadedFile.getFileName());
 			contentIn.setMimeType(uploadedFile.getContentType());
-			contentIn.setDatas(uploadedFile.getContents());
+			contentIn.setDatas(uploadedFile.getContent());
 			addOperationSuccessMessage(MessageCodes.UPLOAD_OPERATION_SUCCESSFUL);
 		}
 		if (!(in.getTitle() != null && in.getTitle().length() > 0) || in.getTitle().equals(Messages.getString(MessageCodes.FILE_TITLE_PRESET))) {

@@ -20,16 +20,16 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TimeZone;
 
-import javax.annotation.PostConstruct;
-import javax.faces.application.FacesMessage;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.SessionScoped;
-import javax.faces.context.ExternalContext;
-import javax.faces.context.FacesContext;
-import javax.faces.event.PhaseId;
-import javax.faces.model.SelectItem;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpSession;
+import jakarta.annotation.PostConstruct;
+import jakarta.faces.application.FacesMessage;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.SessionScoped;
+import jakarta.faces.context.ExternalContext;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.PhaseId;
+import jakarta.faces.model.SelectItem;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 
 import org.apache.commons.codec.binary.Base64;
 import org.phoenixctms.ctsms.enumeration.AuthenticationType;
@@ -71,12 +71,12 @@ import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.Urls;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.component.menuitem.MenuItem;
-import org.primefaces.component.submenu.Submenu;
-import org.primefaces.context.RequestContext;
-import org.primefaces.model.DefaultMenuModel;
+import org.primefaces.model.menu.DefaultMenuItem;
+import org.primefaces.model.menu.DefaultSubMenu;
+import org.primefaces.PrimeFaces;
+import org.primefaces.model.menu.DefaultMenuModel;
 import org.primefaces.model.DefaultStreamedContent;
-import org.primefaces.model.MenuModel;
+import org.primefaces.model.menu.MenuModel;
 import org.primefaces.model.StreamedContent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -84,12 +84,12 @@ import org.slf4j.LoggerFactory;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 
-@ManagedBean
+@Named
 @SessionScoped
 public class SessionScopeBean implements FilterItemsStore {
 
 	private static final Logger logger = LoggerFactory.getLogger(SessionScopeBean.class);
-	private static final String MENUITEM_CHECKED_STYLECLASS = "ui-icon ui-icon-check";
+	private static final String MENUITEM_CHECKED_STYLECLASS = "pi pi-check";
 	private static final String TRUSTED_DEVICE_REQUEST_ATTRIBUTE = SessionScopeBean.class.getName() + ".trustedDevice";
 	private static final String ANNOUNCEMENT_REQUEST_ATTRIBUTE = SessionScopeBean.class.getName() + ".announcement";
 
@@ -749,14 +749,14 @@ public class SessionScopeBean implements FilterItemsStore {
 		if (PhaseId.RENDER_RESPONSE.equals(context.getCurrentPhaseId())) {
 			// So, we're rendering the view. Return a stub StreamedContent so that it will generate right URL.
 			// The stub names a content type, or JSF looks one up for the resource name and logs that there is none (JSF1091).
-			return new DefaultStreamedContent(null, IMAGE_STUB_MIME_TYPE);
+			return DefaultStreamedContent.builder().contentType(IMAGE_STUB_MIME_TYPE).build();
 		} else {
 			// So, browser is requesting the image. Return a real StreamedContent with the image bytes.
 			String uuid = WebUtil.getParamValue(GetParamNames.UUID);
 			if (imageStore.containsKey(uuid)) {
 				return imageStore.get(uuid);
 			}
-			return new DefaultStreamedContent();
+			return DefaultStreamedContent.builder().build();
 		}
 	}
 
@@ -1047,11 +1047,13 @@ public class SessionScopeBean implements FilterItemsStore {
 		if (logon != null && !otpRequired) {
 			theme = logon.getInheritedUser().getTheme();
 		}
-		if (theme != null && theme.length() > 0) {
-			return theme;
-		} else {
-			return Settings.getString(SettingCodes.DEFAULT_THEME, Bundle.SETTINGS, DefaultSettings.THEME);
+		if (!Settings.getThemes().containsKey(theme)) { // none, or one of an earlier PrimeFaces version
+			theme = Settings.getString(SettingCodes.DEFAULT_THEME, Bundle.SETTINGS, DefaultSettings.THEME);
+			if (!Settings.getThemes().containsKey(theme)) {
+				theme = DefaultSettings.THEME;
+			}
 		}
+		return theme;
 	}
 
 	public synchronized String getTabOrientation() {
@@ -1375,21 +1377,21 @@ public class SessionScopeBean implements FilterItemsStore {
 		MenuModel userMenuModel = new DefaultMenuModel();
 		if (logon != null && !otpRequired) {
 			int menuItemLabelClipMaxLength = Settings.getInt(SettingCodes.MENU_ITEM_LABEL_CLIP_MAX_LENGTH, Bundle.SETTINGS, DefaultSettings.MENU_ITEM_LABEL_CLIP_MAX_LENGTH);
-			Submenu userMenu = new Submenu();
+			DefaultSubMenu userMenu = new DefaultSubMenu();
 			userMenu.setLabel(CommonUtil.clipString(getUserIdentityString(), menuItemLabelClipMaxLength, CommonUtil.DEFAULT_ELLIPSIS, EllipsisPlacement.TRAILING));
 			userMenu.setIcon(WebUtil.MENUBAR_ICON_STYLECLASS + " ctsms-icon-activeuser");
 			// http://forum.primefaces.org/viewtopic.php?f=3&t=14924&p=67335#p67335
 			userMenu.setId("userMenu");
-			userMenuModel.addSubmenu(userMenu);
+			userMenuModel.getElements().add(userMenu);
 			StaffOutVO identity = getUserIdentity();
 			if (identity != null) {
-				MenuItem identityMenuItem = new MenuItem();
+				DefaultMenuItem identityMenuItem = new DefaultMenuItem();
 				identityMenuItem.setValue(CommonUtil.clipString(identity.getNameWithTitles(), menuItemLabelClipMaxLength, CommonUtil.DEFAULT_ELLIPSIS, EllipsisPlacement.TRAILING));
 				identityMenuItem.setOnclick(MessageFormat.format("openStaff({0})", Long.toString(identity.getId())));
 				identityMenuItem.setUrl("#");
 				identityMenuItem.setIcon(WebUtil.MENUBAR_ICON_STYLECLASS + " ctsms-icon-identity");
 				identityMenuItem.setId("identityMenuItem");
-				userMenu.getChildren().add(identityMenuItem);
+				userMenu.getElements().add(identityMenuItem);
 			}
 			int i;
 			Locale userLocale = null;
@@ -1397,25 +1399,25 @@ public class SessionScopeBean implements FilterItemsStore {
 				if (userLocale == null) {
 					userLocale = getLocale();
 				}
-				Submenu localesMenu = new Submenu();
+				DefaultSubMenu localesMenu = new DefaultSubMenu();
 				localesMenu.setLabel(Messages.getMessage(MessageCodes.CURRENT_LOCALE_LABEL, CommonUtil.localeToDisplayString(userLocale, userLocale)));
 				localesMenu.setIcon(WebUtil.MENUBAR_ICON_STYLECLASS + " ctsms-icon-locale");
 				localesMenu.setId("localesMenu");
-				userMenu.getChildren().add(localesMenu);
+				userMenu.getElements().add(localesMenu);
 				i = 0;
 				Iterator<LocaleVO> localesIt = getLocales().iterator();
 				while (localesIt.hasNext()) {
 					LocaleVO locale = localesIt.next();
-					MenuItem localeMenuItem = new MenuItem();
+					DefaultMenuItem localeMenuItem = new DefaultMenuItem();
 					localeMenuItem.setValue(CommonUtil.clipString(locale.getName(), menuItemLabelClipMaxLength, CommonUtil.DEFAULT_ELLIPSIS,
 							EllipsisPlacement.TRAILING));
-					localeMenuItem.addActionListener(WebUtil.createActionListenerMethodBinding("#{sessionScopeBean.updateLocale('" + locale.getLanguage() + "')}"));
+					localeMenuItem.setCommand("#{sessionScopeBean.updateLocale('" + locale.getLanguage() + "')}");
 					localeMenuItem.setOncomplete("handleReload(xhr, status, args)");
 					localeMenuItem.setId("localeMenuItem_" + Integer.toString(i));
 					if (CommonUtil.localeFromString(locale.getLanguage()).equals(userLocale)) {
 						localeMenuItem.setIcon(MENUITEM_CHECKED_STYLECLASS);
 					}
-					localesMenu.getChildren().add(localeMenuItem);
+					localesMenu.getElements().add(localeMenuItem);
 					i++;
 				}
 			}
@@ -1424,25 +1426,25 @@ public class SessionScopeBean implements FilterItemsStore {
 					userLocale = getLocale();
 				}
 				TimeZone userTimeZone = getTimeZone();
-				Submenu timeZonesMenu = new Submenu();
+				DefaultSubMenu timeZonesMenu = new DefaultSubMenu();
 				timeZonesMenu.setLabel(Messages.getMessage(MessageCodes.CURRENT_TIME_ZONE_LABEL, CommonUtil.timeZoneToDisplayString(userTimeZone, userLocale)));
 				timeZonesMenu.setIcon(WebUtil.MENUBAR_ICON_STYLECLASS + " ctsms-icon-timezone");
 				timeZonesMenu.setId("timeZonesMenu");
-				userMenu.getChildren().add(timeZonesMenu);
-				Submenu westTimeZonesMenu = new Submenu();
+				userMenu.getElements().add(timeZonesMenu);
+				DefaultSubMenu westTimeZonesMenu = new DefaultSubMenu();
 				westTimeZonesMenu.setLabel(Messages.getString(MessageCodes.WEST_TIME_ZONE_LABEL));
 				westTimeZonesMenu.setId("westTimeZonesMenu");
-				timeZonesMenu.getChildren().add(westTimeZonesMenu);
-				Submenu eastTimeZonesMenu = new Submenu();
+				timeZonesMenu.getElements().add(westTimeZonesMenu);
+				DefaultSubMenu eastTimeZonesMenu = new DefaultSubMenu();
 				eastTimeZonesMenu.setLabel(Messages.getString(MessageCodes.EAST_TIME_ZONE_LABEL));
 				eastTimeZonesMenu.setId("eastTimeZonesMenu");
-				timeZonesMenu.getChildren().add(eastTimeZonesMenu);
+				timeZonesMenu.getElements().add(eastTimeZonesMenu);
 				i = 0;
 				Map<Integer, ArrayList<TimeZoneVO>> timeZonesByOffset = DateUtil.getTimeZoneByOffsets(getTimeZones());
 				Iterator<Integer> it = timeZonesByOffset.keySet().iterator();
 				while (it.hasNext()) {
 					Integer timeZoneOffset = it.next();
-					Submenu offsetTimeZonesMenu = new Submenu();
+					DefaultSubMenu offsetTimeZonesMenu = new DefaultSubMenu();
 					offsetTimeZonesMenu.setLabel(Messages.getMessage(MessageCodes.OFFSET_TIME_ZONE_LABEL, DateUtil.getSignSymbol(timeZoneOffset),
 							DateUtil.getDurationString(timeZoneOffset / 1000, DurationUnitOfTime.HOURS, DurationUnitOfTime.MINUTES, 0)));
 					offsetTimeZonesMenu.setId("offsetTimeZonesMenu_" + Integer.toString(i));
@@ -1451,30 +1453,30 @@ public class SessionScopeBean implements FilterItemsStore {
 					Iterator<TimeZoneVO> timeZonesIt = timeZonesByOffset.get(timeZoneOffset).iterator();
 					while (timeZonesIt.hasNext()) {
 						TimeZoneVO timeZone = timeZonesIt.next();
-						MenuItem timeZoneMenuItem = new MenuItem();
+						DefaultMenuItem timeZoneMenuItem = new DefaultMenuItem();
 						timeZoneMenuItem.setValue(CommonUtil.clipString(timeZone.getName(), menuItemLabelClipMaxLength,
 								CommonUtil.DEFAULT_ELLIPSIS, EllipsisPlacement.TRAILING));
-						timeZoneMenuItem.addActionListener(WebUtil.createActionListenerMethodBinding("#{sessionScopeBean.updateTimeZone('" + timeZone.getTimeZoneID()
-								+ "')}"));
+						timeZoneMenuItem.setCommand("#{sessionScopeBean.updateTimeZone('" + timeZone.getTimeZoneID()
+								+ "')}");
 						timeZoneMenuItem.setOncomplete("handleReload(xhr, status, args)");
 						timeZoneMenuItem.setId("timeZoneMenuItem_" + Integer.toString(i) + "_" + Integer.toString(j));
 						if (CommonUtil.timeZoneFromString(timeZone.getTimeZoneID()).equals(userTimeZone)) {
 							timeZoneMenuItem.setIcon(MENUITEM_CHECKED_STYLECLASS);
 							timeZoneFound = true;
 						}
-						offsetTimeZonesMenu.getChildren().add(timeZoneMenuItem);
+						offsetTimeZonesMenu.getElements().add(timeZoneMenuItem);
 						j++;
 					}
 					if (timeZoneFound) {
 						offsetTimeZonesMenu.setIcon(MENUITEM_CHECKED_STYLECLASS);
 					}
-					Submenu hemispehreTimeZoneMenu = null;
+					DefaultSubMenu hemispehreTimeZoneMenu = null;
 					if (timeZoneOffset < 0) {
 						hemispehreTimeZoneMenu = westTimeZonesMenu;
 					} else {
 						hemispehreTimeZoneMenu = eastTimeZonesMenu;
 					}
-					hemispehreTimeZoneMenu.getChildren().add(offsetTimeZonesMenu);
+					hemispehreTimeZoneMenu.getElements().add(offsetTimeZonesMenu);
 					if (timeZoneFound) {
 						hemispehreTimeZoneMenu.setIcon(MENUITEM_CHECKED_STYLECLASS);
 					}
@@ -1483,63 +1485,63 @@ public class SessionScopeBean implements FilterItemsStore {
 			}
 			if (Settings.getBoolean(SettingCodes.SHOW_THEME_MENU, Bundle.SETTINGS, DefaultSettings.SHOW_THEME_MENU)) {
 				String userTheme = getTheme();
-				Submenu themesMenu = new Submenu();
+				DefaultSubMenu themesMenu = new DefaultSubMenu();
 				themesMenu.setIcon(WebUtil.MENUBAR_ICON_STYLECLASS + " ctsms-icon-theme");
 				themesMenu.setId("themesMenu");
-				userMenu.getChildren().add(themesMenu);
+				userMenu.getElements().add(themesMenu);
 				i = 0;
 				Map<String, String> themeMap = Settings.getThemes();
 				Iterator<String> themesIt = themeMap.keySet().iterator();
 				while (themesIt.hasNext()) {
 					String themeName = themesIt.next();
 					String themeDisplayName = themeMap.get(themeName);
-					MenuItem themeMenuItem = new MenuItem();
+					DefaultMenuItem themeMenuItem = new DefaultMenuItem();
 					themeMenuItem.setValue(CommonUtil.clipString(themeDisplayName, menuItemLabelClipMaxLength, CommonUtil.DEFAULT_ELLIPSIS, EllipsisPlacement.TRAILING));
-					themeMenuItem.addActionListener(WebUtil.createActionListenerMethodBinding("#{sessionScopeBean.updateTheme('" + themeName + "')}"));
+					themeMenuItem.setCommand("#{sessionScopeBean.updateTheme('" + themeName + "')}");
 					themeMenuItem.setOncomplete("handleReload(xhr, status, args)");
 					themeMenuItem.setId("themeMenuItem_" + Integer.toString(i));
 					if (themeName.equals(userTheme)) {
 						themeMenuItem.setIcon(MENUITEM_CHECKED_STYLECLASS);
 						themesMenu.setLabel(Messages.getMessage(MessageCodes.CURRENT_THEME_LABEL, themeDisplayName));
 					}
-					themesMenu.getChildren().add(themeMenuItem);
+					themesMenu.getElements().add(themeMenuItem);
 					i++;
 				}
 			}
 			if (Settings.getBoolean(SettingCodes.SHOW_TOOLTIPS_MENU, Bundle.SETTINGS, DefaultSettings.SHOW_TOOLTIPS_MENU)) {
 				boolean showTooltips = isShowTooltips();
-				MenuItem tooltipMenuItem = new MenuItem();
+				DefaultMenuItem tooltipMenuItem = new DefaultMenuItem();
 				tooltipMenuItem.setValue(CommonUtil.clipString(showTooltips ? Messages.getString(MessageCodes.HIDE_TOOLTIPS) : Messages.getString(MessageCodes.SHOW_TOOLTIPS),
 						menuItemLabelClipMaxLength, CommonUtil.DEFAULT_ELLIPSIS, EllipsisPlacement.TRAILING));
-				tooltipMenuItem.addActionListener(WebUtil.createActionListenerMethodBinding("#{sessionScopeBean.updateShowTooltips(" + Boolean.toString(!showTooltips) + ")}"));
+				tooltipMenuItem.setCommand("#{sessionScopeBean.updateShowTooltips(" + Boolean.toString(!showTooltips) + ")}");
 				tooltipMenuItem.setOncomplete("handleReload(xhr, status, args)");
 				tooltipMenuItem.setIcon(WebUtil.MENUBAR_ICON_STYLECLASS + " ctsms-icon-tooltip");
 				tooltipMenuItem.setId("tooltipMenuItem");
-				userMenu.getChildren().add(tooltipMenuItem);
+				userMenu.getElements().add(tooltipMenuItem);
 			}
-			MenuItem changeSettingsMenuItem = new MenuItem();
+			DefaultMenuItem changeSettingsMenuItem = new DefaultMenuItem();
 			changeSettingsMenuItem.setValue(Messages.getString(MessageCodes.CHANGE_SETTINGS_MENU_ITEM_LABEL));
 			changeSettingsMenuItem.setOnclick("openChangeSettings()");
 			changeSettingsMenuItem.setUrl("#");
 			changeSettingsMenuItem.setIcon(WebUtil.MENUBAR_ICON_STYLECLASS + " ctsms-icon-settings");
 			changeSettingsMenuItem.setId("changeSettingsMenuItem");
-			userMenu.getChildren().add(changeSettingsMenuItem);
+			userMenu.getElements().add(changeSettingsMenuItem);
 			if (isLocalAuthMethod()) {
-				MenuItem changePasswordMenuItem = new MenuItem();
+				DefaultMenuItem changePasswordMenuItem = new DefaultMenuItem();
 				changePasswordMenuItem.setValue(Messages.getString(MessageCodes.CHANGE_PASSWORD_MENU_ITEM_LABEL));
 				changePasswordMenuItem.setOnclick("openChangePassword()");
 				changePasswordMenuItem.setUrl("#");
 				changePasswordMenuItem.setIcon(WebUtil.MENUBAR_ICON_STYLECLASS + " ctsms-icon-key");
 				changePasswordMenuItem.setId("changePasswordMenuItem");
-				userMenu.getChildren().add(changePasswordMenuItem);
+				userMenu.getElements().add(changePasswordMenuItem);
 			}
-			MenuItem logoutMenuItem = new MenuItem();
+			DefaultMenuItem logoutMenuItem = new DefaultMenuItem();
 			logoutMenuItem.setValue(CommonUtil.clipString(Messages.getMessage(MessageCodes.LOGOUT_LABEL, logon.getInheritedUser().getName()), menuItemLabelClipMaxLength,
 					CommonUtil.DEFAULT_ELLIPSIS, EllipsisPlacement.MID));
-			logoutMenuItem.addActionListener(WebUtil.createActionListenerMethodBinding("#{sessionScopeBean.logout()}")); // empty brackets required here...
+			logoutMenuItem.setCommand("#{sessionScopeBean.logout()}"); // empty brackets required here...
 			logoutMenuItem.setIcon(WebUtil.MENUBAR_ICON_STYLECLASS + " ctsms-icon-exit");
 			logoutMenuItem.setId("logoutMenuItem");
-			userMenu.getChildren().add(logoutMenuItem);
+			userMenu.getElements().add(logoutMenuItem);
 		}
 		return userMenuModel;
 	}
@@ -1995,7 +1997,7 @@ public class SessionScopeBean implements FilterItemsStore {
 
 	public synchronized StreamedContent putImage(Object key, byte[] image, String mimeType) {
 		if (image != null && image.length > 0 && mimeType != null && mimeType.length() > 0) {
-			return imageStore.put(key, new DefaultStreamedContent(new ByteArrayInputStream(image), mimeType));
+			return imageStore.put(key, DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(image)).contentType(mimeType).build());
 		} else {
 			return imageStore.remove(key);
 		}
@@ -2160,11 +2162,11 @@ public class SessionScopeBean implements FilterItemsStore {
 		} finally {
 			initSets();
 		}
-		RequestContext requestContext = RequestContext.getCurrentInstance();
+		PrimeFaces requestContext = PrimeFaces.current();
 		if (requestContext != null) {
-			requestContext.addCallbackParam(JSValues.AJAX_OPERATION_SUCCESS.toString(), success);
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_OPERATION_SUCCESS.toString(), success);
 			if (success) {
-				requestContext.addCallbackParam(JSValues.AJAX_SETTINGS_VERSION.toString(), settingsVersion);
+				requestContext.ajax().addCallbackParam(JSValues.AJAX_SETTINGS_VERSION.toString(), settingsVersion);
 			}
 		}
 	}
@@ -2180,11 +2182,11 @@ public class SessionScopeBean implements FilterItemsStore {
 		} finally {
 			initSets();
 		}
-		RequestContext requestContext = RequestContext.getCurrentInstance();
+		PrimeFaces requestContext = PrimeFaces.current();
 		if (requestContext != null) {
-			requestContext.addCallbackParam(JSValues.AJAX_OPERATION_SUCCESS.toString(), success);
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_OPERATION_SUCCESS.toString(), success);
 			if (success) {
-				requestContext.addCallbackParam(JSValues.AJAX_SETTINGS_VERSION.toString(), settingsVersion);
+				requestContext.ajax().addCallbackParam(JSValues.AJAX_SETTINGS_VERSION.toString(), settingsVersion);
 			}
 		}
 	}
@@ -2200,11 +2202,11 @@ public class SessionScopeBean implements FilterItemsStore {
 		} finally {
 			initSets();
 		}
-		RequestContext requestContext = RequestContext.getCurrentInstance();
+		PrimeFaces requestContext = PrimeFaces.current();
 		if (requestContext != null) {
-			requestContext.addCallbackParam(JSValues.AJAX_OPERATION_SUCCESS.toString(), success);
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_OPERATION_SUCCESS.toString(), success);
 			if (success) {
-				requestContext.addCallbackParam(JSValues.AJAX_SETTINGS_VERSION.toString(), settingsVersion);
+				requestContext.ajax().addCallbackParam(JSValues.AJAX_SETTINGS_VERSION.toString(), settingsVersion);
 			}
 		}
 	}
@@ -2220,11 +2222,11 @@ public class SessionScopeBean implements FilterItemsStore {
 		} finally {
 			initSets();
 		}
-		RequestContext requestContext = RequestContext.getCurrentInstance();
+		PrimeFaces requestContext = PrimeFaces.current();
 		if (requestContext != null) {
-			requestContext.addCallbackParam(JSValues.AJAX_OPERATION_SUCCESS.toString(), success);
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_OPERATION_SUCCESS.toString(), success);
 			if (success) {
-				requestContext.addCallbackParam(JSValues.AJAX_SETTINGS_VERSION.toString(), settingsVersion);
+				requestContext.ajax().addCallbackParam(JSValues.AJAX_SETTINGS_VERSION.toString(), settingsVersion);
 			}
 		}
 	}

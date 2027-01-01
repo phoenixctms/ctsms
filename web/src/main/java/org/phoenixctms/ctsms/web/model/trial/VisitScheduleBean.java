@@ -10,12 +10,12 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 
-import javax.annotation.PostConstruct;
-import javax.faces.application.FacesMessage;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
-import javax.faces.event.ActionEvent;
-import javax.faces.model.SelectItem;
+import jakarta.annotation.PostConstruct;
+import jakarta.faces.application.FacesMessage;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.ViewScoped;
+import jakarta.faces.event.ActionEvent;
+import jakarta.faces.model.SelectItem;
 
 import org.phoenixctms.ctsms.enumeration.JournalModule;
 import org.phoenixctms.ctsms.enumeration.VisitScheduleDateMode;
@@ -54,13 +54,13 @@ import org.phoenixctms.ctsms.web.util.SettingCodes;
 import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.context.RequestContext;
+import org.primefaces.PrimeFaces;
 import org.primefaces.event.SelectEvent;
 import org.primefaces.event.UnselectEvent;
 import org.primefaces.model.DefaultStreamedContent;
 import org.primefaces.model.StreamedContent;
 
-@ManagedBean
+@Named
 @ViewScoped
 public class VisitScheduleBean extends ManagedBeanBase implements VisitScheduleDateModeSelectorListener {
 
@@ -344,7 +344,7 @@ public class VisitScheduleBean extends ManagedBeanBase implements VisitScheduleD
 
 	@Override
 	protected void appendRequestContextCallbackArgs(boolean operationSuccess) {
-		RequestContext requestContext = WebUtil.appendRequestContextCallbackTabTitleArgs(null, JSValues.AJAX_VISIT_SCHEDULE_TAB_TITLE_BASE64,
+		PrimeFaces requestContext = WebUtil.appendRequestContextCallbackTabTitleArgs(null, JSValues.AJAX_VISIT_SCHEDULE_TAB_TITLE_BASE64,
 				JSValues.AJAX_VISIT_SCHEDULE_ITEM_COUNT, MessageCodes.VISIT_SCHEDULE_TAB_TITLE, MessageCodes.VISIT_SCHEDULE_TAB_TITLE_WITH_COUNT,
 				new Long(visitScheduleItemModel.getRowCount()));
 		if (operationSuccess && in.getTrialId() != null) {
@@ -452,7 +452,7 @@ public class VisitScheduleBean extends ManagedBeanBase implements VisitScheduleD
 	public StreamedContent getVisitScheduleExcelStreamedContent() throws Exception {
 		try {
 			VisitScheduleExcelVO excel = WebUtil.getServiceLocator().getTrialService().exportVisitScheduleItems(WebUtil.getAuthentication(), trialId);
-			return new DefaultStreamedContent(new ByteArrayInputStream(excel.getDocumentDatas()), excel.getContentType().getMimeType(), excel.getFileName());
+			return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(excel.getDocumentDatas())).contentType(excel.getContentType().getMimeType()).name(excel.getFileName()).build();
 		} catch (AuthenticationException e) {
 			WebUtil.publishException(e);
 			throw e;

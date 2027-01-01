@@ -3,9 +3,9 @@ package org.phoenixctms.ctsms.web.model.department;
 import java.util.ArrayList;
 import java.util.Collection;
 
-import javax.annotation.PostConstruct;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
+import jakarta.annotation.PostConstruct;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.ViewScoped;
 
 import org.phoenixctms.ctsms.enumeration.TextBundle;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
@@ -22,7 +22,7 @@ import org.phoenixctms.ctsms.web.util.WebUtil;
  * The localization tab of a site: the site names in one locale (one list for all sites), and whether the shown
  * site has a name in that locale.
  */
-@ManagedBean
+@Named
 @ViewScoped
 public class DepartmentL10nBean extends L10nBeanBase {
 

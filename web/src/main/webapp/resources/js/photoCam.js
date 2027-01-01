@@ -48,15 +48,15 @@
 	}
 
 	function setButtonEnabled(selector, enabled) {
-		$(selector).prop('disabled', !enabled).toggleClass('ui-state-disabled', !enabled);
+		$(selector).prop('disabled', !enabled).toggleClass('p-state-disabled', !enabled);
 	}
 
-	PrimeFaces.widget.PhotoCam = PrimeFaces.widget.BaseWidget.extend({
+	PrimeFaces.component.PhotoCam = class extends PrimeFaces.component.BaseComponent {
 
-		init : function(cfg) {
-			this._super(cfg);
+		init(cfg) {
+			super.init(cfg);
 			this.msgs = cfg.msgs || {};
-			this.form = this.jq.parents('form:first');
+			this.form = this.jq.closest('form');
 			this.video = $(this.jqId + '_video')[0];
 			this.devices = $(this.jqId + '_devices');
 			this.status = $(this.jqId + '_status');
@@ -118,43 +118,43 @@
 					this.start(loadDeviceId());
 				}
 			}
-		},
+		}
 
-		isOpen : function() {
+		isOpen() {
 			return this.jq.css('display') !== 'none';
-		},
+		}
 
 		// shows or hides the live view and triggers 'photocamopen' with true or false:
-		setOpen : function(open) {
+		setOpen(open) {
 			if (open) {
 				this.jq.show();
 			} else {
 				this.jq.hide();
 			}
 			this.jq.trigger('photocamopen', [ open ]);
-		},
+		}
 
-		open : function() {
+		open() {
 			this.setOpen(true);
 			if (this.supported && !this.stream && !this.pending) {
 				this.start(loadDeviceId());
 			}
-		},
+		}
 
-		close : function() {
+		close() {
 			this.stop();
 			this.setOpen(false);
-		},
+		}
 
-		toggle : function() {
+		toggle() {
 			if (this.isOpen()) {
 				this.close();
 			} else {
 				this.open();
 			}
-		},
+		}
 
-		attach : function(stream, deviceId) {
+		attach(stream, deviceId) {
 			this.stream = stream;
 			activeStreams[this.id] = stream;
 			this.video.srcObject = stream;
@@ -164,9 +164,9 @@
 				});
 			}
 			this.listDevices(getStreamDeviceId(stream) || deviceId);
-		},
+		}
 
-		start : function(deviceId, retries) {
+		start(deviceId, retries) {
 			this.stop();
 			this.showStatus(null);
 			if (retries === undefined) {
@@ -224,17 +224,17 @@
 					_self.showError(error);
 				}
 			});
-		},
+		}
 
 		// triggers 'photocamlive' with true once the live view plays, and false when it stops, e.g. to enable a capture button:
-		setLive : function(live) {
+		setLive(live) {
 			if (this.live !== live) {
 				this.live = live;
 				this.jq.trigger('photocamlive', [ live ]);
 			}
-		},
+		}
 
-		stop : function() {
+		stop() {
 			this.setLive(false);
 			this.requestCount = (this.requestCount || 0) + 1;
 			this.pending = false;
@@ -248,9 +248,9 @@
 			if (this.video) {
 				this.video.srcObject = null;
 			}
-		},
+		}
 
-		listDevices : function(currentDeviceId) {
+		listDevices(currentDeviceId) {
 			if (!navigator.mediaDevices.enumerateDevices) {
 				return;
 			}
@@ -277,9 +277,9 @@
 			}, function() {
 				_self.devices.hide();
 			});
-		},
+		}
 
-		showStatus : function(text, timeout) {
+		showStatus(text, timeout) {
 			if (this.statusTimer) {
 				window.clearTimeout(this.statusTimer);
 				this.statusTimer = null;
@@ -296,9 +296,9 @@
 			} else {
 				this.status.hide().text('');
 			}
-		},
+		}
 
-		showError : function(error) {
+		showError(error) {
 			var name = error && error.name ? error.name : String(error);
 			switch (name) {
 			case 'NotAllowedError':
@@ -318,9 +318,9 @@
 			default:
 				this.showStatus((this.msgs.error || '{0}').replace('{0}', name));
 			}
-		},
+		}
 
-		capture : function() {
+		capture() {
 			if (this.cfg.autoStart === false && !this.isOpen()) {
 				this.open();
 				return;
@@ -336,7 +336,7 @@
 			canvas.width = video.videoWidth;
 			canvas.height = video.videoHeight;
 			canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
-			PrimeFaces.ajax.AjaxRequest({
+			PrimeFaces.ajax.Request.handle({
 				source : this.id,
 				formId : this.form.attr('id'),
 				process : this.cfg.process ? this.cfg.process + ' ' + this.id : this.id,
@@ -348,11 +348,11 @@
 			});
 		}
 
-	});
+	};
 
 	// stops the stream of a camera whose live view was removed by an ajax update without being rendered again. a re-rendered camera
 	// re-attaches its stream while the update is applied, so it is still found here and keeps running:
-	$(document).off('ajaxComplete.photocam').on('ajaxComplete.photocam', function() {
+	$(document).off('pfAjaxComplete.photocam').on('pfAjaxComplete.photocam', function() {
 		for ( var id in activeStreams) {
 			if (activeStreams.hasOwnProperty(id) && !document.getElementById(id)) {
 				stopStream(activeStreams[id]);
@@ -363,7 +363,7 @@
 
 	// enables the capture button(s) matching the selector only while the camera of the widget is live. call it whenever the
 	// button is rendered, since a re-rendered button starts disabled while the camera may already be live:
-	PrimeFaces.widget.PhotoCam.bindCaptureButton = function(widgetVar, selector) {
+	PrimeFaces.component.PhotoCam.bindCaptureButton = function(widgetVar, selector) {
 		var cam = window[widgetVar];
 		setButtonEnabled(selector, !!(cam && cam.live));
 		$(document).off('photocamlive.' + widgetVar).on('photocamlive.' + widgetVar, function(event, live) {
@@ -376,7 +376,7 @@
 
 	// places the live view of a camera (autoStart false) in the content area of a p:fileUpload, with the camera selector on
 	// its own below, and marks the upload control while the camera is open. call it whenever both are rendered:
-	PrimeFaces.widget.PhotoCam.embedInFileUpload = function(camSelector, fileUploadSelector) {
+	PrimeFaces.component.PhotoCam.embedInFileUpload = function(camSelector, fileUploadSelector) {
 		var cam = $(camSelector);
 		var content = $(fileUploadSelector).find('.fileupload-content');
 		cam.appendTo(content);

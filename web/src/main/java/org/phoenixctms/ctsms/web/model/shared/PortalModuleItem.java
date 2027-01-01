@@ -25,7 +25,7 @@ import org.phoenixctms.ctsms.web.util.SettingCodes;
 import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.component.menuitem.MenuItem;
+import org.primefaces.model.menu.DefaultMenuItem;
 
 public class PortalModuleItem {
 
@@ -37,8 +37,8 @@ public class PortalModuleItem {
 	private String icon;
 	private String description;
 	private ArrayList<RecentEntityMenuBase> menus;
-	private ArrayList<MenuItem> mainMenuItems;
-	private ArrayList<MenuItem> menuItems;
+	private ArrayList<DefaultMenuItem> mainMenuItems;
+	private ArrayList<DefaultMenuItem> menuItems;
 	private String onClick;
 	private DefaultTagCloudModel tagModel;
 	private JournalModule module;
@@ -76,7 +76,7 @@ public class PortalModuleItem {
 	/**
 	 * The search and new entity links.
 	 */
-	public List<MenuItem> getMainMenuItems() {
+	public List<DefaultMenuItem> getMainMenuItems() {
 		initMenuItems();
 		return mainMenuItems;
 	}
@@ -84,7 +84,7 @@ public class PortalModuleItem {
 	/**
 	 * The other links of the module.
 	 */
-	public List<MenuItem> getMenuItems() {
+	public List<DefaultMenuItem> getMenuItems() {
 		initMenuItems();
 		return menuItems;
 	}
@@ -99,11 +99,11 @@ public class PortalModuleItem {
 
 	private void initMenuItems() {
 		if (menuItems == null) {
-			mainMenuItems = new ArrayList<MenuItem>();
-			menuItems = new ArrayList<MenuItem>();
-			Iterator<MenuItem> it = RecentEntityMenuBase.getMenuItems(menus).iterator();
+			mainMenuItems = new ArrayList<DefaultMenuItem>();
+			menuItems = new ArrayList<DefaultMenuItem>();
+			Iterator<DefaultMenuItem> it = RecentEntityMenuBase.getMenuItems(menus).iterator();
 			while (it.hasNext()) {
-				MenuItem menuItem = it.next();
+				DefaultMenuItem menuItem = it.next();
 				(RecentEntityMenuBase.isMainMenuItem(menuItem) ? mainMenuItems : menuItems).add(menuItem);
 			}
 		}

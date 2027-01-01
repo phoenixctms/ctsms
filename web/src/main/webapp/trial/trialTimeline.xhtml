@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:h="jakarta.faces.html"
 	xmlns:pe="http://primefaces.org/ui/extensions">
 <h:head>
 	<title>trial timelines</title>
@@ -101,15 +101,15 @@
 									<p:commandButton id="trial_filterName"
 										value="#{applicationScopeBean.clipStringPicker(timelineTrialTimelineEventBean.filterTrialName)}"
 										title="#{triallabels.trial_timeline_trial_filter_tooltip}#{labels.open_trial_button_label}"
-										styleClass="ctsms-picker" icon="ui-icon ui-icon-extlink"
+										styleClass="ctsms-picker" icon="pi pi-external-link"
 										type="button"
 										onclick="openPickedTrial(':trialtimeline_form:trial_filter')" />
 								</h:panelGroup>
 								<p:commandButton title="#{labels.pick_trial_button_label}"
-									icon="ui-icon ui-icon-search" type="button"
+									icon="pi pi-search" type="button"
 									onclick="openTrialPicker(':trialtimeline_form:trial_filter',':trialtimeline_form:trial_filterName','changeTrial')" />
 								<p:commandButton title="#{labels.clear_trial_button_label}"
-									icon="ui-icon ui-icon-close" type="button"
+									icon="pi pi-times" type="button"
 									onclick="clearID(':trialtimeline_form:trial_filter',':trialtimeline_form:trial_filterName','#{applicationScopeBean.noTrialPickedMessage}','changeTrial')" />
 							</h:panelGrid>
 							<p:message for="trial_filter" />
@@ -276,35 +276,32 @@
 							<p:commandButton process="@this"
 								title="#{triallabels.update_trial_timeline_button_title}"
 								actionListener="#{timelineTrialTimelineEventBean.updateTimelineModel}"
-								icon="ui-icon-refresh" ajax="true" update="trialtimeline" />
+								icon="pi pi-refresh" ajax="true" update="trialtimeline" />
 						</h:panelGrid>
 					</h:panelGrid>
 				</p:panel>
-				<pe:timeline id="trialtimeline"
+				<p:timeline id="trialtimeline"
 					value="#{timelineTrialTimelineEventBean.timelineModel}"
 					height="auto" styleClass="ctsms-trialtimeline"
 					widgetVar="trialTimeline" selectable="true" editable="true"
 					zoomable="true" moveable="true"
 					stackEvents="#{not empty timelineTrialTimelineEventBean.trialId}"
 					start="#{timelineTrialTimelineEventBean.rangeStart}"
-					end="#{timelineTrialTimelineEventBean.rangeEnd}" axisOnTop="true"
-					eventStyle="box" groupsChangeable="false" showCurrentTime="true"
-					showNavigation="true" zoomMin="36000000" zoomMax="94608000000"
-					eventMargin="10" eventMarginAxis="10" groupsOnRight="false"
-					snapEvents="true" showMajorLabels="true" showMinorLabels="true"
-					showButtonNew="#{not empty timelineTrialTimelineEventBean.trialId}"
-					dragAreaWidth="10" width="100%" responsive="true"
-					timeZone="UTC"
+					end="#{timelineTrialTimelineEventBean.rangeEnd}" orientationAxis="top"
+					eventStyle="box" editableGroup="false" showCurrentTime="true" zoomMin="36000000" zoomMax="94608000000"
+					eventMargin="10" eventMarginAxis="10" showMajorLabels="true" showMinorLabels="true"
+					editableAdd="#{not empty timelineTrialTimelineEventBean.trialId}" width="100%" responsive="true"
+					timeZone="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}"
 					locale="#{sessionScopeBean.locale}" var="timelineEvent">
 
-					<pe:javascript event="rangechanged"
+					<p:callback event="rangechanged"
 						execute="handleTrialTimelineRangeChanged()" />
-					<pe:javascript event="add" execute="handleTrialTimelineAdd()" />
+					<p:callback event="add" execute="handleTrialTimelineAdd()" />
 					<p:ajax event="edit"
 						listener="#{timelineTrialTimelineEventBean.onEdit}"
 						onstart="setSupressWait()" update="timelineevent_input,messages"
 						oncomplete="handleAddEditTrialTimelineEvent(xhr, status, args)" />
-					<p:ajax event="change"
+					<p:ajax event="changed"
 						listener="#{timelineTrialTimelineEventBean.onChange}"
 						update=":trialtimeline_form:trialtimeline,timelineevent_input,messages" />
 					<h:panelGrid
@@ -321,7 +318,7 @@
 								styleClass="ctsms-timeline-importance-#{timelineEvent.vo.importance.importance.value}"
 								value="#{timelineEvent.vo.title}" />
 							<h:panelGroup
-								styleClass="ui-icon #{timelineTrialTimelineEventBean.getDismissed(timelineEvent.vo) ? 'ui-icon-check' : 'ui-icon-pin-s'}" />
+								styleClass="pi #{timelineTrialTimelineEventBean.getDismissed(timelineEvent.vo) ? 'pi pi-check' : 'pi pi-thumbtack'}" />
 						</h:panelGrid>
 						<h:outputText styleClass="ctsms-timeline-event-description"
 							rendered="#{not empty timelineEvent.vo.description and timelineTrialTimelineEventBean.showDescription}"
@@ -357,7 +354,7 @@
 							rendered="#{not empty timelineEvent.vo.visit.description and timelineTrialTimelineEventBean.showDescription}"
 							value="#{applicationScopeBean.clipStringTrailing(timelineEvent.vo.visit.description,64)}" />
 					</h:panelGrid>
-				</pe:timeline>
+				</p:timeline>
 				<p:growl id="messages" showDetail="false" />
 				<p:dialog widgetVar="trialTimelineDialog"
 					header="#{timelineTrialTimelineEventBean.title}"
@@ -379,15 +376,15 @@
 									<p:commandButton id="trialName"
 										value="#{applicationScopeBean.clipStringPicker(timelineTrialTimelineEventBean.trialName)}"
 										title="#{triallabels.trial_timeline_trial_tooltip}#{labels.open_trial_button_label}"
-										styleClass="ctsms-picker" icon="ui-icon ui-icon-extlink"
+										styleClass="ctsms-picker" icon="pi pi-external-link"
 										type="button"
 										onclick="openPickedTrial(':trialtimeline_form:trial')" />
 								</h:panelGroup>
 								<p:commandButton title="#{labels.pick_trial_button_label}"
-									icon="ui-icon ui-icon-search" type="button"
+									icon="pi pi-search" type="button"
 									onclick="openTrialPickerAjaxUpdate(':trialtimeline_form:trial',':trialtimeline_form:trialName',':trialtimeline_form:timelineeventtype')" />
 								<p:commandButton title="#{labels.clear_trial_button_label}"
-									icon="ui-icon ui-icon-close" type="button"
+									icon="pi pi-times" type="button"
 									onclick="clearIDAjaxUpdate(':trialtimeline_form:trial',':trialtimeline_form:trialName','#{applicationScopeBean.noTrialPickedMessage}',':trialtimeline_form:timelineeventtype')" />
 							</h:panelGrid>
 							<p:message for="trial" />
@@ -428,19 +425,19 @@
 								<h:outputText styleClass="ctsms-toolbar-text"
 									value="#{timelineTrialTimelineEventBean.created ? timelineTrialTimelineEventBean.modifiedAnnotation : ''}" />
 							</p:toolbarGroup>
-							<p:separator />
+							<p:divider />
 							<p:toolbarGroup align="right">
 								<p:commandButton process="@this"
 									value="#{labels.reset_button_label}" onstart="setSupressWait()"
 									actionListener="#{timelineTrialTimelineEventBean.reset}"
 									oncomplete="handleUpdateTrialTimelineDialogTitle(xhr, status, args)"
-									icon="ui-icon ui-icon-close" ajax="true" disabled="false"
+									icon="pi pi-times" ajax="true" disabled="false"
 									update="trialtimeline,timelineevent_input" />
 								<p:commandButton process="@this,timelineevent_input" id="add"
 									value="#{labels.add_button_label}" onstart="setSupressWait()"
 									actionListener="#{timelineTrialTimelineEventBean.add}"
 									oncomplete="handleUpdateTrialTimelineDialogTitle(xhr, status, args)"
-									icon="ui-icon ui-icon-plusthick" ajax="true"
+									icon="pi pi-plus" ajax="true"
 									disabled="#{!timelineTrialTimelineEventBean.createable}"
 									update="trialtimeline,timelineevent_input" />
 								<p:commandButton process="@this,timelineevent_input" id="update"
@@ -448,7 +445,7 @@
 									onstart="setSupressWait()"
 									actionListener="#{timelineTrialTimelineEventBean.update}"
 									oncomplete="handleUpdateTrialTimelineDialogTitle(xhr, status, args)"
-									icon="ui-icon ui-icon-disk" ajax="true"
+									icon="pi pi-save" ajax="true"
 									disabled="#{!timelineTrialTimelineEventBean.editable}"
 									update="trialtimeline,timelineevent_input" />
 								<p:commandButton process="@this"
@@ -456,18 +453,18 @@
 									onstart="setSupressWait()"
 									actionListener="#{timelineTrialTimelineEventBean.delete}"
 									oncomplete="handleUpdateTrialTimelineDialogTitle(xhr, status, args)"
-									icon="ui-icon ui-icon-trash" ajax="true"
+									icon="pi pi-trash" ajax="true"
 									disabled="#{!timelineTrialTimelineEventBean.removable}"
 									update="trialtimeline,timelineevent_input" />
 								<p:commandButton process="@this"
 									value="#{labels.load_button_label}" onstart="setSupressWait()"
 									actionListener="#{timelineTrialTimelineEventBean.load}"
 									oncomplete="handleUpdateTrialTimelineDialogTitle(xhr, status, args)"
-									icon="ui-icon-refresh" ajax="true"
+									icon="pi pi-refresh" ajax="true"
 									disabled="#{!timelineTrialTimelineEventBean.created}"
 									update="trialtimeline,timelineevent_input" />
 							</p:toolbarGroup>
-							<p:separator />
+							<p:divider />
 							<p:toolbarGroup align="right">
 								<ui:include
 									src="/META-INF/includes/shared/toolbarAjaxStatus.xhtml" />

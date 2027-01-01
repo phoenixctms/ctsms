@@ -2,11 +2,11 @@ package org.phoenixctms.ctsms.web.model.proband;
 
 import java.util.Date;
 
-import javax.annotation.PostConstruct;
-import javax.faces.application.FacesMessage;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
-import javax.faces.event.ActionEvent;
+import jakarta.annotation.PostConstruct;
+import jakarta.faces.application.FacesMessage;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.ViewScoped;
+import jakarta.faces.event.ActionEvent;
 
 import org.phoenixctms.ctsms.enumeration.FileModule;
 import org.phoenixctms.ctsms.enumeration.JournalModule;
@@ -23,9 +23,9 @@ import org.phoenixctms.ctsms.web.util.JSValues;
 import org.phoenixctms.ctsms.web.util.MessageCodes;
 import org.phoenixctms.ctsms.web.util.Messages;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.context.RequestContext;
+import org.primefaces.PrimeFaces;
 
-@ManagedBean
+@Named
 @ViewScoped
 public class ProbandImageBean extends PhotoBeanBase {
 
@@ -63,7 +63,7 @@ public class ProbandImageBean extends PhotoBeanBase {
 
 	@Override
 	protected void appendRequestContextCallbackArgs(boolean operationSuccess) {
-		RequestContext requestContext = WebUtil.appendRequestContextCallbackTabTitleArgs(null, JSValues.AJAX_PROBAND_IMAGE_TAB_TITLE_BASE64, JSValues.AJAX_PROBAND_IMAGE_COUNT,
+		PrimeFaces requestContext = WebUtil.appendRequestContextCallbackTabTitleArgs(null, JSValues.AJAX_PROBAND_IMAGE_TAB_TITLE_BASE64, JSValues.AJAX_PROBAND_IMAGE_COUNT,
 				MessageCodes.PROBAND_IMAGE_TAB_TITLE, MessageCodes.PROBAND_IMAGE_TAB_TITLE_WITH_COUNT, isHasPhoto() ? 1l : 0l);
 		if (operationSuccess) {
 			WebUtil.appendRequestContextCallbackTabTitleArgs(requestContext, JSValues.AJAX_PROBAND_JOURNAL_TAB_TITLE_BASE64, JSValues.AJAX_PROBAND_JOURNAL_ENTRY_COUNT,

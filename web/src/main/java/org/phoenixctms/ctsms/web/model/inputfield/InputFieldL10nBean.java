@@ -2,9 +2,9 @@ package org.phoenixctms.ctsms.web.model.inputfield;
 
 import java.util.Collection;
 
-import javax.annotation.PostConstruct;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
+import jakarta.annotation.PostConstruct;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.ViewScoped;
 
 import org.phoenixctms.ctsms.enumeration.TextBundle;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
@@ -22,7 +22,7 @@ import org.phoenixctms.ctsms.web.util.WebUtil;
  * The localization tab of an input field: the editable localization texts of all input field bundles in one locale,
  * and the keys of the input field (and its usages) that have no text in that locale.
  */
-@ManagedBean
+@Named
 @ViewScoped
 public class InputFieldL10nBean extends L10nBeanBase {
 

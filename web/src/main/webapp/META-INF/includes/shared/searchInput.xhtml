@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html"
-	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:h="jakarta.faces.html"
+	xmlns:c="jakarta.tags.core"
 	xmlns:pe="http://primefaces.org/ui/extensions">
 <h:head>
 	<title>search input</title>
@@ -82,10 +82,10 @@
 			<p:panel styleClass="ctsms-sidepanel ctsms-panel-maxheight">
 				<f:facet name="header">
 					<h:panelGroup>
-						<a href="#" class="ui-panel-titlebar-icon ui-corner-all ui-state-default ctsms-sidepanel-toggler"
+						<a href="#" class="p-panel-titlebar-icon p-corner-all p-state-default ctsms-sidepanel-toggler"
 							title="#{labels.search_saved_queries_label}"><span
-							class="ui-icon ui-icon-triangle-1-w ctsms-sidepanel-collapse-icon">&#160;</span><span
-							class="ui-icon ui-icon-triangle-1-e ctsms-sidepanel-expand-icon">&#160;</span></a>
+							class="pi pi-caret-left ctsms-sidepanel-collapse-icon">&#160;</span><span
+							class="pi pi-caret-right ctsms-sidepanel-expand-icon">&#160;</span></a>
 						<h:outputText value="#{labels.search_saved_queries_label}" />
 					</h:panelGroup>
 				</f:facet>
@@ -196,7 +196,6 @@
 										maxResults="#{autoCompleteMaxResultsCategory}"
 										queryDelay="#{autoCompleteQueryDelayCategory}"
 										dropdown="#{autoCompleteDropdownCategory}"
-										global="#{autoCompleteGlobalCategory}"
 										scrollHeight="#{autoCompleteScrollHeightCategory}"
 										completeMethod="#{searchBean.completeCategory}">
 										<p:ajax />
@@ -288,7 +287,7 @@
 										readonly="true" styleClass="ctsms-query-text-prompt-source" />
 								</h:panelGroup>
 							</h:panelGrid>
-							<h:panelGroup layout="block" styleClass="ctsms-query-text-editor-frame ui-widget-content">
+							<h:panelGroup layout="block" styleClass="ctsms-query-text-editor-frame p-component-content">
 								<pe:codeMirror id="query_text" widgetVar="queryTextEditor"
 									mode="#{searchBean.queryTextCodeMirrorMode}" theme="eclipse"
 									value="#{searchBean.queryText}"
@@ -299,9 +298,9 @@
 									extraKeys="{ 'Ctrl-Space': function(cm) { showQueryTextHint(cm); } }" />
 							</h:panelGroup>
 							<h:panelGroup id="query_text_progress" layout="block">
-								<h:panelGroup layout="block" styleClass="ctsms-query-text-progress ui-widget-content"
+								<h:panelGroup layout="block" styleClass="ctsms-query-text-progress p-component-content"
 									rendered="#{searchBean.queryTextRunShown}">
-									<h:panelGroup layout="block" styleClass="ctsms-query-text-progress-header ui-widget-header">
+									<h:panelGroup layout="block" styleClass="ctsms-query-text-progress-header p-component-header">
 										<h:outputText value="#{searchBean.queryTextRunStatus}" />
 									</h:panelGroup>
 									<h:panelGroup layout="block" styleClass="ctsms-query-text-progress-steps">
@@ -309,7 +308,7 @@
 										<ui:repeat value="#{searchBean.queryTextRunSteps}" var="step">
 											<div class="ctsms-query-text-progress-step #{step.styleClass}" title="#{step.detail}"><h:outputText value="#{step.text}" /></div>
 										</ui:repeat>
-										<h:panelGroup layout="block" styleClass="ctsms-query-text-progress-summary ui-widget-content"
+										<h:panelGroup layout="block" styleClass="ctsms-query-text-progress-summary p-component-content"
 											rendered="#{not empty searchBean.queryTextRunSummary}">
 											<ui:repeat value="#{searchBean.queryTextRunSummary}" var="line">
 												<div><h:outputText value="#{line}" /></div>
@@ -322,7 +321,7 @@
 								<p:toolbarGroup align="left">
 									<p:commandButton id="apply_query_text"
 										value="#{labels.search_query_text_apply_button_label}"
-										icon="ui-icon-arrowthick-1-w"
+										icon="pi pi-arrow-left"
 										styleClass="ctsms-query-text-apply"
 										process="@this,:search_form:tabView:query_text"
 										actionListener="#{searchBean.applyQueryText}"
@@ -338,7 +337,7 @@
 										onclick="var fields=document.getElementsByClassName('ctsms-query-text-prompt-source');if(fields.length){var src=fields[0];var marker='{{CTSMS_CURRENT_QUERY}}';var query='';if(typeof queryTextEditor!=='undefined'&amp;&amp;queryTextEditor&amp;&amp;queryTextEditor.instance){query=queryTextEditor.instance.getValue()||'';}var parts=query.split(/\r\n|\n|\r/);var indented='';if(query.length){for(var i=0;i&lt;parts.length;i++){if(i&gt;0){indented+='\n';}indented+='  '+parts[i];}}var base=src.value;src.value=base.split(marker).join(indented);src.focus();src.select();try{document.execCommand('copy');}catch(e){}src.value=base;}return false;" />
 									<p:commandButton id="generate_query_text"
 										rendered="#{searchBean.queryTextGenerateEnabled}"
-										icon="ui-icon-arrowthick-1-n"
+										icon="pi pi-arrow-up"
 										title="#{labels.search_query_text_generate_button_title}"
 										styleClass="ctsms-query-text-requires-content"
 										process="@this,:search_form:tabView:query_text,:search_form:tabView:query_text_format"
@@ -349,7 +348,7 @@
 										oncomplete="handleQueryTextGenerateStarted(xhr, status, args)" />
 									<p:commandButton id="cancel_query_text"
 										rendered="#{searchBean.queryTextGenerateEnabled}"
-										icon="ui-icon-stop"
+										icon="pi pi-stop"
 										title="#{labels.search_query_text_generate_cancel_button_title}"
 										styleClass="ctsms-query-text-cancel"
 										disabled="#{!searchBean.queryTextRunning}"

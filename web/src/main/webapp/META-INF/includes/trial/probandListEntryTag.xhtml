@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:h="jakarta.faces.html"
 	xmlns:pe="http://primefaces.org/ui/extensions">
 <h:head>
 	<title>proband list entry tags</title>
@@ -57,7 +57,7 @@
 								</h:panelGroup>
 								<p:commandButton type="button"
 									title="#{labels.open_table_columns_dialog_button_label}"
-									icon="ui-icon ui-icon-wrench"
+									icon="pi pi-wrench"
 									styleClass="ctsms-list-header-button"
 									onclick="probandListEntryTagTableColumnsDialog.show()" />
 							</h:panelGrid>
@@ -256,7 +256,7 @@
 						<p:column rendered="#{probandListEntryTagBean.inputVisible}"
 							style="width:32px;white-space:nowrap;">
 							<p:commandButton title="#{labels.rotate_positions_button_label}"
-								id="moveToTargetPosition" icon="ui-icon-arrowstop-1-e"
+								id="moveToTargetPosition" icon="pi pi-step-forward"
 								type="button"
 								onclick="moveProbandListEntryTagTo(prepareRemoteCommandParameters({#{applicationScopeBean.parameterName('PROBAND_LIST_ENTRY_TAG_ID')}:'#{probandListEntryTag.vo.id}',#{applicationScopeBean.parameterName('TARGET_POSITION')}:probandListEntryTagTargetPosition#{probandListEntryTag.vo.id}.getValue() }));" />
 						</p:column>
@@ -269,10 +269,10 @@
 						styleClass="ctsms-sidepanel ctsms-panel-maxheight">
 						<f:facet name="header">
 							<h:panelGroup>
-								<a href="#" class="ui-panel-titlebar-icon ui-corner-all ui-state-default ctsms-sidepanel-toggler"
+								<a href="#" class="p-panel-titlebar-icon p-corner-all p-state-default ctsms-sidepanel-toggler"
 									title="#{labels.bulk_creation_label}"><span
-									class="ui-icon ui-icon-triangle-1-w ctsms-sidepanel-collapse-icon">&#160;</span><span
-									class="ui-icon ui-icon-triangle-1-e ctsms-sidepanel-expand-icon">&#160;</span></a>
+									class="pi pi-caret-left ctsms-sidepanel-collapse-icon">&#160;</span><span
+									class="pi pi-caret-right ctsms-sidepanel-expand-icon">&#160;</span></a>
 								<h:outputText value="#{labels.bulk_creation_label}" />
 							</h:panelGroup>
 						</f:facet>
@@ -285,19 +285,19 @@
 									value="#{probandListEntryTagBean.inputFieldMultiPicker.count} #{triallabels.proband_list_entry_tag_input_fields_picked_label}" />
 								<p:commandButton
 									title="#{labels.multipick_input_field_button_label}"
-									icon="ui-icon ui-icon-cart" type="button"
+									icon="pi pi-shopping-cart" type="button"
 									onclick="openInputFieldMultiPicker(':tabView:probandlistentrytag_form:lastPickedInputFieldIds','probandlistEntryTagAddInputFieldIDs')" />
 								<p:commandButton process="@this"
 									title="#{labels.multipick_clear_all_button_label}"
 									actionListener="#{probandListEntryTagBean.inputFieldMultiPicker.clear}"
-									icon="ui-icon ui-icon-close" ajax="true"
+									icon="pi pi-times" ajax="true"
 									disabled="#{!probandListEntryTagBean.inputFieldMultiPicker.isEnabled}"
 									update="probandlistentrytag_bulkadd" />
 								<h:inputHidden id="lastPickedInputFieldIds" required="false"
 									value="#{probandListEntryTagBean.inputFieldMultiPicker.ids}">
 								</h:inputHidden>
 							</h:panelGrid>
-							<p:dataList type="#{multiPickerDataListsType}"
+							<p:dataView
 								rows="#{multiPickerDataListsRows}"
 								paginator="#{multiPickerDataListsPaginator}"
 								paginatorTemplate="#{multiPickerDataListsPaginatorTemplate}"
@@ -307,39 +307,40 @@
 								paginatorAlwaysVisible="#{multiPickerDataListsPaginatorAlwaysVisible}"
 								id="input_field_selection" var="inputField"
 								styleClass="ctsms-probandlistentrytag-inputfieldpicker-list"
-								value="#{probandListEntryTagBean.inputFieldMultiPicker.selection}">
-								<f:facet name="description">
+								value="#{probandListEntryTagBean.inputFieldMultiPicker.selection}"
+								layout="list"><p:dataViewListItem>
+								<h:panelGroup layout="block" styleClass="ctsms-datalist-description">
 									<h:outputText value="" />
-								</f:facet>
-								<p:column>
+								</h:panelGroup>
+								<h:panelGroup styleClass="ctsms-datalist-column">
 									<h:outputText value="#{inputField.rowPosition}." />
-								</p:column>
-								<p:column>
+								</h:panelGroup>
+								<h:panelGroup styleClass="ctsms-datalist-column">
 									<h:outputText value=" " />
-								</p:column>
-								<p:column style="width:32px;">
+								</h:panelGroup>
+								<h:panelGroup styleClass="ctsms-datalist-column" style="width:32px;">
 									<p:commandButton type="button"
 										title="#{labels.open_input_field_button_label}"
-										icon="ui-icon ui-icon-extlink"
+										icon="pi pi-external-link"
 										onclick="openInputField(#{inputField.vo.id})" />
-								</p:column>
-								<p:column style="width:32px;">
+								</h:panelGroup>
+								<h:panelGroup styleClass="ctsms-datalist-column" style="width:32px;">
 									<p:commandButton process="@this"
 										title="#{labels.multipick_clear_button_label}"
 										actionListener="#{probandListEntryTagBean.inputFieldMultiPicker.removeId(inputField.vo.id)}"
-										icon="ui-icon ui-icon-close"
+										icon="pi pi-times"
 										update=":tabView:probandlistentrytag_form:probandlistentrytag_bulkadd" />
-								</p:column>
-								<p:column>
+								</h:panelGroup>
+								<h:panelGroup styleClass="ctsms-datalist-column">
 									<h:outputText value=" " />
-								</p:column>
-								<p:column>
+								</h:panelGroup>
+								<h:panelGroup styleClass="ctsms-datalist-column">
 									<h:outputText
 									    styleClass="#{inputField.vo.deferredDelete ? 'ctsms-strikethrough' : ''}"
 										value="#{applicationScopeBean.escapeHtml(inputField.vo.name)}"
 										escape="false" />
-								</p:column>
-							</p:dataList>
+								</h:panelGroup>
+							</p:dataViewListItem></p:dataView>
 							<h:panelGrid columns="3" cellpadding="2"
 								columnClasses="ctsms-label-for-column,ctsms-input-column,ctsms-message-for-column">
 								<h:outputLabel for="bulkAddProbandListEntryTagOptional"
@@ -451,7 +452,7 @@
 										id="bulkAdd" value="#{labels.add_button_label}"
 										actionListener="#{probandListEntryTagBean.addBulk}"
 										oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
-										icon="ui-icon ui-icon-plusthick" ajax="true"
+										icon="pi pi-plus" ajax="true"
 										disabled="#{!probandListEntryTagBean.inputFieldBulkCreateable}"
 										update="probandlistentrytag_list,probandlistentrytag_bulkadd" />
 								</p:toolbarGroup>
@@ -481,20 +482,20 @@
 										<p:commandButton id="probandListEntryTagFieldName"
 											value="#{applicationScopeBean.clipStringPicker(probandListEntryTagBean.fieldName)}"
 											title="#{triallabels.proband_list_entry_tag_input_field_tooltip}#{labels.open_input_field_button_label}"
-											styleClass="ctsms-picker" icon="ui-icon ui-icon-extlink"
+											styleClass="ctsms-picker" icon="pi pi-external-link"
 											type="button"
 											onclick="openPickedInputField(':tabView:probandlistentrytag_form:probandListEntryTagField')" />
 									</h:panelGroup>
 									<p:commandButton
 										title="#{labels.pick_input_field_button_label}"
-										icon="ui-icon ui-icon-search" type="button"
+										icon="pi pi-search" type="button"
 										onclick="openInputFieldPickerAjax(':tabView:probandlistentrytag_form:probandListEntryTagField',':tabView:probandlistentrytag_form:probandListEntryTagFieldName')" />
 									<p:commandButton
 										title="#{labels.clear_input_field_button_label}"
-										icon="ui-icon ui-icon-close" type="button"
+										icon="pi pi-times" type="button"
 										onclick="clearIDAjax(':tabView:probandlistentrytag_form:probandListEntryTagField',':tabView:probandlistentrytag_form:probandListEntryTagFieldName','#{applicationScopeBean.noInputFieldPickedMessage}')" />
 									<p:commandButton title="#{messages.create_new_input_field}"
-										icon="ui-icon ui-icon-plusthick" type="button"
+										icon="pi pi-plus" type="button"
 										onclick="openNewInputField()" />
 								</h:panelGrid>
 								<p:message for="probandListEntryTagField" />
@@ -693,7 +694,7 @@
 									<p:commandButton process="@this"
 										title="#{triallabels.generate_ref_button_label}"
 										actionListener="#{probandListEntryTagBean.generateRef}"
-										icon="ui-icon ui-icon-gear" ajax="true"
+										icon="pi pi-cog" ajax="true"
 										disabled="#{!probandListEntryTagBean.createable and !probandListEntryTagBean.editable}" update="probandListEntryTagRef" />
 								</h:panelGrid>
 								<p:message for="probandListEntryTagRef" />
@@ -766,26 +767,26 @@
 									<h:outputText styleClass="ctsms-toolbar-text"
 										value="#{probandListEntryTagBean.created ? probandListEntryTagBean.modifiedAnnotation : ''}" />
 								</p:toolbarGroup>
-								<p:separator />
+								<p:divider />
 								<p:toolbarGroup align="right">
 									<p:commandButton process="@this"
 										value="#{labels.reset_button_label}"
 										actionListener="#{probandListEntryTagBean.reset}"
 										oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
-										icon="ui-icon ui-icon-close" ajax="true" disabled="false"
+										icon="pi pi-times" ajax="true" disabled="false"
 										update="probandlistentrytag_list,probandlistentrytag_input" />
 									<p:commandButton process="@this,probandlistentrytag_input"
 										id="add" value="#{labels.add_button_label}"
 										actionListener="#{probandListEntryTagBean.add}"
 										oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
-										icon="ui-icon ui-icon-plusthick" ajax="true"
+										icon="pi pi-plus" ajax="true"
 										disabled="#{!probandListEntryTagBean.createable}"
 										update="probandlistentrytag_list,probandlistentrytag_input" />
 									<p:commandButton process="@this,probandlistentrytag_input"
 										id="update" value="#{labels.update_button_label}"
 										actionListener="#{probandListEntryTagBean.update}"
 										oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
-										icon="ui-icon ui-icon-disk" ajax="true"
+										icon="pi pi-save" ajax="true"
 										disabled="#{!probandListEntryTagBean.editable}"
 										update="probandlistentrytag_list,probandlistentrytag_input" />
 									<p:commandButton process="@this"
@@ -793,23 +794,23 @@
 										title="#{labels.normalize_positions_button_title}"
 										actionListener="#{probandListEntryTagBean.normalizePositions}"
 										oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
-										icon="ui-icon ui-icon-link" ajax="true"
+										icon="pi pi-link" ajax="true"
 										disabled="#{!probandListEntryTagBean.createable}"
 										update="probandlistentrytag_list,probandlistentrytag_input" />
 									<p:commandButton process="@this"
 										value="#{labels.delete_button_label}"
 										onclick="probandListEntryTagDeleteConfirmation.show()"
 										disabled="#{!probandListEntryTagBean.removable}"
-										icon="ui-icon ui-icon-trash" type="button" />
+										icon="pi pi-trash" type="button" />
 									<p:commandButton process="@this"
 										value="#{labels.load_button_label}"
 										actionListener="#{probandListEntryTagBean.load}"
 										oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
-										icon="ui-icon-refresh" ajax="true"
+										icon="pi pi-refresh" ajax="true"
 										disabled="#{!probandListEntryTagBean.created}"
 										update="probandlistentrytag_list,probandlistentrytag_input" />
 								</p:toolbarGroup>
-								<p:separator />
+								<p:divider />
 								<p:toolbarGroup align="right">
 									<ui:include src="../shared/toolbarAjaxStatus.xhtml" />
 								</p:toolbarGroup>
@@ -818,7 +819,7 @@
 					</p:panel>
 				</h:panelGrid>
 			</h:panelGrid>
-			<p:confirmDialog appendToBody="false" severity="alert"
+			<p:confirmDialog appendTo="@(body)" severity="alert"
 				widgetVar="probandListEntryTagDeleteConfirmation">
 				<f:facet name="message">
 					<h:outputText

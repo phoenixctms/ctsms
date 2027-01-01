@@ -42,12 +42,12 @@ public class HolidayEvent extends ScheduleEventBase<HolidayVO> {
 	}
 
 	@Override
-	public Date getEndDate() {
-		return this.getStartDate();
+	protected Date getStop() {
+		return this.getStart();
 	}
 
 	@Override
-	public Date getStartDate() {
+	protected Date getStart() {
 		return DateUtil.sanitizeScheduleDate(true, in.getDate());
 	}
 

@@ -9,12 +9,15 @@ import java.util.Map;
 import org.phoenixctms.ctsms.util.AssociationPath;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.vo.PSFVO;
+import org.phoenixctms.ctsms.web.component.datatable.DataTable;
 import org.phoenixctms.ctsms.web.util.DefaultSettings;
 import org.phoenixctms.ctsms.web.util.SettingCodes;
 import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 import org.primefaces.event.data.PageEvent;
+import org.primefaces.model.FilterMeta;
+import org.primefaces.model.SortMeta;
 import org.primefaces.model.SortOrder;
 
 public abstract class LazyDataModel<T> extends org.primefaces.model.LazyDataModel<T> {
@@ -57,19 +60,21 @@ public abstract class LazyDataModel<T> extends org.primefaces.model.LazyDataMode
 		setRowCount(rowCount);
 	}
 
+	/**
+	 * The services count while they load, see updateRowCount.
+	 */
 	@Override
-	public void setRowIndex(int rowIndex) {
-		/*
-		 * the following is a workaround to avoid div by zero in case of pageSize=0
-		 * (possible bug in pf)
-		 * this.rowIndex = rowIndex == -1 ? rowIndex : (rowIndex % pageSize);
-		 */
-		if (rowIndex == -1 || getPageSize() == 0) {
-			super.setRowIndex(-1);
-		} else {
-			super.setRowIndex(rowIndex);
-		}
+	public int count(Map<String, FilterMeta> filterBy) {
+		return getRowCount();
 	}
+
+	@Override
+	public List<T> load(int first, int pageSize, Map<String, SortMeta> sortBy, Map<String, FilterMeta> filterBy) {
+		SortMeta sort = sortBy.values().stream().filter(SortMeta::isActive).findFirst().orElse(null);
+		return load(first, pageSize, sort != null ? sort.getField() : null, sort != null ? sort.getOrder() : SortOrder.UNSORTED, DataTable.getFilterValues(filterBy));
+	}
+
+	protected abstract List<T> load(int first, int pageSize, String sortField, SortOrder sortOrder, Map<String, String> filters);
 
 	@Override
 	public T getRowData() {

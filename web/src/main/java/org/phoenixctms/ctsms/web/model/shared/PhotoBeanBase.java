@@ -3,8 +3,8 @@ package org.phoenixctms.ctsms.web.model.shared;
 import java.io.ByteArrayInputStream;
 import java.util.Date;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.event.ActionEvent;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.event.ActionEvent;
 
 import org.phoenixctms.ctsms.enumeration.FileModule;
 import org.phoenixctms.ctsms.util.CommonUtil;
@@ -18,7 +18,7 @@ import org.primefaces.event.CaptureEvent;
 import org.primefaces.event.FileUploadEvent;
 import org.primefaces.model.DefaultStreamedContent;
 import org.primefaces.model.StreamedContent;
-import org.primefaces.model.UploadedFile;
+import org.primefaces.model.file.UploadedFile;
 
 public abstract class PhotoBeanBase extends ManagedBeanBase {
 
@@ -81,7 +81,7 @@ public abstract class PhotoBeanBase extends ManagedBeanBase {
 
 	public StreamedContent getFileStreamedContent() throws Exception {
 		if (isHasPhoto()) {
-			return new DefaultStreamedContent(new ByteArrayInputStream(getData()), getMimeType(), getFileName());
+			return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(getData())).contentType(getMimeType()).name(getFileName()).build();
 		}
 		return null;
 	}
@@ -102,7 +102,7 @@ public abstract class PhotoBeanBase extends ManagedBeanBase {
 		UploadedFile uploadedFile = event.getFile();
 		setFileName(uploadedFile.getFileName());
 		setMimeType(uploadedFile.getContentType());
-		setData(uploadedFile.getContents());
+		setData(uploadedFile.getContent());
 		setTimestamp(new Date());
 		storeImage();
 		Messages.addLocalizedMessage(FacesMessage.SEVERITY_INFO, MessageCodes.UPLOAD_OPERATION_SUCCESSFUL);

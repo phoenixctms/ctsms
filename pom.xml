@@ -250,41 +250,11 @@
 				<artifactId>jaxb-runtime</artifactId>
 				<version>4.0.7</version>
 			</dependency>
-			<!-- JAXB in the javax.xml.bind namespace for Jersey 2 (WADL): other packages than jaxb-runtime 4 -->
-			<dependency>
-				<groupId>com.sun.xml.bind</groupId>
-				<artifactId>jaxb-impl</artifactId>
-				<version>2.3.9</version>
-				<exclusions>
-					<!-- the same artifact is the jakarta one in version 4, which Hibernate needs: jaxb-api and activation have the classes too -->
-					<exclusion>
-						<groupId>jakarta.xml.bind</groupId>
-						<artifactId>jakarta.xml.bind-api</artifactId>
-					</exclusion>
-					<exclusion>
-						<groupId>com.sun.activation</groupId>
-						<artifactId>jakarta.activation</artifactId>
-					</exclusion>
-				</exclusions>
-			</dependency>
 			<dependency>
 				<!-- newer than the one of Hibernate, which does not read our class files -->
 				<groupId>net.bytebuddy</groupId>
 				<artifactId>byte-buddy</artifactId>
 				<version>1.18.14</version>
-			</dependency>
-			<dependency>
-				<!-- for Jersey 2 -->
-				<groupId>javax.xml.bind</groupId>
-				<artifactId>jaxb-api</artifactId>
-				<version>2.3.1</version>
-				<exclusions>
-					<!-- javax.activation:activation is used instead -->
-					<exclusion>
-						<groupId>javax.activation</groupId>
-						<artifactId>javax.activation-api</artifactId>
-					</exclusion>
-				</exclusions>
 			</dependency>
 
 			<!-- the connection pool of the local data source (applicationContext-localDataSource.xml) -->
@@ -383,11 +353,6 @@
 				<!-- the API and the implementation -->
 				<artifactId>jakarta.mail</artifactId>
 				<version>2.0.5</version>
-			</dependency>
-			<dependency>
-				<groupId>javax.activation</groupId>
-				<artifactId>activation</artifactId>
-				<version>1.1.1</version>
 			</dependency>
 			<!-- velocity -->
 			<dependency>
@@ -678,6 +643,7 @@
 		<module>mda</module>
 		<module>common</module>
 		<module>core</module>
+		<module>swagger</module>
 		<module>web</module>
 	</modules>
 	<properties>

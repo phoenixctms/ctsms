@@ -3,7 +3,7 @@ package org.phoenixctms.ctsms.web.model;
 import java.util.ArrayList;
 import java.util.Iterator;
 
-import javax.faces.model.SelectItem;
+import jakarta.faces.model.SelectItem;
 
 import org.phoenixctms.ctsms.vo.PSFVO;
 import org.phoenixctms.ctsms.web.util.MessageCodes;

@@ -1,14 +1,14 @@
 package org.phoenixctms.ctsms.web.conversion;
 
-import javax.faces.component.UIComponent;
-import javax.faces.context.FacesContext;
-import javax.faces.convert.FacesConverter;
+import jakarta.faces.component.UIComponent;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.convert.FacesConverter;
 
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 
 @FacesConverter(value = DoubleConverter.CONVERTER_ID)
-public class DoubleConverter extends javax.faces.convert.DoubleConverter {
+public class DoubleConverter extends jakarta.faces.convert.DoubleConverter {
 
 	public static final String CONVERTER_ID = "ctsms.Double";
 	// pads the decimal with zeros to this number of decimals

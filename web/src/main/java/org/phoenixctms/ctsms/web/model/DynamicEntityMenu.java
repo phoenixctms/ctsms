@@ -7,10 +7,10 @@ import org.phoenixctms.ctsms.vo.JournalEntryOutVO;
 import org.phoenixctms.ctsms.web.util.MessageCodes;
 import org.phoenixctms.ctsms.web.util.Messages;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.component.menuitem.MenuItem;
-import org.primefaces.component.submenu.Submenu;
-import org.primefaces.model.DefaultMenuModel;
-import org.primefaces.model.MenuModel;
+import org.primefaces.model.menu.DefaultMenuItem;
+import org.primefaces.model.menu.DefaultSubMenu;
+import org.primefaces.model.menu.DefaultMenuModel;
+import org.primefaces.model.menu.MenuModel;
 
 public abstract class DynamicEntityMenu extends RecentEntityMenuBase {
 
@@ -345,29 +345,29 @@ public abstract class DynamicEntityMenu extends RecentEntityMenuBase {
 			@Override
 			protected void addMenuItems(SessionScopeBean sessionScopeBean, MenuModel entityModel) {
 				if (entityModel != null) {
-					Submenu subMenu = addSubMenu(sessionScopeBean, entityModel);
+					DefaultSubMenu subMenu = addSubMenu(sessionScopeBean, entityModel);
 					if (sessionScopeBean != null) {
-						subMenu.getChildren().add(getDutyRosterScheduleMenuItem());
+						subMenu.getElements().add(getDutyRosterScheduleMenuItem());
 						if (sessionScopeBean.getHasUserIdentity() && WebUtil.isStaffPerson(sessionScopeBean.getUserIdentity())) {
-							Submenu myCoursesMenu = new Submenu();
+							DefaultSubMenu myCoursesMenu = new DefaultSubMenu();
 							myCoursesMenu.setLabel(Messages.getString(MessageCodes.MY_COURSES_MENU_ITEM_LABEL));
 							myCoursesMenu.setIcon(WebUtil.MENUBAR_ICON_STYLECLASS + " ctsms-icon-mycourse");
 							myCoursesMenu.setId("myCoursesMenu");
-							subMenu.getChildren().add(myCoursesMenu);
-							MenuItem myUpcomingCoursesMenuItem = new MenuItem();
+							subMenu.getElements().add(myCoursesMenu);
+							DefaultMenuItem myUpcomingCoursesMenuItem = new DefaultMenuItem();
 							myUpcomingCoursesMenuItem.setValue(Messages.getString(MessageCodes.MY_UPCOMING_COURSES_MENU_ITEM_LABEL));
 							myUpcomingCoursesMenuItem.setIcon(WebUtil.MENUBAR_ICON_STYLECLASS + " ctsms-icon-upcomingcourse");
 							myUpcomingCoursesMenuItem.setOnclick("openUpcomingCourseOverview()");
 							myUpcomingCoursesMenuItem.setUrl("#");
 							myUpcomingCoursesMenuItem.setId("myUpcomingCoursesMenuItem");
-							myCoursesMenu.getChildren().add(myUpcomingCoursesMenuItem);
-							MenuItem myExpiringParticipationsMenuItem = new MenuItem();
+							myCoursesMenu.getElements().add(myUpcomingCoursesMenuItem);
+							DefaultMenuItem myExpiringParticipationsMenuItem = new DefaultMenuItem();
 							myExpiringParticipationsMenuItem.setValue(Messages.getString(MessageCodes.MY_EXPIRING_PARTICIPATIONS_MENU_ITEM_LABEL));
 							myExpiringParticipationsMenuItem.setIcon(WebUtil.MENUBAR_ICON_STYLECLASS + " ctsms-icon-courseexpiration");
 							myExpiringParticipationsMenuItem.setOnclick("openExpiringParticipationOverview()");
 							myExpiringParticipationsMenuItem.setUrl("#");
 							myExpiringParticipationsMenuItem.setId("myExpiringParticipationsMenuItem");
-							myCoursesMenu.getChildren().add(myExpiringParticipationsMenuItem);
+							myCoursesMenu.getElements().add(myExpiringParticipationsMenuItem);
 						}
 					}
 				}
@@ -642,22 +642,22 @@ public abstract class DynamicEntityMenu extends RecentEntityMenuBase {
 			addRecentEntityMenu(entityModel, sessionScopeBean.getInheritedUser(), maxRecentEntities);
 			addMenuItems(sessionScopeBean, entityModel);
 			addNewEntityMenuItem(entityModel);
-			MenuItem entityHomeMenuItem = new MenuItem();
+			DefaultMenuItem entityHomeMenuItem = new DefaultMenuItem();
 			entityHomeMenuItem.setValue(getEntityHomeMenuItemLabel());
 			entityHomeMenuItem.setIcon(WebUtil.MENUBAR_ICON_STYLECLASS + " " + getHomeIcon());
 			entityHomeMenuItem.setOnclick(getEntityHomeMenuItemOnClick());
 			entityHomeMenuItem.setUrl("#");
 			entityHomeMenuItem.setId(ENTITY_HOME_MENU_ITEM_PREFIX + moduleValue);
-			entityModel.addMenuItem(entityHomeMenuItem);
+			entityModel.getElements().add(entityHomeMenuItem);
 		}
 		// "Start" on every entity page too, as on the module home pages (DynamicHomeMenu):
-		MenuItem portalMenuItem = new MenuItem();
+		DefaultMenuItem portalMenuItem = new DefaultMenuItem();
 		portalMenuItem.setValue(Messages.getString(MessageCodes.PORTAL_MENU_ITEM_LABEL));
 		portalMenuItem.setIcon(WebUtil.MENUBAR_ICON_STYLECLASS + " ctsms-icon-home");
 		portalMenuItem.setOnclick("openPortal()");
 		portalMenuItem.setUrl("#");
 		portalMenuItem.setId(RecentEntityMenuBase.PORTAL_MENU_ITEM_ID_PREFIX + moduleValue);
-		entityModel.addMenuItem(portalMenuItem);
+		entityModel.getElements().add(portalMenuItem);
 		return entityModel;
 	}
 

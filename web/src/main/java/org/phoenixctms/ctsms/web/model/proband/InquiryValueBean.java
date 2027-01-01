@@ -9,11 +9,11 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 
-import javax.annotation.PostConstruct;
-import javax.faces.application.FacesMessage;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
-import javax.faces.model.SelectItem;
+import jakarta.annotation.PostConstruct;
+import jakarta.faces.application.FacesMessage;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.ViewScoped;
+import jakarta.faces.model.SelectItem;
 
 import org.phoenixctms.ctsms.enumeration.JournalModule;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
@@ -41,11 +41,11 @@ import org.phoenixctms.ctsms.web.util.SettingCodes;
 import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.context.RequestContext;
+import org.primefaces.PrimeFaces;
 import org.primefaces.model.DefaultStreamedContent;
 import org.primefaces.model.StreamedContent;
 
-@ManagedBean
+@Named
 @ViewScoped
 public class InquiryValueBean extends InquiryValueBeanBase {
 
@@ -76,7 +76,7 @@ public class InquiryValueBean extends InquiryValueBeanBase {
 
 	@Override
 	protected void appendRequestContextCallbackArgs(boolean operationSuccess) {
-		RequestContext requestContext = WebUtil.appendRequestContextCallbackTabTitleArgs(null, JSValues.AJAX_INQUIRY_VALUE_TAB_TITLE_BASE64, JSValues.AJAX_INQUIRY_VALUE_COUNT,
+		PrimeFaces requestContext = WebUtil.appendRequestContextCallbackTabTitleArgs(null, JSValues.AJAX_INQUIRY_VALUE_TAB_TITLE_BASE64, JSValues.AJAX_INQUIRY_VALUE_COUNT,
 				MessageCodes.INQUIRY_VALUES_TAB_TITLE, MessageCodes.INQUIRY_VALUES_TAB_TITLE_WITH_COUNT, trialsWithoutInquiryValuesCount, totalCounts);
 		if (operationSuccess && probandId != null) {
 			WebUtil.appendRequestContextCallbackTabTitleArgs(requestContext, JSValues.AJAX_PROBAND_JOURNAL_TAB_TITLE_BASE64, JSValues.AJAX_PROBAND_JOURNAL_ENTRY_COUNT,
@@ -132,8 +132,7 @@ public class InquiryValueBean extends InquiryValueBeanBase {
 		if (probandId != null) {
 			try {
 				InquiriesPDFVO inquiriesPdf = WebUtil.getServiceLocator().getProbandService().renderInquiries(WebUtil.getAuthentication(), null, probandId, true, null, blank);
-				return new DefaultStreamedContent(new ByteArrayInputStream(inquiriesPdf.getDocumentDatas()), inquiriesPdf.getContentType().getMimeType(),
-						inquiriesPdf.getFileName());
+				return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(inquiriesPdf.getDocumentDatas())).contentType(inquiriesPdf.getContentType().getMimeType()).name(inquiriesPdf.getFileName()).build();
 			} catch (AuthenticationException e) {
 				WebUtil.publishException(e);
 				throw e;
@@ -167,7 +166,7 @@ public class InquiryValueBean extends InquiryValueBeanBase {
 		if (trialId != null && probandId != null) {
 			try {
 				InquiriesPDFVO inquiryPdf = WebUtil.getServiceLocator().getProbandService().renderInquiries(WebUtil.getAuthentication(), trialId, probandId, true, null, blank);
-				return new DefaultStreamedContent(new ByteArrayInputStream(inquiryPdf.getDocumentDatas()), inquiryPdf.getContentType().getMimeType(), inquiryPdf.getFileName());
+				return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(inquiryPdf.getDocumentDatas())).contentType(inquiryPdf.getContentType().getMimeType()).name(inquiryPdf.getFileName()).build();
 			} catch (AuthenticationException e) {
 				WebUtil.publishException(e);
 				throw e;

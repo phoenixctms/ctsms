@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>staff tags</title>
 </h:head>
@@ -110,44 +110,44 @@
 								<h:outputText styleClass="ctsms-toolbar-text"
 									value="#{staffTagBean.created ? staffTagBean.modifiedAnnotation : ''}" />
 							</p:toolbarGroup>
-							<p:separator />
+							<p:divider />
 							<p:toolbarGroup align="right">
 								<p:commandButton process="@this"
 									value="#{labels.reset_button_label}"
 									actionListener="#{staffTagBean.reset}"
 									oncomplete="handleUpdateStaffTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-close" ajax="true" disabled="false"
+									icon="pi pi-times" ajax="true" disabled="false"
 									update="stafftag_list,stafftag_input" />
 								<p:commandButton process="@this,stafftag_input" id="add"
 									value="#{labels.add_button_label}"
 									actionListener="#{staffTagBean.add}"
 									oncomplete="handleUpdateStaffTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-plusthick" ajax="true"
+									icon="pi pi-plus" ajax="true"
 									disabled="#{!staffTagBean.createable}"
 									update="stafftag_list,stafftag_input" />
 								<p:commandButton process="@this,stafftag_input" id="update"
 									value="#{labels.update_button_label}"
 									actionListener="#{staffTagBean.update}"
 									oncomplete="handleUpdateStaffTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-disk" ajax="true"
+									icon="pi pi-save" ajax="true"
 									disabled="#{!staffTagBean.editable}"
 									update="stafftag_list,stafftag_input" />
 								<p:commandButton process="@this"
 									value="#{labels.delete_button_label}"
 									actionListener="#{staffTagBean.delete}"
 									oncomplete="handleUpdateStaffTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-trash" ajax="true"
+									icon="pi pi-trash" ajax="true"
 									disabled="#{!staffTagBean.removable}"
 									update="stafftag_list,stafftag_input" />
 								<p:commandButton process="@this"
 									value="#{labels.load_button_label}"
 									actionListener="#{staffTagBean.load}"
 									oncomplete="handleUpdateStaffTabTitles(xhr, status, args)"
-									icon="ui-icon-refresh" ajax="true"
+									icon="pi pi-refresh" ajax="true"
 									disabled="#{!staffTagBean.created}"
 									update="stafftag_list,stafftag_input" />
 							</p:toolbarGroup>
-							<p:separator />
+							<p:divider />
 							<p:toolbarGroup align="right">
 								<ui:include src="../shared/toolbarAjaxStatus.xhtml" />
 							</p:toolbarGroup>

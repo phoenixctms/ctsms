@@ -5,10 +5,10 @@ import java.util.Date;
 import java.util.HashSet;
 import java.util.Iterator;
 
-import javax.annotation.PostConstruct;
-import javax.faces.application.FacesMessage;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
+import jakarta.annotation.PostConstruct;
+import jakarta.faces.application.FacesMessage;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.ViewScoped;
 
 import org.phoenixctms.ctsms.enumeration.JournalModule;
 import org.phoenixctms.ctsms.enumeration.OTPAuthenticatorType;
@@ -32,9 +32,9 @@ import org.phoenixctms.ctsms.web.util.JSValues;
 import org.phoenixctms.ctsms.web.util.MessageCodes;
 import org.phoenixctms.ctsms.web.util.Messages;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.context.RequestContext;
+import org.primefaces.PrimeFaces;
 
-@ManagedBean
+@Named
 @ViewScoped
 public class PasswordBean extends ManagedBeanBase implements VariablePeriodSelectorListener, OTPAuthenticatorTypeSelectorListener {
 
@@ -137,9 +137,9 @@ public class PasswordBean extends ManagedBeanBase implements VariablePeriodSelec
 		if (ADD_OUTCOME.equals(outcome) && WebUtil.isUserIdLoggedIn(userId)) {
 			WebUtil.logoutPasswordChanged();
 		} else {
-			RequestContext requestContext = RequestContext.getCurrentInstance();
+			PrimeFaces requestContext = PrimeFaces.current();
 			if (requestContext != null) {
-				requestContext.addCallbackParam(JSValues.AJAX_OPERATION_SUCCESS.toString(), operationSuccess);
+				requestContext.ajax().addCallbackParam(JSValues.AJAX_OPERATION_SUCCESS.toString(), operationSuccess);
 				if (operationSuccess && userId != null) {
 					WebUtil.appendRequestContextCallbackTabTitleArgs(requestContext, JSValues.AJAX_PASSWORD_TAB_TITLE_BASE64, JSValues.AJAX_PASSWORD_COUNT,
 							MessageCodes.PASSWORD_TAB_TITLE, MessageCodes.PASSWORD_TAB_TITLE_WITH_COUNT, userId == null ? null : out != null ? 1l : 0l);

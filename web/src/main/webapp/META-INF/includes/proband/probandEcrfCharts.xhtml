@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:h="jakarta.faces.html"
 	xmlns:pe="http://primefaces.org/ui/extensions">
 <h:head>
 	<title>proband ecrf charts</title>
@@ -54,24 +54,24 @@
 										<p:commandButton process="@this"
 											title="#{chart.collapsed ? probandlabels.ecrf_chart_expand_button_title : probandlabels.ecrf_chart_collapse_button_title}"
 											actionListener="#{probandEcrfChartsBean.toggle(chart.vo.id)}"
-											icon="ui-icon #{chart.collapsed ? 'ui-icon-plusthick' : 'ui-icon-minusthick'}"
+											icon="pi #{chart.collapsed ? 'pi pi-plus' : 'pi pi-minus'}"
 											ajax="true" update="ecrfchart_panel" />
 										<p:commandButton process="@this"
 											title="#{probandlabels.ecrf_chart_move_up_button_title}"
 											actionListener="#{probandEcrfChartsBean.moveUp(chart.vo.id)}"
-											icon="ui-icon ui-icon-arrowthick-1-n" ajax="true"
+											icon="pi pi-arrow-up" ajax="true"
 											disabled="#{chartStatus.first}"
 											update=":tabView:probandecrfcharts_form:ecrfcharts_content" />
 										<p:commandButton process="@this"
 											title="#{probandlabels.ecrf_chart_move_down_button_title}"
 											actionListener="#{probandEcrfChartsBean.moveDown(chart.vo.id)}"
-											icon="ui-icon ui-icon-arrowthick-1-s" ajax="true"
+											icon="pi pi-arrow-down" ajax="true"
 											disabled="#{chartStatus.last}"
 											update=":tabView:probandecrfcharts_form:ecrfcharts_content" />
 										<p:commandButton process="@this"
 											value="#{probandlabels.ecrf_chart_edit_button_label}"
 											actionListener="#{probandEcrfChartsBean.load(chart.vo.id)}"
-											icon="ui-icon ui-icon-pencil" ajax="true"
+											icon="pi pi-pencil" ajax="true"
 											update=":tabView:probandecrfcharts_form:ecrfcharts_content" />
 								
 									</h:panelGroup>
@@ -80,27 +80,23 @@
 							<h:outputText
 								rendered="#{not empty chart.message and !chart.collapsed}"
 								styleClass="ctsms-ecrf-chart-message" value="#{chart.message}" />
-							<pe:timeline rendered="#{chart.timeline}"
+							<p:timeline rendered="#{chart.timeline}"
 								value="#{chart.timelineModel}" height="auto"
 								styleClass="ctsms-ecrf-chart-timeline" selectable="false"
 								editable="false" zoomable="true" moveable="true"
 								stackEvents="true" start="#{chart.rangeStart}"
-								end="#{chart.rangeEnd}" axisOnTop="true" eventStyle="box"
-								showCurrentTime="false" showNavigation="true"
+								end="#{chart.rangeEnd}" orientationAxis="top" eventStyle="box"
+								showCurrentTime="false"
 								zoomMin="3600000" zoomMax="315360000000" eventMargin="10"
 								eventMarginAxis="10" showMajorLabels="true"
 								showMinorLabels="true" width="100%" responsive="true"
-								timeZone="UTC" locale="#{sessionScopeBean.locale}"
+								timeZone="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" locale="#{sessionScopeBean.locale}"
 								var="chartEvent">
 								<h:outputText styleClass="ctsms-ecrf-chart-event"
 									title="#{chartEvent.tooltip}" value="#{chartEvent.label}" />
-							</pe:timeline>
-							<p:lineChart rendered="#{chart.line}" value="#{chart.lineModel}"
-								legendPosition="e"
-								styleClass="#{chart.styleClass}"
-								minY="#{chart.minY}" maxY="#{chart.maxY}"
-								yaxisLabel="#{chart.unitLabel}"
-								seriesColors="#{chart.seriesColors}" />
+							</p:timeline>
+							<p:chart rendered="#{chart.line}" value="#{chart.lineModel.toJson(null, null, chart.minY, chart.maxY, false, false, null, chart.unitLabel, chart.seriesColors)}"
+								styleClass="#{chart.styleClass}" />
 						</p:panel>
 					</ui:repeat>
 					<p:panel id="ecrfchart_input">
@@ -204,7 +200,8 @@
 										value="#{probandEcrfChartsBean.definition.valueFieldIds}"
 										required="true"
 										label="#{probandlabels.ecrf_chart_value_fields}"
-										styleClass="ctsms-control-larger">
+										styleClass="ctsms-control-larger"
+										updateLabel="true">
 										<f:converter converterId="ctsms.ID" />
 										<f:selectItems value="#{probandEcrfChartsBean.valueFields}"
 											var="selectItem" itemLabel="#{selectItem.label}"
@@ -390,38 +387,38 @@
 									<h:outputText styleClass="ctsms-toolbar-text"
 										value="#{probandEcrfChartsBean.created ? probandEcrfChartsBean.modifiedAnnotation : ''}" />
 								</p:toolbarGroup>
-								<p:separator />
+								<p:divider />
 								<p:toolbarGroup align="right">
 									<p:commandButton process="@this"
 										value="#{labels.reset_button_label}"
 										actionListener="#{probandEcrfChartsBean.reset}"
-										icon="ui-icon ui-icon-close" ajax="true" disabled="false"
+										icon="pi pi-times" ajax="true" disabled="false"
 										update=":tabView:probandecrfcharts_form:ecrfcharts_content" />
 									<p:commandButton process="@this,ecrfchart_input" id="add"
 										value="#{labels.add_button_label}"
 										actionListener="#{probandEcrfChartsBean.add}"
-										icon="ui-icon ui-icon-plusthick" ajax="true"
+										icon="pi pi-plus" ajax="true"
 										disabled="#{!probandEcrfChartsBean.createable}"
 										update=":tabView:probandecrfcharts_form:ecrfcharts_content" />
 									<p:commandButton process="@this,ecrfchart_input" id="update"
 										value="#{labels.update_button_label}"
 										actionListener="#{probandEcrfChartsBean.update}"
-										icon="ui-icon ui-icon-disk" ajax="true"
+										icon="pi pi-save" ajax="true"
 										disabled="#{!probandEcrfChartsBean.editable}"
 										update=":tabView:probandecrfcharts_form:ecrfcharts_content" />
 									<p:commandButton process="@this"
 										value="#{labels.delete_button_label}"
 										actionListener="#{probandEcrfChartsBean.delete}"
-										icon="ui-icon ui-icon-trash" ajax="true"
+										icon="pi pi-trash" ajax="true"
 										disabled="#{!probandEcrfChartsBean.removable}"
 										update=":tabView:probandecrfcharts_form:ecrfcharts_content" />
 									<p:commandButton process="@this"
 										value="#{labels.update_chart_button_label}"
 										actionListener="#{probandEcrfChartsBean.refresh}"
-										icon="ui-icon-refresh" ajax="true"
+										icon="pi pi-refresh" ajax="true"
 										update=":tabView:probandecrfcharts_form:ecrfcharts_content" />
 								</p:toolbarGroup>
-								<p:separator />
+								<p:divider />
 								<p:toolbarGroup align="right">
 									<ui:include src="../shared/toolbarAjaxStatus.xhtml" />
 								</p:toolbarGroup>

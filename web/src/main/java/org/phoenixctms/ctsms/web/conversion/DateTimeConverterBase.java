@@ -2,12 +2,12 @@ package org.phoenixctms.ctsms.web.conversion;
 
 import java.util.TimeZone;
 
-import javax.faces.component.UIComponent;
-import javax.faces.context.FacesContext;
+import jakarta.faces.component.UIComponent;
+import jakarta.faces.context.FacesContext;
 
 import org.phoenixctms.ctsms.web.util.WebUtil;
 
-public abstract class DateTimeConverterBase extends javax.faces.convert.DateTimeConverter {
+public abstract class DateTimeConverterBase extends jakarta.faces.convert.DateTimeConverter {
 
 	public DateTimeConverterBase() {
 		super();

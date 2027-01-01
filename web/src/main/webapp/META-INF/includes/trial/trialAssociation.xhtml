@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>trial associations</title>
 </h:head>
@@ -95,7 +95,7 @@
 										<p:commandButton process="@this"
 											actionListener="#{trialAssociationBean.refreshTrialCourses}"
 											title="#{labels.update_datatable_button_title}"
-											icon="ui-icon-refresh" styleClass="ctsms-list-header-button"
+											icon="pi pi-refresh" styleClass="ctsms-list-header-button"
 											ajax="true"
 											update=":tabView:trialassociation_form:association_lists:trialcourses_list" />
 									</h:panelGrid>
@@ -123,8 +123,8 @@
 									<h:outputText value="#{course.vo.department.name}" />
 								</p:column>
 								<p:column sortBy="#{course.vo.category}"
-									filterBy="#{course.vo.category.id}"
-									filterOptions="#{sessionScopeBean.filterCourseCategories}">
+									filterBy="#{course.vo.category.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterCourseCategories}" /></p:selectOneMenu></f:facet>
 									<f:facet name="header">
 										<h:outputText
 											value="#{triallabels.trial_association_courses_list_course_category_column}" />
@@ -151,7 +151,7 @@
 								<p:column style="width:32px;">
 									<p:commandButton type="button"
 										title="#{labels.open_course_button_label}"
-										icon="ui-icon ui-icon-extlink"
+										icon="pi pi-external-link"
 										onclick="openCourse(#{course.vo.id})" />
 								</p:column>
 							</p:dataTable>
@@ -189,7 +189,7 @@
 										<p:commandButton process="@this"
 											actionListener="#{trialAssociationBean.refreshTrialMassMails}"
 											title="#{labels.update_datatable_button_title}"
-											icon="ui-icon-refresh" styleClass="ctsms-list-header-button"
+											icon="pi pi-refresh" styleClass="ctsms-list-header-button"
 											ajax="true"
 											update=":tabView:trialassociation_form:association_lists:trialmassmails_list" />
 									</h:panelGrid>
@@ -219,8 +219,8 @@
 								</p:column>
 
 								<p:column sortBy="#{massMail.vo.type}"
-									filterBy="#{massMail.vo.type.id}"
-									filterOptions="#{sessionScopeBean.filterMassMailTypes}">
+									filterBy="#{massMail.vo.type.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterMassMailTypes}" /></p:selectOneMenu></f:facet>
 									<f:facet name="header">
 										<h:outputText
 											value="#{triallabels.trial_association_massmails_list_mass_mail_type_column}" />
@@ -228,8 +228,8 @@
 									<h:outputText value="#{massMail.vo.type.name}" />
 								</p:column>
 
-								<p:column filterBy="#{massMail.vo.probandListStates.id}"
-									filterOptions="#{sessionScopeBean.filterProbandListStatusTypes}">
+								<p:column filterBy="#{massMail.vo.probandListStates.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterProbandListStatusTypes}" /></p:selectOneMenu></f:facet>
 									<f:facet name="header">
 										<h:outputText
 											value="#{triallabels.trial_association_massmails_list_proband_list_status_column}" />
@@ -246,8 +246,8 @@
 								</p:column>
 
 								<p:column sortBy="#{massMail.vo.probandTo}"
-									filterBy="#{massMail.vo.probandTo}"
-									filterOptions="#{sessionScopeBean.filterBooleans}">
+									filterBy="#{massMail.vo.probandTo}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 									<f:facet name="header">
 										<h:outputText
 											value="#{triallabels.trial_association_massmails_list_proband_to_column}" />
@@ -258,8 +258,8 @@
 								</p:column>
 
 								<p:column sortBy="#{massMail.vo.physicianTo}"
-									filterBy="#{massMail.vo.physicianTo}"
-									filterOptions="#{sessionScopeBean.filterBooleans}">
+									filterBy="#{massMail.vo.physicianTo}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 									<f:facet name="header">
 										<h:outputText
 											value="#{triallabels.trial_association_massmails_list_physician_to_column}" />
@@ -281,8 +281,8 @@
 								</p:column>
 
 								<p:column sortBy="#{massMail.vo.status}"
-									filterBy="#{massMail.vo.status.id}"
-									filterOptions="#{sessionScopeBean.filterMassMailStatusTypes}">
+									filterBy="#{massMail.vo.status.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterMassMailStatusTypes}" /></p:selectOneMenu></f:facet>
 									<f:facet name="header">
 										<h:outputText
 											value="#{triallabels.trial_association_massmails_list_status_type_column}" />
@@ -309,7 +309,7 @@
 								<p:column style="width:32px;">
 									<p:commandButton type="button"
 										title="#{labels.open_mass_mail_button_label}"
-										icon="ui-icon ui-icon-extlink"
+										icon="pi pi-external-link"
 										onclick="openMassMail(#{massMail.vo.id})" />
 								</p:column>
 
@@ -410,18 +410,8 @@
 								</h:panelGrid>
 							</p:panel>
 							<p:panel>
-								<p:lineChart id="enrollmentChart"
-									value="#{trialAssociationBean.enrollmentChartBean.chartModel}"
-									legendPosition="e" styleClass="ctsms-chart"
-									minX="#{trialAssociationBean.enrollmentChartBean.minX}"
-									maxX="#{trialAssociationBean.enrollmentChartBean.maxX}"
-									minY="0"
-									maxY="#{trialAssociationBean.enrollmentChartBean.maxY}"
-									stacked="#{trialAssociationBean.enrollmentChartBean.stacked}"
-									fill="true"
-									xaxisLabel="#{triallabels.trial_association_enrollment_chart_xaxis_label}"
-									yaxisLabel="#{triallabels.trial_association_enrollment_chart_yaxis_label}"
-									seriesColors="#{trialAssociationBean.enrollmentChartBean.seriesColors}" />
+								<p:chart id="enrollmentChart"
+									value="#{trialAssociationBean.enrollmentChartBean.chartModel.toJson(trialAssociationBean.enrollmentChartBean.minX, trialAssociationBean.enrollmentChartBean.maxX, 0, trialAssociationBean.enrollmentChartBean.maxY, trialAssociationBean.enrollmentChartBean.stacked, true, triallabels.trial_association_enrollment_chart_xaxis_label, triallabels.trial_association_enrollment_chart_yaxis_label, trialAssociationBean.enrollmentChartBean.seriesColors)}" styleClass="ctsms-chart" />
 							</p:panel>
 							<p:toolbar>
 								<p:toolbarGroup align="right">
@@ -430,7 +420,7 @@
 										immediate="true" ajax="false"
 										value="#{triallabels.export_sicl_button_label}"
 										title="#{triallabels.export_sicl_button_title}"
-										icon="ui-icon ui-icon-xls">
+										icon="pi pi-file-excel">
 										<p:fileDownload
 											value="#{trialAssociationBean.enrollmentChartBean.siclExcelStreamedContent}" />
 									</p:commandButton>
@@ -439,7 +429,7 @@
 										immediate="true" ajax="false"
 										value="#{triallabels.export_pre_screening_log_button_label}"
 										title="#{triallabels.export_pre_screening_log_button_title}"
-										icon="ui-icon ui-icon-xls">
+										icon="pi pi-file-excel">
 										<p:fileDownload
 											value="#{trialAssociationBean.enrollmentChartBean.preScreeningLogExcelStreamedContent}" />
 									</p:commandButton>
@@ -448,7 +438,7 @@
 										immediate="true" ajax="false"
 										value="#{triallabels.export_screening_log_button_label}"
 										title="#{triallabels.export_screening_log_button_title}"
-										icon="ui-icon ui-icon-xls">
+										icon="pi pi-file-excel">
 										<p:fileDownload
 											value="#{trialAssociationBean.enrollmentChartBean.screeningLogExcelStreamedContent}" />
 									</p:commandButton>
@@ -457,7 +447,7 @@
 										immediate="true" ajax="false"
 										value="#{triallabels.export_enrollment_log_button_label}"
 										title="#{triallabels.export_enrollment_log_button_title}"
-										icon="ui-icon ui-icon-xls">
+										icon="pi pi-file-excel">
 										<p:fileDownload
 											value="#{trialAssociationBean.enrollmentChartBean.enrollmentLogExcelStreamedContent}" />
 									</p:commandButton>
@@ -466,17 +456,17 @@
 										immediate="true" ajax="false"
 										value="#{triallabels.export_proband_status_button_label}"
 										title="#{triallabels.export_proband_status_button_title}"
-										icon="ui-icon ui-icon-xls">
+										icon="pi pi-file-excel">
 										<p:fileDownload
 											value="#{trialAssociationBean.enrollmentChartBean.probandStatusExcelStreamedContent}" />
 									</p:commandButton>
 									<p:commandButton process="@this"
 										actionListener="#{trialAssociationBean.enrollmentChartBean.updateChart}"
 										value="#{labels.update_chart_button_label}"
-										icon="ui-icon-refresh" ajax="true"
+										icon="pi pi-refresh" ajax="true"
 										update="enrollmentChart_stacked,enrollmentChart" />
 								</p:toolbarGroup>
-								<p:separator />
+								<p:divider />
 								<p:toolbarGroup align="right">
 									<ui:include src="../shared/toolbarAjaxStatus.xhtml" />
 								</p:toolbarGroup>
@@ -506,18 +496,8 @@
 								</h:panelGrid>
 							</p:panel>
 							<p:panel>
-								<p:lineChart id="departmentChart"
-									value="#{trialAssociationBean.departmentChartBean.chartModel}"
-									legendPosition="e" styleClass="ctsms-chart"
-									minX="#{trialAssociationBean.departmentChartBean.minX}"
-									maxX="#{trialAssociationBean.departmentChartBean.maxX}"
-									minY="0"
-									maxY="#{trialAssociationBean.departmentChartBean.maxY}"
-									stacked="#{trialAssociationBean.departmentChartBean.stacked}"
-									fill="true"
-									xaxisLabel="#{triallabels.trial_association_department_chart_xaxis_label}"
-									yaxisLabel="#{triallabels.trial_association_department_chart_yaxis_label}"
-									seriesColors="#{trialAssociationBean.departmentChartBean.seriesColors}" />
+								<p:chart id="departmentChart"
+									value="#{trialAssociationBean.departmentChartBean.chartModel.toJson(trialAssociationBean.departmentChartBean.minX, trialAssociationBean.departmentChartBean.maxX, 0, trialAssociationBean.departmentChartBean.maxY, trialAssociationBean.departmentChartBean.stacked, true, triallabels.trial_association_department_chart_xaxis_label, triallabels.trial_association_department_chart_yaxis_label, trialAssociationBean.departmentChartBean.seriesColors)}" styleClass="ctsms-chart" />
 							</p:panel>
 							<p:toolbar>
 								<p:toolbarGroup align="right">
@@ -526,7 +506,7 @@
 										immediate="true" ajax="false"
 										value="#{triallabels.export_sicl_button_label}"
 										title="#{triallabels.export_sicl_button_title}"
-										icon="ui-icon ui-icon-xls">
+										icon="pi pi-file-excel">
 										<p:fileDownload
 											value="#{trialAssociationBean.departmentChartBean.siclExcelStreamedContent}" />
 									</p:commandButton>
@@ -535,7 +515,7 @@
 										immediate="true" ajax="false"
 										value="#{triallabels.export_pre_screening_log_button_label}"
 										title="#{triallabels.export_pre_screening_log_button_title}"
-										icon="ui-icon ui-icon-xls">
+										icon="pi pi-file-excel">
 										<p:fileDownload
 											value="#{trialAssociationBean.departmentChartBean.preScreeningLogExcelStreamedContent}" />
 									</p:commandButton>
@@ -544,7 +524,7 @@
 										immediate="true" ajax="false"
 										value="#{triallabels.export_screening_log_button_label}"
 										title="#{triallabels.export_screening_log_button_title}"
-										icon="ui-icon ui-icon-xls">
+										icon="pi pi-file-excel">
 										<p:fileDownload
 											value="#{trialAssociationBean.departmentChartBean.screeningLogExcelStreamedContent}" />
 									</p:commandButton>
@@ -553,7 +533,7 @@
 										immediate="true" ajax="false"
 										value="#{triallabels.export_enrollment_log_button_label}"
 										title="#{triallabels.export_enrollment_log_button_title}"
-										icon="ui-icon ui-icon-xls">
+										icon="pi pi-file-excel">
 										<p:fileDownload
 											value="#{trialAssociationBean.departmentChartBean.enrollmentLogExcelStreamedContent}" />
 									</p:commandButton>
@@ -562,17 +542,17 @@
 										immediate="true" ajax="false"
 										value="#{triallabels.export_proband_status_button_label}"
 										title="#{triallabels.export_proband_status_button_title}"
-										icon="ui-icon ui-icon-xls">
+										icon="pi pi-file-excel">
 										<p:fileDownload
 											value="#{trialAssociationBean.departmentChartBean.probandStatusExcelStreamedContent}" />
 									</p:commandButton>
 									<p:commandButton process="@this"
 										actionListener="#{trialAssociationBean.departmentChartBean.updateChart}"
 										value="#{labels.update_chart_button_label}"
-										icon="ui-icon-refresh" ajax="true"
+										icon="pi pi-refresh" ajax="true"
 										update="departmentChart_stacked,departmentChart" />
 								</p:toolbarGroup>
-								<p:separator />
+								<p:divider />
 								<p:toolbarGroup align="right">
 									<ui:include src="../shared/toolbarAjaxStatus.xhtml" />
 								</p:toolbarGroup>
@@ -585,13 +565,8 @@
 						<h:panelGrid columns="1" cellpadding="0"
 							styleClass="ctsms-content-panelgrid">
 							<p:panel>
-								<p:donutChart id="stratificationChart"
-									value="#{trialAssociationBean.stratificationChartBean.chartModel}"
-									legendPosition="e" styleClass="ctsms-chart" fill="true"
-									legendCols="#{trialAssociationBean.stratificationChartBean.getLegendCols(10)}"
-									shadow="false" sliceMargin="0" showDataLabels="true"
-									dataFormat="percent"
-									seriesColors="#{trialAssociationBean.stratificationChartBean.seriesColors}" />
+								<p:chart id="stratificationChart"
+									value="#{trialAssociationBean.stratificationChartBean.chartModel.toJson(trialAssociationBean.stratificationChartBean.seriesColors)}" styleClass="ctsms-chart" />
 							</p:panel>
 							<p:toolbar>
 								<p:toolbarGroup align="right">
@@ -600,7 +575,7 @@
 										immediate="true" ajax="false"
 										value="#{triallabels.export_sicl_button_label}"
 										title="#{triallabels.export_sicl_button_title}"
-										icon="ui-icon ui-icon-xls">
+										icon="pi pi-file-excel">
 										<p:fileDownload
 											value="#{trialAssociationBean.stratificationChartBean.siclExcelStreamedContent}" />
 									</p:commandButton>
@@ -609,7 +584,7 @@
 										immediate="true" ajax="false"
 										value="#{triallabels.export_pre_screening_log_button_label}"
 										title="#{triallabels.export_pre_screening_log_button_title}"
-										icon="ui-icon ui-icon-xls">
+										icon="pi pi-file-excel">
 										<p:fileDownload
 											value="#{trialAssociationBean.stratificationChartBean.preScreeningLogExcelStreamedContent}" />
 									</p:commandButton>
@@ -618,7 +593,7 @@
 										immediate="true" ajax="false"
 										value="#{triallabels.export_screening_log_button_label}"
 										title="#{triallabels.export_screening_log_button_title}"
-										icon="ui-icon ui-icon-xls">
+										icon="pi pi-file-excel">
 										<p:fileDownload
 											value="#{trialAssociationBean.stratificationChartBean.screeningLogExcelStreamedContent}" />
 									</p:commandButton>
@@ -627,7 +602,7 @@
 										immediate="true" ajax="false"
 										value="#{triallabels.export_enrollment_log_button_label}"
 										title="#{triallabels.export_enrollment_log_button_title}"
-										icon="ui-icon ui-icon-xls">
+										icon="pi pi-file-excel">
 										<p:fileDownload
 											value="#{trialAssociationBean.stratificationChartBean.enrollmentLogExcelStreamedContent}" />
 									</p:commandButton>
@@ -636,16 +611,16 @@
 										immediate="true" ajax="false"
 										value="#{triallabels.export_proband_status_button_label}"
 										title="#{triallabels.export_proband_status_button_title}"
-										icon="ui-icon ui-icon-xls">
+										icon="pi pi-file-excel">
 										<p:fileDownload
 											value="#{trialAssociationBean.stratificationChartBean.probandStatusExcelStreamedContent}" />
 									</p:commandButton>
 									<p:commandButton process="@this"
 										actionListener="#{trialAssociationBean.stratificationChartBean.updateChart}"
 										value="#{labels.update_chart_button_label}"
-										icon="ui-icon-refresh" ajax="true" update="stratificationChart" />
+										icon="pi pi-refresh" ajax="true" update="stratificationChart" />
 								</p:toolbarGroup>
-								<p:separator />
+								<p:divider />
 								<p:toolbarGroup align="right">
 									<ui:include src="../shared/toolbarAjaxStatus.xhtml" />
 								</p:toolbarGroup>
@@ -726,7 +701,7 @@
 										<p:commandButton process="@this"
 											actionListener="#{trialAssociationBean.refreshRandomizationListCodes}"
 											title="#{labels.update_datatable_button_title}"
-											icon="ui-icon-refresh" styleClass="ctsms-list-header-button"
+											icon="pi pi-refresh" styleClass="ctsms-list-header-button"
 											ajax="true"
 											update=":tabView:trialassociation_form:association_lists:randomizationlistcodes_list" />
 									</h:panelGrid>
@@ -754,7 +729,7 @@
 									<p:commandButton type="button"
 										disabled="#{empty randomizationListCode.vo.listEntry}"
 										title="#{labels.open_proband_button_label}"
-										icon="ui-icon ui-icon-extlink"
+										icon="pi pi-external-link"
 										onclick="openProband(#{randomizationListCode.vo.listEntry.proband.id})" />
 								</p:column>
 

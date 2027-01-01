@@ -7,11 +7,11 @@ import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
 
-import javax.annotation.PostConstruct;
-import javax.faces.application.FacesMessage;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
-import javax.faces.model.SelectItem;
+import jakarta.annotation.PostConstruct;
+import jakarta.faces.application.FacesMessage;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.ViewScoped;
+import jakarta.faces.model.SelectItem;
 
 import org.phoenixctms.ctsms.enumeration.JournalModule;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
@@ -39,13 +39,13 @@ import org.phoenixctms.ctsms.web.util.SettingCodes;
 import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.context.RequestContext;
+import org.primefaces.PrimeFaces;
 import org.primefaces.event.SelectEvent;
 import org.primefaces.event.UnselectEvent;
 import org.primefaces.model.DefaultStreamedContent;
 import org.primefaces.model.StreamedContent;
 
-@ManagedBean
+@Named
 @ViewScoped
 public class EcrfBean extends ManagedBeanBase {
 
@@ -240,7 +240,7 @@ public class EcrfBean extends ManagedBeanBase {
 
 	@Override
 	protected void appendRequestContextCallbackArgs(boolean operationSuccess) {
-		RequestContext requestContext = WebUtil.appendRequestContextCallbackTabTitleArgs(null, JSValues.AJAX_ECRF_TAB_TITLE_BASE64,
+		PrimeFaces requestContext = WebUtil.appendRequestContextCallbackTabTitleArgs(null, JSValues.AJAX_ECRF_TAB_TITLE_BASE64,
 				JSValues.AJAX_ECRF_COUNT, MessageCodes.ECRFS_TAB_TITLE, MessageCodes.ECRFS_TAB_TITLE_WITH_COUNT,
 				new Long(ecrfModel.getRowCount()));
 		if (operationSuccess && in.getTrialId() != null) {
@@ -635,8 +635,7 @@ public class EcrfBean extends ManagedBeanBase {
 		if (in.getTrialId() != null) {
 			try {
 				ECRFSpecificationPDFVO ecrfSpecification = WebUtil.getServiceLocator().getTrialService().renderEcrfSpecification(WebUtil.getAuthentication(), in.getTrialId());
-				return new DefaultStreamedContent(new ByteArrayInputStream(ecrfSpecification.getDocumentDatas()), ecrfSpecification.getContentType().getMimeType(),
-						ecrfSpecification.getFileName());
+				return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(ecrfSpecification.getDocumentDatas())).contentType(ecrfSpecification.getContentType().getMimeType()).name(ecrfSpecification.getFileName()).build();
 			} catch (AuthenticationException e) {
 				WebUtil.publishException(e);
 				throw e;

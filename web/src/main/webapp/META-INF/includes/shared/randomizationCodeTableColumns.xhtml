@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>randomization code datatable columns</title>
 </h:head>
@@ -30,8 +30,8 @@
 		</p:column>
 
 		<p:column sortBy="#{randomizationListCode.vo.broken}"
-			filterBy="#{randomizationListCode.vo.broken}"
-			filterOptions="#{sessionScopeBean.filterBooleans}">
+			filterBy="#{randomizationListCode.vo.broken}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 			<f:facet name="header">
 				<h:outputText
 					value="#{triallabels.trial_association_randomizationlistcodes_list_broken_column}" />
@@ -121,18 +121,18 @@
 				<h:outputText
 					rendered="#{applicationScopeBean.getListSize(randomizationListCode.vo.values) == 0}"
 					value="#{triallabels.no_randomizationcode_values_label}" />
-				<p:dataList
+				<p:dataView
 					rendered="#{applicationScopeBean.getListSize(randomizationListCode.vo.values) > 0}"
 					value="#{randomizationListCode.vo.values}"
 					var="codeValue"
-					type="definition">
+					layout="list"><p:dataViewListItem>
 					<h:outputText value="#{codeValue.name}:" />
-					<f:facet name="description">
+					<h:panelGroup layout="block" styleClass="ctsms-datalist-description">
 						<h:outputText
 							styleClass="ctsms-randomizationcodes-rowexpansion-datalist-descriptiontext"
 							value="#{codeValue.value}" />
-					</f:facet>
-				</p:dataList>
+					</h:panelGroup>
+				</p:dataViewListItem></p:dataView>
 			</h:panelGrid>
 		</p:rowExpansion>
 		

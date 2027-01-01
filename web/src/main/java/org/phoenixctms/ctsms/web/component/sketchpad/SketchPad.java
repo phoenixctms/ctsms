@@ -2,8 +2,8 @@ package org.phoenixctms.ctsms.web.component.sketchpad;
 
 import java.util.List;
 
-import javax.faces.component.FacesComponent;
-import javax.faces.component.UIInput;
+import jakarta.faces.component.FacesComponent;
+import jakarta.faces.component.UIInput;
 
 @FacesComponent("ctsms.SketchPad")
 public class SketchPad extends UIInput {

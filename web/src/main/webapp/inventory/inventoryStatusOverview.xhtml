@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html
 	xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>inventory status overview</title>
 </h:head>
@@ -98,7 +98,7 @@
 									process="@this"
 									actionListener="#{inventoryStatusOverviewBean.load}"
 									title="#{labels.update_datatable_button_title}"
-									icon="ui-icon-refresh"
+									icon="pi pi-refresh"
 									styleClass="ctsms-list-header-button"
 									ajax="true"
 									update=":inventorystatusoverview_form:inventorystatus_list" />
@@ -131,8 +131,8 @@
 						</p:column>
 						<p:column
 							sortBy="#{statusEntry.vo.inventory.category}"
-							filterBy="#{statusEntry.vo.inventory.category.id}"
-							filterOptions="#{sessionScopeBean.filterInventoryCategories}">
+							filterBy="#{statusEntry.vo.inventory.category.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterInventoryCategories}" /></p:selectOneMenu></f:facet>
 							<f:facet name="header">
 								<h:outputText value="#{inventorylabels.inventory_status_overview_inventorystatus_list_inventory_category_column}" />
 							</f:facet>
@@ -150,8 +150,8 @@
 						</p:column>
 						<p:column
 							sortBy="#{statusEntry.vo.type}"
-							filterBy="#{statusEntry.vo.type.id}"
-							filterOptions="#{sessionScopeBean.filterInventoryStatusTypes}">
+							filterBy="#{statusEntry.vo.type.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterInventoryStatusTypes}" /></p:selectOneMenu></f:facet>
 							<f:facet name="header">
 								<h:outputText value="#{inventorylabels.inventory_status_overview_inventorystatus_list_status_type_column}" />
 							</f:facet>
@@ -206,7 +206,7 @@
 							<p:commandButton
 								type="button"
 								title="#{labels.open_inventory_button_label}"
-								icon="ui-icon ui-icon-extlink"
+								icon="pi pi-external-link"
 								onclick="openInventory(#{statusEntry.vo.inventory.id})" />
 						</p:column>
 						<p:rowExpansion rendered="#{inventoryStatusOverviewBean.showCollisions}">

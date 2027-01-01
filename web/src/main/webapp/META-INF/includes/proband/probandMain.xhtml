@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>proband main</title>
 </h:head>
@@ -120,8 +120,7 @@
 						<h:outputText value="#{probandBean.probandTreeParentsLabel}" />
 
 						<p:tree id="parent_tree" value="#{probandBean.parentsRoot}"
-							styleClass="ctsms-proband-tree" var="proband" dynamic="false"
-							expanded="true">
+							styleClass="ctsms-proband-tree" var="proband" dynamic="false">
 							<p:treeNode type="#{applicationScopeBean.parentNodeType}">
 								<ui:include src="../shared/treeIcon.xhtml">
 									<ui:param name="iconClass"
@@ -156,8 +155,7 @@
 						<h:outputText value="#{probandBean.probandTreeChildrenLabel}" />
 
 						<p:tree id="child_tree" value="#{probandBean.childrenRoot}"
-							styleClass="ctsms-proband-tree" var="proband" dynamic="false"
-							expanded="true">
+							styleClass="ctsms-proband-tree" var="proband" dynamic="false">
 							<p:treeNode type="#{applicationScopeBean.parentNodeType}">
 								<ui:include src="../shared/treeIcon.xhtml">
 									<ui:param name="iconClass"
@@ -275,7 +273,6 @@
 												maxResults="#{autoCompleteMaxResultsTitle}"
 												queryDelay="#{autoCompleteQueryDelayTitle}"
 												dropdown="#{autoCompleteDropdownTitle}"
-												global="#{autoCompleteGlobalTitle}"
 												scrollHeight="#{autoCompleteScrollHeightTitle}"
 												completeMethod="#{probandBean.completePrefixedTitle1}">
 												<p:ajax listener="#{probandBean.handlePrefixedTitle1Select}"
@@ -297,7 +294,6 @@
 												maxResults="#{autoCompleteMaxResultsTitle}"
 												queryDelay="#{autoCompleteQueryDelayTitle}"
 												dropdown="#{autoCompleteDropdownTitle}"
-												global="#{autoCompleteGlobalTitle}"
 												scrollHeight="#{autoCompleteScrollHeightTitle}"
 												completeMethod="#{probandBean.completePrefixedTitle2}">
 												<p:ajax listener="#{probandBean.handlePrefixedTitle2Select}"
@@ -319,7 +315,6 @@
 												maxResults="#{autoCompleteMaxResultsTitle}"
 												queryDelay="#{autoCompleteQueryDelayTitle}"
 												dropdown="#{autoCompleteDropdownTitle}"
-												global="#{autoCompleteGlobalTitle}"
 												scrollHeight="#{autoCompleteScrollHeightTitle}"
 												completeMethod="#{probandBean.completePrefixedTitle3}">
 												<p:ajax listener="#{probandBean.handlePrefixedTitle3Select}"
@@ -399,7 +394,6 @@
 												maxResults="#{autoCompleteMaxResultsTitle}"
 												queryDelay="#{autoCompleteQueryDelayTitle}"
 												dropdown="#{autoCompleteDropdownTitle}"
-												global="#{autoCompleteGlobalTitle}"
 												scrollHeight="#{autoCompleteScrollHeightTitle}"
 												completeMethod="#{probandBean.completePostpositionedTitle1}">
 												<p:ajax
@@ -424,7 +418,6 @@
 												maxResults="#{autoCompleteMaxResultsTitle}"
 												queryDelay="#{autoCompleteQueryDelayTitle}"
 												dropdown="#{autoCompleteDropdownTitle}"
-												global="#{autoCompleteGlobalTitle}"
 												scrollHeight="#{autoCompleteScrollHeightTitle}"
 												completeMethod="#{probandBean.completePostpositionedTitle2}">
 												<p:ajax
@@ -449,7 +442,6 @@
 												maxResults="#{autoCompleteMaxResultsTitle}"
 												queryDelay="#{autoCompleteQueryDelayTitle}"
 												dropdown="#{autoCompleteDropdownTitle}"
-												global="#{autoCompleteGlobalTitle}"
 												scrollHeight="#{autoCompleteScrollHeightTitle}"
 												completeMethod="#{probandBean.completePostpositionedTitle3}">
 												<p:ajax
@@ -493,15 +485,16 @@
 										for="dateOfBirth"
 										value="#{probandBean.in.blinded ? probandlabels.date_of_birth_optional_label : probandlabels.date_of_birth_label}" />
 									<h:panelGroup>
-										<p:calendar id="dateOfBirth"
+										<p:datePicker id="dateOfBirth"
 											value="#{probandBean.in.dateOfBirth}"
 											required="#{!probandBean.in.blinded}"
 											label="#{probandlabels.date_of_birth}"
 											pattern="#{sessionScopeBean.inputDatePattern}"
 											yearRange="#{applicationScopeBean.calendarYearRange}"
-											showWeek="true" navigator="true"
+											showWeek="true" monthNavigator="true"
 											locale="#{sessionScopeBean.locale}"
-											styleClass="ctsms-calendar-date">
+											styleClass="ctsms-calendar-date"
+											yearNavigator="true">
 											<f:converter converterId="ctsms.Date" />
 											<f:attribute name="timeZone"
 												value="#{applicationScopeBean.defaultTimeZone}" />
@@ -512,7 +505,7 @@
 											<p:ajax event="dateSelect" process="@this" update="age"
 												listener="#{probandBean.loadDuplicates}"
 												oncomplete="duplicateProbandsDialogPop(xhr, status, args)" />
-										</p:calendar>
+										</p:datePicker>
 										<p:tooltip rendered="#{enableTooltips}" for="dateOfBirth">
 											<h:outputText value="#{probandlabels.date_of_birth_tooltip}"
 												escape="false" />
@@ -556,7 +549,6 @@
 											maxResults="#{autoCompleteMaxResultsCountry}"
 											queryDelay="#{autoCompleteQueryDelayCountry}"
 											dropdown="#{autoCompleteDropdownCountry}"
-											global="#{autoCompleteGlobalCountry}"
 											scrollHeight="#{autoCompleteScrollHeightCountry}"
 											completeMethod="#{probandBean.completeCitizenship}">
 											<p:ajax listener="#{probandBean.handleCitizenshipSelect}"
@@ -581,7 +573,6 @@
 											minQueryLength="#{autoCompleteMinQueryLengthDepartment}"
 											maxResults="#{autoCompleteMaxResultsDepartment}"
 											queryDelay="#{autoCompleteQueryDelayDepartment}"
-											global="#{autoCompleteGlobalDepartment}"
 											dropdown="#{autoCompleteDropdownDepartment}"
 											scrollHeight="#{autoCompleteScrollHeightDepartment}"
 											completeMethod="#{probandBean.completeDepartment}"
@@ -707,18 +698,18 @@
 											<p:commandButton id="physicianName"
 												value="#{applicationScopeBean.clipStringPicker(probandBean.physicianName)}"
 												title="#{probandlabels.proband_physician_tooltip}#{labels.open_staff_button_label}"
-												styleClass="ctsms-picker" icon="ui-icon ui-icon-extlink"
+												styleClass="ctsms-picker" icon="pi pi-external-link"
 												type="button"
 												onclick="openPickedStaff('tabView:probandmain_form:physician')" />
 										</h:panelGroup>
 										<p:commandButton title="#{labels.pick_staff_button_label}"
-											icon="ui-icon ui-icon-search" type="button"
+											icon="pi pi-search" type="button"
 											onclick="openStaffPickerAjax('tabView:probandmain_form:physician','tabView:probandmain_form:physicianName')" />
 										<p:commandButton title="#{labels.clear_staff_button_label}"
-											icon="ui-icon ui-icon-close" type="button"
+											icon="pi pi-times" type="button"
 											onclick="clearIDAjax('tabView:probandmain_form:physician','tabView:probandmain_form:physicianName','#{applicationScopeBean.noStaffPickedMessage}')" />
 										<p:commandButton title="#{messages.create_new_staff}"
-											icon="ui-icon ui-icon-plusthick" type="button"
+											icon="pi pi-plus" type="button"
 											onclick="openNewStaff()" />
 									</h:panelGrid>
 									<p:message for="physician" />
@@ -741,19 +732,19 @@
 										value="#{probandBean.childrenMultiPicker.count} #{probandlabels.proband_children_label}" />
 									<p:commandButton
 										title="#{labels.multipick_proband_button_label}"
-										icon="ui-icon ui-icon-cart" type="button"
+										icon="pi pi-shopping-cart" type="button"
 										onclick="openProbandMultiPicker(':tabView:probandmain_form:lastPickedProbandChildIds','addChildIDs')" />
 									<p:commandButton process="@this"
 										title="#{labels.multipick_clear_all_button_label}"
 										actionListener="#{probandBean.childrenMultiPicker.clear}"
-										icon="ui-icon ui-icon-close" ajax="true"
+										icon="pi pi-times" ajax="true"
 										disabled="#{!probandBean.childrenMultiPicker.isEnabled}"
 										update="children" />
 									<h:inputHidden id="lastPickedProbandChildIds" required="false"
 										value="#{probandBean.childrenMultiPicker.ids}">
 									</h:inputHidden>
 								</h:panelGrid>
-								<p:dataList type="#{multiPickerDataListsType}"
+								<p:dataView
 									rows="#{multiPickerDataListsRows}"
 									paginator="#{multiPickerDataListsPaginator}"
 									paginatorTemplate="#{multiPickerDataListsPaginatorTemplate}"
@@ -763,39 +754,40 @@
 									paginatorAlwaysVisible="#{multiPickerDataListsPaginatorAlwaysVisible}"
 									id="children_selection" var="proband"
 									styleClass="ctsms-proband-probandpicker-list"
-									value="#{probandBean.childrenMultiPicker.selection}">
-									<f:facet name="description">
+									value="#{probandBean.childrenMultiPicker.selection}"
+									layout="list"><p:dataViewListItem>
+									<h:panelGroup layout="block" styleClass="ctsms-datalist-description">
 										<h:outputText value="" />
-									</f:facet>
-									<p:column>
+									</h:panelGroup>
+									<h:panelGroup styleClass="ctsms-datalist-column">
 										<h:outputText value="#{proband.rowPosition}." />
-									</p:column>
-									<p:column>
+									</h:panelGroup>
+									<h:panelGroup styleClass="ctsms-datalist-column">
 										<h:outputText value=" " />
-									</p:column>
-									<p:column style="width:32px;">
+									</h:panelGroup>
+									<h:panelGroup styleClass="ctsms-datalist-column" style="width:32px;">
 										<p:commandButton type="button"
 											title="#{labels.open_proband_button_label}"
-											icon="ui-icon ui-icon-extlink"
+											icon="pi pi-external-link"
 											onclick="openProband(#{proband.vo.id})" />
-									</p:column>
-									<p:column style="width:32px;">
+									</h:panelGroup>
+									<h:panelGroup styleClass="ctsms-datalist-column" style="width:32px;">
 										<p:commandButton process="@this"
 											title="#{labels.multipick_clear_button_label}"
 											actionListener="#{probandBean.childrenMultiPicker.removeId(proband.vo.id)}"
-											icon="ui-icon ui-icon-close"
+											icon="pi pi-times"
 											update=":tabView:probandmain_form:children" />
-									</p:column>
-									<p:column>
+									</h:panelGroup>
+									<h:panelGroup styleClass="ctsms-datalist-column">
 										<h:outputText value=" " />
-									</p:column>
-									<p:column>
+									</h:panelGroup>
+									<h:panelGroup styleClass="ctsms-datalist-column">
 										<h:outputText
 										    styleClass="#{proband.vo.deferredDelete ? 'ctsms-strikethrough' : ''}"
 											value="#{applicationScopeBean.escapeHtml(proband.vo.name)}"
 											escape="false" />
-									</p:column>
-								</p:dataList>
+									</h:panelGroup>
+								</p:dataViewListItem></p:dataView>
 							</h:panelGrid>
 						</p:fieldset>
 						<p:messages id="proband_messages" for="inputMessages"/>
@@ -808,24 +800,24 @@
 								<h:inputHidden id="oldDepartmentPassword" required="false"
 									value="#{probandBean.oldDepartmentPassword}" />
 							</p:toolbarGroup>
-							<p:separator />
+							<p:divider />
 							<p:toolbarGroup align="right">
 								<p:commandButton process="@this"
 									rendered="#{probandBean.in.person}"
 									value="#{labels.duplicates_button_label}"
 									onclick="duplicateProbandsDialogShow()" disabled="false"
-									icon="ui-icon ctsms-icon-duplicates" type="button" />
+									icon="pi ctsms-icon-duplicates" type="button" />
 								<p:commandButton process="@this"
 									value="#{labels.reset_button_label}"
 									actionListener="#{probandBean.reset}"
-									icon="ui-icon ui-icon-close" ajax="true"
+									icon="pi pi-times" ajax="true"
 									oncomplete="handleProbandChanged(xhr, status, args)"
 									disabled="false" update="parent_tree,child_tree,proband_input" />
 								<p:commandButton rendered="#{!probandBean.created}"
 									process="@this,proband_input" id="add"
 									value="#{labels.add_button_label}"
 									actionListener="#{probandBean.add}"
-									icon="ui-icon ui-icon-plusthick" ajax="true"
+									icon="pi pi-plus" ajax="true"
 									oncomplete="handleProbandChanged(xhr, status, args)"
 									disabled="#{!probandBean.createable}"
 									update="parent_tree,child_tree,proband_input" />
@@ -833,12 +825,12 @@
 									process="@this" value="#{labels.add_button_label}"
 									onclick="probandAddConfirmation.show()"
 									disabled="#{!probandBean.createable}"
-									icon="ui-icon ui-icon-plusthick" type="button" />
+									icon="pi pi-plus" type="button" />
 								<p:commandButton process="@this,proband_input" id="update"
 									rendered="#{!probandBean.departmentChanged}"
 									value="#{labels.update_button_label}"
 									actionListener="#{probandBean.update}"
-									icon="ui-icon ui-icon-disk" ajax="true"
+									icon="pi pi-save" ajax="true"
 									oncomplete="handleProbandChanged(xhr, status, args)"
 									disabled="#{!probandBean.editable}"
 									update="parent_tree,child_tree,proband_input,probandupdate_departmentpassword" />
@@ -847,21 +839,21 @@
 									value="#{labels.update_button_label}"
 									onclick="probandUpdateDepartmentPasswordDialog.show()"
 									disabled="#{!probandBean.editable}"
-									icon="ui-icon ui-icon-disk" type="button" />
+									icon="pi pi-save" type="button" />
 								<p:commandButton process="@this"
 									value="#{labels.delete_button_label}"
 									onclick="if('probandDeleteReason' in window){probandDeleteReason.setValue(#{applicationScopeBean.quoteJsString(probandBean.deferredDeleteReason)});}probandDeleteConfirmation.show()"
 									disabled="#{!probandBean.removable}"
-									icon="ui-icon ui-icon-trash" type="button" />
+									icon="pi pi-trash" type="button" />
 								<p:commandButton process="@this"
 									value="#{labels.load_button_label}"
-									actionListener="#{probandBean.load}" icon="ui-icon-refresh"
+									actionListener="#{probandBean.load}" icon="pi pi-refresh"
 									ajax="true"
 									oncomplete="handleProbandChanged(xhr, status, args)"
 									disabled="#{!probandBean.created}"
 									update="parent_tree,child_tree,proband_input" />
 							</p:toolbarGroup>
-							<p:separator />
+							<p:divider />
 							<p:toolbarGroup align="right">
 								<ui:include src="../shared/toolbarAjaxStatus.xhtml" />
 							</p:toolbarGroup>
@@ -869,7 +861,7 @@
 					</h:panelGrid>
 				</p:panel>
 			</h:panelGrid>
-			<p:confirmDialog appendToBody="false" severity="alert" width="500"
+			<p:confirmDialog appendTo="@(body)" severity="alert" width="500"
 				widgetVar="probandDeleteConfirmation">
 				<f:facet name="message">
 					<h:outputText
@@ -911,7 +903,7 @@
 				<p:commandButton value="#{labels.no_button_label}"
 					onclick="probandDeleteConfirmation.hide()" type="button" />
 			</p:confirmDialog>
-			<p:confirmDialog appendToBody="false" severity="info"
+			<p:confirmDialog appendTo="@(body)" severity="info"
 				widgetVar="probandAddConfirmation">
 				<f:facet name="message">
 					<h:outputText
@@ -927,7 +919,7 @@
 				<p:commandButton value="#{labels.no_button_label}"
 					onclick="probandAddConfirmation.hide()" type="button" />
 			</p:confirmDialog>
-			<p:confirmDialog appendToBody="false" severity="info"
+			<p:confirmDialog appendTo="@(body)" severity="info"
 				id="probandupdate_departmentpassword"
 				widgetVar="probandUpdateDepartmentPasswordDialog">
 				<f:facet name="message">

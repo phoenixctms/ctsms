@@ -7,8 +7,6 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 
-import javax.faces.component.UIComponent;
-
 import org.phoenixctms.ctsms.enumeration.DBModule;
 import org.phoenixctms.ctsms.enumeration.JournalModule;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
@@ -25,9 +23,10 @@ import org.phoenixctms.ctsms.web.util.SettingCodes;
 import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.component.menuitem.MenuItem;
-import org.primefaces.component.submenu.Submenu;
-import org.primefaces.model.MenuModel;
+import org.primefaces.model.menu.DefaultMenuItem;
+import org.primefaces.model.menu.DefaultSubMenu;
+import org.primefaces.model.menu.MenuElement;
+import org.primefaces.model.menu.MenuModel;
 
 public abstract class RecentEntityMenuBase {
 
@@ -36,27 +35,27 @@ public abstract class RecentEntityMenuBase {
 	protected final static String NEW_ENTITY_MENU_ITEM_ID_PREFIX = "newEntityMenuItem_";
 	protected final static String ENTITY_HOME_MENU_ITEM_PREFIX = "entityHomeMenuItem_";
 
-	private static void findMenuItems(List<UIComponent> children, LinkedHashMap<String, MenuItem> menuItems) {
+	private static void findMenuItems(List<MenuElement> children, LinkedHashMap<String, DefaultMenuItem> menuItems) {
 		if (children != null && children.size() > 0) {
-			Iterator<UIComponent> it = children.iterator();
+			Iterator<MenuElement> it = children.iterator();
 			while (it.hasNext()) {
-				UIComponent component = it.next();
-				if (component instanceof MenuItem) {
-					MenuItem menuItem = (MenuItem) component;
+				MenuElement element = it.next();
+				if (element instanceof DefaultMenuItem) {
+					DefaultMenuItem menuItem = (DefaultMenuItem) element;
 					if (!menuItems.containsKey(menuItem.getId()) &&
 							!menuItem.getId().startsWith(PORTAL_MENU_ITEM_ID_PREFIX) &&
 							!menuItem.getId().startsWith(ENTITY_HOME_MENU_ITEM_PREFIX)) {
 						menuItems.put(menuItem.getId(), menuItem);
 					}
-				} else if (component instanceof Submenu) {
-					findMenuItems(((Submenu) component).getChildren(), menuItems);
+				} else if (element instanceof DefaultSubMenu) {
+					findMenuItems(((DefaultSubMenu) element).getElements(), menuItems);
 				}
 			}
 		}
 	}
 
-	protected static MenuItem getDutyRosterScheduleMenuItem() {
-		MenuItem dutyRosterScheduleMenuItem = new MenuItem();
+	protected static DefaultMenuItem getDutyRosterScheduleMenuItem() {
+		DefaultMenuItem dutyRosterScheduleMenuItem = new DefaultMenuItem();
 		dutyRosterScheduleMenuItem.setValue(Messages.getString(MessageCodes.DUTY_ROSTER_SCHEDULE_MENU_ITEM_LABEL));
 		dutyRosterScheduleMenuItem.setIcon(WebUtil.MENUBAR_ICON_STYLECLASS + " ctsms-icon-calendar");
 		dutyRosterScheduleMenuItem.setOnclick("openDutyRosterSchedule()");
@@ -65,21 +64,21 @@ public abstract class RecentEntityMenuBase {
 		return dutyRosterScheduleMenuItem;
 	}
 
-	public static List<MenuItem> getMenuItems(ArrayList<RecentEntityMenuBase> menus) {
-		LinkedHashMap<String, MenuItem> menuItems = new LinkedHashMap<String, MenuItem>();
+	public static List<DefaultMenuItem> getMenuItems(ArrayList<RecentEntityMenuBase> menus) {
+		LinkedHashMap<String, DefaultMenuItem> menuItems = new LinkedHashMap<String, DefaultMenuItem>();
 		if (menus != null && menus.size() > 0) {
 			Iterator<RecentEntityMenuBase> it = menus.iterator();
 			while (it.hasNext()) {
-				findMenuItems(it.next().createMenuModel(WebUtil.getSessionScopeBean(), 0).getContents(), menuItems);
+				findMenuItems(it.next().createMenuModel(WebUtil.getSessionScopeBean(), 0).getElements(), menuItems);
 			}
 		}
-		return new ArrayList<MenuItem>(menuItems.values());
+		return new ArrayList<DefaultMenuItem>(menuItems.values());
 	}
 
 	/**
 	 * The search and new entity menu items, which every module has.
 	 */
-	public static boolean isMainMenuItem(MenuItem menuItem) {
+	public static boolean isMainMenuItem(DefaultMenuItem menuItem) {
 		return menuItem.getId().startsWith(SEARCH_MENU_ITEM_ID_PREFIX) || menuItem.getId().startsWith(NEW_ENTITY_MENU_ITEM_ID_PREFIX);
 	}
 
@@ -88,13 +87,13 @@ public abstract class RecentEntityMenuBase {
 	protected final void addNewEntityMenuItem(MenuModel entityModel) {
 		if (entityModel != null) {
 			String moduleValue = getDbModule().getValue();
-			MenuItem newEntityMenuItem = new MenuItem();
+			DefaultMenuItem newEntityMenuItem = new DefaultMenuItem();
 			newEntityMenuItem.setValue(getOpenNewEntityMenuItemLabel());
 			newEntityMenuItem.setIcon(WebUtil.MENUBAR_ICON_STYLECLASS + " ctsms-icon-new");
 			newEntityMenuItem.setOnclick(getOpenNewEntityJsName());
 			newEntityMenuItem.setUrl("#");
 			newEntityMenuItem.setId(NEW_ENTITY_MENU_ITEM_ID_PREFIX + moduleValue);
-			entityModel.addMenuItem(newEntityMenuItem);
+			entityModel.getElements().add(newEntityMenuItem);
 		}
 	}
 
@@ -113,18 +112,18 @@ public abstract class RecentEntityMenuBase {
 				}
 			}
 			if (journalEntryVOs != null && journalEntryVOs.size() > 0) {
-				Submenu recentEntitiesMenu = new Submenu();
+				DefaultSubMenu recentEntitiesMenu = new DefaultSubMenu();
 				recentEntitiesMenu.setLabel(Messages.getString(MessageCodes.RECENT_ENTITIES_MENU_LABEL));
 				recentEntitiesMenu.setIcon(WebUtil.MENUBAR_ICON_STYLECLASS + " ctsms-icon-history");
 				recentEntitiesMenu.setId("recentEntitiesMenu_" + moduleValue);
-				entityModel.addSubmenu(recentEntitiesMenu);
+				entityModel.getElements().add(recentEntitiesMenu);
 				int menuItemLabelClipMaxLength = Settings.getInt(SettingCodes.MENU_ITEM_LABEL_CLIP_MAX_LENGTH, Bundle.SETTINGS, DefaultSettings.MENU_ITEM_LABEL_CLIP_MAX_LENGTH);
 				int i = 0;
 				Iterator<JournalEntryOutVO> it = journalEntryVOs.iterator();
 				while (it.hasNext()) {
 					JournalEntryOutVO journalEntryVO = it.next();
 					if (hasEntity(journalEntryVO)) {
-						MenuItem recentEntityMenuItem = new MenuItem();
+						DefaultMenuItem recentEntityMenuItem = new DefaultMenuItem();
 						recentEntityMenuItem.setValue(CommonUtil.clipString(getRecentEntityMenuItemLabel(journalEntryVO), menuItemLabelClipMaxLength, CommonUtil.DEFAULT_ELLIPSIS,
 								EllipsisPlacement.TRAILING));
 						recentEntityMenuItem.setOnclick(MessageFormat.format(getOpenEntityJsName(), Long.toString(getEntityId(journalEntryVO))));
@@ -134,7 +133,7 @@ public abstract class RecentEntityMenuBase {
 						}
 						recentEntityMenuItem.setUrl("#");
 						recentEntityMenuItem.setId("recentEntityMenuItem_" + Integer.toString(i) + "_" + moduleValue);
-						recentEntitiesMenu.getChildren().add(recentEntityMenuItem);
+						recentEntitiesMenu.getElements().add(recentEntityMenuItem);
 						i++;
 					}
 				}
@@ -142,13 +141,13 @@ public abstract class RecentEntityMenuBase {
 		}
 	}
 
-	protected Submenu addSubMenu(SessionScopeBean sessionScopeBean, MenuModel entityModel) {
+	protected DefaultSubMenu addSubMenu(SessionScopeBean sessionScopeBean, MenuModel entityModel) {
 		String moduleValue = getDbModule().getValue();
-		Submenu subMenu = new Submenu();
+		DefaultSubMenu subMenu = new DefaultSubMenu();
 		subMenu.setIcon(WebUtil.MENUBAR_ICON_STYLECLASS + " " + getHomeIcon());
 		subMenu.setLabel(Messages.getString(MessageCodes.HOME_SUBMENU_LABEL));
 		subMenu.setId("subMenu_" + moduleValue);
-		entityModel.addSubmenu(subMenu);
+		entityModel.getElements().add(subMenu);
 		return subMenu;
 	}
 

@@ -17,28 +17,27 @@ package org.phoenixctms.ctsms.web.component.tagcloud;
 
 import java.io.IOException;
 
-import javax.faces.application.ResourceDependencies;
-import javax.faces.application.ResourceDependency;
-import javax.faces.component.UIComponent;
-import javax.faces.context.FacesContext;
-import javax.faces.context.ResponseWriter;
-import javax.faces.render.FacesRenderer;
+import jakarta.faces.application.ResourceDependencies;
+import jakarta.faces.application.ResourceDependency;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.context.ResponseWriter;
+import jakarta.faces.render.FacesRenderer;
 
 import org.primefaces.renderkit.CoreRenderer;
 
 @ResourceDependencies({
-		@ResourceDependency(library = "primefaces", name = "primefaces.css"),
+		@ResourceDependency(library = "primefaces", name = "components.css"),
 		@ResourceDependency(library = "css", name = "tagCloud.min.css"),
 		@ResourceDependency(library = "primefaces", name = "jquery/jquery.js"),
-		@ResourceDependency(library = "primefaces", name = "primefaces.js"),
+		@ResourceDependency(library = "primefaces", name = "core.js"),
+		@ResourceDependency(library = "primefaces", name = "components.js"),
 		@ResourceDependency(library = "js", name = "tagCloud.min.js")
 })
-@FacesRenderer(componentFamily = "javax.faces.Output", rendererType = "ctsms.TagCloud")
-public class TagCloudRenderer extends CoreRenderer {
+@FacesRenderer(componentFamily = "jakarta.faces.Output", rendererType = "ctsms.TagCloud")
+public class TagCloudRenderer extends CoreRenderer<TagCloud> {
 
 	@Override
-	public void encodeEnd(FacesContext context, UIComponent component) throws IOException {
-		TagCloud tagCloud = (TagCloud) component;
+	public void encodeEnd(FacesContext context, TagCloud tagCloud) throws IOException {
 		encodeMarkup(context, tagCloud);
 		encodeScript(context, tagCloud);
 	}
@@ -87,13 +86,6 @@ public class TagCloudRenderer extends CoreRenderer {
 	}
 
 	protected void encodeScript(FacesContext context, TagCloud tagCloud) throws IOException {
-		ResponseWriter writer = context.getResponseWriter();
-		String clientId = tagCloud.getClientId(context);
-		startScript(writer, clientId);
-		writer.write("PrimeFaces.cw('TagCloud','" + tagCloud.resolveWidgetVar() + "',{");
-		writer.write("id:'" + clientId + "'");
-		writer.write("});");
-		writer.write("TagCloudLayout.init('" + clientId + "');");
-		endScript(writer);
+		getComponentScriptBuilder(context).init("TagCloud", tagCloud).finish();
 	}
 }

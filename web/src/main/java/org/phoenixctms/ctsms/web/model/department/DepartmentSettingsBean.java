@@ -7,11 +7,11 @@ import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.TreeSet;
 
-import javax.annotation.PostConstruct;
-import javax.faces.application.FacesMessage;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
-import javax.faces.model.SelectItem;
+import jakarta.annotation.PostConstruct;
+import jakarta.faces.application.FacesMessage;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.ViewScoped;
+import jakarta.faces.model.SelectItem;
 
 import org.phoenixctms.ctsms.enumeration.FileModule;
 import org.phoenixctms.ctsms.enumeration.TextBundle;
@@ -39,7 +39,7 @@ import com.google.gson.Gson;
  * .properties files key by key, for the documents of this site only. The bundle is picked from a list, as there are
  * many.
  */
-@ManagedBean
+@Named
 @ViewScoped
 public class DepartmentSettingsBean extends L10nBeanBase {
 

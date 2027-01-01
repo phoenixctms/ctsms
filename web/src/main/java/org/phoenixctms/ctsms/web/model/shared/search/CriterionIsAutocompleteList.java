@@ -3,7 +3,7 @@ package org.phoenixctms.ctsms.web.model.shared.search;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-import javax.faces.convert.Converter;
+import jakarta.faces.convert.Converter;
 
 import org.phoenixctms.ctsms.enumeration.CriterionValueType;
 import org.phoenixctms.ctsms.util.CommonUtil;

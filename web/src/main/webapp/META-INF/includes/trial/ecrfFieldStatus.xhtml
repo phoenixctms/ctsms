@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>ecrf field status entries</title>
 </h:head>
@@ -47,13 +47,13 @@
 							<ui:include src="../shared/ajaxStatus.xhtml" />
 							<p:commandButton type="button"
 								title="#{labels.open_table_columns_dialog_button_label}"
-								icon="ui-icon ui-icon-wrench"
+								icon="pi pi-wrench"
 								styleClass="ctsms-list-header-button"
 								onclick="ecrfFieldStatusTableColumnsDialog.show()" />
 							<p:commandButton process="@this"
 								actionListener="#{ecrfFieldStatusBean.refresh}"
 								title="#{labels.update_datatable_button_title}"
-								icon="ui-icon-refresh" styleClass="ctsms-list-header-button"
+								icon="pi pi-refresh" styleClass="ctsms-list-header-button"
 								ajax="true"
 								update=":tabView:ecrffieldstatus_form:ecrffieldstatus_list" />
 						</h:panelGrid>
@@ -236,8 +236,8 @@
 						<h:outputText value="#{fieldStatusEntry.vo.index}" />
 					</p:column>
 					<p:column sortBy="#{fieldStatusEntry.vo.status}"
-						filterBy="#{fieldStatusEntry.vo.status.id}"
-						filterOptions="#{sessionScopeBean.filterEcrfFieldStatusTypes}">
+						filterBy="#{fieldStatusEntry.vo.status.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterEcrfFieldStatusTypes}" /></p:selectOneMenu></f:facet>
 						<f:facet name="header">
 							<h:outputText
 								value="#{labels.ecrffieldstatus_list_status_column}" />
@@ -245,8 +245,8 @@
 						<h:outputText value="#{fieldStatusEntry.vo.status.name}" />
 					</p:column>
 					<p:column sortBy="#{fieldStatusEntry.vo.status.resolved}"
-						filterBy="#{fieldStatusEntry.vo.status.resolved}"
-						filterOptions="#{sessionScopeBean.filterBooleans}">
+						filterBy="#{fieldStatusEntry.vo.status.resolved}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 						<f:facet name="header">
 							<h:outputText
 								value="#{labels.ecrffieldstatus_list_status_resolved_column}" />
@@ -288,7 +288,7 @@
 					<p:column style="width:32px;">
 						<p:commandButton type="button"
 							title="#{labels.open_ecrf_section_button_label}"
-							icon="ui-icon ui-icon-extlink"
+							icon="pi pi-external-link"
 							onclick="openEcrfSection(#{fieldStatusEntry.vo.id},#{applicationScopeBean.getEcrfSectionHashCode(fieldStatusEntry.vo.id)})" />
 					</p:column>
 					<p:rowExpansion>

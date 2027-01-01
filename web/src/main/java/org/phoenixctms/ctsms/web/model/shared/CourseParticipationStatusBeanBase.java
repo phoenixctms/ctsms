@@ -6,8 +6,8 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.Iterator;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.model.SelectItem;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.model.SelectItem;
 
 import org.phoenixctms.ctsms.enumeration.FileModule;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
@@ -34,11 +34,11 @@ import org.phoenixctms.ctsms.web.util.Messages;
 import org.phoenixctms.ctsms.web.util.SettingCodes;
 import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.context.RequestContext;
+import org.primefaces.PrimeFaces;
 import org.primefaces.event.FileUploadEvent;
 import org.primefaces.model.DefaultStreamedContent;
 import org.primefaces.model.StreamedContent;
-import org.primefaces.model.UploadedFile;
+import org.primefaces.model.file.UploadedFile;
 
 public abstract class CourseParticipationStatusBeanBase extends ManagedBeanBase {
 
@@ -147,8 +147,7 @@ public abstract class CourseParticipationStatusBeanBase extends ManagedBeanBase 
 			try {
 				TrainingRecordPDFVO trainingRecord = WebUtil.getServiceLocator().getStaffService().renderTrainingRecordPDF(WebUtil.getAuthentication(), in.getStaffId(), allTrials,
 						appendCertificates);
-				return new DefaultStreamedContent(new ByteArrayInputStream(trainingRecord.getDocumentDatas()), trainingRecord.getContentType().getMimeType(),
-						trainingRecord.getFileName());
+				return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(trainingRecord.getDocumentDatas())).contentType(trainingRecord.getContentType().getMimeType()).name(trainingRecord.getFileName()).build();
 			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
 				throw e;
 			} catch (AuthenticationException e) {
@@ -224,9 +223,9 @@ public abstract class CourseParticipationStatusBeanBase extends ManagedBeanBase 
 
 	public void handleCvSectionChange() {
 		loadSelectedCvSection();
-		RequestContext requestContext = RequestContext.getCurrentInstance();
+		PrimeFaces requestContext = PrimeFaces.current();
 		if (requestContext != null && cvSection != null) {
-			requestContext.addCallbackParam(JSValues.AJAX_CV_SECTION_SHOW_CV_PRESET.toString(), cvSection.getShowCvPreset());
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_CV_SECTION_SHOW_CV_PRESET.toString(), cvSection.getShowCvPreset());
 		}
 	}
 
@@ -238,9 +237,9 @@ public abstract class CourseParticipationStatusBeanBase extends ManagedBeanBase 
 
 	public void handleTrainingRecordSectionChange() {
 		loadSelectedTrainingRecordSection();
-		RequestContext requestContext = RequestContext.getCurrentInstance();
+		PrimeFaces requestContext = PrimeFaces.current();
 		if (requestContext != null && trainingRecordSection != null) {
-			requestContext.addCallbackParam(JSValues.AJAX_TRAINING_RECORD_SECTION_SHOW_TRAINING_RECORD_PRESET.toString(), trainingRecordSection.getShowTrainingRecordPreset());
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_TRAINING_RECORD_SECTION_SHOW_TRAINING_RECORD_PRESET.toString(), trainingRecordSection.getShowTrainingRecordPreset());
 		}
 	}
 
@@ -327,7 +326,7 @@ public abstract class CourseParticipationStatusBeanBase extends ManagedBeanBase 
 
 	public StreamedContent getFileStreamedContent() throws Exception {
 		if (isHasFile()) {
-			return new DefaultStreamedContent(new ByteArrayInputStream(in.getDatas()), in.getMimeType(), in.getFileName());
+			return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(in.getDatas())).contentType(in.getMimeType()).name(in.getFileName()).build();
 		}
 		return null;
 	}
@@ -340,7 +339,7 @@ public abstract class CourseParticipationStatusBeanBase extends ManagedBeanBase 
 		UploadedFile uploadedFile = event.getFile();
 		in.setFileName(uploadedFile.getFileName());
 		in.setMimeType(uploadedFile.getContentType());
-		in.setDatas(uploadedFile.getContents());
+		in.setDatas(uploadedFile.getContent());
 		addOperationSuccessMessage(MessageCodes.UPLOAD_OPERATION_SUCCESSFUL);
 	}
 

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>expiring courses</title>
 </h:head>
@@ -90,7 +90,7 @@
 								<p:commandButton process="@this"
 									actionListener="#{expiringCourseOverviewBean.load}"
 									title="#{labels.update_datatable_button_title}"
-									icon="ui-icon-refresh" styleClass="ctsms-list-header-button"
+									icon="pi pi-refresh" styleClass="ctsms-list-header-button"
 									ajax="true"
 									update=":expiringcourseoverview_form:expiringcourse_list" />
 							</h:panelGrid>
@@ -117,8 +117,8 @@
 							<h:outputText value="#{course.vo.department.name}" />
 						</p:column>
 						<p:column sortBy="#{course.vo.category}"
-							filterBy="#{course.vo.category.id}"
-							filterOptions="#{sessionScopeBean.filterCourseCategories}">
+							filterBy="#{course.vo.category.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterCourseCategories}" /></p:selectOneMenu></f:facet>
 							<f:facet name="header">
 								<h:outputText
 									value="#{courselabels.expiring_course_overview_expiringcourse_list_course_category_column}" />
@@ -151,8 +151,8 @@
 							</h:outputText>
 						</p:column>
 						<p:column sortBy="#{course.vo.validityPeriod}"
-							filterBy="#{course.vo.validityPeriod}"
-							filterOptions="#{sessionScopeBean.filterVariablePeriods}">
+							filterBy="#{course.vo.validityPeriod}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterVariablePeriods}" /></p:selectOneMenu></f:facet>
 							<f:facet name="header">
 								<h:outputText
 									value="#{courselabels.expiring_course_overview_expiringcourse_list_course_validity_period_column}" />
@@ -179,7 +179,7 @@
 						<p:column style="width:32px;">
 							<p:commandButton type="button"
 								title="#{labels.open_course_button_label}"
-								icon="ui-icon ui-icon-extlink"
+								icon="pi pi-external-link"
 								onclick="openCourse(#{course.vo.id})" />
 						</p:column>
 					</p:dataTable>

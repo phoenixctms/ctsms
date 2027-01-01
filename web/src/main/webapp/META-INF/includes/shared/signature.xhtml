@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html
 	xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>signature</title>
 </h:head>
@@ -23,7 +23,7 @@
 					class="#{signature.verified and not (signature.subjectCheckable == false and signature.authentic and not signature.contentChanged) ? (signature.valid ? 'ctsms-signature-icon ctsms-largeicon-signaturevalid' : 'ctsms-signature-icon ctsms-largeicon-signatureinvalid') : 'ctsms-signature-icon ctsms-largeicon-signatureavailable'}"></div>
 			</h:panelGroup>
 			<h:panelGroup rendered="#{signature != null}">
-				<pre class="ui-widget ctsms-multilinetext"><h:outputText value="#{signature.description}" /></pre>
+				<pre class="p-component ctsms-multilinetext"><h:outputText value="#{signature.description}" /></pre>
 			</h:panelGroup>
 			<p:tooltip
 				rendered="#{enableTooltips}"

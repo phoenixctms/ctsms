@@ -31,7 +31,7 @@ function _hideActivityTooltip() {
 function _showActivityTooltip(title, lines) {
 	var tooltip = d3.select('.ctsms-activity-tooltip');
 	if (tooltip.empty()) {
-		tooltip = d3.select('body').append('div').attr('class', 'ui-widget ctsms-activity-tooltip');
+		tooltip = d3.select('body').append('div').attr('class', 'p-component ctsms-activity-tooltip');
 	}
 	tooltip.selectAll('*').remove();
 	tooltip.append('div').text(title);
@@ -53,7 +53,7 @@ function _showActivityTooltip(title, lines) {
 }
 
 function _appendActivityDiagram(root) {
-	var card = root.append('div').attr('class', 'ui-widget ctsms-activity-diagram');
+	var card = root.append('div').attr('class', 'p-component ctsms-activity-diagram');
 	return card.append('div').attr('class', 'ctsms-activity-diagram-body');
 }
 

@@ -2,7 +2,7 @@ package org.phoenixctms.ctsms.web.model;
 
 import java.util.ArrayList;
 
-import javax.faces.model.SelectItem;
+import jakarta.faces.model.SelectItem;
 
 import org.phoenixctms.ctsms.enumeration.PaymentMethod;
 import org.phoenixctms.ctsms.util.CommonUtil;

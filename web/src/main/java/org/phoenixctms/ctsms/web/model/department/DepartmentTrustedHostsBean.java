@@ -3,9 +3,9 @@ package org.phoenixctms.ctsms.web.model.department;
 import java.util.ArrayList;
 import java.util.Collection;
 
-import javax.annotation.PostConstruct;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
+import jakarta.annotation.PostConstruct;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.ViewScoped;
 
 import org.phoenixctms.ctsms.enumeration.TextBundle;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
@@ -25,7 +25,7 @@ import org.phoenixctms.ctsms.web.util.WebUtil;
  * and the trusted_ip_ranges setting. Global (the same for every site) and without languages: one text, on top of the
  * .properties files key by key.
  */
-@ManagedBean
+@Named
 @ViewScoped
 public class DepartmentTrustedHostsBean extends L10nBeanBase {
 

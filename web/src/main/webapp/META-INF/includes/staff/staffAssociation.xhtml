@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>staff associations</title>
 </h:head>
@@ -49,7 +49,7 @@
 										<p:commandButton process="@this"
 											actionListener="#{staffAssociationBean.refreshAccount}"
 											title="#{labels.update_datatable_button_title}"
-											icon="ui-icon-refresh" styleClass="ctsms-list-header-button"
+											icon="pi pi-refresh" styleClass="ctsms-list-header-button"
 											ajax="true"
 											update=":tabView:staffassociation_form:association_lists:account_list" />
 									</h:panelGrid>
@@ -75,8 +75,8 @@
 									</f:facet>
 									<h:outputText value="#{user.vo.department.name}" />
 								</p:column>
-								<p:column filterBy="#{user.vo.authMethod}"
-									filterOptions="#{sessionScopeBean.filterAuthenticationTypes}">
+								<p:column filterBy="#{user.vo.authMethod}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterAuthenticationTypes}" /></p:selectOneMenu></f:facet>
 									<f:facet name="header">
 										<h:outputText
 											value="#{stafflabels.staff_association_account_list_auth_method_column}" />
@@ -86,7 +86,7 @@
 								<p:column style="width:32px;">
 									<p:commandButton type="button"
 										title="#{labels.open_user_button_label}"
-										icon="ui-icon ui-icon-extlink"
+										icon="pi pi-external-link"
 										onclick="openUser(#{user.vo.id})" />
 								</p:column>
 							</p:dataTable>
@@ -124,7 +124,7 @@
 										<p:commandButton process="@this"
 											actionListener="#{staffAssociationBean.refreshOwnershipInventory}"
 											title="#{labels.update_datatable_button_title}"
-											icon="ui-icon-refresh" styleClass="ctsms-list-header-button"
+											icon="pi pi-refresh" styleClass="ctsms-list-header-button"
 											ajax="true"
 											update=":tabView:staffassociation_form:association_lists:ownershipinventory_list" />
 									</h:panelGrid>
@@ -152,8 +152,8 @@
 									<h:outputText value="#{inventory.vo.department.name}" />
 								</p:column>
 								<p:column sortBy="#{inventory.vo.category}"
-									filterBy="#{inventory.vo.category.id}"
-									filterOptions="#{sessionScopeBean.filterInventoryCategories}">
+									filterBy="#{inventory.vo.category.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterInventoryCategories}" /></p:selectOneMenu></f:facet>
 									<f:facet name="header">
 										<h:outputText
 											value="#{stafflabels.staff_association_ownershipinventory_list_inventory_category_column}" />
@@ -168,7 +168,7 @@
 								<p:column style="width:32px;">
 									<p:commandButton type="button"
 										title="#{labels.open_inventory_button_label}"
-										icon="ui-icon ui-icon-extlink"
+										icon="pi pi-external-link"
 										onclick="openInventory(#{inventory.vo.id})" />
 								</p:column>
 							</p:dataTable>
@@ -205,13 +205,13 @@
 										<ui:include src="../shared/ajaxStatus.xhtml" />
 										<p:commandButton type="button"
 											title="#{labels.open_table_columns_dialog_button_label}"
-											icon="ui-icon ui-icon-wrench"
+											icon="pi pi-wrench"
 											styleClass="ctsms-list-header-button"
 											onclick="onBehalfOfInventoryBookingTableColumnsDialog.show()" />
 										<p:commandButton process="@this"
 											actionListener="#{staffAssociationBean.refreshOnBehalfOfInventoryBooking}"
 											title="#{labels.update_datatable_button_title}"
-											icon="ui-icon-refresh" styleClass="ctsms-list-header-button"
+											icon="pi pi-refresh" styleClass="ctsms-list-header-button"
 											ajax="true"
 											update=":tabView:staffassociation_form:association_lists:inventorybooking_list" />
 									</h:panelGrid>
@@ -240,8 +240,8 @@
 									<h:outputText value="#{booking.vo.inventory.department.name}" />
 								</p:column>
 								<p:column sortBy="#{booking.vo.inventory.category}"
-									filterBy="#{booking.vo.inventory.category.id}"
-									filterOptions="#{sessionScopeBean.filterInventoryCategories}">
+									filterBy="#{booking.vo.inventory.category.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterInventoryCategories}" /></p:selectOneMenu></f:facet>
 									<f:facet name="header">
 										<h:outputText
 											value="#{stafflabels.staff_association_inventorybooking_list_inventory_category_column}" />
@@ -330,7 +330,7 @@
 								<p:column style="width:32px;">
 									<p:commandButton type="button"
 										title="#{labels.open_inventory_button_label}"
-										icon="ui-icon ui-icon-extlink"
+										icon="pi pi-external-link"
 										onclick="openInventory(#{booking.vo.inventory.id})" />
 								</p:column>
 							</p:dataTable>
@@ -368,7 +368,7 @@
 										<p:commandButton process="@this"
 											actionListener="#{staffAssociationBean.refreshResponsiblePersonMaintenance}"
 											title="#{labels.update_datatable_button_title}"
-											icon="ui-icon-refresh" styleClass="ctsms-list-header-button"
+											icon="pi pi-refresh" styleClass="ctsms-list-header-button"
 											ajax="true"
 											update=":tabView:staffassociation_form:association_lists:responsiblepersonmaintenanceitems_list" />
 									</h:panelGrid>
@@ -377,7 +377,7 @@
 								<p:column style="width:32px;">
 									<p:commandButton type="button"
 										title="#{labels.open_inventory_button_label}"
-										icon="ui-icon ui-icon-extlink"
+										icon="pi pi-external-link"
 										onclick="openInventory(#{maintenanceItem.vo.inventory.id})" />
 								</p:column>
 							</p:dataTable>
@@ -415,7 +415,7 @@
 										<p:commandButton process="@this"
 											actionListener="#{staffAssociationBean.refreshCompanyContactMaintenance}"
 											title="#{labels.update_datatable_button_title}"
-											icon="ui-icon-refresh" styleClass="ctsms-list-header-button"
+											icon="pi pi-refresh" styleClass="ctsms-list-header-button"
 											ajax="true"
 											update=":tabView:staffassociation_form:association_lists:companycontactmaintenanceitems_list" />
 									</h:panelGrid>
@@ -424,7 +424,7 @@
 								<p:column style="width:32px;">
 									<p:commandButton type="button"
 										title="#{labels.open_inventory_button_label}"
-										icon="ui-icon ui-icon-extlink"
+										icon="pi pi-external-link"
 										onclick="openInventory(#{maintenanceItem.vo.inventory.id})" />
 								</p:column>
 							</p:dataTable>
@@ -462,7 +462,7 @@
 										<p:commandButton process="@this"
 											actionListener="#{staffAssociationBean.refreshOriginatorInventoryStatus}"
 											title="#{labels.update_datatable_button_title}"
-											icon="ui-icon-refresh" styleClass="ctsms-list-header-button"
+											icon="pi pi-refresh" styleClass="ctsms-list-header-button"
 											ajax="true"
 											update=":tabView:staffassociation_form:association_lists:originatorinventorystatus_list" />
 									</h:panelGrid>
@@ -504,7 +504,7 @@
 								<p:column style="width:32px;">
 									<p:commandButton type="button"
 										title="#{labels.open_inventory_button_label}"
-										icon="ui-icon ui-icon-extlink"
+										icon="pi pi-external-link"
 										onclick="openInventory(#{statusEntry.vo.inventory.id})" />
 								</p:column>
 							</p:dataTable>
@@ -542,7 +542,7 @@
 										<p:commandButton process="@this"
 											actionListener="#{staffAssociationBean.refreshAddresseeInventoryStatus}"
 											title="#{labels.update_datatable_button_title}"
-											icon="ui-icon-refresh" styleClass="ctsms-list-header-button"
+											icon="pi pi-refresh" styleClass="ctsms-list-header-button"
 											ajax="true"
 											update=":tabView:staffassociation_form:association_lists:addresseeinventorystatus_list" />
 									</h:panelGrid>
@@ -584,7 +584,7 @@
 								<p:column style="width:32px;">
 									<p:commandButton type="button"
 										title="#{labels.open_inventory_button_label}"
-										icon="ui-icon ui-icon-extlink"
+										icon="pi pi-external-link"
 										onclick="openInventory(#{statusEntry.vo.inventory.id})" />
 								</p:column>
 							</p:dataTable>
@@ -622,7 +622,7 @@
 										<p:commandButton process="@this"
 											actionListener="#{staffAssociationBean.refreshInstitutionCourse}"
 											title="#{labels.update_datatable_button_title}"
-											icon="ui-icon-refresh" styleClass="ctsms-list-header-button"
+											icon="pi pi-refresh" styleClass="ctsms-list-header-button"
 											ajax="true"
 											update=":tabView:staffassociation_form:association_lists:institutioncourses_list" />
 									</h:panelGrid>
@@ -650,8 +650,8 @@
 									<h:outputText value="#{course.vo.department.name}" />
 								</p:column>
 								<p:column sortBy="#{course.vo.category}"
-									filterBy="#{course.vo.category.id}"
-									filterOptions="#{sessionScopeBean.filterCourseCategories}">
+									filterBy="#{course.vo.category.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterCourseCategories}" /></p:selectOneMenu></f:facet>
 									<f:facet name="header">
 										<h:outputText
 											value="#{stafflabels.staff_association_institutioncourses_list_course_category_column}" />
@@ -666,7 +666,7 @@
 								<p:column style="width:32px;">
 									<p:commandButton type="button"
 										title="#{labels.open_course_button_label}"
-										icon="ui-icon ui-icon-extlink"
+										icon="pi pi-external-link"
 										onclick="openCourse(#{course.vo.id})" />
 								</p:column>
 							</p:dataTable>
@@ -704,7 +704,7 @@
 										<p:commandButton process="@this"
 											actionListener="#{staffAssociationBean.refreshInstitutionCvPosition}"
 											title="#{labels.update_datatable_button_title}"
-											icon="ui-icon-refresh" styleClass="ctsms-list-header-button"
+											icon="pi pi-refresh" styleClass="ctsms-list-header-button"
 											ajax="true"
 											update=":tabView:staffassociation_form:association_lists:institutioncvpositions_list" />
 									</h:panelGrid>
@@ -733,8 +733,8 @@
 									<h:outputText value="#{cvPosition.vo.staff.department.name}" />
 								</p:column>
 								<p:column sortBy="#{cvPosition.vo.staff.category}"
-									filterBy="#{cvPosition.vo.staff.category.id}"
-									filterOptions="#{sessionScopeBean.filterStaffCategories}">
+									filterBy="#{cvPosition.vo.staff.category.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterStaffCategories}" /></p:selectOneMenu></f:facet>
 									<f:facet name="header">
 										<h:outputText
 											value="#{stafflabels.staff_association_institutioncvpositions_list_staff_category_column}" />
@@ -748,8 +748,8 @@
 									</ui:include>
 								</p:column>
 								<p:column sortBy="#{cvPosition.vo.section}"
-									filterBy="#{cvPosition.vo.section.id}"
-									filterOptions="#{sessionScopeBean.filterCvSections}">
+									filterBy="#{cvPosition.vo.section.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterCvSections}" /></p:selectOneMenu></f:facet>
 									<f:facet name="header">
 										<h:outputText
 											value="#{stafflabels.staff_association_institutioncvpositions_list_section_name_column}" />
@@ -788,7 +788,7 @@
 								<p:column style="width:32px;">
 									<p:commandButton type="button"
 										title="#{labels.open_staff_button_label}"
-										icon="ui-icon ui-icon-extlink"
+										icon="pi pi-external-link"
 										onclick="openStaff(#{cvPosition.vo.staff.id})" />
 								</p:column>
 							</p:dataTable>
@@ -824,7 +824,7 @@
 										<p:commandButton process="@this"
 											actionListener="#{staffAssociationBean.refreshLecture}"
 											title="#{labels.update_datatable_button_title}"
-											icon="ui-icon-refresh" styleClass="ctsms-list-header-button"
+											icon="pi pi-refresh" styleClass="ctsms-list-header-button"
 											ajax="true"
 											update=":tabView:staffassociation_form:association_lists:lectures_list" />
 									</h:panelGrid>
@@ -852,8 +852,8 @@
 									<h:outputText value="#{lecturer.vo.course.department.name}" />
 								</p:column>
 								<p:column sortBy="#{lecturer.vo.course.category}"
-									filterBy="#{lecturer.vo.course.category.id}"
-									filterOptions="#{sessionScopeBean.filterCourseCategories}">
+									filterBy="#{lecturer.vo.course.category.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterCourseCategories}" /></p:selectOneMenu></f:facet>
 									<f:facet name="header">
 										<h:outputText
 											value="#{stafflabels.staff_association_lectures_list_course_category_column}" />
@@ -870,7 +870,7 @@
 								<p:column style="width:32px;">
 									<p:commandButton type="button"
 										title="#{labels.open_course_button_label}"
-										icon="ui-icon ui-icon-extlink"
+										icon="pi pi-external-link"
 										onclick="openCourse(#{lecturer.vo.course.id})" />
 								</p:column>
 							</p:dataTable>
@@ -907,13 +907,13 @@
 										<ui:include src="../shared/ajaxStatus.xhtml" />
 										<p:commandButton type="button"
 											title="#{labels.open_table_columns_dialog_button_label}"
-											icon="ui-icon ui-icon-wrench"
+											icon="pi pi-wrench"
 											styleClass="ctsms-list-header-button"
 											onclick="trialMembershipTableColumnsDialog.show()" />
 										<p:commandButton process="@this"
 											actionListener="#{staffAssociationBean.refreshTrialMembership}"
 											title="#{labels.update_datatable_button_title}"
-											icon="ui-icon-refresh" styleClass="ctsms-list-header-button"
+											icon="pi pi-refresh" styleClass="ctsms-list-header-button"
 											ajax="true"
 											update=":tabView:staffassociation_form:association_lists:trial_membership_list" />
 									</h:panelGrid>
@@ -942,8 +942,8 @@
 									<h:outputText value="#{teamMember.vo.trial.department.name}" />
 								</p:column>
 								<p:column sortBy="#{teamMember.vo.trial.status}"
-									filterBy="#{teamMember.vo.trial.status.id}"
-									filterOptions="#{sessionScopeBean.filterTrialStatusTypes}">
+									filterBy="#{teamMember.vo.trial.status.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterTrialStatusTypes}" /></p:selectOneMenu></f:facet>
 									<f:facet name="header">
 										<h:outputText
 											value="#{stafflabels.staff_association_trial_membership_list_trial_status_column}" />
@@ -960,7 +960,7 @@
 								<p:column style="width:32px;">
 									<p:commandButton type="button"
 										title="#{labels.open_trial_button_label}"
-										icon="ui-icon ui-icon-extlink"
+										icon="pi pi-external-link"
 										onclick="openTrial(#{teamMember.vo.trial.id})" />
 								</p:column>
 							</p:dataTable>
@@ -1039,7 +1039,7 @@
 										<p:commandButton process="@this"
 											actionListener="#{staffAssociationBean.refreshPatient}"
 											title="#{labels.update_datatable_button_title}"
-											icon="ui-icon-refresh" styleClass="ctsms-list-header-button"
+											icon="pi pi-refresh" styleClass="ctsms-list-header-button"
 											ajax="true"
 											update=":tabView:staffassociation_form:association_lists:patients_list" />
 									</h:panelGrid>
@@ -1088,8 +1088,8 @@
 								</p:column>
 
 								<p:column sortBy="#{proband.vo.category}"
-									filterBy="#{proband.vo.category.id}"
-									filterOptions="#{sessionScopeBean.filterProbandCategories}">
+									filterBy="#{proband.vo.category.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterProbandCategories}" /></p:selectOneMenu></f:facet>
 									<f:facet name="header">
 										<h:outputText
 											value="#{stafflabels.staff_association_patients_list_proband_category_column}" />
@@ -1117,7 +1117,7 @@
 								<p:column style="width:32px;">
 									<p:commandButton type="button"
 										title="#{labels.open_proband_button_label}"
-										icon="ui-icon ui-icon-extlink"
+										icon="pi pi-external-link"
 										disabled="#{!proband.vo.decrypted}"
 										onclick="openProband(#{proband.vo.id})" />
 								</p:column>

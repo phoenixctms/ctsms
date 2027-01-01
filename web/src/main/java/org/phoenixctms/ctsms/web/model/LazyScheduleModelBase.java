@@ -1,7 +1,9 @@
 package org.phoenixctms.ctsms.web.model;
 
+import java.time.LocalDateTime;
 import java.util.Date;
 
+import org.phoenixctms.ctsms.web.util.DateUtil;
 import org.primefaces.model.LazyScheduleModel;
 
 public abstract class LazyScheduleModelBase extends LazyScheduleModel {
@@ -15,7 +17,11 @@ public abstract class LazyScheduleModelBase extends LazyScheduleModel {
 	protected abstract void getLazyResult(Date start, Date stop);
 
 	@Override
-	public final void loadEvents(Date start, Date stop) {
+	public final void loadEvents(LocalDateTime start, LocalDateTime stop) {
+		loadEvents(DateUtil.fromScheduleDate(start), DateUtil.fromScheduleDate(stop));
+	}
+
+	private void loadEvents(Date start, Date stop) {
 		this.start = start;
 		this.stop = stop;
 		clear();

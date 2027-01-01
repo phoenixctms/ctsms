@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>ecrfs to sign overview</title>
 </h:head>
@@ -53,13 +53,13 @@
 									<ui:include src="/META-INF/includes/shared/ajaxStatus.xhtml" />
 									<p:commandButton type="button"
 										title="#{labels.open_table_columns_dialog_button_label}"
-										icon="ui-icon ui-icon-wrench"
+										icon="pi pi-wrench"
 										styleClass="ctsms-list-header-button"
 										onclick="ecrfSignTableColumnsDialog.show()" />
 									<p:commandButton process="@this"
 										actionListener="#{ecrfSignOverviewBean.load}"
 										title="#{labels.update_datatable_button_title}"
-										icon="ui-icon-refresh" styleClass="ctsms-list-header-button"
+										icon="pi pi-refresh" styleClass="ctsms-list-header-button"
 										ajax="true"
 										update=":ecrfsignoverview_form:ecrfsignoverview_list_wrapper,:ecrfsignoverview_form:sign_toolbar" />
 								</h:panelGrid>
@@ -70,7 +70,7 @@
 								</f:facet>
 								<p:selectBooleanCheckbox
 									value="#{ecrfSignOverviewBean.selection[ecrfStatusEntry.vo.id]}">
-									<f:converter converterId="javax.faces.Boolean" />
+									<f:converter converterId="jakarta.faces.Boolean" />
 									<p:ajax process="@this" update=":ecrfsignoverview_form:sign_toolbar" />
 								</p:selectBooleanCheckbox>
 							</p:column>
@@ -160,13 +160,13 @@
 							<p:column style="width:64px;white-space:nowrap;">
 								<p:commandButton ajax="false" immediate="true"
 									title="#{triallabels.ecrfs_pdf_button_title}"
-									icon="ui-icon ui-icon-pdf">
+									icon="pi pi-file-pdf">
 									<p:fileDownload
 										value="#{ecrfSignOverviewBean.getEcrfPdfStreamedContent(ecrfStatusEntry.vo)}" />
 								</p:commandButton>
 								<p:commandButton type="button"
 									title="#{labels.open_proband_button_label}"
-									icon="ui-icon ui-icon-extlink"
+									icon="pi pi-external-link"
 									onclick="openProband(#{ecrfStatusEntry.vo.listEntry.proband.id})" />
 							</p:column>
 						</p:dataTable>
@@ -176,26 +176,26 @@
 							<h:outputText styleClass="ctsms-toolbar-text"
 								value="#{triallabels.ecrf_sign_overview_hint}" />
 						</p:toolbarGroup>
-						<p:separator />
+						<p:divider />
 						<p:toolbarGroup align="right">
 							<p:commandButton process="@this"
 								title="#{triallabels.select_page_ecrfs_button_title}"
-								icon="ui-icon ui-icon-check"
+								icon="pi pi-check"
 								actionListener="#{ecrfSignOverviewBean.selectPage}"
 								update="ecrfsignoverview_list_wrapper,sign_toolbar" />
 							<p:commandButton process="@this"
 								title="#{triallabels.clear_ecrf_selection_button_title}"
-								icon="ui-icon ui-icon-close"
+								icon="pi pi-times"
 								disabled="#{ecrfSignOverviewBean.selectionCount == 0}"
 								actionListener="#{ecrfSignOverviewBean.clearSelection}"
 								update="ecrfsignoverview_list_wrapper,sign_toolbar" />
 							<p:commandButton type="button"
 								value="#{ecrfSignOverviewBean.signButtonLabel}"
-								icon="ui-icon ui-icon-signature"
+								icon="pi pi-verified"
 								disabled="#{ecrfSignOverviewBean.selectionCount == 0}"
 								onclick="ecrfsSelectedPassword.setValue('');signSelectedEcrfsPassword.show();" />
 						</p:toolbarGroup>
-						<p:separator />
+						<p:divider />
 						<p:toolbarGroup align="right">
 							<ui:include
 								src="/META-INF/includes/shared/toolbarAjaxStatus.xhtml" />
@@ -204,7 +204,7 @@
 					<p:growl id="messages" showDetail="false" />
 					<ui:include src="/META-INF/includes/shared/waitDialog.xhtml" />
 				</h:panelGrid>
-				<p:confirmDialog appendToBody="false" severity="info"
+				<p:confirmDialog appendTo="@(body)" severity="info"
 					widgetVar="signSelectedEcrfsPassword">
 					<f:facet name="message">
 						<h:outputText

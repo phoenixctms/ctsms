@@ -1,191 +1,153 @@
 package org.phoenixctms.ctsms.web.component.datatable;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
-import javax.faces.component.UIComponent;
-import javax.faces.context.FacesContext;
+import jakarta.el.ValueExpression;
+import jakarta.faces.component.NamingContainer;
+import jakarta.faces.component.UIComponent;
+import jakarta.faces.component.UINamingContainer;
+import jakarta.faces.context.FacesContext;
 
-import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.web.model.LazyDataModel;
 import org.phoenixctms.ctsms.web.util.WebUtil;
+import org.primefaces.component.api.UIColumn;
 import org.primefaces.component.column.Column;
-import org.primefaces.component.columngroup.ColumnGroup;
-import org.primefaces.component.columns.Columns;
-import org.primefaces.component.row.Row;
-import org.primefaces.component.subtable.SubTable;
+import org.primefaces.model.FilterMeta;
+import org.primefaces.model.SortMeta;
+import org.primefaces.model.SortOrder;
 
 /**
- * Extending PF data table to allow for binding of the filter map.
+ * The PrimeFaces data table, with columns the user can hide (see ColumnManagementBean), filter values kept in the session and the page
+ * kept in the data model, so both are still there when the table is built again (e.g. when its tab is shown again).
  */
 public class DataTable extends org.primefaces.component.datatable.DataTable {
 
-	private ArrayList<Column> visibleColumns;
+	private final static String DEFAULT_SORT_KEY = "default";
 
-	public List<Column> getColumns() {
-		if (visibleColumns == null) {
-			visibleColumns = new ArrayList<Column>();
-			for (UIComponent child : this.getChildren()) {
-				if (child.isRendered()
-						&& child instanceof Column
-						&& ColumnManagementBean.isVisible((Column) child)) {
-					visibleColumns.add((Column) child);
-				}
-			}
-		}
-		return visibleColumns;
+	/**
+	 * The header, the rows, the footer and the filters are all made from these columns.
+	 */
+	@Override
+	public List<UIColumn> collectColumns() {
+		return super.collectColumns().stream().filter(column -> !(column instanceof Column) || ColumnManagementBean.isVisible((Column) column))
+				.collect(Collectors.toCollection(ArrayList::new));
 	}
 
+	/**
+	 * Including the ones hidden by the user.
+	 */
 	public List<Column> getAllColumns() {
-		return super.getColumns();
+		List<Column> columns = new ArrayList<Column>();
+		for (UIComponent child : getChildren()) {
+			if (child instanceof Column) {
+				columns.add((Column) child);
+			}
+		}
+		return columns;
 	}
 
-	private Map<String, Column> filterMap;
-
-	public Map<String, Column> getFilterMap() {
-		if (filterMap == null) {
-			filterMap = new HashMap<String, Column>();
-			ColumnGroup group = getColumnGroup("header");
-			if (group != null) {
-				//column group
-				for (UIComponent child : group.getChildren()) {
-					Row headerRow = (Row) child;
-					if (headerRow.isRendered()) {
-						for (UIComponent headerRowChild : headerRow.getChildren()) {
-							Column column = (Column) headerRowChild;
-							if (column.isRendered()
-									&& column.getValueExpression("filterBy") != null
-									&& (ColumnManagementBean.FILTER_INVISIBLE || ColumnManagementBean.isVisible(column))) {
-								filterMap.put(column.getClientId(FacesContext.getCurrentInstance()) + "_filter", column);
-							}
-						}
-					}
-				}
-			} else {
-				for (UIComponent child : getChildren()) {
-					if (child instanceof Columns) {
-						Columns columns = (Columns) child;
-						List<?> columnModel = (List<?>) columns.getValue();
-						if (columnModel != null
-								&& columns.getValueExpression("filterBy") != null
-								&& (ColumnManagementBean.FILTER_INVISIBLE || ColumnManagementBean.isVisible(columns))) {
-							for (int i = 0; i < columnModel.size(); i++) {
-								columns.setColIndex(i);
-								filterMap.put(columns.getClientId(FacesContext.getCurrentInstance()) + "_filter", columns);
-							}
-							columns.setColIndex(-1); //reset
-						}
-					} else if (child instanceof Column) {
-						Column column = (Column) child;
-						if (column.getValueExpression("filterBy") != null
-								&& (ColumnManagementBean.FILTER_INVISIBLE || ColumnManagementBean.isVisible(column))) {
-							filterMap.put(column.getClientId(FacesContext.getCurrentInstance()) + "_filter", column);
-						}
-					}
-				}
-			}
+	/**
+	 * The client id of the table itself, also while it is positioned on a row.
+	 */
+	public static String getBaseClientId(UIComponent table) {
+		FacesContext context = FacesContext.getCurrentInstance();
+		UIComponent parent = table.getParent();
+		while (parent != null && !(parent instanceof NamingContainer)) {
+			parent = parent.getParent();
 		}
-		return filterMap;
+		String containerId = parent != null ? parent.getContainerClientId(context) : null;
+		return containerId != null && containerId.length() > 0 ? containerId + UINamingContainer.getSeparatorChar(context) + table.getId() : table.getId();
 	}
 
-	private int columnsCount = -1;
-
-	public int getColumnsCount() {
-		if (columnsCount == -1) {
-			columnsCount = 0;
-			for (UIComponent kid : getChildren()) {
-				if (kid.isRendered()) {
-					if (kid instanceof Columns) {
-						if (ColumnManagementBean.isVisible((Columns) kid)) {
-							Columns uicolumns = (Columns) kid;
-							Collection collection = (Collection) uicolumns.getValue();
-							if (collection != null) {
-								columnsCount += collection.size();
-							}
-						}
-					} else if (kid instanceof Column) {
-						if (ColumnManagementBean.isVisible((Column) kid)) {
-							columnsCount++;
-						}
-					} else if (kid instanceof SubTable) {
-						SubTable subTable = (SubTable) kid;
-						for (UIComponent subTableKid : subTable.getChildren()) {
-							if (subTableKid.isRendered()
-									&& subTableKid instanceof Column
-									&& ColumnManagementBean.isVisible((Column) kid)) {
-								columnsCount++;
-							}
-						}
-					}
-				}
-			}
-		}
-		return columnsCount;
+	/**
+	 * The views give the default order as an expression with the variable of the rows, see initSortBy.
+	 */
+	@Override
+	public Object getSortBy() {
+		return null;
 	}
 
-	public List<Object> getSelectedRowKeys() {
-		// We must override this because the base class method is package-private
-		// and invisible to our package.
-		Object selection = this.getSelection();
-		List<Object> keys = new ArrayList<Object>();
-		if (selection == null) {
-			return keys;
-		}
-		boolean hasRowKeyVe = this.getValueExpression("rowKey") != null;
-		String var = this.getVar();
-		Map<String, Object> requestMap = FacesContext.getCurrentInstance().getExternalContext().getRequestMap();
-		if (this.isSingleSelectionMode()) {
-			if (hasRowKeyVe) {
-				requestMap.put(var, selection);
-				keys.add(this.getRowKey());
-			} else {
-				keys.add(this.getRowKeyFromModel(selection));
-			}
-		} else {
-			// Handle multiple selection (Array)
-			int length = java.lang.reflect.Array.getLength(selection);
-			for (int i = 0; i < length; i++) {
-				Object item = java.lang.reflect.Array.get(selection, i);
-				if (hasRowKeyVe) {
-					requestMap.put(var, item);
-					keys.add(this.getRowKey());
-				} else {
-					keys.add(this.getRowKeyFromModel(item));
+	/**
+	 * With the default order of the views, sortBy="#{row.vo.id}" and sortOrder="descending" (ascending if not given), set at the column
+	 * with the same expression. Rows can also be ordered by something no column shows.
+	 */
+	@Override
+	public Map<String, SortMeta> initSortBy(FacesContext context) {
+		Map<String, SortMeta> sortBy = super.initSortBy(context);
+		ValueExpression expression = getValueExpression("sortBy");
+		if (expression != null) {
+			SortOrder sortOrder = "descending".equalsIgnoreCase((String) getAttributes().get("sortOrder")) ? SortOrder.DESCENDING : SortOrder.ASCENDING;
+			for (SortMeta sort : sortBy.values()) {
+				if (sort.getSortBy() != null && expression.getExpressionString().equals(sort.getSortBy().getExpressionString())) {
+					sort.setOrder(sortOrder);
+					return sortBy;
 				}
 			}
+			SortMeta sort = SortMeta.builder().field(new Column().resolveField(context, expression)).sortBy(expression).order(sortOrder).build();
+			sortBy.put(DEFAULT_SORT_KEY, sort);
+			setSortByAsMap(sortBy);
 		}
-		return keys;
+		return sortBy;
+	}
+
+	/**
+	 * The filter values are strings (or come from the filter facet of the column), which the services take.
+	 */
+	@Override
+	public boolean isFilterMatchModeOptionsSupported() {
+		return false;
 	}
 
 	@Override
-	public java.util.Map<String, String> getFilters() {
-		return WebUtil.getSessionScopeBean().getFilterMap(this.getClientId());
+	public Map<String, FilterMeta> initFilterBy(FacesContext context) {
+		Map<String, FilterMeta> filterBy = super.initFilterBy(context);
+		Map<String, String> filters = getFilters();
+		for (FilterMeta filter : filterBy.values()) {
+			if (!filter.isGlobalFilter() && filters.containsKey(filter.getField())) {
+				filter.setFilterValue(filters.get(filter.getField()));
+			}
+		}
+		return filterBy;
 	}
 
 	@Override
-	public void setFilters(java.util.Map<String, String> filters) {
-		boolean updated = WebUtil.getSessionScopeBean().setFilterMap(this.getClientId(), filters);
-		if (usePageFromDataModel()) {
-			if (updated) {
-				((LazyDataModel) this.getDataModel()).setPage(0);
+	public void updateFilterByValuesWithFilterRequest(FacesContext context, Map<String, FilterMeta> filterBy) {
+		super.updateFilterByValuesWithFilterRequest(context, filterBy);
+		WebUtil.getSessionScopeBean().setFilterMap(getBaseClientId(this), getFilterValues(filterBy));
+	}
+
+	/**
+	 * The values of the active filters by field.
+	 */
+	public static Map<String, String> getFilterValues(Map<String, FilterMeta> filterBy) {
+		Map<String, String> filters = new HashMap<String, String>();
+		for (FilterMeta filter : filterBy.values()) {
+			if (!filter.isGlobalFilter() && filter.isActive()) {
+				filters.put(filter.getField(), filter.getFilterValue().toString());
 			}
-		} else {
-			setFirst(0);
 		}
+		return filters;
+	}
+
+	/**
+	 * The filter values kept in the session, by field.
+	 */
+	public Map<String, String> getFilters() {
+		return WebUtil.getSessionScopeBean().getFilterMap(getBaseClientId(this));
 	}
 
 	public void clearFilters() {
-		// http://www.tekbytes.in/tutorial/jsf/how-primefaces-server-side-clear-filter-solution-improve-the-application-performance
-		// http://stackoverflow.com/questions/18313011/reset-primefaces-datatable-state-filter-sorting-paging
 		getFilters().clear();
+		// initialized again when needed
+		setFilterByAsMap(null);
 		setFirst(0);
 	}
 
 	public static void clearFilters(String id) {
-		//((DataTable) WebUtil.findComponentById(id)).clearFilters();
 		DataTable dataTable = (DataTable) WebUtil.findComponentById(id);
 		if (dataTable != null) {
 			dataTable.clearFilters();
@@ -193,32 +155,30 @@ public class DataTable extends org.primefaces.component.datatable.DataTable {
 	}
 
 	public static boolean isRowExpansionRequest(String id) {
-		DataTable dataTable = (DataTable) WebUtil.findComponentById(id);
-		String clientId = CommonUtil.getDeclaredFieldValue(dataTable, javax.faces.component.UIData.class, "baseClientId");
-		FacesContext context = FacesContext.getCurrentInstance();
-		return context.getExternalContext().getRequestParameterMap().containsKey(clientId + "_rowExpansion");
+		return FacesContext.getCurrentInstance().getExternalContext().getRequestParameterMap()
+				.containsKey(getBaseClientId(WebUtil.findComponentById(id)) + "_rowExpansion");
 	}
 
-	private boolean usePageFromDataModel() {
-		if (this.isLazy()) {
-			return ((LazyDataModel) this.getDataModel()).isStorePage();
-		}
-		return false;
-	}
-
-	@Override
-	public int getPage() {
-		if (usePageFromDataModel()) {
-			return ((LazyDataModel) this.getDataModel()).getPage();
-		}
-		return super.getPage();
+	/**
+	 * The data model which keeps the page of this table, null if there is none.
+	 */
+	private LazyDataModel<?> getPageDataModel() {
+		org.primefaces.model.LazyDataModel<?> model = getLazyDataModel();
+		return model instanceof LazyDataModel && ((LazyDataModel<?>) model).isStorePage() ? (LazyDataModel<?>) model : null;
 	}
 
 	@Override
 	public int getFirst() {
-		if (usePageFromDataModel()) {
-			return getPage() * getRows();
+		LazyDataModel<?> model = getPageDataModel();
+		return model != null ? model.getPage() * getRows() : super.getFirst();
+	}
+
+	@Override
+	public void setFirst(int first) {
+		super.setFirst(first);
+		LazyDataModel<?> model = getPageDataModel();
+		if (model != null) {
+			model.setPage(getRows() > 0 ? first / getRows() : 0);
 		}
-		return super.getFirst();
 	}
 }

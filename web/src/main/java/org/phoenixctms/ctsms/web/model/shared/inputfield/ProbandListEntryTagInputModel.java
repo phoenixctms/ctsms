@@ -35,7 +35,7 @@ import org.phoenixctms.ctsms.web.util.SettingCodes;
 import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.context.RequestContext;
+import org.primefaces.PrimeFaces;
 
 public final class ProbandListEntryTagInputModel extends InputModel {
 
@@ -193,13 +193,13 @@ public final class ProbandListEntryTagInputModel extends InputModel {
 	@Override
 	protected void appendRequestContextCallbackArgs(Object out) {
 		if (out instanceof ProbandListEntryTagValueOutVO) {
-			RequestContext requestContext = RequestContext.getCurrentInstance();
+			PrimeFaces requestContext = PrimeFaces.current();
 			if (requestContext != null) {
 				ProbandListEntryOutVO listEntry = ((ProbandListEntryTagValueOutVO) out).getListEntry();
 				Long visitScheduleItemStartTagsCount = WebUtil.getProbandListEntryTagCount(listEntry.getTrial().getId(), true);
 				if (visitScheduleItemStartTagsCount != null && visitScheduleItemStartTagsCount > 0l) {
 					Collection<VisitScheduleItemOutVO> visitSchedule = loadVisitScheduleItems(listEntry);
-					requestContext.addCallbackParam(JSValues.AJAX_INPUT_FIELD_VISIT_SCHEDULE_ITEMS_BASE64.toString(), JsUtil.encodeBase64(JsUtil.voToJson(visitSchedule), false));
+					requestContext.ajax().addCallbackParam(JSValues.AJAX_INPUT_FIELD_VISIT_SCHEDULE_ITEMS_BASE64.toString(), JsUtil.encodeBase64(JsUtil.voToJson(visitSchedule), false));
 				}
 			}
 		} else {

@@ -3,7 +3,7 @@ package org.phoenixctms.ctsms.web.conversion;
 import java.text.MessageFormat;
 import java.util.LinkedHashMap;
 
-import javax.faces.convert.FacesConverter;
+import jakarta.faces.convert.FacesConverter;
 
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.JSFVOConverterIDs;

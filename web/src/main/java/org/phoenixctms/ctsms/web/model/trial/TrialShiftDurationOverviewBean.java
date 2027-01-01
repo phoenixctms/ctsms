@@ -1,12 +1,12 @@
 package org.phoenixctms.ctsms.web.model.trial;
 
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.ViewScoped;
 
 import org.phoenixctms.ctsms.web.model.ShiftDurationSummaryModel.ShiftDurationSummaryType;
 import org.phoenixctms.ctsms.web.model.shared.ShiftDurationOverviewBeanBase;
 
-@ManagedBean
+@Named
 @ViewScoped
 public class TrialShiftDurationOverviewBean extends ShiftDurationOverviewBeanBase {
 

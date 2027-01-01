@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>field value audit trail tab</title>
 </h:head>
@@ -115,7 +115,7 @@
 
 					<p:commandButton type="button"
 						title="#{labels.audit_trail_button_title}"
-						icon="ui-icon ui-icon-flag"
+						icon="pi pi-flag"
 						onclick="openEcrfAuditTrail(prepareRemoteCommandParameters({#{applicationScopeBean.parameterName('PROBAND_LIST_ENTRY_ID')}:#{ecrfFieldValue.vo.listEntry.id},#{applicationScopeBean.parameterName('VISIT_ID')}:#{empty ecrfFieldValue.vo.visit ? 'null' : ecrfFieldValue.vo.visit.id},#{applicationScopeBean.parameterName('REPEAT_INDEX')}:#{empty ecrfFieldValue.vo.repeatIndex ? 'null' : ecrfFieldValue.vo.repeatIndex},#{applicationScopeBean.parameterName('ECRF_FIELD_ID')}:#{ecrfFieldValue.vo.ecrfField.id},#{applicationScopeBean.parameterName('SERIES_INDEX')}:#{empty ecrfFieldValue.vo.index ? 'null' : ecrfFieldValue.vo.index}}));" />
 				</p:column>
 			</p:dataTable>

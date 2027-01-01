@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:h="jakarta.faces.html"
 	xmlns:ctsms="http://phoenixctms.org/ctsms-taglib"
 	xmlns:pe="http://primefaces.org/ui/extensions">
 <h:head>
@@ -304,20 +304,20 @@
 								<h:outputText styleClass="ctsms-toolbar-text"
 									value="#{selectionSetValueBean.created ? selectionSetValueBean.modifiedAnnotation : ''}" />
 							</p:toolbarGroup>
-							<p:separator />
+							<p:divider />
 							<p:toolbarGroup align="right">
 								<p:commandButton process="@this"
 									value="#{labels.reset_button_label}"
 									actionListener="#{selectionSetValueBean.reset}"
 									oncomplete="handleUpdateInputFieldTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-close" ajax="true" disabled="false"
+									icon="pi pi-times" ajax="true" disabled="false"
 									update="selectionsetvalue_list,selectionsetvalue_input" />
 								<p:commandButton process="@this,selectionsetvalue_input"
 									id="add" value="#{labels.add_button_label}"
 									actionListener="#{selectionSetValueBean.add}"
 									onclick="flushSelectionSetValueRegionsJson();"
 									oncomplete="handleUpdateInputFieldTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-plusthick" ajax="true"
+									icon="pi pi-plus" ajax="true"
 									disabled="#{!selectionSetValueBean.createable}"
 									update="selectionsetvalue_list,selectionsetvalue_input" />
 								<p:commandButton process="@this,selectionsetvalue_input"
@@ -325,23 +325,23 @@
 									actionListener="#{selectionSetValueBean.update}"
 									onclick="flushSelectionSetValueRegionsJson();"
 									oncomplete="handleUpdateInputFieldTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-disk" ajax="true"
+									icon="pi pi-save" ajax="true"
 									disabled="#{!selectionSetValueBean.editable}"
 									update="selectionsetvalue_list,selectionsetvalue_input" />
 								<p:commandButton process="@this"
 									value="#{labels.delete_button_label}"
 									onclick="if('inputFieldSelectionSetValueDeleteReason' in window){inputFieldSelectionSetValueDeleteReason.setValue(#{applicationScopeBean.quoteJsString(inputFieldSelectionSetValueBean.deferredDeleteReason)});}inputFieldSelectionSetValueDeleteConfirmation.show()"
 									disabled="#{!selectionSetValueBean.removable}"
-									icon="ui-icon ui-icon-trash" type="button" />
+									icon="pi pi-trash" type="button" />
 								<p:commandButton process="@this"
 									value="#{labels.load_button_label}"
 									actionListener="#{selectionSetValueBean.load}"
 									oncomplete="handleUpdateInputFieldTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-refresh" ajax="true"
+									icon="pi pi-refresh" ajax="true"
 									disabled="#{!selectionSetValueBean.created}"
 									update="selectionsetvalue_list,selectionsetvalue_input" />
 							</p:toolbarGroup>
-							<p:separator />
+							<p:divider />
 							<p:toolbarGroup align="right">
 								<ui:include src="../shared/toolbarAjaxStatus.xhtml" />
 							</p:toolbarGroup>
@@ -349,7 +349,7 @@
 					</h:panelGrid>
 				</p:panel>
 			</h:panelGrid>
-			<p:confirmDialog appendToBody="false" severity="alert" width="500"
+			<p:confirmDialog appendTo="@(body)" severity="alert" width="500"
 				widgetVar="inputFieldSelectionSetValueDeleteConfirmation">
 				<f:facet name="message">
 					<h:outputText

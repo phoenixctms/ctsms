@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html
 	xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>timeline event overview</title>
 </h:head>
@@ -122,14 +122,14 @@
 									<ui:include src="/META-INF/includes/shared/ajaxStatus.xhtml" />
 									<p:commandButton type="button"
 										title="#{labels.open_table_columns_dialog_button_label}"
-										icon="ui-icon ui-icon-wrench"
+										icon="pi pi-wrench"
 										styleClass="ctsms-list-header-button"
 										onclick="timelineEventTableColumnsDialog.show()" />									
 									<p:commandButton
 										process="@this"
 										actionListener="#{timelineEventOverviewBean.load}"
 										title="#{labels.update_datatable_button_title}"
-										icon="ui-icon-refresh"
+										icon="pi pi-refresh"
 										styleClass="ctsms-list-header-button"
 										ajax="true"
 										update=":timelineeventoverview_form:timelineevent_list_wrapper" />										
@@ -160,8 +160,8 @@
 							</p:column>
 							<p:column
 								sortBy="#{timelineEvent.vo.trial.status}"
-								filterBy="#{timelineEvent.vo.trial.status.id}"
-								filterOptions="#{sessionScopeBean.filterTrialStatusTypes}">
+								filterBy="#{timelineEvent.vo.trial.status.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterTrialStatusTypes}" /></p:selectOneMenu></f:facet>
 								<f:attribute name="visibleDefault" value="false" />
 								<f:facet name="header">
 									<h:outputText value="#{triallabels.timeline_event_overview_timelineevent_list_trial_status_type_column}" />
@@ -180,8 +180,8 @@
 							</p:column>
 							<p:column
 								sortBy="#{timelineEvent.vo.type}"
-								filterBy="#{timelineEvent.vo.type.id}"
-								filterOptions="#{sessionScopeBean.filterTimelineEventTypes}">
+								filterBy="#{timelineEvent.vo.type.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterTimelineEventTypes}" /></p:selectOneMenu></f:facet>
 								<f:facet name="header">
 									<h:outputText value="#{triallabels.timeline_event_overview_timelineevent_list_event_type_column}" />
 								</f:facet>
@@ -257,14 +257,14 @@
 									process="@this"
 									title="#{triallabels.dismiss_timeline_event_button_label}"
 									actionListener="#{timelineEventOverviewBean.dismiss(timelineEvent.vo)}"
-									icon="ui-icon ui-icon-check"
+									icon="pi pi-check"
 									ajax="true"
 									disabled="false"
 									update=":timelineeventoverview_form:timelineevent_list_wrapper,:timelineeventoverview_form:messages" />
 								<p:commandButton
 									type="button"
 									title="#{labels.open_trial_button_label}"
-									icon="ui-icon ui-icon-extlink"
+									icon="pi pi-external-link"
 									onclick="openTrial(#{timelineEvent.vo.trial.id})" />
 							</p:column>
 						</p:dataTable>

@@ -397,27 +397,27 @@ function handleTimelineEventTypeSelected(xhr, status, args) {
 
 var TRIAL_TIMELINE_RANGE_CHANGED_DELAY = 300;
 var trialTimelineRangeChangedTimer = null;
-var trialTimelineRangeExtended = false;
+
+// the events are loaded for the range the timeline was rendered with
+function isTrialTimelineRangeExtended(range) {
+	var loaded = trialTimeline.cfg.opts;
+	return range.start < new Date(loaded.start) || range.end > new Date(loaded.end);
+}
 
 function handleTrialTimelineRangeChanged() {
 	// zooming with the mouse wheel fires one rangechanged per wheel step:
 	// send the range (and reload the events if it grew) only once the wheel settled.
-	if (trialTimeline.getVisibleRange().extended) {
-		trialTimelineRangeExtended = true;
-	}
 	if (trialTimelineRangeChangedTimer != null) {
 		clearTimeout(trialTimelineRangeChangedTimer);
 	}
 	trialTimelineRangeChangedTimer = setTimeout(function() {
 		trialTimelineRangeChangedTimer = null;
-		var extended = trialTimelineRangeExtended;
-		trialTimelineRangeExtended = false;
 		var range = trialTimeline.getVisibleRange();
 		var params = {};
 		params[AJAX_TIMELINE_RANGE_START] = range.start.toUTCString();
 		params[AJAX_TIMELINE_RANGE_END] = range.end.toUTCString();
 		updateTrialTimelineRange(prepareRemoteCommandParameters(params));
-		if (extended) {
+		if (isTrialTimelineRangeExtended(range)) {
 			setSupressWait();
 			changeTrial();
 		}
@@ -460,13 +460,13 @@ function handleUpdateTrialTimelineDialogTitle(xhr, status, args) {
 function handleTrialTimelineDelete() {
 
 	var params = {};
-	var index = trialTimeline.getSelectedIndex();
+	var id = trialTimeline.getSelectedId();
 	trialTimeline.cancelDelete();
-	if (index == -1) {
+	if (id == null) {
 		// no event was selected
 		return;
 	}
-	params[AJAX_TIMELINE_EVENT_INDEX] = index;
+	params[AJAX_TIMELINE_EVENT_INDEX] = id;
 	deleteTrialTimelineEvent(prepareRemoteCommandParameters(params));
 
 }
@@ -556,7 +556,7 @@ function getFunctionParameters(f) {
 	var minified = true;
 	var names = match[1].split(",");
 	for (var i = 0; i < names.length; i++) {
-		var parameter = jQuery.trim(names[i]);
+		var parameter = (names[i]).trim();
 		if (parameter.length > 0) {
 			parameters.push(parameter);
 			minified = minified && parameter.length == 1;
@@ -610,7 +610,7 @@ function splitExpressionParameters(list) {
 	var parameters = [];
 	var names = list.split(",");
 	for (var i = 0; i < names.length; i++) {
-		var name = jQuery.trim(names[i]);
+		var name = (names[i]).trim();
 		if (name.length > 0) {
 			parameters.push(name);
 		}

@@ -1,150 +1,63 @@
 package org.phoenixctms.ctsms.web.component.datagrid;
-/*
- * Copyright 2009-2012 Prime Teknoloji.
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- * http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
 
 import java.io.IOException;
 import java.util.Map;
 
-import javax.faces.component.UIComponent;
-import javax.faces.context.FacesContext;
-import javax.faces.context.ResponseWriter;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.context.ResponseWriter;
 
-import org.primefaces.component.datagrid.DataGrid;
-import org.primefaces.renderkit.DataRenderer;
+import org.primefaces.component.dataview.DataView;
+import org.primefaces.component.dataview.DataViewRenderer;
+import org.primefaces.component.dataview.DataViewGridItem;
 
-public class DataGridRenderer extends DataRenderer {
+/**
+ * Renders the grid of p:dataView as a table with any number of columns, as p:dataGrid was. The grid of PrimeFaces needs the library
+ * PrimeFlex and has 1, 2, 3, 4, 6 or 12 columns.
+ */
+public class DataGridRenderer extends DataViewRenderer {
+
+	private final static String TABLE_CLASS = "p-datagrid-data";
+	private final static String ROW_CLASS = "p-datagrid-row";
+	private final static String COLUMN_CLASS = "p-datagrid-column";
 
 	@Override
-	public void encodeEnd(FacesContext context, UIComponent component) throws IOException {
-		DataGrid grid = (DataGrid) component;
-		Map<String, String> params = context.getExternalContext().getRequestParameterMap();
-		if (grid.isPaginationRequest(context)) {
-			grid.updatePaginationData(context, grid);
-			if (grid.isLazyLoading()) {
-				grid.loadLazyData();
-			}
-			encodeTable(context, grid);
-		} else {
-			encodeMarkup(context, grid);
-			encodeScript(context, grid);
-		}
-	}
-
-	protected void encodeMarkup(FacesContext context, DataGrid grid) throws IOException {
-		if (grid.isLazyLoading()) {
-			grid.loadLazyData();
-		}
+	protected void encodeGridLayout(FacesContext context, DataView dataView) throws IOException {
+		DataViewGridItem item = dataView.getGridItem();
 		ResponseWriter writer = context.getResponseWriter();
-		String clientId = grid.getClientId();
-		boolean hasPaginator = grid.isPaginator();
-		boolean empty = grid.getRowCount() == 0;
-		String paginatorPosition = grid.getPaginatorPosition();
-		String styleClass = grid.getStyleClass() == null ? DataGrid.DATAGRID_CLASS : DataGrid.DATAGRID_CLASS + " " + grid.getStyleClass();
-		String contentClass = empty ? DataGrid.EMPTY_CONTENT_CLASS : DataGrid.CONTENT_CLASS;
-		if (hasPaginator) {
-			grid.calculatePage();
-		}
-		writer.startElement("div", grid);
-		writer.writeAttribute("id", clientId, "id");
-		writer.writeAttribute("class", styleClass, "styleClass");
-		encodeFacet(context, grid, "header", DataGrid.HEADER_CLASS);
-		if (hasPaginator && !paginatorPosition.equalsIgnoreCase("bottom")) {
-			encodePaginatorMarkup(context, grid, "top");
-		}
-		writer.startElement("div", grid);
-		writer.writeAttribute("id", clientId + "_content", null);
-		writer.writeAttribute("class", contentClass, null);
-		if (empty) {
-			writer.write(grid.getEmptyMessage());
-		} else {
-			encodeTable(context, grid);
-		}
-		writer.endElement("div");
-		if (hasPaginator && !paginatorPosition.equalsIgnoreCase("top")) {
-			encodePaginatorMarkup(context, grid, "bottom");
-		}
-		encodeFacet(context, grid, "footer", DataGrid.FOOTER_CLASS);
-		writer.endElement("div");
-	}
-
-	protected void encodeScript(FacesContext context, DataGrid grid) throws IOException {
-		ResponseWriter writer = context.getResponseWriter();
-		String clientId = grid.getClientId();
-		startScript(writer, clientId);
-		writer.write("$(function() { ");
-		writer.write("PrimeFaces.cw('DataGrid','" + grid.resolveWidgetVar() + "',{");
-		writer.write("id:'" + clientId + "'");
-		//Pagination
-		if (grid.isPaginator()) {
-			encodePaginatorConfig(context, grid);
-		}
-		writer.write("});});");
-		endScript(writer);
-	}
-
-	protected void encodeTable(FacesContext context, DataGrid grid) throws IOException {
-		ResponseWriter writer = context.getResponseWriter();
-		int columns = grid.getColumns();
-		int rowIndex = grid.getFirst();
-		int rows = grid.getRows();
-		int itemsToRender = rows != 0 ? rows : grid.getRowCount();
-		int numberOfRowsToRender = (itemsToRender + columns - 1) / columns;
-		int renderedItems = 0;
-		String rowIndexVar = grid.getRowIndexVar();
+		int columns = item.getColumns();
+		int first = dataView.getFirst();
+		int rows = dataView.getRows();
+		int available = Math.max(0, dataView.getRowCount() - first);
+		int count = rows > 0 ? Math.min(rows, available) : available;
+		String rowIndexVar = dataView.getRowIndexVar();
 		Map<String, Object> requestMap = context.getExternalContext().getRequestMap();
-		writer.startElement("table", grid);
-		writer.writeAttribute("class", DataGrid.TABLE_CLASS, null);
+		writer.startElement("table", dataView);
+		writer.writeAttribute("class", TABLE_CLASS, null);
 		writer.startElement("tbody", null);
-		for (int i = 0; i < numberOfRowsToRender; i++) {
+		for (int i = 0; i < count; i += columns) {
 			writer.startElement("tr", null);
-			writer.writeAttribute("class", DataGrid.TABLE_ROW_CLASS, null);
-			for (int j = 0; j < columns; j++) {
+			writer.writeAttribute("class", ROW_CLASS, null);
+			for (int j = i; j < i + columns; j++) {
 				writer.startElement("td", null);
-				writer.writeAttribute("class", DataGrid.TABLE_COLUMN_CLASS, null);
-				if (renderedItems < itemsToRender) {
-					grid.setRowIndex(rowIndex);
+				writer.writeAttribute("class", COLUMN_CLASS, null);
+				if (j < count) {
+					dataView.setRowIndex(first + j);
 					if (rowIndexVar != null) {
-						//https://code.google.com/archive/p/primefaces/issues/4777#c7
-						requestMap.put(rowIndexVar, j + i * columns);
+						requestMap.put(rowIndexVar, j);
 					}
-					if (grid.isRowAvailable()) {
-						renderChildren(context, grid);
-						rowIndex++;
-						renderedItems++;
+					if (dataView.isRowAvailable()) {
+						renderChildren(context, item);
 					}
 				}
 				writer.endElement("td");
 			}
 			writer.endElement("tr");
 		}
-		grid.setRowIndex(-1); //cleanup
+		dataView.setRowIndex(-1); // cleanup
 		if (rowIndexVar != null) {
 			requestMap.remove(rowIndexVar);
 		}
 		writer.endElement("tbody");
 		writer.endElement("table");
-	}
-
-	@Override
-	public void encodeChildren(FacesContext context, UIComponent component) throws IOException {
-		//Rendering happens on encodeEnd
-	}
-
-	@Override
-	public boolean getRendersChildren() {
-		return true;
 	}
 }

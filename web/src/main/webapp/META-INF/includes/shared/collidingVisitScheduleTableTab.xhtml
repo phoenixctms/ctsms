@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html
 	xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>colliding visit schedule items table tab</title>
 </h:head>
@@ -32,8 +32,8 @@
 				<p:column
 					rendered="#{not empty collidingVisitScheduleItemModel.filterTrials}"
 					sortBy="#{visitScheduleItem.vo.trial.name}"
-					filterBy="#{visitScheduleItem.vo.trial.id}"
-					filterOptions="#{collidingVisitScheduleItemModel.filterTrials}">
+					filterBy="#{visitScheduleItem.vo.trial.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{collidingVisitScheduleItemModel.filterTrials}" /></p:selectOneMenu></f:facet>
 					<f:facet name="header">
 						<h:outputText value="#{labels.collidingvisitscheduleitem_list_trial_name_column}" />
 					</f:facet>
@@ -109,7 +109,7 @@
 					<p:commandButton
 						type="button"
 						title="#{labels.open_trial_button_label}"
-						icon="ui-icon ui-icon-extlink"
+						icon="pi pi-external-link"
 						onclick="openTrial(#{visitScheduleItem.vo.trial.id})" />
 				</p:column>
 			</p:dataTable>

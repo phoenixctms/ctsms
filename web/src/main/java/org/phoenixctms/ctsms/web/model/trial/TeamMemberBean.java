@@ -8,11 +8,11 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Set;
 
-import javax.annotation.PostConstruct;
-import javax.faces.application.FacesMessage;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
-import javax.faces.model.SelectItem;
+import jakarta.annotation.PostConstruct;
+import jakarta.faces.application.FacesMessage;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.ViewScoped;
+import jakarta.faces.model.SelectItem;
 
 import org.phoenixctms.ctsms.enumeration.JournalModule;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
@@ -38,11 +38,11 @@ import org.phoenixctms.ctsms.web.util.SettingCodes;
 import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.context.RequestContext;
+import org.primefaces.PrimeFaces;
 import org.primefaces.model.DefaultStreamedContent;
 import org.primefaces.model.StreamedContent;
 
-@ManagedBean
+@Named
 @ViewScoped
 public class TeamMemberBean extends ManagedBeanBase {
 
@@ -196,7 +196,7 @@ public class TeamMemberBean extends ManagedBeanBase {
 
 	@Override
 	protected void appendRequestContextCallbackArgs(boolean operationSuccess) {
-		RequestContext requestContext = WebUtil.appendRequestContextCallbackTabTitleArgs(null, JSValues.AJAX_TEAM_MEMBER_TAB_TITLE_BASE64, JSValues.AJAX_TEAM_MEMBER_COUNT,
+		PrimeFaces requestContext = WebUtil.appendRequestContextCallbackTabTitleArgs(null, JSValues.AJAX_TEAM_MEMBER_TAB_TITLE_BASE64, JSValues.AJAX_TEAM_MEMBER_COUNT,
 				MessageCodes.TEAM_MEMBERS_TAB_TITLE, MessageCodes.TEAM_MEMBERS_TAB_TITLE_WITH_COUNT, new Long(teamMemberModel.getRowCount()));
 		if (operationSuccess && in.getTrialId() != null) {
 			WebUtil.appendRequestContextCallbackTabTitleArgs(requestContext, JSValues.AJAX_TRIAL_JOURNAL_TAB_TITLE_BASE64, JSValues.AJAX_TRIAL_JOURNAL_ENTRY_COUNT,
@@ -300,7 +300,7 @@ public class TeamMemberBean extends ManagedBeanBase {
 	public StreamedContent getTeamMemberAccountsExcelStreamedContent() throws Exception {
 		try {
 			TeamMembersExcelVO excel = WebUtil.getServiceLocator().getTrialService().exportTeamMemberAccounts(WebUtil.getAuthentication(), trialId);
-			return new DefaultStreamedContent(new ByteArrayInputStream(excel.getDocumentDatas()), excel.getContentType().getMimeType(), excel.getFileName());
+			return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(excel.getDocumentDatas())).contentType(excel.getContentType().getMimeType()).name(excel.getFileName()).build();
 		} catch (AuthenticationException e) {
 			WebUtil.publishException(e);
 			throw e;
@@ -312,7 +312,7 @@ public class TeamMemberBean extends ManagedBeanBase {
 	public StreamedContent getTeamMembersExcelStreamedContent() throws Exception {
 		try {
 			TeamMembersExcelVO excel = WebUtil.getServiceLocator().getTrialService().exportTeamMembers(WebUtil.getAuthentication(), trialId);
-			return new DefaultStreamedContent(new ByteArrayInputStream(excel.getDocumentDatas()), excel.getContentType().getMimeType(), excel.getFileName());
+			return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(excel.getDocumentDatas())).contentType(excel.getContentType().getMimeType()).name(excel.getFileName()).build();
 		} catch (AuthenticationException e) {
 			WebUtil.publishException(e);
 			throw e;

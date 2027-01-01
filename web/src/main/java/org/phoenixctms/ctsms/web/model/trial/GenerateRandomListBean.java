@@ -1,7 +1,7 @@
 package org.phoenixctms.ctsms.web.model.trial;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.event.ActionEvent;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.event.ActionEvent;
 
 import org.phoenixctms.ctsms.enumeration.RandomizationMode;
 import org.phoenixctms.ctsms.exception.AuthenticationException;

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>proband list entries</title>
 </h:head>
@@ -57,7 +57,7 @@
 								</h:panelGroup>
 								<p:commandButton type="button"
 									title="#{labels.open_table_columns_dialog_button_label}"
-									icon="ui-icon ui-icon-wrench"
+									icon="pi pi-wrench"
 									styleClass="ctsms-list-header-button"
 									onclick="probandListTableColumnsDialog.show()" />
 							</h:panelGrid>
@@ -154,8 +154,8 @@
 
 						<p:column
 							filterBy="#{probandListEntry.vo.proband.personParticulars.gender}"
-							filterOptions="#{sessionScopeBean.filterSexes}"
 							rendered="#{probandListEntryBean.trial.type.person}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterSexes}" /></p:selectOneMenu></f:facet>
 							<f:attribute name="visibleDefault" value="false" />
 							<f:facet name="header">
 								<h:outputText
@@ -166,8 +166,8 @@
 
 						<p:column
 							filterBy="#{probandListEntry.vo.proband.animalParticulars.gender}"
-							filterOptions="#{sessionScopeBean.filterSexes}"
 							rendered="#{!probandListEntryBean.trial.type.person}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterSexes}" /></p:selectOneMenu></f:facet>
 							<f:attribute name="visibleDefault" value="false" />
 							<f:facet name="header">
 								<h:outputText
@@ -276,11 +276,11 @@
 						<p:column
 							style="width:#{probandListEntryBean.inputVisible ? '64' : '32'}px;white-space:nowrap;">
 							<p:commandButton title="#{labels.rotate_positions_button_label}"
-								id="moveToTargetPosition" icon="ui-icon-arrowstop-1-e"
+								id="moveToTargetPosition" icon="pi pi-step-forward"
 								type="button" rendered="#{probandListEntryBean.inputVisible}"
 								onclick="moveProbandListEntryTo(prepareRemoteCommandParameters({#{applicationScopeBean.parameterName('PROBAND_LIST_ENTRY_ID')}:'#{probandListEntry.vo.id}',#{applicationScopeBean.parameterName('TARGET_POSITION')}:probandListEntryTargetPosition#{probandListEntry.vo.id}.getValue() }));" />
 							<p:commandButton title="#{labels.open_proband_button_label}"
-								type="button" icon="ui-icon ui-icon-extlink"
+								type="button" icon="pi pi-external-link"
 								onclick="openProband(#{probandListEntry.vo.proband.id})" />
 						</p:column>
 						<p:rowExpansion rendered="#{sessionScopeBean.columnManager.getVisibleMap(':tabView:probandlist_form:proband_list')['triallabels.proband_list_proband_list_rowexpansion_column']}">
@@ -289,10 +289,10 @@
 								columnClasses="ctsms-probandlist-rowexpansion-column,ctsms-probandlist-rowexpansion-column,ctsms-probandlist-rowexpansion-column,ctsms-probandlist-rowexpansion-column,ctsms-probandlist-rowexpansion-column">
 
 								<h:panelGroup layout="block"
-									class="ui-datalist-content ui-widget-content">
-									<dl class="ui-datalist-data">
+									class="p-dataview-content p-component-content">
+									<dl class="p-dataview-list-container">
 
-										<dt class="ui-datalist-item">
+										<dt class="p-dataview-row">
 											#{triallabels.proband_comment_label}</dt>
 										<dd>
 											<h:outputText
@@ -304,7 +304,7 @@
 												value="#{probandListEntry.vo.proband.comment}" />
 										</dd>
 
-										<dt class="ui-datalist-item">
+										<dt class="p-dataview-row">
 											#{!probandListEntry.vo.proband.decrypted ?
 											triallabels.proband_yearofbirth_label :
 											triallabels.proband_dateofbirth_label}</dt>
@@ -322,7 +322,7 @@
 											</h:outputText>
 										</dd>
 
-										<dt class="ui-datalist-item">
+										<dt class="p-dataview-row">
 											#{triallabels.proband_age_label}</dt>
 										<dd>
 											<h:panelGroup
@@ -351,12 +351,13 @@
 								<h:outputText
 									rendered="#{applicationScopeBean.getListSize(probandListEntryBean.getProbandContactDetailValues(probandListEntry.vo.proband)) == 0}"
 									value="#{probandlabels.no_proband_contact_detail_values_label}" />
-								<p:dataList
+								<p:dataView
 									rendered="#{applicationScopeBean.getListSize(probandListEntryBean.getProbandContactDetailValues(probandListEntry.vo.proband)) > 0}"
 									value="#{probandListEntryBean.getProbandContactDetailValues(probandListEntry.vo.proband)}"
-									var="contactDetailValue" type="definition">
+									var="contactDetailValue"
+									layout="list"><p:dataViewListItem>
 									<h:outputText value="#{contactDetailValue.vo.type.name}:" />
-									<f:facet name="description">
+									<h:panelGroup layout="block" styleClass="ctsms-datalist-description">
 										<ui:include src="../shared/contactDetailValue.xhtml">
 											<ui:param name="decrypted"
 												value="#{contactDetailValue.vo.decrypted}" />
@@ -365,50 +366,53 @@
 											<ui:param name="styleClass"
 												value="ctsms-probandlist-rowexpansion-datalist-descriptiontext" />
 										</ui:include>
-									</f:facet>
-								</p:dataList>
+									</h:panelGroup>
+								</p:dataViewListItem></p:dataView>
 								<h:outputText
 									rendered="#{applicationScopeBean.getListSize(probandListEntryBean.getProbandAddresses(probandListEntry.vo.proband)) == 0}"
 									value="#{probandlabels.no_proband_addresses_label}" />
-								<p:dataList
+								<p:dataView
 									rendered="#{applicationScopeBean.getListSize(probandListEntryBean.getProbandAddresses(probandListEntry.vo.proband)) > 0}"
 									value="#{probandListEntryBean.getProbandAddresses(probandListEntry.vo.proband)}"
-									var="address" type="definition">
+									var="address"
+									layout="list"><p:dataViewListItem>
 									<h:outputText value="#{address.vo.type.name}:" />
-									<f:facet name="description">
+									<h:panelGroup layout="block" styleClass="ctsms-datalist-description">
 										<h:outputText
 											styleClass="ctsms-probandlist-rowexpansion-datalist-descriptiontext"
 											value="#{address.vo.name}" />
-									</f:facet>
-								</p:dataList>
+									</h:panelGroup>
+								</p:dataViewListItem></p:dataView>
 								<h:outputText
 									rendered="#{applicationScopeBean.getListSize(probandListEntryBean.getProbandStatus(probandListEntry.vo.proband)) == 0}"
 									value="#{probandlabels.no_proband_status_label}" />
-								<p:dataList
+								<p:dataView
 									rendered="#{applicationScopeBean.getListSize(probandListEntryBean.getProbandStatus(probandListEntry.vo.proband)) > 0}"
 									value="#{probandListEntryBean.getProbandStatus(probandListEntry.vo.proband)}"
-									var="statusEntry" type="definition">
+									var="statusEntry"
+									layout="list"><p:dataViewListItem>
 									<h:outputText value="#{statusEntry.vo.type.name}:" />
-									<f:facet name="description">
+									<h:panelGroup layout="block" styleClass="ctsms-datalist-description">
 										<h:outputText
 											styleClass="ctsms-probandlist-rowexpansion-datalist-descriptiontext"
 											value="#{applicationScopeBean.getProbandStatusEntryStartStopString(statusEntry.vo)}" />
-									</f:facet>
-								</p:dataList>
+									</h:panelGroup>
+								</p:dataViewListItem></p:dataView>
 								<h:outputText
 									rendered="#{applicationScopeBean.getListSize(probandListEntryBean.getProbandListStatus(probandListEntry.vo.proband)) == 0}"
 									value="#{probandlabels.no_proband_list_status_label}" />
-								<p:dataList
+								<p:dataView
 									rendered="#{applicationScopeBean.getListSize(probandListEntryBean.getProbandListStatus(probandListEntry.vo.proband)) > 0}"
 									value="#{probandListEntryBean.getProbandListStatus(probandListEntry.vo.proband)}"
-									var="statusEntry" type="definition">
+									var="statusEntry"
+									layout="list"><p:dataViewListItem>
 									<h:outputText value="#{statusEntry.vo.status.name}:" />
-									<f:facet name="description">
+									<h:panelGroup layout="block" styleClass="ctsms-datalist-description">
 										<h:outputText
 											styleClass="ctsms-probandlist-rowexpansion-datalist-descriptiontext"
 											value="#{statusEntry.vo.decrypted ? statusEntry.vo.reason : triallabels.encrypted_proband_list_status_reason}" />
-									</f:facet>
-								</p:dataList>
+									</h:panelGroup>
+								</p:dataViewListItem></p:dataView>
 							</h:panelGrid>
 						</p:rowExpansion>
 					</p:dataTable>
@@ -420,10 +424,10 @@
 						styleClass="ctsms-sidepanel ctsms-panel-maxheight">
 						<f:facet name="header">
 							<h:panelGroup>
-								<a href="#" class="ui-panel-titlebar-icon ui-corner-all ui-state-default ctsms-sidepanel-toggler"
+								<a href="#" class="p-panel-titlebar-icon p-corner-all p-state-default ctsms-sidepanel-toggler"
 									title="#{labels.bulk_creation_deletion_label}"><span
-									class="ui-icon ui-icon-triangle-1-w ctsms-sidepanel-collapse-icon">&#160;</span><span
-									class="ui-icon ui-icon-triangle-1-e ctsms-sidepanel-expand-icon">&#160;</span></a>
+									class="pi pi-caret-left ctsms-sidepanel-collapse-icon">&#160;</span><span
+									class="pi pi-caret-right ctsms-sidepanel-expand-icon">&#160;</span></a>
 								<h:outputText value="#{labels.bulk_creation_deletion_label}" />
 							</h:panelGroup>
 						</f:facet>
@@ -436,19 +440,19 @@
 									value="#{probandListEntryBean.probandMultiPicker.count} #{triallabels.participants_picked_label}" />
 								<p:commandButton
 									title="#{labels.multipick_proband_button_label}"
-									icon="ui-icon ui-icon-cart" type="button"
+									icon="pi pi-shopping-cart" type="button"
 									onclick="openProbandMultiPicker(':tabView:probandlist_form:lastPickedProbandIds','addProbandIDs')" />
 								<p:commandButton process="@this"
 									title="#{labels.multipick_clear_all_button_label}"
 									actionListener="#{probandListEntryBean.probandMultiPicker.clear}"
-									icon="ui-icon ui-icon-close" ajax="true"
+									icon="pi pi-times" ajax="true"
 									disabled="#{!probandListEntryBean.probandMultiPicker.isEnabled}"
 									update="probandlist_bulkadd" />
 								<h:inputHidden id="lastPickedProbandIds" required="false"
 									value="#{probandListEntryBean.probandMultiPicker.ids}">
 								</h:inputHidden>
 							</h:panelGrid>
-							<p:dataList type="#{multiPickerDataListsType}"
+							<p:dataView
 								rows="#{multiPickerDataListsRows}"
 								paginator="#{multiPickerDataListsPaginator}"
 								paginatorTemplate="#{multiPickerDataListsPaginatorTemplate}"
@@ -458,40 +462,41 @@
 								paginatorAlwaysVisible="#{multiPickerDataListsPaginatorAlwaysVisible}"
 								id="proband_selection" var="proband"
 								styleClass="ctsms-probandlist-probandpicker-list"
-								value="#{probandListEntryBean.probandMultiPicker.selection}">
-								<f:facet name="description">
+								value="#{probandListEntryBean.probandMultiPicker.selection}"
+								layout="list"><p:dataViewListItem>
+								<h:panelGroup layout="block" styleClass="ctsms-datalist-description">
 									<h:outputText value="" />
-								</f:facet>
-								<p:column>
+								</h:panelGroup>
+								<h:panelGroup styleClass="ctsms-datalist-column">
 									<h:outputText value="#{proband.rowPosition}." />
-								</p:column>
-								<p:column>
+								</h:panelGroup>
+								<h:panelGroup styleClass="ctsms-datalist-column">
 									<h:outputText value=" " />
-								</p:column>
-								<p:column style="width:32px;">
+								</h:panelGroup>
+								<h:panelGroup styleClass="ctsms-datalist-column" style="width:32px;">
 									<h:outputText value=" " />
 									<p:commandButton type="button"
 										title="#{labels.open_proband_button_label}"
-										icon="ui-icon ui-icon-extlink"
+										icon="pi pi-external-link"
 										onclick="openProband(#{proband.vo.id})" />
-								</p:column>
-								<p:column style="width:32px;">
+								</h:panelGroup>
+								<h:panelGroup styleClass="ctsms-datalist-column" style="width:32px;">
 									<p:commandButton process="@this"
 										title="#{labels.multipick_clear_button_label}"
 										actionListener="#{probandListEntryBean.probandMultiPicker.removeId(proband.vo.id)}"
-										icon="ui-icon ui-icon-close"
+										icon="pi pi-times"
 										update=":tabView:probandlist_form:probandlist_bulkadd" />
-								</p:column>
-								<p:column>
+								</h:panelGroup>
+								<h:panelGroup styleClass="ctsms-datalist-column">
 									<h:outputText value=" " />
-								</p:column>
-								<p:column>
+								</h:panelGroup>
+								<h:panelGroup styleClass="ctsms-datalist-column">
 									<h:outputText
 									    styleClass="#{proband.vo.deferredDelete ? 'ctsms-strikethrough' : ''}"
 										value="#{applicationScopeBean.escapeHtml(proband.vo.name)}"
 										escape="false" />
-								</p:column>
-							</p:dataList>
+								</h:panelGroup>
+							</p:dataViewListItem></p:dataView>
 							<h:panelGrid columns="3" cellpadding="2"
 								columnClasses="ctsms-label-for-column,ctsms-input-column,ctsms-message-for-column">
 
@@ -522,7 +527,6 @@
 										maxResults="#{autoCompleteMaxResultsProbandGroup}"
 										queryDelay="#{autoCompleteQueryDelayProbandGroup}"
 										dropdown="#{autoCompleteDropdownProbandGroup}"
-										global="#{autoCompleteGlobalProbandGroup}"
 										scrollHeight="#{autoCompleteScrollHeightProbandGroup}"
 										completeMethod="#{probandListEntryBean.completeGroup}"
 										forceSelection="true" var="group"
@@ -611,14 +615,14 @@
 										value="#{labels.delete_button_label}"
 										onclick="probandListEntryBulkDeleteConfirmation.show()"
 										disabled="#{!probandListEntryBean.probandBulkRemovable}"
-										icon="ui-icon ui-icon-minusthick" type="button" />
+										icon="pi pi-minus" type="button" />
 									<p:commandButton
 										process="@this,#{probandListEntryBean.randomization ? 'bulkAddRandomize,' : ''}bulkAddProbandListEntryProbandGroup,bulkAddShuffle,bulkAddLimit"
 										id="bulkAddProbandListEntry"
 										value="#{labels.add_button_label}"
 										actionListener="#{probandListEntryBean.addBulk}"
 										oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
-										icon="ui-icon ui-icon-plusthick" ajax="true"
+										icon="pi pi-plus" ajax="true"
 										disabled="#{!probandListEntryBean.probandBulkCreateable}"
 										update="proband_list,probandlist_bulkadd" />
 								</p:toolbarGroup>
@@ -653,20 +657,20 @@
 											<h:outputText styleClass="ctsms-toolbar-text"
 												value="#{probandListEntryBean.created ? probandListEntryBean.modifiedAnnotation : ''}" />
 										</p:toolbarGroup>
-										<p:separator />
+										<p:divider />
 										<p:toolbarGroup align="right">
 											<p:commandButton process="@this"
 												title="#{labels.reset_button_label}"
 												actionListener="#{probandListEntryBean.reset}"
 												oncomplete="handleUpdateTrialTabTitles(xhr, status, args);FieldCalculation.handleInitInputFieldVariables(xhr, status, args)"
-												icon="ui-icon ui-icon-close" ajax="true" disabled="false"
+												icon="pi pi-times" ajax="true" disabled="false"
 												update=":tabView:probandlist_form:proband_list,:tabView:probandlist_form:probandListTabView" />
 											<p:commandButton process="@this,probandlistentry_input"
 												rendered="#{not probandListEntryBean.randomization}"
 												id="addProbandListEntry" value="#{labels.add_button_label}"
 												actionListener="#{probandListEntryBean.add}"
 												oncomplete="handleUpdateTrialTabTitles(xhr, status, args);FieldCalculation.handleInitInputFieldVariables(xhr, status, args);probandList.unselectAllRows();probandList.filter()"
-												icon="ui-icon ui-icon-plusthick" ajax="true"
+												icon="pi pi-plus" ajax="true"
 												disabled="#{!probandListEntryBean.createable}"
 												update=":tabView:probandlist_form:proband_list:proband_list_header_text,:tabView:probandlist_form:probandListTabView" />
 
@@ -679,7 +683,7 @@
 												disabled="#{!probandListEntryBean.createable}"
 												update=":tabView:probandlist_form:proband_list:proband_list_header_text,:tabView:probandlist_form:probandListTabView"
 												value="#{labels.add_button_label}"
-												icon="ui-icon ui-icon-plusthick">
+												icon="pi pi-plus">
 												<p:menuitem ajax="true"
 													process="@this,probandlistentry_input"
 													id="addProbandListEntryRandomized"
@@ -688,7 +692,7 @@
 													disabled="#{!probandListEntryBean.createable}"
 													update=":tabView:probandlist_form:proband_list:proband_list_header_text,:tabView:probandlist_form:probandListTabView"
 													value="#{labels.add_randomize_button_label}"
-													icon="ctsms-menubar-icon ui-icon-gear">
+													icon="ctsms-menubar-icon pi pi-cog">
 												</p:menuitem>
 											</p:splitButton>
 
@@ -698,7 +702,7 @@
 												value="#{labels.add_create_button_label}"
 												actionListener="#{probandListEntryBean.addCreateProband}"
 												oncomplete="handleUpdateTrialTabTitles(xhr, status, args);FieldCalculation.handleInitInputFieldVariables(xhr, status, args);probandList.unselectAllRows();probandList.filter()"
-												icon="ui-icon ui-icon-plusthick" ajax="true"
+												icon="pi pi-plus" ajax="true"
 												disabled="#{!probandListEntryBean.createable}"
 												update=":tabView:probandlist_form:proband_list:proband_list_header_text,:tabView:probandlist_form:probandListTabView" />
 
@@ -711,7 +715,7 @@
 												disabled="#{!probandListEntryBean.createable}"
 												update=":tabView:probandlist_form:proband_list:proband_list_header_text,:tabView:probandlist_form:probandListTabView"
 												value="#{labels.add_create_button_label}"
-												icon="ui-icon ui-icon-plusthick">
+												icon="pi pi-plus">
 												<p:menuitem ajax="true"
 													process="@this,probandlistentry_input"
 													id="addProbandListEntryCreateProbandRandomized"
@@ -720,7 +724,7 @@
 													disabled="#{!probandListEntryBean.createable}"
 													update=":tabView:probandlist_form:proband_list:proband_list_header_text,:tabView:probandlist_form:probandListTabView"
 													value="#{labels.add_create_randomize_button_label}"
-													icon="ctsms-menubar-icon ui-icon-gear">
+													icon="ctsms-menubar-icon pi pi-cog">
 												</p:menuitem>
 											</p:splitButton>
 
@@ -731,7 +735,7 @@
 												value="#{labels.update_button_label}"
 												actionListener="#{probandListEntryBean.update}"
 												oncomplete="handleUpdateTrialTabTitles(xhr, status, args);FieldCalculation.handleInitInputFieldVariables(xhr, status, args);probandList.unselectAllRows();probandList.filter()"
-												icon="ui-icon ui-icon-disk" ajax="true"
+												icon="pi pi-save" ajax="true"
 												disabled="#{!probandListEntryBean.editable}"
 												update=":tabView:probandlist_form:proband_list:proband_list_header_text,:tabView:probandlist_form:probandListTabView" />
 
@@ -744,7 +748,7 @@
 												disabled="#{!probandListEntryBean.editable}"
 												update=":tabView:probandlist_form:proband_list:proband_list_header_text,:tabView:probandlist_form:probandListTabView"
 												value="#{labels.update_button_label}"
-												icon="ui-icon ui-icon-disk">
+												icon="pi pi-save">
 												<p:menuitem ajax="true"
 													process="@this,probandlistentry_input"
 													id="updateProbandListEntryRandomized"
@@ -753,7 +757,7 @@
 													disabled="#{!probandListEntryBean.updateRandomizedEnabled}"
 													update=":tabView:probandlist_form:proband_list:proband_list_header_text,:tabView:probandlist_form:probandListTabView"
 													value="#{probandListEntryBean.randomized ? labels.update_rerandomize_button_label : labels.update_randomize_button_label}"
-													icon="ctsms-menubar-icon ui-icon-gear">
+													icon="ctsms-menubar-icon pi pi-cog">
 												</p:menuitem>
 											</p:splitButton>
 
@@ -762,19 +766,19 @@
 												title="#{labels.normalize_positions_button_title}"
 												actionListener="#{probandListEntryBean.normalizePositions}"
 												oncomplete="handleUpdateTrialTabTitles(xhr, status, args);FieldCalculation.handleInitInputFieldVariables(xhr, status, args);probandList.unselectAllRows();probandList.filter()"
-												icon="ui-icon ui-icon-link" ajax="true"
+												icon="pi pi-link" ajax="true"
 												disabled="#{!probandListEntryBean.createable}"
 												update=":tabView:probandlist_form:proband_list:proband_list_header_text,:tabView:probandlist_form:probandListTabView" />
 											<p:commandButton process="@this"
 												value="#{labels.delete_button_label}"
 												onclick="probandListEntryDeleteConfirmation.show()"
 												disabled="#{!probandListEntryBean.removable}"
-												icon="ui-icon ui-icon-trash" type="button" />
+												icon="pi pi-trash" type="button" />
 											<p:commandButton process="@this"
 												title="#{labels.load_button_label}"
 												actionListener="#{probandListEntryBean.load}"
 												oncomplete="handleUpdateTrialTabTitles(xhr, status, args);FieldCalculation.handleInitInputFieldVariables(xhr, status, args);probandList.unselectAllRows();probandList.filter()"
-												icon="ui-icon-refresh" ajax="true"
+												icon="pi pi-refresh" ajax="true"
 												disabled="#{!probandListEntryBean.created}"
 												update=":tabView:probandlist_form:proband_list:proband_list_header_text,:tabView:probandlist_form:probandListTabView" />
 											<p:commandButton
@@ -782,12 +786,12 @@
 												immediate="true" ajax="false"
 												value="#{triallabels.export_proband_list_button_label}"
 												title="#{triallabels.export_proband_list_button_title}"
-												icon="ui-icon ui-icon-xls">
+												icon="pi pi-file-excel">
 												<p:fileDownload
 													value="#{probandListEntryBean.probandListExcelStreamedContent}" />
 											</p:commandButton>
 										</p:toolbarGroup>
-										<p:separator />
+										<p:divider />
 										<p:toolbarGroup align="right">
 											<ui:include src="../shared/toolbarAjaxStatus.xhtml" />
 										</p:toolbarGroup>
@@ -825,36 +829,36 @@
 												<h:outputText styleClass="ctsms-toolbar-text"
 													value="#{probandListEntryBean.probandListStatusEntryBean.created ? probandListEntryBean.probandListStatusEntryBean.modifiedAnnotation : ''}" />
 											</p:toolbarGroup>
-											<p:separator />
+											<p:divider />
 											<p:toolbarGroup align="right">
 												<p:commandButton process="@this"
 													value="#{labels.new_state_button_label}"
 													actionListener="#{probandListEntryBean.probandListStatusEntryBean.reset}"
-													icon="ui-icon ui-icon-star" ajax="true" disabled="false"
+													icon="pi pi-star" ajax="true" disabled="false"
 													update="probandliststatus_list,probandliststatus_input" />
 												<p:commandButton process="@this,probandliststatus_input"
 													id="addProbandListStatusEntry"
 													value="#{labels.add_button_label}"
 													actionListener="#{probandListEntryBean.probandListStatusEntryBean.add}"
 													oncomplete="probandList.unselectAllRows();probandList.filter()"
-													icon="ui-icon ui-icon-plusthick" ajax="true"
+													icon="pi pi-plus" ajax="true"
 													disabled="#{!probandListEntryBean.probandListStatusEntryBean.createable}"
 													update="probandliststatus_list,probandliststatus_input" />
 												<p:commandButton process="@this"
 													value="#{labels.delete_button_label}"
 													actionListener="#{probandListEntryBean.probandListStatusEntryBean.delete}"
 													oncomplete="probandList.unselectAllRows();probandList.filter()"
-													icon="ui-icon ui-icon-trash" ajax="true"
+													icon="pi pi-trash" ajax="true"
 													disabled="#{!probandListEntryBean.probandListStatusEntryBean.removable}"
 													update="probandliststatus_list,probandliststatus_input" />
 												<p:commandButton process="@this"
 													value="#{labels.load_button_label}"
 													actionListener="#{probandListEntryBean.probandListStatusEntryBean.load}"
-													icon="ui-icon-refresh" ajax="true"
+													icon="pi pi-refresh" ajax="true"
 													disabled="#{!probandListEntryBean.probandListStatusEntryBean.created}"
 													update="probandliststatus_list,probandliststatus_input" />
 											</p:toolbarGroup>
-											<p:separator />
+											<p:divider />
 											<p:toolbarGroup align="right">
 												<ui:include src="../shared/toolbarAjaxStatus.xhtml" />
 											</p:toolbarGroup>
@@ -891,20 +895,20 @@
 										<h:outputText styleClass="ctsms-toolbar-text"
 											value="#{probandListEntryBean.probandListEntryTagValueBean.created ? probandListEntryBean.probandListEntryTagValueBean.modifiedAnnotation : ''}" />
 									</p:toolbarGroup>
-									<p:separator />
+									<p:divider />
 									<p:toolbarGroup align="right">
 										<p:commandButton process="@this"
 											value="#{labels.reset_button_label}"
 											actionListener="#{probandListEntryBean.probandListEntryTagValueBean.reset}"
 											oncomplete="FieldCalculation.handleInitInputFieldVariables(xhr, status, args)"
-											icon="ui-icon ui-icon-close" ajax="true" disabled="false"
+											icon="pi pi-times" ajax="true" disabled="false"
 											update="tagvalue_input_grid" />
 										<p:splitButton process="@this,tagvalue_inputs"
 											id="updateProbandListEntryTagValues"
 											value="#{labels.update_page_button_label}"
 											actionListener="#{probandListEntryBean.probandListEntryTagValueBean.update}"
 											oncomplete="FieldCalculation.handleUpdateInputFieldVariables(xhr, status, args);probandList.unselectAllRows();probandList.filter()"
-											icon="ui-icon ui-icon-disk" ajax="true"
+											icon="pi pi-save" ajax="true"
 											disabled="#{!probandListEntryBean.probandListEntryTagValueBean.editable and !probandListEntryBean.probandListEntryTagValueBean.draftsSaveable}"
 											update="tagvalue_input_grid">
 											<f:param name="includeDisabled" value="true" />	
@@ -912,7 +916,7 @@
 												value="#{labels.update_page_drafts_button_label} (#{probandListEntryBean.probandListEntryTagValueBean.hiddenDraftCount})"
 												actionListener="#{probandListEntryBean.probandListEntryTagValueBean.updateWithDrafts}"
 												oncomplete="FieldCalculation.handleUpdateInputFieldVariables(xhr, status, args);probandList.unselectAllRows();probandList.filter()"
-												icon="ui-icon ui-icon-disk" ajax="true"
+												icon="pi pi-save" ajax="true"
 												disabled="#{!probandListEntryBean.probandListEntryTagValueBean.draftsSaveable}"
 												update="tagvalue_input_grid">
 												<f:param name="includeDisabled" value="true" />
@@ -922,7 +926,7 @@
 											value="#{labels.load_button_label}"
 											actionListener="#{probandListEntryBean.probandListEntryTagValueBean.load}"
 											oncomplete="FieldCalculation.handleInitInputFieldVariables(xhr, status, args);probandList.unselectAllRows();probandList.filter()"
-											icon="ui-icon-refresh" ajax="true"
+											icon="pi pi-refresh" ajax="true"
 											disabled="#{!probandListEntryBean.probandListEntryTagValueBean.created}"
 											update="tagvalue_input_grid" />
 
@@ -931,7 +935,7 @@
 											value="#{triallabels.probandlistentrytag_pdf_button_label}"
 											title="#{triallabels.probandlistentrytag_pdf_button_title}"
 											disabled="#{!probandListEntryBean.probandListEntryTagValueBean.created}"
-											icon="ui-icon ui-icon-pdf">
+											icon="pi pi-file-pdf">
 											<p:fileDownload
 												value="#{probandListEntryBean.probandListEntryTagValueBean.getProbandListEntryTagPdfStreamedContent(false)}" />
 
@@ -948,7 +952,7 @@
 
 
 									</p:toolbarGroup>
-									<p:separator />
+									<p:divider />
 									<p:toolbarGroup align="right">
 										<ui:include src="../shared/toolbarAjaxStatus.xhtml" />
 									</p:toolbarGroup>
@@ -968,7 +972,7 @@
 					</p:tabView>
 				</h:panelGrid>
 			</h:panelGrid>
-			<p:confirmDialog appendToBody="false" severity="alert"
+			<p:confirmDialog appendTo="@(body)" severity="alert"
 				widgetVar="probandListEntryDeleteConfirmation">
 				<f:facet name="message">
 					<h:outputText
@@ -983,7 +987,7 @@
 				<p:commandButton value="#{labels.no_button_label}"
 					onclick="probandListEntryDeleteConfirmation.hide()" type="button" />
 			</p:confirmDialog>
-			<p:confirmDialog appendToBody="false" severity="alert"
+			<p:confirmDialog appendTo="@(body)" severity="alert"
 				widgetVar="probandListEntryBulkDeleteConfirmation">
 				<f:facet name="message">
 					<h:outputText

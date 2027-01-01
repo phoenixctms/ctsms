@@ -143,7 +143,7 @@ var CommentStripper = (function(window) {
 				this.string = string;
 				this.length = this.string.length;
 				this.process();
-				return jQuery.trim(this.output.join(''));
+				return (this.output.join('')).trim();
 			} else {
 				return string;
 			}

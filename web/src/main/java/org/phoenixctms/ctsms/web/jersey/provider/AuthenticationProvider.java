@@ -4,9 +4,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.function.Supplier;
 
-import javax.ws.rs.core.Context;
-import javax.ws.rs.core.HttpHeaders;
-import javax.ws.rs.core.UriInfo;
+import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.HttpHeaders;
+import jakarta.ws.rs.core.UriInfo;
 
 import org.phoenixctms.ctsms.js.JsUtil;
 import org.phoenixctms.ctsms.util.CommonUtil;
@@ -27,7 +27,7 @@ public class AuthenticationProvider implements Supplier<AuthenticationVO> {
 	private final static String BASIC_AUTHENTICATION_SCHEME = "Basic";
 	private final static String BEARER_AUTHENTICATION_SCHEME = "Bearer";
 	@Context
-	javax.servlet.http.HttpServletRequest request;
+	jakarta.servlet.http.HttpServletRequest request;
 	@Context
 	HttpHeaders headers;
 	@Context

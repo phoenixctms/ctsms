@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html"
-	xmlns:c="http://java.sun.com/jsp/jstl/core">
+	xmlns:h="jakarta.faces.html"
+	xmlns:c="jakarta.tags.core">
 <h:head>
 	<title>trial visit schedule items</title>
 </h:head>
@@ -63,7 +63,7 @@
 							
 							<p:commandButton type="button"
 								title="#{labels.open_table_columns_dialog_button_label}"
-								icon="ui-icon ui-icon-wrench"
+								icon="pi pi-wrench"
 								styleClass="ctsms-list-header-button"
 								onclick="probandVisitScheduleTableColumnsDialog.show()" />
 						</h:panelGrid>
@@ -79,8 +79,8 @@
 						<h:outputText value="#{visitScheduleItem.vo.id}" />
 					</p:column>
 					<p:column sortBy="#{visitScheduleItem.vo.trial.id}"
-						filterBy="#{visitScheduleItem.vo.trial.id}"
-						filterOptions="#{probandVisitScheduleBean.filterTrials}">
+						filterBy="#{visitScheduleItem.vo.trial.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{probandVisitScheduleBean.filterTrials}" /></p:selectOneMenu></f:facet>
 						<f:facet name="header">
 							<h:outputText
 								value="#{probandlabels.proband_visit_schedule_probandvisitschedule_list_trial_name_column}" />
@@ -140,8 +140,8 @@
 					</p:column>
 					
 					<p:column sortBy="#{visitScheduleItem.vo.internal}"
-						filterBy="#{visitScheduleItem.vo.internal}"
-						filterOptions="#{sessionScopeBean.filterBooleans}">
+						filterBy="#{visitScheduleItem.vo.internal}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 						<f:facet name="header">
 							<h:outputText
 								value="#{probandlabels.proband_visit_schedule_probandvisitschedule_list_proband_list_internal_column}" />
@@ -186,12 +186,12 @@
 					<p:column style="width:64px;white-space:nowrap;">
 						<p:commandButton
 							title="#{probandlabels.add_reimbursement_button_title}"
-							icon="ui-icon ui-icon-suitcase" type="button"
+							icon="pi pi-briefcase" type="button"
 							disabled="#{!probandVisitScheduleBean.isReimbursementCreateable(visitScheduleItem.vo)}"
 							onclick="openAddVisitScheduleItemReimbursement(prepareRemoteCommandParameters({#{applicationScopeBean.parameterName('VISIT_SCHEDULE_ITEM_ID')}:'#{visitScheduleItem.vo.id}',#{applicationScopeBean.parameterName('START')}:'#{visitScheduleItem.vo.start.time}',#{applicationScopeBean.parameterName('STOP')}:'#{visitScheduleItem.vo.stop.time}'}));" />
 						<p:commandButton type="button"
 							title="#{labels.open_trial_button_label}"
-							icon="ui-icon ui-icon-extlink"
+							icon="pi pi-external-link"
 							onclick="openTrial(#{visitScheduleItem.vo.trial.id})" />
 					</p:column>
 					<p:rowExpansion rendered="#{probandVisitScheduleBean.showCollisions}">
@@ -230,7 +230,7 @@
 							disabled="#{empty probandVisitScheduleBean.trials}"
 							value="#{probandVisitScheduleBean.getVisitScheduleExcelButtonLabel()}"
 							title="#{probandlabels.visit_schedule_export_button_label}"
-							icon="ui-icon ui-icon-xls">
+							icon="pi pi-file-excel">
 							<p:fileDownload
 								value="#{probandVisitScheduleBean.getVisitScheduleExcelStreamedContent()}" />
 							<c:forEach var="trial" items="#{probandVisitScheduleBean.trials}">
@@ -245,7 +245,7 @@
 						</p:splitButton>
 						<p:menuButton disabled="#{empty probandVisitScheduleBean.trials}"
 							value="#{probandlabels.travel_expenses_visit_schedule_xls_menu_label}"
-							styleClass="ui-buttonset">
+							styleClass="p-buttonset">
 							<c:forEach var="trial" items="#{probandVisitScheduleBean.trials}">
 								<p:menuitem immediate="true" ajax="false"
 									value="#{probandVisitScheduleBean.getTravelExpensesVisitScheduleExcelButtonLabel(trial)}"
@@ -258,7 +258,7 @@
 						</p:menuButton>
 						<p:menuButton disabled="#{empty probandVisitScheduleBean.trials}"
 							value="#{probandlabels.visit_plan_xls_menu_label}"
-							styleClass="ui-buttonset">
+							styleClass="p-buttonset">
 							<c:forEach var="trial" items="#{probandVisitScheduleBean.trials}">
 								<p:menuitem immediate="true" ajax="false"
 									value="#{probandVisitScheduleBean.getVisitPlanExcelButtonLabel(trial)}"
@@ -273,10 +273,10 @@
 							actionListener="#{probandVisitScheduleBean.load}"
 							value="#{labels.update_datatable_button_label}"
 							oncomplete="handleUpdateProbandTabTitles(xhr, status, args)"
-							icon="ui-icon-refresh" ajax="true"
+							icon="pi pi-refresh" ajax="true"
 							update="probandvisitschedule_list,toolbar" />
 					</p:toolbarGroup>
-					<p:separator />
+					<p:divider />
 					<p:toolbarGroup align="right">
 						<ui:include src="../shared/toolbarAjaxStatus.xhtml" />
 					</p:toolbarGroup>

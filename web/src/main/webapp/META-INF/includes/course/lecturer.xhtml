@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>course lecturers</title>
 </h:head>
@@ -105,23 +105,23 @@
 									<p:commandButton id="lecturerStaffName"
 										value="#{applicationScopeBean.clipStringPicker(lecturerBean.staffName)}"
 										title="#{courselabels.lecturer_staff_tooltip}#{labels.open_staff_button_label}"
-										styleClass="ctsms-picker" icon="ui-icon ui-icon-extlink"
+										styleClass="ctsms-picker" icon="pi pi-external-link"
 										type="button"
 										onclick="openPickedStaff(':tabView:lecturer_form:lecturerStaff')" />
 								</h:panelGroup>
 								<p:commandButton
 									title="#{labels.pick_active_identity_staff_button_label}"
-									icon="ui-icon ui-icon-person" type="button"
+									icon="pi pi-user" type="button"
 									disabled="#{!sessionScopeBean.hasUserIdentity}"
 									onclick="setIDAjax(':tabView:lecturer_form:lecturerStaff',#{sessionScopeBean.hasUserIdentity ? sessionScopeBean.userIdentity.id : 'null'},':tabView:lecturer_form:lecturerStaffName','#{sessionScopeBean.userIdentityName}')" />
 								<p:commandButton title="#{labels.pick_staff_button_label}"
-									icon="ui-icon ui-icon-search" type="button"
+									icon="pi pi-search" type="button"
 									onclick="openStaffPickerAjax(':tabView:lecturer_form:lecturerStaff',':tabView:lecturer_form:lecturerStaffName')" />
 								<p:commandButton title="#{labels.clear_staff_button_label}"
-									icon="ui-icon ui-icon-close" type="button"
+									icon="pi pi-times" type="button"
 									onclick="clearIDAjax(':tabView:lecturer_form:lecturerStaff',':tabView:lecturer_form:lecturerStaffName','#{applicationScopeBean.noStaffPickedMessage}')" />
 								<p:commandButton title="#{messages.create_new_staff}"
-									icon="ui-icon ui-icon-plusthick" type="button"
+									icon="pi pi-plus" type="button"
 									onclick="openNewStaff()" />
 							</h:panelGrid>
 							<p:message for="lecturerStaff" />
@@ -132,44 +132,44 @@
 								<h:outputText styleClass="ctsms-toolbar-text"
 									value="#{lecturerBean.created ? lecturerBean.modifiedAnnotation : ''}" />
 							</p:toolbarGroup>
-							<p:separator />
+							<p:divider />
 							<p:toolbarGroup align="right">
 								<p:commandButton process="@this"
 									value="#{labels.reset_button_label}"
 									actionListener="#{lecturerBean.reset}"
 									oncomplete="handleUpdateCourseTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-close" ajax="true" disabled="false"
+									icon="pi pi-times" ajax="true" disabled="false"
 									update="lecturer_list,lecturer_input" />
 								<p:commandButton process="@this,lecturer_input" id="add"
 									value="#{labels.add_button_label}"
 									actionListener="#{lecturerBean.add}"
 									oncomplete="handleUpdateCourseTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-plusthick" ajax="true"
+									icon="pi pi-plus" ajax="true"
 									disabled="#{!lecturerBean.createable}"
 									update="lecturer_list,lecturer_input" />
 								<p:commandButton process="@this,lecturer_input" id="update"
 									value="#{labels.update_button_label}"
 									actionListener="#{lecturerBean.update}"
 									oncomplete="handleUpdateCourseTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-disk" ajax="true"
+									icon="pi pi-save" ajax="true"
 									disabled="#{!lecturerBean.editable}"
 									update="lecturer_list,lecturer_input" />
 								<p:commandButton process="@this"
 									value="#{labels.delete_button_label}"
 									actionListener="#{lecturerBean.delete}"
 									oncomplete="handleUpdateCourseTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-trash" ajax="true"
+									icon="pi pi-trash" ajax="true"
 									disabled="#{!lecturerBean.removable}"
 									update="lecturer_list,lecturer_input" />
 								<p:commandButton process="@this"
 									value="#{labels.load_button_label}"
 									actionListener="#{lecturerBean.load}"
 									oncomplete="handleUpdateCourseTabTitles(xhr, status, args)"
-									icon="ui-icon-refresh" ajax="true"
+									icon="pi pi-refresh" ajax="true"
 									disabled="#{!lecturerBean.created}"
 									update="lecturer_list,lecturer_input" />
 							</p:toolbarGroup>
-							<p:separator />
+							<p:divider />
 							<p:toolbarGroup align="right">
 								<ui:include src="../shared/toolbarAjaxStatus.xhtml" />
 							</p:toolbarGroup>

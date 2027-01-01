@@ -4,11 +4,11 @@ import java.io.ByteArrayInputStream;
 import java.util.ArrayList;
 import java.util.Date;
 
-import javax.annotation.PostConstruct;
-import javax.faces.application.FacesMessage;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
-import javax.faces.model.SelectItem;
+import jakarta.annotation.PostConstruct;
+import jakarta.faces.application.FacesMessage;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.ViewScoped;
+import jakarta.faces.model.SelectItem;
 
 import org.phoenixctms.ctsms.enumeration.JournalModule;
 import org.phoenixctms.ctsms.enumeration.PaymentMethod;
@@ -34,11 +34,11 @@ import org.phoenixctms.ctsms.web.util.SettingCodes;
 import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.context.RequestContext;
+import org.primefaces.PrimeFaces;
 import org.primefaces.model.DefaultStreamedContent;
 import org.primefaces.model.StreamedContent;
 
-@ManagedBean
+@Named
 @ViewScoped
 public class MoneyTransferBean extends MoneyTransferBeanBase {
 
@@ -105,7 +105,7 @@ public class MoneyTransferBean extends MoneyTransferBeanBase {
 
 	@Override
 	protected void appendRequestContextCallbackArgs(boolean operationSuccess) {
-		RequestContext requestContext = WebUtil.appendRequestContextCallbackTabTitleArgs(null, JSValues.AJAX_MONEY_TRANSFER_TAB_TITLE_BASE64, JSValues.AJAX_MONEY_TRANSFER_COUNT,
+		PrimeFaces requestContext = WebUtil.appendRequestContextCallbackTabTitleArgs(null, JSValues.AJAX_MONEY_TRANSFER_TAB_TITLE_BASE64, JSValues.AJAX_MONEY_TRANSFER_COUNT,
 				MessageCodes.MONEY_TRANSFERS_TAB_TITLE, MessageCodes.MONEY_TRANSFERS_TAB_TITLE_WITH_COUNT, new Long(moneyTransferModel.getRowCount()));
 		if (operationSuccess && in.getProbandId() != null) {
 			WebUtil.appendRequestContextCallbackTabTitleArgs(requestContext, JSValues.AJAX_PROBAND_JOURNAL_TAB_TITLE_BASE64, JSValues.AJAX_PROBAND_JOURNAL_ENTRY_COUNT,
@@ -170,7 +170,7 @@ public class MoneyTransferBean extends MoneyTransferBeanBase {
 	public StreamedContent getReimbursementsExcelStreamedContent() throws Exception {
 		try {
 			ReimbursementsExcelVO excel = WebUtil.getServiceLocator().getProbandService().exportReimbursements(WebUtil.getAuthentication(), probandId, null, null, null);
-			return new DefaultStreamedContent(new ByteArrayInputStream(excel.getDocumentDatas()), excel.getContentType().getMimeType(), excel.getFileName());
+			return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(excel.getDocumentDatas())).contentType(excel.getContentType().getMimeType()).name(excel.getFileName()).build();
 		} catch (AuthenticationException e) {
 			WebUtil.publishException(e);
 			throw e;
@@ -199,8 +199,7 @@ public class MoneyTransferBean extends MoneyTransferBeanBase {
 		try {
 			ReimbursementsPDFVO reimbursementPdf = WebUtil.getServiceLocator().getTrialService()
 					.renderReimbursements(WebUtil.getAuthentication(), trialId, probandId, payOffPaymentMethod, false);
-			return new DefaultStreamedContent(new ByteArrayInputStream(reimbursementPdf.getDocumentDatas()), reimbursementPdf.getContentType().getMimeType(),
-					reimbursementPdf.getFileName());
+			return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(reimbursementPdf.getDocumentDatas())).contentType(reimbursementPdf.getContentType().getMimeType()).name(reimbursementPdf.getFileName()).build();
 		} catch (AuthenticationException e) {
 			WebUtil.publishException(e);
 			throw e;

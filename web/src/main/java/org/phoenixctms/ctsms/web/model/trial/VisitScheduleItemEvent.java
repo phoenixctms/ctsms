@@ -65,7 +65,7 @@ public class VisitScheduleItemEvent extends ScheduleEventBase<VisitScheduleItemI
 	}
 
 	@Override
-	public Date getEndDate() {
+	protected Date getStop() {
 		return DateUtil.sanitizeScheduleTimestamp(true, in.getStop());
 	}
 
@@ -74,7 +74,7 @@ public class VisitScheduleItemEvent extends ScheduleEventBase<VisitScheduleItemI
 	}
 
 	@Override
-	public Date getStartDate() {
+	protected Date getStart() {
 		return DateUtil.sanitizeScheduleTimestamp(true, in.getStart());
 	}
 

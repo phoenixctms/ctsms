@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>bank accounts</title>
 </h:head>
@@ -169,7 +169,6 @@
 									maxResults="#{autoCompleteMaxResultsBankName}"
 									queryDelay="#{autoCompleteQueryDelayBankName}"
 									dropdown="#{autoCompleteDropdownBankName}"
-									global="#{autoCompleteGlobalBankName}"
 									scrollHeight="#{autoCompleteScrollHeightBankName}"
 									completeMethod="#{bankAccountBean.completeBankName}">
 									<p:ajax listener="#{bankAccountBean.handleBankNameSelect}"
@@ -190,7 +189,7 @@
 								value="#{probandlabels.iban_label}" />
 							<h:panelGroup>
 								<p:inputMask id="iban" value="#{bankAccountBean.in.iban}"
-									required="false" placeHolder="_"
+									required="false" slotChar="_"
 									mask="#{applicationScopeBean.ibanMask}"
 									label="#{probandlabels.iban}" styleClass="ctsms-control" />
 								<p:tooltip rendered="#{enableTooltips}" for="iban">
@@ -210,7 +209,6 @@
 									maxResults="#{autoCompleteMaxResultsBic}"
 									queryDelay="#{autoCompleteQueryDelayBic}"
 									dropdown="#{autoCompleteDropdownBic}"
-									global="#{autoCompleteGlobalBic}"
 									scrollHeight="#{autoCompleteScrollHeightBic}"
 									completeMethod="#{bankAccountBean.completeBic}">
 									<p:ajax listener="#{bankAccountBean.handleBicSelect}"
@@ -251,7 +249,6 @@
 									maxResults="#{autoCompleteMaxResultsBankCodeNumber}"
 									queryDelay="#{autoCompleteQueryDelayBankCodeNumber}"
 									dropdown="#{autoCompleteDropdownBankCodeNumber}"
-									global="#{autoCompleteGlobalBankCodeNumber}"
 									scrollHeight="#{autoCompleteScrollHeightBankCodeNumber}"
 									completeMethod="#{bankAccountBean.completeBankCodeNumber}">
 									<p:ajax
@@ -289,42 +286,42 @@
 								<h:outputText styleClass="ctsms-toolbar-text"
 									value="#{bankAccountBean.created ? bankAccountBean.modifiedAnnotation : ''}" />
 							</p:toolbarGroup>
-							<p:separator />
+							<p:divider />
 							<p:toolbarGroup align="right">
 								<p:commandButton process="@this"
 									value="#{labels.reset_button_label}"
 									actionListener="#{bankAccountBean.reset}"
 									oncomplete="handleUpdateProbandTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-close" ajax="true" disabled="false"
+									icon="pi pi-times" ajax="true" disabled="false"
 									update="bankaccount_list,bankaccount_input" />
 								<p:commandButton process="@this,bankaccount_input" id="add"
 									value="#{labels.add_button_label}"
 									actionListener="#{bankAccountBean.add}"
 									oncomplete="handleUpdateProbandTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-plusthick" ajax="true"
+									icon="pi pi-plus" ajax="true"
 									disabled="#{!bankAccountBean.createable}"
 									update="bankaccount_list,bankaccount_input" />
 								<p:commandButton process="@this,bankaccount_input" id="update"
 									value="#{labels.update_button_label}"
 									actionListener="#{bankAccountBean.update}"
 									oncomplete="handleUpdateProbandTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-disk" ajax="true"
+									icon="pi pi-save" ajax="true"
 									disabled="#{!bankAccountBean.editable}"
 									update="bankaccount_list,bankaccount_input" />
 								<p:commandButton process="@this"
 									value="#{labels.delete_button_label}"
 									onclick="bankAccountDeleteConfirmation.show()"
 									disabled="#{!bankAccountBean.removable}"
-									icon="ui-icon ui-icon-trash" type="button" />
+									icon="pi pi-trash" type="button" />
 								<p:commandButton process="@this"
 									value="#{labels.load_button_label}"
 									actionListener="#{bankAccountBean.load}"
 									oncomplete="handleUpdateProbandTabTitles(xhr, status, args)"
-									icon="ui-icon-refresh" ajax="true"
+									icon="pi pi-refresh" ajax="true"
 									disabled="#{!bankAccountBean.created}"
 									update="bankaccount_list,bankaccount_input" />
 							</p:toolbarGroup>
-							<p:separator />
+							<p:divider />
 							<p:toolbarGroup align="right">
 								<ui:include src="../shared/toolbarAjaxStatus.xhtml" />
 							</p:toolbarGroup>
@@ -332,7 +329,7 @@
 					</h:panelGrid>
 				</p:panel>
 			</h:panelGrid>
-			<p:confirmDialog appendToBody="false" severity="alert"
+			<p:confirmDialog appendTo="@(body)" severity="alert"
 				widgetVar="bankAccountDeleteConfirmation">
 				<f:facet name="message">
 					<h:outputText

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:h="jakarta.faces.html"
 	xmlns:pe="http://primefaces.org/ui/extensions">
 <h:head>
 	<title>ecrf fields</title>
@@ -55,7 +55,7 @@
 							</h:panelGroup>
 							<p:commandButton type="button"
 								title="#{labels.open_table_columns_dialog_button_label}"
-								icon="ui-icon ui-icon-wrench"
+								icon="pi pi-wrench"
 								styleClass="ctsms-list-header-button"
 								onclick="ecrfFieldEcrfTableColumnsDialog.show()" />
 						</h:panelGrid>
@@ -109,7 +109,7 @@
 								<h:outputText value="#{ecrfFieldBean.ecrfFieldListHeader}" />
 								<p:commandButton type="button"
 									title="#{labels.open_table_columns_dialog_button_label}"
-									icon="ui-icon ui-icon-wrench"
+									icon="pi pi-wrench"
 									styleClass="ctsms-list-header-button"
 									onclick="ecrfFieldEcrfFieldTableColumnsDialog.show()" />
 							</h:panelGrid>
@@ -278,8 +278,8 @@
 							<h:outputText value="#{ecrfField.vo.ref}" />
 						</p:column>
 						<p:column sortBy="#{ecrfField.vo.section}"
-							filterBy="#{ecrfField.vo.section}"
-							filterOptions="#{ecrfFieldBean.filterSections}">
+							filterBy="#{ecrfField.vo.section}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{ecrfFieldBean.filterSections}" /></p:selectOneMenu></f:facet>
 							<f:facet name="header">
 								<h:outputText
 									value="#{triallabels.ecrffield_ecrffield_list_section_column}" />
@@ -330,7 +330,7 @@
 						<p:column rendered="#{ecrfFieldBean.inputVisible}"
 							style="width:32px;white-space:nowrap;">
 							<p:commandButton title="#{labels.rotate_positions_button_label}"
-								id="moveToTargetPosition" icon="ui-icon-arrowstop-1-e"
+								id="moveToTargetPosition" icon="pi pi-step-forward"
 								type="button"
 								rendered="#{ecrfField.psf.filters.containsKey('section')}"
 								onclick="moveEcrfFieldTo(prepareRemoteCommandParameters({#{applicationScopeBean.parameterName('ECRF_FIELD_ID')}:'#{ecrfField.vo.id}',#{applicationScopeBean.parameterName('TARGET_POSITION')}:ecrfFieldTargetPosition#{ecrfField.vo.id}.getValue() }));" />
@@ -346,10 +346,10 @@
 						<p:panel id="ecrffield_bulkadd" styleClass="ctsms-sidepanel">
 							<f:facet name="header">
 								<h:panelGroup>
-									<a href="#" class="ui-panel-titlebar-icon ui-corner-all ui-state-default ctsms-sidepanel-toggler"
+									<a href="#" class="p-panel-titlebar-icon p-corner-all p-state-default ctsms-sidepanel-toggler"
 										title="#{labels.bulk_creation_label}"><span
-										class="ui-icon ui-icon-triangle-1-w ctsms-sidepanel-collapse-icon">&#160;</span><span
-										class="ui-icon ui-icon-triangle-1-e ctsms-sidepanel-expand-icon">&#160;</span></a>
+										class="pi pi-caret-left ctsms-sidepanel-collapse-icon">&#160;</span><span
+										class="pi pi-caret-right ctsms-sidepanel-expand-icon">&#160;</span></a>
 									<h:outputText value="#{labels.bulk_creation_label}" />
 								</h:panelGroup>
 							</f:facet>
@@ -362,19 +362,19 @@
 										value="#{ecrfFieldBean.inputFieldMultiPicker.count} #{triallabels.ecrffield_input_fields_picked_label}" />
 									<p:commandButton
 										title="#{labels.multipick_input_field_button_label}"
-										icon="ui-icon ui-icon-cart" type="button"
+										icon="pi pi-shopping-cart" type="button"
 										onclick="openInputFieldMultiPicker(':tabView:ecrffield_form:lastPickedInputFieldIds','ecrfFieldAddInputFieldIDs')" />
 									<p:commandButton process="@this"
 										title="#{labels.multipick_clear_all_button_label}"
 										actionListener="#{ecrfFieldBean.inputFieldMultiPicker.clear}"
-										icon="ui-icon ui-icon-close" ajax="true"
+										icon="pi pi-times" ajax="true"
 										disabled="#{!ecrfFieldBean.inputFieldMultiPicker.isEnabled}"
 										update="ecrffield_bulkadd" />
 									<h:inputHidden id="lastPickedInputFieldIds" required="false"
 										value="#{ecrfFieldBean.inputFieldMultiPicker.ids}">
 									</h:inputHidden>
 								</h:panelGrid>
-								<p:dataList type="#{multiPickerDataListsType}"
+								<p:dataView
 									rows="#{multiPickerDataListsRows}"
 									paginator="#{multiPickerDataListsPaginator}"
 									paginatorTemplate="#{multiPickerDataListsPaginatorTemplate}"
@@ -384,39 +384,40 @@
 									paginatorAlwaysVisible="#{multiPickerDataListsPaginatorAlwaysVisible}"
 									id="input_field_selection" var="inputField"
 									styleClass="ctsms-ecrffield-inputfieldpicker-list"
-									value="#{ecrfFieldBean.inputFieldMultiPicker.selection}">
-									<f:facet name="description">
+									value="#{ecrfFieldBean.inputFieldMultiPicker.selection}"
+									layout="list"><p:dataViewListItem>
+									<h:panelGroup layout="block" styleClass="ctsms-datalist-description">
 										<h:outputText value="" />
-									</f:facet>
-									<p:column>
+									</h:panelGroup>
+									<h:panelGroup styleClass="ctsms-datalist-column">
 										<h:outputText value="#{inputField.rowPosition}." />
-									</p:column>
-									<p:column>
+									</h:panelGroup>
+									<h:panelGroup styleClass="ctsms-datalist-column">
 										<h:outputText value=" " />
-									</p:column>
-									<p:column style="width:32px;">
+									</h:panelGroup>
+									<h:panelGroup styleClass="ctsms-datalist-column" style="width:32px;">
 										<p:commandButton type="button"
 											title="#{labels.open_input_field_button_label}"
-											icon="ui-icon ui-icon-extlink"
+											icon="pi pi-external-link"
 											onclick="openInputField(#{inputField.vo.id})" />
-									</p:column>
-									<p:column style="width:32px;">
+									</h:panelGroup>
+									<h:panelGroup styleClass="ctsms-datalist-column" style="width:32px;">
 										<p:commandButton process="@this"
 											title="#{labels.multipick_clear_button_label}"
 											actionListener="#{ecrfFieldBean.inputFieldMultiPicker.removeId(inputField.vo.id)}"
-											icon="ui-icon ui-icon-close"
+											icon="pi pi-times"
 											update=":tabView:ecrffield_form:ecrffield_bulkadd" />
-									</p:column>
-									<p:column>
+									</h:panelGroup>
+									<h:panelGroup styleClass="ctsms-datalist-column">
 										<h:outputText value=" " />
-									</p:column>
-									<p:column>
+									</h:panelGroup>
+									<h:panelGroup styleClass="ctsms-datalist-column">
 										<h:outputText
 										    styleClass="#{inputField.vo.deferredDelete ? 'ctsms-strikethrough' : ''}"
 											value="#{applicationScopeBean.escapeHtml(inputField.vo.name)}"
 											escape="false" />
-									</p:column>
-								</p:dataList>
+									</h:panelGroup>
+								</p:dataViewListItem></p:dataView>
 								<h:panelGrid columns="3" cellpadding="2"
 									columnClasses="ctsms-label-for-column,ctsms-input-column,ctsms-message-for-column">
 									<h:outputLabel for="bulkAddEcrfFieldSection"
@@ -430,7 +431,6 @@
 											maxResults="#{autoCompleteMaxResultsCategory}"
 											queryDelay="#{autoCompleteQueryDelayCategory}"
 											dropdown="#{autoCompleteDropdownCategory}"
-											global="#{autoCompleteGlobalCategory}"
 											scrollHeight="#{autoCompleteScrollHeightCategory}"
 											completeMethod="#{ecrfFieldBean.completeBulkAddSection}">
 											<p:ajax
@@ -520,7 +520,7 @@
 											id="bulkAdd" value="#{labels.add_button_label}"
 											actionListener="#{ecrfFieldBean.addBulk}"
 											oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
-											icon="ui-icon ui-icon-plusthick" ajax="true"
+											icon="pi pi-plus" ajax="true"
 											disabled="#{!ecrfFieldBean.inputFieldBulkCreateable}"
 											update="ecrffield_list,ecrffield_bulkadd" />
 									</p:toolbarGroup>
@@ -531,10 +531,10 @@
 							id="ecrffield_updatesections">
 							<f:facet name="header">
 								<h:panelGroup>
-									<a href="#" class="ui-panel-titlebar-icon ui-corner-all ui-state-default ctsms-sidepanel-toggler"
+									<a href="#" class="p-panel-titlebar-icon p-corner-all p-state-default ctsms-sidepanel-toggler"
 										title="#{triallabels.update_ecrf_sections_label}"><span
-										class="ui-icon ui-icon-triangle-1-w ctsms-sidepanel-collapse-icon">&#160;</span><span
-										class="ui-icon ui-icon-triangle-1-e ctsms-sidepanel-expand-icon">&#160;</span></a>
+										class="pi pi-caret-left ctsms-sidepanel-collapse-icon">&#160;</span><span
+										class="pi pi-caret-right ctsms-sidepanel-expand-icon">&#160;</span></a>
 									<h:outputText value="#{triallabels.update_ecrf_sections_label}" />
 								</h:panelGroup>
 							</f:facet>
@@ -577,7 +577,6 @@
 											maxResults="#{autoCompleteMaxResultsCategory}"
 											queryDelay="#{autoCompleteQueryDelayCategory}"
 											dropdown="#{autoCompleteDropdownCategory}"
-											global="#{autoCompleteGlobalCategory}"
 											scrollHeight="#{autoCompleteScrollHeightCategory}"
 											completeMethod="#{ecrfFieldBean.completeNewSection}">
 											<p:ajax listener="#{ecrfFieldBean.handleNewSectionSelect}"
@@ -618,7 +617,7 @@
 											id="bulkUpdateSections" value="#{labels.update_button_label}"
 											actionListener="#{ecrfFieldBean.updateSections}"
 											oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
-											icon="ui-icon ui-icon-disk" ajax="true"
+											icon="pi pi-save" ajax="true"
 											disabled="#{!ecrfFieldBean.updateSectionsEditable}"
 											update="ecrffield_list,ecrffield_updatesections,ecrffield_input" />
 									</p:toolbarGroup>
@@ -647,7 +646,6 @@
 										maxResults="#{autoCompleteMaxResultsCategory}"
 										queryDelay="#{autoCompleteQueryDelayCategory}"
 										dropdown="#{autoCompleteDropdownCategory}"
-										global="#{autoCompleteGlobalCategory}"
 										scrollHeight="#{autoCompleteScrollHeightCategory}"
 										completeMethod="#{ecrfFieldBean.completeSection}">
 										<p:ajax listener="#{ecrfFieldBean.handleSectionSelect}"
@@ -672,20 +670,20 @@
 										<p:commandButton id="ecrfFieldInputFieldName"
 											value="#{applicationScopeBean.clipStringPicker(ecrfFieldBean.fieldName)}"
 											title="#{triallabels.ecrffield_input_field_tooltip}#{labels.open_input_field_button_label}"
-											styleClass="ctsms-picker" icon="ui-icon ui-icon-extlink"
+											styleClass="ctsms-picker" icon="pi pi-external-link"
 											type="button"
 											onclick="openPickedInputField(':tabView:ecrffield_form:ecrfFieldInputField')" />
 									</h:panelGroup>
 									<p:commandButton
 										title="#{labels.pick_input_field_button_label}"
-										icon="ui-icon ui-icon-search" type="button"
+										icon="pi pi-search" type="button"
 										onclick="openInputFieldPickerAjax(':tabView:ecrffield_form:ecrfFieldInputField',':tabView:ecrffield_form:ecrfFieldInputFieldName')" />
 									<p:commandButton
 										title="#{labels.clear_input_field_button_label}"
-										icon="ui-icon ui-icon-close" type="button"
+										icon="pi pi-times" type="button"
 										onclick="clearIDAjax(':tabView:ecrffield_form:ecrfFieldInputField',':tabView:ecrffield_form:ecrfFieldInputFieldName','#{applicationScopeBean.noInputFieldPickedMessage}')" />
 									<p:commandButton title="#{messages.create_new_input_field}"
-										icon="ui-icon ui-icon-plusthick" type="button"
+										icon="pi pi-plus" type="button"
 										onclick="openNewInputField()" />
 								</h:panelGrid>
 								<p:message for="ecrfFieldInputField" />
@@ -858,7 +856,7 @@
 									<p:commandButton process="@this"
 										title="#{triallabels.generate_ref_button_label}"
 										actionListener="#{ecrfFieldBean.generateRef}"
-										icon="ui-icon ui-icon-gear" ajax="true"
+										icon="pi pi-cog" ajax="true"
 										disabled="#{!ecrfFieldBean.createable and !ecrfFieldBean.editable}" update="ecrfFieldRef" />
 								</h:panelGrid>									
 								<p:message for="ecrfFieldRef" />
@@ -923,27 +921,27 @@
 									<h:outputText styleClass="ctsms-toolbar-text"
 										value="#{ecrfFieldBean.created ? ecrfFieldBean.modifiedAnnotation : ''}" />
 								</p:toolbarGroup>
-								<p:separator />
+								<p:divider />
 								<p:toolbarGroup align="right">
 									<p:commandButton process="@this"
 										value="#{labels.reset_button_label}"
 										actionListener="#{ecrfFieldBean.reset}"
 										oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
-										icon="ui-icon ui-icon-close" ajax="true"
+										icon="pi pi-times" ajax="true"
 										disabled="#{!ecrfFieldBean.inputVisible}"
 										update="ecrffield_list,ecrffield_updatesections,ecrffield_input" />
 									<p:commandButton process="@this,ecrffield_input" id="add"
 										value="#{labels.add_button_label}"
 										actionListener="#{ecrfFieldBean.add}"
 										oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
-										icon="ui-icon ui-icon-plusthick" ajax="true"
+										icon="pi pi-plus" ajax="true"
 										disabled="#{!ecrfFieldBean.createable}"
 										update="ecrffield_list,ecrffield_updatesections,ecrffield_input" />
 									<p:commandButton process="@this,ecrffield_input" id="update"
 										value="#{labels.update_button_label}"
 										actionListener="#{ecrfFieldBean.update}"
 										oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
-										icon="ui-icon ui-icon-disk" ajax="true"
+										icon="pi pi-save" ajax="true"
 										disabled="#{!ecrfFieldBean.editable}"
 										update="ecrffield_list,ecrffield_updatesections,ecrffield_input" />
 									<p:commandButton process="@this"
@@ -951,23 +949,23 @@
 										title="#{labels.normalize_positions_button_title}"
 										actionListener="#{ecrfFieldBean.normalizePositions}"
 										oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
-										icon="ui-icon ui-icon-link" ajax="true"
+										icon="pi pi-link" ajax="true"
 										disabled="#{!ecrfFieldBean.editable}"
 										update="ecrffield_list,ecrffield_updatesections,ecrffield_input" />
 									<p:commandButton process="@this"
 										value="#{labels.delete_button_label}"
 										onclick="if('ecrfFieldDeleteReason' in window){ecrfFieldDeleteReason.setValue(#{applicationScopeBean.quoteJsString(ecrfFieldBean.deferredDeleteReason)});}ecrfFieldDeleteConfirmation.show()"
 										disabled="#{!ecrfFieldBean.removable}"
-										icon="ui-icon ui-icon-trash" type="button" />
+										icon="pi pi-trash" type="button" />
 									<p:commandButton process="@this"
 										value="#{labels.load_button_label}"
 										actionListener="#{ecrfFieldBean.load}"
 										oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
-										icon="ui-icon-refresh" ajax="true"
+										icon="pi pi-refresh" ajax="true"
 										disabled="#{!ecrfFieldBean.created}"
 										update="ecrffield_list,ecrffield_updatesections,ecrffield_input" />
 								</p:toolbarGroup>
-								<p:separator />
+								<p:divider />
 								<p:toolbarGroup align="right">
 									<ui:include src="../shared/toolbarAjaxStatus.xhtml" />
 								</p:toolbarGroup>
@@ -976,7 +974,7 @@
 					</p:panel>
 				</h:panelGrid>
 			</h:panelGrid>
-			<p:confirmDialog appendToBody="false" severity="alert" width="500"
+			<p:confirmDialog appendTo="@(body)" severity="alert" width="500"
 				widgetVar="ecrfFieldDeleteConfirmation">
 				<f:facet name="message">
 					<h:outputText

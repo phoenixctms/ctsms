@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html
 	xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>duty roster turn input</title>
 </h:head>
@@ -28,18 +28,18 @@
 					value="#{applicationScopeBean.clipStringPicker(dutyRosterTurnBean.trialName)}"
 					title="#{stafflabels.duty_roster_turn_input_trial_tooltip}#{labels.open_trial_button_label}"
 					styleClass="ctsms-picker"
-					icon="ui-icon ui-icon-extlink"
+					icon="pi pi-external-link"
 					type="button"
 					onclick="openPickedTrial('#{namingContainer}:trial')" />
 			</h:panelGroup>
 			<p:commandButton
 				title="#{labels.pick_trial_button_label}"
-				icon="ui-icon ui-icon-search"
+				icon="pi pi-search"
 				type="button"
 				onclick="openTrialPickerAjaxUpdate('#{namingContainer}:trial','#{namingContainer}:trialName','#{namingContainer}:dutyrosterturnvisitscheduleitem')" />
 			<p:commandButton
 				title="#{labels.clear_trial_button_label}"
-				icon="ui-icon ui-icon-close"
+				icon="pi pi-times"
 				type="button"
 				onclick="clearIDAjaxUpdate('#{namingContainer}:trial','#{namingContainer}:trialName','#{applicationScopeBean.noTrialPickedMessage}','#{namingContainer}:dutyrosterturnvisitscheduleitem')" />
 		</h:panelGrid>

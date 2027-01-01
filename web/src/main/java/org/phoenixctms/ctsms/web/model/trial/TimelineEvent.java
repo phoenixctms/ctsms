@@ -61,8 +61,8 @@ public class TimelineEvent extends ScheduleEventBase<TimelineEventInVO> {
 	}
 
 	@Override
-	public Date getEndDate() {
-		return in.getStop() == null ? getStartDate() : DateUtil.sanitizeScheduleDate(true, in.getStop());
+	protected Date getStop() {
+		return in.getStop() == null ? getStart() : DateUtil.sanitizeScheduleDate(true, in.getStop());
 	}
 
 	public TimelineEventOutVO getOut() {
@@ -70,7 +70,7 @@ public class TimelineEvent extends ScheduleEventBase<TimelineEventInVO> {
 	}
 
 	@Override
-	public Date getStartDate() {
+	protected Date getStart() {
 		return DateUtil.sanitizeScheduleDate(true, in.getStart());
 	}
 

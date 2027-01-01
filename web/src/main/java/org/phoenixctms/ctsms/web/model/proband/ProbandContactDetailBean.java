@@ -2,11 +2,11 @@ package org.phoenixctms.ctsms.web.model.proband;
 
 import java.util.ArrayList;
 
-import javax.annotation.PostConstruct;
-import javax.faces.application.FacesMessage;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
-import javax.faces.model.SelectItem;
+import jakarta.annotation.PostConstruct;
+import jakarta.faces.application.FacesMessage;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.ViewScoped;
+import jakarta.faces.model.SelectItem;
 
 import org.phoenixctms.ctsms.enumeration.JournalModule;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
@@ -28,9 +28,9 @@ import org.phoenixctms.ctsms.web.util.SettingCodes;
 import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.context.RequestContext;
+import org.primefaces.PrimeFaces;
 
-@ManagedBean
+@Named
 @ViewScoped
 public class ProbandContactDetailBean extends ManagedBeanBase {
 
@@ -100,7 +100,7 @@ public class ProbandContactDetailBean extends ManagedBeanBase {
 
 	@Override
 	protected void appendRequestContextCallbackArgs(boolean operationSuccess) {
-		RequestContext requestContext = WebUtil.appendRequestContextCallbackTabTitleArgs(null, JSValues.AJAX_PROBAND_CONTACT_DETAIL_TAB_TITLE_BASE64,
+		PrimeFaces requestContext = WebUtil.appendRequestContextCallbackTabTitleArgs(null, JSValues.AJAX_PROBAND_CONTACT_DETAIL_TAB_TITLE_BASE64,
 				JSValues.AJAX_PROBAND_CONTACT_DETAIL_VALUE_COUNT, MessageCodes.PROBAND_CONTACT_DETAILS_TAB_TITLE, MessageCodes.PROBAND_CONTACT_DETAILS_TAB_TITLE_WITH_COUNT,
 				new Long(contactDetailValueModel.getRowCount()));
 		if (operationSuccess && in.getProbandId() != null) {
@@ -194,12 +194,12 @@ public class ProbandContactDetailBean extends ManagedBeanBase {
 
 	public void handleTypeChange() {
 		loadSelectedType();
-		RequestContext requestContext = RequestContext.getCurrentInstance();
+		PrimeFaces requestContext = PrimeFaces.current();
 		if (requestContext != null && contactDetailType != null) {
-			requestContext.addCallbackParam(JSValues.AJAX_CONTACT_DETAIL_TYPE_EMAIL.toString(), contactDetailType.getEmail());
-			requestContext.addCallbackParam(JSValues.AJAX_CONTACT_DETAIL_TYPE_PHONE.toString(), contactDetailType.getPhone());
-			requestContext.addCallbackParam(JSValues.AJAX_CONTACT_DETAIL_NA.toString(), in.getNa());
-			requestContext.addCallbackParam(JSValues.AJAX_CONTACT_DETAIL_TYPE_NOTIFY_PRESET.toString(), contactDetailType.getNotifyPreset());
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_CONTACT_DETAIL_TYPE_EMAIL.toString(), contactDetailType.getEmail());
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_CONTACT_DETAIL_TYPE_PHONE.toString(), contactDetailType.getPhone());
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_CONTACT_DETAIL_NA.toString(), in.getNa());
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_CONTACT_DETAIL_TYPE_NOTIFY_PRESET.toString(), contactDetailType.getNotifyPreset());
 		}
 	}
 

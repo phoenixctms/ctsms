@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>proband status entries</title>
 </h:head>
@@ -232,18 +232,20 @@
 							<h:outputLabel for="statusstart"
 								value="#{probandlabels.proband_status_start_label}" />
 							<h:panelGroup>
-								<p:calendar id="statusstart"
+								<p:datePicker id="statusstart"
 									value="#{probandStatusBean.in.start}" required="true"
 									label="#{probandlabels.proband_status_start}"
 									pattern="#{sessionScopeBean.inputDateTimePattern}"
 									yearRange="#{applicationScopeBean.calendarYearRange}"
-									showWeek="true" navigator="true"
+									showWeek="true" monthNavigator="true"
 									locale="#{sessionScopeBean.locale}"
-									styleClass="ctsms-calendar-datetime">
+									styleClass="ctsms-calendar-datetime"
+									showTime="true"
+									yearNavigator="true">
 									<f:converter converterId="ctsms.DateTime" />
 									<f:attribute name="timeZone"
 										value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
-								</p:calendar>
+								</p:datePicker>
 								<p:tooltip rendered="#{enableTooltips}" for="statusstart">
 									<h:outputText
 										value="#{probandlabels.proband_status_start_tooltip}"
@@ -254,17 +256,19 @@
 							<h:outputLabel for="statusstop"
 								value="#{probandlabels.proband_status_stop_label}" />
 							<h:panelGroup>
-								<p:calendar id="statusstop" value="#{probandStatusBean.in.stop}"
+								<p:datePicker id="statusstop" value="#{probandStatusBean.in.stop}"
 									required="false" label="#{probandlabels.proband_status_stop}"
 									pattern="#{sessionScopeBean.inputDateTimePattern}"
 									yearRange="#{applicationScopeBean.calendarYearRange}"
-									showWeek="true" navigator="true"
+									showWeek="true" monthNavigator="true"
 									locale="#{sessionScopeBean.locale}"
-									styleClass="ctsms-calendar-datetime">
+									styleClass="ctsms-calendar-datetime"
+									showTime="true"
+									yearNavigator="true">
 									<f:converter converterId="ctsms.DateTime" />
 									<f:attribute name="timeZone"
 										value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
-								</p:calendar>
+								</p:datePicker>
 								<p:tooltip rendered="#{enableTooltips}" for="statusstop">
 									<h:outputText
 										value="#{probandlabels.proband_status_stop_tooltip}"
@@ -300,44 +304,44 @@
 								<h:outputText styleClass="ctsms-toolbar-text"
 									value="#{probandStatusBean.created ? probandStatusBean.modifiedAnnotation : ''}" />
 							</p:toolbarGroup>
-							<p:separator />
+							<p:divider />
 							<p:toolbarGroup align="right">
 								<p:commandButton process="@this"
 									value="#{labels.reset_button_label}"
 									actionListener="#{probandStatusBean.reset}"
 									oncomplete="handleUpdateProbandTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-close" ajax="true" disabled="false"
+									icon="pi pi-times" ajax="true" disabled="false"
 									update="probandstatus_list,probandstatus_input" />
 								<p:commandButton process="@this,probandstatus_input" id="add"
 									value="#{labels.add_button_label}"
 									actionListener="#{probandStatusBean.add}"
 									oncomplete="handleUpdateProbandTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-plusthick" ajax="true"
+									icon="pi pi-plus" ajax="true"
 									disabled="#{!probandStatusBean.createable}"
 									update="probandstatus_list,probandstatus_input" />
 								<p:commandButton process="@this,probandstatus_input" id="update"
 									value="#{labels.update_button_label}"
 									actionListener="#{probandStatusBean.update}"
 									oncomplete="handleUpdateProbandTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-disk" ajax="true"
+									icon="pi pi-save" ajax="true"
 									disabled="#{!probandStatusBean.editable}"
 									update="probandstatus_list,probandstatus_input" />
 								<p:commandButton process="@this"
 									value="#{labels.delete_button_label}"
 									actionListener="#{probandStatusBean.delete}"
 									oncomplete="handleUpdateProbandTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-trash" ajax="true"
+									icon="pi pi-trash" ajax="true"
 									disabled="#{!probandStatusBean.removable}"
 									update="probandstatus_list,probandstatus_input" />
 								<p:commandButton process="@this"
 									value="#{labels.load_button_label}"
 									actionListener="#{probandStatusBean.load}"
 									oncomplete="handleUpdateProbandTabTitles(xhr, status, args)"
-									icon="ui-icon-refresh" ajax="true"
+									icon="pi pi-refresh" ajax="true"
 									disabled="#{!probandStatusBean.created}"
 									update="probandstatus_list,probandstatus_input" />
 							</p:toolbarGroup>
-							<p:separator />
+							<p:divider />
 							<p:toolbarGroup align="right">
 								<ui:include src="../shared/toolbarAjaxStatus.xhtml" />
 							</p:toolbarGroup>

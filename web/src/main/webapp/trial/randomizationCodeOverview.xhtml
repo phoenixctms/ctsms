@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>randomization code overview</title>
 </h:head>
@@ -36,15 +36,15 @@
 									<p:commandButton id="trial_filterName"
 										value="#{applicationScopeBean.clipStringPicker(randomizationCodeOverviewBean.randomizationListCodeModel.trialName)}"
 										title="#{triallabels.randomizationcode_overview_trial_filter_tooltip}#{labels.open_trial_button_label}"
-										styleClass="ctsms-picker" icon="ui-icon ui-icon-extlink"
+										styleClass="ctsms-picker" icon="pi pi-external-link"
 										type="button"
 										onclick="openPickedTrial(':randomizationcodeoverview_form:trial_filter')" />
 								</h:panelGroup>
 								<p:commandButton title="#{labels.pick_trial_button_label}"
-									icon="ui-icon ui-icon-search" type="button"
+									icon="pi pi-search" type="button"
 									onclick="openTrialPicker(':randomizationcodeoverview_form:trial_filter',':randomizationcodeoverview_form:trial_filterName','changeTrial')" />
 								<p:commandButton title="#{labels.clear_trial_button_label}"
-									icon="ui-icon ui-icon-close" type="button"
+									icon="pi pi-times" type="button"
 									onclick="clearID(':randomizationcodeoverview_form:trial_filter',':randomizationcodeoverview_form:trial_filterName','#{applicationScopeBean.noTrialPickedMessage}','changeTrial')" />
 							</h:panelGrid>
 							<p:message for="trial_filter" />
@@ -80,7 +80,7 @@
 									<p:commandButton process="@this"
 										actionListener="#{randomizationCodeOverviewBean.load}"
 										title="#{labels.update_datatable_button_title}"
-										icon="ui-icon-refresh" styleClass="ctsms-list-header-button"
+										icon="pi pi-refresh" styleClass="ctsms-list-header-button"
 										ajax="true"
 										update=":randomizationcodeoverview_form:randomizationlistcodes_list_wrapper" />
 								</h:panelGrid>
@@ -118,17 +118,17 @@
 							<p:column style="width:96px;white-space:nowrap;">
 								<p:commandButton type="button"
 									title="#{labels.open_trial_button_label}"
-									icon="ui-icon ui-icon-extlink"
+									icon="pi pi-external-link"
 									onclick="openTrial(#{randomizationCodeOverviewBean.getTrial(randomizationListCode.vo).id})" />
 								<p:commandButton type="button"
 									disabled="#{empty randomizationListCode.vo.listEntry}"
 									title="#{labels.open_proband_button_label}"
-									icon="ui-icon ui-icon-extlink"
+									icon="pi pi-external-link"
 									onclick="openProband(#{randomizationListCode.vo.listEntry.proband.id})" />
 								<p:commandButton type="button"
 									disabled="#{empty randomizationListCode.vo.listEntry}"
 									title="#{triallabels.code_break_button_label}"
-									icon="ui-icon ui-icon-unlocked"
+									icon="pi pi-lock-open"
 									onclick="openCodeBreak(prepareRemoteCommandParameters({#{applicationScopeBean.parameterName('PROBAND_LIST_ENTRY_ID')}:'#{randomizationListCode.vo.listEntry.id}'}));" />
 							</p:column>
 						</p:dataTable>

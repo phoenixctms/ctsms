@@ -32,20 +32,20 @@ import java.util.Set;
 import java.util.TimeZone;
 import java.util.regex.Pattern;
 
-import javax.faces.FacesException;
-import javax.faces.application.FacesMessage;
-import javax.faces.component.UIComponent;
-import javax.faces.context.FacesContext;
-import javax.faces.convert.Converter;
-import javax.faces.event.ActionEvent;
-import javax.faces.event.ExceptionQueuedEvent;
-import javax.faces.event.ExceptionQueuedEventContext;
-import javax.faces.event.MethodExpressionActionListener;
-import javax.faces.model.SelectItem;
-import javax.servlet.http.Cookie;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
+import jakarta.faces.FacesException;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.component.UIComponent;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.convert.Converter;
+import jakarta.faces.event.ActionEvent;
+import jakarta.faces.event.ExceptionQueuedEvent;
+import jakarta.faces.event.ExceptionQueuedEventContext;
+import jakarta.faces.event.MethodExpressionActionListener;
+import jakarta.faces.model.SelectItem;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
 import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
@@ -77,7 +77,7 @@ import org.phoenixctms.ctsms.vo.LightInputFieldUnitOutVO;
 import org.phoenixctms.ctsms.web.model.ApplicationScopeBean;
 import org.phoenixctms.ctsms.web.model.SessionScopeBean;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
-import org.primefaces.context.RequestContext;
+import org.primefaces.PrimeFaces;
 import org.primefaces.model.DefaultStreamedContent;
 import org.primefaces.model.StreamedContent;
 
@@ -193,16 +193,16 @@ public final class WebUtil {
 		}
 	}
 
-	public static RequestContext appendRequestContextCallbackTabTitleArgs(RequestContext context,
+	public static PrimeFaces appendRequestContextCallbackTabTitleArgs(PrimeFaces context,
 			JSValues tabTitleBase64Arg,
 			JSValues countJsVar,
 			String tabTitleMsgCode,
 			String tabTitleWithCountMsgCode,
 			Object count, Object... args) {
-		RequestContext requestContext = context == null ? RequestContext.getCurrentInstance() : context;
+		PrimeFaces requestContext = context == null ? PrimeFaces.current() : context;
 		if (requestContext != null) {
-			requestContext.addCallbackParam(tabTitleBase64Arg.toString(), JsUtil.encodeBase64(getTabTitleString(tabTitleMsgCode, tabTitleWithCountMsgCode, count, args), false));
-			requestContext.addCallbackParam(countJsVar.toString(), count != null ? count : -1l);
+			requestContext.ajax().addCallbackParam(tabTitleBase64Arg.toString(), JsUtil.encodeBase64(getTabTitleString(tabTitleMsgCode, tabTitleWithCountMsgCode, count, args), false));
+			requestContext.ajax().addCallbackParam(countJsVar.toString(), count != null ? count : -1l);
 		}
 		return requestContext;
 	}
@@ -211,21 +211,21 @@ public final class WebUtil {
 	 * Push RestApi JWT as a PrimeFaces callback param.
 	 * Keep-alive / general AJAX: skew renew, or always re-issue when rest_api_jwt_reissue_on_ajax (Signup json_response).
 	 */
-	public static void appendRestApiJwtCallbackParam(RequestContext context) {
+	public static void appendRestApiJwtCallbackParam(PrimeFaces context) {
 		appendRestApiJwtCallbackParam(context, false);
 	}
 
 	/**
 	 * @param forFieldInit when true (FieldCalculation handleInit), always re-issue; when false, AJAX policy via getRestApiJwt.
 	 */
-	public static void appendRestApiJwtCallbackParam(RequestContext context, boolean forFieldInit) {
-		RequestContext requestContext = context == null ? RequestContext.getCurrentInstance() : context;
+	public static void appendRestApiJwtCallbackParam(PrimeFaces context, boolean forFieldInit) {
+		PrimeFaces requestContext = context == null ? PrimeFaces.current() : context;
 		if (requestContext == null) {
 			return;
 		}
 		String restApiJwt = forFieldInit ? reissueRestApiJwt() : getRestApiJwt();
 		if (restApiJwt != null) {
-			requestContext.addCallbackParam(JSValues.AJAX_REST_API_JWT.toString(), restApiJwt);
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_REST_API_JWT.toString(), restApiJwt);
 		}
 	}
 
@@ -1841,7 +1841,7 @@ public final class WebUtil {
 		if (staffId != null) {
 			try {
 				CvPDFVO cv = getServiceLocator().getStaffService().renderCvPDF(getAuthentication(), staffId);
-				return new DefaultStreamedContent(new ByteArrayInputStream(cv.getDocumentDatas()), cv.getContentType().getMimeType(), cv.getFileName());
+				return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(cv.getDocumentDatas())).contentType(cv.getContentType().getMimeType()).name(cv.getFileName()).build();
 			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
 				throw e;
 			} catch (AuthenticationException e) {
@@ -3575,8 +3575,7 @@ public final class WebUtil {
 		if (probandId != null) {
 			try {
 				ProbandLetterPDFVO probandLetter = getServiceLocator().getProbandService().renderProbandLettersPDF(getAuthentication(), probandId);
-				return new DefaultStreamedContent(new ByteArrayInputStream(probandLetter.getDocumentDatas()), probandLetter.getContentType().getMimeType(),
-						probandLetter.getFileName());
+				return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(probandLetter.getDocumentDatas())).contentType(probandLetter.getContentType().getMimeType()).name(probandLetter.getFileName()).build();
 			} catch (AuthenticationException e) {
 				publishException(e);
 				throw e;
@@ -3600,8 +3599,7 @@ public final class WebUtil {
 			try {
 				TrainingRecordPDFVO trainingRecord = getServiceLocator().getStaffService().renderTrialTrainingRecordPDF(getAuthentication(), staffId,
 						trialIds, appendCertificates);
-				return new DefaultStreamedContent(new ByteArrayInputStream(trainingRecord.getDocumentDatas()), trainingRecord.getContentType().getMimeType(),
-						trainingRecord.getFileName());
+				return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(trainingRecord.getDocumentDatas())).contentType(trainingRecord.getContentType().getMimeType()).name(trainingRecord.getFileName()).build();
 			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
 				throw e;
 			} catch (AuthenticationException e) {
@@ -5686,9 +5684,9 @@ public final class WebUtil {
 	}
 
 	public static void setAjaxCancelFlag(boolean value) {
-		RequestContext requestContext = RequestContext.getCurrentInstance();
+		PrimeFaces requestContext = PrimeFaces.current();
 		if (requestContext != null) {
-			requestContext.addCallbackParam(JSValues.AJAX_CANCEL.toString(), value);
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_CANCEL.toString(), value);
 		}
 	}
 

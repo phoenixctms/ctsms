@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <faces-config
-	xmlns="http://java.sun.com/xml/ns/javaee"
+	xmlns="https://jakarta.ee/xml/ns/jakartaee"
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-	xsi:schemaLocation="http://java.sun.com/xml/ns/javaee
-          http://java.sun.com/xml/ns/javaee/web-facesconfig_2_1.xsd"
-	version="2.1">
+	xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee
+          https://jakarta.ee/xml/ns/jakartaee/web-facesconfig_4_0.xsd"
+	version="4.0">
 	<!-- Settings for application -->
 	<application>
 		<locale-config>
@@ -69,17 +69,21 @@
 			<var>windows</var>
 		</resource-bundle>
 		<default-validators>
-			<validator-id>javax.faces.Bean</validator-id>
-			<validator-id>javax.faces.Required</validator-id>
+			<validator-id>jakarta.faces.Bean</validator-id>
+			<validator-id>jakarta.faces.Required</validator-id>
 		</default-validators>
+		<system-event-listener>
+			<system-event-listener-class>org.phoenixctms.ctsms.web.scope.EagerBeans</system-event-listener-class>
+			<system-event-class>jakarta.faces.event.PostConstructApplicationEvent</system-event-class>
+		</system-event-listener>
 		<resource-handler>org.phoenixctms.ctsms.web.ResourceHandlerWrapper</resource-handler>
 	</application>
 	<validator>
-		<validator-id>javax.faces.Bean</validator-id>
+		<validator-id>jakarta.faces.Bean</validator-id>
 		<validator-class>org.phoenixctms.ctsms.web.SkipBeanValidator</validator-class>
 	</validator>
 	<validator>
-		<validator-id>javax.faces.Required</validator-id>
+		<validator-id>jakarta.faces.Required</validator-id>
 		<validator-class>org.phoenixctms.ctsms.web.SkipRequiredValidator</validator-class>
 	</validator>
 	<lifecycle>
@@ -91,35 +95,21 @@
 	</factory>
 	<render-kit>
 		<renderer>
-			<component-family>javax.faces.Form</component-family>
-			<renderer-type>javax.faces.Form</renderer-type>
+			<component-family>jakarta.faces.Form</component-family>
+			<renderer-type>jakarta.faces.Form</renderer-type>
 			<renderer-class>org.phoenixctms.ctsms.web.CsrfFormRenderer</renderer-class>
 		</renderer>
 	</render-kit>
 	<render-kit>
 		<renderer>
 			<component-family>org.primefaces.component</component-family>
-			<renderer-type>org.primefaces.component.DataTableRenderer</renderer-type>
-			<renderer-class>org.phoenixctms.ctsms.web.component.datatable.DataTableRenderer</renderer-class>
-		</renderer>
-	</render-kit>
-	<render-kit>
-		<renderer>
-			<component-family>org.primefaces.component</component-family>
-			<renderer-type>org.primefaces.component.DataGridRenderer</renderer-type>
+			<renderer-type>org.primefaces.component.DataViewRenderer</renderer-type>
 			<renderer-class>org.phoenixctms.ctsms.web.component.datagrid.DataGridRenderer</renderer-class>
 		</renderer>
 	</render-kit>
 	<render-kit>
-	    <renderer>
-	        <component-family>org.primefaces</component-family>
-	        <renderer-type>ctsms.Schedule</renderer-type>
-	        <renderer-class>org.phoenixctms.ctsms.web.component.schedule.ScheduleRenderer</renderer-class>
-	    </renderer>
-	</render-kit>
-	<render-kit>
 		<renderer>
-			<component-family>javax.faces.Input</component-family>
+			<component-family>jakarta.faces.Input</component-family>
 			<renderer-type>ctsms.PhotoCam</renderer-type>
 			<renderer-class>org.phoenixctms.ctsms.web.component.photocam.PhotoCamRenderer</renderer-class>
 		</renderer>

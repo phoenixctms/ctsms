@@ -1,9 +1,9 @@
 package org.phoenixctms.ctsms.web;
 
-import javax.faces.component.UIComponent;
-import javax.faces.context.FacesContext;
-import javax.faces.validator.BeanValidator;
-import javax.faces.validator.FacesValidator;
+import jakarta.faces.component.UIComponent;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.validator.BeanValidator;
+import jakarta.faces.validator.FacesValidator;
 
 @FacesValidator(value = SkipBeanValidator.VALIDATOR_ID)
 public class SkipBeanValidator extends BeanValidator {

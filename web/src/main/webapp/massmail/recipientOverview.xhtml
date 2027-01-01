@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>mass mail recipient overview</title>
 </h:head>
@@ -96,7 +96,7 @@
 									<p:commandButton process="@this"
 										actionListener="#{recipientOverviewBean.load}"
 										title="#{labels.update_datatable_button_title}"
-										icon="ui-icon-refresh" styleClass="ctsms-list-header-button"
+										icon="pi pi-refresh" styleClass="ctsms-list-header-button"
 										ajax="true"
 										update=":recipientoverview_form:massmailrecipient_list_wrapper" />
 								</h:panelGrid>
@@ -162,8 +162,8 @@
 								</ui:include>
 							</p:column>
 							<p:column sortBy="#{massMailRecipient.vo.massMail.type}"
-								filterBy="#{massMailRecipient.vo.massMail.id}"
-								filterOptions="#{sessionScopeBean.filterMassMailTypes}">
+								filterBy="#{massMailRecipient.vo.massMail.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterMassMailTypes}" /></p:selectOneMenu></f:facet>
 								<f:facet name="header">
 									<h:outputText
 										value="#{massmaillabels.recipient_overview_massmailrecipient_list_mass_mail_type_column}" />
@@ -192,17 +192,17 @@
 								<p:commandButton process="@this"
 									title="#{massmaillabels.reset_mass_mail_recipient_button_title}"
 									actionListener="#{recipientOverviewBean.resetMassMailRecipient(massMailRecipient.vo)}"
-									icon="ui-icon ui-icon-arrowrefresh-1-e" ajax="true"
+									icon="pi pi-sync" ajax="true"
 									disabled="#{massMailRecipient.vo.timesProcessed == 0}"
 									update=":recipientoverview_form:massmailrecipient_list_wrapper,:recipientoverview_form:messages" />
 								<p:commandButton type="button"
 									title="#{labels.open_mass_mail_button_label}"
-									icon="ui-icon ui-icon-extlink"
+									icon="pi pi-external-link"
 									onclick="openMassMail(#{massMailRecipient.vo.massMail.id})" />
 								<p:commandButton type="button"
 									disabled="#{empty massMailRecipient.vo.proband}"
 									title="#{labels.open_proband_button_label}"
-									icon="ui-icon ui-icon-extlink"
+									icon="pi pi-external-link"
 									onclick="openProband(#{massMailRecipient.vo.proband.id})" />
 							</p:column>
 							<p:rowExpansion

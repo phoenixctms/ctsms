@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html
 	xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>inquiry values</title>
 </h:head>
 <h:body>
 	<ui:composition>
-								<p:dataGrid
+								<p:dataView
 									var="inputModelRow"
 									value="#{inquiryValueBean.inputModelsMap[category.category]}"
 									paginator="false"
-									columns="1"
 									styleClass="ctsms-values-datagrid ctsms-values-datagrid-#{inquiryValueBean.paginator.fieldsPerRow}"
-									id="category_inputs">
+									id="category_inputs"
+									layout="grid"><p:dataViewGridItem columns="1">
 									<p:column>
 										<h:panelGrid
 											columns="#{inquiryValueBean.paginator.fieldsPerRow}"
@@ -372,7 +372,7 @@
 
 										</h:panelGrid>
 									</p:column>
-								</p:dataGrid>	
+								</p:dataViewGridItem></p:dataView>	
 	
 	
 	

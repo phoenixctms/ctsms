@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>proband contacts</title>
 </h:head>
@@ -208,44 +208,44 @@
 								<h:outputText styleClass="ctsms-toolbar-text"
 									value="#{probandContactDetailBean.created ? probandContactDetailBean.modifiedAnnotation : ''}" />
 							</p:toolbarGroup>
-							<p:separator />
+							<p:divider />
 							<p:toolbarGroup align="right">
 								<p:commandButton process="@this"
 									value="#{labels.reset_button_label}"
 									actionListener="#{probandContactDetailBean.reset}"
 									oncomplete="handleUpdateProbandTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-close" ajax="true" disabled="false"
+									icon="pi pi-times" ajax="true" disabled="false"
 									update="probandcontactdetail_list,probandcontactdetail_input" />
 								<p:commandButton process="@this,probandcontactdetail_input"
 									id="add" value="#{labels.add_button_label}"
 									actionListener="#{probandContactDetailBean.add}"
 									oncomplete="handleUpdateProbandTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-plusthick" ajax="true"
+									icon="pi pi-plus" ajax="true"
 									disabled="#{!probandContactDetailBean.createable}"
 									update="probandcontactdetail_list,probandcontactdetail_input" />
 								<p:commandButton process="@this,probandcontactdetail_input"
 									id="update" value="#{labels.update_button_label}"
 									actionListener="#{probandContactDetailBean.update}"
 									oncomplete="handleUpdateProbandTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-disk" ajax="true"
+									icon="pi pi-save" ajax="true"
 									disabled="#{!probandContactDetailBean.editable}"
 									update="probandcontactdetail_list,probandcontactdetail_input" />
 								<p:commandButton process="@this"
 									value="#{labels.delete_button_label}"
 									actionListener="#{probandContactDetailBean.delete}"
 									oncomplete="handleUpdateProbandTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-trash" ajax="true"
+									icon="pi pi-trash" ajax="true"
 									disabled="#{!probandContactDetailBean.removable}"
 									update="probandcontactdetail_list,probandcontactdetail_input" />
 								<p:commandButton process="@this"
 									value="#{labels.load_button_label}"
 									actionListener="#{probandContactDetailBean.load}"
 									oncomplete="handleUpdateProbandTabTitles(xhr, status, args)"
-									icon="ui-icon-refresh" ajax="true"
+									icon="pi pi-refresh" ajax="true"
 									disabled="#{!probandContactDetailBean.created}"
 									update="probandcontactdetail_list,probandcontactdetail_input" />
 							</p:toolbarGroup>
-							<p:separator />
+							<p:divider />
 							<p:toolbarGroup align="right">
 								<ui:include src="../shared/toolbarAjaxStatus.xhtml" />
 							</p:toolbarGroup>
@@ -253,7 +253,7 @@
 					</h:panelGrid>
 				</p:panel>
 			</h:panelGrid>
-			<p:confirmDialog appendToBody="false" severity="info"
+			<p:confirmDialog appendTo="@(body)" severity="info"
 				widgetVar="contactDetailNotifyPresetOverrideConfirmation">
 				<f:facet name="message">
 					<h:outputText

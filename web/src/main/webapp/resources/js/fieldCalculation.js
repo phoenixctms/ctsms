@@ -2384,7 +2384,7 @@ var FIELD_CALCULATION_OVERRIDE_CALCULATED_VALUES = true;
 
 	function timeOnChange(variableName, index, widget, outputId) {
 
-		if (!silent) _inputFieldOnChange(variableName, index, widget.getTime());
+		if (!silent) _inputFieldOnChange(variableName, index, widget.input.val());
 
 	}
 
@@ -2646,7 +2646,7 @@ var FIELD_CALCULATION_OVERRIDE_CALCULATED_VALUES = true;
 		silent = true;
 		try {
 			var newValue = _inputFieldApplyCalculatedValue(variableName, index);
-			widget.setTime(newValue != null ? JSJoda.convert(JSJoda.LocalDateTime.of(1970,1,1,newValue.hour(),newValue.minute())).toDate() : null);
+			widget.setDate(newValue != null ? JSJoda.convert(JSJoda.LocalDateTime.of(1970,1,1,newValue.hour(),newValue.minute())).toDate() : null);
 		} finally {
 			silent = previousSilent;
 		}

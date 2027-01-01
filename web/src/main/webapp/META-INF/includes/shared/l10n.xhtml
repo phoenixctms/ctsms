@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html"
-	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:h="jakarta.faces.html"
+	xmlns:c="jakarta.tags.core"
 	xmlns:pe="http://primefaces.org/ui/extensions">
 <h:head>
 	<title>localization texts</title>
@@ -105,7 +105,7 @@
 						<p:column style="width:32px;">
 							<h:outputText styleClass="ctsms-l10n-key-line" style="display:none;"
 								value="#{l10nBean.getKeyLine(missingKey.l10nKey)}" />
-							<p:commandButton type="button" icon="ui-icon ui-icon-plusthick"
+							<p:commandButton type="button" icon="pi pi-plus"
 								title="#{l10nBean.getAddKeyButtonTitle(missingKey.bundle)}"
 								disabled="#{!l10nBean.created}"
 								onclick="addL10nKey(#{l10nBean.getEditorIndex(missingKey.bundle)}, this);return false;" />
@@ -113,7 +113,7 @@
 					</p:dataTable>
 				</p:fieldset>
 				<p:tabView id="l10nbundletabs" widgetVar="l10nBundleTabView" dynamic="true" cache="true"
-					onTabShow="clearL10nMessages();refreshL10nEditor(index.index())"
+					onTabShow="clearL10nMessages();refreshL10nEditor(index)"
 					styleClass="ctsms-l10n-tabview">
 					<c:forEach items="#{l10nBean.editors}" var="editor" varStatus="status">
 						<p:tab id="l10nbundletab_#{status.index}" title="#{l10nBean.getBundleTabTitle(editor.bundle)}">
@@ -124,7 +124,7 @@
 								<pe:codeMirror id="l10ntext_#{status.index}"
 									mode="properties" theme="eclipse"
 									value="#{editor.text}"
-									readOnly="#{!l10nBean.created}"
+									readonly="#{!l10nBean.created}"
 									extraKeys="#{empty extraKeys ? '{}' : extraKeys}"
 									required="false" lineWrapping="true" lineNumbers="true" />
 									<p:messages globalOnly="true" />
@@ -134,25 +134,25 @@
 											styleClass="ctsms-toolbar-text"
 											value="#{editor.modifiedAnnotation}" />
 									</p:toolbarGroup>
-									<p:separator />
+									<p:divider />
 									<p:toolbarGroup align="right">
 										<p:commandButton id="l10nsave_#{status.index}"
 											process="@this,l10ntext_#{status.index}"
 											value="#{labels.update_button_label}"
 											actionListener="#{l10nBean.save(editor.bundleName)}"
 											oncomplete="#{jsUpdateTabTitles}(xhr, status, args);sizeL10nEditors()"
-											icon="ui-icon ui-icon-disk" ajax="true"
+											icon="pi pi-save" ajax="true"
 											disabled="#{!l10nBean.created}"
 											update=":tabView:#{formId}:l10nbundletabs:l10nbundle_#{status.index} :tabView:#{formId}:l10nmissing" />
 										<p:commandButton process="@this"
 											value="#{labels.load_button_label}"
 											actionListener="#{l10nBean.reload(editor.bundleName)}"
 											oncomplete="#{jsUpdateTabTitles}(xhr, status, args);sizeL10nEditors()"
-											icon="ui-icon ui-icon-refresh" ajax="true"
+											icon="pi pi-refresh" ajax="true"
 											disabled="#{!l10nBean.created}"
 											update=":tabView:#{formId}:l10nbundletabs:l10nbundle_#{status.index} :tabView:#{formId}:l10nmissing" />
 									</p:toolbarGroup>
-									<p:separator />
+									<p:divider />
 									<p:toolbarGroup align="right">
 										<ui:include src="../shared/toolbarAjaxStatus.xhtml" />
 									</p:toolbarGroup>
@@ -163,7 +163,7 @@
 									<pe:codeMirror id="l10nproperties_#{status.index}"
 										mode="properties" theme="eclipse"
 										value="#{editor.propertiesText}"
-										readOnly="true"
+										readonly="true"
 										required="false" lineWrapping="true" lineNumbers="true" />
 								</h:panelGroup>
 							</h:panelGrid>

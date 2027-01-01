@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>ecrf progress summary overview</title>
 </h:head>
@@ -91,21 +91,22 @@
 							<h:outputLabel for="start_filter"
 								value="#{triallabels.ecrf_progress_summary_start_filter_label}" />
 							<h:panelGroup>
-								<p:calendar id="start_filter"
+								<p:datePicker id="start_filter"
 									value="#{ecrfProgressOverviewBean.start}" required="false"
 									label="#{triallabels.ecrf_progress_summary_start_filter}"
 									pattern="#{sessionScopeBean.inputDatePattern}"
 									yearRange="#{applicationScopeBean.calendarYearRange}"
-									showWeek="true" navigator="true"
+									showWeek="true" monthNavigator="true"
 									locale="#{sessionScopeBean.locale}"
-									styleClass="ctsms-calendar-date">
+									styleClass="ctsms-calendar-date"
+									yearNavigator="true">
 									<f:converter converterId="ctsms.Date" />
 									<f:attribute name="timeZone"
 										value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
 									<p:ajax event="dateSelect" process="@this"
 										listener="#{ecrfProgressOverviewBean.handleDepartmentStartStopChange}"
 										update="ecrfprogresssummary_list" />
-								</p:calendar>
+								</p:datePicker>
 								<p:tooltip rendered="#{enableTooltips}" for="start_filter">
 									<h:outputText
 										value="#{triallabels.ecrf_progress_summary_start_filter_tooltip}"
@@ -117,21 +118,22 @@
 							<h:outputLabel for="stop_filter"
 								value="#{triallabels.ecrf_progress_summary_stop_filter_label}" />
 							<h:panelGroup>
-								<p:calendar id="stop_filter"
+								<p:datePicker id="stop_filter"
 									value="#{ecrfProgressOverviewBean.stop}" required="false"
 									label="#{triallabels.ecrf_progress_summary_stop_filter}"
 									pattern="#{sessionScopeBean.inputDatePattern}"
 									yearRange="#{applicationScopeBean.calendarYearRange}"
-									showWeek="true" navigator="true"
+									showWeek="true" monthNavigator="true"
 									locale="#{sessionScopeBean.locale}"
-									styleClass="ctsms-calendar-date">
+									styleClass="ctsms-calendar-date"
+									yearNavigator="true">
 									<f:converter converterId="ctsms.Date" />
 									<f:attribute name="timeZone"
 										value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
 									<p:ajax event="dateSelect" process="@this"
 										listener="#{ecrfProgressOverviewBean.handleDepartmentStartStopChange}"
 										update="ecrfprogresssummary_list" />
-								</p:calendar>
+								</p:datePicker>
 								<p:tooltip rendered="#{enableTooltips}" for="stop_filter">
 									<h:outputText
 										value="#{triallabels.ecrf_progress_summary_stop_filter_tooltip}"
@@ -173,13 +175,13 @@
 									<ui:include src="/META-INF/includes/shared/ajaxStatus.xhtml" />
 									<p:commandButton type="button"
 										title="#{labels.open_table_columns_dialog_button_label}"
-										icon="ui-icon ui-icon-wrench"
+										icon="pi pi-wrench"
 										styleClass="ctsms-list-header-button"
 										onclick="ecrfProgressTableColumnsDialog.show()" />									
 									<p:commandButton process="@this"
 										actionListener="#{ecrfProgressOverviewBean.load}"
 										title="#{labels.update_datatable_button_title}"
-										icon="ui-icon-refresh" styleClass="ctsms-list-header-button"
+										icon="pi pi-refresh" styleClass="ctsms-list-header-button"
 										ajax="true"
 										update=":ecrfprogressoverview_form:ecrfprogresssummary_list_wrapper" />					
 								</h:panelGrid>								
@@ -205,8 +207,8 @@
 								<h:outputText value="#{trial.vo.department.name}" />
 							</p:column>
 							<p:column sortBy="#{trial.vo.status}"
-								filterBy="#{trial.vo.status.id}"
-								filterOptions="#{sessionScopeBean.filterTrialStatusTypes}">
+								filterBy="#{trial.vo.status.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterTrialStatusTypes}" /></p:selectOneMenu></f:facet>
 								<f:facet name="header">
 									<h:outputText
 										value="#{triallabels.ecrf_progress_overview_ecrf_progress_summary_list_trial_status_type_column}" />
@@ -258,7 +260,7 @@
 														styleClass="outputLinkAsText"
 														value="#">
 														<h:outputText
-															styleClass="ctsms-list-ui-icon ui-icon #{statusType.nodeStyleClass}"
+															styleClass="ctsms-list-ui-icon pi #{statusType.nodeStyleClass}"
 															value="(#{ecrfProgressOverviewBean.getSummaryStatusCount(trial.vo, statusType.id)})" />
 													</h:outputLink>
 													<p:tooltip rendered="#{enableTooltips}" for="statusTypeIcon">
@@ -311,7 +313,7 @@
 							<p:column style="width:32px;">
 								<p:commandButton type="button"
 									title="#{labels.open_trial_button_label}"
-									icon="ui-icon ui-icon-extlink"
+									icon="pi pi-external-link"
 									onclick="openTrial(#{trial.vo.id})" />
 							</p:column>
 						</p:dataTable>

@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html
 	xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>proband list entry</title>
 </h:head>
@@ -36,23 +36,23 @@
 						value="#{applicationScopeBean.clipStringPicker(probandListBean.probandName)}"
 						title="#{triallabels.proband_list_proband_tooltip}#{labels.open_proband_button_label}"
 						styleClass="ctsms-picker"
-						icon="ui-icon ui-icon-extlink"
+						icon="pi pi-external-link"
 						type="button"
 						onclick="openPickedProband('#{namingContainer}:probandListEntryProband')" />
 				</h:panelGroup>
 				<p:commandButton
 					title="#{labels.pick_proband_button_label}"
-					icon="ui-icon ui-icon-search"
+					icon="pi pi-search"
 					type="button"
 					onclick="openProbandPickerAjax('#{namingContainer}:probandListEntryProband','#{namingContainer}:probandListEntryProbandName')" />
 				<p:commandButton
 					title="#{labels.clear_proband_button_label}"
-					icon="ui-icon ui-icon-close"
+					icon="pi pi-times"
 					type="button"
 					onclick="clearIDAjax('#{namingContainer}:probandListEntryProband','#{namingContainer}:probandListEntryProbandName','#{applicationScopeBean.noProbandPickedMessage}')" />
 				<p:commandButton
 					title="#{messages.create_new_proband}"
-					icon="ui-icon ui-icon-plusthick"
+					icon="pi pi-plus"
 					type="button"
 					onclick="openNewProband()" />						
 			</h:panelGrid>
@@ -80,19 +80,19 @@
 						value="#{applicationScopeBean.clipStringPicker(probandListBean.trialName)}"
 						title="#{triallabels.proband_list_trial_tooltip}#{labels.open_trial_button_label}"
 						styleClass="ctsms-picker"
-						icon="ui-icon ui-icon-extlink"
+						icon="pi pi-external-link"
 						type="button"
 						onclick="openPickedTrial('#{namingContainer}:probandListEntryTrial')" />
 				</h:panelGroup>
 				<p:commandButton
 					title="#{labels.pick_trial_button_label}"
-					icon="ui-icon ui-icon-search"
+					icon="pi pi-search"
 					type="button"
 					disabled="#{probandListBean.created}"
 					onclick="openTrialPickerAjaxUpdate('#{namingContainer}:probandListEntryTrial','#{namingContainer}:probandListEntryTrialName','#{namingContainer}')" />
 				<p:commandButton
 					title="#{labels.clear_trial_button_label}"
-					icon="ui-icon ui-icon-close"
+					icon="pi pi-times"
 					type="button"
 					disabled="#{probandListBean.created}"
 					onclick="clearIDAjaxUpdate('#{namingContainer}:probandListEntryTrial','#{namingContainer}:probandListEntryTrialName','#{applicationScopeBean.noTrialPickedMessage}','#{namingContainer}')" />
@@ -114,7 +114,6 @@
 					maxResults="#{autoCompleteMaxResultsProbandGroup}"
 					queryDelay="#{autoCompleteQueryDelayProbandGroup}"
 					dropdown="#{autoCompleteDropdownProbandGroup}"
-					global="#{autoCompleteGlobalProbandGroup}"
 					scrollHeight="#{autoCompleteScrollHeightProbandGroup}"
 					completeMethod="#{probandListBean.completeGroup}"
 					forceSelection="true" var="group"

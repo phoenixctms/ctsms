@@ -20,14 +20,14 @@ import java.util.TimeZone;
 import java.util.TreeSet;
 import java.util.regex.Pattern;
 
-import javax.annotation.PostConstruct;
-import javax.el.ELContext;
-import javax.el.ValueExpression;
-import javax.faces.bean.ApplicationScoped;
-import javax.faces.bean.ManagedBean;
-import javax.faces.context.FacesContext;
-import javax.faces.model.SelectItem;
-import javax.servlet.http.HttpServletRequest;
+import jakarta.annotation.PostConstruct;
+import jakarta.el.ELContext;
+import jakarta.el.ValueExpression;
+import org.phoenixctms.ctsms.web.scope.ApplicationScoped;
+import jakarta.inject.Named;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.model.SelectItem;
+import jakarta.servlet.http.HttpServletRequest;
 
 import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.AuthorisationException;
@@ -81,7 +81,7 @@ import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.SmsSegments;
 import org.phoenixctms.ctsms.web.util.Urls;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.context.RequestContext;
+import org.primefaces.PrimeFaces;
 import org.primefaces.model.DefaultStreamedContent;
 import org.primefaces.model.StreamedContent;
 
@@ -89,7 +89,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
-@ManagedBean(eager = true)
+@Named
 @ApplicationScoped
 public class ApplicationScopeBean {
 
@@ -303,7 +303,7 @@ public class ApplicationScopeBean {
 		if (ecrfFieldValue != null && ecrfFieldValue.getFileValue() != null) {
 			try {
 				FileContentOutVO content = WebUtil.getServiceLocator().getTrialService().getEcrfFieldValueFileContent(WebUtil.getAuthentication(), ecrfFieldValue.getId());
-				return new DefaultStreamedContent(new ByteArrayInputStream(content.getDatas()), content.getContentType().getMimeType(), content.getFileName());
+				return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(content.getDatas())).contentType(content.getContentType().getMimeType()).name(content.getFileName()).build();
 			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
 				throw e;
 			} catch (AuthenticationException e) {
@@ -698,12 +698,12 @@ public class ApplicationScopeBean {
 		Map map = context.getExternalContext().getRequestParameterMap();
 		String ajaxKeepAliveJsCallback = (String) map.get(JSValues.AJAX_KEEP_ALIVE_JS_CALLBACK.toString());
 		String ajaxKeepAliveJsCallbackArgs = (String) map.get(JSValues.AJAX_KEEP_ALIVE_JS_CALLBACK_ARGS.toString());
-		RequestContext requestContext = RequestContext.getCurrentInstance();
+		PrimeFaces requestContext = PrimeFaces.current();
 		if (requestContext != null) {
-			requestContext.addCallbackParam(JSValues.AJAX_OPERATION_SUCCESS.toString(), true);
-			requestContext.addCallbackParam(JSValues.AJAX_KEEP_ALIVE_JS_CALLBACK.toString(), ajaxKeepAliveJsCallback);
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_OPERATION_SUCCESS.toString(), true);
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_KEEP_ALIVE_JS_CALLBACK.toString(), ajaxKeepAliveJsCallback);
 			if (ajaxKeepAliveJsCallbackArgs != null) {
-				requestContext.addCallbackParam(JSValues.AJAX_KEEP_ALIVE_JS_CALLBACK_ARGS.toString(), ajaxKeepAliveJsCallbackArgs);
+				requestContext.ajax().addCallbackParam(JSValues.AJAX_KEEP_ALIVE_JS_CALLBACK_ARGS.toString(), ajaxKeepAliveJsCallbackArgs);
 			}
 			// Renew-if-needed (or always when rest_api_jwt_reissue_on_ajax); field-init uses forced reissue separately.
 			WebUtil.appendRestApiJwtCallbackParam(requestContext);

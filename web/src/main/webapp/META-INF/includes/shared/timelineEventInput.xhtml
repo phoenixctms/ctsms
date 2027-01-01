@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>timeline events input</title>
 </h:head>
@@ -70,7 +70,6 @@
 				maxResults="#{autoCompleteMaxResultsTimelineEvent}"
 				queryDelay="#{autoCompleteQueryDelayTimelineEvent}"
 				dropdown="#{autoCompleteDropdownTimelineEvent}"
-				global="#{autoCompleteGlobalTimelineEvent}"
 				scrollHeight="#{autoCompleteScrollHeightTimelineEvent}"
 				completeMethod="#{timelineEventBean.completeParent}"
 				forceSelection="true" var="parentTimelineEvent"
@@ -125,17 +124,18 @@
 		<h:outputLabel for="timelineeventstart"
 			value="#{triallabels.timeline_event_start_label}" />
 		<h:panelGroup>
-			<p:calendar id="timelineeventstart"
+			<p:datePicker id="timelineeventstart"
 				value="#{timelineEventBean.in.start}" required="true"
 				label="#{triallabels.timeline_event_start}"
 				pattern="#{sessionScopeBean.inputDatePattern}"
 				yearRange="#{applicationScopeBean.calendarYearRange}"
-				showWeek="true" navigator="true" locale="#{sessionScopeBean.locale}"
-				styleClass="ctsms-calendar-date">
+				showWeek="true" monthNavigator="true" locale="#{sessionScopeBean.locale}"
+				styleClass="ctsms-calendar-date"
+				yearNavigator="true">
 				<f:converter converterId="ctsms.Date" />
 				<f:attribute name="timeZone"
 					value="#{applicationScopeBean.defaultTimeZone}" />
-			</p:calendar>
+			</p:datePicker>
 			<p:tooltip rendered="#{enableTooltips}" for="timelineeventstart">
 				<h:outputText value="#{triallabels.timeline_event_start_tooltip}"
 					escape="false" />
@@ -145,17 +145,18 @@
 		<h:outputLabel for="timelineeventstop"
 			value="#{triallabels.timeline_event_stop_label}" />
 		<h:panelGroup>
-			<p:calendar id="timelineeventstop"
+			<p:datePicker id="timelineeventstop"
 				value="#{timelineEventBean.in.stop}" required="false"
 				label="#{triallabels.timeline_event_stop}"
 				pattern="#{sessionScopeBean.inputDatePattern}"
 				yearRange="#{applicationScopeBean.calendarYearRange}"
-				showWeek="true" navigator="true" locale="#{sessionScopeBean.locale}"
-				styleClass="ctsms-calendar-date">
+				showWeek="true" monthNavigator="true" locale="#{sessionScopeBean.locale}"
+				styleClass="ctsms-calendar-date"
+				yearNavigator="true">
 				<f:converter converterId="ctsms.Date" />
 				<f:attribute name="timeZone"
 					value="#{applicationScopeBean.defaultTimeZone}" />
-			</p:calendar>
+			</p:datePicker>
 			<p:tooltip rendered="#{enableTooltips}" for="timelineeventstop">
 				<h:outputText value="#{triallabels.timeline_event_stop_tooltip}"
 					escape="false" />
@@ -255,7 +256,7 @@
 		</h:panelGroup>
 		<p:message for="dismissed" />
 
-		<p:confirmDialog appendToBody="false" severity="info"
+		<p:confirmDialog appendTo="@(body)" severity="info"
 			widgetVar="timelineEventTitleOverrideConfirmation">
 			<f:facet name="message">
 				<h:outputText
@@ -267,7 +268,7 @@
 			<p:commandButton value="#{labels.no_button_label}"
 				onclick="setTimelineEventTitle(false)" type="button" />
 		</p:confirmDialog>
-		<p:confirmDialog appendToBody="false" severity="info"
+		<p:confirmDialog appendTo="@(body)" severity="info"
 			widgetVar="timelineEventShowOverrideConfirmation">
 			<f:facet name="message">
 				<h:outputText
@@ -279,7 +280,7 @@
 			<p:commandButton value="#{labels.no_button_label}"
 				onclick="setTimelineEventShow(false)" type="button" />
 		</p:confirmDialog>
-		<p:confirmDialog appendToBody="false" severity="info"
+		<p:confirmDialog appendTo="@(body)" severity="info"
 			widgetVar="timelineEventNotifyOverrideConfirmation">
 			<f:facet name="message">
 				<h:outputText
@@ -291,7 +292,7 @@
 			<p:commandButton value="#{labels.no_button_label}"
 				onclick="setTimelineEventNotify(false)" type="button" />
 		</p:confirmDialog>
-		<p:confirmDialog appendToBody="false" severity="info"
+		<p:confirmDialog appendTo="@(body)" severity="info"
 			widgetVar="timelineEventImportanceOverrideConfirmation">
 			<f:facet name="message">
 				<h:outputText

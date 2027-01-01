@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:h="jakarta.faces.html"
 	xmlns:ctsms="http://phoenixctms.org/ctsms-taglib">
 <h:head>
 	<title>login page</title>
@@ -247,7 +247,7 @@
 								<p:commandButton id="login_button" value="#{labels.login_button_label}"
 									action="#{sessionScopeBean.login}"
 									rendered="#{!sessionScopeBean.otpRequired and !sessionScopeBean.passwordResetPending}"
-									icon="ui-icon ui-icon-arrowreturnthick-1-e" ajax="false"
+									icon="pi pi-directions" ajax="false"
 									disabled="false">
 									<f:param
 										name="#{applicationScopeBean.parameterName('REFERER')}"
@@ -257,7 +257,7 @@
 								<p:commandButton value="#{labels.login_button_label}"
 									action="#{sessionScopeBean.verifyOtp}"
 									rendered="#{sessionScopeBean.otpRequired}"
-									icon="ui-icon ui-icon-arrowreturnthick-1-e" ajax="false"
+									icon="pi pi-directions" ajax="false"
 									disabled="false">
 									<f:param
 										name="#{applicationScopeBean.parameterName('REFERER')}"
@@ -268,7 +268,7 @@
 									<p:commandButton value="#{sessionScopeBean.getOidcLoginLabel(oidcProvider)}"
 										action="#{sessionScopeBean.startOidcLogin(oidcProvider.key)}"
 										rendered="#{!sessionScopeBean.otpRequired and !sessionScopeBean.oidcPending and !sessionScopeBean.passwordResetPending}"
-										icon="#{empty oidcProvider.icon ? 'ui-icon ui-icon-extlink' : oidcProvider.icon}"
+										icon="#{empty oidcProvider.icon ? 'pi pi-external-link' : oidcProvider.icon}"
 										immediate="true" ajax="false" disabled="false">
 										<f:param
 											name="#{applicationScopeBean.parameterName('REFERER')}"
@@ -279,7 +279,7 @@
 								<p:commandButton id="reset_password_button" value="#{labels.login_password_reset_password_button_label}"
 									action="#{sessionScopeBean.resetPassword}"
 									rendered="#{sessionScopeBean.passwordResetCodeRequired}"
-									icon="ui-icon ui-icon-disk" ajax="false"
+									icon="pi pi-save" ajax="false"
 									disabled="false">
 									<f:param
 										name="#{applicationScopeBean.parameterName('REFERER')}"
@@ -289,7 +289,7 @@
 								<p:commandButton id="request_password_reset_button" value="#{labels.login_password_reset_request_button_label}"
 									action="#{sessionScopeBean.requestPasswordReset}"
 									rendered="#{sessionScopeBean.passwordResetPending and !sessionScopeBean.passwordResetCodeRequired}"
-									icon="ui-icon ui-icon-mail-closed" ajax="false"
+									icon="pi pi-envelope" ajax="false"
 									disabled="false">
 									<f:param
 										name="#{applicationScopeBean.parameterName('REFERER')}"
@@ -298,14 +298,14 @@
 
 								<p:commandButton id="cancel_button" value="#{sessionScopeBean.passwordResetPending ? labels.login_password_reset_cancel_button_label : labels.reset_button_label}"
 									action="#{sessionScopeBean.resetLoginInputs}"
-									icon="ui-icon ui-icon-close" immediate="true" ajax="false"
+									icon="pi pi-times" immediate="true" ajax="false"
 									disabled="false">
 									<f:param
 										name="#{applicationScopeBean.parameterName('REFERER')}"
 										value="#{refererBase64 == null ? '' : refererBase64}" />
 								</p:commandButton>
 							</p:toolbarGroup>
-							<p:separator />
+							<p:divider />
 							<p:toolbarGroup align="right">
 								<ui:include
 									src="/META-INF/includes/shared/toolbarAjaxStatus.xhtml" />

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:h="jakarta.faces.html"
 	xmlns:pe="http://primefaces.org/ui/extensions">
 <h:head>
 	<title>inquiries</title>
@@ -56,7 +56,7 @@
 								</h:panelGroup>
 								<p:commandButton type="button"
 									title="#{labels.open_table_columns_dialog_button_label}"
-									icon="ui-icon ui-icon-wrench"
+									icon="pi pi-wrench"
 									styleClass="ctsms-list-header-button"
 									onclick="inquiryTableColumnsDialog.show()" />
 							</h:panelGrid>
@@ -129,8 +129,8 @@
 							</ui:include>
 						</p:column>
 						<p:column sortBy="#{inquiry.vo.active}"
-							filterBy="#{inquiry.vo.active}"
-							filterOptions="#{sessionScopeBean.filterBooleans}">
+							filterBy="#{inquiry.vo.active}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 							<f:attribute name="visibleDefault" value="false" />
 							<f:facet name="header">
 								<h:outputText
@@ -141,8 +141,8 @@
 							</ui:include>
 						</p:column>
 						<p:column sortBy="#{inquiry.vo.activeSignup}"
-							filterBy="#{inquiry.vo.activeSignup}"
-							filterOptions="#{sessionScopeBean.filterBooleans}">
+							filterBy="#{inquiry.vo.activeSignup}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 							<f:attribute name="visibleDefault" value="false" />
 							<f:facet name="header">
 								<h:outputText
@@ -219,8 +219,8 @@
 								value="#{applicationScopeBean.getInquiryValueCount(inquiry.vo)}" />
 						</p:column>
 						<p:column sortBy="#{inquiry.vo.category}"
-							filterBy="#{inquiry.vo.category}"
-							filterOptions="#{inquiryBean.filterCategories}">
+							filterBy="#{inquiry.vo.category}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{inquiryBean.filterCategories}" /></p:selectOneMenu></f:facet>
 							<f:facet name="header">
 								<h:outputText
 									value="#{triallabels.inquiry_inquiry_list_category_column}" />
@@ -270,7 +270,7 @@
 						<p:column rendered="#{inquiryBean.inputVisible}"
 							style="width:32px;white-space:nowrap;">
 							<p:commandButton title="#{labels.rotate_positions_button_label}"
-								id="moveToTargetPosition" icon="ui-icon-arrowstop-1-e"
+								id="moveToTargetPosition" icon="pi pi-step-forward"
 								type="button"
 								rendered="#{inquiry.psf.filters.containsKey('category')}"
 								onclick="moveInquiryTo(prepareRemoteCommandParameters({#{applicationScopeBean.parameterName('INQUIRY_ID')}:'#{inquiry.vo.id}',#{applicationScopeBean.parameterName('TARGET_POSITION')}:inquiryTargetPosition#{inquiry.vo.id}.getValue() }));" />
@@ -283,10 +283,10 @@
 					<p:panel id="inquiry_bulkadd" styleClass="ctsms-sidepanel ctsms-panel-maxheight">
 						<f:facet name="header">
 							<h:panelGroup>
-								<a href="#" class="ui-panel-titlebar-icon ui-corner-all ui-state-default ctsms-sidepanel-toggler"
+								<a href="#" class="p-panel-titlebar-icon p-corner-all p-state-default ctsms-sidepanel-toggler"
 									title="#{labels.bulk_creation_label}"><span
-									class="ui-icon ui-icon-triangle-1-w ctsms-sidepanel-collapse-icon">&#160;</span><span
-									class="ui-icon ui-icon-triangle-1-e ctsms-sidepanel-expand-icon">&#160;</span></a>
+									class="pi pi-caret-left ctsms-sidepanel-collapse-icon">&#160;</span><span
+									class="pi pi-caret-right ctsms-sidepanel-expand-icon">&#160;</span></a>
 								<h:outputText value="#{labels.bulk_creation_label}" />
 							</h:panelGroup>
 						</f:facet>
@@ -299,19 +299,19 @@
 									value="#{inquiryBean.inputFieldMultiPicker.count} #{triallabels.inquiry_input_fields_picked_label}" />
 								<p:commandButton
 									title="#{labels.multipick_input_field_button_label}"
-									icon="ui-icon ui-icon-cart" type="button"
+									icon="pi pi-shopping-cart" type="button"
 									onclick="openInputFieldMultiPicker(':tabView:inquiry_form:lastPickedInputFieldIds','inquiryAddInputFieldIDs')" />
 								<p:commandButton process="@this"
 									title="#{labels.multipick_clear_all_button_label}"
 									actionListener="#{inquiryBean.inputFieldMultiPicker.clear}"
-									icon="ui-icon ui-icon-close" ajax="true"
+									icon="pi pi-times" ajax="true"
 									disabled="#{!inquiryBean.inputFieldMultiPicker.isEnabled}"
 									update="inquiry_bulkadd" />
 								<h:inputHidden id="lastPickedInputFieldIds" required="false"
 									value="#{inquiryBean.inputFieldMultiPicker.ids}">
 								</h:inputHidden>
 							</h:panelGrid>
-							<p:dataList type="#{multiPickerDataListsType}"
+							<p:dataView
 								rows="#{multiPickerDataListsRows}"
 								paginator="#{multiPickerDataListsPaginator}"
 								paginatorTemplate="#{multiPickerDataListsPaginatorTemplate}"
@@ -321,39 +321,40 @@
 								paginatorAlwaysVisible="#{multiPickerDataListsPaginatorAlwaysVisible}"
 								id="input_field_selection" var="inputField"
 								styleClass="ctsms-inquiry-inputfieldpicker-list"
-								value="#{inquiryBean.inputFieldMultiPicker.selection}">
-								<f:facet name="description">
+								value="#{inquiryBean.inputFieldMultiPicker.selection}"
+								layout="list"><p:dataViewListItem>
+								<h:panelGroup layout="block" styleClass="ctsms-datalist-description">
 									<h:outputText value="" />
-								</f:facet>
-								<p:column>
+								</h:panelGroup>
+								<h:panelGroup styleClass="ctsms-datalist-column">
 									<h:outputText value="#{inputField.rowPosition}." />
-								</p:column>
-								<p:column>
+								</h:panelGroup>
+								<h:panelGroup styleClass="ctsms-datalist-column">
 									<h:outputText value=" " />
-								</p:column>
-								<p:column style="width:32px;">
+								</h:panelGroup>
+								<h:panelGroup styleClass="ctsms-datalist-column" style="width:32px;">
 									<p:commandButton type="button"
 										title="#{labels.open_input_field_button_label}"
-										icon="ui-icon ui-icon-extlink"
+										icon="pi pi-external-link"
 										onclick="openInputField(#{inputField.vo.id})" />
-								</p:column>
-								<p:column style="width:32px;">
+								</h:panelGroup>
+								<h:panelGroup styleClass="ctsms-datalist-column" style="width:32px;">
 									<p:commandButton process="@this"
 										title="#{labels.multipick_clear_button_label}"
 										actionListener="#{inquiryBean.inputFieldMultiPicker.removeId(inputField.vo.id)}"
-										icon="ui-icon ui-icon-close"
+										icon="pi pi-times"
 										update=":tabView:inquiry_form:inquiry_bulkadd" />
-								</p:column>
-								<p:column>
+								</h:panelGroup>
+								<h:panelGroup styleClass="ctsms-datalist-column">
 									<h:outputText value=" " />
-								</p:column>
-								<p:column>
+								</h:panelGroup>
+								<h:panelGroup styleClass="ctsms-datalist-column">
 									<h:outputText
 									    styleClass="#{inputField.vo.deferredDelete ? 'ctsms-strikethrough' : ''}"
 										value="#{applicationScopeBean.escapeHtml(inputField.vo.name)}"
 										escape="false" />
-								</p:column>
-							</p:dataList>
+								</h:panelGroup>
+							</p:dataViewListItem></p:dataView>
 							<h:panelGrid columns="3" cellpadding="2"
 								columnClasses="ctsms-label-for-column,ctsms-input-column,ctsms-message-for-column">
 								<h:outputLabel for="bulkAddInquiryCategory"
@@ -367,7 +368,6 @@
 										maxResults="#{autoCompleteMaxResultsCategory}"
 										queryDelay="#{autoCompleteQueryDelayCategory}"
 										dropdown="#{autoCompleteDropdownCategory}"
-										global="#{autoCompleteGlobalCategory}"
 										scrollHeight="#{autoCompleteScrollHeightCategory}"
 										completeMethod="#{inquiryBean.completeBulkAddCategory}">
 										<p:ajax listener="#{inquiryBean.handleBulkAddCategorySelect}"
@@ -392,7 +392,6 @@
 										minQueryLength="#{autoCompleteMinQueryLengthVisit}"
 										maxResults="#{autoCompleteMaxResultsVisit}"
 										queryDelay="#{autoCompleteQueryDelayVisit}"
-										global="#{autoCompleteGlobalVisit}"
 										scrollHeight="#{autoCompleteScrollHeightVisit}"
 										completeMethod="#{inquiryBean.completeVisit}"
 										multiple="true" var="visit" itemValue="#{visit}"
@@ -485,7 +484,7 @@
 										id="bulkAdd" value="#{labels.add_button_label}"
 										actionListener="#{inquiryBean.addBulk}"
 										oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
-										icon="ui-icon ui-icon-plusthick" ajax="true"
+										icon="pi pi-plus" ajax="true"
 										disabled="#{!inquiryBean.inputFieldBulkCreateable}"
 										update="inquiry_list,inquiry_bulkadd" />
 								</p:toolbarGroup>
@@ -513,7 +512,6 @@
 										maxResults="#{autoCompleteMaxResultsCategory}"
 										queryDelay="#{autoCompleteQueryDelayCategory}"
 										dropdown="#{autoCompleteDropdownCategory}"
-										global="#{autoCompleteGlobalCategory}"
 										scrollHeight="#{autoCompleteScrollHeightCategory}"
 										completeMethod="#{inquiryBean.completeCategory}">
 										<p:ajax listener="#{inquiryBean.handleCategorySelect}"
@@ -538,20 +536,20 @@
 										<p:commandButton id="inquiryFieldName"
 											value="#{applicationScopeBean.clipStringPicker(inquiryBean.fieldName)}"
 											title="#{triallabels.inquiry_input_field_tooltip}#{labels.open_input_field_button_label}"
-											styleClass="ctsms-picker" icon="ui-icon ui-icon-extlink"
+											styleClass="ctsms-picker" icon="pi pi-external-link"
 											type="button"
 											onclick="openPickedInputField(':tabView:inquiry_form:inquiryField')" />
 									</h:panelGroup>
 									<p:commandButton
 										title="#{labels.pick_input_field_button_label}"
-										icon="ui-icon ui-icon-search" type="button"
+										icon="pi pi-search" type="button"
 										onclick="openInputFieldPickerAjax(':tabView:inquiry_form:inquiryField',':tabView:inquiry_form:inquiryFieldName')" />
 									<p:commandButton
 										title="#{labels.clear_input_field_button_label}"
-										icon="ui-icon ui-icon-close" type="button"
+										icon="pi pi-times" type="button"
 										onclick="clearIDAjax(':tabView:inquiry_form:inquiryField',':tabView:inquiry_form:inquiryFieldName','#{applicationScopeBean.noInputFieldPickedMessage}')" />
 									<p:commandButton title="#{messages.create_new_input_field}"
-										icon="ui-icon ui-icon-plusthick" type="button"
+										icon="pi pi-plus" type="button"
 										onclick="openNewInputField()" />
 								</h:panelGrid>
 								<p:message for="inquiryField" />
@@ -616,7 +614,6 @@
 										minQueryLength="#{autoCompleteMinQueryLengthVisit}"
 										maxResults="#{autoCompleteMaxResultsVisit}"
 										queryDelay="#{autoCompleteQueryDelayVisit}"
-										global="#{autoCompleteGlobalVisit}"
 										scrollHeight="#{autoCompleteScrollHeightVisit}"
 										completeMethod="#{inquiryBean.completeVisit}"
 										multiple="true" var="visit" itemValue="#{visit}"
@@ -719,7 +716,7 @@
 									<p:commandButton process="@this"
 										title="#{triallabels.generate_ref_button_label}"
 										actionListener="#{inquiryBean.generateRef}"
-										icon="ui-icon ui-icon-gear" ajax="true"
+										icon="pi pi-cog" ajax="true"
 										disabled="#{!inquiryBean.createable and !inquiryBean.editable}" update="inquiryRef" />
 								</h:panelGrid>
 								<p:message for="inquiryRef" />
@@ -800,26 +797,26 @@
 									<h:outputText styleClass="ctsms-toolbar-text"
 										value="#{inquiryBean.created ? inquiryBean.modifiedAnnotation : ''}" />
 								</p:toolbarGroup>
-								<p:separator />
+								<p:divider />
 								<p:toolbarGroup align="right">
 									<p:commandButton process="@this"
 										value="#{labels.reset_button_label}"
 										actionListener="#{inquiryBean.reset}"
 										oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
-										icon="ui-icon ui-icon-close" ajax="true" disabled="false"
+										icon="pi pi-times" ajax="true" disabled="false"
 										update="inquiry_list,inquiry_input" />
 									<p:commandButton process="@this,inquiry_input" id="add"
 										value="#{labels.add_button_label}"
 										actionListener="#{inquiryBean.add}"
 										oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
-										icon="ui-icon ui-icon-plusthick" ajax="true"
+										icon="pi pi-plus" ajax="true"
 										disabled="#{!inquiryBean.createable}"
 										update="inquiry_list,inquiry_input" />
 									<p:commandButton process="@this,inquiry_input" id="update"
 										value="#{labels.update_button_label}"
 										actionListener="#{inquiryBean.update}"
 										oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
-										icon="ui-icon ui-icon-disk" ajax="true"
+										icon="pi pi-save" ajax="true"
 										disabled="#{!inquiryBean.editable}"
 										update="inquiry_list,inquiry_input" />
 									<p:commandButton process="@this"
@@ -827,23 +824,23 @@
 										title="#{labels.normalize_positions_button_title}"
 										actionListener="#{inquiryBean.normalizePositions}"
 										oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
-										icon="ui-icon ui-icon-link" ajax="true"
+										icon="pi pi-link" ajax="true"
 										disabled="#{!inquiryBean.editable}"
 										update="inquiry_list,inquiry_input" />
 									<p:commandButton process="@this"
 										value="#{labels.delete_button_label}"
 										onclick="if('inquiryDeleteReason' in window){inquiryDeleteReason.setValue(#{applicationScopeBean.quoteJsString(inquiryBean.deferredDeleteReason)});}inquiryDeleteConfirmation.show()"
 										disabled="#{!inquiryBean.removable}"
-										icon="ui-icon ui-icon-trash" type="button" />
+										icon="pi pi-trash" type="button" />
 									<p:commandButton process="@this"
 										value="#{labels.load_button_label}"
 										actionListener="#{inquiryBean.load}"
 										oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
-										icon="ui-icon-refresh" ajax="true"
+										icon="pi pi-refresh" ajax="true"
 										disabled="#{!inquiryBean.created}"
 										update="inquiry_list,inquiry_input" />
 								</p:toolbarGroup>
-								<p:separator />
+								<p:divider />
 								<p:toolbarGroup align="right">
 									<ui:include src="../shared/toolbarAjaxStatus.xhtml" />
 								</p:toolbarGroup>
@@ -852,7 +849,7 @@
 					</p:panel>
 				</h:panelGrid>
 			</h:panelGrid>
-			<p:confirmDialog appendToBody="false" severity="alert" width="500"
+			<p:confirmDialog appendTo="@(body)" severity="alert" width="500"
 				widgetVar="inquiryDeleteConfirmation">
 				<f:facet name="message">
 					<h:outputText

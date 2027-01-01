@@ -2,10 +2,10 @@ package org.phoenixctms.ctsms.web.model.inputfield;
 
 import java.io.UnsupportedEncodingException;
 
-import javax.annotation.PostConstruct;
-import javax.faces.application.FacesMessage;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
+import jakarta.annotation.PostConstruct;
+import jakarta.faces.application.FacesMessage;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.ViewScoped;
 
 import org.phoenixctms.ctsms.enumeration.JournalModule;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
@@ -28,11 +28,11 @@ import org.phoenixctms.ctsms.web.util.SettingCodes;
 import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.context.RequestContext;
-import org.primefaces.json.JSONArray;
-import org.primefaces.json.JSONException;
+import org.primefaces.PrimeFaces;
+import org.primefaces.shaded.json.JSONArray;
+import org.primefaces.shaded.json.JSONException;
 
-@ManagedBean
+@Named
 @ViewScoped
 public class SelectionSetValueBean extends ManagedBeanBase {
 
@@ -118,7 +118,7 @@ public class SelectionSetValueBean extends ManagedBeanBase {
 
 	@Override
 	protected void appendRequestContextCallbackArgs(boolean operationSuccess) {
-		RequestContext requestContext = WebUtil.appendRequestContextCallbackTabTitleArgs(null, JSValues.AJAX_SELECTION_SET_VALUE_TAB_TITLE_BASE64,
+		PrimeFaces requestContext = WebUtil.appendRequestContextCallbackTabTitleArgs(null, JSValues.AJAX_SELECTION_SET_VALUE_TAB_TITLE_BASE64,
 				JSValues.AJAX_SELECTION_SET_VALUE_COUNT, MessageCodes.SELECTION_SET_VALUES_TAB_TITLE, MessageCodes.SELECTION_SET_VALUES_TAB_TITLE_WITH_COUNT, new Long(
 						selectionSetValueModel.getRowCount()));
 		if (operationSuccess && in.getFieldId() != null) {

@@ -5,7 +5,7 @@ import org.phoenixctms.ctsms.web.util.JSValues;
 import org.phoenixctms.ctsms.web.util.MessageCodes;
 import org.phoenixctms.ctsms.web.util.Messages;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.context.RequestContext;
+import org.primefaces.PrimeFaces;
 
 public abstract class PickerBeanBase extends ManagedBeanBase {
 
@@ -66,13 +66,13 @@ public abstract class PickerBeanBase extends ManagedBeanBase {
 	}
 
 	public final void handlePickCurrentPage() {
-		RequestContext requestContext = RequestContext.getCurrentInstance();
+		PrimeFaces requestContext = PrimeFaces.current();
 		if (requestContext != null) {
-			requestContext.addCallbackParam(JSValues.PICK_TARGET_FIELD.toString(), pickTargetField);
-			requestContext.addCallbackParam(JSValues.PICK_CURRENT_PAGE_IDS.toString(), getCurrentPageIds());
-			requestContext.addCallbackParam(JSValues.PICK_ADD_REMOTE_COMMAND.toString(), addRemoteCommand);
+			requestContext.ajax().addCallbackParam(JSValues.PICK_TARGET_FIELD.toString(), pickTargetField);
+			requestContext.ajax().addCallbackParam(JSValues.PICK_CURRENT_PAGE_IDS.toString(), getCurrentPageIds());
+			requestContext.ajax().addCallbackParam(JSValues.PICK_ADD_REMOTE_COMMAND.toString(), addRemoteCommand);
 			if (hasOnClick()) {
-				requestContext.addCallbackParam(JSValues.PICK_ON_CLICK.toString(), onclick);
+				requestContext.ajax().addCallbackParam(JSValues.PICK_ON_CLICK.toString(), onclick);
 			}
 		}
 	}

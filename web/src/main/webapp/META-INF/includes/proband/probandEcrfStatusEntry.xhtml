@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html"
-	xmlns:c="http://java.sun.com/jsp/jstl/core">
+	xmlns:h="jakarta.faces.html"
+	xmlns:c="jakarta.tags.core">
 <h:head>
 	<title>ecrf field values</title>
 </h:head>
@@ -75,7 +75,7 @@
 								</h:panelGroup>
 								<p:commandButton type="button"
 									title="#{labels.open_table_columns_dialog_button_label}"
-									icon="ui-icon ui-icon-wrench"
+									icon="pi pi-wrench"
 									styleClass="ctsms-list-header-button"
 									onclick="probandEcrfStatusProbandListTableColumnsDialog.show()" />
 							</h:panelGrid>
@@ -183,12 +183,12 @@
 							<p:commandButton immediate="true" ajax="false"
 								title="#{probandlabels.done_ecrfs_pdf_button_label}"
 								disabled="#{probandEcrfStatusEntryBean.getEcrfProgressSummary(probandListEntry.vo).ecrfDoneCount == 0}"
-								icon="ui-icon ui-icon-pdf">
+								icon="pi pi-file-pdf">
 								<p:fileDownload
 									value="#{probandEcrfStatusEntryBean.getDoneEcrfPdfStreamedContent(probandListEntry.vo)}" />
 							</p:commandButton>
 							<p:commandButton title="#{labels.open_trial_button_label}"
-								type="button" icon="ui-icon ui-icon-extlink"
+								type="button" icon="pi pi-external-link"
 								onclick="openTrial(#{probandListEntry.vo.trial.id})" />
 						</p:column>
 					</p:dataTable>
@@ -222,7 +222,7 @@
 								value="#{probandEcrfStatusEntryBean.ecrfListHeader}" />
 							<p:commandButton type="button"
 								title="#{labels.open_table_columns_dialog_button_label}"
-								icon="ui-icon ui-icon-wrench"
+								icon="pi pi-wrench"
 								styleClass="ctsms-list-header-button"
 								onclick="probandEcrfStatusEcrfListTableColumnsDialog.show()" />
 						</h:panelGrid>
@@ -456,14 +456,14 @@
 												<!-- hidden unsaved values of the section -->
 												<h:panelGroup styleClass="ctsms-ecrf-section-drafts"
 													rendered="#{probandEcrfStatusEntryBean.ecrfFieldValueBean.getSectionHiddenDraftCount(sectionProgress) gt 0}">
-													<span class="ui-icon ui-icon-pencil"></span>
+													<span class="pi pi-pencil"></span>
 													<h:outputText
 														value="#{probandEcrfStatusEntryBean.ecrfFieldValueBean.getSectionHiddenDraftCount(sectionProgress)}" />
 												</h:panelGroup>
 											</p:column>
 											<p:column>
-												<div class="ui-progressbar ui-widget ui-widget-content ui-corner-all ctsms-section-progress">
-													<div class="ui-progressbar-value ui-widget-header ui-corner-all" style="width:#{probandEcrfStatusEntryBean.getEcrfSectionProgressValue(sectionProgress)}%"></div>
+												<div class="p-progressbar p-component p-component-content p-corner-all ctsms-section-progress">
+													<div class="p-progressbar-value p-component-header p-corner-all" style="width:#{probandEcrfStatusEntryBean.getEcrfSectionProgressValue(sectionProgress)}%"></div>
 													<span class="ctsms-section-progress-label">#{probandEcrfStatusEntryBean.getEcrfSectionProgressLabel(sectionProgress)}</span>
 												</div>
 											</p:column>
@@ -547,11 +547,10 @@
 						<ui:param name="update"
 							value=":tabView:probandecrfstatusentry_form:section_filter,:tabView:probandecrfstatusentry_form:ecrf_detail,:tabView:probandecrfstatusentry_form:ecrf_title,:tabView:probandecrfstatusentry_form:ecrffield_input_grid" />
 					</ui:include>
-					<p:dataGrid var="section"
+					<p:dataView var="section"
 						value="#{probandEcrfStatusEntryBean.ecrfFieldValueBean.sections}"
 						paginator="false"
-						emptyMessage="#{probandEcrfStatusEntryBean.ecrfFieldValueBean.paginator.pagesEnabled ? probandlabels.ecrf_field_values_page_empty_message : probandlabels.ecrf_field_values_empty_message}"
-						columns="1" id="ecrffield_inputs">
+						emptyMessage="#{probandEcrfStatusEntryBean.ecrfFieldValueBean.paginator.pagesEnabled ? probandlabels.ecrf_field_values_page_empty_message : probandlabels.ecrf_field_values_empty_message}" id="ecrffield_inputs" layout="grid"><p:dataViewGridItem columns="1">
 						<p:column>
 							<p:panel toggleable="true"
 								styleClass="#{section.series ? 'ctsms-ecrf-section-series' : 'ctsms-ecrf-section'}"
@@ -585,7 +584,7 @@
 												id="updateSection#{section.rowIndex}"
 												actionListener="#{probandEcrfStatusEntryBean.updateSection(section)}"
 												oncomplete="FieldCalculation.handleUpdateInputFieldVariables(xhr, status, args);handleUpdateProbandTabTitles(xhr, status, args)"
-												icon="ui-icon ui-icon-disk" ajax="true"
+												icon="pi pi-save" ajax="true"
 												disabled="#{!probandEcrfStatusEntryBean.ecrfFieldValueBean.editable and !probandEcrfStatusEntryBean.ecrfFieldValueBean.sectionUnlockValueMap[section]}"
 												update=":tabView:probandecrfstatusentry_form:probandecrfstatus_ecrf_list,:tabView:probandecrfstatusentry_form:section_filter,:tabView:probandecrfstatusentry_form:ecrf_detail,:tabView:probandecrfstatusentry_form:ecrf_title,:tabView:probandecrfstatusentry_form:ecrffield_input_grid">
 												<f:param name="includeDisabled" value="true" />	
@@ -596,7 +595,7 @@
 								</h:panelGrid>
 							</p:panel>
 						</p:column>
-					</p:dataGrid>
+					</p:dataViewGridItem></p:dataView>
 					<h:inputHidden id="signPassword" required="false"
 						value="#{probandEcrfStatusEntryBean.password}">
 					</h:inputHidden>
@@ -619,13 +618,13 @@
 							<h:outputText styleClass="ctsms-toolbar-text"
 								value="#{probandEcrfStatusEntryBean.ecrfFieldValueBean.created ? probandEcrfStatusEntryBean.ecrfFieldValueBean.modifiedAnnotation : ''}" />
 						</p:toolbarGroup>
-						<p:separator />
+						<p:divider />
 						<p:toolbarGroup align="right">
 							<p:commandButton process="@this"
 								value="#{labels.reset_button_label}"
 								actionListener="#{probandEcrfStatusEntryBean.ecrfFieldValueBean.reset}"
 								oncomplete="FieldCalculation.handleInitInputFieldVariables(xhr, status, args)"
-								icon="ui-icon ui-icon-close" ajax="true"
+								icon="pi pi-times" ajax="true"
 								rendered="#{probandEcrfStatusEntryBean.ecrfFieldValueBean.editable or probandEcrfStatusEntryBean.ecrfFieldValueBean.unlockedFieldsSaveable}"
 								update="probandecrfstatus_ecrf_list,section_filter,ecrf_detail,ecrf_title,ecrffield_input_grid" />
 
@@ -633,7 +632,7 @@
 								value="#{labels.update_page_button_label}"
 								actionListener="#{probandEcrfStatusEntryBean.update}"
 								oncomplete="FieldCalculation.handleUpdateInputFieldVariables(xhr, status, args);handleUpdateProbandTabTitles(xhr, status, args)"
-								icon="ui-icon ui-icon-disk" ajax="true"
+								icon="pi pi-save" ajax="true"
 								rendered="#{probandEcrfStatusEntryBean.ecrfFieldValueBean.editable or probandEcrfStatusEntryBean.ecrfFieldValueBean.draftsSaveable or probandEcrfStatusEntryBean.ecrfFieldValueBean.unlockedFieldsSaveable}"
 								update="probandecrfstatus_ecrf_list,section_filter,ecrf_detail,ecrf_title,ecrffield_input_grid">
 								<f:param name="includeDisabled" value="true" />	
@@ -641,7 +640,7 @@
 									value="#{labels.update_page_drafts_button_label} (#{probandEcrfStatusEntryBean.ecrfFieldValueBean.hiddenDraftCount})"
 									actionListener="#{probandEcrfStatusEntryBean.updateWithDrafts}"
 									oncomplete="FieldCalculation.handleUpdateInputFieldVariables(xhr, status, args);handleUpdateProbandTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-disk" ajax="true"
+									icon="pi pi-save" ajax="true"
 									disabled="#{!probandEcrfStatusEntryBean.ecrfFieldValueBean.draftsSaveable}"
 									update="probandecrfstatus_ecrf_list,section_filter,ecrf_detail,ecrf_title,ecrffield_input_grid">
 									<f:param name="includeDisabled" value="true" />
@@ -653,7 +652,7 @@
 									process="@this"
 									actionListener="#{probandEcrfStatusEntryBean.confirmClearValues}"
 									oncomplete="ecrfClearSectionConfirmation.show();"
-									icon="ctsms-menubar-icon ui-icon-trash" ajax="true"
+									icon="ctsms-menubar-icon pi pi-trash" ajax="true"
 									update=":tabView:probandecrfstatusentry_form:clear_section_message" />
 								<p:menuitem
 									value="#{probandlabels.clear_ecrf_section_button_label}"
@@ -662,7 +661,7 @@
 									process="@this"
 									actionListener="#{probandEcrfStatusEntryBean.confirmClearValues}"
 									oncomplete="ecrfClearWholeSectionConfirmation.show();"
-									icon="ctsms-menubar-icon ui-icon-trash" ajax="true"
+									icon="ctsms-menubar-icon pi pi-trash" ajax="true"
 									update=":tabView:probandecrfstatusentry_form:clear_section_message" />
 								<p:menuitem
 									value="#{probandlabels.clear_ecrf_section_index_button_label}"
@@ -671,7 +670,7 @@
 									process="@this"
 									actionListener="#{probandEcrfStatusEntryBean.confirmClearValues}"
 									oncomplete="ecrfClearSectionConfirmation.show();"
-									icon="ctsms-menubar-icon ui-icon-trash" ajax="true"
+									icon="ctsms-menubar-icon pi pi-trash" ajax="true"
 									update=":tabView:probandecrfstatusentry_form:clear_section_message" />
 							</p:splitButton>
 							<p:splitButton process="@this" id="addEcrfEntry"
@@ -679,7 +678,7 @@
 								title="#{probandlabels.add_ecrf_entry_button_title}"
 								actionListener="#{probandEcrfStatusEntryBean.addEcrfEntry}"
 								oncomplete="FieldCalculation.handleInitInputFieldVariables(xhr, status, args)"
-								icon="ui-icon ui-icon-plusthick" ajax="true"
+								icon="pi pi-plus" ajax="true"
 								rendered="#{probandEcrfStatusEntryBean.ecrfRepeatable}"
 								disabled="#{!probandEcrfStatusEntryBean.addEcrfEntryEnabled}"
 								update="probandecrfstatus_ecrf_list,section_filter,ecrf_detail,ecrf_title,ecrffield_input_grid">
@@ -689,21 +688,21 @@
 									process="@this"
 									actionListener="#{probandEcrfStatusEntryBean.confirmDeleteEcrfEntry}"
 									oncomplete="ecrfDeleteEntryConfirmation.show();"
-									icon="ctsms-menubar-icon ui-icon-trash" ajax="true"
+									icon="ctsms-menubar-icon pi pi-trash" ajax="true"
 									update=":tabView:probandecrfstatusentry_form:delete_entry_message" />
 							</p:splitButton>
 							<p:commandButton process="@this"
 								value="#{labels.load_button_label}"
 								actionListener="#{probandEcrfStatusEntryBean.load}"
 								oncomplete="FieldCalculation.handleInitInputFieldVariables(xhr, status, args);handleUpdateProbandTabTitles(xhr, status, args)"
-								icon="ui-icon-refresh" ajax="true"
+								icon="pi pi-refresh" ajax="true"
 								disabled="#{!probandEcrfStatusEntryBean.ecrfFieldValueBean.created}"
 								update="probandecrfstatus_proband_list,probandecrfstatus_ecrf_list,section_filter,ecrf_detail,ecrf_title,ecrffield_input_grid" />
 							<p:commandButton process="@this"
 								rendered="#{!probandEcrfStatusEntryBean.signEcrfsVisible}"
 								value="#{labels.verify_signature_button_label}"
 								actionListener="#{probandEcrfStatusEntryBean.verifySignature}"
-								icon="ui-icon ui-icon-signature" ajax="true"
+								icon="pi pi-verified" ajax="true"
 								disabled="#{empty probandEcrfStatusEntryBean.signature}"
 								update="signature" />
 
@@ -711,16 +710,16 @@
 								rendered="#{probandEcrfStatusEntryBean.signEcrfsVisible}"
 								value="#{labels.verify_signature_button_label}"
 								actionListener="#{probandEcrfStatusEntryBean.verifySignature}"
-								icon="ui-icon ui-icon-signature" ajax="true"
+								icon="pi pi-verified" ajax="true"
 								update="signature">
 								<p:menuitem
 									value="#{probandlabels.sign_verified_ecrfs_button_label}"
 									disabled="#{!probandEcrfStatusEntryBean.signVerifiedEcrfsEnabled}"
 									onclick="ecrfsVerifiedPassword.setValue('');signVerifiedEcrfsPassword.show();"
-									icon="ctsms-menubar-icon ui-icon-pencil" url="#" ajax="false" />
+									icon="ctsms-menubar-icon pi pi-pencil" url="#" ajax="false" />
 								<p:menuitem value="#{probandlabels.sign_all_ecrfs_button_label}"
 									onclick="ecrfsAllPassword.setValue('');signAllEcrfsPassword.show();"
-									icon="ctsms-menubar-icon ui-icon-pencil" url="#" ajax="false" />
+									icon="ctsms-menubar-icon pi pi-pencil" url="#" ajax="false" />
 							</p:splitButton>
 
 							<p:splitButton immediate="true" ajax="false"
@@ -728,7 +727,7 @@
 								disabled="#{empty probandEcrfStatusEntryBean.probandListEntry or probandEcrfStatusEntryBean.getEcrfProgressSummary(probandEcrfStatusEntryBean.probandListEntry).ecrfTotalCount == 0}"
 								value="#{probandlabels.audit_trail_excel_button_label}"
 								title="#{probandlabels.audit_trail_excel_button_title}"
-								icon="ui-icon ui-icon-xls">
+								icon="pi pi-file-excel">
 								<p:fileDownload
 									value="#{probandEcrfStatusEntryBean.getAuditTrailExcelStreamedContent(probandEcrfStatusEntryBean.probandListEntry)}" />
 								<p:menuitem immediate="true" ajax="false"
@@ -744,7 +743,7 @@
 								disabled="#{empty probandEcrfStatusEntryBean.probandListEntry or probandEcrfStatusEntryBean.getEcrfProgressSummary(probandEcrfStatusEntryBean.probandListEntry).ecrfTotalCount == 0}"
 								value="#{probandlabels.audit_trail_excel_button_label}"
 								title="#{probandlabels.audit_trail_excel_button_title}"
-								icon="ui-icon ui-icon-xls">
+								icon="pi pi-file-excel">
 								<p:fileDownload
 									value="#{probandEcrfStatusEntryBean.getAuditTrailExcelStreamedContent(probandEcrfStatusEntryBean.probandListEntry)}" />
 							</p:commandButton>
@@ -753,7 +752,7 @@
 								disabled="#{empty probandEcrfStatusEntryBean.probandListEntry or probandEcrfStatusEntryBean.getEcrfProgressSummary(probandEcrfStatusEntryBean.probandListEntry).ecrfTotalCount == 0}"
 								value="#{probandlabels.ecrfs_pdf_button_label}"
 								title="#{probandlabels.ecrfs_pdf_button_title}"
-								icon="ui-icon ui-icon-pdf">
+								icon="pi pi-file-pdf">
 								<p:fileDownload
 									value="#{probandEcrfStatusEntryBean.getEcrfPdfStreamedContent(probandEcrfStatusEntryBean.probandListEntry,false)}" />
 								<p:menuitem immediate="true" ajax="false"
@@ -831,7 +830,7 @@
 									escape="false" />
 							</p:tooltip>
 						</p:toolbarGroup>
-						<p:separator />
+						<p:divider />
 						<p:toolbarGroup align="right">
 							<ui:include src="../shared/toolbarAjaxStatus.xhtml" />
 						</p:toolbarGroup>
@@ -858,7 +857,7 @@
 				<ui:param name="refreshEcrfProgressRemoteCommand"
 					value="refreshProbandEcrfsProgress" />
 			</ui:include>
-			<p:confirmDialog appendToBody="false" severity="alert"
+			<p:confirmDialog appendTo="@(body)" severity="alert"
 				widgetVar="ecrfClearSectionConfirmation">
 				<f:facet name="message">
 
@@ -878,12 +877,12 @@
 					actionListener="#{probandEcrfStatusEntryBean.clearValues}"
 					onclick="ecrfClearSectionConfirmation.hide();"
 					oncomplete="FieldCalculation.handleInitInputFieldVariables(xhr, status, args);handleUpdateProbandTabTitles(xhr, status, args)"
-					icon="ui-icon ui-icon-trash" ajax="true"
+					icon="pi pi-trash" ajax="true"
 					update=":tabView:probandecrfstatusentry_form:probandecrfstatus_proband_list,:tabView:probandecrfstatusentry_form:probandecrfstatus_ecrf_list,:tabView:probandecrfstatusentry_form:section_filter,:tabView:probandecrfstatusentry_form:ecrf_detail,:tabView:probandecrfstatusentry_form:ecrf_title,:tabView:probandecrfstatusentry_form:ecrffield_input_grid" />
 				<p:commandButton value="#{labels.no_button_label}"
 					onclick="ecrfClearSectionConfirmation.hide();" type="button" />
 			</p:confirmDialog>
-			<p:confirmDialog appendToBody="false" severity="alert"
+			<p:confirmDialog appendTo="@(body)" severity="alert"
 				widgetVar="ecrfClearWholeSectionConfirmation">
 				<f:facet name="message">
 					<h:outputText
@@ -894,12 +893,12 @@
 					actionListener="#{probandEcrfStatusEntryBean.clearSectionValues}"
 					onclick="ecrfClearWholeSectionConfirmation.hide();"
 					oncomplete="FieldCalculation.handleInitInputFieldVariables(xhr, status, args);handleUpdateProbandTabTitles(xhr, status, args)"
-					icon="ui-icon ui-icon-trash" ajax="true"
+					icon="pi pi-trash" ajax="true"
 					update=":tabView:probandecrfstatusentry_form:probandecrfstatus_proband_list,:tabView:probandecrfstatusentry_form:probandecrfstatus_ecrf_list,:tabView:probandecrfstatusentry_form:section_filter,:tabView:probandecrfstatusentry_form:ecrf_detail,:tabView:probandecrfstatusentry_form:ecrf_title,:tabView:probandecrfstatusentry_form:ecrffield_input_grid" />
 				<p:commandButton value="#{labels.no_button_label}"
 					onclick="ecrfClearWholeSectionConfirmation.hide();" type="button" />
 			</p:confirmDialog>
-			<p:confirmDialog appendToBody="false" severity="alert"
+			<p:confirmDialog appendTo="@(body)" severity="alert"
 				widgetVar="ecrfDeleteEntryConfirmation">
 				<f:facet name="message">
 					<h:panelGroup id="delete_entry_message">
@@ -914,14 +913,14 @@
 					actionListener="#{probandEcrfStatusEntryBean.deleteEcrfEntry}"
 					onclick="ecrfDeleteEntryConfirmation.hide();"
 					oncomplete="FieldCalculation.handleInitInputFieldVariables(xhr, status, args);handleUpdateProbandTabTitles(xhr, status, args)"
-					icon="ui-icon ui-icon-trash" ajax="true"
+					icon="pi pi-trash" ajax="true"
 					update=":tabView:probandecrfstatusentry_form:probandecrfstatus_proband_list,:tabView:probandecrfstatusentry_form:probandecrfstatus_ecrf_list,:tabView:probandecrfstatusentry_form:section_filter,:tabView:probandecrfstatusentry_form:ecrf_detail,:tabView:probandecrfstatusentry_form:ecrf_title,:tabView:probandecrfstatusentry_form:ecrffield_input_grid" />
 				<p:commandButton value="#{labels.no_button_label}"
 					onclick="ecrfDeleteEntryConfirmation.hide();" type="button" />
 			</p:confirmDialog>
 			<c:forEach var="statusType"
 				items="#{probandEcrfStatusEntryBean.allStatusTypes}">
-				<p:confirmDialog appendToBody="false" severity="alert"
+				<p:confirmDialog appendTo="@(body)" severity="alert"
 					widgetVar="ecrfStatus#{statusType.id}Confirmation">
 					<f:facet name="message">
 						<h:outputFormat
@@ -937,7 +936,7 @@
 						onclick="ecrfStatus#{statusType.id}Confirmation.hide()"
 						type="button" />
 				</p:confirmDialog>
-				<p:confirmDialog appendToBody="false" severity="info"
+				<p:confirmDialog appendTo="@(body)" severity="info"
 					widgetVar="ecrfStatus#{statusType.id}Password">
 					<f:facet name="message">
 						<h:outputText
@@ -975,7 +974,7 @@
 						type="button" />
 				</p:confirmDialog>
 			</c:forEach>
-			<p:confirmDialog appendToBody="false" severity="info"
+			<p:confirmDialog appendTo="@(body)" severity="info"
 				widgetVar="signVerifiedEcrfsPassword">
 				<f:facet name="message">
 					<h:outputText
@@ -1012,7 +1011,7 @@
 					onclick="signVerifiedEcrfsPassword.hide();ecrfsVerifiedPassword.setValue('');"
 					type="button" />
 			</p:confirmDialog>
-			<p:confirmDialog appendToBody="false" severity="info"
+			<p:confirmDialog appendTo="@(body)" severity="info"
 				widgetVar="signAllEcrfsPassword">
 				<f:facet name="message">
 					<h:outputText

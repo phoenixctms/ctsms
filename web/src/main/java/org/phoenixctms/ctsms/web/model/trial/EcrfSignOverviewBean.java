@@ -7,10 +7,10 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 
-import javax.annotation.PostConstruct;
-import javax.faces.application.FacesMessage;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
+import jakarta.annotation.PostConstruct;
+import jakarta.faces.application.FacesMessage;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.ViewScoped;
 
 import org.phoenixctms.ctsms.enumeration.ECRFStatusAction;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
@@ -31,7 +31,7 @@ import org.primefaces.model.StreamedContent;
 /**
  * "eCRFs to sign": the verified eCRFs of all trials the user's identity signs in as a team member, signed in one go.
  */
-@ManagedBean
+@Named
 @ViewScoped
 public class EcrfSignOverviewBean extends ManagedBeanBase {
 
@@ -86,7 +86,7 @@ public class EcrfSignOverviewBean extends ManagedBeanBase {
 			ECRFPDFVO ecrfPdf = WebUtil.getServiceLocator().getTrialService().renderEcrfs(WebUtil.getAuthentication(), null, ecrfStatusEntry.getListEntry().getId(),
 					ecrfStatusEntry.getEcrf().getId(), ecrfStatusEntry.getVisit() != null ? ecrfStatusEntry.getVisit().getId() : null, ecrfStatusEntry.getRepeatIndex(), null, null,
 					null, null, null, null, false);
-			return new DefaultStreamedContent(new ByteArrayInputStream(ecrfPdf.getDocumentDatas()), ecrfPdf.getContentType().getMimeType(), ecrfPdf.getFileName());
+			return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(ecrfPdf.getDocumentDatas())).contentType(ecrfPdf.getContentType().getMimeType()).name(ecrfPdf.getFileName()).build();
 		} catch (AuthenticationException e) {
 			WebUtil.publishException(e);
 			throw e;

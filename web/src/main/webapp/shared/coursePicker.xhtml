@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html
 	xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>course pick search</title>
 </h:head>
@@ -41,13 +41,13 @@
 									title="#{labels.pick_page_course_button_label}"
 									type="button"
 									rendered="#{courseSearchBean.multiPicker}"
-									icon="ui-icon ui-icon-arrowthickstop-1-s"
+									icon="pi pi-download"
 									onclick="pickCurrentPage()" />
 							</f:facet>
 							<p:commandButton
 								title="#{labels.pick_course_button_label}"
 								type="button"
-								icon="ui-icon ui-icon-arrowreturnthick-1-w"
+								icon="pi pi-undo"
 								onclick="#{courseSearchBean.getSetPickerIDJSCall(course.vo)}" />
 						</p:column>
 					</ui:define>

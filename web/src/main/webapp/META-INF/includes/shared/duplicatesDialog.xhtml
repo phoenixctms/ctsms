@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>duplicates dialog</title>
 </h:head>
@@ -26,8 +26,7 @@
 				<h:outputText rendered="#{empty duplicateItems}"
 					value="#{labels.no_duplicates_dialog_message}"
 					escape="false" />
-				<p:dataList rendered="#{not empty duplicateItems}"
-					type="#{duplicatesDataListsType}" rows="#{duplicatesDataListsRows}"
+				<p:dataView rendered="#{not empty duplicateItems}" rows="#{duplicatesDataListsRows}"
 					paginator="#{duplicatesDataListsPaginator}"
 					paginatorTemplate="#{duplicatesDataListsPaginatorTemplate}"
 					rowsPerPageTemplate="#{duplicatesDataListsRowsPerPageTemplate}"
@@ -35,17 +34,18 @@
 					pageLinks="#{duplicatesDataListsPageLinks}"
 					paginatorAlwaysVisible="#{duplicatesDataListsPaginatorAlwaysVisible}"
 					var="duplicate" styleClass="ctsms-duplicates-dialog-list"
-					value="#{duplicateItems}">
-					<f:facet name="description">
+					value="#{duplicateItems}"
+					layout="list"><p:dataViewListItem>
+					<h:panelGroup layout="block" styleClass="ctsms-datalist-description">
 						<p:commandButton type="button"
 							title="#{openDuplicateButtonLabel}"
-							icon="ui-icon ui-icon-extlink"
+							icon="pi pi-external-link"
 							onclick="#{openDuplicate}(#{duplicate.vo.id})" />					
 						<p:commandButton type="button"
 						    rendered="#{not empty mergeDuplicate}"
 						    disabled="#{!duplicatesBean.editable}"
 							title="#{mergeDuplicateButtonLabel}"
-							icon="ui-icon ui-icon-scissors"
+							icon="pi pi-clipboard"
 							onclick="#{duplicatesDialog}MergeId=#{duplicate.vo.id};#{duplicatesDialog}MergeConfirmation.show();" />		
 
 						<h:outputText value=" " />
@@ -59,20 +59,20 @@
 							<f:attribute name="timeZone"
 								value="#{applicationScopeBean.defaultTimeZone}" />
 						</h:outputText>							
-					</f:facet>
-					<!-- <p:column>
+					</h:panelGroup>
+					<!-- <h:panelGroup styleClass="ctsms-datalist-column">
 						<h:outputText value="#{duplicate.vo.modifiedTimestamp}" >
     						<f:converter converterId="ctsms.DateTime" />
 							<f:attribute name="timeZone"
 								value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
 						</h:outputText>
-					</p:column> -->
-					<p:column>
+					</h:panelGroup> -->
+					<h:panelGroup styleClass="ctsms-datalist-column">
 						<h:outputFormat value="#{duplicateIdFormat}">
 							<f:param value="#{duplicate.vo.id}" />
 						</h:outputFormat>
-					</p:column>
-				</p:dataList>
+					</h:panelGroup>
+				</p:dataViewListItem></p:dataView>
 				<p:messages for="#{duplicatesDialog}Messages"  />
 				<p:toolbar>
 					<p:toolbarGroup align="right">
@@ -92,20 +92,20 @@
 						<p:commandButton process="@this"
 							value="#{labels.load_button_label}"
 							actionListener="#{duplicatesBean.loadDuplicates}"
-							icon="ui-icon-refresh" ajax="true" disabled="false"
+							icon="pi pi-refresh" ajax="true" disabled="false"
 							update="#{duplicatesDialog}">
 							<f:attribute name="messages_id"
 								value="#{duplicatesDialog}Messages" />
 						</p:commandButton>
 					</p:toolbarGroup>
-					<p:separator />
+					<p:divider />
 					<p:toolbarGroup align="right">
 						<ui:include src="toolbarAjaxStatus.xhtml" />
 					</p:toolbarGroup>
 				</p:toolbar>
 			</h:panelGrid>
 		</p:dialog>
-		<p:confirmDialog appendToBody="false" severity="info"
+		<p:confirmDialog appendTo="@(body)" severity="info"
 		   rendered="#{not empty mergeDuplicate}"
 			widgetVar="#{duplicatesDialog}MergeConfirmation">
 			<f:facet name="message">
@@ -115,7 +115,7 @@
 			</f:facet>
 			<p:commandButton type="button"
 				value="#{labels.yes_button_label}"
-				icon="ui-icon ui-icon-scissors"
+				icon="pi pi-clipboard"
 				onclick="#{duplicatesDialog}MergeConfirmation.hide();#{mergeDuplicate}(prepareRemoteCommandParameters({#{mergeDuplicateParameterName}:#{duplicatesDialog}MergeId}));" />
 			<p:commandButton value="#{labels.no_button_label}"
 				onclick="#{duplicatesDialog}MergeConfirmation.hide()" type="button" />

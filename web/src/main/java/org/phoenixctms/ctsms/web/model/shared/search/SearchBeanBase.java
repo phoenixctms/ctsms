@@ -15,12 +15,12 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.component.UIComponent;
-import javax.faces.context.FacesContext;
-import javax.faces.convert.Converter;
-import javax.faces.model.SelectItem;
-import javax.servlet.http.HttpServletRequest;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.component.UIComponent;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.convert.Converter;
+import jakarta.faces.model.SelectItem;
+import jakarta.servlet.http.HttpServletRequest;
 
 import org.phoenixctms.ctsms.compare.VOPositionComparator;
 import org.phoenixctms.ctsms.enumeration.CriterionValueType;
@@ -68,7 +68,7 @@ import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 import org.phoenixctms.ctsms.web.bundle.Labels;
-import org.primefaces.context.RequestContext;
+import org.primefaces.PrimeFaces;
 
 public abstract class SearchBeanBase extends PickerBeanBase {
 
@@ -250,12 +250,12 @@ public abstract class SearchBeanBase extends PickerBeanBase {
 
 	@Override
 	protected void appendRequestContextCallbackArgs(boolean operationSuccess) {
-		RequestContext requestContext = RequestContext.getCurrentInstance();
+		PrimeFaces requestContext = PrimeFaces.current();
 		if (requestContext != null) {
-			requestContext.addCallbackParam(JSValues.AJAX_WINDOW_TITLE_BASE64.toString(), JsUtil.encodeBase64(getTitle(operationSuccess), false));
-			requestContext.addCallbackParam(JSValues.AJAX_OPERATION_SUCCESS.toString(), operationSuccess);
-			requestContext.addCallbackParam(JSValues.AJAX_PICKER.toString(), isPicker());
-			requestContext.addCallbackParam(JSValues.AJAX_ROOT_ENTITY_CREATED.toString(), out != null);
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_WINDOW_TITLE_BASE64.toString(), JsUtil.encodeBase64(getTitle(operationSuccess), false));
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_OPERATION_SUCCESS.toString(), operationSuccess);
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_PICKER.toString(), isPicker());
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_ROOT_ENTITY_CREATED.toString(), out != null);
 			WebUtil.appendRequestContextCallbackTabTitleArgs(requestContext, JSValues.AJAX_CRITERIA_JOB_TAB_TITLE_BASE64, JSValues.AJAX_CRITERIA_JOB_COUNT,
 					MessageCodes.CRITERIA_JOBS_TAB_TITLE, MessageCodes.CRITERIA_JOBS_TAB_TITLE_WITH_COUNT,
 					(out == null || isPicker()) ? null : WebUtil.getJobCount(getJobModule(), criteriaIn.getId()));
@@ -806,17 +806,17 @@ public abstract class SearchBeanBase extends PickerBeanBase {
 		intermediateSetRows = null;
 		intermediateSetTotal = null;
 		FacesContext facesContext = FacesContext.getCurrentInstance();
-		RequestContext requestContext = RequestContext.getCurrentInstance();
+		PrimeFaces requestContext = PrimeFaces.current();
 		if (facesContext == null || requestContext == null || !facesContext.getPartialViewContext().isAjaxRequest()) {
 			return;
 		}
 		SessionScopeBean sessionScopeBean = WebUtil.getSessionScopeBean();
 		if (sessionScopeBean != null && sessionScopeBean.isExperimentalUser() && hasComponent(facesContext, QUERY_TEXT_PANEL_CLIENT_ID)) {
 			refreshQueryText();
-			requestContext.update(QUERY_TEXT_PANEL_CLIENT_ID);
+			requestContext.ajax().update(QUERY_TEXT_PANEL_CLIENT_ID);
 		}
 		if (!isPicker() && hasComponent(facesContext, INTERMEDIATE_SETS_PANEL_CLIENT_ID)) {
-			requestContext.update(INTERMEDIATE_SETS_PANEL_CLIENT_ID);
+			requestContext.ajax().update(INTERMEDIATE_SETS_PANEL_CLIENT_ID);
 		}
 	}
 
@@ -1332,16 +1332,16 @@ public abstract class SearchBeanBase extends PickerBeanBase {
 			Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
 		}
 		updateInstantCriteria();
-		RequestContext requestContext = RequestContext.getCurrentInstance();
+		PrimeFaces requestContext = PrimeFaces.current();
 		if (requestContext != null) {
-			requestContext.addCallbackParam(JSValues.AJAX_OPERATION_SUCCESS.toString(), operationSuccess);
-			requestContext.addCallbackParam(JSValues.AJAX_PICKER.toString(), isPicker());
-			requestContext.addCallbackParam(JSValues.AJAX_ROOT_ENTITY_CREATED.toString(), out != null);
-			requestContext.addCallbackParam(JSValues.AJAX_CRITERIA_RESULT_ITEM_LABEL_BASE64.toString(), JsUtil.encodeBase64(getResultItemLabel(), false));
-			requestContext.addCallbackParam(JSValues.AJAX_CRITERION_TIE_MAP_BASE64.toString(), JsUtil.encodeBase64(JsUtil.voToJson(tieVOsMap), false));
-			requestContext.addCallbackParam(JSValues.AJAX_CRITERION_ROW_COLORS_BASE64.toString(), JsUtil.encodeBase64(JsUtil.voToJson(getCriterionRowColor()), false));
-			requestContext.addCallbackParam(JSValues.AJAX_INTERMEDIATE_SETS_BASE64.toString(), JsUtil.encodeBase64(JsUtil.voToJson(intermediateSets), false));
-			requestContext.addCallbackParam(JSValues.AJAX_INTERMEDIATE_SET_STEPS_BASE64.toString(),
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_OPERATION_SUCCESS.toString(), operationSuccess);
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_PICKER.toString(), isPicker());
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_ROOT_ENTITY_CREATED.toString(), out != null);
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_CRITERIA_RESULT_ITEM_LABEL_BASE64.toString(), JsUtil.encodeBase64(getResultItemLabel(), false));
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_CRITERION_TIE_MAP_BASE64.toString(), JsUtil.encodeBase64(JsUtil.voToJson(tieVOsMap), false));
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_CRITERION_ROW_COLORS_BASE64.toString(), JsUtil.encodeBase64(JsUtil.voToJson(getCriterionRowColor()), false));
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_INTERMEDIATE_SETS_BASE64.toString(), JsUtil.encodeBase64(JsUtil.voToJson(intermediateSets), false));
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_INTERMEDIATE_SET_STEPS_BASE64.toString(),
 					JsUtil.encodeBase64(JsUtil.voToJson(intermediateSetStepRows), false));
 		}
 	}
@@ -1505,7 +1505,7 @@ public abstract class SearchBeanBase extends PickerBeanBase {
 					Integer.valueOf(Settings.getInt(SettingCodes.MAX_CRITERIONS, Bundle.SETTINGS, DefaultSettings.MAX_CRITERIONS)));
 		} catch (ServiceException e) {
 			if (e.getData() instanceof CriterionTextSyntaxError && ((CriterionTextSyntaxError) e.getData()).getLine() != null) {
-				RequestContext.getCurrentInstance().addCallbackParam(JSValues.AJAX_QUERY_TEXT_ERROR_LINE.toString(), ((CriterionTextSyntaxError) e.getData()).getLine());
+				PrimeFaces.current().ajax().addCallbackParam(JSValues.AJAX_QUERY_TEXT_ERROR_LINE.toString(), ((CriterionTextSyntaxError) e.getData()).getLine());
 			}
 		} catch (AuthenticationException e) {
 			WebUtil.publishException(e);
@@ -1527,7 +1527,7 @@ public abstract class SearchBeanBase extends PickerBeanBase {
 
 	// the suggestions of the query text editor, loaded once its first suggestions are requested (search.js)
 	public void loadQueryTextHints() {
-		RequestContext.getCurrentInstance().addCallbackParam(JSValues.AJAX_QUERY_TEXT_HINTS_BASE64.toString(), JsUtil.encodeBase64(getQueryTextHintsJson(), false));
+		PrimeFaces.current().ajax().addCallbackParam(JSValues.AJAX_QUERY_TEXT_HINTS_BASE64.toString(), JsUtil.encodeBase64(getQueryTextHintsJson(), false));
 	}
 
 	// each with the name an expression uses and the key JSON uses, like the prompt lists them. The properties refer to the
@@ -1628,7 +1628,7 @@ public abstract class SearchBeanBase extends PickerBeanBase {
 			}
 		}
 		hints.put("values", valueHints);
-		RequestContext.getCurrentInstance().addCallbackParam(JSValues.AJAX_QUERY_TEXT_VALUE_HINTS_BASE64.toString(), JsUtil.encodeBase64(JsUtil.voToJson(hints), false));
+		PrimeFaces.current().ajax().addCallbackParam(JSValues.AJAX_QUERY_TEXT_VALUE_HINTS_BASE64.toString(), JsUtil.encodeBase64(JsUtil.voToJson(hints), false));
 	}
 
 	private static HashMap<String, Object> queryTextHint(String name, String key) {
@@ -1725,7 +1725,7 @@ public abstract class SearchBeanBase extends PickerBeanBase {
 			return;
 		}
 		queryTextRun = run;
-		RequestContext.getCurrentInstance().addCallbackParam(JSValues.AJAX_QUERY_TEXT_RUNNING.toString(), true);
+		PrimeFaces.current().ajax().addCallbackParam(JSValues.AJAX_QUERY_TEXT_RUNNING.toString(), true);
 	}
 
 	public void pollQueryText() {
@@ -1737,8 +1737,8 @@ public abstract class SearchBeanBase extends PickerBeanBase {
 			return;
 		}
 		// also stops the poll when the run is gone, e.g. the view was rebuilt
-		RequestContext requestContext = RequestContext.getCurrentInstance();
-		requestContext.addCallbackParam(JSValues.AJAX_QUERY_TEXT_DONE.toString(), true);
+		PrimeFaces requestContext = PrimeFaces.current();
+		requestContext.ajax().addCallbackParam(JSValues.AJAX_QUERY_TEXT_DONE.toString(), true);
 		if (run == null || !run.markApplied()) {
 			return;
 		}
@@ -1746,8 +1746,8 @@ public abstract class SearchBeanBase extends PickerBeanBase {
 			Messages.addMessage(FacesMessage.SEVERITY_ERROR, Labels.getMessageLocalized("search_query_text_llm_failed", run.getError()));
 		} else if (run.getStatus() == QueryTextRun.Status.DONE) {
 			// the page highlights Apply in query builder while a generated query waits in the editor
-			requestContext.addCallbackParam(JSValues.AJAX_QUERY_TEXT_GENERATED.toString(), applyGeneratedQueryText(run));
-			requestContext.update(QUERY_TEXT_EDITOR_CLIENT_ID);
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_QUERY_TEXT_GENERATED.toString(), applyGeneratedQueryText(run));
+			requestContext.ajax().update(QUERY_TEXT_EDITOR_CLIENT_ID);
 		}
 	}
 
