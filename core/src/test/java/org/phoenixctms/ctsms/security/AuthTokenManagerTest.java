@@ -555,6 +555,71 @@ public class AuthTokenManagerTest {
 		Assert.assertEquals(renewalError(jwt, 60l), notAvailable);
 	}
 
+	private String callError(String jwt, String plainPassword) throws Exception {
+		CoreUtil.clearUserContext();
+		AuthenticationVO auth = ldapLogin(jwt);
+		auth.setPassword(plainPassword);
+		try {
+			authenticator.authenticate(auth, METHOD);
+		} catch (AuthenticationException e) {
+			return e.getErrorCode();
+		}
+		return null;
+	}
+
+	/**
+	 * Wrong passwords of the calls of an LDAP user: only the local password is checked there, so the directory cannot lock.
+	 */
+	@Test
+	public void testWrongPasswordsOfLdapUserAreLimited() throws Exception {
+		String wrong = AuthenticationExceptionCodes.WRONG_LOCAL_PASSWORD;
+		String limitExceeded = AuthenticationExceptionCodes.WRONG_PASSWORD_ATTEMPT_LIMIT_EXCEEDED;
+		String jwt = issue(password, null, 60l);
+		password.setWrongPasswordAttemptsSinceLastSuccessfulLogon(0l);
+		password.setLimitWrongPasswordAttempts(false);
+		for (int i = 1; i <= 10; i++) {
+			Assert.assertEquals(callError(null, USER_PASSWORD + i), wrong);
+			Assert.assertEquals(password.getWrongPasswordAttemptsSinceLastSuccessfulLogon(), i);
+		}
+		// no limit
+		Assert.assertNull(callError(null, USER_PASSWORD));
+		password.setWrongPasswordAttemptsSinceLastSuccessfulLogon(0l);
+		password.setLimitWrongPasswordAttempts(true);
+		password.setMaxWrongPasswordAttemptsSinceLastSuccessfulLogon(3l);
+		// these do not apply to LDAP users
+		password.setLimitLogons(true);
+		password.setMaxSuccessfulLogons(1l);
+		password.setSuccessfulLogons(100l);
+		for (int i = 0; i < 4; i++) {
+			Assert.assertNull(callError(null, USER_PASSWORD));
+			Assert.assertEquals(callError(null, USER_PASSWORD + i), wrong);
+		}
+		Assert.assertEquals(callError(null, USER_PASSWORD + "x"), limitExceeded);
+		Assert.assertEquals(callError(null, USER_PASSWORD), limitExceeded);
+		Assert.assertEquals(password.getWrongPasswordAttemptsSinceLastSuccessfulLogon(), 4l);
+		// an open session goes on, with its password only
+		Assert.assertNull(callError(jwt, USER_PASSWORD));
+		Assert.assertEquals(callError(jwt, USER_PASSWORD + "x"), limitExceeded);
+		Assert.assertNull(renewalError(jwt, 60l));
+		Assert.assertEquals(directoryCalls, 0);
+		// a login at the directory is never refused for it; one the directory refuses is not counted
+		directory = false;
+		Assert.assertEquals(logonError(ldapLogin(null)), AuthenticationExceptionCodes.WRONG_REMOTE_PASSWORD);
+		Assert.assertEquals(password.getWrongPasswordAttemptsSinceLastSuccessfulLogon(), 4l);
+		directory = true;
+		CoreUtil.clearUserContext();
+		authenticator.logon(ldapLogin(null), LOGON_METHOD).count();
+		Assert.assertEquals(password.getWrongPasswordAttemptsSinceLastSuccessfulLogon(), 0l);
+		Assert.assertNull(callError(null, USER_PASSWORD));
+		// a client that still has the password before is not guessing
+		Password next = changePassword(user, USER_PASSWORD + "2");
+		next.setWrongPasswordAttemptsSinceLastSuccessfulLogon(0l);
+		Assert.assertEquals(callError(null, USER_PASSWORD), wrong);
+		Assert.assertEquals(next.getWrongPasswordAttemptsSinceLastSuccessfulLogon(), 0l);
+		Assert.assertEquals(callError(null, USER_PASSWORD + "x"), wrong);
+		Assert.assertEquals(next.getWrongPasswordAttemptsSinceLastSuccessfulLogon(), 1l);
+	}
+
 	@Test
 	public void testLoginWithJwtOfAnAudience() throws Exception {
 		String jwt = issue(password, CommonUtil.DUTYROSTER_ICS_REALM, null);
