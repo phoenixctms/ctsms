@@ -175,8 +175,10 @@ def course():
         c = '$course%d' % n
         for k in range(2):
             call('course', 'addLecturer', dict(courseId=c, staffId='$staff%d' % k, competenceId=ref('lecturer_competence', ['lecturer', 'examiner'][k])))
-        for k, status in enumerate(('invited', 'registered', 'acknowledged', 'passed')):
-            call('course', 'addCourseParticipationStatusEntry', dict(comment='participation', courseId=c, statusId=ref('course_participation_status_type', status), staffId='$staff%d' % k))
+        # invited to the course with self registration, registered for the other one; the walk user is a participant
+        for k in range(4):
+            call('course', 'addCourseParticipationStatusEntry', dict(comment='participation', courseId=c, statusId=ref('course_participation_status_type', ['invited', 'registered'][n]), staffId='$staff%d' % k), 'participation%d%d' % (n, k))
+        sql("update course_participation_status_entry set status_fk = %d where id = ${participation%d1}" % (ref('course_participation_status_type', ['acknowledged', 'passed'][n]), n))
         links('course', 'COURSE_HYPERLINK', ['course_material'], courseId=c)
         journal('course', 'COURSE_JOURNAL', courseId=c)
         files('course', 'COURSE_DOCUMENT', courseId=c)
@@ -287,9 +289,11 @@ def probands():
     for k, (entry, e, visit, repeat, statuses) in enumerate([(0, 0, 0, None, []), (1, 0, 0, None, ['validated', 'complete']), (0, 1, 2, None, ['validated', 'complete']), (0, 2, None, 0, []), (0, 2, None, 1, []), (0, 3, 4, None, ['validated', 'complete', 'complete_verified']), (0, 4, None, None, []), (2, 0, 0, None, []), (2, 3, 4, None, ['validated', 'complete', 'complete_verified', 'complete_signed'])]):
         key = dict(probandListEntryId='$entry%d' % entry, ecrfId='$ecrf%d' % e, visitId=None if visit is None else '$visit%d' % visit, repeatIndex=repeat)
         call('trial', 'setEcrfStatusEntry', save='status%d' % k, version=0, ecrfStatusTypeId=progress, **key)
-        for f in fields_entered if e == 0 else ('single_line_text', 'checkbox', 'integer', 'float', 'date'):
-            for index in ((0, 1) if e == 4 else (None,)):
-                call('trial', 'setEcrfFieldValues', force=True, ecrfFieldValuesIns=[dict(ecrfFieldId='$ecrf%d_%s' % (e, f), listEntryId=key['probandListEntryId'], visitId=key['visitId'], repeatIndex=repeat, index=index, reasonForChange=None, **value(f, k))])
+        entered = fields_entered if e == 0 else ('single_line_text', 'checkbox', 'integer', 'float', 'date')
+        values = lambda fields, index: [dict(ecrfFieldId='$ecrf%d_%s' % (e, f), listEntryId=key['probandListEntryId'], visitId=key['visitId'], repeatIndex=repeat, index=index, **value(f, k)) for f in fields]
+        # a row of a series is entered at once, other fields one by one, so that one refused value does not lose the others
+        for v in [values(entered, index) for index in (0, 1)] if e == 4 else [values([f], None) for f in entered]:
+            call('trial', 'setEcrfFieldValues', force=True, ecrfFieldValuesIns=v)
         for queue, s in (('ANNOTATION', 'annotation'), ('QUERY', 'query_new')) if not statuses else ():
             call('trial', 'addEcrfFieldStatusEntry', dict(comment=queue.lower(), statusId=ref('ecrf_field_status_type', s), listEntryId=key['probandListEntryId'], ecrfFieldId='$ecrf%d_integer' % e, visitId=key['visitId'], repeatIndex=repeat, index=0 if e == 4 else None), 'issue%d' % k, queue=queue)
         for s in statuses:
@@ -300,9 +304,9 @@ def probands():
 
 
 def bookings():
-    for n, (day, a, b, owner) in enumerate([(0, 9, 12, dict(trialId='$trial')), (0, 10, 13, dict(probandId='$proband0')), (1, 9, 12, dict(courseId='$course0')), (-7, 9, 17, dict(trialId='$trial', probandId='$proband0')), (20, 9, 17, dict(courseId='$course0')), (2, 13, 15, {}), (3, 9, 12, dict(trialId='$trial', probandId='$proband1')), (30, 9, 12, dict(courseId='$course1'))]):
+    for n, (day, a, b, owner) in enumerate([(0, 9, 12, dict(trialId='$trial')), (0, 10, 13, dict(probandId='$proband0')), (1, 9, 12, dict(courseId='$course0')), (-7, 9, 17, dict(trialId='$trial', probandId='$proband0')), (20, 9, 17, dict(courseId='$course0')), (2, 13, 15, dict(trialId='$trial')), (3, 9, 12, dict(trialId='$trial', probandId='$proband1')), (30, 9, 12, dict(courseId='$course1'))]):
         for i in range(2):
-            call('inventory', 'addInventoryBooking', dict(calendar=['room', 'device'][n % 2], start=d(day, a + i), stop=d(day, b + i), comment='booking %d' % n, inventoryId='$inventory%d' % i, onBehalfOfId='$staff%d' % (n % 2 if owner else 0), **owner))
+            call('inventory', 'addInventoryBooking', dict(calendar=['room', 'device'][n % 2], start=d(day, a + i), stop=d(day, b + i), comment='booking %d' % n, inventoryId='$inventory%d' % i, onBehalfOfId='$staff%d' % (n % 2), **owner))
 
 
 def mails():

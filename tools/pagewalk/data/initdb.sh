@@ -20,6 +20,9 @@ pg -c "create database ctsms encoding 'UTF8' template template0 owner ctsms"
 pg ctsms < "$DB/dbtool.sql" > /dev/null
 for f in schema-create index-create schema-set-version; do sudo -u ctsms psql -v ON_ERROR_STOP=1 -q ctsms < "$DB/$f.sql" > /dev/null; done
 T -i -f
+# the files of the repository master-data, current master: the services check the permissions of this file
+W=$(mktemp -d); git clone -q --depth 1 https://github.com/phoenixctms/master-data.git "$W/m"; git -C "$W/m" log -1 --format='master-data %h %cd'
+sudo install -o ctsms -g ctsms -m 664 "$W"/m/*.* $M/; rm -rf "$W"
 T -icp $M/criterion_property_definitions.csv
 T -ipd $M/permission_definitions.csv
 for o in imi ims imc imt imp immm imifi imifv imsi impi imjf imcc; do T -$o $M/mime.types -e ISO-8859-1; done
