@@ -78,6 +78,7 @@ def view(s):
     s = sub('p:editor -> p:textEditor', r'<(/?)p:editor\b', r'<\1p:textEditor', s)
     s = sub('pe:javascript -> p:callback', r'<(/?)pe:javascript\b', r'<\1p:callback', s)
     s = sub('pe:timePicker -> p:datePicker timeOnly', r'<pe:timePicker\b', '<p:datePicker timeOnly="true"', s); s = s.replace('</pe:timePicker>', '</p:datePicker>')
+    s = re.sub(r'#\{[^}]*\}', lambda m: sub('EL: property named like a java keyword', r"(?<=[\w)])\.(abstract|assert|boolean|break|byte|case|catch|char|class|const|continue|default|do|double|else|enum|extends|final|finally|float|for|goto|if|implements|import|int|interface|long|native|new|package|private|protected|public|return|short|static|super|switch|synchronized|this|throw|throws|transient|try|void|volatile|while)\b(?!\()", r"['\1']", m[0]), s)
     s = sub('p:tabView onTabShow index', r'index\.index\(\)', 'index', s)
     s = sub('jQuery UI icon -> PrimeIcons', r'ui-icon ui-icon-([a-z0-9-]+)', icon, s)
     s = sub('style classes ui-* -> p-*', r'(?<=[\s"\'])ui-(?!icon)(?=[a-z])', 'p-', s); s = re.sub(r'\bp-widget\b', 'p-component', s); s = s.replace('p-widget-', 'p-component-')
