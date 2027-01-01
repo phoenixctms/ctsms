@@ -179,7 +179,7 @@ class Page(Connection):
     def __init__(self, url, width=1600, height=2000, scripts=()):
         super().__init__(url)
         self.errors, self.requests, self.responses, self.dialogs, self.sent = [], {}, [], [], []
-        self.last = time.time()
+        self.last, self.expected, self.document = time.time(), None, None
         for domain in ('Page', 'Runtime', 'Log', 'Network'):
             self.command(domain + '.enable')
         self.command('Emulation.setDeviceMetricsOverride', width=width, height=height, deviceScaleFactor=1, mobile=False)
@@ -198,8 +198,14 @@ class Page(Connection):
         elif method == 'Page.javascriptDialogOpening':
             self.dialogs.append('%s: %s' % (p['type'], p['message']))
             self.post('Page.handleJavaScriptDialog', accept=True)
+        elif method == 'Page.frameNavigated' and not p['frame'].get('parentId'):
+            self.document = p['frame']['loaderId']
+            # those of the page before are never reported as finished
+            self.requests = {k: v for k, v in self.requests.items() if v[1] == self.document}
         elif method == 'Network.requestWillBeSent':
-            self.requests[p['requestId']] = p['request']['url']
+            if p.get('type') in ('Document', 'XHR', 'Fetch', 'Script', 'Stylesheet'):
+                # pictures and fonts do not change the state of a page
+                self.requests[p['requestId']] = p['request']['url'], p['loaderId']
             self.sent.append(p['request']['method'] + ' ' + p['request']['url'])
             self.last = time.time()
         elif method == 'Network.responseReceived':
@@ -212,7 +218,7 @@ class Page(Connection):
             self.requests.pop(p['requestId'], None)
             self.last = time.time()
         elif method == 'Network.loadingFailed':
-            url = self.requests.pop(p['requestId'], '')
+            url = self.requests.pop(p['requestId'], ('picture or font',))[0]
             self.last = time.time()
             if not p.get('canceled'):
                 self.errors.append(dict(kind='request failed', text='%s %s' % (p.get('errorText'), url), where=''))
@@ -241,6 +247,8 @@ class Page(Connection):
         r = self.command('Page.navigate', url=url)
         if r.get('errorText'):
             raise IOError('%s: %s' % (url, r['errorText']))
+        # until this document is there the old one still answers
+        self.expected = r.get('loaderId')
 
     def wait(self, busy, quiet=.15, timeout=30):
         """Waits until no request is open and the script expression busy is null, both for the time quiet. Returns None, or what it was still waiting for"""
@@ -248,7 +256,9 @@ class Page(Connection):
         while time.time() < end:
             self.pump(.02)
             try:
-                reason = 'request ' + next(iter(self.requests.values())) if self.requests else self.evaluate(busy)
+                if self.expected and self.document == self.expected:
+                    self.expected = None
+                reason = 'the new page' if self.expected else 'request ' + next(iter(self.requests.values()))[0] if self.requests else self.evaluate(busy)
             except RuntimeError as e:
                 reason = str(e)  # the page is being replaced
             now = time.time()

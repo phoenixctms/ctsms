@@ -129,6 +129,18 @@ window.pagewalk = (function () {
 		submenu: function () {
 			return all(A.submenus()).filter(visible).map(function (e, n) { return ['menu bar ' + n, e]; });
 		},
+		// write pass: a button by its label, in the dialog on top if there is one
+		action: function () {
+			return all('button', openDialogs().pop() || document).filter(function (b) { return visible(b) && !b.disabled; }).map(function (b) { return [clean(b.textContent), b]; });
+		},
+		item: function () {
+			return all(A.selectPanel()).filter(visible).reduce(function (r, p) { return r.concat(all(A.selectItem(), p)); }, []).map(function (e) { return [clean(e.textContent), e]; });
+		},
+		row: function () {
+			return [].concat.apply([], tables().map(function (t) { return own(t, A.rows()); })).map(function (r) {
+				return [clean(r.textContent), Array.prototype.filter.call(r.cells, function (c) { return visible(c) && clean(c.textContent) && !c.querySelector('a, button, input'); })[0]];
+			}).filter(function (x) { return x[1]; });
+		},
 		close: function () {
 			var d = openDialogs().pop();
 			if (!d) {
@@ -138,9 +150,6 @@ window.pagewalk = (function () {
 			return x ? [['close', x]] : [];
 		}
 	};
-	// a click by a selector from the walk (write pass: ids of fields and buttons)
-	kinds.css = null;
-
 	// one of each: rows and repeated blocks have the same id with another number
 	function unique(entries) {
 		var seen = {};
@@ -155,13 +164,7 @@ window.pagewalk = (function () {
 		list: function (kind) { return unique(kinds[kind]()).map(function (e) { return e[0]; }); },
 		// scrolls to it; where to click, and what covers it there
 		point: function (kind, key) {
-			var e;
-			if (kind === 'css') {
-				e = all(key).filter(visible)[0];
-			} else {
-				var found = kinds[kind]().filter(function (x) { return x[0] === key; })[0];
-				e = found && found[1];
-			}
+			var e = (kinds[kind]().filter(function (x) { return x[0] === key; })[0] || [])[1];
 			if (!e) {
 				return null;
 			}
@@ -182,6 +185,17 @@ window.pagewalk = (function () {
 			var hit = document.elementFromPoint(x, y);
 			var ok = hit && (e.contains(hit) || hit.contains(e) || (e.parentElement && e.parentElement.contains(hit) && hit.tagName !== 'BUTTON'));
 			return { x: x, y: y, covered: ok ? null : hit ? hit.tagName + ' ' + (hit.id || hit.className) : 'outside of the page' };
+		},
+		// puts the cursor into a field and selects its text
+		field: function (id) {
+			var e = document.getElementById(id + '_input') || document.getElementById(id);
+			if (!e || !visible(e) || e.disabled) {
+				return false;
+			}
+			e.scrollIntoView({ block: 'center', behavior: 'instant' });
+			e.focus();
+			e.select();
+			return true;
 		},
 		focus: function (kind, key) {
 			var f = kinds[kind]().filter(function (x) { return x[0] === key; })[0];

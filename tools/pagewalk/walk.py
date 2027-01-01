@@ -43,7 +43,23 @@ SEARCHES = {'inventory/inventorySearch.xhtml': 'inventory', 'staff/staffSearch.x
             'shared/inventoryPicker.xhtml': 'inventory', 'shared/staffPicker.xhtml': 'staff', 'shared/coursePicker.xhtml': 'course', 'shared/trialPicker.xhtml': 'trial', 'shared/probandPicker.xhtml': 'proband',
             'shared/inputFieldPicker.xhtml': 'inputfield', 'shared/userPicker.xhtml': 'user', 'shared/massMailPicker.xhtml': 'massmail'}
 WIDGETS = ['legend', 'submenu', 'button', 'menu', 'date', 'autocomplete', 'select', 'expand', 'page', 'sort', 'filter', 'dialog']
+# write pass: page, entity, tab, fields of the tab form (None: the first choice of a menu), the field changed afterwards
+WRITE = [
+    ('trial/trial.xhtml', 'write_trial', 'visits', 'visit_form', [('visittype', None), ('visittoken', 'W1'), ('visittitle', '')]),
+    ('trial/trial.xhtml', 'write_trial', 'trialtags', 'trialtag_form', [('trialTag', None), ('tagValue', '')]),
+    ('trial/trial.xhtml', 'write_trial', 'trialhyperlinks', 'trialhyperlink_form', [('hyperlinkcategory', None), ('hyperlinkurl', 'http://example.org/walk'), ('hyperlinktitle', '')]),
+    ('proband/proband.xhtml', 'proband7', 'probandtags', 'probandtag_form', [('probandTag', None), ('tagValue', '')]),
+    ('staff/staff.xhtml', 'staff4', 'stafftags', 'stafftag_form', [('staffTag', None), ('tagValue', '')]),
+    ('inventory/inventory.xhtml', 'inventory2', 'inventorymaintenance', 'inventorymaintenance_form', [('maintenancetype', None), ('maintenancedate', '2027-03-01'), ('maintenancetitle', '')]),
+    ('course/course.xhtml', 'course2', 'coursejournal', 'coursejournal_form', [('journaltitle', '')]),
+    ('massmail/massMail.xhtml', 'mail1', 'massmailjournal', 'massmailjournal_form', [('journaltitle', '')]),
+    ('user/user.xhtml', 'write_user', 'userjournal', 'userjournal_form', [('journaltitle', '')]),
+    ('inputfield/inputField.xhtml', 'write_field', 'inputfieldselectionsetvalue', 'inputfieldselectionsetvalue_form', [('selectionsetvaluevalue', 'w1'), ('selectionsetvaluename', '')])]
 STAMP = re.compile(r'\b(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)(:\d\d)?')
+
+
+class Stuck(Exception):
+    """a page that has to be opened for the next step does not come to rest"""
 
 
 class Unit:
@@ -127,7 +143,7 @@ class Lane:
         for field, text in (('username', self.user), ('password', self.password)):
             self.page.evaluate('document.getElementById("login_form:%s").focus()' % field)
             self.page.type(text)
-        self.click('css', '[id="login_form:login_button"]')
+        self.click('action', self.page.evaluate('document.getElementById("login_form:login_button").textContent.trim()'))
         self.settle()
         where = self.page.evaluate('location.pathname')
         if 'login' in where:
@@ -178,6 +194,29 @@ class Lane:
         self.run.record(step)
         return step
 
+    def open(self, unit):
+        """opens the page of the unit without a step"""
+        self.page.navigate(self.run.url + unit.path)
+        busy = self.settle()
+        if busy:
+            raise Stuck('not at rest after 30 s: %s' % busy)
+        self.page.take_errors()
+
+    def enter(self, field, text):
+        """enters a text into a field, or takes the first choice of a menu (None); returns what is wrong, or None"""
+        if text is None:
+            problem = self.click('menu', field)
+            self.settle()
+            if not problem:
+                problem = self.click('item', next((x for x in self.js('list', 'item') if x), ''))
+            self.settle()
+            return problem and '%s: %s' % (field, problem)
+        if not self.js('field', field):
+            return field + ' not found'
+        self.page.type(text)
+        self.page.key('Tab', 9)
+        self.settle()
+
     def nested(self, unit, name, main, done, clicks=()):
         """clicks the tabs of the tab views within the page; main: those of the page itself (have an own unit)"""
         for key in self.js('list', 'tab'):
@@ -188,8 +227,7 @@ class Lane:
             s = self.step(n, unit, lambda: self.click('tab', key), check=lambda: (None if self.js('tabOpen', key) else 'tab not shown', []))
             if s['problem']:
                 # e.g. a script error that blocks the ajax queue: what follows would only fail for the same reason
-                self.page.navigate(self.run.url + unit.path)
-                self.settle()
+                self.open(unit)
             self.nested(unit, name, main, done)
 
     def pages(self, unit, main):
@@ -197,18 +235,14 @@ class Lane:
         self.nested(unit, unit.name, main, set())
 
     def widgets(self, unit, main):
-        self.page.navigate(self.run.url + unit.path)
-        self.settle()
-        self.page.take_errors()
+        self.open(unit)
         address = self.page.evaluate('location.href')
         for kind in WIDGETS:
             for key in self.js('list', kind):
                 self.widget(unit, kind, key)
                 if self.page.evaluate('location.href') != address or self.js('dialogs') or self.js('busy'):
                     # the action has left the page (or a dialog does not close): the next one starts again
-                    self.page.navigate(self.run.url + unit.path)
-                    self.settle()
-                    self.page.take_errors()
+                    self.open(unit)
 
     def widget(self, unit, kind, key):
         name = '%s > %s %s' % (unit.name, kind, key.replace('tabView:', ''))
@@ -233,9 +267,7 @@ class Lane:
                 return None if len(self.page.sent) > n else 'no request'
             self.step(name, unit, type, shot=False, check=(lambda: (None, self.js('overlay', kind, key))) if kind == 'autocomplete' else None)
             self.page.key('Escape', 27)
-            self.page.navigate(self.run.url + unit.path)
-            self.settle()
-            self.page.take_errors()
+            self.open(unit)
         elif kind == 'dialog':
             n = self.js('dialogs')
             self.step(name, unit, lambda: self.click(kind, key), check=lambda: (None if self.js('dialogs') > n else 'dialog not shown', []))
@@ -247,6 +279,42 @@ class Lane:
             self.step(name + ' again', unit, lambda: self.click(kind, key), shot=False, check=lambda: (None if self.js('expanded') == n else 'row still expanded', []))
         else:
             self.step(name, unit, lambda: self.click(kind, key), shot=kind == 'select')
+
+
+def write(lane, unit, views, ids):
+    """Saves the main tab of a write entity without a change; adds a row in some of its tabs, changes it and deletes it"""
+    view, entity = unit
+    name, tabs = view.replace('.xhtml', ''), views_module.entity_tabs(views, view)
+    address = '%s=%s&tab=%%d' % (ENTITIES[view][0], ids[entity])
+    unit = Unit(view, name, address % 0)
+    lane.open(unit)
+    lane.step('%s write save' % name, unit, lambda: lane.click('action', 'Save'))
+    for tab, form, fields in [w[2:] for w in WRITE if w[1] == entity]:
+        unit = Unit(view, name, address % tabs.index(tab))
+        lane.open(unit)
+        last = fields[-1][0]
+
+        def count(text):
+            return sum(text in row for row in lane.js('list', 'row'))
+
+        def add():
+            return next(filter(None, [lane.enter('tabView:%s:%s' % (form, f), 'walk row' if f == last else v) for f, v in fields]), None) or lane.click('action', 'Add')
+
+        def change():
+            return lane.enter('tabView:%s:%s' % (form, last), 'walk changed') or lane.click('action', 'Save')
+
+        def select(text):
+            return lane.click('row', next((row for row in lane.js('list', 'row') if text in row), text))
+
+        def delete():
+            problem = lane.click('action', 'Delete')
+            lane.settle()
+            if not problem and lane.js('dialogs'):
+                problem = next((lane.click('action', b) for b in lane.js('list', 'action') if re.match('yes|ok|delete', b, re.I)), 'no button to confirm')
+            return problem
+        for what, action, text, rows in (('add', add, 'walk row', 1), ('select', lambda: select('walk row'), 'walk row', 1), ('change', change, 'walk changed', 1), ('select again', lambda: select('walk changed'), 'walk changed', 1), ('delete', delete, 'walk changed', 0)):
+            if lane.step('%s write %s %s' % (name, tab, what), unit, action, check=lambda: (None if count(text) == rows else '%d rows with "%s"' % (count(text), text), []))['problem']:
+                break
 
 
 def server_clock(url):
@@ -291,10 +359,9 @@ def main():
         for lane in lanes:
             lane.login()
         for name in o.passes.split(','):
-            if name == 'write':
-                continue
             t, n, todo = time.time(), run.count, queue.Queue()
-            for u in units:
+            work_on = units if name != 'write' else list(dict.fromkeys(w[:2] for w in WRITE if not o.only or re.search(o.only, w[0])))
+            for u in work_on:
                 todo.put(u)
 
             def work(lane):
@@ -304,9 +371,14 @@ def main():
                     except queue.Empty:
                         return
                     try:
-                        getattr(lane, name)(u, ['tabView:' + x for x in views_module.entity_tabs(views, u.view)] if u.view in ENTITIES else [])
+                        if name == 'write':
+                            write(lane, u, views, ids)
+                        else:
+                            getattr(lane, name)(u, ['tabView:' + x for x in views_module.entity_tabs(views, u.view)] if u.view in ENTITIES else [])
+                    except Stuck as e:
+                        lane.step('%s > open again' % getattr(u, 'name', u[0]), u if name != 'write' else Unit(u[0], u[0]), lambda: str(e))
                     except Exception:
-                        failures.append('%s: %s' % (u.name, traceback.format_exc()))
+                        failures.append('%s: %s' % (getattr(u, 'name', u), traceback.format_exc()))
             threads = [threading.Thread(target=work, args=(lane,)) for lane in lanes]
             for x in threads:
                 x.start()
