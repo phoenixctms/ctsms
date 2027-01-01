@@ -239,6 +239,12 @@ class Lane:
         address = self.page.evaluate('location.href')
         for kind in WIDGETS:
             for key in self.js('list', kind):
+                if key not in self.js('list', kind):
+                    # an action before has made the server render a part of the page again, with the fieldsets closed
+                    self.open(unit)
+                    for legend in self.js('list', 'legend') if kind != 'legend' else []:
+                        self.click('legend', legend)
+                        self.settle()
                 self.widget(unit, kind, key)
                 if self.page.evaluate('location.href') != address or self.js('dialogs') or self.js('busy'):
                     # the action has left the page (or a dialog does not close): the next one starts again
