@@ -35,10 +35,10 @@ if ! echo -n walk-department | sudo cmp -s - $S; then
 fi
 
 if [ -n "$CLOCK" ]; then
-	L=$(ls /usr/lib/*/faketime/libfaketimeMT.so.1 | head -1)
+	L=$(ls /usr/lib/*/faketime/libfaketime.so.1 | head -1)
 	[ -n "$L" ] || { echo "package libfaketime is missing" >&2; exit 1; }
-	# waits and timeouts go by the monotonic clock, which stays the real one
-	printf '[Service]\nEnvironment="LD_PRELOAD=%s" "FAKETIME=@%s" "FAKETIME_DONT_FAKE_MONOTONIC=1"\n' "$L" "$CLOCK" | sudo tee $DROPIN > /dev/null
+	# with FAKETIME_DONT_FAKE_MONOTONIC=1 or libfaketimeMT every time call of Java is 5 to 15 times slower and a page takes 30 s
+	printf '[Service]\nEnvironment="LD_PRELOAD=%s" "FAKETIME=@%s" "FAKETIME_DISABLE_SHM=1" "FAKETIME_FORCE_MONOTONIC_FIX=0"\n' "$L" "$CLOCK" | sudo tee $DROPIN > /dev/null
 else
 	sudo rm -f $DROPIN
 fi

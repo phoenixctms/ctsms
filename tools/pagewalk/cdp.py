@@ -118,17 +118,17 @@ class Browser:
         return Page('%s/devtools/page/%s' % (host, target), **options)
 
     def close(self):
-        # only the process started here; it ends its own children
-        self.process.terminate()
+        # ends this browser with all its processes; the profile folder can be deleted only after that
         try:
+            self.root.command('Browser.close', timeout=5)
             self.process.wait(10)
-        except subprocess.TimeoutExpired:
+        except (AttributeError, OSError, TimeoutError, subprocess.TimeoutExpired):
             self.process.kill()
-        for _ in range(10):
+        for _ in range(20):
             shutil.rmtree(self.profile, ignore_errors=True)
             if not os.path.exists(self.profile):
                 break
-            time.sleep(.3)
+            time.sleep(.2)
 
 
 class Connection:
@@ -176,9 +176,9 @@ class Connection:
 class Page(Connection):
     """A page with an own login. errors: what went wrong since take_errors() (script errors, failed requests, ajax errors)."""
 
-    def __init__(self, url, width=1600, height=1200, scripts=()):
+    def __init__(self, url, width=1600, height=2000, scripts=()):
         super().__init__(url)
-        self.errors, self.requests, self.responses, self.dialogs, self.loaded = [], {}, [], [], False
+        self.errors, self.requests, self.responses, self.dialogs, self.sent = [], {}, [], [], []
         self.last = time.time()
         for domain in ('Page', 'Runtime', 'Log', 'Network'):
             self.command(domain + '.enable')
@@ -200,6 +200,7 @@ class Page(Connection):
             self.post('Page.handleJavaScriptDialog', accept=True)
         elif method == 'Network.requestWillBeSent':
             self.requests[p['requestId']] = p['request']['url']
+            self.sent.append(p['request']['method'] + ' ' + p['request']['url'])
             self.last = time.time()
         elif method == 'Network.responseReceived':
             r = p['response']
@@ -241,24 +242,24 @@ class Page(Connection):
         if r.get('errorText'):
             raise IOError('%s: %s' % (url, r['errorText']))
 
-    def wait(self, ready, quiet=.15, timeout=60):
-        """waits until no request is open and the script expression ready is true, both for the time quiet"""
-        end, since = time.time() + timeout, None
+    def wait(self, busy, quiet=.15, timeout=30):
+        """Waits until no request is open and the script expression busy is null, both for the time quiet. Returns None, or what it was still waiting for"""
+        end, since, reason = time.time() + timeout, None, None
         while time.time() < end:
             self.pump(.02)
             try:
-                ok = not self.requests and self.evaluate(ready) is True
-            except RuntimeError:
-                ok = False  # the page is being replaced
+                reason = 'request ' + next(iter(self.requests.values())) if self.requests else self.evaluate(busy)
+            except RuntimeError as e:
+                reason = str(e)  # the page is being replaced
             now = time.time()
-            if not ok:
+            if reason:
                 since = None
             elif since is None:
                 since = now
             elif now - max(since, self.last) >= quiet:
-                return True
+                return None
         self.requests.clear()
-        return False
+        return reason or 'changes all the time'
 
     def mouse(self, x, y):
         for type in ('mouseMoved', 'mousePressed', 'mouseReleased'):
@@ -272,11 +273,11 @@ class Page(Connection):
         self.command('Input.insertText', text=text)
 
     def key(self, key, code):
-        for type in ('keyDown', 'keyUp'):
-            self.command('Input.dispatchKeyEvent', type=type, key=key, code=key, windowsVirtualKeyCode=code)
+        for type in ('rawKeyDown', 'keyUp'):
+            self.command('Input.dispatchKeyEvent', type=type, key=key, windowsVirtualKeyCode=code)
 
-    def screenshot(self, path, limit=4000):
-        size = self.command('Page.getLayoutMetrics')['cssContentSize']
-        data = self.command('Page.captureScreenshot', format='webp', quality=60, captureBeyondViewport=True, clip=dict(x=0, y=0, width=min(size['width'], 2400), height=min(size['height'], limit), scale=1))['data']
+    def screenshot(self, path):
+        # the window only: captureBeyondViewport resizes the page, after which Edge 14x hangs in some pages
+        data = self.command('Page.captureScreenshot', format='webp', quality=50)['data']
         with open(path, 'wb') as f:
             f.write(base64.b64decode(data))

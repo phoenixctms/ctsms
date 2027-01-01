@@ -82,7 +82,8 @@ window.pagewalk = (function () {
 		},
 		dialog: function () {
 			return all('[onclick]').map(function (e) {
-				var m = /(?:PF\(['"]|\b)(\w+)(?:['"]\))?\.show\(\)/.exec(e.getAttribute('onclick'));
+				// what the page rendered as if(false){...} does not open anything
+				var m = /(?:PF\(['"]|\b)(\w+)(?:['"]\))?\.show\(\)/.exec(e.getAttribute('onclick').replace(/if\(false\)\{[^}]*\}/g, ''));
 				return m && visible(e) && !e.disabled && !e.matches(A.tabDisabled()) ? [m[1], e] : null;
 			}).filter(Boolean);
 		},
@@ -150,7 +151,7 @@ window.pagewalk = (function () {
 	}
 
 	return {
-		ready: function () { return !!document.body && A.idle(); },
+		busy: function () { return document.body ? A.busy() : 'loading'; },
 		list: function (kind) { return unique(kinds[kind]()).map(function (e) { return e[0]; }); },
 		// scrolls to it; where to click, and what covers it there
 		point: function (kind, key) {

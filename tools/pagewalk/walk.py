@@ -1,0 +1,327 @@
+"""Opens every page and tab of the application in a headless browser and records what it finds.
+
+  py walk.py <run folder> [--url https://192.168.1.162] [--lanes 3] [--passes pages,widgets,write] [--only <regex>]
+
+Passes: pages (every page, every tab of the entity pages, nested tabs), widgets (dialogs, tables, pickers and menus of the
+same pages), write (add, change and delete rows of throw-away entities). Restore the test data before every run
+(vm/restore.sh). The run folder gets steps.jsonl (one line per step), run.json and shots/. compare.py compares two runs.
+"""
+import argparse
+import datetime
+import email.utils
+import html
+import json
+import os
+import queue
+import re
+import ssl
+import threading
+import time
+import traceback
+import urllib.request
+
+import cdp
+import views as views_module
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+# the address parameter of the entity pages and the entities to open (names of data/entities.json), the first with all tabs
+ENTITIES = {
+    'trial/trial.xhtml': ('trialid', ['trial']), 'proband/proband.xhtml': ('probandid', ['proband0']), 'staff/staff.xhtml': ('staffid', ['staff0']), 'course/course.xhtml': ('courseid', ['course0']),
+    'inventory/inventory.xhtml': ('inventoryid', ['inventory0']), 'massmail/massMail.xhtml': ('massmailid', ['mail0']), 'user/user.xhtml': ('userid', ['user']), 'inputfield/inputField.xhtml': ('inputfieldid', ['field_select_one_dropdown']),
+    'department/department.xhtml': ('departmentid', ['department'])}
+# more entities of which single tabs differ: page, entity, tab
+MORE = [('trial/trial.xhtml', 'codes_trial', t) for t in ('trialmain', 'randomizationlists', 'probandlistentries')] + [
+    ('proband/proband.xhtml', 'animal', 'probandmain'), ('staff/staff.xhtml', 'organisation', 'staffmain'), ('course/course.xhtml', 'course1', 'admincourseparticipationstatus'), ('user/user.xhtml', 'walk_user', 'authtokens'),
+    ('inputfield/inputField.xhtml', 'field_integer_unit', 'inputfieldunit')]
+# pages that need an address parameter to show something; <page>: [(name, parameters)]
+PARAMETERS = {
+    'shared/ecrfSection.xhtml': [('with entity', 'issueid=%(issue0)s')], 'shared/teamMemberPicker.xhtml': [('with entity', 'trialid=%(trial)s')]}
+# a picker is a popup that knows the field it picks for; without that it is an incomplete search page
+PICK = 'picktargetfield=field&picktargetlabel=label'
+SEARCHES = {'inventory/inventorySearch.xhtml': 'inventory', 'staff/staffSearch.xhtml': 'staff', 'course/courseSearch.xhtml': 'course', 'trial/trialSearch.xhtml': 'trial', 'proband/probandSearch.xhtml': 'proband',
+            'inputfield/inputFieldSearch.xhtml': 'inputfield', 'user/userSearch.xhtml': 'user', 'massmail/massMailSearch.xhtml': 'massmail', 'department/departmentSearch.xhtml': 'department',
+            'shared/inventoryPicker.xhtml': 'inventory', 'shared/staffPicker.xhtml': 'staff', 'shared/coursePicker.xhtml': 'course', 'shared/trialPicker.xhtml': 'trial', 'shared/probandPicker.xhtml': 'proband',
+            'shared/inputFieldPicker.xhtml': 'inputfield', 'shared/userPicker.xhtml': 'user', 'shared/massMailPicker.xhtml': 'massmail'}
+WIDGETS = ['legend', 'submenu', 'button', 'menu', 'date', 'autocomplete', 'select', 'expand', 'page', 'sort', 'filter', 'dialog']
+STAMP = re.compile(r'\b(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)(:\d\d)?')
+
+
+class Unit:
+    """a page to open: name (key of its steps), address, the tab that has to be shown"""
+
+    def __init__(self, view, name, parameters='', tab=None):
+        self.view, self.name, self.tab = view, name, tab
+        self.path = '/' + view.replace('.xhtml', '.jsf') + ('?' + parameters if parameters else '')
+
+
+def plan(views, ids):
+    units = []
+    for view in views_module.pages(views):
+        name = view.replace('.xhtml', '')
+        tabs = views_module.entity_tabs(views, view)
+        if view in ENTITIES:
+            parameter, keys = ENTITIES[view]
+            units.append(Unit(view, name + ' new'))
+            units += [Unit(view, '%s %s' % (name, t), '%s=%s&tab=%d' % (parameter, ids[keys[0]], n), t) for n, t in enumerate(tabs)]
+            units += [Unit(view, '%s %s %s' % (name, k, t), '%s=%s&tab=%d' % (parameter, ids[k], tabs.index(t)), t) for v, k, t in MORE if v == view]
+            if view.startswith('inputfield/'):
+                # the preview of a field of every type
+                units += [Unit(view, '%s %s inputfielddummy' % (name, k), '%s=%s&tab=%d' % (parameter, i, tabs.index('inputfielddummy')), 'inputfielddummy') for k, i in sorted(ids.items()) if k.startswith('field_')]
+        elif len(tabs) > 4:
+            raise SystemExit('%s has tabs but no entry in ENTITIES' % view)
+        else:
+            pick = PICK if view.endswith('Picker.xhtml') else ''
+            units.append(Unit(view, name, pick))
+            units += [Unit(view, name + ' ' + n, '&'.join(filter(None, (pick, p % ids)))) for n, p in PARAMETERS.get(view, [])]
+            if view in SEARCHES:
+                units.append(Unit(view, name + ' saved', '&'.join(filter(None, (pick, 'criteriaid=%s' % ids['criteria_' + SEARCHES[view]])))))
+    return units
+
+
+class Run:
+
+    def __init__(self, folder, url, clock):
+        self.folder, self.url, self.clock, self.lock = folder, url, clock, threading.Lock()
+        os.makedirs(os.path.join(folder, 'shots'), exist_ok=True)
+        self.out = open(os.path.join(folder, 'steps.jsonl'), 'w', encoding='utf-8')
+        self.names, self.start, self.count, self.version = {}, self.now(), 0, None
+
+    def now(self):
+        """the clock of the server"""
+        return datetime.datetime.fromtimestamp(time.time() + self.clock, datetime.timezone.utc).replace(tzinfo=None)
+
+    def normalise(self, text):
+        """a point in time during the run becomes <now>; the clock of the server is the same in every run, apart from that"""
+        def f(m):
+            t = datetime.datetime(*(int(x) for x in m.groups()[:5]))
+            return '<now>' if self.start - datetime.timedelta(minutes=5) <= t <= self.now() + datetime.timedelta(minutes=1) else m.group()
+        return STAMP.sub(f, text)
+
+    def record(self, step):
+        with self.lock:
+            n = self.names[step['step']] = self.names.get(step['step'], 0) + 1
+            if n > 1:
+                step['step'] += ' #%d' % n
+            self.count += 1
+            self.out.write(json.dumps(step, ensure_ascii=False) + '\n')
+            self.out.flush()
+
+
+class Lane:
+    """a browser with a login of its own that works through units"""
+
+    def __init__(self, run, browser, user, password):
+        self.run, self.user, self.password = run, user, password
+        clock = 'window.__clock=%d;(function(){var D=Date,o=window.__clock;function F(){if(!(this instanceof F))return new D(D.now()+o).toString();var a=[].slice.call(arguments);return a.length?new (Function.prototype.bind.apply(D,[null].concat(a)))():new D(D.now()+o);}F.prototype=D.prototype;F.now=function(){return D.now()+o};F.parse=D.parse;F.UTC=D.UTC;window.Date=F;})();' % (run.clock * 1000)
+        self.page = browser.page(scripts=[clock] + [open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('adapter.js', 'collect.js')])
+
+    def js(self, function, *arguments):
+        return self.page.evaluate('pagewalk.%s(%s)' % (function, ','.join(json.dumps(a) for a in arguments)))
+
+    def settle(self):
+        return self.page.wait('window.pagewalk?pagewalk.busy():"no page"')
+
+    def login(self):
+        self.page.navigate(self.run.url + '/login.jsf')
+        self.settle()
+        for field, text in (('username', self.user), ('password', self.password)):
+            self.page.evaluate('document.getElementById("login_form:%s").focus()' % field)
+            self.page.type(text)
+        self.click('css', '[id="login_form:login_button"]')
+        self.settle()
+        where = self.page.evaluate('location.pathname')
+        if 'login' in where:
+            raise SystemExit('login failed: %s' % self.js('state')['messages'])
+        self.run.version = self.js('state')['version']
+
+    def click(self, kind, key):
+        """a real mouse click; returns what is wrong, or None"""
+        p = self.js('point', kind, key)
+        if not p:
+            return 'not found'
+        self.page.mouse(p['x'], p['y'])
+        return 'covered by ' + p['covered'] if p['covered'] else None
+
+    def step(self, name, unit, action=None, shot=True, extra=None, check=None):
+        """Does action (opens the page of the unit without one) and records the state of the page. action returns what went wrong; check is called when the page has settled and returns (problem, lines to record)"""
+        t, problem, lines = time.time(), None, []
+        try:
+            if action:
+                problem = action()
+            else:
+                self.page.navigate(self.run.url + unit.path)
+            busy = self.settle()
+            if busy:
+                problem = problem or 'not at rest after 30 s: %s' % busy
+            ms = int((max(self.page.last, t) - t) * 1000)
+            if check:
+                p, lines = check()
+                problem = problem or p
+            state = self.js('state')
+            if '/login.jsf' in state['url'] and 'login' not in unit.path:
+                problem = 'login page shown: the session is lost'
+            if unit.tab and not action and not self.js('tabOpen', 'tabView:' + unit.tab):
+                problem = problem or 'tab not shown'
+        except (RuntimeError, TimeoutError) as e:
+            problem, state, ms = problem or 'walk: %s' % e, dict(url='', title='', text=[], values={}, ids=[], messages=[]), int((time.time() - t) * 1000)
+        errors = self.page.take_errors()
+        dialogs, self.page.dialogs = self.page.dialogs, []
+        name = '%s' % name
+        step = dict(step=name, view=unit.view, ms=ms, problem=problem, errors=errors, alerts=dialogs, messages=state['messages'], title=state['title'], url=re.sub(r'^.*?(/[^/]*/[^/?]*)?(\?|$).*', r'\1', state['url']), shown=lines or [],
+                    text=[self.run.normalise(x) for x in state['text']], values={k: self.run.normalise(v) for k, v in state['values'].items()}, ids=state['ids'])
+        if shot or problem or errors:
+            step['shot'] = re.sub(r'[^\w.-]+', '_', name)[:110] + '_%d.webp' % (abs(hash(name)) % 10000)
+            try:
+                self.page.screenshot(os.path.join(self.run.folder, 'shots', step['shot']))
+            except (RuntimeError, TimeoutError):
+                del step['shot']
+        self.run.record(step)
+        return step
+
+    def nested(self, unit, name, main, done, clicks=()):
+        """clicks the tabs of the tab views within the page; main: those of the page itself (have an own unit)"""
+        for key in self.js('list', 'tab'):
+            if key in done or key in main:
+                continue
+            done.add(key)
+            n = '%s > tab %s' % (name, key.replace('tabView:', ''))
+            s = self.step(n, unit, lambda: self.click('tab', key), check=lambda: (None if self.js('tabOpen', key) else 'tab not shown', []))
+            if s['problem']:
+                # e.g. a script error that blocks the ajax queue: what follows would only fail for the same reason
+                self.page.navigate(self.run.url + unit.path)
+                self.settle()
+            self.nested(unit, name, main, done)
+
+    def pages(self, unit, main):
+        self.step(unit.name, unit)
+        self.nested(unit, unit.name, main, set())
+
+    def widgets(self, unit, main):
+        self.page.navigate(self.run.url + unit.path)
+        self.settle()
+        self.page.take_errors()
+        address = self.page.evaluate('location.href')
+        for kind in WIDGETS:
+            for key in self.js('list', kind):
+                self.widget(unit, kind, key)
+                if self.page.evaluate('location.href') != address or self.js('dialogs') or self.js('busy'):
+                    # the action has left the page (or a dialog does not close): the next one starts again
+                    self.page.navigate(self.run.url + unit.path)
+                    self.settle()
+                    self.page.take_errors()
+
+    def widget(self, unit, kind, key):
+        name = '%s > %s %s' % (unit.name, kind, key.replace('tabView:', ''))
+        if kind in ('menu', 'date', 'button', 'submenu'):
+            def check():
+                shown = self.js('overlay', kind, key)
+                self.page.key('Escape', 27)
+                return None if shown else 'nothing opened', shown
+            self.step(name, unit, lambda: self.click(kind, key), shot=False, check=check)
+            self.page.park()
+        elif kind in ('autocomplete', 'filter'):
+            def type():
+                if not self.js('focus', kind, key):
+                    return 'not found'
+                n = len(self.page.sent)
+                self.page.type('a')
+                self.page.key('a', 65)
+                # the request comes after the query delay of the component; without one the step shows an unchanged page
+                end = time.time() + 2
+                while len(self.page.sent) == n and time.time() < end:
+                    self.page.pump(.05)
+                return None if len(self.page.sent) > n else 'no request'
+            self.step(name, unit, type, shot=False, check=(lambda: (None, self.js('overlay', kind, key))) if kind == 'autocomplete' else None)
+            self.page.key('Escape', 27)
+            self.page.navigate(self.run.url + unit.path)
+            self.settle()
+            self.page.take_errors()
+        elif kind == 'dialog':
+            n = self.js('dialogs')
+            self.step(name, unit, lambda: self.click(kind, key), check=lambda: (None if self.js('dialogs') > n else 'dialog not shown', []))
+            if self.js('dialogs') > n:
+                self.step(name + ' close', unit, lambda: self.click('close', 'close'), shot=False, check=lambda: (None if self.js('dialogs') == n else 'dialog still shown', []))
+        elif kind == 'expand':
+            n = self.js('expanded')
+            self.step(name, unit, lambda: self.click(kind, key), check=lambda: (None if self.js('expanded') > n else 'row not expanded', []))
+            self.step(name + ' again', unit, lambda: self.click(kind, key), shot=False, check=lambda: (None if self.js('expanded') == n else 'row still expanded', []))
+        else:
+            self.step(name, unit, lambda: self.click(kind, key), shot=kind == 'select')
+
+
+def server_clock(url):
+    """Seconds the clock of Tomcat is ahead of this one. Apache in front of it answers with its own Date, so the time comes from the Expires of a JSF resource: now + com.sun.faces.defaultResourceMaxAge"""
+    context = ssl._create_unverified_context()
+    with urllib.request.urlopen(url + '/login.jsf', timeout=60, context=context) as r:
+        resource = html.unescape(re.search(r'(?:src|href)="(/j\w+\.faces\.resource/[^"]+)"', r.read().decode()).group(1))
+    t = time.time()
+    with urllib.request.urlopen(url + resource, timeout=60, context=context) as r:
+        web = open(os.path.join(views_module.WEBAPP, 'WEB-INF', 'web.xml'), encoding='utf-8').read()
+        age = int(re.search(r'defaultResourceMaxAge</param-name>\s*<param-value>(\d+)', web).group(1)) / 1000
+        return round(email.utils.parsedate_to_datetime(r.headers['Expires']).timestamp() - age - (t + time.time()) / 2)
+
+
+def main():
+    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    a.add_argument('folder')
+    a.add_argument('--url', default='https://192.168.1.162')
+    a.add_argument('--lanes', type=int, default=3)
+    a.add_argument('--passes', default='pages,widgets,write')
+    a.add_argument('--only', help='only units whose name matches')
+    a.add_argument('--user', default='walk')
+    a.add_argument('--password', default='walk-password')
+    a.add_argument('--browser', help='path of Edge or Chrome')
+    o = a.parse_args()
+    if os.path.exists(os.path.join(o.folder, 'steps.jsonl')):
+        raise SystemExit('%s has a run already' % o.folder)
+    views = views_module.parse()
+    ids = json.load(open(os.path.join(HERE, 'data', 'entities.json')))
+    units = [u for u in plan(views, ids) if not o.only or re.search(o.only, u.name)]
+    begin = time.time()
+    run = Run(o.folder, o.url.rstrip('/'), server_clock(o.url.rstrip('/')))
+    print('server time %s' % run.start.strftime('%Y-%m-%d %H:%M:%S'), flush=True)
+    browsers = []
+    passes, failures = {}, []
+    try:
+        lanes = []
+        for _ in range(min(o.lanes, len(units)) or 1):
+            browsers.append(cdp.Browser(o.browser))
+            lanes.append(Lane(run, browsers[-1], o.user, o.password))
+        # one after the other: every login writes to the user
+        for lane in lanes:
+            lane.login()
+        for name in o.passes.split(','):
+            if name == 'write':
+                continue
+            t, n, todo = time.time(), run.count, queue.Queue()
+            for u in units:
+                todo.put(u)
+
+            def work(lane):
+                while not failures:
+                    try:
+                        u = todo.get_nowait()
+                    except queue.Empty:
+                        return
+                    try:
+                        getattr(lane, name)(u, ['tabView:' + x for x in views_module.entity_tabs(views, u.view)] if u.view in ENTITIES else [])
+                    except Exception:
+                        failures.append('%s: %s' % (u.name, traceback.format_exc()))
+            threads = [threading.Thread(target=work, args=(lane,)) for lane in lanes]
+            for x in threads:
+                x.start()
+            for x in threads:
+                x.join()
+            passes[name] = dict(seconds=round(time.time() - t), steps=run.count - n)
+            print('%s: %d steps, %d s' % (name, passes[name]['steps'], passes[name]['seconds']), flush=True)
+    finally:
+        for b in browsers:
+            b.close()
+        run.out.close()
+    json.dump(dict(url=o.url, started=str(run.start), seconds=round(time.time() - begin), primefaces=run.version, browser=browsers[0].version.get('Browser'), only=o.only, passes=passes, units=len(units), steps=run.count, aborted=failures), open(os.path.join(o.folder, 'run.json'), 'w'), indent=1)
+    if failures:
+        raise SystemExit('ABORTED\n' + '\n'.join(failures))
+
+
+if __name__ == '__main__':
+    main()

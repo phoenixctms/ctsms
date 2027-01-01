@@ -48,24 +48,25 @@ window.pagewalkAdapter = (function () {
 
 	return {
 		version: version,
-		// no ajax request of PrimeFaces or jQuery open, no animation running
-		idle: function () {
+		// why the page is not at rest (an ajax request of PrimeFaces or jQuery is open, an animation runs), or null
+		busy: function () {
 			var pf = window.PrimeFaces, jq = window.jQuery;
 			if (document.readyState !== 'complete') {
-				return false;
+				return 'loading';
 			}
-			if (pf && pf.ajax) {
-				var queue = pf.ajax.Queue || {};
-				if (queue.isEmpty && !queue.isEmpty()) {
-					return false;
+			if (pf && pf.ajax && pf.ajax.Queue && pf.ajax.Queue.isEmpty && !pf.ajax.Queue.isEmpty()) {
+				return 'ajax queue of PrimeFaces';
+			}
+			if (jq && jq.active) {
+				return 'request of jQuery';
+			}
+			var animated = jq ? jq.timers.map(function (t) { return t.elem; }) : [];
+			document.getAnimations().forEach(function (a) {
+				if (a.playState === 'running' && a.effect && a.effect.getComputedTiming().endTime !== Infinity) {
+					animated.push(a.effect.target);
 				}
-			}
-			if (jq && (jq.active || jq.timers.length)) {
-				return false;
-			}
-			return !document.getAnimations().some(function (a) {
-				return a.playState === 'running' && a.effect && a.effect.getComputedTiming().endTime !== Infinity;
 			});
+			return animated.length ? 'animation of ' + animated.map(function (e) { return e && (e.id || e.className) || '?'; }).join(', ') : null;
 		},
 		// error messages: of PrimeFaces and of the includes errorMessage.xhtml and summaryErrorMessage.xhtml
 		errors: function () {
