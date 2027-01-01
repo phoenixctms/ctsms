@@ -14,3 +14,20 @@ html { font-size: 14px; }
 .p-datatable th .p-column-filter, .p-datatable th .p-selectonemenu, .p-datatable th select { width: 100% !important; min-width: 0 !important; box-sizing: border-box; }
 .p-message-error, .p-message-error * { color: var(--p-red-600, #dc2626); }
 .p-message-error-detail { white-space: nowrap; }
+/* phone: the tables of h:panelGrid become blocks; data tables scroll inside their own box */
+@media (max-width: 600px) {
+	html.spike-phone { font-size: 14px; }
+	html.spike-phone table:not([role=grid]):not(.p-datepicker-calendar),
+	html.spike-phone table:not([role=grid]):not(.p-datepicker-calendar) > tbody,
+	html.spike-phone table:not([role=grid]):not(.p-datepicker-calendar) > tbody > tr,
+	html.spike-phone table:not([role=grid]):not(.p-datepicker-calendar) > tbody > tr > td { display: block; width: auto !important; max-width: 100%; white-space: normal; text-align: left; box-sizing: border-box; }
+	html.spike-phone table:not([role=grid]) > tbody > tr > td:empty { display: none; }
+	html.spike-phone .p-datatable > div:not([class*=header]):not([class*=paginator]), html.spike-phone .p-datatable-wrapper, html.spike-phone .p-datatable-tablewrapper { overflow-x: auto; }
+	html.spike-phone table[role=grid] { width: max-content; }
+	html.spike-phone .p-tabview-nav { flex-wrap: nowrap; overflow-x: auto; }
+	html.spike-phone .p-inputfield:not([type=checkbox]), html.spike-phone textarea, html.spike-phone .p-selectonemenu, html.spike-phone .p-autocomplete { max-width: 100% !important; box-sizing: border-box; }
+	html.spike-phone .p-toolbar, html.spike-phone .p-toolbar-group-left, html.spike-phone .p-toolbar-group-right, html.spike-phone .p-toolbar-group-center { flex-wrap: wrap; }
+	html.spike-phone [class*=ctsms-control], html.spike-phone .ctsms-headline { max-width: 100%; }
+	html.spike-phone .ctsms-sidepanel { display: none; }
+	html.spike-phone .p-datepicker.p-calendar { max-width: 100%; }
+}
