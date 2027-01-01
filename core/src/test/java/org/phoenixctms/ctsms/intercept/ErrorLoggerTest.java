@@ -186,12 +186,18 @@ public class ErrorLoggerTest {
 	@Test
 	public void testPasswordCheckBusyTranslated() throws Exception {
 		ErrorLogger errorLogger = createErrorLogger(new ArrayList<org.phoenixctms.ctsms.domain.Error>());
-		try {
-			errorLogger.afterThrowing(getSearchMethod(), new Object[] { null, null, null, null, null }, null, new PasswordCheckBusyException("busy"));
-			Assert.fail("not translated");
-		} catch (ServiceException e) {
-			Assert.assertEquals(e.getErrorCode(), AuthenticationExceptionCodes.PASSWORD_CHECK_BUSY);
-			Assert.assertEquals(e.getMessage(), "too many password checks at the moment, please try again");
+		// as it is, and as the service wraps what its method does not declare:
+		for (Throwable exception : new Throwable[] { new PasswordCheckBusyException("busy"),
+				new ProbandServiceException("Error performing 'x' --> busy", new PasswordCheckBusyException("busy")),
+				new ServiceException("outer", new IllegalStateException("inner", new PasswordCheckBusyException("busy"))) }) {
+			try {
+				errorLogger.afterThrowing(getSearchMethod(), new Object[] { null, null, null, null, null }, null, exception);
+				Assert.fail("not translated");
+			} catch (ServiceException e) {
+				Assert.assertEquals(e.getErrorCode(), AuthenticationExceptionCodes.PASSWORD_CHECK_BUSY);
+				Assert.assertEquals(e.getMessage(), "too many password checks at the moment, please try again");
+				Assert.assertNull(e.getCause());
+			}
 		}
 	}
 

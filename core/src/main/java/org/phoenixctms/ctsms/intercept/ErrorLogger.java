@@ -198,9 +198,10 @@ public class ErrorLogger implements ThrowsAdvice {
 		// in the language of the user:
 		ServiceException databaseError = DatabaseErrors.isDatabaseError(ex) ? L10nUtil.initServiceException(ServiceExceptionCodes.DATABASE_ERROR) : null;
 		// a key derivation refused within the service method (the authentication reports its own, see Authenticator): the
-		// same text and code, as an exception every service method declares
+		// same text and code, as an exception every service method declares. The service wraps what its method does not
+		// declare, so it is looked for in the causes too
 		ServiceException busy = null;
-		if (ex instanceof PasswordCheckBusyException) {
+		if (isPasswordCheckBusy(ex)) {
 			busy = new ServiceException(L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.PASSWORD_CHECK_BUSY).getMessage());
 			busy.setErrorCode(AuthenticationExceptionCodes.PASSWORD_CHECK_BUSY);
 		}
@@ -211,6 +212,17 @@ public class ErrorLogger implements ThrowsAdvice {
 		if (busy != null) {
 			throw busy;
 		}
+	}
+
+	private static boolean isPasswordCheckBusy(Throwable ex) {
+		Throwable cause = ex;
+		for (int i = 0; cause != null && i < 16; i++) {
+			if (cause instanceof PasswordCheckBusyException) {
+				return true;
+			}
+			cause = cause.getCause();
+		}
+		return false;
 	}
 
 	/**
