@@ -33,7 +33,7 @@ function updateQueryTextActionButtons() {
 				buttons[i].className = className + " p-state-disabled";
 			}
 		} else {
-			buttons[i].className = className.replace(/(^|\s)ui-state-disabled(\s|$)/g, " ");
+			buttons[i].className = className.replace(/(^|\s)p-state-disabled(\s|$)/g, " ");
 		}
 	}
 }
@@ -43,7 +43,7 @@ function enableQueryTextButtons(styleClass, enabled) {
 	for (var i = 0; i < buttons.length; i++) {
 		buttons[i].disabled = !enabled;
 		if (enabled) {
-			buttons[i].className = buttons[i].className.replace(/\s*ui-state-disabled/g, "");
+			buttons[i].className = buttons[i].className.replace(/\s*p-state-disabled/g, "");
 		} else if (buttons[i].className.indexOf("p-state-disabled") < 0) {
 			buttons[i].className = buttons[i].className + " p-state-disabled";
 		}

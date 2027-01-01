@@ -15,14 +15,14 @@ JS = [
     ('js: functions jQuery has no more', r'(?:\bjQuery|(?<!\w)\$)\.isArray\(', 'Array.isArray('),
     ('js: functions jQuery has no more', r'[ \t]*if \(jQuery\.browser\.msie\) \{[^}]*\}\r?\n', ''),
     ('js: PrimeFaces.widget -> PrimeFaces.component', r'\bPrimeFaces\.widget\.', 'PrimeFaces.component.'),
-    ('js: style classes ui-* -> p-*', r'(?<=[\s"\'.])ui-(?!icon-)([a-z][a-z0-9-]*)', lambda m: style_class(m[1])),
+    ('js: style classes ui-* -> p-*', r'(?<=[\s"\'.()*])ui-(?!icon-)([a-z][a-z0-9-]*)', lambda m: style_class(m[1])),
 ]
 CSS = [
-    ('css: style classes ui-* -> p-*', r'(?<=\.)ui-(?!icon)([a-z][a-z0-9-]*)', lambda m: style_class(m[1])),
+    ('css: style classes ui-* -> p-*', r'(?<=[.( ])ui-(?!icon)([a-z][a-z0-9-]*)', lambda m: style_class(m[1])),
     ('css: style classes ui-* -> p-*', r'(?<=\[class\^=")ui-', 'p-'),
 ]
 XML = [
-    ('xml: javax -> jakarta', r'\bjavax\.(faces|ws|servlet)\b', r'jakarta.\1'),
+    ('xml: javax -> jakarta', r'\bjavax\.(faces|ws|servlet|el)\b', r'jakarta.\1'),
 ]
 
 

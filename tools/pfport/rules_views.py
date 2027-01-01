@@ -265,7 +265,7 @@ SIMPLE = [
     ('views: PrimeFaces.widget -> PrimeFaces.component', r'\bPrimeFaces\.widget\.', 'PrimeFaces.component.'),
     ('views: namespaces', r'http://java\.sun\.com/jsf/(facelets|core|html|composite)', r'jakarta.faces.\1'),
     ('views: namespaces', r'http://java\.sun\.com/jsp/jstl/(core|functions)', r'jakarta.tags.\1'),
-    ('views: javax -> jakarta', r'\bjavax\.faces\.', 'jakarta.faces.'),
+    ('views: javax -> jakarta', r'\bjavax\.(faces|servlet)\.', r'jakarta.\1.'),
     ('views: p:component() -> p:resolveFirstComponentWithId()', r"\bp:component\(('[^']*')\)", r'p:resolveFirstComponentWithId(\1, view).clientId'),
     ('views: onTabShow gives the index', r'\bindex\.index\(\)', 'index'),
     ('views: onTabShow gives the index', r'(?<=AssociationTabShow\()index(?=\))', 'this.panelContainer.children().eq(index)'),

@@ -360,7 +360,7 @@ td .p-selectonemenu,td .p-selectcheckboxmenu {
 }
 
 /* primefaces removes the inner border of left/right tabs with a border-right/left shorthand, which also resets its colour to the text colour.
-   the tab list has no border of its own, so it passes the tab view's (ui-widget-content) border colour on to the tabs */
+   the tab list has no border of its own, so it passes the tab view's (p-component-content) border colour on to the tabs */
 .p-tabs.p-tabs-left > .p-tabs-nav,
 .p-tabs.p-tabs-right > .p-tabs-nav {
 	border-color: inherit;
@@ -2297,7 +2297,7 @@ overflow-y:scroll;
 
 /* The change comment of a system message or an audit trail entry: a diff of the old and the new
    entity dump (diff_match_patch HTML: <del>/<ins> with inline red/green backgrounds), or the plain
-   dump. The frame gets the theme's border (ui-widget-content) and round corners, a fixed width,
+   dump. The frame gets the theme's border (p-component-content) and round corners, a fixed width,
    the full height of the row and a monospaced font. The table selector is more specific than
    PrimeFaces' ".p-datatable table" (width 100%, collapsed borders) in the audit trail row
    expansion. */
@@ -3483,7 +3483,7 @@ table.ctsms-changecomment-frame td {
 }
 
 /* value forms: entered but not yet saved field values. The background keeps the field color (saved/new/error);
-   common.js puts the legend and the field's own save button in the theme's active state (ui-state-active, like a selected tab),
+   common.js puts the legend and the field's own save button in the theme's active state (p-state-active, like a selected tab),
    and draws a bar on the row's left edge in the active legend's border color. The legend shows a pencil icon
    after the field name. */
 .p-fieldset .ctsms-input-unsaved-icon {
