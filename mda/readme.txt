@@ -193,6 +193,14 @@
             without a database. Existing databases are changed with core/db/schema-up-*.sql, and
             tools/schema-snapshot shows what a change of the mappings does to the schema
 
+            A change of the schema is a new step at the end of core/db/schema-up-master.sql, inside
+            "if get_database_version() < '<step>' then ... perform set_database_version('<step>'); end if;",
+            and core/db/schema-set-version.sql gets the same number. The number has nine digits: two each
+            for the parts of the last release, then a counter that starts at 001 after each release
+            (first step after release 2.0.1: 020001001; the steps up to 010901068 came with 2.0.1).
+            At a release, schema-up-master.sql is renamed to schema-up-<release without dots>.sql
+            (2.0.1: schema-up-201.sql) and a new, empty schema-up-master.sql is added.
+
         %> mvn -N andromdapp:build -Dmodules=mda:[andromda:start-server] (or mvn -f mda/pom.xml andromda:start-server)
 
             starts the AndroMDA server, with this server running you will be able
