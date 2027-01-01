@@ -78,6 +78,7 @@ def view(s):
     s = sub('p:editor -> p:textEditor', r'<(/?)p:editor\b', r'<\1p:textEditor', s)
     s = sub('pe:javascript -> p:callback', r'<(/?)pe:javascript\b', r'<\1p:callback', s)
     s = sub('pe:timePicker -> p:datePicker timeOnly', r'<pe:timePicker\b', '<p:datePicker timeOnly="true"', s); s = s.replace('</pe:timePicker>', '</p:datePicker>')
+    s = sub('p:ajax timeSelect is gone (dateSelect)', r'<p:ajax\b[^>]*event="timeSelect"[^>]*?/>', '', s)
     s = re.sub(r'#\{[^}]*\}', lambda m: sub('EL: property named like a java keyword', r"(?<=[\w)])\.(abstract|assert|boolean|break|byte|case|catch|char|class|const|continue|default|do|double|else|enum|extends|final|finally|float|for|goto|if|implements|import|int|interface|long|native|new|package|private|protected|public|return|short|static|super|switch|synchronized|this|throw|throws|transient|try|void|volatile|while)\b(?!\()", r"['\1']", m[0]), s)
     s = sub('p:tabView onTabShow index', r'index\.index\(\)', 'index', s)
     s = sub('jQuery UI icon -> PrimeIcons', r'ui-icon ui-icon-([a-z0-9-]+)', icon, s)
@@ -124,6 +125,7 @@ w = w.replace('<load-on-startup>11</load-on-startup>', '<load-on-startup>11</loa
 w = re.sub(r'<context-param>\s*<!--[^>]*?-->\s*<param-name>com\.sun\.faces\.expressionFactory.*?</context-param>', '', w, flags=re.S)
 w = w.replace('#{sessionScopeBean.theme}', "#{empty sessionScope.spikeTheme ? 'aura' : sessionScope.spikeTheme}").replace('<path>/</path>', '<path>/pfspike</path>')
 w = w.replace('<param-value>Production</param-value>', '<param-value>${spike.stage}</param-value>') if False else w
+w = w.replace('<session-config>', '<context-param><param-name>jakarta.faces.FACELETS_REFRESH_PERIOD</param-name><param-value>1</param-value></context-param>\n\t<session-config>', 1)
 # weld before every other listener of ours but the logging
 w = w.replace('<listener>\n\t\t<listener-class>org.phoenixctms.ctsms.web.LogoutListener', '<listener>\n\t\t<listener-class>org.jboss.weld.environment.servlet.Listener</listener-class>\n\t</listener>\n\t<listener>\n\t\t<listener-class>org.phoenixctms.ctsms.web.LogoutListener')
 w = w.replace('<description>Clinical Trial Site Management System</description>', '<description>SPIKE PrimeFaces 17</description>\n\t<filter><filter-name>SpikeFilter</filter-name><filter-class>org.phoenixctms.spike.SpikeFilter</filter-class></filter>\n\t<filter-mapping><filter-name>SpikeFilter</filter-name><url-pattern>*.jsf</url-pattern></filter-mapping>')
