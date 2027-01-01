@@ -187,7 +187,7 @@ def course():
 def trial():
     def trial(name, save, codes=None, **a):
         call('trial', 'addTrial', dict(name=name, title=name + ' title', description='description', statusId=ref('trial_status_type', 'planned'), departmentId=DEPARTMENT, typeId=ref('trial_type', 'amg'),
-             sponsoringId=ref('sponsoring_type', 'academic_trial'), surveyStatusId=ref('survey_status_type', 'na'), blockingPeriod='MONTH', recruitmentTarget=20, recruitmentStart=d(-100), recruitmentEnd=d(200), **a), save, **(dict(randomizationListCodes=codes) if codes else {}))
+             sponsoringId=ref('sponsoring_type', 'academic_trial'), surveyStatusId=ref('survey_status_type', 'na'), blockingPeriod='MONTH', recruitmentTarget=20, recruitmentStart=d(-100), recruitmentEnd=d(200), **a), save, **(dict(newCodes=codes) if codes else {}))
     trial('PW trial', 'trial', randomization='GROUP_STRATIFIED', signupProbandList=True, signupInquiries=True, signupDescription='sign up', dutySelfAllocationLocked=False)
     numbers = ['C%d' % n for n in range(8)]
     trial('PW codes trial', 'codes_trial', randomization='TAG_TEXT_LIST', randomizationList=','.join(numbers),

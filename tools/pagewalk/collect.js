@@ -1,0 +1,226 @@
+// Runs in every page after adapter.js: what a step records (state) and where the walk has to click (list, point).
+// Nothing here knows a class name or a widget of PrimeFaces.
+window.pagewalk = (function () {
+	'use strict';
+	var A = window.pagewalkAdapter;
+	var all = function (selector, root) { return Array.prototype.slice.call((root || document).querySelectorAll(selector)); };
+	var clean = function (t) { return (t || '').replace(/\s+/g, ' ').trim(); };
+
+	function visible(e) {
+		if (!e.checkVisibility({ visibilityProperty: true, opacityProperty: true })) {
+			return false;
+		}
+		var r = e.getBoundingClientRect();
+		return r.width > 1 && r.height > 1;
+	}
+
+	function texts(root) {
+		var noise = A.noise(), result = [];
+		(function walk(node) {
+			for (var c = node.firstChild; c; c = c.nextSibling) {
+				if (c.nodeType === 3) {
+					var t = clean(c.data);
+					if (t) {
+						result.push(t);
+					}
+				} else if (c.nodeType === 1 && !/^(SCRIPT|STYLE|NOSCRIPT|SELECT|TEXTAREA|OPTION)$/.test(c.tagName) && c.id !== 'session_timer' && !c.matches(noise)
+						&& c.checkVisibility({ visibilityProperty: true, opacityProperty: true })) {
+					walk(c);
+				}
+			}
+		})(root);
+		return result;
+	}
+
+	// what the controls show, by id without the suffix of the inner element
+	function values() {
+		var result = {};
+		all('input[id], textarea[id], select[id]').forEach(function (e) {
+			if (e.type === 'hidden' || e.type === 'password' || /_(focus|filter)$/.test(e.id) || /time_?zone|csrf|j_idt|_rppDD|_jtp/i.test(e.id) || !e.checkVisibility({ visibilityProperty: true })) {
+				return;
+			}
+			var v = e.type === 'checkbox' || e.type === 'radio' ? (e.checked ? 'on' : 'off') : e.tagName === 'SELECT' ? Array.prototype.map.call(e.selectedOptions, function (o) { return clean(o.text); }).join(', ') : clean(e.value);
+			result[e.id.replace(/_(input|editableInput)$/, '')] = v;
+		});
+		return result;
+	}
+
+	function inner(elements) {
+		// without those that contain another one
+		return elements.filter(function (e) { return !elements.some(function (f) { return f !== e && e.contains(f); }); });
+	}
+
+	function top(elements) {
+		return elements.filter(function (e) { return !elements.some(function (f) { return f !== e && f.contains(e); }); });
+	}
+
+	function openDialogs() {
+		return all(A.dialogs()).filter(visible).sort(function (a, b) { return (+getComputedStyle(a).zIndex || 0) - (+getComputedStyle(b).zIndex || 0); });
+	}
+
+	function header(th) {
+		var t = texts(th).join(' ');
+		return t || clean(th.getAttribute('aria-label')) || 'column ' + th.cellIndex;
+	}
+
+	function tables() {
+		return all(A.tables()).filter(function (t) { return t.id && visible(t); });
+	}
+
+	// the parent table of an element; elements of a nested table belong to that one
+	function own(table, selector) {
+		return all(selector, table).filter(function (e) { return e.closest(A.tables()) === table && visible(e); });
+	}
+
+	// kinds of things to click: a list of [key, element]; the key has to be the same in every version
+	var kinds = {
+		tab: function () {
+			return all(A.tabHeaders()).filter(function (li) { return visible(li) && !li.matches(A.tabDisabled()); }).map(function (li) {
+				var a = li.querySelector('a[href*="#"]');
+				return a && [decodeURIComponent(a.getAttribute('href').replace(/^[^#]*#/, '')), a];
+			}).filter(Boolean);
+		},
+		dialog: function () {
+			return all('[onclick]').map(function (e) {
+				var m = /(?:PF\(['"]|\b)(\w+)(?:['"]\))?\.show\(\)/.exec(e.getAttribute('onclick'));
+				return m && visible(e) && !e.disabled && !e.matches(A.tabDisabled()) ? [m[1], e] : null;
+			}).filter(Boolean);
+		},
+		sort: function () {
+			return [].concat.apply([], tables().map(function (t) {
+				var c = own(t, A.sortable());
+				return (c.length > 1 ? [c[0], c[c.length - 1]] : c).map(function (th) { return [t.id + ' ' + header(th), th]; });
+			}));
+		},
+		filter: function () {
+			return [].concat.apply([], tables().map(function (t) {
+				return own(t, A.columnFilter()).slice(0, 1).map(function (i) { return [t.id + ' ' + header(i.closest('th')), i]; });
+			}));
+		},
+		page: function () {
+			return [].concat.apply([], tables().map(function (t) { return own(t, A.nextPage()).slice(0, 1).map(function (e) { return [t.id, e]; }); }));
+		},
+		expand: function () {
+			return [].concat.apply([], tables().map(function (t) { return own(t, A.rowToggler()).slice(0, 1).map(function (e) { return [t.id, e]; }); }));
+		},
+		select: function () {
+			return [].concat.apply([], tables().map(function (t) {
+				var row = own(t, A.rows())[0];
+				var cell = row && Array.prototype.filter.call(row.cells, function (c) { return visible(c) && clean(c.textContent) && !c.querySelector('a, button, input, select, textarea, ' + A.rowToggler()); })[0];
+				return cell ? [[t.id, cell]] : [];
+			}));
+		},
+		date: function () {
+			return all(A.dateTrigger()).filter(visible).map(function (e) { var i = e.closest('[id]') === e ? e.parentElement.closest('[id]') : e.closest('[id]'); return i && [i.id, e]; }).filter(Boolean);
+		},
+		autocomplete: function () {
+			return all(A.autocompletes()).filter(function (e) { return visible(e) && !e.disabled && !e.readOnly; }).map(function (e) { return [e.id.replace(/_input$/, ''), e]; });
+		},
+		menu: function () {
+			return all(A.selects()).filter(function (e) { return e.id && visible(e) && !e.matches(A.tabDisabled()); }).map(function (e) { return [e.id, e.querySelector(A.selectTrigger()) || e]; });
+		},
+		legend: function () {
+			return all(A.legends()).filter(visible).map(function (e) { return [clean(e.textContent), e]; });
+		},
+		button: function () {
+			return all(A.menuTriggers()).filter(function (e) { return visible(e) && !e.disabled; }).map(function (e) { var i = e.closest('[id]') === e ? e.parentElement.closest('[id]') : e.closest('[id]'); return [i ? i.id : 'menu', e]; });
+		},
+		submenu: function () {
+			return all(A.submenus()).filter(visible).map(function (e, n) { return ['menu bar ' + n, e]; });
+		},
+		close: function () {
+			var d = openDialogs().pop();
+			if (!d) {
+				return [];
+			}
+			var x = all(A.dialogClose(), d).filter(visible)[0] || all('button', d).filter(function (b) { return visible(b) && /^(cancel|no|close)$/i.test(clean(b.textContent)); })[0];
+			return x ? [['close', x]] : [];
+		}
+	};
+	// a click by a selector from the walk (write pass: ids of fields and buttons)
+	kinds.css = null;
+
+	// one of each: rows and repeated blocks have the same id with another number
+	function unique(entries) {
+		var seen = {};
+		return entries.filter(function (e) {
+			var k = e[0].replace(/:\d+(?=:|$)/g, ':#');
+			return !/j_idt\d+$/.test(k) && !seen[k] && (seen[k] = true);
+		});
+	}
+
+	return {
+		ready: function () { return !!document.body && A.idle(); },
+		list: function (kind) { return unique(kinds[kind]()).map(function (e) { return e[0]; }); },
+		// scrolls to it; where to click, and what covers it there
+		point: function (kind, key) {
+			var e;
+			if (kind === 'css') {
+				e = all(key).filter(visible)[0];
+			} else {
+				var found = kinds[kind]().filter(function (x) { return x[0] === key; })[0];
+				e = found && found[1];
+			}
+			if (!e) {
+				return null;
+			}
+			e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+			var r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+			if (e.tagName === 'TH') {
+				// the title, not the filter below it
+				var range = document.createRange(), w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT, function (n) { return clean(n.data) && n.parentElement.checkVisibility() ? 1 : 2; });
+				if (w.nextNode()) {
+					range.selectNodeContents(w.currentNode);
+					var q = range.getClientRects()[0];
+					if (q) {
+						x = q.left + q.width / 2;
+						y = q.top + q.height / 2;
+					}
+				}
+			}
+			var hit = document.elementFromPoint(x, y);
+			var ok = hit && (e.contains(hit) || hit.contains(e) || (e.parentElement && e.parentElement.contains(hit) && hit.tagName !== 'BUTTON'));
+			return { x: x, y: y, covered: ok ? null : hit ? hit.tagName + ' ' + (hit.id || hit.className) : 'outside of the page' };
+		},
+		focus: function (kind, key) {
+			var f = kinds[kind]().filter(function (x) { return x[0] === key; })[0];
+			if (!f) {
+				return false;
+			}
+			f[1].scrollIntoView({ block: 'center', behavior: 'instant' });
+			f[1].focus();
+			f[1].select();
+			return true;
+		},
+		tabOpen: function (id) { var e = document.getElementById(id); return !!e && visible(e); },
+		dialogs: function () { return openDialogs().length; },
+		expanded: function () { return all(A.expandedRow()).filter(visible).length; },
+		// the overlay a click opened
+		overlay: function (kind, key) {
+			var panel = kind === 'menu' ? document.getElementById(key + '_panel') : all(kind === 'date' ? A.datePanel() : kind === 'autocomplete' ? A.autocompletePanel() : A.menus()).filter(visible).pop();
+			if (!panel || !visible(panel)) {
+				return null;
+			}
+			if (kind === 'date') {
+				return ['days ' + all('td a', panel).filter(visible).length];
+			}
+			if (kind === 'menu') {
+				return all(A.selectItem(), panel).map(function (e) { return clean(e.textContent); });
+			}
+			return all('li, tr', panel).filter(visible).map(function (e) { return clean(e.textContent); }).filter(Boolean);
+		},
+		state: function () {
+			var ids = {};
+			all('[id]').forEach(function (e) {
+				if (!/j_idt/.test(e.id)) {
+					ids[e.id.replace(/:\d+(?=:|$)/g, ':#')] = true;
+				}
+			});
+			return {
+				url: location.pathname + location.search, title: document.title, text: texts(document.body), values: values(), ids: Object.keys(ids).sort(),
+				messages: top(all(A.errors()).filter(visible)).map(function (e) { return clean(e.innerText); }).filter(Boolean),
+				version: A.version()
+			};
+		}
+	};
+})();
