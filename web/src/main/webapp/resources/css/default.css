@@ -3549,6 +3549,13 @@ table.ctsms-changecomment-frame td {
 }
 
 /* PrimeFaces 17, theme Aura: what the pages need to be usable, the rest of the look follows later */
+
+/* the font of primeicons.css by its address as a JSF resource: the relative one in there has no .jsf */
+@font-face {
+	font-family: "primeicons";
+	font-display: block;
+	src: url("#{resource['webjars:primeicons/7.0.0/fonts/primeicons.woff2']}") format("woff2");
+}
 :root {
 	color-scheme: light;
 }

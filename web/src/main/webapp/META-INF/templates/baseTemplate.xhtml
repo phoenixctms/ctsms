@@ -13,8 +13,6 @@
 				content="#{applicationScopeBean.metaDescription}" />
 			<meta content='text/html; charset=UTF-8' http-equiv="Content-Type" />
 			<meta http-equiv="robots" content="noindex" />
-			<link rel="stylesheet" type="text/css"
-				href="#{request.contextPath}/webjars/primeicons/7.0.0/primeicons.css" />
 			<title>#{title}</title>
 			<link rel="shortcut icon" type="image/x-icon"
 				href="#{request.contextPath}/resources/images/favicons/#{favicon}" />
@@ -44,6 +42,8 @@
         </script>
 		<noscript>#{labels.no_script}
 		</noscript>
+		<h:outputStylesheet library="webjars"
+			name="primeicons/7.0.0/primeicons.css" target="head" />
 		<h:outputStylesheet name="print.min.css" library="css" media="print"
 			target="head" />
 		<h:outputStylesheet name="default.min.css" library="css" target="head" />
