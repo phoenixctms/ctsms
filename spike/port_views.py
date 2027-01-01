@@ -52,6 +52,7 @@ def drop(*names):
     return f
 def calendar(a):
     for n in ('navigator',): a.pop(n, None)
+    if re.search('(?i)datetime|timestamp', a.get('pattern', '') + a.get('styleClass', '')): a['showTime'] = '"true"'
     a['monthNavigator'] = '"true"'; a['yearNavigator'] = '"true"'; a['showIcon'] = '"true"'
     return 'datePicker'
 def view(s):

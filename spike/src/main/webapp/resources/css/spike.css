@@ -12,3 +12,5 @@ html { font-size: 14px; }
 .p-datepicker.ctsms-calendar-datetime > input { width: 11.5rem !important; }
 /* filters */
 .p-datatable th .p-column-filter, .p-datatable th .p-selectonemenu, .p-datatable th select { width: 100% !important; min-width: 0 !important; box-sizing: border-box; }
+.p-message-error, .p-message-error * { color: var(--p-red-600, #dc2626); }
+.p-message-error-detail { white-space: nowrap; }
