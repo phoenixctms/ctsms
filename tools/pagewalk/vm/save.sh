@@ -1,0 +1,15 @@
+#!/bin/bash
+# Writes the test data of the walk, as it is on this VM after data/initdb.sh and data/calls.sh, to a folder:
+#   vm/save.sh <ids.json of calls.sh> [folder, default ~/pagewalk]
+#   ctsms.dump       the database (pg_dump -Fc)
+#   files.tgz        /ctsms/external_files: uploaded files that belong to rows of the database
+#   entities.json    the ids of the entities the walk opens (walk.py reads a copy of it)
+#   version.txt      source and schema version the data was made with
+set -e
+. "$(dirname "$0")/sudo.sh"
+W=${2:-$HOME/pagewalk}; mkdir -p "$W"
+(cd / && sudo -u postgres pg_dump -Fc ctsms) > "$W/ctsms.dump"
+sudo tar -C /ctsms -czf - external_files > "$W/files.tgz"
+cp "$1" "$W/entities.json"
+{ cat /ctsms/pagewalk-build.txt; cd /; sudo -u postgres psql -d ctsms -Atc 'select get_database_version()'; } > "$W/version.txt"
+ls -l "$W"; cat "$W/version.txt"

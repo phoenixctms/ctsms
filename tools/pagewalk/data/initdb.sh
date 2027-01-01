@@ -25,7 +25,7 @@ W=$(mktemp -d); git clone -q --depth 1 https://github.com/phoenixctms/master-dat
 sudo install -o ctsms -g ctsms -m 664 "$W"/m/*.* $M/; rm -rf "$W"
 T -icp $M/criterion_property_definitions.csv
 T -ipd $M/permission_definitions.csv
-for o in imi ims imc imt imp immm imifi imifv imsi impi imjf imcc; do T -$o $M/mime.types -e ISO-8859-1; done
+for o in imi ims imc imt imp immm imd imifi imifv imsi impi imjf imcc; do T -$o $M/mime.types -e ISO-8859-1; done
 T -it $M/titles.csv -e ISO-8859-1
 T -ib $M/kiverzeichnis_gesamt_de_1347893202433.csv -e ISO-8859-1
 T -ic $M/countries.txt -e ISO-8859-1
