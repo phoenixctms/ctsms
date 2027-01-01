@@ -24,7 +24,7 @@
 			<h:panelGrid columns="1" cellpadding="0"
 				styleClass="ctsms-content-panelgrid">
 				<p:tabView id="association_lists"
-					onTabShow="handleUserAssociationTabShow(index)">
+					onTabShow="handleUserAssociationTabShow(this.panelContainer.children().eq(index))">
 					<p:tab titleStyleClass="ctsms-tabtitle"
 						title="#{messages.user_activity_tab_label}">
 						<h:panelGrid columns="1" cellpadding="0" styleClass="ctsms-content-panelgrid">

@@ -268,6 +268,7 @@ SIMPLE = [
     ('views: javax -> jakarta', r'\bjavax\.faces\.', 'jakarta.faces.'),
     ('views: p:component() -> p:resolveFirstComponentWithId()', r"\bp:component\(('[^']*')\)", r'p:resolveFirstComponentWithId(\1, view).clientId'),
     ('views: onTabShow gives the index', r'\bindex\.index\(\)', 'index'),
+    ('views: onTabShow gives the index', r'(?<=AssociationTabShow\()index(?=\))', 'this.panelContainer.children().eq(index)'),
     ('views: p:ajax timeSelect -> dateSelect', r'(<p:ajax\b[^>]*event=)"timeSelect"', r'\1"dateSelect"'),
     ('views: jQuery UI icon -> PrimeIcons', r'(?:\bui-icon )?\bui-icon-([a-z0-9-]+)', icon),
     ('views: jQuery UI icon -> PrimeIcons', r'(?<=[\s"\'])ui-icon(?=[\s"\'])', 'pi'),

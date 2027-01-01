@@ -558,7 +558,7 @@
     Utilities.cleanWords = function(words, color) {
         var out = {};
 
-        if (!$.isArray(words)) {
+        if (!Array.isArray(words)) {
             words = [words];
         }
 
@@ -570,7 +570,7 @@
                 if (!out[group.color]) {
                     out[group.color] = [];
                 }
-                if (!$.isArray(group.words)) {
+                if (!Array.isArray(group.words)) {
                     group.words = [group.words];
                 }
 
@@ -607,7 +607,7 @@
         for (var i=0, l=ranges.length; i<l; i++) {
             var range = ranges[i];
 
-            if ($.isArray(range)) {
+            if (Array.isArray(range)) {
                 out.push({
                     color: color,
                     start: range[0],
@@ -621,7 +621,7 @@
                     }
 
                     for (var j=0, m=range.ranges.length; j<m; j++) {
-                        if ($.isArray(range.ranges[j])) {
+                        if (Array.isArray(range.ranges[j])) {
                             out.push({
                                 color: range.color,
                                 "class": range["class"],

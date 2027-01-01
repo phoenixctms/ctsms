@@ -4,7 +4,7 @@ import re
 from rules_views import style_class
 
 # libraries, and files that were written again for PrimeFaces 17
-EXCLUDED = ('raphael', 'd3', 'venn', 'js-joda', 'numerals', 'json2', 'sprintf', 'countdown', 'jquery.base64', 'primefacesOverrides')
+EXCLUDED = ('raphael-', 'raphael.min', 'd3', 'venn', 'js-joda', 'numerals', 'json2', 'sprintf', 'countdown', 'jquery.base64', 'primefacesOverrides')
 
 JS = [
     ('js: ajax functions', r'\bPrimeFaces\.ajax\.AjaxRequest\b', 'PrimeFaces.ajax.Request.handle'),
@@ -12,7 +12,8 @@ JS = [
     ('js: ajaxComplete -> pfAjaxComplete (requests of PrimeFaces are not global ones of jQuery any more)', r'\bjQuery\(document\)\.ajaxComplete\(', "jQuery(document).on('pfAjaxComplete', "),
     ('js: names of the widgets without widgetVar', r"'widget_'", "'pf_'"),
     ('js: functions jQuery has no more', r'\bjQuery\.trim\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)', r'(\1).trim()'),
-    ('js: functions jQuery has no more', r'\bjQuery\.isArray\(', 'Array.isArray('),
+    ('js: functions jQuery has no more', r'(?:\bjQuery|(?<!\w)\$)\.isArray\(', 'Array.isArray('),
+    ('js: functions jQuery has no more', r'[ \t]*if \(jQuery\.browser\.msie\) \{[^}]*\}\r?\n', ''),
     ('js: PrimeFaces.widget -> PrimeFaces.component', r'\bPrimeFaces\.widget\.', 'PrimeFaces.component.'),
     ('js: style classes ui-* -> p-*', r'(?<=[\s"\'.])ui-(?!icon-)([a-z][a-z0-9-]*)', lambda m: style_class(m[1])),
 ]

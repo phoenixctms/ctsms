@@ -190,7 +190,7 @@ var hasTouchSupport = "ontouchstart" in document.documentElement || (/iphone|ipa
 			if (value === undefined) {
 				return _strokes;
 			}
-			if (jQuery.isArray(value)) {
+			if (Array.isArray(value)) {
 				_strokes = value;
 
 				for (var i = 0, n = _strokes.length; i < n; i++) {
@@ -384,7 +384,7 @@ var hasTouchSupport = "ontouchstart" in document.documentElement || (/iphone|ipa
 			}
 		};
 		function _fire_strokedrawn(stroke) {
-			if (!jQuery.isArray(stroke.path)) {
+			if (!Array.isArray(stroke.path)) {
 				stroke.path = string_to_svg_path(stroke.path);
 			}
 			return _strokedrawn_fn(stroke);
@@ -420,17 +420,11 @@ var hasTouchSupport = "ontouchstart" in document.documentElement || (/iphone|ipa
 		function _disable_user_select() {
 			$("*").css("-webkit-user-select", "none");
 			$("*").css("-moz-user-select", "none");
-			if (jQuery.browser.msie) {
-				$("body").attr("onselectstart", "return false;");
-			}
 		}
 
 		function _enable_user_select() {
 			$("*").css("-webkit-user-select", "text");
 			$("*").css("-moz-user-select", "text");
-			if (jQuery.browser.msie) {
-				$("body").removeAttr("onselectstart");
-			}
 		}
 
 		// Event handlers
@@ -536,7 +530,7 @@ var hasTouchSupport = "ontouchstart" in document.documentElement || (/iphone|ipa
 
 		// Path data
 		var _strokes = _options.strokes;
-		if (jQuery.isArray(_strokes) && _strokes.length > 0) {
+		if (Array.isArray(_strokes) && _strokes.length > 0) {
 			_action_history.add({
 				type: "init",
 				strokes: jQuery.merge([], _strokes)	// Make a clone.
