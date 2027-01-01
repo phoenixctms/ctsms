@@ -72,13 +72,28 @@ window.pagewalk = (function () {
 		return all(selector, table).filter(function (e) { return e.closest(A.tables()) === table && visible(e); });
 	}
 
+	// common.js makes text fields read-only until they get the focus
+	function autofillGuard(e) {
+		return !!window.jQuery && !!jQuery(e).data('ctsmsAutofillGuard');
+	}
+
+	function tabId(a) {
+		return decodeURIComponent(a.getAttribute('href').replace(/^[^#]*#/, ''));
+	}
+
+	// an id that JSF has generated (j_idt1348) differs between versions: the text of the tab instead, without "(3)"
+	function tabKey(a) {
+		return tabId(a).replace(/j_idt\d+$/, function () { return '"' + clean(a.textContent).replace(/\s*\(\d+\)$/, '') + '"'; });
+	}
+
+	function tabLinks() {
+		return all(A.tabHeaders()).filter(function (li) { return visible(li) && !li.matches(A.tabDisabled()); }).map(function (li) { return li.querySelector('a[href*="#"]'); }).filter(Boolean);
+	}
+
 	// kinds of things to click: a list of [key, element]; the key has to be the same in every version
 	var kinds = {
 		tab: function () {
-			return all(A.tabHeaders()).filter(function (li) { return visible(li) && !li.matches(A.tabDisabled()); }).map(function (li) {
-				var a = li.querySelector('a[href*="#"]');
-				return a && [decodeURIComponent(a.getAttribute('href').replace(/^[^#]*#/, '')), a];
-			}).filter(Boolean);
+			return tabLinks().map(function (a) { return [tabKey(a), a]; });
 		},
 		dialog: function () {
 			return all('[onclick]').map(function (e) {
@@ -111,11 +126,16 @@ window.pagewalk = (function () {
 				return cell ? [[t.id, cell]] : [];
 			}));
 		},
+		// makes the column of the row togglers appear; ticked by default in some tables
+		collisions: function () {
+			return all('[id$="_collisions_filter"]').filter(function (e) { return visible(e) && !(e.querySelector('input') || e).checked; }).map(function (e) { return [e.id, e.querySelector(A.checkbox()) || e]; });
+		},
+		// found by the style class that the application gives them; they open by a click on the field, or on a button next to it
 		date: function () {
-			return all(A.dateTrigger()).filter(visible).map(function (e) { var i = e.closest('[id]') === e ? e.parentElement.closest('[id]') : e.closest('[id]'); return i && [i.id, e]; }).filter(Boolean);
+			return all('[id][class*="ctsms-calendar-"]').filter(function (e) { return visible(e) && e.querySelector('input:enabled'); }).map(function (e) { return [e.id, all(A.dateTrigger(), e).filter(visible)[0] || e.querySelector('input:enabled')]; });
 		},
 		autocomplete: function () {
-			return all(A.autocompletes()).filter(function (e) { return visible(e) && !e.disabled && !e.readOnly; }).map(function (e) { return [e.id.replace(/_input$/, ''), e]; });
+			return all(A.autocompletes()).filter(function (e) { return visible(e) && !e.disabled && (!e.readOnly || autofillGuard(e)); }).map(function (e) { return [e.id.replace(/_input$/, ''), e]; });
 		},
 		menu: function () {
 			return all(A.selects()).filter(function (e) { return e.id && visible(e) && !e.matches(A.tabDisabled()); }).map(function (e) { return [e.id, e.querySelector(A.selectTrigger()) || e]; });
@@ -214,7 +234,9 @@ window.pagewalk = (function () {
 			f[1].select();
 			return true;
 		},
-		tabOpen: function (id) { var e = document.getElementById(id); return !!e && visible(e); },
+		tabOpen: function (key) {
+			return tabLinks().some(function (a) { var e = document.getElementById(tabId(a)); return tabKey(a) === key && !!e && visible(e); });
+		},
 		dialogs: function () { return openDialogs().length; },
 		expanded: function () { return all(A.expandedRow()).filter(visible).length; },
 		// the overlay a click opened

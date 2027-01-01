@@ -25,7 +25,10 @@ class Socket:
         self.s.sendall(('GET /%s HTTP/1.1\r\nHost: %s\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: %s\r\nSec-WebSocket-Version: 13\r\n\r\n' % (path, host, key)).encode())
         self.buffer = b''
         while b'\r\n\r\n' not in self.buffer:
-            self.buffer += self.s.recv(4096)
+            data = self.s.recv(4096)
+            if not data:
+                raise IOError('the browser has closed the connection')
+            self.buffer += data
         head, self.buffer = self.buffer.split(b'\r\n\r\n', 1)
         if b' 101 ' not in head.split(b'\r\n')[0]:
             raise IOError(head.decode())
@@ -161,7 +164,8 @@ class Connection:
         n = self.post(method, **params)
         end = time.time() + timeout
         while True:
-            text = self.socket.receive(max(.01, end - time.time()))
+            left = end - time.time()
+            text = self.socket.receive(left) if left > 0 else None
             if text is None:
                 raise TimeoutError('%s: no answer within %d s' % (method, timeout))
             m = json.loads(text)

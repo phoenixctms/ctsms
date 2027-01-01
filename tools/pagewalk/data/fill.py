@@ -10,6 +10,7 @@ import base64
 import datetime
 import json
 import os
+import re
 import struct
 import subprocess
 import zlib
@@ -356,6 +357,22 @@ def searches():
              newCriterions=[dict(position=1, propertyId=property, restrictionId=int(psql("select id from criterion_restriction where restriction = 'TRUE'")))])
 
 
+def columns():
+    """the user walk sees the column of the row togglers of every table; some tables hide it by default"""
+    webapp = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../web/src/main/webapp')
+    for folder, _, files in sorted(os.walk(webapp)):
+        for name in sorted(f for f in files if f.endswith('.xhtml')):
+            with open(os.path.join(folder, name), encoding='utf-8') as f:
+                page = f.read()
+            for table in re.finditer(r'<p:dataTable\b[^>]*?\bid="([^"]+)".*?</p:dataTable>', page, re.S):
+                column = re.search(r'visibleDefault" value="false"(?:(?!</p:column>).)*?value="#\{([^}]*)\}"(?:(?!</p:column>).)*?<p:rowToggler', table.group(), re.S)
+                if column:
+                    full = next(x for x in re.findall(r'name="dataTableId"\s+value="([^"]*)"', page) if x.endswith(':' + table.group(1)))
+                    module = name.replace('Searcher.xhtml', '').lower()
+                    for t in [full] if '#{' not in full else [re.sub(r'#\{.*\}', module + '%s_result_list' % p, full) for p in ('', '_picker')]:
+                        call('user', 'setDataTableColumns', userId='$walk_user', columns=[dict(tableName=t, columnName=column.group(1), visible=True)])
+
+
 if __name__ == '__main__':
     CALLS.append(dict(ids=dict(department=DEPARTMENT, walk_user=int(psql("select id from users where name = 'walk'")))))
     staff()
@@ -370,4 +387,5 @@ if __name__ == '__main__':
     codes()
     jobs()
     searches()
+    columns()
     print('\n'.join(json.dumps(c) for c in CALLS))

@@ -86,6 +86,7 @@ window.pagewalkAdapter = (function () {
 		columnFilter: function () { return s('th input%column-filter, th %column-filter input'); },
 		nextPage: function () { return s('%paginator-next:not(%state-disabled)'); },
 		rowToggler: function () { return generation().rowToggler; },
+		checkbox: function () { return s('%chkbox-box'); },
 		expandedRow: function () { return generation().expandedRow; },
 		rows: function () { return s('tbody%datatable-data > tr:not(%datatable-empty-message):not(%expanded-row-content), tbody%treetable-data > tr'); },
 		dialogs: function () { return s('%dialog, %confirm-dialog, %confirmdialog'); },

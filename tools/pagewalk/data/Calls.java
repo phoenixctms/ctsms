@@ -225,6 +225,6 @@ public class Calls {
 		Files.writeString(new File(args[1]).toPath(), new Gson().toJson(result));
 		System.out.println("calls: " + count + ", failed: " + failed);
 		context.close();
-		System.exit(0);
+		System.exit(failed == 0 ? 0 : 1);
 	}
 }

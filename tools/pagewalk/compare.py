@@ -93,7 +93,8 @@ def main():
     (old, old_run), (new, new_run) = load(o.baseline), load(o.run)
     limit = 10 ** 9 if o.all else 25
     views = views_module.parse()
-    known = {i for v in views.values() for i in v['ids']}
+    # those of the baseline too: a component that is gone from the source must not go unnoticed
+    known = {i for v in views.values() for i in v['ids']} | set(old_run.get('known', []))
     out = []
 
     def section(title, entries, line, empty='none'):

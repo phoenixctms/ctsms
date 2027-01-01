@@ -42,7 +42,7 @@ SEARCHES = {'inventory/inventorySearch.xhtml': 'inventory', 'staff/staffSearch.x
             'inputfield/inputFieldSearch.xhtml': 'inputfield', 'user/userSearch.xhtml': 'user', 'massmail/massMailSearch.xhtml': 'massmail', 'department/departmentSearch.xhtml': 'department',
             'shared/inventoryPicker.xhtml': 'inventory', 'shared/staffPicker.xhtml': 'staff', 'shared/coursePicker.xhtml': 'course', 'shared/trialPicker.xhtml': 'trial', 'shared/probandPicker.xhtml': 'proband',
             'shared/inputFieldPicker.xhtml': 'inputfield', 'shared/userPicker.xhtml': 'user', 'shared/massMailPicker.xhtml': 'massmail'}
-WIDGETS = ['legend', 'submenu', 'button', 'menu', 'date', 'autocomplete', 'select', 'expand', 'page', 'sort', 'filter', 'calendar', 'event', 'dialog']
+WIDGETS = ['legend', 'submenu', 'button', 'menu', 'date', 'autocomplete', 'select', 'collisions', 'expand', 'page', 'sort', 'filter', 'calendar', 'event', 'dialog']
 # write pass: page, entity, tab, fields of the tab form (None: the first choice of a menu), the field changed afterwards
 WRITE = [
     ('trial/trial.xhtml', 'write_trial', 'visits', 'visit_form', [('visittype', None), ('visittoken', 'W1'), ('visittitle', '')]),
@@ -395,7 +395,7 @@ def main():
                         else:
                             getattr(lane, name)(u, ['tabView:' + x for x in views_module.entity_tabs(views, u.view)] if u.view in ENTITIES else [])
                     except Stuck as e:
-                        lane.step('%s > open again' % getattr(u, 'name', u[0]), u if name != 'write' else Unit(u[0], u[0]), lambda: str(e))
+                        lane.step('%s > open again' % u[0] if name == 'write' else u.name, u if name != 'write' else Unit(u[0], u[0]), lambda: str(e))
                     except Exception:
                         failures.append('%s: %s' % (getattr(u, 'name', u), traceback.format_exc()))
             threads = [threading.Thread(target=work, args=(lane,)) for lane in lanes]
@@ -409,7 +409,7 @@ def main():
         for b in browsers:
             b.close()
         run.out.close()
-    json.dump(dict(url=o.url, started=str(run.start), seconds=round(time.time() - begin), primefaces=run.version, browser=browsers[0].version.get('Browser'), only=o.only, passes=passes, units=len(units), steps=run.count, aborted=failures), open(os.path.join(o.folder, 'run.json'), 'w'), indent=1)
+    json.dump(dict(url=o.url, started=str(run.start), seconds=round(time.time() - begin), primefaces=run.version, browser=browsers[0].version.get('Browser'), only=o.only, passes=passes, units=len(units), steps=run.count, known=sorted({i for v in views.values() for i in v['ids']}), aborted=failures), open(os.path.join(o.folder, 'run.json'), 'w'), indent=1)
     if failures:
         raise SystemExit('ABORTED\n' + '\n'.join(failures))
 

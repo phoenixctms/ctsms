@@ -12,6 +12,8 @@ W=$(cd "${1:-$HOME/pagewalk}" && pwd)
 CLOCK=${CLOCK-2027-01-04 09:00:00}
 SQL=$(cd "$(dirname "$0")/../../../core/db" && pwd)
 DROPIN=/etc/systemd/system/tomcat10.service.d/pagewalk-clock.conf
+for f in ctsms.dump files.tgz version.txt; do [ -s "$W/$f" ] || { echo "$W/$f is missing" >&2; exit 1; }; done
+tar -tzf "$W/files.tgz" > /dev/null
 sudo systemctl stop cron tomcat10
 pg() { (cd / && sudo -u postgres psql -v ON_ERROR_STOP=1 -q "$@"); }
 pg -c 'drop database if exists ctsms' -c "create database ctsms encoding 'UTF8' template template0 owner ctsms"
@@ -40,6 +42,7 @@ if [ -n "$CLOCK" ]; then
 	# The last two belong together: waits and timeouts of Java go by the monotonic clock, which stays the real one. With
 	# the monotonic fix of libfaketime they return at once (threads spin, a page takes 30 s), with a faked monotonic
 	# clock and no fix they never return (Tomcat does not stop).
+	sudo mkdir -p "$(dirname $DROPIN)"
 	printf '[Service]\nEnvironment="LD_PRELOAD=%s" "FAKETIME=@%s" "FAKETIME_DISABLE_SHM=1" "FAKETIME_DONT_FAKE_MONOTONIC=1" "FAKETIME_FORCE_MONOTONIC_FIX=0"\n' "$L" "$CLOCK" | sudo tee $DROPIN > /dev/null
 else
 	sudo rm -f $DROPIN
@@ -47,8 +50,8 @@ fi
 sudo systemctl daemon-reload
 sudo systemctl start tomcat10
 for i in $(seq 120); do
-	[ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/login.jsf)" = 200 ] && break
+	[ "$(curl -s --max-time 30 -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/login.jsf)" = 200 ] && break
 	[ "$i" -lt 120 ] || { echo "the application does not answer, see journalctl -u tomcat10" >&2; exit 1; }
 	sleep 1
 done
-echo "ready after $SECONDS s, server time: $(curl -sI http://127.0.0.1:8080/login.jsf | grep -i '^date')"
+echo "ready after $SECONDS s, server time: $(curl -sI --max-time 30 http://127.0.0.1:8080/login.jsf | grep -i '^date')"

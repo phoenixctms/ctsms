@@ -70,6 +70,6 @@ another day as `<now-14d>`, ids of rows the run has added as `<new id>`.
 
 The entities "PW ..." belong to the walk; the demo data of the application (`dbtool -ldd`) gives the searches some volume.
 To build the data again, for example with a new kind of entity: `data/initdb.sh` (15 min, empty database with reference
-data, the user `walk` and demo data), `data/fill.py > calls.jsonl`, `data/calls.sh calls.jsonl ids.json` (has to report
+data, the user `walk` and demo data), `python3 data/fill.py > calls.jsonl`, `data/calls.sh calls.jsonl ids.json` (has to report
 `failed: 0`), `vm/save.sh ids.json`, and copy `entities.json` from there to `data/`. The ids change with that, so a new
 baseline is needed.

@@ -5,8 +5,9 @@
 set -e
 . "$(dirname "$0")/sudo.sh"
 cd "$(dirname "$0")/../../.."
-WAR=$(ls web/target/ctsms-*.war 2>/dev/null | grep -v migrated | head -1)
+WAR=$(ls web/target/ctsms-*.war 2>/dev/null | grep -v migrated || true)
 [ -n "$WAR" ] || { echo "no war in web/target: mvn install -DskipTests" >&2; exit 1; }
+[ "$(echo "$WAR" | wc -l)" = 1 ] || { echo "more than one war, delete the old one: $WAR" >&2; exit 1; }
 MIGRATE=${MIGRATE:-$(ls ~/jakartaee-migration-*/bin/migrate.sh /usr/share/java/jakartaee-migration-*/bin/migrate.sh 2>/dev/null | head -1)}
 OUT=$WAR
 if [ "$MIGRATE" != none ]; then

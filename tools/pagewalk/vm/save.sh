@@ -7,10 +7,13 @@
 #   version.txt      source and schema version the data was made with
 set -e
 . "$(dirname "$0")/sudo.sh"
-W=${2:-$HOME/pagewalk}; mkdir -p "$W"
+TO=${2:-$HOME/pagewalk}; mkdir -p "$TO"
+# into a folder of its own first: a failure must not leave half of a new data set in the old one
+W=$(mktemp -d "$TO.XXXXXX"); trap 'rm -rf "$W"' EXIT
 (cd / && sudo -u postgres pg_dump -Fc ctsms) > "$W/ctsms.dump"
 sudo tar -C /ctsms -czf - external_files > "$W/files.tgz"
 last=$(cd / && sudo -u postgres psql -d ctsms -Atc 'select last_value from hibernate_sequence')
 sed "s/}\s*$/,\"last_id\":$last}/" "$1" > "$W/entities.json"
 { cat /ctsms/pagewalk-build.txt; cat ~/pw/config-version.txt 2> /dev/null || true; cd /; sudo -u postgres psql -d ctsms -Atc 'select get_database_version()'; } > "$W/version.txt"
-ls -l "$W"; cat "$W/version.txt"
+mv "$W"/* "$TO/"
+ls -l "$TO"; cat "$TO/version.txt"
