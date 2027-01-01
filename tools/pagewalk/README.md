@@ -65,7 +65,8 @@ database `ctsms` and `/ctsms/external_files` (those of before the first restore 
 cron. `CLOCK= vm/restore.sh` starts with the real time; afterwards `sudo systemctl start cron`.
 
 The server clock starts at 2027-01-04 09:00 (package `libfaketime`, only for Tomcat), the browser follows it. So "today",
-calendars and overviews are the same in every run; points in time within the run are recorded as `<now>`.
+calendars and overviews are the same in every run; points in time within the run are recorded as `<now>`, the same time on
+another day as `<now-14d>`, ids of rows the run has added as `<new id>`.
 
 The entities "PW ..." belong to the walk; the demo data of the application (`dbtool -ldd`) gives the searches some volume.
 To build the data again, for example with a new kind of entity: `data/initdb.sh` (15 min, empty database with reference

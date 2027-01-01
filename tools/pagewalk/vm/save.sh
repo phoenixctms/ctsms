@@ -3,13 +3,14 @@
 #   vm/save.sh <ids.json of calls.sh> [folder, default ~/pagewalk]
 #   ctsms.dump       the database (pg_dump -Fc)
 #   files.tgz        /ctsms/external_files: uploaded files that belong to rows of the database
-#   entities.json    the ids of the entities the walk opens (walk.py reads a copy of it)
+#   entities.json    the ids of the entities the walk opens and the last id given out (walk.py reads a copy of it)
 #   version.txt      source and schema version the data was made with
 set -e
 . "$(dirname "$0")/sudo.sh"
 W=${2:-$HOME/pagewalk}; mkdir -p "$W"
 (cd / && sudo -u postgres pg_dump -Fc ctsms) > "$W/ctsms.dump"
 sudo tar -C /ctsms -czf - external_files > "$W/files.tgz"
-cp "$1" "$W/entities.json"
+last=$(cd / && sudo -u postgres psql -d ctsms -Atc 'select last_value from hibernate_sequence')
+sed "s/}\s*$/,\"last_id\":$last}/" "$1" > "$W/entities.json"
 { cat /ctsms/pagewalk-build.txt; cat ~/pw/config-version.txt 2> /dev/null || true; cd /; sudo -u postgres psql -d ctsms -Atc 'select get_database_version()'; } > "$W/version.txt"
 ls -l "$W"; cat "$W/version.txt"

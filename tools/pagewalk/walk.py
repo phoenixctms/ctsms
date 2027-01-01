@@ -55,6 +55,7 @@ WRITE = [
     ('massmail/massMail.xhtml', 'mail1', 'massmailjournal', 'massmailjournal_form', [('journaltitle', '')]),
     ('user/user.xhtml', 'write_user', 'userjournal', 'userjournal_form', [('journaltitle', '')]),
     ('inputfield/inputField.xhtml', 'write_field', 'inputfieldselectionsetvalue', 'inputfieldselectionsetvalue_form', [('selectionsetvaluevalue', 'w1'), ('selectionsetvaluename', '')])]
+NUMBER = re.compile(r'(?<![\w.-])\d{6,9}(?![\w-]|\.\d)')
 STAMP = re.compile(r'\b(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)(:\d\d)?')
 
 
@@ -96,22 +97,32 @@ def plan(views, ids):
 
 class Run:
 
-    def __init__(self, folder, url, clock):
+    def __init__(self, folder, url, clock, last_id=None):
         self.folder, self.url, self.clock, self.lock = folder, url, clock, threading.Lock()
         os.makedirs(os.path.join(folder, 'shots'), exist_ok=True)
         self.out = open(os.path.join(folder, 'steps.jsonl'), 'w', encoding='utf-8')
-        self.names, self.start, self.count, self.version = {}, self.now(), 0, None
+        self.names, self.start, self.count, self.version, self.last_id = {}, self.now(), 0, None, last_id
 
     def now(self):
         """the clock of the server"""
         return datetime.datetime.fromtimestamp(time.time() + self.clock, datetime.timezone.utc).replace(tzinfo=None)
 
     def normalise(self, text):
-        """a point in time during the run becomes <now>; the clock of the server is the same in every run, apart from that"""
+        """
+        A point in time during the run becomes <now>, the same time on another day <now-14d> (default periods of searches
+        begin so many days before now). The clock of the server is the same in every run, apart from that.
+        The id of a row the run has added itself becomes <new id>: the lanes take them from one sequence, in any order.
+        """
+        first, last = self.start - datetime.timedelta(minutes=5), self.now() + datetime.timedelta(minutes=1)
+
         def f(m):
             t = datetime.datetime(*(int(x) for x in m.groups()[:5]))
-            return '<now>' if self.start - datetime.timedelta(minutes=5) <= t <= self.now() + datetime.timedelta(minutes=1) else m.group()
-        return STAMP.sub(f, text)
+            days = (t.date() - first.date()).days
+            if not first <= t - datetime.timedelta(days=days) <= last:
+                return m.group()
+            return '<now%+dd>' % days if days else '<now>'
+        text = STAMP.sub(f, text)
+        return NUMBER.sub(lambda m: '<new id>' if 0 < int(m.group()) - self.last_id < 100000 else m.group(), text) if self.last_id else text
 
     def record(self, step):
         with self.lock:
@@ -354,7 +365,7 @@ def main():
     ids = json.load(open(os.path.join(HERE, 'data', 'entities.json')))
     units = [u for u in plan(views, ids) if not o.only or re.search(o.only, u.name)]
     begin = time.time()
-    run = Run(o.folder, o.url.rstrip('/'), server_clock(o.url.rstrip('/')))
+    run = Run(o.folder, o.url.rstrip('/'), server_clock(o.url.rstrip('/')), ids['last_id'])
     print('server time %s' % run.start.strftime('%Y-%m-%d %H:%M:%S'), flush=True)
     browsers = []
     passes, failures = {}, []
