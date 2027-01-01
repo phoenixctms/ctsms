@@ -14,6 +14,9 @@ public class ServiceExceptionMapper extends ExceptionMapperBase implements
 
 	@Override
 	public Response toResponse(ServiceException ex) {
+		if (isPasswordCheckBusy(ex.getErrorCode())) {
+			return buildBusyResponse(ex).build();
+		}
 		return buildJsonResponse(UNPROCESSABLE_ENTITY_STATUS, ex).build();
 	}
 }

@@ -256,6 +256,23 @@ public class CryptoUtil_keyDerivationTest {
 		Assert.assertThrows(IllegalArgumentException.class, () -> CryptoUtil.checkPassword(password, ""));
 	}
 
+	/**
+	 * Two departments with the same plain password: the password check passes for both, but the key of one wraps nothing
+	 * the other can open (dbtool -ucv and a user moved to the other department meanwhile).
+	 */
+	@Test
+	public void testKeyOfAnotherDepartmentWithTheSamePassword() throws Exception {
+		Department department = legacyDepartment(DEPARTMENT_PASSWORD, CryptoUtil.createRandomKey().getEncoded());
+		Department other = legacyDepartment(DEPARTMENT_PASSWORD, CryptoUtil.createRandomKey().getEncoded());
+		DepartmentPasswordKey key = CryptoUtil.getDepartmentPasswordKey(department, DEPARTMENT_PASSWORD);
+		Assert.assertTrue(CryptoUtil.upgradeDepartment(department, key));
+		Assert.assertTrue(CryptoUtil.upgradeDepartment(other, CryptoUtil.getDepartmentPasswordKey(other, DEPARTMENT_PASSWORD)));
+		Assert.assertTrue(CryptoUtil.checkDepartmentPassword(department, key));
+		Assert.assertTrue(CryptoUtil.isDepartmentPasswordKey(department, key));
+		Assert.assertTrue(CryptoUtil.checkDepartmentPassword(other, key));
+		Assert.assertFalse(CryptoUtil.isDepartmentPasswordKey(other, key));
+	}
+
 	@Test
 	public void testLegacyRowsAreRead() throws Exception {
 		byte[] departmentKey = CryptoUtil.createRandomKey().getEncoded();

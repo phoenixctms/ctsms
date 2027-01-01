@@ -5,6 +5,7 @@ import java.util.Iterator;
 
 import javax.el.ELException;
 import javax.faces.FacesException;
+import javax.faces.application.FacesMessage;
 import javax.faces.application.ViewExpiredException;
 import javax.faces.context.ExceptionHandlerWrapper;
 import javax.faces.context.FacesContext;
@@ -13,6 +14,7 @@ import javax.faces.event.ExceptionQueuedEventContext;
 import javax.servlet.http.HttpServletRequest;
 
 import org.phoenixctms.ctsms.exception.AuthenticationException;
+import org.phoenixctms.ctsms.util.AuthenticationExceptionCodes;
 import org.phoenixctms.ctsms.js.JsUtil;
 import org.phoenixctms.ctsms.web.model.SessionScopeBean;
 import org.phoenixctms.ctsms.web.util.DefaultSettings;
@@ -54,6 +56,16 @@ public class ExceptionHandler extends ExceptionHandlerWrapper {
 				viewExpiredExceptionEventContext = eventContext;
 				it.remove();
 			} else if (e instanceof AuthenticationException) {
+				if (AuthenticationExceptionCodes.PASSWORD_CHECK_BUSY.equals(((AuthenticationException) e).getErrorCode())) {
+					// the password was not checked, so the session stays: the page shows the message, the user tries again.
+					// Most callers add the message themselves; for those that only pass the exception on it is added here
+					FacesContext context = FacesContext.getCurrentInstance();
+					if (context != null && context.getMessageList().isEmpty()) {
+						context.addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, e.getMessage(), e.getMessage()));
+					}
+					it.remove();
+					continue;
+				}
 				authenticationExceptionEventContext = eventContext;
 				it.remove();
 			} else if (e instanceof FacesException || e instanceof ELException) {
