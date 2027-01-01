@@ -3,6 +3,7 @@ package org.phoenixctms.ctsms.security.otp;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
@@ -26,6 +27,7 @@ public class TotpAuthenticator extends OTPAuthenticator {
 	private final static OTPAuthenticatorType TYPE = OTPAuthenticatorType.TOTP;
 	public final static String BEAN_NAME = "totpAuthenticator";
 	private static final String MAC_ALGORITHM = "HmacSHA1";
+	private static final Pattern CODE_PATTERN_REGEXP = Pattern.compile("^[0-9]{1,6}$");
 	private PasswordDao passwordDao;
 
 	protected TotpAuthenticator() {
@@ -33,8 +35,10 @@ public class TotpAuthenticator extends OTPAuthenticator {
 	}
 
 	@Override
-	public boolean verifyOtp(Password password, String otpSecret, String otp, String otpToken) throws InvalidKeyException, NumberFormatException, NoSuchAlgorithmException {
-		return verifyOtp(otpSecret, Long.parseLong(otp), System.currentTimeMillis());
+	public boolean verifyOtp(Password password, String otpSecret, String otp, String otpToken) throws InvalidKeyException, NoSuchAlgorithmException {
+		// the apps show the code in two groups ("123 456"). Anything but digits is a wrong code:
+		String code = otp == null ? "" : otp.replaceAll("\\s", "");
+		return CODE_PATTERN_REGEXP.matcher(code).matches() && verifyOtp(otpSecret, Long.parseLong(code), System.currentTimeMillis());
 	}
 
 	@Override

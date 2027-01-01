@@ -902,8 +902,9 @@ public class UserServiceImpl
 			if (!OTPAuthenticator.getInstance(password.getOtpType())
 					.verifyOtp(password, CryptoUtil.decryptOtpSecret(password, CryptoUtil.getDepartmentPasswordKey(user.getDepartment(), plainDepartmentPassword)), otp,
 							otpToken)) {
-				ServiceUtil.logSystemMessage(user, passwordVO.getInheritedUser(), now, user, SystemMessageCodes.FAILED_LOGON, passwordVO, null, otp,
-						this.getJournalEntryDao());
+				// not what is no code: it may be a password typed into the wrong field
+				ServiceUtil.logSystemMessage(user, passwordVO.getInheritedUser(), now, user, SystemMessageCodes.FAILED_LOGON, passwordVO, null,
+						OTPAuthenticator.isCode(otp) ? otp : CoreUtil.OBFUSCATED_STRING, this.getJournalEntryDao());
 				throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.INVALID_OTP);
 			} else {
 				if (password.isShowOtpRegistrationInfo()) {

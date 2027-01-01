@@ -4,6 +4,7 @@ import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 import org.apache.commons.codec.binary.Base32;
 import org.apache.velocity.app.VelocityEngine;
@@ -30,6 +31,7 @@ public abstract class OTPAuthenticator {
 
 	private static final String SECRET_RANDOM_ALGORITHM = "SHA1PRNG";
 	private static final int SECRET_LENGTH = 20;
+	private static final Pattern CODE_PATTERN_REGEXP = Pattern.compile("^[0-9\\s]{1,16}$");
 	private static final String EMAIL_CODE_AUTHENTICATOR_BEAN_NAME = "emailCodeAuthenticator";
 	private static final String SMS_CODE_AUTHENTICATOR_BEAN_NAME = "smsCodeAuthenticator";
 
@@ -43,6 +45,13 @@ public abstract class OTPAuthenticator {
 		rand.nextBytes(secret);
 		Base32 codec = new Base32();
 		return codec.encodeToString(secret);
+	}
+
+	/**
+	 * Whether the text looks like a one-time code: digits only, in groups or not.
+	 */
+	public static boolean isCode(String otp) {
+		return otp != null && CODE_PATTERN_REGEXP.matcher(otp).matches();
 	}
 
 	/**
