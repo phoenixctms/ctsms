@@ -91,7 +91,7 @@ class Browser:
         self.port = port
         self.profile = tempfile.mkdtemp(prefix='pagewalk-')
         self.process = subprocess.Popen([executable, '--headless=new', '--remote-debugging-port=%d' % port, '--user-data-dir=' + self.profile, '--ignore-certificate-errors', '--no-first-run', '--no-default-browser-check',
-                                         '--disable-popup-blocking', '--remote-allow-origins=*', '--hide-scrollbars', '--lang=en-US', '--disable-extensions', '--disable-sync', '--disable-component-update', '--disable-background-networking',
+                                         '--disable-popup-blocking', '--remote-allow-origins=*', '--hide-scrollbars', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--lang=en-US', '--disable-extensions', '--disable-sync', '--disable-component-update', '--disable-background-networking',
                                          '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', 'about:blank'],
                                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for _ in range(100):

@@ -55,6 +55,8 @@ WRITE = [
     ('massmail/massMail.xhtml', 'mail1', 'massmailjournal', 'massmailjournal_form', [('journaltitle', '')]),
     ('user/user.xhtml', 'write_user', 'userjournal', 'userjournal_form', [('journaltitle', '')]),
     ('inputfield/inputField.xhtml', 'write_field', 'inputfieldselectionsetvalue', 'inputfieldselectionsetvalue_form', [('selectionsetvaluevalue', 'w1'), ('selectionsetvaluename', '')])]
+# proposed for a new field: another one each time
+REFERENCE = re.compile(r'^[0-9a-f]{8}$')
 NUMBER = re.compile(r'(?<![\w.-])\d{6,9}(?![\w-]|\.\d)')
 STAMP = re.compile(r'\b(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)(:\d\d)?')
 
@@ -92,7 +94,8 @@ def plan(views, ids):
             units += [Unit(view, name + ' ' + n, '&'.join(filter(None, (pick, p % ids)))) for n, p in PARAMETERS.get(view, [])]
             if view in SEARCHES:
                 units.append(Unit(view, name + ' saved', '&'.join(filter(None, (pick, 'criteriaid=%s' % ids['criteria_' + SEARCHES[view]])))))
-    return units
+    # opening the login page ends the session: the login after that writes to the journal of the user, so before all else
+    return sorted(units, key=lambda u: u.name != 'login')
 
 
 class Run:
@@ -195,7 +198,7 @@ class Lane:
         dialogs, self.page.dialogs = self.page.dialogs, []
         name = '%s' % name
         step = dict(step=name, view=unit.view, ms=ms, problem=problem, errors=errors, alerts=dialogs, messages=state['messages'], title=state['title'], url=re.sub(r'^.*?(/[^/]*/[^/?]*)?(\?|$).*', r'\1', state['url']), shown=lines or [],
-                    text=[self.run.normalise(x) for x in state['text']], values={k: self.run.normalise(v) for k, v in state['values'].items()}, ids=state['ids'])
+                    text=[self.run.normalise(x) for x in state['text']], values={k: REFERENCE.sub('<ref>', v) if k.endswith('Ref') else self.run.normalise(v) for k, v in state['values'].items()}, ids=state['ids'])
         if shot or problem or errors:
             step['shot'] = re.sub(r'[^\w.-]+', '_', name)[:110] + '_%d.webp' % (abs(hash(name)) % 10000)
             try:
@@ -257,7 +260,7 @@ class Lane:
                         self.click('legend', legend)
                         self.settle()
                 self.widget(unit, kind, key)
-                if self.page.evaluate('location.href') != address or self.js('dialogs') or self.js('busy'):
+                if self.page.evaluate('location.href') != address or self.js('dialogs') or self.settle():
                     # the action has left the page (or a dialog does not close): the next one starts again
                     self.open(unit)
 
