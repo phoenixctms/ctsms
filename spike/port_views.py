@@ -74,6 +74,7 @@ def view(s):
     for t in ('password', 'rating', 'inputTextarea', 'inputMask', 'selectOneMenu'):
         s = retag('small attributes dropped', t, drop(*{'password': ('minLength', 'maxLength'), 'rating': ('label',), 'inputTextarea': ('autocomplete',), 'inputMask': ('placeHolder',), 'selectOneMenu': ('layout',)}[t]), s)
     s = re.sub(r'<p:(lineChart|donutChart)\b', r'<p:outputPanel', s); s = re.sub(r'</p:(lineChart|donutChart)>', '</p:outputPanel>', s)
+    s = re.sub(r'<ctsms:(photoCam|captcha|schedule)\b', r'<p:outputPanel', s); s = re.sub(r'</ctsms:(photoCam|captcha|schedule)>', '</p:outputPanel>', s) # not ported
     s = sub('p:editor -> p:textEditor', r'<(/?)p:editor\b', r'<\1p:textEditor', s)
     s = sub('pe:javascript -> p:callback', r'<(/?)pe:javascript\b', r'<\1p:callback', s)
     s = sub('pe:timePicker -> p:datePicker timeOnly', r'<pe:timePicker\b', '<p:datePicker timeOnly="true"', s); s = s.replace('</pe:timePicker>', '</p:datePicker>')
@@ -111,6 +112,8 @@ s = s.replace('<h:outputStylesheet name="colors.min.css"', '<h:outputStylesheet 
 b.write_text(s, encoding='utf-8')
 print(n, 'views')
 for k, v in count.most_common(): print('%6d in %4d files  %s' % (v, len(files[k]), k))
+t = out / 'WEB-INF/ctsms-taglib.xml'
+t.write_text(re.sub(r'<tag>\s*<tag-name>(?:photoCam|captcha|schedule)</tag-name>.*?</tag>', '', t.read_text(encoding='utf-8'), flags=re.S), encoding='utf-8')
 # web.xml and faces-config.xml
 w = (src / 'WEB-INF/web.xml').read_text(encoding='utf-8')
 w = w.replace('http://xmlns.jcp.org/xml/ns/javaee"', 'https://jakarta.ee/xml/ns/jakartaee"').replace('http://xmlns.jcp.org/xml/ns/javaee \n', 'https://jakarta.ee/xml/ns/jakartaee \n').replace('http://xmlns.jcp.org/xml/ns/javaee/web-app_3_1.xsd', 'https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd').replace('version="3.1"', 'version="6.0"')
