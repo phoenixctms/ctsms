@@ -100,4 +100,24 @@ public class LdapServiceTest {
 		}
 		Assert.assertTrue(getMillisUntilFailure(createLdapService(port)) < 9000l);
 	}
+
+	/**
+	 * The login with the password of the user: a directory that could not be asked is no refused password.
+	 */
+	@Test
+	public void testFailuresOfTheLogin() {
+		Assert.assertTrue(LdapService.isNotAvailable(new org.springframework.ldap.CommunicationException(new javax.naming.CommunicationException("127.0.0.1:389"))));
+		Assert.assertTrue(LdapService.isNotAvailable(new org.springframework.ldap.ServiceUnavailableException(new javax.naming.ServiceUnavailableException())));
+		Assert.assertTrue(LdapService.isNotAvailable(new org.springframework.ldap.TimeLimitExceededException(new javax.naming.TimeLimitExceededException())));
+		// what the JDK throws if the answer does not come in time:
+		Assert.assertTrue(LdapService.isNotAvailable(org.springframework.ldap.support.LdapUtils
+				.convertLdapException(new javax.naming.NamingException("LDAP response read timed out, timeout used: 10000 ms."))));
+		Assert.assertFalse(LdapService.isNotAvailable(org.springframework.ldap.support.LdapUtils
+				.convertLdapException(new javax.naming.AuthenticationException("[LDAP: error code 49 - Invalid Credentials]"))));
+		Assert.assertFalse(LdapService.isNotAvailable(org.springframework.ldap.support.LdapUtils
+				.convertLdapException(new javax.naming.OperationNotSupportedException("[LDAP: error code 53]"))));
+		Assert.assertFalse(LdapService.isNotAvailable(org.springframework.ldap.support.LdapUtils.convertLdapException(new javax.naming.NoPermissionException())));
+		Assert.assertFalse(LdapService.isNotAvailable(new org.springframework.dao.IncorrectResultSizeDataAccessException(1, 2)));
+		Assert.assertFalse(LdapService.isNotAvailable(null));
+	}
 }

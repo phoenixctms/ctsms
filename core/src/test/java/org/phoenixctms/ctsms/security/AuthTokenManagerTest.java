@@ -496,6 +496,23 @@ public class AuthTokenManagerTest {
 		Assert.assertEquals(logonError(auth), AuthenticationExceptionCodes.WRONG_REMOTE_PASSWORD);
 	}
 
+	/**
+	 * A calendar link is a JWT to keep, also if its validity is set as short as the one of a session.
+	 */
+	@Test
+	public void testCalendarLinkIsNoRenewal() {
+		AuthenticationVO session = new AuthenticationVO();
+		Assert.assertTrue(Authenticator.isRenewal(session, 60l));
+		Assert.assertFalse(Authenticator.isRenewal(session, null));
+		AuthenticationVO queryText = new AuthenticationVO();
+		queryText.setRealm(CommonUtil.QUERY_TEXT_REALM);
+		Assert.assertTrue(Authenticator.isRenewal(queryText, 60l));
+		AuthenticationVO calendar = new AuthenticationVO();
+		calendar.setRealm(CommonUtil.DUTYROSTER_ICS_REALM);
+		Assert.assertFalse(Authenticator.isRenewal(calendar, 60l));
+		Assert.assertFalse(Authenticator.isRenewal(calendar, null));
+	}
+
 	private String renewalError(String jwt, Long validityPeriodSecs) throws Exception {
 		CoreUtil.clearUserContext();
 		try {

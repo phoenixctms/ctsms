@@ -23,7 +23,12 @@ import org.phoenixctms.ctsms.util.Settings;
 import org.phoenixctms.ctsms.util.Settings.Bundle;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
 import org.phoenixctms.ctsms.vo.LdapEntryVO;
+import org.springframework.ldap.CommunicationException;
+import org.springframework.ldap.ServiceUnavailableException;
+import org.springframework.ldap.TimeLimitExceededException;
+import org.springframework.ldap.UncategorizedLdapException;
 import org.springframework.ldap.core.AttributesMapper;
+import org.springframework.ldap.core.AuthenticationErrorCallback;
 import org.springframework.ldap.core.LdapTemplate;
 import org.springframework.ldap.core.support.LdapContextSource;
 import org.springframework.ldap.support.LdapNameBuilder;
@@ -81,8 +86,38 @@ public class LdapService {
 		return ldapTemplates.computeIfAbsent(provider, LdapService::createLdapTemplate);
 	}
 
+	/**
+	 * @return false if the directory refuses the password (or does not know the user)
+	 * @throws org.springframework.ldap.NamingException the directory could not be asked
+	 */
 	public boolean authenticate(String provider, AuthenticationVO auth) {
-		return getLdapTemplate(provider).authenticate(getBase(provider), getAuthFilter(provider, auth.getUsername()), auth.getPassword());
+		// the template returns false for every failure of the login with the password of the user, also if the directory stops
+		// answering at that step, which is no wrong password (the search for the user before it throws by itself):
+		final Exception[] failure = new Exception[1];
+		boolean authenticated = getLdapTemplate(provider).authenticate(getBase(provider), getAuthFilter(provider, auth.getUsername()), auth.getPassword(),
+				new AuthenticationErrorCallback() {
+
+					@Override
+					public void execute(Exception e) {
+						failure[0] = e;
+					}
+				});
+		if (!authenticated && isNotAvailable(failure[0])) {
+			throw (org.springframework.ldap.NamingException) failure[0];
+		}
+		return authenticated;
+	}
+
+	/**
+	 * Whether the failure of a login says that the directory could not be asked: no connection, no service, no answer in time,
+	 * or something the directory client does not know (an answer that does not come in time is of this kind). Everything else
+	 * is an answer of the directory, so the password counts as refused.
+	 */
+	static boolean isNotAvailable(Exception failure) {
+		return failure instanceof CommunicationException
+				|| failure instanceof ServiceUnavailableException
+				|| failure instanceof TimeLimitExceededException
+				|| failure instanceof UncategorizedLdapException;
 	}
 
 	private AttributesMapper getAttributeMapper(final String provider) {

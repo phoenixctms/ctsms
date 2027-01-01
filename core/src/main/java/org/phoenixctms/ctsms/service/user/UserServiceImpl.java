@@ -894,11 +894,9 @@ public class UserServiceImpl
 		if (password == null || !password.isEnable2fa()) {
 			return null;
 		}
-		// before the lock, so a refused one does not wait for it
+		// before the lock, so a refused one does not wait for it. Nothing is stored for it, also no journal entry: the
+		// refusal is in the log of the authentication
 		if (!WrongCodeWait.begin(user.getId())) {
-			PasswordOutVO passwordVO = this.getPasswordDao().toPasswordOutVO(password);
-			ServiceUtil.logSystemMessage(user, passwordVO.getInheritedUser(), new Timestamp(System.currentTimeMillis()), user, SystemMessageCodes.FAILED_LOGON, passwordVO, null,
-					CoreUtil.OBFUSCATED_STRING, this.getJournalEntryDao());
 			throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.OTP_NOT_CHECKED);
 		}
 		try {

@@ -202,10 +202,18 @@ public class Authenticator {
 	 */
 	public Logon logonForJwt(AuthenticationVO auth, Long validityPeriodSecs, String methodName) throws Exception {
 		try {
-			return authenticate(auth, true, AuthTokenManager.isShortLived(validityPeriodSecs), methodName);
+			return authenticate(auth, true, isRenewal(auth, validityPeriodSecs), methodName);
 		} catch (PasswordCheckBusyException e) {
 			throw createBusyException();
 		}
+	}
+
+	/**
+	 * Whether the JWT asked for is one for the calls of a session. The one of a calendar link is to keep, whatever its
+	 * validity is set to.
+	 */
+	static boolean isRenewal(AuthenticationVO auth, Long validityPeriodSecs) {
+		return AuthTokenManager.isShortLived(validityPeriodSecs) && (auth == null || !CommonUtil.DUTYROSTER_ICS_REALM.equals(auth.getRealm()));
 	}
 
 	private Logon authenticate(AuthenticationVO auth, boolean logon, boolean renewal, String methodName) throws Exception {
