@@ -75,7 +75,8 @@ def view(s):
         s = retag('small attributes dropped', t, drop(*{'password': ('minLength', 'maxLength'), 'rating': ('label',), 'inputTextarea': ('autocomplete',), 'inputMask': ('placeHolder',), 'selectOneMenu': ('layout',)}[t]), s)
     s = re.sub(r'<p:(lineChart|donutChart)\b', r'<p:outputPanel', s); s = re.sub(r'</p:(lineChart|donutChart)>', '</p:outputPanel>', s)
     s = re.sub(r'<ctsms:(photoCam|captcha|schedule)\b', r'<p:outputPanel', s); s = re.sub(r'</ctsms:(photoCam|captcha|schedule)>', '</p:outputPanel>', s) # not ported
-    s = sub('p:editor -> p:textEditor', r'<(/?)p:editor\b', r'<\1p:textEditor', s)
+    s = sub('p:editor -> p:textEditor', r'<(/?)p:editor\b', r'<\1p:textEditor', s); s = s.replace('<p:textEditor ', '<p:textEditor secure="false" ')
+    s = sub('pe:timeline -> p:timeline', r'<(/?)pe:timeline\b', r'<\1p:timeline', s)
     s = sub('pe:javascript -> p:callback', r'<(/?)pe:javascript\b', r'<\1p:callback', s)
     s = sub('pe:timePicker -> p:datePicker timeOnly', r'<pe:timePicker\b', '<p:datePicker timeOnly="true"', s); s = s.replace('</pe:timePicker>', '</p:datePicker>')
     s = sub('p:ajax timeSelect is gone (dateSelect)', r'<p:ajax\b[^>]*event="timeSelect"[^>]*?/>', '', s)
