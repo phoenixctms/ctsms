@@ -173,8 +173,39 @@ function ctsmsScheduleExtender(widget, weekOnClick, dateOnClick, monthOnClick) {
 		}
 	});
 
-	// the text in the field, as it is formatted there
+	// The limits apply to the buttons and keys only. A typed or stored value out of range stays as it is, the validation reports it
+	// (the widget would change it without a word).
+	var parseSpinnerValue = component.Spinner.prototype.parseValue;
+
 	extend('Spinner', {
+		parseValue : function(value) {
+			if (typeof value == 'number') {
+				return parseSpinnerValue.call(this, value);
+			}
+			var min = this.cfg.min;
+			var max = this.cfg.max;
+			this.cfg.min = undefined;
+			this.cfg.max = undefined;
+			try {
+				return parseSpinnerValue.call(this, value);
+			} finally {
+				this.cfg.min = min;
+				this.cfg.max = max;
+			}
+		},
+		// adds the step to the value (the widget goes to the next multiple of it); an empty field starts at the minimum or 0
+		spin : function(dir) {
+			var value = this.value;
+			if (value == null) {
+				value = this.cfg.min !== undefined ? this.cfg.min + this.cfg.step * dir : 0;
+			} else {
+				value = Number(value) + this.cfg.step * dir;
+			}
+			this.value = this.parseValue(value);
+			this.format();
+			this.input.attr('aria-valuenow', this.getValue());
+		},
+		// the text in the field, as it is formatted there
 		getValue : function() {
 			return this.input.val();
 		},
@@ -249,12 +280,91 @@ function ctsmsScheduleExtender(widget, weekOnClick, dateOnClick, monthOnClick) {
 		}
 	});
 
+	// A menu whose change is being sent opens after that request only: it may render the menu again (rows of the query builder, eCRF forms),
+	// and the user would work in the old one. Until then a second click, a click elsewhere or escape takes the opening back.
+	var showMenu = component.SelectOneMenu.prototype.show;
+	var changingMenus = {};
+	var menuToShow = null;
+
+	$(document).on('mousedown.ctsmsMenuToShow keydown.ctsmsMenuToShow', function(e) {
+		if (menuToShow != null && (e.type == 'keydown' ? e.key == 'Escape' : $(e.target).closest(PrimeFaces.escapeClientId(menuToShow)).length == 0)) {
+			menuToShow = null;
+		}
+	});
+
+	PrimeFaces.ajax.Queue.offer = (function(offer) {
+		return function(request) {
+			var id = typeof request.source == 'string' ? request.source : $(request.source).attr('id');
+			var menu = id && PrimeFaces.getComponentById(id);
+			if (menu instanceof component.SelectOneMenu) {
+				var complete = request.oncomplete;
+				changingMenus[id] = (changingMenus[id] || 0) + 1;
+				request.oncomplete = function() {
+					changingMenus[id]--;
+					if (complete) {
+						complete.apply(this, arguments);
+					}
+					if (menuToShow == id && changingMenus[id] == 0) {
+						menuToShow = null;
+						menu = PrimeFaces.getComponentById(id);
+						if (menu && menu.jq.is(':visible')) {
+							menu.show();
+						}
+					}
+				};
+			}
+			return offer.apply(this, arguments);
+		};
+	})(PrimeFaces.ajax.Queue.offer);
+
+	extend('SelectOneMenu', {
+		show : function() {
+			if (changingMenus[this.id] > 0) {
+				menuToShow = menuToShow == this.id ? null : this.id;
+			} else {
+				showMenu.apply(this, arguments);
+			}
+		}
+	});
+
+	// A tab is shown at once with a loading sign while its content is loaded, onTabShow runs when the content is there.
+	// The former content comes back if the request failed.
+	var loadTab = component.TabView.prototype.loadDynamicTab;
+	var showTab = component.TabView.prototype.show;
+
+	extend('TabView', {
+		loadDynamicTab : function(panel) {
+			var onTabShow = this.cfg.onTabShow;
+			this.contentBeforeLoad = panel.contents().detach();
+			panel.html('<div class="ctsms-tab-loading"><span class="ctsms-field-icon ctsms-icon-loading"></span></div>');
+			this.cfg.onTabShow = null;
+			showTab.call(this, panel);
+			this.cfg.onTabShow = onTabShow;
+			loadTab.call(this, panel);
+		},
+		show : function(panel) {
+			if (panel && panel.children('.ctsms-tab-loading').length > 0) {
+				panel.empty().append(this.contentBeforeLoad);
+			}
+			this.contentBeforeLoad = null;
+			showTab.apply(this, arguments);
+		}
+	});
+
 	// the row count in the header of a table is not part of the response to a filter request (only the rows are)
 	after('Paginator', 'setTotalRecords', function(value) {
 		var table = this.jq.closest('.p-datatable');
 		table.find('.ctsms-datatable-row-count').filter(function() {
 			return $(this).closest('.p-datatable')[0] === table[0];
 		}).text(value);
+	});
+
+	// The widget makes the filled part at least as wide as the text, which shows a wrong progress. The text has the whole bar (default.css),
+	// nothing is shown at 0.
+	after('ProgressBar', 'setValue', function(value) {
+		if (value >= 0 && value <= 100) {
+			this.jqValue.stop(true).css('width', value + '%').toggle(value > 0);
+		}
 	});
 
 	if (HIGHLIGHT_TEXT_INPUT) {

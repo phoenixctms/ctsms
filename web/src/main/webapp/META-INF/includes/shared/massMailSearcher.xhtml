@@ -141,7 +141,7 @@
 
 				<p:column sortBy="#{massMail.vo.type}"
 					filterBy="#{massMail.vo.type.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterMassMailTypes}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterMassMailTypes}" /></p:selectOneMenu></f:facet>
 					<f:facet name="header">
 						<h:outputText
 							value="#{massmaillabels.search_mass_mail_result_list_mass_mail_type_column}" />
@@ -165,7 +165,7 @@
 				</p:column>
 
 				<p:column filterBy="#{massMail.vo.probandListStates.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterProbandListStatusTypes}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterProbandListStatusTypes}" /></p:selectOneMenu></f:facet>
 					<f:attribute name="visibleDefault"
 						value="#{!massMailSearchBean.picker}" />
 					<f:facet name="header">
@@ -196,7 +196,7 @@
 				</p:column>
 
 				<p:column filterBy="#{massMail.vo.ecrfStates.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterEcrfStatusTypes}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterEcrfStatusTypes}" /></p:selectOneMenu></f:facet>
 					<f:attribute name="visibleDefault"
 						value="#{!massMailSearchBean.picker}" />
 					<f:facet name="header">
@@ -222,7 +222,7 @@
 				<p:column sortBy="#{massMail.vo.locale}"
 					filterBy="#{massMail.vo.locale}"
 					rendered="#{!massMailSearchBean.picker}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterLocales}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterLocales}" /></p:selectOneMenu></f:facet>
 					<f:facet name="header">
 						<h:outputText
 							value="#{massmaillabels.search_mass_mail_result_list_locale_column}" />
@@ -234,7 +234,7 @@
 
 				<p:column sortBy="#{massMail.vo.probandTo}"
 					filterBy="#{massMail.vo.probandTo}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 					<f:attribute name="visibleDefault" value="false" />
 					<f:facet name="header">
 						<h:outputText
@@ -247,7 +247,7 @@
 
 				<p:column sortBy="#{massMail.vo.physicianTo}"
 					filterBy="#{massMail.vo.physicianTo}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 					<f:attribute name="visibleDefault" value="false" />
 					<f:facet name="header">
 						<h:outputText
@@ -271,7 +271,7 @@
 
 				<p:column sortBy="#{massMail.vo.html}"
 					filterBy="#{massMail.vo.html}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 					<f:attribute name="visibleDefault" value="false" />
 					<f:facet name="header">
 						<h:outputText
@@ -284,7 +284,7 @@
 
 				<p:column sortBy="#{massMail.vo.status}"
 					filterBy="#{massMail.vo.status.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterMassMailStatusTypes}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterMassMailStatusTypes}" /></p:selectOneMenu></f:facet>
 					<f:facet name="header">
 						<h:outputText
 							value="#{massmaillabels.search_mass_mail_result_list_mass_mail_status_type_column}" />
@@ -297,7 +297,7 @@
 				</p:column>
 				
 				<p:column sortBy="#{massMail.vo.storeMessages}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 					<f:attribute name="visibleDefault" value="false" />
 					<f:facet name="header">
 						<h:outputText

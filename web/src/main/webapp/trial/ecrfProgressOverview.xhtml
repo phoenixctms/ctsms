@@ -208,7 +208,7 @@
 							</p:column>
 							<p:column sortBy="#{trial.vo.status}"
 								filterBy="#{trial.vo.status.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterTrialStatusTypes}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterTrialStatusTypes}" /></p:selectOneMenu></f:facet>
 								<f:facet name="header">
 									<h:outputText
 										value="#{triallabels.ecrf_progress_overview_ecrf_progress_summary_list_trial_status_type_column}" />

@@ -720,8 +720,9 @@ td .p-selectonemenu,td .p-selectcheckboxmenu {
 	width: 80px;
 }
 
+/* the buttons are inside of the field */
 .ctsms-spinner .p-spinner-input {
-	width: 54px !important;
+	width: 100% !important;
 }
 
 .ctsms-calendar-date {
@@ -1889,8 +1890,9 @@ table.ctsms-file-content-panelgrid > tbody > tr > td > .ctsms-file-input-panelgr
 	width: 16px;
 	background-repeat: no-repeat;
 	background-position: left;
-	display: block;
-	float: left;
+	display: inline-block;
+	vertical-align: middle;
+	margin-right: 2px;
 	cursor: pointer;
 }
 
@@ -3580,6 +3582,10 @@ body, button, input, select, textarea {
 	box-sizing: border-box;
 }
 
+.p-datatable th .ctsms-column-filter {
+	min-width: 70px;
+}
+
 /* p:dataView as a grid (component/datagrid/DataGridRenderer.java) */
 .p-datagrid-data, .p-datagrid-column > table {
 	width: 100%;
@@ -3592,15 +3598,39 @@ body, button, input, select, textarea {
 	padding: 0;
 }
 
-/* PrimeFaces gives all tables within a table component columns of equal or given width. Our layout tables in the cells and
-   headers keep columns as wide as their content; tables of components (with a role) are left alone */
-.p-datatable table table:where(:not([role])),
-.p-datatable .p-datatable-header table,
-.p-datatable .p-datatable-footer table,
-.p-treetable table table:where(:not([role])),
-.p-treetable .p-treetable-header table,
-.p-treetable .p-treetable-footer table {
+/* columns are as wide as their content and our widths ask for, like in PrimeFaces 3.3.1; also in layout tables in the cells and headers */
+.p-datatable table, .p-treetable table {
 	table-layout: auto;
+}
+
+/* the buttons are at the right edge; a second group (the ajax status) is left of them */
+.p-toolbar .p-toolbar-group-right ~ .p-toolbar-group-right {
+	order: 1;
+}
+
+.p-toolbar .p-toolbar-group-right:has(~ .p-toolbar-group-right) {
+	order: 2;
+	margin-inline-start: 0;
+}
+
+/* an empty list shows nothing (emptyMessage="") */
+.p-dataview-empty-message:empty {
+	display: none;
+}
+
+/* the text of a progress bar goes over the whole bar, not only over the filled part */
+.p-progressbar .p-progressbar-label {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	text-align: center !important;
+	color: var(--p-text-color);
+}
+
+/* it has the style classes of a menu bar, which is no table */
+table.ctsms-welcome-panelgrid {
+	display: table;
 }
 
 /* icons with a picture: the box PrimeFaces 3.3.1 gave to all icons (.ui-icon) */

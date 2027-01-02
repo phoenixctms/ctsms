@@ -73,7 +73,7 @@
 							rendered="#{applicationScopeBean.getListSize(codeBreakBean.out.values) > 0}"
 							value="#{codeBreakBean.out.values}"
 							var="codeValue"
-							layout="list"><p:dataViewListItem>
+							layout="list" emptyMessage=""><p:dataViewListItem>
 							<h:outputText value="#{codeValue.name}:" />
 							<h:panelGroup layout="block" styleClass="ctsms-datalist-description">
 								<h:outputText

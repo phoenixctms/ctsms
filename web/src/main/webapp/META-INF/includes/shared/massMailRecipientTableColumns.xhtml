@@ -19,7 +19,7 @@
 		</p:column>
 		<p:column filterBy="#{massMailRecipient.vo.sent}"
 			sortBy="#{massMailRecipient.vo.sent}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 			<f:facet name="header">
 				<h:outputText
 					value="#{massmaillabels.mass_mail_recipient_mass_mail_recipient_list_sent_column}" />

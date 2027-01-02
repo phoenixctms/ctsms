@@ -63,7 +63,7 @@
 					</p:column>
 					<p:column sortBy="#{moneyTransfer.vo.trial.name}"
 						filterBy="#{moneyTransfer.vo.trial.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{moneyTransferBean.filterTrials}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{moneyTransferBean.filterTrials}" /></p:selectOneMenu></f:facet>
 						<f:facet name="header">
 							<h:outputText
 								value="#{probandlabels.money_transfer_moneytransfer_list_trial_column}" />
@@ -77,7 +77,7 @@
 					</p:column>
 					<p:column sortBy="#{moneyTransfer.vo.costType}"
 						filterBy="#{moneyTransfer.vo.costType}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{moneyTransferBean.filterCostTypes}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{moneyTransferBean.filterCostTypes}" /></p:selectOneMenu></f:facet>
 						<f:facet name="header">
 							<h:outputText
 								value="#{probandlabels.money_transfer_moneytransfer_list_cost_type_column}" />
@@ -86,7 +86,7 @@
 					</p:column>
 					<p:column sortBy="#{moneyTransfer.vo.method}"
 						filterBy="#{moneyTransfer.vo.method}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterPaymentMethods}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterPaymentMethods}" /></p:selectOneMenu></f:facet>
 						<f:facet name="header">
 							<h:outputText
 								value="#{probandlabels.money_transfer_moneytransfer_list_payment_method_name_column}" />
@@ -116,7 +116,7 @@
 					</p:column>
 					<p:column sortBy="#{moneyTransfer.vo.bankAccount}"
 						filterBy="#{moneyTransfer.vo.bankAccount.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{moneyTransferBean.filterBankAccounts}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{moneyTransferBean.filterBankAccounts}" /></p:selectOneMenu></f:facet>
 						<f:facet name="header">
 							<h:outputText
 								value="#{probandlabels.money_transfer_moneytransfer_list_bank_account_name_column}" />
@@ -153,7 +153,7 @@
 
 					<p:column sortBy="#{moneyTransfer.vo.showComment}"
 						filterBy="#{moneyTransfer.vo.showComment}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 						<f:attribute name="visibleDefault" value="false" />
 						<f:facet name="header">
 							<h:outputText
@@ -175,7 +175,7 @@
 
 					<p:column sortBy="#{moneyTransfer.vo.paid}"
 						filterBy="#{moneyTransfer.vo.paid}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 						<f:facet name="header">
 							<h:outputText
 								value="#{probandlabels.money_transfer_moneytransfer_list_paid_column}" />

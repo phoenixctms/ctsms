@@ -90,7 +90,7 @@
 
 					<p:column sortBy="#{medication.vo.diagnosis.code.text}"
 						filterBy="#{medication.vo.diagnosis.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{medicationBean.filterDiagnoses}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{medicationBean.filterDiagnoses}" /></p:selectOneMenu></f:facet>
 						<f:facet name="header">
 							<h:outputText
 								value="#{probandlabels.medication_list_diagnosis_column}" />
@@ -100,7 +100,7 @@
 					</p:column>
 					<p:column sortBy="#{medication.vo.procedure.code.text}"
 						filterBy="#{medication.vo.procedure.code.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{medicationBean.filterProcedures}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{medicationBean.filterProcedures}" /></p:selectOneMenu></f:facet>
 						<f:facet name="header">
 							<h:outputText
 								value="#{probandlabels.medication_list_procedure_column}" />

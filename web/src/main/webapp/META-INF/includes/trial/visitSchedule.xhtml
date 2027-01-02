@@ -112,7 +112,7 @@
 
 					<p:column sortBy="#{visitScheduleItem.vo.mode}"
 						filterBy="#{visitScheduleItem.vo.mode}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterVisitScheduleDateModes}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterVisitScheduleDateModes}" /></p:selectOneMenu></f:facet>
 
 						<f:facet name="header">
 							<h:outputText
@@ -171,7 +171,7 @@
 
 					<p:column sortBy="#{visitScheduleItem.vo.duration}"
 						filterBy="#{visitScheduleItem.vo.duration}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterVisitScheduleDurations}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterVisitScheduleDurations}" /></p:selectOneMenu></f:facet>
 						<f:attribute name="visibleDefault" value="false" />
 						<f:facet name="header">
 							<h:outputText
@@ -183,7 +183,7 @@
 
 					<p:column sortBy="#{visitScheduleItem.vo.offsetSeconds}"
 						filterBy="#{visitScheduleItem.vo.offsetSeconds}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterVisitScheduleOffsets}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterVisitScheduleOffsets}" /></p:selectOneMenu></f:facet>
 						<f:attribute name="visibleDefault" value="false" />
 						<f:facet name="header">
 							<h:outputText
@@ -205,7 +205,7 @@
 					
 					<p:column sortBy="#{visitScheduleItem.vo.internal}"
 						filterBy="#{visitScheduleItem.vo.internal}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 						<f:facet name="header">
 							<h:outputText
 								value="#{triallabels.visit_schedule_visitschedule_list_internal_column}" />
@@ -217,7 +217,7 @@
 
 					<p:column sortBy="#{visitScheduleItem.vo.notify}"
 						filterBy="#{visitScheduleItem.vo.notify}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 						<f:facet name="header">
 							<h:outputText
 								value="#{triallabels.visit_schedule_visitschedule_list_notify_column}" />
