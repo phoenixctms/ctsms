@@ -10,6 +10,15 @@ PrimeFaces.components = new Proxy(PrimeFaces.components, {
 	}
 });
 
+// Our own German texts of the date pickers. The file of PrimeFaces (only loaded for German pages) comes before this one.
+PrimeFaces.locales.de = jQuery.extend(true, {}, PrimeFaces.locales.de, {
+	dayNamesShort : [ 'Son', 'Mon', 'Die', 'Mit', 'Don', 'Fre', 'Sam' ],
+	dayNamesMin : [ 'S', 'M', 'D', 'M', 'D', 'F', 'S' ],
+	weekHeader : 'Woche',
+	today : 'Aktuelles Datum',
+	now : 'Akt. Uhrzeit'
+});
+
 // Requests of PrimeFaces: the wait dialog, the timers of the session, and the disabled fields.
 (function() {
 	var sending = null;

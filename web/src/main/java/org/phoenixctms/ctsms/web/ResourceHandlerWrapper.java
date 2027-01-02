@@ -30,7 +30,7 @@ public class ResourceHandlerWrapper extends PrimeResourceHandler {
 	}
 
 	/**
-	 * PrimeFaces has no texts for some of our languages, their pages get the English ones.
+	 * PrimeFaces has no texts for some of our languages. Those without a file in resources/primefaces/locales either get the English ones.
 	 */
 	@Override
 	public Resource createResource(String resourceName, String libraryName) {
