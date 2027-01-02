@@ -10,7 +10,6 @@ import jakarta.faces.context.FacesContext;
 import org.primefaces.component.menu.AbstractMenu;
 import org.primefaces.model.menu.DefaultMenuItem;
 import org.primefaces.model.menu.MenuElement;
-import org.primefaces.model.menu.MenuItem;
 
 /**
  * The items of our menu models have an id in the page, within the form like the ids of components, e.g. "menubar_form:logoutMenuItem".
@@ -19,7 +18,7 @@ import org.primefaces.model.menu.MenuItem;
 public class MenubarRenderer extends org.primefaces.component.menubar.MenubarRenderer {
 
 	@Override
-	protected void encodeMenuItem(FacesContext context, AbstractMenu menu, MenuItem menuItem, String tabindex, Map.Entry<String, String> aria) throws IOException {
+	protected void encodeMenuItem(FacesContext context, AbstractMenu menu, org.primefaces.model.menu.MenuItem menuItem, String tabindex, Map.Entry<String, String> aria) throws IOException {
 		if (menuItem instanceof DefaultMenuItem && menuItem.getId() != null) {
 			UIComponent container = menu.getNamingContainer();
 			String prefix = container.getContainerClientId(context) + UINamingContainer.getSeparatorChar(context);
