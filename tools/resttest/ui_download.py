@@ -47,6 +47,8 @@ def main():
                           value_file('inquiryvalue', '/proband/%d/inquiryvalue/%d' % (e['proband3'], e['inquiry_file']))),
         'job': ('/trial/trial.jsf?trialid=%d&tab=%d' % (trial, tab('trial/trial.xhtml', 'trialjobs')), job and str(job['id']), job and '/job/%d/file' % job['id']),
     }
+    cases['eCRF value'] = ('/proband/proband.jsf?probandid=%d&tab=%d' % (e['proband5'], tab('proband/proband.xhtml', 'probandecrfstatusentries')), None,
+                           value_file('ecrffieldvalue', '/ecrfstatusentry/%d/ecrffieldvalue/%d?visit_id=%d' % (e['entry5'], e['ecrf0_file'], e['visit0'])))
     if tag:
         cases['proband list attribute'] = ('/proband/proband.jsf?probandid=%d&tab=%d' % (e['proband3'], tab('proband/proband.xhtml', 'trialparticipations')), 'PW trial',
                                            value_file('probandlistentrytagvalue', '/probandlistentry/%d/tagvalue/%d' % (e['entry3'], tag)))
@@ -75,6 +77,10 @@ def main():
                 lane.settle()
                 lane.click('item', next(x for x in lane.js('list', 'item') if 'PW trial' in x))
                 lane.settle()
+            if kind == 'eCRF value':
+                for text in ('PW trial', 'PW all fields'):  # the trial, then the first visit of the eCRF
+                    lane.click('row', next(r for r in lane.js('list', 'row') if text in r))
+                    lane.settle()
             if kind.startswith('file '):
                 # the same call as by a click in the tree of files, whose folders are closed
                 page.evaluate("selectFileByTreeNode(prepareRemoteCommandParameters({fileid:%s}))" % row)
