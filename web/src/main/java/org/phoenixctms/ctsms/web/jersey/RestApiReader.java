@@ -39,7 +39,6 @@ import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.media.ArraySchema;
 import io.swagger.v3.oas.models.media.BinarySchema;
-import io.swagger.v3.oas.models.media.ByteArraySchema;
 import io.swagger.v3.oas.models.media.IntegerSchema;
 import io.swagger.v3.oas.models.media.ObjectSchema;
 import io.swagger.v3.oas.models.media.Schema;
@@ -115,7 +114,7 @@ public class RestApiReader extends Reader {
 	 */
 	private static void setByteArrays(Schema<?> model) {
 		if (model.getProperties() != null) {
-			model.getProperties().replaceAll((name, property) -> property instanceof ByteArraySchema
+			model.getProperties().replaceAll((name, property) -> "string".equals(property.getType()) && "byte".equals(property.getFormat())
 					? new ArraySchema().items(new IntegerSchema().minimum(BigDecimal.valueOf(Byte.MIN_VALUE)).maximum(BigDecimal.valueOf(Byte.MAX_VALUE)))
 					: property);
 		}
