@@ -279,9 +279,9 @@ class Lane:
         if kind in ('menu', 'date', 'button', 'submenu'):
             def check():
                 shown = self.js('overlay', kind, key)
-                self.page.key('Escape', 27)
                 return None if shown else 'nothing opened', shown
             self.step(name, unit, lambda: self.click(kind, key), shot=False, check=check)
+            self.page.key('Escape', 27)
             self.page.park()
         elif kind in ('autocomplete', 'filter'):
             def type():
