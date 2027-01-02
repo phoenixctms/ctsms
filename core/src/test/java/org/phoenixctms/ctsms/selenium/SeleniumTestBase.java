@@ -32,6 +32,7 @@ import org.openqa.selenium.OutputType;
 import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebDriverException;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
@@ -430,8 +431,19 @@ public class SeleniumTestBase implements OutputLogger, ITestListener {
 
 	private List<String> getOutcomeMessages(String formId, String cssClass) {
 		ArrayList<String> result = new ArrayList<String>();
-		WebElement element = new WebDriverWait(getChromeDriver(), WEB_DRIVER_WAIT)
-				.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//form[@id='" + formId + "']//span[contains(@class, '" + cssClass + "')]")));
+		WebElement element;
+		try {
+			element = new WebDriverWait(getChromeDriver(), WEB_DRIVER_WAIT)
+					.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//form[@id='" + formId + "']//span[contains(@class, '" + cssClass + "')]")));
+		} catch (TimeoutException e) {
+			// what the page says instead
+			Iterator<WebElement> it = getChromeDriver().findElements(By.xpath("//form[@id='" + formId + "']//span[contains(@class, 'p-messages-') and contains(@class, '-summary')]"))
+					.iterator();
+			while (it.hasNext()) {
+				info(formId + ": " + it.next().getText());
+			}
+			throw e;
+		}
 		if (element != null) {
 			Iterator<WebElement> it = getChromeDriver().findElements(By.xpath("//form[@id='" + formId + "']//span[contains(@class, '" + cssClass + "')]")).iterator();
 			while (it.hasNext()) {
