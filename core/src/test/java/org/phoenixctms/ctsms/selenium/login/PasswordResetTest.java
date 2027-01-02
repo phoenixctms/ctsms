@@ -51,7 +51,7 @@ public class PasswordResetTest extends SeleniumTestBase {
 
 	private void assertError(String text) {
 		StringBuilder errors = new StringBuilder();
-		List<WebElement> elements = getChromeDriver().findElements(By.cssSelector(".ui-messages-error-summary, .ui-message-error-detail"));
+		List<WebElement> elements = getChromeDriver().findElements(By.cssSelector(".p-messages-error-summary, .p-message-error-detail"));
 		for (WebElement element : elements) {
 			errors.append(element.getText()).append('\n');
 		}

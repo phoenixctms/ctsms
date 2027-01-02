@@ -727,12 +727,8 @@ public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobO
 	 */
 	private ArrayList<String> getEcrfListEntryNumbers() {
 		ArrayList<String> result = new ArrayList<String>();
-		int index = 0;
-		Iterator<WebElement> it = getChromeDriver().findElements(By.xpath("//div[@id='" + ECRF_LIST_ID + "']//thead//tr[@role='row']//th")).iterator();
-		while (it.hasNext() && !"Form".equals(it.next().getText())) {
-			index++;
-		}
-		it = getChromeDriver().findElements(By.xpath("//tbody[@id='" + ECRF_LIST_ID + "_data']/tr[@data-ri]")).iterator();
+		int index = getDatatableColumnTitles(ECRF_LIST_ID).indexOf("Form");
+		Iterator<WebElement> it = getChromeDriver().findElements(By.xpath("//tbody[@id='" + ECRF_LIST_ID + "_data']/tr[@data-ri]")).iterator();
 		while (it.hasNext()) {
 			result.add(it.next().findElements(By.xpath("./td")).get(index).getText());
 		}

@@ -32,14 +32,19 @@ window.pagewalk = (function () {
 		return result;
 	}
 
+	// The empty choice is "&nbsp;". PrimeFaces 17 escapes it once more in the hidden select, not in what the user sees.
+	function option(t) {
+		return clean(t.replace(/&nbsp;/g, ' '));
+	}
+
 	// what the controls show, by id without the suffix of the inner element
 	function values() {
 		var result = {};
 		all('input[id], textarea[id], select[id]').forEach(function (e) {
-			if (e.type === 'hidden' || e.type === 'password' || /_(focus|filter)$/.test(e.id) || /time_?zone|csrf|j_idt\d+(_input)?$|_rppDD|_jtp/i.test(e.id) || !e.checkVisibility({ visibilityProperty: true })) {
+			if (e.type === 'hidden' || e.type === 'password' || /_focus$/.test(e.id) || /time_?zone|csrf|j_idt\d+(_input)?$/i.test(e.id) || A.inner(e) || !e.checkVisibility({ visibilityProperty: true })) {
 				return;
 			}
-			var v = e.type === 'checkbox' || e.type === 'radio' ? (e.checked ? 'on' : 'off') : e.tagName === 'SELECT' ? Array.prototype.map.call(e.selectedOptions, function (o) { return clean(o.text); }).join(', ') : clean(e.value);
+			var v = e.type === 'checkbox' || e.type === 'radio' ? (e.checked ? 'on' : 'off') : e.tagName === 'SELECT' ? Array.prototype.map.call(e.selectedOptions, function (o) { return option(o.text); }).join(', ') : clean(e.value);
 			var key = e.id.replace(/_(input|editableInput)$/, '').replace(/j_idt\d+/g, '_');
 			result[key] = key in result ? result[key] + ' | ' + v : v;
 		});
@@ -139,7 +144,11 @@ window.pagewalk = (function () {
 			return all(A.autocompletes()).filter(function (e) { return visible(e) && !e.disabled && (!e.readOnly || autofillGuard(e)); }).map(function (e) { return [e.id.replace(/_input$/, ''), e]; });
 		},
 		menu: function () {
-			return all(A.selects()).filter(function (e) { return e.id && visible(e) && !e.matches(A.tabDisabled()); }).map(function (e) { return [e.id, e.querySelector(A.selectTrigger()) || e]; });
+			return all(A.selects()).filter(function (e) { return e.id && visible(e) && !e.matches(A.tabDisabled()); }).map(function (e) {
+				// a filter in the header of a column has no id of its own (a select of the browser until 3.3.1)
+				var th = e.closest('th');
+				return [th && /j_idt\d+$/.test(e.id) ? th.closest(A.tables()).id + ' filter ' + header(th) : e.id, e.querySelector(A.selectTrigger()) || e];
+			});
 		},
 		legend: function () {
 			return all(A.legends()).filter(visible).map(function (e) { return [clean(e.textContent), e]; });
@@ -150,12 +159,15 @@ window.pagewalk = (function () {
 		submenu: function () {
 			return all(A.submenus()).filter(visible).map(function (e, n) { return ['menu bar ' + n, e]; });
 		},
-		// the calendars: a library of the application itself (jquery.fullCalendar.js), not of PrimeFaces
 		calendar: function () {
-			return ['next', 'month', 'agendaDay', 'today'].map(function (b) { return [b, all('.fc-button-' + b + ', .fc-' + b + '-button').filter(visible)[0]]; }).filter(function (x) { return x[1]; });
+			return ['next', 'month', 'agendaDay', 'today'].map(function (b) { return [b, all(A.calendarButton(b)).filter(visible)[0]]; }).filter(function (x) { return x[1]; });
 		},
 		event: function () {
-			return all('.fc-event').filter(visible).slice(0, 1).map(function (e) { return ['first', e]; });
+			// the first one that no other covers
+			return all('.fc-event').filter(visible).filter(function (e) {
+				var r = e.getBoundingClientRect();
+				return e.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+			}).slice(0, 1).map(function (e) { return ['first', e]; });
 		},
 		// write pass: a button by its label, in the dialog on top if there is one
 		action: function () {
@@ -253,6 +265,10 @@ window.pagewalk = (function () {
 			return entries('tab').some(function (x) { var e = x[0] === key && document.getElementById(tabId(x[1])); return !!e && visible(e); });
 		},
 		dialogs: function () { return openDialogs().length; },
+		// whether a row of the table is shown as selected
+		selected: function (id) {
+			return all(A.tables()).some(function (t) { return t.id === id && own(t, A.rows()).some(function (r) { return r.matches(A.rowSelected()); }); });
+		},
 		expanded: function () { return all(A.expandedRow()).filter(visible).length; },
 		// the overlay a click opened
 		overlay: function (kind, key) {

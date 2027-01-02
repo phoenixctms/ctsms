@@ -1,5 +1,5 @@
 // Everything of the page walk that depends on the PrimeFaces version. Loaded into every page before collect.js.
-// A later stage changes this file only: add or correct a generation below; see "What a later stage has to do" in README.md.
+// Another version changes this file only: add or correct a generation below; see "What another version needs" in README.md.
 window.pagewalkAdapter = (function () {
 	'use strict';
 	// p: prefix of the CSS classes of PrimeFaces; the rest: selectors that are more than prefix + name
@@ -11,16 +11,8 @@ window.pagewalkAdapter = (function () {
 			dateTrigger: '.ui-datepicker-trigger',
 			rowToggler: '.ui-row-toggler',
 			expandedRow: '.ui-expanded-row-content',
-			menuTrigger: '.ui-splitbutton > button:last-of-type, .ui-splitbutton-menubutton, .ui-menubutton > button'
-		},
-		// 5 to 16
-		'5': {
-			p: 'ui-',
-			datePanel: '#ui-datepicker-div, .ui-datepicker-panel',
-			dateTrigger: '.ui-datepicker-trigger',
-			rowToggler: '.ui-row-toggler',
-			expandedRow: '.ui-expanded-row-content',
-			menuTrigger: '.ui-splitbutton-menubutton, .ui-menubutton > button, button.ui-menubutton'
+			menuTrigger: '.ui-splitbutton > button:last-of-type, .ui-splitbutton-menubutton, .ui-menubutton > button',
+			calendarButtons: { next: 'next', month: 'month', agendaDay: 'agendaDay', today: 'today' }
 		},
 		'17': {
 			p: 'p-',
@@ -28,7 +20,8 @@ window.pagewalkAdapter = (function () {
 			dateTrigger: '.p-datepicker-trigger',
 			rowToggler: '.p-row-toggler',
 			expandedRow: '.p-expanded-row-content',
-			menuTrigger: '.p-splitbutton-menubutton, .p-menubutton > button, button.p-menubutton'
+			menuTrigger: '.p-splitbutton-menubutton, .p-menubutton > button, button.p-menubutton',
+			calendarButtons: { next: 'next', month: 'dayGridMonth', agendaDay: 'timeGridDay', today: 'today' }
 		}
 	};
 
@@ -38,7 +31,7 @@ window.pagewalkAdapter = (function () {
 
 	function generation() {
 		var major = parseInt(version() || '3', 10);
-		return generations[major >= 17 ? '17' : major >= 5 ? '5' : '3'];
+		return generations[major >= 17 ? '17' : '3'];
 	}
 
 	// selector with the class prefix of this version: "%datatable th" -> ".ui-datatable th"
@@ -56,6 +49,9 @@ window.pagewalkAdapter = (function () {
 			}
 			if (pf && pf.ajax && pf.ajax.Queue && pf.ajax.Queue.isEmpty && !pf.ajax.Queue.isEmpty()) {
 				return 'ajax queue of PrimeFaces';
+			}
+			if (pf && pf.debounceTimer) {
+				return 'request of PrimeFaces that waits for more input';
 			}
 			if (jq && jq.active) {
 				return 'request of jQuery';
@@ -77,7 +73,7 @@ window.pagewalkAdapter = (function () {
 		},
 		// text which is no content: icon texts, the options and filters of menus, paginators, loading indicators
 		noise: function () {
-			return s('%selectonemenu-items-wrapper, %selectonemenu-panel, %paginator, %autocomplete-panel, %datepicker, %tooltip, %button-icon-only, %icon, %blockui, %hidden-accessible, %helper-hidden-accessible, %rating, .qtip');
+			return s('%selectonemenu-items-wrapper, %selectonemenu-panel, %paginator, %autocomplete-panel, %datepicker, %datepicker-panel, %tooltip, %button-icon-only, %icon, %blockui, %hidden-accessible, %helper-hidden-accessible, %sr-only, %rating, .qtip');
 		},
 		tabHeaders: function () { return s('%tabs-nav > li'); },
 		tabDisabled: function () { return s('%state-disabled'); },
@@ -85,6 +81,10 @@ window.pagewalkAdapter = (function () {
 		sortable: function () { return s('th%sortable-column'); },
 		columnFilter: function () { return s('th input%column-filter, th %column-filter input'); },
 		nextPage: function () { return s('%paginator-next:not(%state-disabled)'); },
+		// controls within a component: rows per page, filter of a column, hidden value of an autocomplete; in 17 with generated ids
+		inner: function (e) { return /_rppDD|_jtp/.test(e.id + ' ' + e.name) || /[_:]filter$|_hinput$/.test(e.id); },
+		calendarButton: function (name) { return '.fc-button-' + generation().calendarButtons[name] + ', .fc-' + generation().calendarButtons[name] + '-button'; },
+		rowSelected: function () { return s('%state-highlight, [aria-selected="true"]'); },
 		rowToggler: function () { return generation().rowToggler; },
 		checkbox: function () { return s('%chkbox-box'); },
 		expandedRow: function () { return generation().expandedRow; },

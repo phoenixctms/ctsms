@@ -110,7 +110,7 @@ public class SeleniumTestBase implements OutputLogger, ITestListener {
 
 		protected void saveSeriesSection(String fieldId, boolean series) {
 			if (series) {
-				WebElement gridRow = getChromeDriver().findElement(By.id(fieldId)).findElement(By.xpath("./ancestor::tr[contains(@class, 'ui-datagrid-row')][1]"));
+				WebElement gridRow = getChromeDriver().findElement(By.id(fieldId)).findElement(By.xpath("./ancestor::tr[contains(@class, 'p-datagrid-row')][1]"));
 				Iterator<WebElement> it = getChildElements(getParentElement(gridRow)).iterator();
 				WebElement lastGridRow = null;
 				while (it.hasNext()) {
@@ -421,11 +421,11 @@ public class SeleniumTestBase implements OutputLogger, ITestListener {
 	}
 
 	protected List<String> getInfoOutcomeMessages(String formId) {
-		return getOutcomeMessages(formId, "ui-messages-info-summary");
+		return getOutcomeMessages(formId, "p-messages-info-summary");
 	}
 
 	protected List<String> getErrorOutcomeMessages(String formId) {
-		return getOutcomeMessages(formId, "ui-messages-error-summary");
+		return getOutcomeMessages(formId, "p-messages-error-summary");
 	}
 
 	private List<String> getOutcomeMessages(String formId, String cssClass) {
@@ -540,11 +540,10 @@ public class SeleniumTestBase implements OutputLogger, ITestListener {
 
 	protected void clickJobTypeSelectOneRadio(String formId, String itemLabel) {
 		String id = formId + ":jobTypes";
-		//getChildElements(getParentElement(getParentElement(new WebDriverWait(getChromeDriver(), WEB_DRIVER_WAIT)
-		//		.until(ExpectedConditions.elementToBeClickable(By.xpath("//div[@id='" + id + "']//.//label[contains(text(), '" + itemLabel + "')]")))))).get(0)
-		//				.findElement(By.xpath("//div[contains(@class, 'ui-radiobutton-box')]")).click();
-		getChildElements(getParentElement(getParentElement(new WebDriverWait(getChromeDriver(), WEB_DRIVER_WAIT)
-				.until(ExpectedConditions.elementToBeClickable(By.xpath("//div[@id='" + id + "']//.//label[contains(text(), '" + itemLabel + "')]")))))).get(0).click();
+		new WebDriverWait(getChromeDriver(), WEB_DRIVER_WAIT)
+				.until(ExpectedConditions.elementToBeClickable(By.xpath("//div[@id='" + id + "']//label[contains(text(), '" + itemLabel
+						+ "')]/ancestor::tr[1]//div[contains(@class, 'p-radiobutton-box')]")))
+				.click();
 		waitForAjax();
 		info("jobtype selectonemenu option '" + itemLabel + "' selected: " + id);
 	}
@@ -567,11 +566,13 @@ public class SeleniumTestBase implements OutputLogger, ITestListener {
 					@Override
 					public Boolean apply(WebDriver driver) {
 						try {
-							Long result = ((Long) ((ChromeDriver) driver).executeScript("return jQuery.active"));
-							debug("jQuery.active: " + result);
+							// filters of tables send their request after a delay (debounceTimer):
+							Long result = ((Long) ((ChromeDriver) driver).executeScript(
+									"return jQuery.active + (PrimeFaces.ajax.Queue.isEmpty() ? 0 : 1) + (PrimeFaces.debounceTimer ? 1 : 0)"));
+							debug("open or waiting requests: " + result);
 							return result == 0l;
 						} catch (Exception e) {
-							error("jQuery.active: " + e.getMessage());
+							error("open or waiting requests: " + e.getMessage());
 							return true;
 						}
 					}
@@ -580,7 +581,7 @@ public class SeleniumTestBase implements OutputLogger, ITestListener {
 
 	protected void clickSelectMany(String id, String itemLabel) {
 		new WebDriverWait(getChromeDriver(), WEB_DRIVER_WAIT)
-				.until(ExpectedConditions.elementToBeClickable(By.xpath("//table[@id='" + id + "']//label[contains(text(), '" + itemLabel + "')]")))
+				.until(ExpectedConditions.elementToBeClickable(By.xpath("//*[@id='" + id + "']//label[contains(text(), '" + itemLabel + "')]")))
 				.click();
 		waitForAjax();
 		info("selectmany option '" + itemLabel + "' selected: " + id);
@@ -588,7 +589,7 @@ public class SeleniumTestBase implements OutputLogger, ITestListener {
 
 	protected void clickSelectOneRadio(String id, String itemLabel) {
 		new WebDriverWait(getChromeDriver(), WEB_DRIVER_WAIT)
-				.until(ExpectedConditions.elementToBeClickable(By.xpath("//table[@id='" + id + "']//label[contains(text(), '" + itemLabel + "')]")))
+				.until(ExpectedConditions.elementToBeClickable(By.xpath("//*[@id='" + id + "']//label[contains(text(), '" + itemLabel + "')]")))
 				.click();
 		waitForAjax();
 		info("selectonemenu option '" + itemLabel + "' selected: " + id);
@@ -604,7 +605,7 @@ public class SeleniumTestBase implements OutputLogger, ITestListener {
 	protected String getFieldIdBySectionPositionName(String section, long position, String inputFieldName) {
 		info("looking up input field '" + section + " - " + position + ". " + inputFieldName + "'");
 		WebElement panel = getParentElement(getParentElement(new WebDriverWait(getChromeDriver(), WEB_DRIVER_WAIT)
-				.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//div[contains(@class, 'ui-panel')]//span[contains(text(), '" + section + "')]")))));
+				.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//div[contains(@class, 'p-panel')]//span[contains(text(), '" + section + "')]")))));
 		WebElement fieldSet = getParentElement(
 				getParentElement(panel.findElement(By.xpath(".//fieldset/legend/span[contains(text(), '" + position + ". " + inputFieldName + "')]"))));
 		return fieldSet.findElement(By.xpath(".//label")).getAttribute("for");
@@ -653,7 +654,7 @@ public class SeleniumTestBase implements OutputLogger, ITestListener {
 		if (itemLabel != null) {
 			clickButton(id + "_menuButton");
 			new WebDriverWait(getChromeDriver(), WEB_DRIVER_WAIT)
-					.until(ExpectedConditions.elementToBeClickable(By.xpath("//div[@id='" + id + "_menu']/ul/li/a/span[contains(text(), '" + itemLabel + "')]"))).click();
+					.until(ExpectedConditions.elementToBeClickable(By.xpath("//div[@id='" + id + "_menu']//ul/li/a/span[contains(text(), '" + itemLabel + "')]"))).click();
 			waitForAjax();
 			info("splitbutton menu option '" + itemLabel + "' clicked");
 		} else {
@@ -663,8 +664,8 @@ public class SeleniumTestBase implements OutputLogger, ITestListener {
 
 	protected void clickSelectOneMenu(String id, String itemLabel) {
 		new WebDriverWait(getChromeDriver(), WEB_DRIVER_WAIT)
-				.until(ExpectedConditions.elementToBeClickable(By.xpath("//div[@id='" + id + "']/div[contains(@class, 'ui-selectonemenu-trigger')]"))).click();
-		clickSelectOneMenuItem(By.xpath("//div[@id='" + id + "_panel']/ul/li[contains(text(), '" + itemLabel + "')]"));
+				.until(ExpectedConditions.elementToBeClickable(By.xpath("//div[@id='" + id + "']/div[contains(@class, 'p-selectonemenu-trigger')]"))).click();
+		clickSelectOneMenuItem(By.xpath("//div[@id='" + id + "_panel']//ul/li[contains(text(), '" + itemLabel + "')]"));
 		waitForAjax();
 		// the menu has to show the item, not another one:
 		new WebDriverWait(getChromeDriver(), WEB_DRIVER_WAIT).until(ExpectedConditions.textToBePresentInElementLocated(By.id(id + "_label"), itemLabel));
@@ -673,22 +674,20 @@ public class SeleniumTestBase implements OutputLogger, ITestListener {
 
 	protected void clickSelectOneMenu(String id, int index) {
 		new WebDriverWait(getChromeDriver(), WEB_DRIVER_WAIT)
-				.until(ExpectedConditions.elementToBeClickable(By.xpath("//div[@id='" + id + "']/div[contains(@class, 'ui-selectonemenu-trigger')]"))).click();
-		clickSelectOneMenuItem(By.xpath("//div[@id='" + id + "_panel']/table//tr[" + Integer.toString(index + 1) + "]"));
+				.until(ExpectedConditions.elementToBeClickable(By.xpath("//div[@id='" + id + "']/div[contains(@class, 'p-selectonemenu-trigger')]"))).click();
+		clickSelectOneMenuItem(By.xpath("//div[@id='" + id + "_panel']//table/tbody/tr[" + Integer.toString(index + 1) + "]"));
 		waitForAjax();
 		info("selectonemenu option index " + Integer.toString(index) + " selected: " + id);
 	}
 
 	/**
-	 * Clicks an item of an opened dropdown panel. While the panel opens, jQuery UI keeps it in a wrapper element for the time of
-	 * the effect (400 ms) and puts it back afterwards, which resets the scroll position of a long list: a click in that time is
-	 * intercepted by, or selects, another item. So wait until the wrapper is gone, then scroll the item into the visible part
-	 * of the panel and click it once it is the element at its position.
+	 * Clicks an item of an opened dropdown panel: waits until the panel has opened (a CSS transition moves it), scrolls the item
+	 * into its visible part and clicks the item once it is the element at its position.
 	 */
 	private void clickSelectOneMenuItem(By item) {
 		WebElement element = new WebDriverWait(getChromeDriver(), WEB_DRIVER_WAIT).until(ExpectedConditions.visibilityOfElementLocated(item));
 		new WebDriverWait(getChromeDriver(), WEB_DRIVER_WAIT).until(d -> (Boolean) getChromeDriver().executeScript(
-				"return jQuery('.ui-effects-wrapper').length == 0;"));
+				"return arguments[0].closest('.p-selectonemenu-panel').getAnimations().length == 0;", element));
 		getChromeDriver().executeScript("arguments[0].scrollIntoView({ block: 'nearest' });", element);
 		new WebDriverWait(getChromeDriver(), WEB_DRIVER_WAIT).until(d -> (Boolean) getChromeDriver().executeScript(
 				"var r = arguments[0].getBoundingClientRect();"
@@ -712,11 +711,12 @@ public class SeleniumTestBase implements OutputLogger, ITestListener {
 		info("button clicked: " + id);
 	}
 
-	protected void clickMenuItem(String id) {
+	protected void clickMenuItem(String formId, String itemLabel) {
 		new WebDriverWait(getChromeDriver(), WEB_DRIVER_WAIT)
-				.until(ExpectedConditions.elementToBeClickable(By.id(id))).click();
+				.until(ExpectedConditions.elementToBeClickable(By.xpath("//form[@id='" + formId + "']//a[contains(@class, 'p-menuitem-link') and .//text()='" + itemLabel + "']")))
+				.click();
 		waitForAjax();
-		info("menuitem clicked: " + id);
+		info("menuitem clicked: " + itemLabel);
 	}
 
 	protected void switchToWindow(String windowName) {
@@ -774,8 +774,8 @@ public class SeleniumTestBase implements OutputLogger, ITestListener {
 	protected void filterDatatable(String datatableId, String columnName, String filter) {
 		info("filter datatable column '" + columnName + "' for '" + filter + "': " + datatableId);
 		getParentElement(
-				getChromeDriver().findElement(By.xpath("//div[@id='" + datatableId + "']//th[contains(@class, 'ui-filter-column')]//span[contains(text(), '" + columnName + "')]")))
-						.findElement(By.xpath("./input")).sendKeys(filter);
+				getChromeDriver().findElement(By.xpath("//div[@id='" + datatableId + "']//th[contains(@class, 'p-filter-column')]/span[contains(@class, 'p-column-title') and contains(text(), '" + columnName + "')]")))
+						.findElement(By.xpath(".//input[contains(@class, 'p-column-filter')]")).sendKeys(filter);
 		waitForAjax();
 	}
 
@@ -1163,11 +1163,11 @@ public class SeleniumTestBase implements OutputLogger, ITestListener {
 	}
 
 	protected boolean getDisabled(WebElement btn) {
-		return btn.getAttribute("class").contains("ui-state-disabled");
+		return btn.getAttribute("class").contains("p-state-disabled");
 	}
 
 	protected boolean clickDatatableNextPage(String datatableId) {
-		WebElement btn = getChromeDriver().findElement(By.xpath("//div[@id='" + datatableId + "']//span[contains(@class,'ui-paginator-next')]"));
+		WebElement btn = getChromeDriver().findElement(By.xpath("//div[@id='" + datatableId + "']//button[contains(@class,'p-paginator-next')]"));
 		if (btn != null && !getDisabled(btn)) {
 			info("loading next page of datatable: " + datatableId);
 			btn.click();
@@ -1178,7 +1178,7 @@ public class SeleniumTestBase implements OutputLogger, ITestListener {
 	}
 
 	protected boolean clickDatagridNextPage(String datagridId) {
-		WebElement btn = getChromeDriver().findElement(By.xpath("//table[@id='" + datagridId + "']//span[contains(@class,'ui-icon-seek-next')]"));
+		WebElement btn = getChromeDriver().findElement(By.xpath("//table[@id='" + datagridId + "']//button[contains(@class,'p-paginator-next')]"));
 		if (btn != null && !getDisabled(btn)) {
 			info("loading next page of data grid: " + datagridId);
 			btn.click();
@@ -1197,27 +1197,30 @@ public class SeleniumTestBase implements OutputLogger, ITestListener {
 		return result;
 	}
 
+	/**
+	 * The titles in the table head, without the texts of the filters below them.
+	 */
+	protected List<String> getDatatableColumnTitles(String datatableId) {
+		ArrayList<String> result = new ArrayList<String>();
+		Iterator<WebElement> it = getChromeDriver().findElements(By.xpath("//thead[@id='" + datatableId + "_head']/tr/th/span[contains(@class, 'p-column-title')]")).iterator();
+		while (it.hasNext()) {
+			result.add(it.next().getText());
+		}
+		return result;
+	}
+
 	protected ArrayList<String> getDatatableColumnValues(String datatableId, String columnName) {
 		ArrayList<String> result = new ArrayList<String>();
 		info("fetch '" + columnName + "' column values of datatable: " + datatableId);
-		Iterator<WebElement> columnIt = getChromeDriver().findElements(By.xpath("//div[@id='" + datatableId + "']//thead//tr[@role='row']//th")).iterator();
-		Integer index = null;
-		int i = 0;
+		int index = getDatatableColumnTitles(datatableId).indexOf(columnName);
 		int j = 0;
-		while (columnIt.hasNext()) {
-			if (columnName.equals(columnIt.next().getText())) {
-				index = i;
-				debug("column '" + columnName + "' found at index " + index);
-				break;
-			}
-			i++;
-		}
-		if (index != null) {
+		if (index >= 0) {
+			debug("column '" + columnName + "' found at index " + index);
 			Iterator<WebElement> it = getChromeDriver().findElements(By.xpath("//tbody[@id='" + datatableId + "_data']/tr")).iterator();
 			while (it.hasNext()) {
-				columnIt = it.next().findElements(By.xpath(".//td")).iterator();
+				Iterator<WebElement> columnIt = it.next().findElements(By.xpath(".//td")).iterator();
 				String val = null;
-				for (i = 0; i <= index; i++) {
+				for (int i = 0; i <= index; i++) {
 					val = columnIt.next().getText();
 					if (i == 0 && j == 0 && val.toLowerCase().contains(NO_RECORDS_LABEL)) {
 						return result;
@@ -1227,7 +1230,7 @@ public class SeleniumTestBase implements OutputLogger, ITestListener {
 				debug("datatable " + datatableId + " column " + index + " value: " + val);
 				j++;
 			}
-			info("page " + getChromeDriver().findElement(By.xpath("//th[@id='" + datatableId + "_paginator_top']/span")).getText().replace("(", "").replace(")", "") + ": "
+			info("page " + getChromeDriver().findElement(By.xpath("//div[@id='" + datatableId + "']//span[contains(@class, 'p-paginator-current')]")).getText().replace("(", "").replace(")", "") + ": "
 					+ result.toString());
 		} else {
 			error("column '" + columnName + "' not found");

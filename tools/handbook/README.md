@@ -91,7 +91,7 @@ A step file is a list of clicks and checks:
 
 ```
 nav ${HB_BASEURL}/trial/trial.jsf?trialid=123
-click H.tabs() && H.txt(/^Proband List/,'.ui-tabs-nav li a')[0]
+click H.tabs() && H.txt(/^Proband List/,'.p-tabs-nav li a')[0]
 aj
 eval H.msgs() + ' | ' + H.btns()
 eval H.mark(H.btn(/^Create proband and add$/), '1')
