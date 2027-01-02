@@ -762,7 +762,9 @@ function expressionHint(cm, typed) {
 			};
 		}
 	}
-	var hint = CodeMirror.hint.javascript(cm);
+	var hint = CodeMirror.hint.javascript(cm, {
+		useGlobalScope : false
+	});
 	if (hint == null) {
 		return null;
 	}
