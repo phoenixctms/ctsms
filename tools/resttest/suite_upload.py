@@ -16,11 +16,11 @@ NAMES = {
 }
 
 
-def png(width=8, height=6, size=0):
+def png(width=400, height=500, size=0):
     """a valid picture, filled up with every byte value behind its end"""
     def chunk(kind, data):
         return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data))
-    rows = b''.join(b'\0' + bytes((x * 16, y * 16, 128)[i] for x in range(width) for i in range(3)) for y in range(height))
+    rows = b''.join(b'\0' + bytes((x % 256, y % 256, 128)[i] for x in range(width) for i in range(3)) for y in range(height))
     data = b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', width, height, 8, 2, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(rows)) + chunk(b'IEND', b'')
     return data + (ALL_BYTES * ((size - len(data)) // 256 + 1))[:max(0, size - len(data))]
 
@@ -51,11 +51,13 @@ class Form:
     data = 'data'
     mime = 'image/png'
 
-    def __init__(self, name, method, path, json_part, read, limit=None, text=None, data=None):
+    def __init__(self, name, method, path, json_part, read, limit=None, text=None, data=None, mime=None, done=None):
         self.name, self.method, self.path, self.json_part, self.read = name, method, path, json_part, read
         self.text = text  # the field of the JSON for the text with all kinds of characters
         self.limit = limit or self.limit
         self.data = data or self.data
+        self.mime = mime or self.mime
+        self.done = done  # called with the answer when a case is through
 
 
 def forms(s):
@@ -88,12 +90,22 @@ def forms(s):
         return dict(input_in, name='rest field ' + s.run, id=field_id, version=s.peek('/inputfield/%d' % field_id)['version'])
 
     # a job that is not for cron is started at once, one JVM for each: 80 of them took all memory of a server with 12 GB
-    job_type = next((t for t in s.peek('/selectionset/trialjobtypes?trialId=%d&trialJobTypeId=' % trial) if t['inputFile'] and t['daily']), None)
-    if job_type is None:
-        raise RuntimeError('no daily job type with an input file: run vm/settings.sh on the server first')
-    job_in = {'typeId': job_type['id'], 'trialId': trial, 'emailRecipients': None}
+    types = [t for t in s.peek('/selectionset/trialjobtypes?trialId=%d&trialJobTypeId=' % trial) if t['daily']]
+    in_type, out_type = (next((t for t in types if t[k]), None) for k in ('inputFile', 'outputFile'))
+    if in_type is None or out_type is None:
+        raise RuntimeError('no daily job types with files: run vm/settings.sh on the server first')
+    job_in = {'typeId': in_type['id'], 'trialId': trial, 'emailRecipients': None}
     job_read = lambda a: ('/job/%d/file/head' % a['id'], '/job/%d/file' % a['id'])
-    job_id = s.send('POST', '/job', multipart([part('json', json.dumps(job_in).encode()), part('data', png(), quoted('first.png'), 'image/png')]), content_type()).json()['id']
+    a = s.send('POST', '/job', json.dumps({'typeId': out_type['id'], 'trialId': trial, 'emailRecipients': None}).encode(), {'Content-Type': 'application/json'})
+    if not a.ok:
+        raise RuntimeError('job with an output file: %s' % a.body[:300])
+    job_id = a.json()['id']
+
+    def job_delete(a):
+        # a trial has only one repeating job of a type
+        d = s.send('DELETE', '/job/%d' % a['id'])
+        if not d.ok:
+            raise RuntimeError('job not deleted: %s' % d.body[:300])
 
     def job_update():
         j = s.peek('/job/%d' % job_id)
@@ -120,14 +132,14 @@ def forms(s):
             rows = a.json().get('rows') or [{}]
             v = rows[0] if isinstance(rows, list) else rows
             return [dict(ids, id=v.get('id'), version=v.get('version'))]
-        return Form(name, 'PUT', path, json_part, lambda a: ('%s%d/file/head' % (path, a['rows'][0]['id']), '%s%d/file' % (path, a['rows'][0]['id'])), data='data_0')
+        return Form(name, 'PUT', path, json_part, lambda a: ('%s%d/file/head' % (path, a['rows'][0]['id']), '%s%d/file' % (path, a['rows'][0]['id'])), data='data_0', mime='text/plain')  # the only type the test data's field allows
 
     return [
         Form('POST /file', 'POST', '/file', lambda: dict(file_in), file_read, 30 * MB, 'comment'),
         Form('PUT /file', 'PUT', '/file', file_update, file_read, 30 * MB, 'title'),
         Form('POST /inputfield/', 'POST', '/inputfield/', field_new, lambda a: ('/inputfield/%d/image/head' % a['id'], '/inputfield/%d/image' % a['id']), text='title'),
         Form('PUT /inputfield/', 'PUT', '/inputfield/', field_update, lambda a: ('/inputfield/%d/image/head' % a['id'], '/inputfield/%d/image' % a['id']), text='title'),
-        Form('POST /job/', 'POST', '/job/', lambda: dict(job_in), job_read),
+        Form('POST /job/', 'POST', '/job/', lambda: dict(job_in), job_read, done=job_delete),
         Form('PUT /job/', 'PUT', '/job/', job_update, job_read, text='jobOutput'),
         image('proband', 'proband2'), image('staff', 'staff2', showCv=True),
         value('PUT /ecrffieldvalue/', '/ecrffieldvalue/', '/ecrfstatusentry/%d/ecrffieldvalue/%d?visit_id=%d' % (e['entry5'], e['ecrf0_file'], e['visit0']),
@@ -169,6 +181,8 @@ def cases(s, f):
                 s.fact(label + ': read back what was sent', b.ok and b.body == content)
             if name is not None and h.ok and h.body:
                 s.fact(label + ': file name kept', h.json().get('fileName') == name)
+            if f.done:
+                f.done(a.json())
         return a
 
     def data(content, name=quoted('small.png'), mime=f.mime):
@@ -239,7 +253,7 @@ def cases(s, f):
     send('Accept text/html', None, headers=dict(content_type(), Accept='text/html'), body=full())
     # the same path with JSON: the file in the JSON
     v = f.json_part()
-    content = {'fileName': NAMES['cyrillic'], 'mimeType': 'image/png', 'datas': [x - 256 if x > 127 else x for x in small]}
+    content = {'fileName': NAMES['cyrillic'], 'mimeType': f.mime, 'datas': [x - 256 if x > 127 else x for x in small]}
     if f.data == 'data_0':
         v[0]['fileValue'] = content
     else:
@@ -251,6 +265,8 @@ def cases(s, f):
         h = s.get(f.name + ', as JSON, read back head', head)
         b = s.get(f.name + ', as JSON, read back', stream)
         s.fact(f.name + ', as JSON: read back what was sent', b.body == small and h.json()['fileName'] == NAMES['cyrillic'])
+        if f.done:
+            f.done(a.json())
     if f.data == 'data_0':
         send('file in the JSON of the form', [part('json', json.dumps(v).encode()), data(small)])
         send('part without an element', [js, data(small), part('data_7', small, quoted('x.png'), 'image/png')])

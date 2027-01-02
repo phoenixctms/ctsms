@@ -184,8 +184,8 @@ def to_in(out, fields, drop=()):
         if f in out:
             v = out[f]
             if isinstance(v, dict):
-                # an enumeration value is given with its name
-                v = next((v[k] for k in ('id', f, 'type', 'method', 'value', 'mode') if v.get(k) is not None and not isinstance(v[k], dict)), None)
+                # an entity by its id, an enumeration value by the field that is not its name ({sex: MALE, name: male})
+                v = v['id'] if 'id' in v else next((x for k, x in v.items() if not k.lower().startswith('name') and isinstance(x, str)), None)
             result[f] = v
         elif f.endswith('Id') and f[:-2] in out:
             v = out[f[:-2]]

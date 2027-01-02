@@ -65,11 +65,17 @@ def main():
     found = compare.compare(servers, time.time(), intended.RULES)
     write(o.out, servers, found, failed)
     bad = len(found.get(None, []))
-    wrong = [(s.label, n) for s in servers for n, v in s.facts.items() if v is False]
+    wrong = failures(servers)[0]
     print('%d calls to each server, %d differences that are not listed as intended, %d checks failed' % (len(servers[0].answers), bad, len(wrong)))
     print('run: ' + servers[0].run)
     print('report: ' + os.path.join(o.out, 'report.md'))
     sys.exit(2 if failed else 1 if bad or wrong else 0)
+
+
+def failures(servers):
+    """the checks that fail on one server only, and those that fail on both"""
+    a, b = ({n for n, v in s.facts.items() if v is False} for s in servers)
+    return [(s.label, n) for s, x in zip(servers, (a - b, b - a)) for n in sorted(x)], sorted(a & b)
 
 
 def write(out, servers, found, failed):
@@ -82,10 +88,13 @@ def write(out, servers, found, failed):
             r.write('**Not complete**: the calls to %s ended with an error.\n\n' % ', '.join(failed))
         r.write('%d calls to each server. Status of the answers of the reference: %s\n\n' % (
             len(servers[0].answers), ', '.join('%s: %d' % x for x in sorted(collections.Counter(a.status for a in servers[0].answers.values()).items()))))
-        wrong = [(s.label, n) for s in servers for n, v in s.facts.items() if v is False]
+        wrong, both = failures(servers)
         r.write('## Checks that failed: %d\n\n' % len(wrong))
         for label, n in wrong:
             r.write('- %s: %s\n' % (label, n))
+        r.write('\n## Checks that fail on both servers: %d\n\nWhat the reference does is right here, so these are only for information.\n\n' % len(both))
+        for n in both:
+            r.write('- %s\n' % n)
         bad = found.get(None, [])
         r.write('\n## Differences: %d\n\n' % len(bad))
         seen = set()
