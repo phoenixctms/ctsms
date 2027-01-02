@@ -314,6 +314,9 @@
 		<listener-class>org.jboss.weld.environment.servlet.Listener</listener-class>
 	</listener>
 	<listener>
+		<listener-class>org.phoenixctms.ctsms.web.scope.SessionLockListener</listener-class>
+	</listener>
+	<listener>
 		<listener-class>org.phoenixctms.ctsms.web.LogoutListener</listener-class>
 	</listener>
 	<listener>

@@ -85,12 +85,12 @@ function restoreFieldQueryFocus() {
 
 // moves (initially hidden) buttons into the button bar of a p:fileUpload, next to its "choose" button. call it whenever both are rendered:
 function moveIntoFileUploadButtonBar(fileUploadSelector, buttonsSelector) {
-	$(buttonsSelector).appendTo($(fileUploadSelector).find('.fileupload-buttonbar')).css('display', '');
+	$(buttonsSelector).appendTo($(fileUploadSelector).find('.p-fileupload-buttonbar')).css('display', '');
 }
 
 // moves (initially hidden) elements to the top of the content area of a p:fileUpload. call it whenever both are rendered:
 function moveIntoFileUploadContent(fileUploadSelector, elementsSelector) {
-	$(elementsSelector).prependTo($(fileUploadSelector).find('.fileupload-content')).css('display', '');
+	$(elementsSelector).prependTo($(fileUploadSelector).find('.p-fileupload-content')).css('display', '');
 }
 
 function noop() {

@@ -60,6 +60,13 @@ function filterDataTable(element) {
 	PrimeFaces.getComponentById(id).filter();
 }
 
+// A filter request answers with the rows only, and with the page they are from (component/datatable/DataTableRenderer.java).
+jQuery(document).on('pfAjaxComplete', function(e, xhr, settings, args) {
+	if (args && args.filterPage !== undefined) {
+		PrimeFaces.getComponentById(settings.source).getPaginator().setPage(args.filterPage, true);
+	}
+});
+
 // The week numbers, days and the title of our schedule component can be clicked (component/schedule/Schedule.java). Runs before the calendar is made.
 function ctsmsScheduleExtender(widget, weekOnClick, dateOnClick, monthOnClick) {
 	var options = widget.cfg.options;

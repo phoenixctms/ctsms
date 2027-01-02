@@ -103,6 +103,13 @@
 	<render-kit>
 		<renderer>
 			<component-family>org.primefaces.component</component-family>
+			<renderer-type>org.primefaces.component.DataTableRenderer</renderer-type>
+			<renderer-class>org.phoenixctms.ctsms.web.component.datatable.DataTableRenderer</renderer-class>
+		</renderer>
+	</render-kit>
+	<render-kit>
+		<renderer>
+			<component-family>org.primefaces.component</component-family>
 			<renderer-type>org.primefaces.component.DataViewRenderer</renderer-type>
 			<renderer-class>org.phoenixctms.ctsms.web.component.datagrid.DataGridRenderer</renderer-class>
 		</renderer>
