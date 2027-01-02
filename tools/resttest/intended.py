@@ -31,5 +31,6 @@ RULES = [
     ('without a content type: the 415 names the JSON method of the path or the multipart one', no_content_type),
     ('the method that answers /swagger.json has another name in the WADL', swagger_method),
     ('a file of the web application has the time of its build', lambda name, where, a, b: name == 'error: path /..' and where in ('header last-modified', 'header etag')),
+    ('suite hosts: the time the password was set by the suite auth', lambda name, where, a, b: name.startswith('hosts ') and '/tools/logon' in name and where == 'body.timestamp'),
     ('a random password', lambda name, where, a, b: name == 'GET /tools/newpassword' and where == 'body.password' and len(a) == len(b)),
 ]
