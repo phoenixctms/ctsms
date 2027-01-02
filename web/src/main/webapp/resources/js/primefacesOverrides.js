@@ -327,26 +327,37 @@ function ctsmsScheduleExtender(widget, weekOnClick, dateOnClick, monthOnClick) {
 		}
 	});
 
-	// A tab is shown at once with a loading sign while its content is loaded, onTabShow runs when the content is there.
-	// The former content comes back if the request failed.
+	// A tab is shown at once with a loading sign while its content is loaded. onTabShow runs when the content is there, unless another tab
+	// was selected meanwhile. The former content comes back if the request failed.
 	var loadTab = component.TabView.prototype.loadDynamicTab;
 	var showTab = component.TabView.prototype.show;
+	var CONTENT_BEFORE_LOAD = 'ctsmsContentBeforeLoad';
 
 	extend('TabView', {
 		loadDynamicTab : function(panel) {
-			var onTabShow = this.cfg.onTabShow;
-			this.contentBeforeLoad = panel.contents().detach();
+			if (!panel.data(CONTENT_BEFORE_LOAD)) {
+				panel.data(CONTENT_BEFORE_LOAD, panel.contents().detach());
+			}
 			panel.html('<div class="ctsms-tab-loading"><span class="ctsms-field-icon ctsms-icon-loading"></span></div>');
+			var onTabShow = this.cfg.onTabShow;
 			this.cfg.onTabShow = null;
 			showTab.call(this, panel);
 			this.cfg.onTabShow = onTabShow;
 			loadTab.call(this, panel);
 		},
 		show : function(panel) {
-			if (panel && panel.children('.ctsms-tab-loading').length > 0) {
-				panel.empty().append(this.contentBeforeLoad);
+			var contentBeforeLoad = panel && panel.data(CONTENT_BEFORE_LOAD);
+			if (contentBeforeLoad) {
+				// the request for the content is complete
+				panel.removeData(CONTENT_BEFORE_LOAD);
+				if (panel.children('.ctsms-tab-loading').length > 0) {
+					panel.empty().append(contentBeforeLoad);
+					return;
+				}
+				if (panel.index() != this.cfg.selected) {
+					return;
+				}
 			}
-			this.contentBeforeLoad = null;
 			showTab.apply(this, arguments);
 		}
 	});
