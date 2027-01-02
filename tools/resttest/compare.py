@@ -164,7 +164,7 @@ def body(server, answer, normalizer):
         return 'text', '%d bytes, sha256 %s' % (len(d), sha(d))
     text = normalizer.text(text)
     if re.match(r'(INFO|WARN\w*) - ', text):
-        text = '\n'.join(sorted(text.splitlines()))  # log of a job: Perl goes through its hashes in any order
+        text = '\n'.join(sorted(text.splitlines(), key=lambda l: TOKEN.sub('<>', l)))  # log of a job: Perl goes through its hashes in any order
     return 'text', text
 
 

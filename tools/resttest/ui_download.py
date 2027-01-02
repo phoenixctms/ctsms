@@ -54,7 +54,7 @@ def main():
         if f['logicalPath'].startswith(('/rest/', '/download')):
             cases['file %s %s' % (f['logicalPath'].split('-')[0], f['title'])] = ('/trial/trial.jsf?trialid=%d&tab=%d' % (trial, tab('trial/trial.xhtml', 'trialfiles')), str(f['id']), '/file/%d' % f['id'])
     only = sys.argv[2] if len(sys.argv) > 2 else ''
-    folder = tempfile.mkdtemp(prefix='resttest-')
+    top = tempfile.mkdtemp(prefix='resttest-')
     browser = cdp.Browser()
     bad = 0
     try:
@@ -62,10 +62,12 @@ def main():
         lane = walk.Lane(run, browser, 'walk', 'walk-password')
         page = lane.page
         lane.login()
-        page.command('Page.setDownloadBehavior', behavior='allow', downloadPath=folder)
         for kind, (path, row, api) in cases.items():
             if not re.search(only, kind):
                 continue
+            # a folder for each, files of two kinds may have the same name
+            folder = tempfile.mkdtemp(dir=top)
+            page.command('Page.setDownloadBehavior', behavior='allow', downloadPath=folder)
             page.navigate(url + path)
             lane.settle()
             if kind == 'inquiry value':
@@ -98,14 +100,15 @@ def main():
             result = 'no link (rows: %s)' % lane.js('list', 'row')[:5] if not n else 'no file to compare' if not expected else None
             for i in range(n if expected else 0):
                 before = set(os.listdir(folder))
-                page.evaluate(LINKS + '[%d].click()' % i)
+                page.evaluate('window.resttest=1;' + LINKS + '[%d].click()' % i)
                 end = time.time() + 30
                 new = set()
                 while time.time() < end and not new:
                     page.pump(.1)
                     new = {x for x in os.listdir(folder) if x not in before and not x.endswith('.crdownload')}
                 if not new:
-                    result = 'nothing downloaded: %s' % lane.js('state')['messages']
+                    # the mark is gone if the answer was a page
+                    result = 'nothing downloaded, %s, folder: %s' % ('the browser got no page either' if page.evaluate('window.resttest') else 'the server answered with a page', os.listdir(folder))
                     continue
                 name = new.pop()
                 data = open(os.path.join(folder, name), 'rb').read()
@@ -119,7 +122,7 @@ def main():
             print('%s: %s%s' % (kind, result, '; errors: %s' % errors if errors else ''), flush=True)
     finally:
         browser.close()
-        shutil.rmtree(folder, ignore_errors=True)
+        shutil.rmtree(top, ignore_errors=True)
     sys.exit(1 if bad else 0)
 
 
