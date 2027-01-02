@@ -7,6 +7,7 @@ Exit code 0: nothing new. 1: the run to check has new failures, errors or differ
   failures    steps with a problem that had none in the baseline, steps that are missing
   errors      script errors, failed requests, error messages on the page that the baseline does not have
   text        steps whose visible words or values of the controls differ
+  tables      steps of the pass "columns" with other rows, another order, other columns, counts or marks
   elements    component ids of the .xhtml files that are gone
   times       steps, and the run as a whole, that became much slower
 """
@@ -71,6 +72,40 @@ def difference(a, b):
     return order(a, gone), order(b, new)
 
 
+def table_differences(a, b):
+    """what differs between two tables (columns.py), exactly: a row in another place counts"""
+    result = []
+    for k, what in (('sorted', 'order mark'), ('entered', 'text entered'), ('count', 'row count'), ('page', 'page'), ('pages', 'number of pages'), ('perPage', 'rows per page'), ('cells', 'cells')):
+        if a.get(k) != b.get(k):
+            result.append('%s: %s -> %s' % (what, json.dumps(a.get(k), ensure_ascii=False), json.dumps(b.get(k), ensure_ascii=False)))
+    if ('rows' in a) != ('rows' in b):
+        return result + ['no table']
+    if 'rows' not in a:
+        return result
+    ca, cb, ra, rb = a['columns'], b['columns'], a['rows'], b['rows']
+    if ca != cb:
+        gone, new = [c for c in ca if c not in cb], [c for c in cb if c not in ca]
+        result.append('columns: gone %s, new %s' % (gone, new) if gone or new else 'columns in another order: %s -> %s' % (ca, cb))
+    elif ra != rb:
+        if sorted(ra) == sorted(rb):
+            column = [ca.index(c) for c, _ in a['sorted'][:1] if all(len(r) == len(ca) for r in ra)]
+            equal = column and [r[column[0]] for r in ra] == [r[column[0]] for r in rb]
+            result.append('rows in another order' + (', only among those with the same value in the column' if equal else ''))
+        elif len(ra) != len(rb):
+            result.append('%d rows -> %d' % (len(ra), len(rb)))
+        else:
+            cells = collections.OrderedDict()
+            for x, y in zip(ra, rb):
+                for n in range(max(len(x), len(y))):
+                    p, q = (r[n] if n < len(r) else None for r in (x, y))
+                    if p != q:
+                        cells.setdefault(ca[n] if n < len(ca) else 'cell %d' % n, []).append((p, q))
+            result.append('other cells: ' + '; '.join('%s %r -> %r%s' % (c, *v[0], ' (%d rows)' % len(v) if len(v) > 1 else '') for c, v in list(cells.items())[:3]) + (' and %d more columns' % (len(cells) - 3) if len(cells) > 3 else ''))
+    if a['keys'] != b['keys'] and None not in a['keys'] + b['keys'] and ra == rb:
+        result.append('keys of the rows: %s -> %s' % (a['keys'][:5], b['keys'][:5]))
+    return result
+
+
 def group(entries):
     """[(what, steps)] of (step, what), the most frequent first"""
     g = collections.OrderedDict()
@@ -128,10 +163,11 @@ def main():
     fixed = [n for n in both if old[n]['problem'] and not new[n]['problem']]
     new_errors = [(n, e) for n in new for e in errors(new[n]) - (errors(old[n]) if n in old else collections.Counter())]
     gone_errors = [(n, e) for n in both for e in errors(old[n]) - errors(new[n])]
-    texts, lost = [], []
+    texts, lost, tables = [], [], []
     for n in both:
         if new[n]['problem'] or old[n]['problem']:
             continue
+        tables += [(n, d) for d in table_differences(old[n].get('table') or {}, new[n].get('table') or {})]
         # texts next to icons: not in runs made before they were recorded
         icons = 'icons' in old[n] and 'icons' in new[n]
         gone, more = difference(*(s['text'] + s['shown'] + (s['icons'] if icons else []) for s in (old[n], new[n])))
@@ -144,7 +180,7 @@ def main():
     # compared with what the step would take if the whole run was slower or faster by the same factor
     slow = sorted((n for n in both if new[n]['ms'] > 1500 and new[n]['ms'] > 3 * max(old[n]['ms'] * max(ratio, 1), 300)), key=lambda n: old[n]['ms'] - new[n]['ms'])
     aborted = (['baseline aborted'] if old_run['aborted'] else []) + (['run aborted'] if new_run['aborted'] else []) + (['run is partial: --only %s' % new_run['only']] if new_run['only'] else [])
-    bad = bool(failed or missing or new_errors or texts or lost or aborted)
+    bad = bool(failed or missing or new_errors or texts or tables or lost or aborted)
 
     out.append('# Page walk: %s' % ('DIFFERENCES' if bad else 'equal'))
     out.append('')
@@ -158,6 +194,7 @@ def main():
     section('Steps that are missing', missing, lambda n: '- `%s`' % n)
     section('New errors', group(new_errors), lambda e: '- %s\n  in %s' % (e[0], steps_of(e[1])))
     section('Steps with other text or values', group(texts), lambda e: '- %s: %s' % (steps_of(e[1]), e[0]))
+    section('Steps with another table', group(tables), lambda e: '- %s: %s' % (steps_of(e[1]), e[0]))
     section('Component ids that are gone', group(lost), lambda e: '- `%s` in %s' % (e[0], steps_of(e[1])))
     section('Much slower steps', slow, lambda n: '- `%s`: %d ms, was %d ms' % (n, new[n]['ms'], old[n]['ms']))
     out.append('\nA step takes %.2f times as long as in the baseline (median).' % ratio)

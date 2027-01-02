@@ -1,9 +1,10 @@
 """Opens every page and tab of the application in a headless browser and records what it finds.
 
-  py walk.py <run folder> --url https://192.168.1.158 [--lanes 3] [--passes pages,widgets,write] [--only <regex>]
+  py walk.py <run folder> --url https://192.168.1.158 [--lanes 3] [--passes pages,widgets,write,columns] [--only <regex>]
 
 Passes: pages (every page, every tab of the entity pages, nested tabs), widgets (dialogs, tables, pickers and menus of the
-same pages), write (add, change and delete rows of throw-away entities). Restore the test data before every run
+same pages), write (add, change and delete rows of throw-away entities), columns (every column of every table, columns.py;
+not among the default passes). Restore the test data before every run
 (vm/restore.sh). The run folder gets steps.jsonl (one line per step), run.json and shots/. compare.py compares two runs.
 """
 import argparse
@@ -20,6 +21,7 @@ import traceback
 import urllib.request
 
 import cdp
+import columns
 import views as views_module
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -378,48 +380,70 @@ def main():
     run = Run(o.folder, o.url.rstrip('/'), server_clock(o.url.rstrip('/'), o.user, o.password), ids['last_id'])
     print('server time %s' % run.start.strftime('%Y-%m-%d %H:%M:%S'), flush=True)
     browsers = []
-    passes, failures = {}, []
+    passes, failures, tables = {}, [], []
     try:
         lanes = []
         for _ in range(min(o.lanes, len(units)) or 1):
             browsers.append(cdp.Browser(o.browser))
             lanes.append(Lane(run, browsers[-1], o.user, o.password))
-        # one after the other: every login writes to the user
-        for lane in lanes:
-            lane.login()
-        for name in o.passes.split(','):
-            t, n, todo = time.time(), run.count, queue.Queue()
-            work_on = units if name != 'write' else list(dict.fromkeys(w[:2] for w in WRITE if not o.only or re.search(o.only, w[0])))
-            for u in work_on:
-                todo.put(u)
 
-            def work(lane):
+        def tabs_of(u):
+            return ['tabView:' + x for x in views_module.entity_tabs(views, u.view)] if u.view in ENTITIES else []
+
+        def each(lanes, todo, work):
+            """the lanes take one thing to do after the other"""
+            def loop(lane):
                 while not failures:
                     try:
                         u = todo.get_nowait()
                     except queue.Empty:
                         return
                     try:
-                        if name == 'write':
-                            write(lane, u, views, ids)
-                        else:
-                            getattr(lane, name)(u, ['tabView:' + x for x in views_module.entity_tabs(views, u.view)] if u.view in ENTITIES else [])
+                        work(lane, u)
                     except Stuck as e:
-                        lane.step('%s > open again' % u[0] if name == 'write' else u.name, u if name != 'write' else Unit(u[0], u[0]), lambda: str(e))
+                        page = u if isinstance(u, Unit) else u.unit if isinstance(u, columns.Place) else Unit(u[0], u[0])
+                        lane.step('%s > open again' % getattr(u, 'name', u[0] if isinstance(u, tuple) else ''), page, lambda: str(e))
                     except Exception:
                         failures.append('%s: %s' % (getattr(u, 'name', u), traceback.format_exc()))
-            threads = [threading.Thread(target=work, args=(lane,)) for lane in lanes]
+            threads = [threading.Thread(target=loop, args=(lane,)) for lane in lanes]
             for x in threads:
                 x.start()
             for x in threads:
                 x.join()
+        # one after the other: every login writes to the user
+        for lane in lanes:
+            lane.login()
+        for name in o.passes.split(','):
+            t, n, todo = time.time(), run.count, queue.Queue()
+            places = []
+            if name == 'columns':
+                # all tables first, to take each where it has the most rows
+                for u in units:
+                    todo.put(u)
+                each(lanes, todo, lambda lane, u: places.append((units.index(u), columns.Columns(lane).survey(u, tabs_of(u)))))
+                todo = queue.Queue()
+                chosen = columns.choose_places([p for _, found in sorted(places, key=lambda x: x[0]) for p in found])
+                tables = [dict(name=p.name, path=p.path, rows=p.rows(), columns=p.state['columns'], sortable=p.state['sortable'], filters=p.state['texts'] + p.state['filters']) for p in chosen]
+                print('columns: %d tables, found in %d s' % (len(chosen), time.time() - t), flush=True)
+            work_on = chosen if name == 'columns' else units if name != 'write' else list(dict.fromkeys(w[:2] for w in WRITE if not o.only or re.search(o.only, w[0])))
+            for u in work_on:
+                todo.put(u)
+
+            def work(lane, u):
+                if name == 'write':
+                    write(lane, u, views, ids)
+                elif name == 'columns':
+                    columns.Columns(lane).table(u)
+                else:
+                    getattr(lane, name)(u, tabs_of(u))
+            each(lanes, todo, work)
             passes[name] = dict(seconds=round(time.time() - t), steps=run.count - n)
             print('%s: %d steps, %d s' % (name, passes[name]['steps'], passes[name]['seconds']), flush=True)
     finally:
         for b in browsers:
             b.close()
         run.out.close()
-    json.dump(dict(url=o.url, started=str(run.start), seconds=round(time.time() - begin), primefaces=run.version, browser=browsers[0].version.get('Browser'), only=o.only, passes=passes, units=len(units), steps=run.count, known=sorted({i for v in views.values() for i in v['ids']}), aborted=failures), open(os.path.join(o.folder, 'run.json'), 'w'), indent=1)
+    json.dump(dict(url=o.url, started=str(run.start), seconds=round(time.time() - begin), primefaces=run.version, browser=browsers[0].version.get('Browser'), only=o.only, passes=passes, units=len(units), steps=run.count, known=sorted({i for v in views.values() for i in v['ids']}), aborted=failures, tables=tables), open(os.path.join(o.folder, 'run.json'), 'w'), indent=1)
     if failures:
         raise SystemExit('ABORTED\n' + '\n'.join(failures))
 

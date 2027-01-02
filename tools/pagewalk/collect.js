@@ -14,8 +14,8 @@ window.pagewalk = (function () {
 		return r.width > 1 && r.height > 1;
 	}
 
-	function texts(root) {
-		var noise = A.noise(), found = A.found(), result = [];
+	function texts(root, without) {
+		var noise = A.noise() + (without ? ',' + without : ''), found = A.found(), result = [];
 		(function walk(node) {
 			for (var c = node.firstChild; c; c = c.nextSibling) {
 				if (c.nodeType === 3) {
@@ -98,6 +98,57 @@ window.pagewalk = (function () {
 
 	function tabLinks() {
 		return all(A.tabHeaders()).filter(function (li) { return visible(li) && !li.matches(A.tabDisabled()); }).map(function (li) { return li.querySelector('a[href*="#"]'); }).filter(Boolean);
+	}
+
+	// columns pass: the title of a column, without what filters it. A menu in its place (the user chooses what the column shows) gives its id.
+	function title(th) {
+		var copy = clean(texts(th, A.filterMenu() + ',' + A.selects() + ',input').join(' ')), menu = headerMenu(th);
+		return copy || (menu ? menu.id.replace(/^.*:/, '') : clean(th.getAttribute('aria-label'))) || 'column ' + th.cellIndex;
+	}
+
+	function headerMenu(th) {
+		return all(A.selects(), th).filter(function (e) { return visible(e) && !e.matches(A.filterMenu()); })[0];
+	}
+
+	function tableKey(t) {
+		return t.id.replace(/j_idt\d+/g, '_');
+	}
+
+	// the columns of a table: [key, th], the key is the title, with a number if there are more with the same
+	function columns(table) {
+		var count = {};
+		return own(table, A.columnHeader()).map(function (th) {
+			var key = title(th), n = count[key] = (count[key] || 0) + 1;
+			return [n > 1 ? key + ' #' + n : key, th];
+		});
+	}
+
+	// [table key + ' ' + column key, element] of all tables; element(th) may return nothing
+	function inColumns(element) {
+		return [].concat.apply([], tables().map(function (t) {
+			return columns(t).map(function (c) { return [tableKey(t) + ' ' + c[0], element(c[1])]; }).filter(function (x) { return x[1]; });
+		}));
+	}
+
+	// a table without an id has no columns to sort or filter
+	function inTables(element) {
+		return tables().filter(function (t) { return !/j_idt\d+$/.test(t.id); }).map(function (t) { return [tableKey(t), element(t)]; }).filter(function (x) { return x[1]; });
+	}
+
+	function textFilter(th) {
+		return all(A.columnFilter(), th).filter(visible)[0];
+	}
+
+	function filterMenu(th) {
+		return all(A.filterMenu(), th).filter(visible)[0];
+	}
+
+	// a cell: its text; icons that stand for a value by their name
+	function cell(td) {
+		var icons = all('[class]', td).filter(visible).map(function (e) {
+			return A.flag(e) || (clean(e.textContent) ? null : (/\bctsms-icon-[\w-]+/.exec(e.className.baseVal === undefined ? e.className : '') || [])[0]);
+		}).filter(Boolean).map(function (i) { return '[' + i + ']'; });
+		return texts(td).concat(icons).join(' ');
 	}
 
 	// kinds of things to click: a list of [key, element]; the key has to be the same in every version
@@ -184,6 +235,43 @@ window.pagewalk = (function () {
 				return [clean(r.textContent), Array.prototype.filter.call(r.cells, function (c) { return visible(c) && clean(c.textContent) && !c.querySelector('a, button, input'); })[0]];
 			}).filter(function (x) { return x[1]; });
 		},
+		// columns pass
+		table: function () { return inTables(function (t) { return t; }); },
+		columnsort: function () { return inColumns(function (th) { return th.matches(A.sortable()) ? th : null; }); },
+		columntext: function () { return inColumns(textFilter); },
+		columnfilter: function () { return inColumns(filterMenu); },
+		columnmenu: function () { return inColumns(headerMenu); },
+		// the items of the menu that is open, by number
+		option: function () {
+			return all(A.selectPanel()).filter(visible).reduce(function (r, p) { return r.concat(all(A.selectItem(), p)); }, []).map(function (e, n) { return [String(n), e]; });
+		},
+		pagebutton: function () {
+			var buttons = A.pageButtons();
+			return [].concat.apply([], Object.keys(buttons).map(function (b) {
+				return tables().map(function (t) { return [tableKey(t) + ' ' + b, own(t, buttons[b])[0]]; });
+			})).filter(function (x) { return x[1]; });
+		},
+		closedlegend: function () {
+			return all(A.legends()).filter(function (e) { var c = e.parentElement.querySelector(A.fieldsetContent()); return visible(e) && c && !visible(c); }).map(function (e) { return [clean(e.textContent), e]; });
+		},
+		// the button in the header of a table that opens the dialog of its columns, and what is in this dialog
+		columnsdialog: function () {
+			return inTables(function (t) { return own(t, '[onclick*="TableColumnsDialog.show()"]')[0]; });
+		},
+		// the button beside a field of an eCRF that opens its history
+		audit: function () {
+			return all('button[onclick*="AuditTrail("]').filter(function (e) { return visible(e) && !e.disabled; }).slice(0, 1).map(function (e) { return ['first', e]; });
+		},
+		columnbox: function () {
+			var d = openDialogs().pop();
+			return (d ? all('label[for]', d) : []).filter(visible).map(function (l) {
+				return [clean(l.textContent), (document.getElementById(l.htmlFor) || document.getElementById(l.htmlFor.replace(/_input$/, ''))).closest('tr').querySelector(A.checkbox())];
+			});
+		},
+		columnsbutton: function () {
+			var d = openDialogs().pop();
+			return (d ? all('button[id]', d) : []).filter(visible).map(function (b) { return [(/:(update|restore)\w+$/.exec(b.id) || [])[1], b]; }).filter(function (x) { return x[0]; });
+		},
 		close: function () {
 			var d = openDialogs().pop();
 			if (!d) {
@@ -214,6 +302,10 @@ window.pagewalk = (function () {
 			var k = e[0].replace(/:\d+(?=:|$)/g, ':#');
 			return !seen[k] && (seen[k] = true);
 		});
+	}
+
+	function messages() {
+		return top(all(A.errors()).filter(visible)).map(function (e) { return clean(e.innerText); }).filter(Boolean);
 	}
 
 	return {
@@ -273,6 +365,51 @@ window.pagewalk = (function () {
 			return entries('tab').some(function (x) { var e = x[0] === key && document.getElementById(tabId(x[1])); return !!e && visible(e); });
 		},
 		dialogs: function () { return openDialogs().length; },
+		// what a table shows, or null if it is not there
+		table: function (key) {
+			var t = (kinds.table().filter(function (x) { return x[0] === key; })[0] || [])[1];
+			if (!t) {
+				return null;
+			}
+			var cols = columns(t), count = own(t, '.ctsms-datatable-row-count')[0], current = own(t, A.currentPage())[0], perPage = own(t, A.rowsPerPage())[0];
+			return {
+				columns: cols.map(function (c) { return c[0]; }),
+				sortable: cols.filter(function (c) { return c[1].matches(A.sortable()); }).map(function (c) { return c[0]; }),
+				texts: cols.filter(function (c) { return textFilter(c[1]); }).map(function (c) { return c[0]; }),
+				filters: cols.filter(function (c) { return filterMenu(c[1]); }).map(function (c) { return c[0]; }),
+				menus: cols.filter(function (c) { return headerMenu(c[1]); }).map(function (c) { return c[0]; }),
+				sorted: cols.map(function (c) { return [c[0], A.sorted(c[1])]; }).filter(function (c) { return c[1]; }),
+				// more than one header row: the cells belong to several titles
+				simple: !cols.some(function (c) { return c[1].parentElement !== cols[0][1].parentElement || c[1].colSpan > 1; }),
+				rows: own(t, A.rows()).map(function (r) { return Array.prototype.filter.call(r.cells, visible).map(cell); }),
+				keys: own(t, A.rows()).map(function (r) { return r.getAttribute('data-rk'); }),
+				count: count ? clean(count.textContent) : null,
+				page: current ? clean(current.textContent) : null,
+				// two paginators can show the same
+				pages: own(t, A.pages()).reduce(function (n, e) { return Math.max(n, +clean(e.textContent)); }, 0),
+				perPage: perPage ? perPage.value : null,
+				perPageChoices: perPage ? Array.prototype.map.call(perPage.options, function (o) { return o.value; }) : []
+			};
+		},
+		// the choices of a select of the browser (filter of a column until 3.3.1), null if the menu is another component
+		choices: function (kind, key) {
+			var e = (entries(kind).filter(function (x) { return x[0] === key; })[0] || [])[1];
+			return e && e.tagName === 'SELECT' ? Array.prototype.map.call(e.options, function (o) { return option(o.text); }) : null;
+		},
+		// headless browsers have no list to click: the choice is made like the browser does it, value first, then the event
+		choose: function (kind, key, n) {
+			var e = kind === 'perpage' ? own(kinds.table().filter(function (x) { return x[0] === key; })[0][1], A.rowsPerPage())[0] : entries(kind).filter(function (x) { return x[0] === key; })[0][1];
+			e.focus();
+			e.selectedIndex = n;
+			e.dispatchEvent(new Event('change', { bubbles: true }));
+		},
+		messages: function () { return messages(); },
+		text: function (kind, key) { return clean(entries(kind).filter(function (x) { return x[0] === key; })[0][1].textContent); },
+		path: function () { return location.pathname; },
+		checked: function (label) {
+			var b = kinds.columnbox().filter(function (x) { return x[0] === label; })[0][1];
+			return b.closest('tr').querySelector('input[type="checkbox"]').checked;
+		},
 		// whether a row of the table is shown as selected
 		selected: function (id) {
 			return all(A.tables()).some(function (t) { return t.id === id && own(t, A.rows()).some(function (r) { return r.matches(A.rowSelected()); }); });
@@ -305,7 +442,7 @@ window.pagewalk = (function () {
 				url: location.pathname + location.search, title: document.title, text: texts(document.body),
 				// texts next to an icon, e.g. the counters of the eCRF status: not in the text, as the baseline of 3.3.1 took them for a part of the icon
 				icons: [].concat.apply([], all('.ctsms-list-ui-icon').filter(visible).map(texts)), values: values(), ids: Object.keys(ids).sort(),
-				messages: top(all(A.errors()).filter(visible)).map(function (e) { return clean(e.innerText); }).filter(Boolean),
+				messages: messages(),
 				version: A.version()
 			};
 		}

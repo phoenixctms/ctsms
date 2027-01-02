@@ -12,7 +12,10 @@ window.pagewalkAdapter = (function () {
 			rowToggler: '.ui-row-toggler',
 			expandedRow: '.ui-expanded-row-content',
 			menuTrigger: '.ui-splitbutton > button:last-of-type, .ui-splitbutton-menubutton, .ui-menubutton > button',
-			calendarButtons: { next: 'next', month: 'month', agendaDay: 'agendaDay', today: 'today' }
+			calendarButtons: { next: 'next', month: 'month', agendaDay: 'agendaDay', today: 'today' },
+			filterMenu: 'th select.ui-column-filter',
+			sorted: { ascending: '.ui-sortable-column-icon.ui-icon-triangle-1-n', descending: '.ui-sortable-column-icon.ui-icon-triangle-1-s' },
+			flags: { yes: '.ui-icon-check', no: '.ui-icon-cancel' }
 		},
 		'17': {
 			p: 'p-',
@@ -21,7 +24,10 @@ window.pagewalkAdapter = (function () {
 			rowToggler: '.p-row-toggler',
 			expandedRow: '.p-expanded-row-content',
 			menuTrigger: '.p-splitbutton-menubutton, .p-menubutton > button, button.p-menubutton',
-			calendarButtons: { next: 'next', month: 'dayGridMonth', agendaDay: 'timeGridDay', today: 'today' }
+			calendarButtons: { next: 'next', month: 'dayGridMonth', agendaDay: 'timeGridDay', today: 'today' },
+			filterMenu: 'th .p-column-customfilter .p-selectonemenu',
+			sorted: { ascending: '.p-sortable-column-icon.p-datatable-sort-asc-icon', descending: '.p-sortable-column-icon.p-datatable-sort-desc-icon' },
+			flags: { yes: '.pi-check', no: '.pi-ban' }
 		}
 	};
 
@@ -87,6 +93,26 @@ window.pagewalkAdapter = (function () {
 		tables: function () { return s('%datatable, %treetable'); },
 		sortable: function () { return s('th%sortable-column'); },
 		columnFilter: function () { return s('th input%column-filter, th %column-filter input'); },
+		// columns pass: the menu that filters a column (a select of the browser until 3.3.1), and how a header shows the order: "ascending", "descending" or null
+		filterMenu: function () { return generation().filterMenu; },
+		sorted: function (th) {
+			var marks = generation().sorted;
+			return Object.keys(marks).filter(function (m) { return th.querySelector(marks[m]); })[0] || null;
+		},
+		// the icon of a boolean value in a cell
+		flag: function (e) {
+			var flags = generation().flags;
+			return Object.keys(flags).filter(function (f) { return e.matches(flags[f]); })[0] || null;
+		},
+		pageButtons: function () {
+			return { first: s('%paginator-first:not(%state-disabled)'), next: s('%paginator-next:not(%state-disabled)'), last: s('%paginator-last:not(%state-disabled)') };
+		},
+		currentPage: function () { return s('%paginator-page%state-active'); },
+		pages: function () { return s('%paginator-page'); },
+		rowsPerPage: function () { return s('select%paginator-rpp-options'); },
+		// the title and the paginator of a table are cells of its header until 3.3.1
+		columnHeader: function () { return s('thead th:not(%datatable-header):not(%paginator)'); },
+		fieldsetContent: function () { return s('%fieldset-content'); },
 		nextPage: function () { return s('%paginator-next:not(%state-disabled)'); },
 		// controls within a component: rows per page, filter of a column, hidden value of an autocomplete, radio buttons behind a button group; in 17 with generated ids
 		inner: function (e) { return /_rppDD|_jtp/.test(e.id + ' ' + e.name) || /[_:]filter$|_hinput$/.test(e.id) || !!e.closest(s('%selectonebutton')); },

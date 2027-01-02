@@ -31,13 +31,13 @@ public class ColumnManagementBean {
 
 	//keep filters when hiding columns:
 	public final static boolean FILTER_INVISIBLE = false;
-	private ConcurrentHashMap<String, Map<String, String>> cache;
+	private ConcurrentHashMap<String, Map<String, Boolean>> cache;
 
 	public ColumnManagementBean() {
-		cache = new ConcurrentHashMap<String, Map<String, String>>();
+		cache = new ConcurrentHashMap<String, Map<String, Boolean>>();
 	}
 
-	public Map<String, String> getVisibleMap(String dataTableClientId) {
+	public Map<String, Boolean> getVisibleMap(String dataTableClientId) {
 		return getVisibleMap(dataTableClientId, null);
 	}
 
@@ -66,7 +66,7 @@ public class ColumnManagementBean {
 		getVisibleMap(dataTableClientId, tableColumnVOs);
 	}
 
-	private Map<String, String> getVisibleMap(String dataTableClientId, Collection<DataTableColumnVO> tableColumnVOs) {
+	private Map<String, Boolean> getVisibleMap(String dataTableClientId, Collection<DataTableColumnVO> tableColumnVOs) {
 		if (tableColumnVOs == null && cache.containsKey(dataTableClientId)) {
 			return cache.get(dataTableClientId);
 		} else {
@@ -82,7 +82,7 @@ public class ColumnManagementBean {
 				}
 			}
 			HashMap<String, Boolean> savedTableColumns;
-			LinkedHashMap<String, String> tableColumns;
+			LinkedHashMap<String, Boolean> tableColumns;
 			if (tableColumnVOs != null) {
 				savedTableColumns = new HashMap<String, Boolean>(tableColumnVOs.size());
 				Iterator<DataTableColumnVO> it = tableColumnVOs.iterator();
@@ -90,10 +90,10 @@ public class ColumnManagementBean {
 					DataTableColumnVO tableColumnVO = it.next();
 					savedTableColumns.put(tableColumnVO.getColumnName(), tableColumnVO.getVisible());
 				}
-				tableColumns = new LinkedHashMap<String, String>(savedTableColumns.size());
+				tableColumns = new LinkedHashMap<String, Boolean>(savedTableColumns.size());
 			} else {
 				savedTableColumns = new HashMap<String, Boolean>();
-				tableColumns = new LinkedHashMap<String, String>();
+				tableColumns = new LinkedHashMap<String, Boolean>();
 			}
 			DataTable dataTable = (DataTable) WebUtil.findComponentByClientId(dataTableClientId);
 			if (dataTable != null) {
@@ -108,9 +108,9 @@ public class ColumnManagementBean {
 						}
 						if (headerTextEl != null) {
 							if (savedTableColumns.containsKey(headerTextEl)) {
-								tableColumns.put(headerTextEl, Boolean.toString(savedTableColumns.get(headerTextEl)));
+								tableColumns.put(headerTextEl, savedTableColumns.get(headerTextEl));
 							} else {
-								tableColumns.put(headerTextEl, getColumnVisibleDefault(column));
+								tableColumns.put(headerTextEl, isColumnVisibleDefault(column));
 							}
 						}
 					}
@@ -134,16 +134,16 @@ public class ColumnManagementBean {
 		return headerTextEl.substring(2, headerTextEl.length() - 1); // Remove #{}
 	}
 
-	private static String getColumnVisibleDefault(Column column) {
+	private static boolean isColumnVisibleDefault(Column column) {
 		Object visibleDefault = column.getAttributes().get("visibleDefault");
 		if (visibleDefault != null) {
 			if (visibleDefault instanceof Boolean) {
-				return Boolean.toString((boolean) visibleDefault);
+				return (boolean) visibleDefault;
 			} else if (visibleDefault instanceof String) {
-				return (String) visibleDefault;
+				return Boolean.parseBoolean((String) visibleDefault);
 			}
 		}
-		return Boolean.toString(true);
+		return true;
 	}
 
 	public static boolean isVisible(Column column) {
@@ -156,13 +156,13 @@ public class ColumnManagementBean {
 		}
 		if (dataTableClientId != null && dataTableClientId.length() > 0 &&
 				headerTextEl != null && headerTextEl.length() > 0) {
-			Map visibleMap = WebUtil.getSessionScopeBean().getColumnManager().getVisibleMap(":" + dataTableClientId);
+			Map<String, Boolean> visibleMap = WebUtil.getSessionScopeBean().getColumnManager().getVisibleMap(":" + dataTableClientId);
 			if (visibleMap == null || visibleMap.size() == 0) {
 				return true; //table not found/not supported (eg. nested)/no visibility saved in db
 			} else if (!visibleMap.containsKey(headerTextEl)) {
 				return true; //column not found
 			} else {
-				return Boolean.parseBoolean((String) visibleMap.get(headerTextEl));
+				return visibleMap.get(headerTextEl);
 			}
 		}
 		return true; //rowtoggler, buttoncolumn, dropdown column, ...
@@ -179,15 +179,15 @@ public class ColumnManagementBean {
 		String dataTableClientId = (String) ae.getComponent().getAttributes().get("datatable_id");
 		// the error messages of the table columns dialog, at the button that was used:
 		String messageClientId = ae.getComponent().getClientId();
-		Iterator<Entry<String, String>> it = getVisibleMap(dataTableClientId).entrySet().iterator();
+		Iterator<Entry<String, Boolean>> it = getVisibleMap(dataTableClientId).entrySet().iterator();
 		LinkedHashSet<DataTableColumnVO> in = new LinkedHashSet<DataTableColumnVO>();
 		int visibleCount = 0;
 		while (it.hasNext()) {
-			Entry<String, String> value = it.next();
+			Entry<String, Boolean> value = it.next();
 			DataTableColumnVO tableColumnVO = new DataTableColumnVO();
 			tableColumnVO.setTableName(dataTableClientId);
 			tableColumnVO.setColumnName(value.getKey());
-			tableColumnVO.setVisible(Boolean.parseBoolean(value.getValue()));
+			tableColumnVO.setVisible(value.getValue());
 			if (tableColumnVO.getVisible()) {
 				visibleCount++;
 			}
