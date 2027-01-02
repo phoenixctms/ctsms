@@ -110,6 +110,13 @@
 	<render-kit>
 		<renderer>
 			<component-family>org.primefaces.component</component-family>
+			<renderer-type>org.primefaces.component.MenubarRenderer</renderer-type>
+			<renderer-class>org.phoenixctms.ctsms.web.component.menubar.MenubarRenderer</renderer-class>
+		</renderer>
+	</render-kit>
+	<render-kit>
+		<renderer>
+			<component-family>org.primefaces.component</component-family>
 			<renderer-type>org.primefaces.component.DataViewRenderer</renderer-type>
 			<renderer-class>org.phoenixctms.ctsms.web.component.datagrid.DataGridRenderer</renderer-class>
 		</renderer>

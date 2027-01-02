@@ -2120,27 +2120,43 @@ function filterHintNames(candidates, query) {
 	return starting.length > 0 ? starting : containing;
 }
 
-// the codeMirror whose suggestions were opened by showCodeMirrorHint
-var codeMirrorHintEditor = null;
-
-// show the suggestions (Ctrl-Space): in them, Tab picks one and Enter closes them and starts a new line
+// show the suggestions (Ctrl-Space): in them, Tab picks one and Enter closes them and starts a new line.
+// They follow the typed text, also over blanks and brackets, which are part of names
 function showCodeMirrorHint(cm, getHints, options) {
-	codeMirrorHintEditor = cm;
-	CodeMirror.simpleHint(cm, getHints, options);
+	cm.showHint(jQuery.extend({
+		hint : function(editor) {
+			return getHints(editor);
+		},
+		closeCharacters : /(?!)/,
+		extraKeys : {
+			Enter : function(editor, suggestions) {
+				suggestions.close();
+				editor.execCommand("newlineAndIndent");
+			}
+		}
+	}, options));
+}
+
+function getCodeMirrorHintWidget(cm) {
+	var completion = cm.state.completionActive;
+	return completion != null ? completion.widget : null;
 }
 
 function isCodeMirrorHintOpen(cm) {
-	return codeMirrorHintEditor === cm && jQuery(".CodeMirror-completions").length > 0;
+	return getCodeMirrorHintWidget(cm) != null;
+}
+
+function getSelectedCodeMirrorHint(cm) {
+	var widget = getCodeMirrorHintWidget(cm);
+	return widget != null ? widget.data.list[widget.selectedHint] : null;
 }
 
 // keep the selection of suggestions that were opened again
-function selectCodeMirrorHint(values) {
-	var value = values != null && values.length > 0 ? values[0] : null;
-	var options = jQuery(".CodeMirror-completions select option").filter(function() {
-		return jQuery(this).val() == value;
-	});
-	if (options.length > 0) {
-		jQuery(".CodeMirror-completions select").val([ value ]);
+function selectCodeMirrorHint(cm, value) {
+	var widget = getCodeMirrorHintWidget(cm);
+	var index = widget != null ? widget.data.list.indexOf(value) : -1;
+	if (index >= 0) {
+		widget.changeActive(index);
 	}
 }
 
@@ -2148,37 +2164,12 @@ function selectCodeMirrorHint(values) {
 // a single suggestion is not inserted right away while typing
 function showTypedCodeMirrorHint(cm, getHints) {
 	window.setTimeout(function() {
-		if (jQuery(".CodeMirror-completions").length == 0 && !cm.somethingSelected() && getHints(cm) != null) {
+		if (!isCodeMirrorHintOpen(cm) && !cm.somethingSelected() && getHints(cm) != null) {
 			showCodeMirrorHint(cm, getHints, {
 				completeSingle : false
 			});
 		}
 	}, 50);
-}
-
-// captured before simpleHint's own keydown handler of the suggestions, which is also reached by the suggestions it re-opens while typing
-function handleCodeMirrorHintKeyDown(event) {
-	var code = event.keyCode;
-	var cm = codeMirrorHintEditor;
-	if ((code != 9 && code != 13) || cm == null || !jQuery(event.target).is(".CodeMirror-completions select")) {
-		return;
-	}
-	event.preventDefault();
-	event.stopPropagation();
-	if (code == 9) {
-		// simpleHint picks on double click
-		var dblclick = document.createEvent("MouseEvents");
-		dblclick.initEvent("dblclick", true, true);
-		event.target.dispatchEvent(dblclick);
-	} else {
-		// focusing the editor closes the suggestions (blur)
-		cm.focus();
-		cm.execCommand("newlineAndIndent");
-	}
-}
-
-if (document.addEventListener) {
-	document.addEventListener("keydown", handleCodeMirrorHintKeyDown, true);
 }
 
 // value forms: mark a field as entered but not saved as soon as its value changes.
