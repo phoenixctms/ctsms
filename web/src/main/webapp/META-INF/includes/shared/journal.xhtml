@@ -211,7 +211,7 @@
 								label="#{labels.journal_real_timestamp}"
 								pattern="#{sessionScopeBean.inputDateTimePattern}"
 								yearRange="#{applicationScopeBean.calendarYearRange}"
-								showWeek="true"
+								showWeek="true" weekCalculator="getIsoWeek"
 								monthNavigator="true"
 								locale="#{sessionScopeBean.locale}"
 								styleClass="ctsms-calendar-datetime"

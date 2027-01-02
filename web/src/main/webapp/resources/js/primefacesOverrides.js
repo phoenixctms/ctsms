@@ -10,15 +10,6 @@ PrimeFaces.components = new Proxy(PrimeFaces.components, {
 	}
 });
 
-// Our own German texts of the date pickers. The file of PrimeFaces (only loaded for German pages) comes before this one.
-PrimeFaces.locales.de = jQuery.extend(true, {}, PrimeFaces.locales.de, {
-	dayNamesShort : [ 'Son', 'Mon', 'Die', 'Mit', 'Don', 'Fre', 'Sam' ],
-	dayNamesMin : [ 'S', 'M', 'D', 'M', 'D', 'F', 'S' ],
-	weekHeader : 'Woche',
-	today : 'Aktuelles Datum',
-	now : 'Akt. Uhrzeit'
-});
-
 // Requests of PrimeFaces: the wait dialog, the timers of the session, and the disabled fields.
 (function() {
 	var sending = null;
@@ -75,6 +66,13 @@ jQuery(document).on('pfAjaxComplete', function(e, xhr, settings, args) {
 		PrimeFaces.getComponentById(settings.source).getPaginator().setPage(args.filterPage, true);
 	}
 });
+
+// weekCalculator of the date pickers: the calendar weeks are those of ISO 8601 in all languages, not those of the language
+function getIsoWeek(day) {
+	var thursday = new Date(Date.UTC(day.year, day.month, day.day));
+	thursday.setUTCDate(thursday.getUTCDate() + 4 - (thursday.getUTCDay() || 7));
+	return Math.floor((thursday.getTime() - Date.UTC(thursday.getUTCFullYear(), 0, 1)) / 604800000) + 1;
+}
 
 // The week numbers, days and the title of our schedule component can be clicked (component/schedule/Schedule.java). Runs before the calendar is made.
 function ctsmsScheduleExtender(widget, weekOnClick, dateOnClick, monthOnClick) {
@@ -170,22 +168,6 @@ function ctsmsScheduleExtender(widget, weekOnClick, dateOnClick, monthOnClick) {
 		},
 		setValue : function(value) {
 			this.input.val(value);
-		}
-	});
-
-	// the calendar weeks are those of ISO 8601 in all languages, not those of the language
-	function getIsoWeek(day) {
-		var thursday = new Date(Date.UTC(day.year, day.month, day.day));
-		thursday.setUTCDate(thursday.getUTCDate() + 4 - (thursday.getUTCDay() || 7));
-		return Math.floor((thursday.getTime() - Date.UTC(thursday.getUTCFullYear(), 0, 1)) / 604800000) + 1;
-	}
-
-	var initDatePicker = component.DatePicker.prototype.init;
-
-	extend('DatePicker', {
-		init : function(cfg) {
-			cfg.weekCalculator = getIsoWeek;
-			initDatePicker.call(this, cfg);
 		}
 	});
 

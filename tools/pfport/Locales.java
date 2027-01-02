@@ -10,13 +10,26 @@ import java.util.Locale;
 import java.util.function.Function;
 
 /**
- * Texts of PrimeFaces for our languages it has no file for: java tools/pfport/Locales.java &lt;folder with locale-no.js of the PrimeFaces jar&gt; &lt;output folder&gt;
+ * Texts of PrimeFaces for our languages it has no file for: java tools/pfport/Locales.java &lt;folder with locale-no.js and locale-de.js of the PrimeFaces jar&gt; &lt;output folder&gt;
  * The names of months and days are those of the JDK (Unicode CLDR), everything else stays English. Norwegian is a copy of "no".
+ * German is the file of PrimeFaces with our own texts for the date pickers.
  */
 public class Locales {
 
 	// the country decides on the first day of the week. kg is missing: CLDR has no names for it
 	private static final String[] LOCALES = { "ln-CD", "sw-TZ", "yo-NG", "ig-NG", "ff-SN", "ga-IE", "mt-MT", "mk-MK", "sq-AL", "eu-ES", "gl-ES", "cy-GB", "lb-LU" };
+
+	private static final String OWN_GERMAN_TEXTS = """
+
+			// our own texts, added by tools/pfport/Locales.java
+			jQuery.extend(true, PrimeFaces.locales.de, {
+				dayNamesShort : [ "Son", "Mon", "Die", "Mit", "Don", "Fre", "Sam" ],
+				dayNamesMin : [ "S", "M", "D", "M", "D", "F", "S" ],
+				weekHeader : "Woche",
+				today : "Aktuelles Datum",
+				now : "Akt. Uhrzeit"
+			});
+			""";
 
 	public static void main(String[] args) throws Exception {
 		Path output = Path.of(args[1]);
@@ -34,6 +47,7 @@ public class Locales {
 			Files.writeString(output.resolve("locale-" + locale.getLanguage() + ".js"), script);
 		}
 		Files.writeString(output.resolve("locale-nb.js"), Files.readString(Path.of(args[0], "locale-no.js")).replace("PrimeFaces.locales.no", "PrimeFaces.locales.nb"));
+		Files.writeString(output.resolve("locale-de.js"), Files.readString(Path.of(args[0], "locale-de.js")) + OWN_GERMAN_TEXTS);
 	}
 
 	private static String months(Function<Month, String> name) {

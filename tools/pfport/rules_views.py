@@ -97,6 +97,8 @@ def calendar(tag):
     if 'DateTimePattern' in (tag.get('pattern') or ''):
         tag.add('showTime', 'true')
         tag.add('showButtonBar', 'true')
+    if tag.get('showWeek') == '"true"':
+        tag.add('weekCalculator', 'getIsoWeek')
     if tag.get('navigator') == '"true"':
         tag.replace('navigator', 'monthNavigator')
         tag.add('yearNavigator', 'true')
