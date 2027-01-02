@@ -24,13 +24,13 @@ import org.phoenixctms.ctsms.vo.SignupInstanceOutVO;
 import org.phoenixctms.ctsms.web.jersey.index.ResourceIndex;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 
-import io.swagger.annotations.Api;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 /**
  * Signup instances: the settings a Signup web app lays over its settings.yml, by its signup instance name, as the signup
  * settings tab of the site module. Signup itself reads them with tools/signupsettings/{name}.
  */
-@Api(value = "shared")
+@Tag(name = "shared")
 @Path("/signupinstance")
 public final class SignupInstanceResource {
 

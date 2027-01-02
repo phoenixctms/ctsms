@@ -51,10 +51,10 @@ import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 
-@Api(value = "trial")
+@Tag(name = "trial")
 @Path("/trial")
 public class TrialResource extends ServiceResourceBase {
 
@@ -314,7 +314,7 @@ public class TrialResource extends ServiceResourceBase {
 	@GET
 	@Produces({ MediaType.APPLICATION_JSON })
 	@Path("list")
-	@ApiOperation(value = "list", hidden = true)
+	@Operation(hidden = true)
 	public TrialListIndex listIndex() throws Exception {
 		return LIST_INDEX;
 	}

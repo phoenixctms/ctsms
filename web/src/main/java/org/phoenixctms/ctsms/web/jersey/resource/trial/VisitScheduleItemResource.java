@@ -27,9 +27,9 @@ import org.phoenixctms.ctsms.web.jersey.resource.ResourceUtils;
 import org.phoenixctms.ctsms.web.jersey.resource.StringConverter;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 
-import io.swagger.annotations.Api;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
-@Api(value = "trial")
+@Tag(name = "trial")
 @Path("/visitscheduleitem")
 public class VisitScheduleItemResource {
 

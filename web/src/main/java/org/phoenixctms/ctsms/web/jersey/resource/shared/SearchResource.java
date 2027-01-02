@@ -56,11 +56,12 @@ import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiResponse;
-import io.swagger.annotations.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 
-@Api(value = "shared")
+@Tag(name = "shared")
 @Path("/search")
 public final class SearchResource {
 
@@ -395,7 +396,7 @@ public final class SearchResource {
 	@GET
 	@Produces({ TEXT_PLAIN_UTF8 })
 	@Path("{module}/facet")
-	@ApiResponses(@ApiResponse(code = 200, message = "successful operation", response = String.class))
+	@ApiResponse(responseCode = "200", description = "successful operation", content = @Content(schema = @Schema(implementation = String.class)))
 	public Response collectFacet(@PathParam("module") String module, @QueryParam("name") String name, @QueryParam("term") List<String> terms,
 			@QueryParam("json") boolean json)
 			throws AuthenticationException, AuthorisationException, ServiceException {

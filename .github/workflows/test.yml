@@ -177,7 +177,7 @@ jobs:
           sudo VERSION="$VERSION" JAVA_HOME="$JAVA_HOME" /home/runner/work/ctsms/ctsms/.github/workflows/setup_tomcat10.sh
       - name: Snapshot REST API swagger.json and index
         # Fetched on every run, so a broken spec shows up in PRs too; published only from master.
-        # Both describe the CI Tomcat, so drop its host/schemes and instance details, and make the index URLs relative.
+        # Both describe the CI Tomcat, so drop its address and instance details, and make the index URLs relative.
         run: |
           for i in $(seq 1 36); do
             if curl -fsS --max-time 60 -o "$RUNNER_TEMP/swagger-raw.json" http://localhost:8080/rest/swagger.json; then
@@ -185,8 +185,10 @@ jobs:
             fi
             sleep 5
           done
-          jq -e 'del(.host, .schemes) | select(.swagger and (.paths | length > 0) and .securityDefinitions.basicAuth and (.security | length > 0))' "$RUNNER_TEMP/swagger-raw.json" > "$RUNNER_TEMP/swagger.json"
-          echo "swagger.json: $(jq '.paths | length' "$RUNNER_TEMP/swagger.json") paths, version $(jq -r '.info.version' "$RUNNER_TEMP/swagger.json"), security $(jq -c '.securityDefinitions | keys' "$RUNNER_TEMP/swagger.json")"
+          jq -e '.servers = [{"url": "/rest"}]
+            | select((.openapi | startswith("3.")) and (.paths | length > 0) and .components.securitySchemes.basicAuth and (.security | length > 0))
+            | select([.paths[][].operationId] | length == (unique | length))' "$RUNNER_TEMP/swagger-raw.json" > "$RUNNER_TEMP/swagger.json"
+          echo "swagger.json: $(jq '.paths | length' "$RUNNER_TEMP/swagger.json") paths, version $(jq -r '.info.version' "$RUNNER_TEMP/swagger.json"), security $(jq -c '.components.securitySchemes | keys' "$RUNNER_TEMP/swagger.json")"
           curl -fsS --max-time 120 -o "$RUNNER_TEMP/index-raw.json" http://localhost:8080/rest/
           # the response wraps the index in {"index": ...} (IndexBase field), kept as the API returns it
           jq -e 'del(.index.instance, .index.jvm, .index.announcement)

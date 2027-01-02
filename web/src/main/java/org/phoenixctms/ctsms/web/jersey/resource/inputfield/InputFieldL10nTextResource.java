@@ -1,6 +1,6 @@
 package org.phoenixctms.ctsms.web.jersey.resource.inputfield;
 
-import io.swagger.annotations.Api;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
@@ -24,7 +24,7 @@ import org.phoenixctms.ctsms.web.util.WebUtil;
  * The input field localization texts (one .properties text per bundle and language), like the input field "Multi-language (L10n)" tab.
  * PUT takes the whole text with the version and text it was based on: changed keys are merged when somebody saved meanwhile.
  */
-@Api(value = "inputfield")
+@Tag(name = "inputfield")
 @Path("/inputfieldl10ntext")
 public class InputFieldL10nTextResource {
 

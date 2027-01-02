@@ -59,8 +59,6 @@ import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
 import com.google.gson.stream.JsonWriter;
 
-import io.swagger.models.Swagger;
-
 @Provider
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
@@ -389,9 +387,8 @@ public class GsonMessageBodyHandler implements MessageBodyReader<Object>, Messag
 
 	@Override
 	public boolean isWriteable(Class<?> type, Type genericType, Annotation[] annotations, MediaType mediaType) {
-		// a json file to download is no object either, and the swagger.json is for SwaggerSerializers: both providers fit, and the order
-		// in which Jersey finds them differs from start to start
-		return !InputStream.class.isAssignableFrom(type) && !Swagger.class.isAssignableFrom(type);
+		// a json file to download is no object either
+		return !InputStream.class.isAssignableFrom(type);
 	}
 
 	@Override

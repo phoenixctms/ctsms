@@ -34,9 +34,9 @@ import org.phoenixctms.ctsms.web.util.WebUtil;
 
 import org.glassfish.jersey.media.multipart.FormDataMultiPart;
 
-import io.swagger.annotations.Api;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
-@Api(value = "trial")
+@Tag(name = "trial")
 @Path("/probandlistentrytagvalue")
 public class ProbandListEntryTagValuesResource {
 

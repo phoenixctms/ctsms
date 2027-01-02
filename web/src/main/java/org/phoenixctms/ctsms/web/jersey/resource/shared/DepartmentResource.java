@@ -32,12 +32,12 @@ import org.phoenixctms.ctsms.web.jersey.wrapper.AddDepartmentWrapper;
 import org.phoenixctms.ctsms.web.jersey.wrapper.ChangeDepartmentPasswordWrapper;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 
-import io.swagger.annotations.Api;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 /**
  * Sites (departments): add, update, the site password and the files, as the site main, password and files tabs.
  */
-@Api(value = "shared")
+@Tag(name = "shared")
 @Path("/department")
 public final class DepartmentResource {
 

@@ -77,6 +77,9 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 
+import io.swagger.v3.oas.annotations.Hidden;
+
+@Hidden
 @Path("/")
 public final class IndexResource {
 
