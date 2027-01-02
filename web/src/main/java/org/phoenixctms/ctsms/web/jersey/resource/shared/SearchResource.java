@@ -396,7 +396,7 @@ public final class SearchResource {
 	@GET
 	@Produces({ TEXT_PLAIN_UTF8 })
 	@Path("{module}/facet")
-	@ApiResponse(responseCode = "200", description = "successful operation", content = @Content(schema = @Schema(implementation = String.class)))
+	@ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = String.class)))
 	public Response collectFacet(@PathParam("module") String module, @QueryParam("name") String name, @QueryParam("term") List<String> terms,
 			@QueryParam("json") boolean json)
 			throws AuthenticationException, AuthorisationException, ServiceException {

@@ -4,6 +4,7 @@ import java.io.InputStream;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Method;
 import java.lang.reflect.Type;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
@@ -11,6 +12,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.Path;
@@ -34,8 +37,12 @@ import io.swagger.v3.oas.models.ExternalDocumentation;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.PathItem;
+import io.swagger.v3.oas.models.media.ArraySchema;
 import io.swagger.v3.oas.models.media.BinarySchema;
+import io.swagger.v3.oas.models.media.ByteArraySchema;
+import io.swagger.v3.oas.models.media.IntegerSchema;
 import io.swagger.v3.oas.models.media.ObjectSchema;
+import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.media.StringSchema;
 import io.swagger.v3.oas.models.parameters.Parameter;
 import io.swagger.v3.oas.models.parameters.RequestBody;
@@ -43,6 +50,7 @@ import io.swagger.v3.oas.models.responses.ApiResponse;
 import io.swagger.v3.oas.models.responses.ApiResponses;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.servers.Server;
+import io.swagger.v3.oas.models.tags.Tag;
 
 /**
  * Reads the resource classes into the document of the REST API (swagger.json).
@@ -60,6 +68,9 @@ public class RestApiReader extends Reader {
 	private static final String MULTIPART_OPERATION_ID_SUFFIX = "Multipart";
 	private static final String PATH_DELIMITER = "/";
 	private static final String NO_CONTENT = "204";
+	private static final String SUCCESSFUL_OPERATION = "successful operation";
+	// the preference of the server in @Produces is no part of the type
+	private static final Pattern SERVER_QUALITY_REGEXP = Pattern.compile(";\\s*qs=[^;]*");
 	// in the order they are read, which is by class and method name
 	private final Map<Method, Operation> operations = new LinkedHashMap<Method, Operation>();
 
@@ -92,7 +103,22 @@ public class RestApiReader extends Reader {
 				separateOperations(result, methods);
 			}
 		}
+		// the groups of the operations
+		result.setTags(operations.values().stream().flatMap(operation -> operation.getTags().stream()).distinct().sorted().map(name -> new Tag().name(name))
+				.collect(Collectors.toList()));
+		result.getComponents().getSchemas().values().forEach(RestApiReader::setByteArrays);
 		return result;
+	}
+
+	/**
+	 * Swagger takes a byte[] for a base64 string, but Gson reads and writes it as an array of numbers (see GsonMessageBodyHandler).
+	 */
+	private static void setByteArrays(Schema<?> model) {
+		if (model.getProperties() != null) {
+			model.getProperties().replaceAll((name, property) -> property instanceof ByteArraySchema
+					? new ArraySchema().items(new IntegerSchema().minimum(BigDecimal.valueOf(Byte.MIN_VALUE)).maximum(BigDecimal.valueOf(Byte.MAX_VALUE)))
+					: property);
+		}
 	}
 
 	/**
@@ -120,7 +146,7 @@ public class RestApiReader extends Reader {
 		for (Map.Entry<String, ApiResponse> otherResponse : otherResponses.entrySet()) {
 			ApiResponse response = responses.putIfAbsent(otherResponse.getKey(), otherResponse.getValue());
 			if (response != null) {
-				otherResponse.getValue().getContent().forEach(response.getContent()::putIfAbsent);
+				otherResponse.getValue().getContent().forEach((mediaType, content) -> response.getContent().putIfAbsent(SERVER_QUALITY_REGEXP.matcher(mediaType).replaceFirst(""), content));
 			}
 		}
 	}
@@ -133,8 +159,9 @@ public class RestApiReader extends Reader {
 		Operation result = super.parseMethod(method, globalParameters, methodProduces, classProduces, methodConsumes, classConsumes, classSecurityRequirements,
 				classExternalDocs, classTags, classServers, isSubresource, parentRequestBody, parentResponses, jsonViewAnnotation, classResponses, annotatedMethod);
 		if (void.class.equals(method.getReturnType())) {
-			result.setResponses(new ApiResponses().addApiResponse(NO_CONTENT, new ApiResponse().description(DEFAULT_DESCRIPTION)));
+			result.setResponses(new ApiResponses().addApiResponse(NO_CONTENT, new ApiResponse()));
 		}
+		result.getResponses().values().forEach(response -> response.setDescription(SUCCESSFUL_OPERATION));
 		operations.put(method, result);
 		return result;
 	}
