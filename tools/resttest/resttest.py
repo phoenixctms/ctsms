@@ -35,7 +35,9 @@ def main():
     entities = json.load(open(o.entities, encoding='utf-8'))
     servers = [Server(label, url, o.user, o.password, entities) for label, url in (('reference', o.reference), ('tested', o.tested))]
     failed = []
+    run = time.strftime('%H%M%S')  # in names that have to be unique, so a run can follow another one
     for s in servers:
+        s.run = run
         s.department_password = o.department_password
         s.login()
     # the operations come from the document of the tested server, for both

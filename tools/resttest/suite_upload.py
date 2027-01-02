@@ -79,13 +79,13 @@ def forms(s):
 
     def field_new():
         count[0] += 1
-        return dict(input_in, name='rest field %d' % count[0])
+        return dict(input_in, name='rest field %s-%d' % (s.run, count[0]))
 
-    field_id = s.send('POST', '/inputfield', multipart([part('json', json.dumps(dict(input_in, name='rest field')).encode()), part('data', png(), quoted('first.png'), 'image/png')]),
+    field_id = s.send('POST', '/inputfield', multipart([part('json', json.dumps(dict(input_in, name='rest field ' + s.run)).encode()), part('data', png(), quoted('first.png'), 'image/png')]),
                       content_type()).json()['id']
 
     def field_update():
-        return dict(input_in, name='rest field', id=field_id, version=s.peek('/inputfield/%d' % field_id)['version'])
+        return dict(input_in, name='rest field ' + s.run, id=field_id, version=s.peek('/inputfield/%d' % field_id)['version'])
 
     job_type = next(t for t in s.peek('/selectionset/trialjobtypes?trialId=%d&trialJobTypeId=' % trial) if t['inputFile'])
     job_in = {'typeId': job_type['id'], 'trialId': trial, 'emailRecipients': None}
@@ -102,7 +102,7 @@ def forms(s):
 
     # an attribute of the proband list with a file field; the test data has none
     tag = to_in(s.peek('/probandlistentrytag/%d' % e['tag0']), doc['components']['schemas']['ProbandListEntryTagInVO']['properties'], drop=('id', 'version'))
-    tag.update(fieldId=e['field_file'], position=90, ref='rest_file', externalId=None, jsVariableName=None, jsValueExpression=None, jsOutputExpression=None, title='rest', comment=None, stratification=False,
+    tag.update(fieldId=e['field_file'], position=90, ref='rest_' + s.run, externalId=None, jsVariableName=None, jsValueExpression=None, jsOutputExpression=None, title='rest', comment=None, stratification=False,
                randomize=False)
     a = s.send('POST', '/probandlistentrytag', json.dumps(tag).encode(), {'Content-Type': 'application/json'})
     if not a.ok:
