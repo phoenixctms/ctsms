@@ -11,6 +11,8 @@ import jakarta.faces.component.NamingContainer;
 import jakarta.faces.component.UIComponent;
 import jakarta.faces.component.UINamingContainer;
 import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ComponentSystemEvent;
+import jakarta.faces.event.PostRestoreStateEvent;
 
 import org.phoenixctms.ctsms.web.model.LazyDataModel;
 import org.phoenixctms.ctsms.web.util.WebUtil;
@@ -48,6 +50,18 @@ public class DataTable extends org.primefaces.component.datatable.DataTable {
 			}
 		}
 		return columns;
+	}
+
+	/**
+	 * The selected row is the one of the bean, or the one sent with this request. The row keys kept from the last response are dropped: they
+	 * would be set as the selection while rendering, and replace a record the bean has just added or loaded with the one selected before.
+	 */
+	@Override
+	public void processEvent(ComponentSystemEvent event) {
+		super.processEvent(event);
+		if (event instanceof PostRestoreStateEvent && event.getComponent() == this) {
+			setSelectedRowKeys(null);
+		}
 	}
 
 	/**
