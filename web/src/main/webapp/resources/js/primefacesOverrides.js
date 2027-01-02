@@ -158,6 +158,7 @@ function ctsmsScheduleExtender(widget, weekOnClick, dateOnClick, monthOnClick) {
 	// The cursor stays in the field when it opens its calendar, so that a date can be typed after a click. Arrow down goes to the calendar.
 	// It is open only after a transition: if the field was left meanwhile, it closes instead of taking the focus from the next field.
 	var focusCalendar = component.DatePicker.prototype.focusOverlay;
+	var stepMinute = component.DatePicker.prototype.stepMinute;
 	extend('DatePicker', {
 		focusOverlay : function() {
 			if (this.input[0] === document.activeElement) {
@@ -167,7 +168,15 @@ function ctsmsScheduleExtender(widget, weekOnClick, dateOnClick, monthOnClick) {
 			} else {
 				this.hideOverlay(true); // with an argument the field does not get the focus back
 			}
+		},
+		// the interval is for the arrows, a typed time (12:01) was changed to the next multiple (12:05)
+		stepMinute : function(minute, step) {
+			return step ? stepMinute.call(this, minute, step) : minute;
 		}
+	});
+	// an open calendar swallowed the keys typed in its field
+	after('DatePicker', 'bindDocumentClickListener', function() {
+		PrimeFaces.utils.enableTabbing(undefined, this.id + '_panel');
 	});
 	after('DatePicker', 'onInputKeyDown', function(event) {
 		if (event.key === 'ArrowDown' && this.isPanelVisible()) {
