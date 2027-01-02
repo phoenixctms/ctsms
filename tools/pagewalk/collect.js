@@ -167,8 +167,8 @@ window.pagewalk = (function () {
 			return ['next', 'month', 'agendaDay', 'today'].map(function (b) { return [b, all(A.calendarButton(b)).filter(visible)[0]]; }).filter(function (x) { return x[1]; });
 		},
 		event: function () {
-			// the first one that no other covers
-			return all('.fc-event').filter(visible).filter(function (e) {
+			// where it shows its time: the middle can be covered by another one
+			return all('.fc-event .fc-event-time').filter(visible).filter(function (e) {
 				var r = e.getBoundingClientRect();
 				return e.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
 			}).slice(0, 1).map(function (e) { return ['first', e]; });

@@ -22,6 +22,8 @@ import views as views_module
 
 ID = re.compile(r'\d{5,}')
 WORD = re.compile(r'\S+')
+SPACE = re.compile(r'\s+')
+ADDRESS = re.compile(r'https?://\d+\.\d+\.\d+\.\d+')
 
 
 def load(folder):
@@ -30,8 +32,8 @@ def load(folder):
         run = json.load(f)
     with open(os.path.join(folder, 'steps.jsonl'), encoding='utf-8') as f:
         for line in f:
-            # pages show links with their own address, which depends on the VM
-            s = json.loads(line.replace(run['url'], '<url>'))
+            # pages show links with their own address, and the test data has the one of the VM it was made on
+            s = json.loads(ADDRESS.sub('<url>', line.replace(run['url'], '<url>')))
             if 'Search.xhtml' in s['view'] or s['step'].startswith('user/user walk_user'):
                 # counts the logins and searches of the walk itself, which two lanes do at the same time
                 s['text'] = [re.sub(r'^Journal \(\d+\)$', 'Journal', t) for t in s['text']]
@@ -59,6 +61,10 @@ def difference(a, b):
     """(gone, new) lines of two lists, in any order; ([], []) if only the division of the same words into elements differs"""
     ca, cb = collections.Counter(a), collections.Counter(b)
     gone, new = ca - cb, cb - ca
+    # the code editors divide their text within words to colour it, and place the line numbers differently
+    ta, tb = (SPACE.sub('', ''.join(x)) for x in (a, b))
+    if sorted(ta) == sorted(tb) and all(SPACE.sub('', x) in tb for x in gone) and all(SPACE.sub('', x) in ta for x in new):
+        return [], []
     if collections.Counter(WORD.findall(' '.join(gone.elements()))) == collections.Counter(WORD.findall(' '.join(new.elements()))):
         return [], []
     order = lambda lines, c: [x for x in dict.fromkeys(lines) if x in c]
