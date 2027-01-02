@@ -56,6 +56,13 @@ window.pagewalkAdapter = (function () {
 			if (jq && jq.active) {
 				return 'request of jQuery';
 			}
+			// 17: the transition of a menu starts a frame after its class is set; a timeline is hidden until its first drawing
+			if ([].some.call(document.querySelectorAll('.p-connected-overlay-enter,.p-connected-overlay-enter-active,.p-connected-overlay-exit,.p-connected-overlay-exit-active'), function (e) { return e.checkVisibility(); })) {
+				return 'menu that opens or closes';
+			}
+			if ([].some.call(document.querySelectorAll('.vis-timeline'), function (e) { return e.style.visibility === 'hidden' && e.parentElement.checkVisibility({ visibilityProperty: true }); })) {
+				return 'timeline that is not drawn yet';
+			}
 			var animated = jq ? jq.timers.map(function (t) { return t.elem; }) : [];
 			document.getAnimations().forEach(function (a) {
 				if (a.playState === 'running' && a.effect && a.effect.getComputedTiming().endTime !== Infinity) {
