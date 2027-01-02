@@ -219,7 +219,10 @@ def cases(s, f):
         a = send('text of all kinds', [lambda: js(**{f.text: TEXT}), data(small)], small)
         s.fact(f.name + ': text of all kinds kept', a.ok and a.json().get(f.text) == TEXT)
         send('text of all kinds, json with charset', [lambda: js(**{f.text: TEXT}).replace(b'\r\n\r\n', b'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n', 1), data(small)], small)
-        send('text of all kinds, json as text/plain in latin-1',
+        latin = send('text, json in latin-1',
+                     [lambda: js(**{f.text: '\u00dcber'}).replace(b'\r\n\r\n', b'\r\nContent-Type: application/json; charset=ISO-8859-1\r\n\r\n', 1).replace('\u00dcber'.encode('utf-8'), b'\xdcber'), data(small)], small)
+        s.fact(f.name + ': text in latin-1 kept', latin.ok and latin.json().get(f.text) == '\u00dcber')
+        send('text, json in UTF-8 that is declared as text/plain in latin-1',
              [lambda: js(**{f.text: '\u00dcber'}).replace(b'\r\n\r\n', b'\r\nContent-Type: text/plain; charset=ISO-8859-1\r\n\r\n', 1), data(small)], small)
     send('file before json', [data(small), js], small)
     send('json with a file name', [lambda: js().replace(b'name="json"', b'name="json"; filename="blob"', 1), data(small)], small)

@@ -16,11 +16,11 @@ def theme(name, where, a, b):
 
 def no_content_type(name, where, a, b):
     # which of the two methods of a path, for JSON and for multipart, is named in the 415: in no defined order
-    return 'no content type' in name and where == 'body.message' and a.startswith(READER) and b.startswith(READER)
+    return 'no content type' in name and where == 'body.message' and isinstance(a, str) and isinstance(b, str) and a.startswith(READER) and b.startswith(READER)
 
 
 def swagger_method(name, where, a, b):
-    return 'application.wadl' in name and [str(x).count(y) for x, y in ((a, 'getListing'), (b, 'getDocument'))] == [1, 1]
+    return 'application.wadl' in name and str(a).count('getListing') == 1 and str(a).replace('getListing', 'getDocument') == str(b)
 
 
 READER = 'org.glassfish.jersey.message.internal.MessageBodyProviderNotFoundException: MessageBodyReader not found for media type=application/octet-stream, '
@@ -32,5 +32,5 @@ RULES = [
     ('the method that answers /swagger.json has another name in the WADL', swagger_method),
     ('a file of the web application has the time of its build', lambda name, where, a, b: name == 'error: path /..' and where in ('header last-modified', 'header etag')),
     ('suite hosts: the time the password was set by the suite auth', lambda name, where, a, b: name.startswith('hosts ') and '/tools/logon' in name and where == 'body.timestamp'),
-    ('a random password', lambda name, where, a, b: name == 'GET /tools/newpassword' and where == 'body.password' and len(a) == len(b)),
+    ('a random password', lambda name, where, a, b: name == 'GET /tools/newpassword' and where == 'body.password' and isinstance(a, str) and isinstance(b, str) and len(a) == len(b)),
 ]

@@ -86,8 +86,10 @@ class Server:
             headers.insert(0, ('Host', HOST))
         names = {k.lower() for k, _ in headers}
         chunked = body is not None and not isinstance(body, bytes)
+        # a call that changes something is never sent twice: a new connection for it, as an idle one may be closed already
+        again = method in ('GET', 'HEAD', 'OPTIONS')
         for attempt in (0, 1):
-            c = self.connection(attempt > 0)
+            c = self.connection(attempt > 0 or not again)
             try:
                 c.putrequest(method, self.prefix + path, skip_host=True, skip_accept_encoding=True)
                 for k, v in headers:
@@ -97,12 +99,15 @@ class Server:
                 elif 'content-length' not in names and (body is not None or method in ('POST', 'PUT', 'PATCH')):
                     c.putheader('Content-Length', str(len(body or b'')))
                 c.endheaders()
-                if chunked:
-                    for part in body:
-                        c.send(b'%x\r\n' % len(part) + part + b'\r\n')
-                    c.send(b'0\r\n\r\n')
-                elif body:
-                    c.send(body)
+                try:
+                    if chunked:
+                        for part in body:
+                            c.send(b'%x\r\n' % len(part) + part + b'\r\n')
+                        c.send(b'0\r\n\r\n')
+                    elif body:
+                        c.send(body)
+                except ConnectionError:
+                    pass  # the server does not want the rest of the body, its answer may be there already
                 r = c.getresponse()
                 data = r.read()
                 if r.will_close:
@@ -110,9 +115,9 @@ class Server:
                     self.local.connection = None
                 return Answer(r.status, r.getheaders(), data, '%s %s' % (method, path))
             except (http.client.RemoteDisconnected, ConnectionError, ssl.SSLError):
-                # the server has closed the idle connection, or answers before it has read a body it refuses
+                # the server has closed the idle connection
                 self.local.connection = None
-                if attempt or chunked:
+                if attempt or not again:
                     raise
             except Exception:
                 # half a request was written

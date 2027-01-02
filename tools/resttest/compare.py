@@ -223,11 +223,19 @@ def pdf_page(stream, normalizer):
     return re.sub(rb'\(((?:\\.|[^\\)])*)\) ?Tj', text, stream, flags=re.S).decode('utf-8', 'replace')
 
 
+def of_font(dictionary, stream):
+    """an embedded font, its maps of characters and glyphs, or the tables of the document with the positions of all that: not a
+    picture and not a drawing (these have no binary content without being a picture)"""
+    if re.search(rb'/Subtype\s*/(Image|Form)', dictionary):
+        return False
+    return bool(re.search(rb'/Length1|/Type\s*/(XRef|ObjStm)', dictionary)) or 'begincmap' in stream or '\0' in stream
+
+
 def compare_pdf(a, b, na, nb, pairs):
     sa, sb = pdf_streams(a), pdf_streams(b)
     if len(sa) != len(sb):
         return [('pdf', '%d streams' % len(sa), '%d streams' % len(sb))]
-    result, others, printed = [], [], False
+    result, fonts, printed = [], [], False
     for i, ((da, x), (db, y)) in enumerate(zip(sa, sb)):
         if x == y:
             continue
@@ -241,12 +249,12 @@ def compare_pdf(a, b, na, nb, pairs):
             x, y = na.text(x.decode('latin-1')), nb.text(y.decode('latin-1'))
             if pairs.same(x, y):
                 continue
-            others.append((where, short(x), short(y)))
+            (fonts if of_font(da, x) else result).append((where, short(x), short(y)))
             continue
         lines = [l for l in difflib.unified_diff(x.splitlines(), y.splitlines(), lineterm='', n=0) if l[:1] in '+-' and l[:3] not in ('+++', '---')]
         result.append((where, short('\n'.join(l[1:] for l in lines if l[0] == '-')), short('\n'.join(l[1:] for l in lines if l[0] == '+'))))
-    # another time has other digits, so other glyphs are in the embedded fonts
-    return result + ([] if printed else others)
+    # another time has other digits, so other glyphs are in the embedded fonts, and their sizes are in the tables
+    return result + ([] if printed else fonts)
 
 
 def wadl(text):
@@ -269,13 +277,14 @@ def compare(servers, intended):
         found.setdefault(rule, []).append((name, request, where, x, y))
 
     for name in list(a.answers) + [n for n in b.answers if n not in a.answers]:
-        if 'swagger' in name:
-            continue  # its operations are compared as a fact
         x, y = a.answers.get(name), b.answers.get(name)
         if x is None or y is None:
             add(name, (x or y).request, 'call', 'sent' if x else 'not sent', 'sent' if y else 'not sent')
             continue
+        document = 'swagger' in name and x.ok and y.ok  # another format, its operations are compared as a fact
         for where, v, w in compare_call(name, x, y, na, nb, servers, pairs):
+            if document and (where.startswith('body') or where == 'header content-length'):
+                continue
             add(name, x.request, where, v, w)
     for name in sorted(set(a.facts) | set(b.facts)):
         x, y = a.facts.get(name), b.facts.get(name)

@@ -6,12 +6,14 @@ from suite_auth import user_name
 
 def run(s, doc):
     e = s.entities
-    paths = {'trial': '/trial/%d' % e['trial'], 'index': '/', 'swagger': '/swagger.json', 'unknown path': '/nonsense', 'calendar': '/dutyrosterturn/ics', 'public file': '/tools/file/%d' % first_file(s), 'password policy': '/tools/passwordpolicy',
+    paths = {'trial': '/trial/%d' % e['trial'], 'index': '/', 'swagger': '/swagger.json', 'unknown path': '/nonsense', 'calendar': '/dutyrosterturn/ics', 'public file': '/tools/file/%d' % s.public_file, 'password policy': '/tools/passwordpolicy',
              'announcement': '/tools/announcement'}
     for user in ('password plain', 'lockeduntrusted', '2fa', 'expires', 'expired'):
         auth = basic(user_name(s, user), 'secret1234')
         for name, p in paths.items():
-            s.get('hosts %s: %s, user %s' % (s.label_of_run, name, user), p, auth=auth)
+            a = s.get('hosts %s: %s, user %s' % (s.label_of_run, name, user), p, auth=auth)
+            if name == 'public file':
+                s.fact('hosts %s: there is a public file, user %s' % (s.label_of_run, user), a.status != 404)
         for p in ('/tools/logon', '/tools/logon?jwt=true', '/tools/login'):
             a = s.call('hosts %s: POST %s, user %s' % (s.label_of_run, p, user), 'POST', p, auth=auth)
             if a.ok and p.endswith('login'):
@@ -21,7 +23,3 @@ def run(s, doc):
         s.get('hosts %s: %s, no login' % (s.label_of_run, name), p, auth=False)
         s.call('hosts %s: OPTIONS %s' % (s.label_of_run, name), 'OPTIONS', p, auth=False)
         s.get('hosts %s: %s, X-Forwarded-For' % (s.label_of_run, name), p, {'X-Forwarded-For': '127.0.0.1'}, auth=False)
-
-
-def first_file(s):
-    return 600707

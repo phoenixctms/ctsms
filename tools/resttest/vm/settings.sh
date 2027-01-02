@@ -19,5 +19,5 @@ if [ "$1" != off ]; then
 	[ ${#web[@]} = 0 ] || add $WEB "${web[@]}"
 fi
 [ "$1" = off ] || (cd / && sudo -u postgres psql -q -v ON_ERROR_STOP=1 -d ctsms -c "update job_type set daily = true where name_l10n_key in ('import_ecrfs', 'export_ecrfs')")
-curl -s -o /dev/null -w 'cache cleared: %{http_code}\n' -X POST http://127.0.0.1:8080/rest/tools/clearhibernatecache
-curl -s -o /dev/null -w 'settings read again: %{http_code}\n' -X POST http://127.0.0.1:8080/rest/tools/clearresourcebundlecache
+curl -sS --fail -o /dev/null -w 'cache cleared: %{http_code}\n' -X POST http://127.0.0.1:8080/rest/tools/clearhibernatecache
+curl -sS --fail -o /dev/null -w 'settings read again: %{http_code}\n' -X POST http://127.0.0.1:8080/rest/tools/clearresourcebundlecache

@@ -33,6 +33,7 @@ def main():
     p.add_argument('--doc', help='file with an OpenAPI 3 document, if the tested server has none (default: its swagger.json)')
     p.add_argument('--run', help='for the suite hosts: the run of the suite auth that made the users (printed at its end)')
     p.add_argument('--label', default='default', help='for the suite hosts: name of the settings in the report')
+    p.add_argument('--public-file', type=int, default=600707, help='for the suite hosts: id of a public file in the data of the page walk (default: %(default)s)')
     p.add_argument('--only', help='send the calls to one server only, to try a suite: reference or tested')
     p.add_argument('--save', help='with --only: keep the answers in this file, for --answers')
     p.add_argument('--answers', help='the answers of the reference from this file instead of calls to it, e.g. to test two builds on one server')
@@ -41,6 +42,8 @@ def main():
     p.add_argument('--department-password', default='walk-department')
     p.add_argument('--entities', default=os.path.join(HERE, '..', 'pagewalk', 'data', 'entities.json'))
     o = p.parse_args()
+    for f in (o.out, o.save and os.path.dirname(o.save)):
+        os.makedirs(f or '.', exist_ok=True)
     entities = json.load(open(o.entities, encoding='utf-8'))
     servers = [Server(label, url, o.user, o.password, entities) for label, url in (('reference', o.reference), ('tested', o.tested))]
     failed = []
@@ -56,11 +59,11 @@ def main():
         run = saved['run']  # the same names on both
     for s in called:
         s.run, s.label_of_run = o.run or run, o.label
-        s.department_password = o.department_password
+        s.department_password, s.public_file = o.department_password, o.public_file
         if o.suites != 'hosts':  # may be refused for all
             s.login()
     # the operations come from the document of the tested server, for both
-    doc = json.load(open(o.doc, encoding='utf-8')) if o.doc else json.loads(servers[1].send('GET', '/swagger.json').body)
+    doc = None if o.suites == 'hosts' else json.load(open(o.doc, encoding='utf-8')) if o.doc else json.loads(servers[1].send('GET', '/swagger.json').body)
 
     def suites(s):
         try:
@@ -91,9 +94,11 @@ def main():
 
 
 def failures(servers):
-    """the checks that fail on one server only, and those that fail on both"""
+    """the calls without an answer and the checks that fail on one server only, and the checks that fail on both"""
     a, b = ({n for n, v in s.facts.items() if v is False} for s in servers)
-    return [(s.label, n) for s, x in zip(servers, (a - b, b - a)) for n in sorted(x)], sorted(a & b)
+    # a call without an answer compares nothing, also if it is so on both
+    lost = [(s.label, n + ': no answer, ' + x.body.decode()) for s in dict.fromkeys(servers) for n, x in s.answers.items() if not x.status]
+    return lost + [(s.label, n) for s, x in zip(servers, (a - b, b - a)) for n in sorted(x)], sorted(a & b)
 
 
 def write(out, servers, found, failed):

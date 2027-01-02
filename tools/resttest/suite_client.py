@@ -27,8 +27,10 @@ def run(s, doc):
         end = time.time() + TIMEOUT
         while True:
             j = s.peek('/job/%d' % i)
-            if j['status']['jobStatus'] in ('OK', 'FAILED') or time.time() > end:
+            if j['status']['jobStatus'] in ('OK', 'FAILED'):
                 break
+            if time.time() > end:
+                raise TimeoutError('job %s still runs after %d s' % (kind, TIMEOUT))
             time.sleep(2)
         s.fact('client: status of job ' + kind, j['status']['jobStatus'])
         s.fact('client: job %s is done' % kind, j['status']['jobStatus'] == 'OK')
