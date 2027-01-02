@@ -54,6 +54,24 @@ PrimeFaces.components = new Proxy(PrimeFaces.components, {
 	});
 })();
 
+// An upload sends the whole form, as a multipart request. Tomcat takes 50 parts (maxPartCount of the connector) and drops all parameters
+// if there are more, so nothing happened in the forms of eCRFs and inquiries. Only the processed components are sent, like in the other requests.
+jQuery.ajaxPrefilter(function(options) {
+	var data = options.data;
+	if (!(data instanceof FormData) || !data.has('jakarta.faces.partial.execute')) {
+		return;
+	}
+	var processed = data.get('jakarta.faces.partial.execute').split(' ');
+	Array.from(new Set(data.keys())).forEach(function(name) {
+		var needed = name.indexOf('jakarta.faces.') == 0 || document.getElementById(name) instanceof HTMLFormElement || processed.some(function(id) {
+			return name == id || name.indexOf(id + '_') == 0 || name.indexOf(id + ':') == 0;
+		});
+		if (!needed) {
+			data.delete(name);
+		}
+	});
+});
+
 // The select in the filter facet of a column: p:column has no filterOptions any more.
 function filterDataTable(element) {
 	var id = jQuery(element).closest('.p-datatable').attr('id');

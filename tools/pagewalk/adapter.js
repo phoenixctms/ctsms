@@ -81,8 +81,10 @@ window.pagewalkAdapter = (function () {
 		sortable: function () { return s('th%sortable-column'); },
 		columnFilter: function () { return s('th input%column-filter, th %column-filter input'); },
 		nextPage: function () { return s('%paginator-next:not(%state-disabled)'); },
-		// controls within a component: rows per page, filter of a column, hidden value of an autocomplete; in 17 with generated ids
-		inner: function (e) { return /_rppDD|_jtp/.test(e.id + ' ' + e.name) || /[_:]filter$|_hinput$/.test(e.id); },
+		// controls within a component: rows per page, filter of a column, hidden value of an autocomplete, radio buttons behind a button group; in 17 with generated ids
+		inner: function (e) { return /_rppDD|_jtp/.test(e.id + ' ' + e.name) || /[_:]filter$|_hinput$/.test(e.id) || !!e.closest(s('%selectonebutton')); },
+		// marks the found part of a suggestion
+		found: function () { return s('%autocomplete-query'); },
 		calendarButton: function (name) { return '.fc-button-' + generation().calendarButtons[name] + ', .fc-' + generation().calendarButtons[name] + '-button'; },
 		rowSelected: function () { return s('%state-highlight, [aria-selected="true"]'); },
 		rowToggler: function () { return generation().rowToggler; },

@@ -15,7 +15,7 @@ window.pagewalk = (function () {
 	}
 
 	function texts(root) {
-		var noise = A.noise(), result = [];
+		var noise = A.noise(), found = A.found(), result = [];
 		(function walk(node) {
 			for (var c = node.firstChild; c; c = c.nextSibling) {
 				if (c.nodeType === 3) {
@@ -25,7 +25,11 @@ window.pagewalk = (function () {
 					}
 				} else if (c.nodeType === 1 && !/^(SCRIPT|STYLE|NOSCRIPT|SELECT|TEXTAREA|OPTION)$/.test(c.tagName) && c.id !== 'session_timer' && !c.matches(noise)
 						&& c.checkVisibility({ visibilityProperty: true, opacityProperty: true })) {
-					walk(c);
+					if (Array.prototype.some.call(c.children, function (e) { return e.matches(found); })) {
+						result.push(clean(c.textContent));
+					} else {
+						walk(c);
+					}
 				}
 			}
 		})(root);

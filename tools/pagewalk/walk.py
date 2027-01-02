@@ -123,7 +123,7 @@ class Run:
             if not first <= t - datetime.timedelta(days=days) <= last:
                 return m.group()
             return '<now%+dd>' % days if days else '<now>'
-        text = STAMP.sub(f, text)
+        text = STAMP.sub(f, re.sub(r'^Logout in [\d:]+ - ', '', text))
         return NUMBER.sub(lambda m: '<new id>' if 0 < int(m.group()) - self.last_id < 100000 else m.group(), text) if self.last_id else text
 
     def record(self, step):

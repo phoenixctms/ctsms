@@ -26,12 +26,17 @@ WORD = re.compile(r'\S+')
 
 def load(folder):
     steps = collections.OrderedDict()
+    with open(os.path.join(folder, 'run.json')) as f:
+        run = json.load(f)
     with open(os.path.join(folder, 'steps.jsonl'), encoding='utf-8') as f:
         for line in f:
-            s = json.loads(line)
+            # pages show links with their own address, which depends on the VM
+            s = json.loads(line.replace(run['url'], '<url>'))
+            if 'Search.xhtml' in s['view']:
+                # counts the searches of the user, which two lanes do at the same time
+                s['text'] = [re.sub(r'^Journal \(\d+\)$', 'Journal', t) for t in s['text']]
             steps[s['step']] = s
-    with open(os.path.join(folder, 'run.json')) as f:
-        return steps, json.load(f)
+    return steps, run
 
 
 def errors(step):
