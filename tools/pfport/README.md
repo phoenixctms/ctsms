@@ -60,6 +60,7 @@ pickers at the end). Run it again with a new version of PrimeFaces. kg has no na
 | progress bar: nothing at 0, text over the whole bar | `primefacesOverrides.js`, `default.css` |
 | titles and values (`getTitle`, `setTabTitle`, `getValue`, `setValue`, ...), password strength, highlighted blanks, row count after a filter | `primefacesOverrides.js` |
 | filter keeps the page if no value changed | `component/datatable` |
+| the selected row goes to the bean when the model is updated, not when the request is decoded or the table rendered | `component/datatable/SelectionFeature` |
 | CSRF token | `CsrfFormRenderer` |
 | `clearSelection`, effects wrapper of menus, widgets in hidden containers, single change event of button selections, double events after an update, left-over tooltips, labels of checkbox menus and of the section filter, growl, position of menu and split buttons, clicks in nested tables, keys of select menus, upload, autocomplete | done by PrimeFaces 17 |
 | charts (`LineChart`, `DonutChart`) | `model.chart` with Chart.js |
