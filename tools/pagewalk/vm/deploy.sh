@@ -1,7 +1,7 @@
 #!/bin/bash
 # Deploys the war of a built source tree (mvn install -DskipTests) to the Tomcat of this VM: vm/deploy.sh
 # Run on the VM, in the source tree that is to be walked. Needs sudo. MIGRATE: migrate.sh of the jakarta conversion tool.
-# From stage 6 on (web is jakarta source) the war is deployed as it is: MIGRATE=none
+# MIGRATE=none: the war is jakarta already (PrimeFaces 17) and is deployed as it is.
 set -e
 . "$(dirname "$0")/sudo.sh"
 cd "$(dirname "$0")/../../.."

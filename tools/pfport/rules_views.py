@@ -277,6 +277,8 @@ def timeline_events(text, report):
 
 
 SIMPLE = [
+    # the EL of Tomcat 10 leaves \\ in a text with expressions as it is, the selector threw and blocked all later requests
+    ('views: quotes in selectors', r"\\\\'", "'"),
     ('views: style sheet of a CodeMirror mode dropped (gone)', r'[ \t]*<h:outputStylesheet\s+name="codemirror/mode/[^>]*/>\r?\n', ''),
     ('views: PrimeFaces.widget -> PrimeFaces.component', r'\bPrimeFaces\.widget\.', 'PrimeFaces.component.'),
     ('views: namespaces', r'http://java\.sun\.com/jsf/(facelets|core|html|composite)', r'jakarta.faces.\1'),

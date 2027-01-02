@@ -3,6 +3,7 @@ package org.phoenixctms.ctsms.selenium.login;
 import java.util.List;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriverException;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
@@ -33,7 +34,8 @@ public class PasswordResetTest extends SeleniumTestBase {
 		WebElement button = getChromeDriver().findElement(By.id(FORM + id));
 		clickButton(FORM + id);
 		WebDriverWait wait = new WebDriverWait(getChromeDriver(), WEB_DRIVER_WAIT);
-		wait.until(ExpectedConditions.stalenessOf(button));
+		// while the page changes, chromedriver can also say that the node does not belong to the document: stale the next time it is asked
+		new WebDriverWait(getChromeDriver(), WEB_DRIVER_WAIT).ignoring(WebDriverException.class).until(ExpectedConditions.stalenessOf(button));
 		wait.until(ExpectedConditions.elementToBeClickable(By.id(FORM + "cancel_button")));
 	}
 
@@ -51,7 +53,7 @@ public class PasswordResetTest extends SeleniumTestBase {
 
 	private void assertError(String text) {
 		StringBuilder errors = new StringBuilder();
-		List<WebElement> elements = getChromeDriver().findElements(By.cssSelector(".ui-messages-error-summary, .ui-message-error-detail"));
+		List<WebElement> elements = getChromeDriver().findElements(By.cssSelector(".p-messages-error-summary, .p-message-error-detail"));
 		for (WebElement element : elements) {
 			errors.append(element.getText()).append('\n');
 		}

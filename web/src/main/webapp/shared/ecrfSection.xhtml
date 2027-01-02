@@ -163,7 +163,7 @@
 											rendered="#{section.series and (!ecrfSectionBean.ecrfFieldValueBean.editable or !ecrfSectionBean.ecrfFieldValueBean.sectionCreatedMap[section])}">
 											<p:toolbarGroup align="right">
 												<p:commandButton
-													process="@this,@([id^=\\'ecrfsection_form:ecrffield_inputs:#{section.rowIndex}:section_inputs:\\'][id*=\\'row\\'])"
+													process="@this,@([id^='ecrfsection_form:ecrffield_inputs:#{section.rowIndex}:section_inputs:'][id*='row'])"
 													value="#{ecrfSectionBean.ecrfFieldValueBean.sectionCreatedMap[section] ? triallabels.update_ecrf_index_section_button_label : triallabels.update_ecrf_new_index_section_button_label}"
 													id="updateSection#{section.rowIndex}"
 													actionListener="#{ecrfSectionBean.updateSection(section)}"

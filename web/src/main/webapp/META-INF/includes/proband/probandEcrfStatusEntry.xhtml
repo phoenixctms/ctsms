@@ -579,7 +579,7 @@
 									<p:toolbar rendered="#{section.series}">
 										<p:toolbarGroup align="right">
 											<p:commandButton
-												process="@this,@([id^=\\'tabView:probandecrfstatusentry_form:ecrffield_inputs:#{section.rowIndex}:section_inputs:\\'][id*=\\'row\\'])"
+												process="@this,@([id^='tabView:probandecrfstatusentry_form:ecrffield_inputs:#{section.rowIndex}:section_inputs:'][id*='row'])"
 												value="#{probandEcrfStatusEntryBean.ecrfFieldValueBean.sectionCreatedMap[section] ? probandlabels.update_ecrf_index_section_button_label : probandlabels.update_ecrf_new_index_section_button_label}"
 												id="updateSection#{section.rowIndex}"
 												actionListener="#{probandEcrfStatusEntryBean.updateSection(section)}"

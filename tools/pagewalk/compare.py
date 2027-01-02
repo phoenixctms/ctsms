@@ -22,16 +22,26 @@ import views as views_module
 
 ID = re.compile(r'\d{5,}')
 WORD = re.compile(r'\S+')
+SPACE = re.compile(r'\s+')
+ADDRESS = re.compile(r'https?://\d+\.\d+\.\d+\.\d+')
 
 
 def load(folder):
     steps = collections.OrderedDict()
+    with open(os.path.join(folder, 'run.json')) as f:
+        run = json.load(f)
     with open(os.path.join(folder, 'steps.jsonl'), encoding='utf-8') as f:
         for line in f:
-            s = json.loads(line)
+            # pages show links with their own address, and the test data has the one of the VM it was made on
+            s = json.loads(ADDRESS.sub('<url>', line.replace(run['url'], '<url>')))
+            if 'Search.xhtml' in s['view'] or s['step'].startswith('user/user walk_user'):
+                # counts the logins and searches of the walk itself, which two lanes do at the same time
+                s['text'] = [re.sub(r'^Journal \(\d+\)$', 'Journal', t) for t in s['text']]
+            elif 'association_lists:' in s['step'] and 'Journal entries per hour' in s['text']:
+                # charts of the same entries: the legend and the numbers of the axis
+                s['text'] = [re.sub(r'^User \(\d+\)$', 'User', t) for t in s['text'] if not t.isdigit()]
             steps[s['step']] = s
-    with open(os.path.join(folder, 'run.json')) as f:
-        return steps, json.load(f)
+    return steps, run
 
 
 def errors(step):
@@ -51,6 +61,10 @@ def difference(a, b):
     """(gone, new) lines of two lists, in any order; ([], []) if only the division of the same words into elements differs"""
     ca, cb = collections.Counter(a), collections.Counter(b)
     gone, new = ca - cb, cb - ca
+    # the code editors divide their text within words to colour it, and place the line numbers differently
+    ta, tb = (SPACE.sub('', ''.join(x)) for x in (a, b))
+    if sorted(ta) == sorted(tb) and all(SPACE.sub('', x) in tb for x in gone) and all(SPACE.sub('', x) in ta for x in new):
+        return [], []
     if collections.Counter(WORD.findall(' '.join(gone.elements()))) == collections.Counter(WORD.findall(' '.join(new.elements()))):
         return [], []
     order = lambda lines, c: [x for x in dict.fromkeys(lines) if x in c]
@@ -118,7 +132,9 @@ def main():
     for n in both:
         if new[n]['problem'] or old[n]['problem']:
             continue
-        gone, more = difference(old[n]['text'] + old[n]['shown'], new[n]['text'] + new[n]['shown'])
+        # texts next to icons: not in runs made before they were recorded
+        icons = 'icons' in old[n] and 'icons' in new[n]
+        gone, more = difference(*(s['text'] + s['shown'] + (s['icons'] if icons else []) for s in (old[n], new[n])))
         va, vb = old[n]['values'], new[n]['values']
         changed = ['%s: %r -> %r' % (k, va.get(k), vb.get(k)) for k in sorted(set(va) | set(vb)) if va.get(k) != vb.get(k)]
         if gone or more or changed or old[n]['title'] != new[n]['title']:

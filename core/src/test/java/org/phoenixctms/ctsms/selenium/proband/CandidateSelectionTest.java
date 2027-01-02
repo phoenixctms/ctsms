@@ -740,7 +740,7 @@ public class CandidateSelectionTest extends SeleniumTestBase {
 	public void test_09_create_probands() {
 		for (int i = 2; i <= PROBAND_COUNT; i++) {
 			//info("entering proband " + i + "...");
-			clickMenuItem("menubar_form:newEntityMenuItem_proband");
+			clickMenuItem("menubar_form", "New Proband");
 			closeWindow(getWindowName());
 			switchToWindow(getNewProbandEntityWindowName());
 			test_06_create_proband();

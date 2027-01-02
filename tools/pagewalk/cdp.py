@@ -3,6 +3,7 @@ profile folder), opens pages in separate contexts (own cookies, so own logins) a
 import base64
 import json
 import os
+import re
 import shutil
 import socket
 import struct
@@ -207,8 +208,8 @@ class Page(Connection):
             # those of the page before are never reported as finished
             self.requests = {k: v for k, v in self.requests.items() if v[1] == self.document}
         elif method == 'Network.requestWillBeSent':
-            if p.get('type') in ('Document', 'XHR', 'Fetch', 'Script', 'Stylesheet'):
-                # pictures and fonts do not change the state of a page
+            if p.get('type') in ('Document', 'XHR', 'Fetch', 'Script', 'Stylesheet') and not p['request']['url'].startswith('blob:'):
+                # pictures and fonts do not change the state of a page; the browser does not report the end of a request for a blob
                 self.requests[p['requestId']] = p['request']['url'], p['loaderId']
             self.sent.append(p['request']['method'] + ' ' + p['request']['url'])
             self.last = time.time()
@@ -284,11 +285,17 @@ class Page(Connection):
         self.command('Input.dispatchMouseEvent', type='mouseMoved', x=1, y=1)
 
     def type(self, text):
-        self.command('Input.insertText', text=text)
+        """types a text as from the keyboard: components react to the keys, or to the input only after a key was pressed"""
+        for c in text:
+            # a code only where it is the same for all keyboards; the numbers of other characters are those of other keys
+            code = dict(windowsVirtualKeyCode=ord(c.upper()), code=('Digit' if c.isdigit() else 'Key') + c.upper()) if re.match('[a-zA-Z0-9]', c) else {}
+            self.command('Input.dispatchKeyEvent', type='keyDown', key=c, text=c, **code)
+            self.command('Input.dispatchKeyEvent', type='keyUp', key=c, **code)
 
-    def key(self, key, code):
+    def key(self, key, number):
+        """presses a key that is no character; its name and its code are the same"""
         for type in ('rawKeyDown', 'keyUp'):
-            self.command('Input.dispatchKeyEvent', type=type, key=key, windowsVirtualKeyCode=code)
+            self.command('Input.dispatchKeyEvent', type=type, key=key, code=key, windowsVirtualKeyCode=number)
 
     def screenshot(self, path):
         # the window only (it is high enough for most pages): captureBeyondViewport would resize the page
