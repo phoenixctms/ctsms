@@ -118,7 +118,9 @@ def main():
     for n in both:
         if new[n]['problem'] or old[n]['problem']:
             continue
-        gone, more = difference(old[n]['text'] + old[n]['shown'], new[n]['text'] + new[n]['shown'])
+        # texts next to icons: not in runs made before they were recorded
+        icons = 'icons' in old[n] and 'icons' in new[n]
+        gone, more = difference(*(s['text'] + s['shown'] + (s['icons'] if icons else []) for s in (old[n], new[n])))
         va, vb = old[n]['values'], new[n]['values']
         changed = ['%s: %r -> %r' % (k, va.get(k), vb.get(k)) for k in sorted(set(va) | set(vb)) if va.get(k) != vb.get(k)]
         if gone or more or changed or old[n]['title'] != new[n]['title']:

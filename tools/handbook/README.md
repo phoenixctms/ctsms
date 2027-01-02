@@ -130,6 +130,8 @@ Traps met so far:
 - Verification codes are only asked from hosts that are not trusted. To show the two-factor pages, take
   the test network out of the trusted hosts of the VM.
 - Clear the second level cache (restart) after changing rows by SQL.
+- Step files written before PrimeFaces 17 have class names with `ui-`: most are the same with `p-` (`.p-tabs-nav`,
+  `.p-splitbutton-menubutton`, `.p-menu-list`). Items of the menu bar have no ids any more, pick them by text.
 
 ### 4. Write
 

@@ -192,12 +192,12 @@ class Lane:
             if unit.tab and not action and not self.js('tabOpen', 'tabView:' + unit.tab):
                 problem = problem or 'tab not shown'
         except (RuntimeError, TimeoutError) as e:
-            problem, state, ms = problem or 'walk: %s' % e, dict(url='', title='', text=[], values={}, ids=[], messages=[]), int((time.time() - t) * 1000)
+            problem, state, ms = problem or 'walk: %s' % e, dict(url='', title='', text=[], icons=[], values={}, ids=[], messages=[]), int((time.time() - t) * 1000)
         errors = self.page.take_errors()
         dialogs, self.page.dialogs = self.page.dialogs, []
         name = '%s' % name
         step = dict(step=name, view=unit.view, ms=ms, problem=problem, errors=errors, alerts=dialogs, messages=state['messages'], title=state['title'], url=re.sub(r'^.*?(/[^/]*/[^/?]*)?(\?|$).*', r'\1', state['url']), shown=lines or [],
-                    text=[self.run.normalise(x) for x in state['text']], values={k: REFERENCE.sub('<ref>', v) if k.endswith('Ref') else self.run.normalise(v) for k, v in state['values'].items()}, ids=state['ids'])
+                    text=[self.run.normalise(x) for x in state['text']], icons=state['icons'], values={k: REFERENCE.sub('<ref>', v) if k.endswith('Ref') else self.run.normalise(v) for k, v in state['values'].items()}, ids=state['ids'])
         if shot or problem or errors:
             step['shot'] = re.sub(r'[^\w.-]+', '_', name)[:110] + '_%d.webp' % (abs(hash(name)) % 10000)
             try:

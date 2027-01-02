@@ -3,7 +3,7 @@
   py views.py            summary: pages, tabs and dialogs found
   py views.py --json     everything, as read by walk.py and compare.py
 
-Nothing is listed by hand here: a new page, tab or dialog of a later stage is found by itself.
+Nothing is listed by hand here: a new page, tab or dialog is found by itself.
 """
 import json
 import os

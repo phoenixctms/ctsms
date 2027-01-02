@@ -4,7 +4,7 @@ window.pagewalk = (function () {
 	'use strict';
 	var A = window.pagewalkAdapter;
 	var all = function (selector, root) { return Array.prototype.slice.call((root || document).querySelectorAll(selector)); };
-	var clean = function (t) { return (t || '').replace(/\s+/g, ' ').trim(); };
+	var clean = function (t) { return (t || '').replace(/[\s\u200b]+/g, ' ').trim(); };
 
 	function visible(e) {
 		if (!e.checkVisibility({ visibilityProperty: true, opacityProperty: true })) {
@@ -45,7 +45,7 @@ window.pagewalk = (function () {
 				return;
 			}
 			var v = e.type === 'checkbox' || e.type === 'radio' ? (e.checked ? 'on' : 'off') : e.tagName === 'SELECT' ? Array.prototype.map.call(e.selectedOptions, function (o) { return option(o.text); }).join(', ') : clean(e.value);
-			var key = e.id.replace(/_(input|editableInput)$/, '').replace(/j_idt\d+/g, '_');
+			var key = e.id.replace(/_(input|editableInput|clone)$/, '').replace(/j_idt\d+/g, '_');
 			result[key] = key in result ? result[key] + ' | ' + v : v;
 		});
 		return result;
@@ -294,7 +294,9 @@ window.pagewalk = (function () {
 				}
 			});
 			return {
-				url: location.pathname + location.search, title: document.title, text: texts(document.body), values: values(), ids: Object.keys(ids).sort(),
+				url: location.pathname + location.search, title: document.title, text: texts(document.body),
+				// texts next to an icon, e.g. the counters of the eCRF status: not in the text, as the baseline of 3.3.1 took them for a part of the icon
+				icons: [].concat.apply([], all('.ctsms-list-ui-icon').filter(visible).map(texts)), values: values(), ids: Object.keys(ids).sort(),
 				messages: top(all(A.errors()).filter(visible)).map(function (e) { return clean(e.innerText); }).filter(Boolean),
 				version: A.version()
 			};

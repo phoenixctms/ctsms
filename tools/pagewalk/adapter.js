@@ -73,7 +73,7 @@ window.pagewalkAdapter = (function () {
 		},
 		// text which is no content: icon texts, the options and filters of menus, paginators, loading indicators
 		noise: function () {
-			return s('%selectonemenu-items-wrapper, %selectonemenu-panel, %paginator, %autocomplete-panel, %datepicker, %datepicker-panel, %tooltip, %button-icon-only, %icon, %blockui, %hidden-accessible, %helper-hidden-accessible, %sr-only, %rating, .qtip');
+			return s('%selectonemenu-items-wrapper, %selectonemenu-panel, %paginator, %autocomplete-panel, %datepicker, %datepicker-panel, %tooltip, %button-icon-only, %icon, %blockui, %hidden-accessible, %helper-hidden-accessible, %sr-only, %rating, .qtip, .ctsms-list-ui-icon');
 		},
 		tabHeaders: function () { return s('%tabs-nav > li'); },
 		tabDisabled: function () { return s('%state-disabled'); },
