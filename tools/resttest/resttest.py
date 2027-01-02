@@ -27,6 +27,10 @@ def main():
     p.add_argument('tested', help='address of the server to check')
     p.add_argument('-o', '--out', default='work', help='folder for report.md and the answers that differ')
     p.add_argument('--suites', default=','.join(SUITES), help='default: all (%(default)s); hosts needs vm/settings.sh')
+    p.add_argument('--doc', help='file with an OpenAPI 3 document, if the tested server has none (default: its swagger.json)')
+    p.add_argument('--run', help='for the suite hosts: the run of the suite auth that made the users (printed at its end)')
+    p.add_argument('--label', default='default', help='for the suite hosts: name of the settings in the report')
+    p.add_argument('--only', help='send the calls to one server only, to try a suite: reference or tested')
     p.add_argument('--user', default='walk')
     p.add_argument('--password', default='walk-password')
     p.add_argument('--department-password', default='walk-department')
@@ -36,12 +40,14 @@ def main():
     servers = [Server(label, url, o.user, o.password, entities) for label, url in (('reference', o.reference), ('tested', o.tested))]
     failed = []
     run = time.strftime('%H%M%S')  # in names that have to be unique, so a run can follow another one
-    for s in servers:
-        s.run = run
+    if o.only:
+        servers = [s for s in servers if s.label == o.only] * 2
+    for s in servers[:1] if o.only else servers:
+        s.run, s.label_of_run = o.run or run, o.label
         s.department_password = o.department_password
         s.login()
     # the operations come from the document of the tested server, for both
-    doc = json.loads(servers[1].send('GET', '/swagger.json').body)
+    doc = json.load(open(o.doc, encoding='utf-8')) if o.doc else json.loads(servers[1].send('GET', '/swagger.json').body)
 
     def suites(s):
         try:
@@ -53,7 +59,7 @@ def main():
             failed.append(s.label)
             traceback.print_exc()
 
-    threads = [threading.Thread(target=suites, args=(s,)) for s in servers]
+    threads = [threading.Thread(target=suites, args=(s,)) for s in (servers[:1] if o.only else servers)]
     [t.start() for t in threads]
     [t.join() for t in threads]
     found = compare.compare(servers, time.time(), intended.RULES)
@@ -61,6 +67,7 @@ def main():
     bad = len(found.get(None, []))
     wrong = [(s.label, n) for s in servers for n, v in s.facts.items() if v is False]
     print('%d calls to each server, %d differences that are not listed as intended, %d checks failed' % (len(servers[0].answers), bad, len(wrong)))
+    print('run: ' + servers[0].run)
     print('report: ' + os.path.join(o.out, 'report.md'))
     sys.exit(2 if failed else 1 if bad or wrong else 0)
 

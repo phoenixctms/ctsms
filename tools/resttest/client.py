@@ -118,7 +118,7 @@ class Server:
         return answer
 
     def call(self, name, method, path, body=None, headers=(), auth=True):
-        if isinstance(body, (dict, list)):
+        if isinstance(body, dict) or isinstance(body, list) and not (body and isinstance(body[0], bytes)):
             body = json.dumps(body, ensure_ascii=False).encode('utf-8')
             headers = [('Content-Type', 'application/json')] + (list(headers.items()) if isinstance(headers, dict) else list(headers))
         elif isinstance(body, str):

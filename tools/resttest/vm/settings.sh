@@ -3,6 +3,8 @@
 # Without arguments: the same host name in addresses on both servers (they are in mails, lists and the QR codes of PDFs).
 # With arguments: these settings as well, instead of those of the last call. web: = settings of the web application.
 # off: takes all of them out again.
+# It also marks the job types with an input file as daily ones in the database (a restore takes that back): others are started
+# when they are added, a JVM for each, and the suite upload adds 80. Cron has to be off.
 set -e
 . "$(dirname "$0")/../../pagewalk/vm/sudo.sh"
 P=/ctsms/properties; CORE=$P/ctsms-settings.properties; WEB=$P/org/phoenixctms/ctsms/web/settings.properties
@@ -16,4 +18,7 @@ if [ "$1" != off ]; then
 	add $CORE "${core[@]}"
 	[ ${#web[@]} = 0 ] || add $WEB "${web[@]}"
 fi
+daily=true; [ "$1" != off ] || daily=false
+(cd / && sudo -u postgres psql -q -v ON_ERROR_STOP=1 -d ctsms -c "update job_type set daily = $daily where input_file")
+curl -s -o /dev/null -w 'cache cleared: %{http_code}\n' -X POST http://127.0.0.1:8080/rest/tools/clearhibernatecache
 curl -s -o /dev/null -w 'settings read again: %{http_code}\n' -X POST http://127.0.0.1:8080/rest/tools/clearresourcebundlecache

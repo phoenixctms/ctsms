@@ -87,7 +87,10 @@ def forms(s):
     def field_update():
         return dict(input_in, name='rest field ' + s.run, id=field_id, version=s.peek('/inputfield/%d' % field_id)['version'])
 
-    job_type = next(t for t in s.peek('/selectionset/trialjobtypes?trialId=%d&trialJobTypeId=' % trial) if t['inputFile'])
+    # a job that is not for cron is started at once, one JVM for each: 80 of them took all memory of a server with 12 GB
+    job_type = next((t for t in s.peek('/selectionset/trialjobtypes?trialId=%d&trialJobTypeId=' % trial) if t['inputFile'] and t['daily']), None)
+    if job_type is None:
+        raise RuntimeError('no daily job type with an input file: run vm/settings.sh on the server first')
     job_in = {'typeId': job_type['id'], 'trialId': trial, 'emailRecipients': None}
     job_read = lambda a: ('/job/%d/file/head' % a['id'], '/job/%d/file' % a['id'])
     job_id = s.send('POST', '/job', multipart([part('json', json.dumps(job_in).encode()), part('data', png(), quoted('first.png'), 'image/png')]), content_type()).json()['id']
@@ -101,8 +104,10 @@ def forms(s):
         return Form('PUT /%s/' % kind, 'PUT', '/%s/' % kind, lambda: dict(more, id=e[entity], version=s.peek(path + '/head')['version']), lambda a: (path + '/head', path))
 
     # an attribute of the proband list with a file field; the test data has none
+    tags = s.peek('/trial/%d/list/probandlistentrytag' % trial)['rows']
+    position = max(t['position'] for t in tags) + 10
     tag = to_in(s.peek('/probandlistentrytag/%d' % e['tag0']), doc['components']['schemas']['ProbandListEntryTagInVO']['properties'], drop=('id', 'version'))
-    tag.update(fieldId=e['field_file'], position=90, ref='rest_' + s.run, externalId=None, jsVariableName=None, jsValueExpression=None, jsOutputExpression=None, title='rest', comment=None, stratification=False,
+    tag.update(fieldId=e['field_file'], position=position, ref='rest_' + s.run, externalId=None, jsVariableName=None, jsValueExpression=None, jsOutputExpression=None, title='rest', comment=None, stratification=False,
                randomize=False)
     a = s.send('POST', '/probandlistentrytag', json.dumps(tag).encode(), {'Content-Type': 'application/json'})
     if not a.ok:
