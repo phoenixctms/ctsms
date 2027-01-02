@@ -30,7 +30,7 @@ import java.util.regex.Pattern;
  *   click <js>           real mouse click at the center of the element the expression yields; the element has to be shown
  *   hover <js>           mouse move onto the element
  *   drag <js> | x,y x,y ...   mouse press, moves and release at offsets from the element's top left corner
- *   type <text>          insert text into the focused element
+ *   type <text>          type text into the focused element, key by key
  *   key <name> [code]    key down/up, e.g. "key Enter", "key Escape", "key a"; other keys need their key code
  *   file <css selector> <local path>   set the file of an input type=file
  *   shot <file.png>      viewport screenshot
@@ -94,6 +94,15 @@ public class Cdp {
 		send("Input.dispatchKeyEvent", "{\"type\":\"keyUp\"," + params + "}");
 	}
 
+	static void type(String character) throws Exception {
+		if (character.matches("[A-Za-z0-9]")) {
+			key(character, null);
+		} else {
+			send("Input.dispatchKeyEvent", "{\"type\":\"keyDown\",\"key\":" + q(character) + ",\"text\":" + q(character) + "}");
+			send("Input.dispatchKeyEvent", "{\"type\":\"keyUp\",\"key\":" + q(character) + "}");
+		}
+	}
+
 	/** Scrolls the element a js expression yields into view: left, top, center x, center y. */
 	static int[] position(String js) throws Exception {
 		String r = ev("(function(){var e=(" + js + ");if(!e)throw new Error('no element');e.scrollIntoView({block:'nearest'});var r=e.getBoundingClientRect();"
@@ -127,7 +136,7 @@ public class Cdp {
 
 	static void ajax() throws Exception {
 		for (int i = 0; i < 300; i++) {
-			String a = send("Runtime.evaluate", "{\"expression\":" + q("document.readyState=='complete' && (!window.PrimeFaces || !PrimeFaces.ajax || !PrimeFaces.ajax.Queue || PrimeFaces.ajax.Queue.isEmpty()) && (!window.jQuery || jQuery.active==0)") + ",\"returnByValue\":true}");
+			String a = send("Runtime.evaluate", "{\"expression\":" + q("document.readyState=='complete' && (!window.PrimeFaces || !PrimeFaces.ajax || !PrimeFaces.ajax.Queue || PrimeFaces.ajax.Queue.isEmpty()) && !(window.PrimeFaces && PrimeFaces.debounceTimer) && (!window.jQuery || jQuery.active==0)") + ",\"returnByValue\":true}");
 			if (a.contains("\"value\":true")) {
 				Thread.sleep(250);
 				return;
@@ -255,7 +264,10 @@ public class Cdp {
 				guard();
 				break;
 			case "type":
-				send("Input.insertText", "{\"text\":" + q(arg) + "}");
+				// not Input.insertText: filters and suggestions of PrimeFaces react to keys
+				for (int c : arg.codePoints().toArray()) {
+					type(new String(Character.toChars(c)));
+				}
 				break;
 			case "key": {
 				String[] kv = arg.split("\\s+");

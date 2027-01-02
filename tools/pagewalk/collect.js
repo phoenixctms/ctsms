@@ -4,7 +4,7 @@ window.pagewalk = (function () {
 	'use strict';
 	var A = window.pagewalkAdapter;
 	var all = function (selector, root) { return Array.prototype.slice.call((root || document).querySelectorAll(selector)); };
-	var clean = function (t) { return (t || '').replace(/\s+/g, ' ').trim(); };
+	var clean = function (t) { return (t || '').replace(/[\s\u200b]+/g, ' ').trim(); };
 
 	function visible(e) {
 		if (!e.checkVisibility({ visibilityProperty: true, opacityProperty: true })) {
@@ -15,7 +15,7 @@ window.pagewalk = (function () {
 	}
 
 	function texts(root) {
-		var noise = A.noise(), result = [];
+		var noise = A.noise(), found = A.found(), result = [];
 		(function walk(node) {
 			for (var c = node.firstChild; c; c = c.nextSibling) {
 				if (c.nodeType === 3) {
@@ -25,22 +25,31 @@ window.pagewalk = (function () {
 					}
 				} else if (c.nodeType === 1 && !/^(SCRIPT|STYLE|NOSCRIPT|SELECT|TEXTAREA|OPTION)$/.test(c.tagName) && c.id !== 'session_timer' && !c.matches(noise)
 						&& c.checkVisibility({ visibilityProperty: true, opacityProperty: true })) {
-					walk(c);
+					if (Array.prototype.some.call(c.children, function (e) { return e.matches(found); })) {
+						result.push(clean(c.textContent));
+					} else {
+						walk(c);
+					}
 				}
 			}
 		})(root);
 		return result;
 	}
 
+	// The empty choice is "&nbsp;". PrimeFaces 17 escapes it once more in the hidden select, not in what the user sees.
+	function option(t) {
+		return clean(t.replace(/&nbsp;/g, ' '));
+	}
+
 	// what the controls show, by id without the suffix of the inner element
 	function values() {
 		var result = {};
 		all('input[id], textarea[id], select[id]').forEach(function (e) {
-			if (e.type === 'hidden' || e.type === 'password' || /_(focus|filter)$/.test(e.id) || /time_?zone|csrf|j_idt\d+(_input)?$|_rppDD|_jtp/i.test(e.id) || !e.checkVisibility({ visibilityProperty: true })) {
+			if (e.type === 'hidden' || e.type === 'password' || /_focus$/.test(e.id) || /time_?zone|csrf|j_idt\d+(_input)?$/i.test(e.id) || A.inner(e) || !e.checkVisibility({ visibilityProperty: true })) {
 				return;
 			}
-			var v = e.type === 'checkbox' || e.type === 'radio' ? (e.checked ? 'on' : 'off') : e.tagName === 'SELECT' ? Array.prototype.map.call(e.selectedOptions, function (o) { return clean(o.text); }).join(', ') : clean(e.value);
-			var key = e.id.replace(/_(input|editableInput)$/, '').replace(/j_idt\d+/g, '_');
+			var v = e.type === 'checkbox' || e.type === 'radio' ? (e.checked ? 'on' : 'off') : e.tagName === 'SELECT' ? Array.prototype.map.call(e.selectedOptions, function (o) { return option(o.text); }).join(', ') : clean(e.value);
+			var key = e.id.replace(/_(input|editableInput|clone)$/, '').replace(/j_idt\d+/g, '_');
 			result[key] = key in result ? result[key] + ' | ' + v : v;
 		});
 		return result;
@@ -139,7 +148,11 @@ window.pagewalk = (function () {
 			return all(A.autocompletes()).filter(function (e) { return visible(e) && !e.disabled && (!e.readOnly || autofillGuard(e)); }).map(function (e) { return [e.id.replace(/_input$/, ''), e]; });
 		},
 		menu: function () {
-			return all(A.selects()).filter(function (e) { return e.id && visible(e) && !e.matches(A.tabDisabled()); }).map(function (e) { return [e.id, e.querySelector(A.selectTrigger()) || e]; });
+			return all(A.selects()).filter(function (e) { return e.id && visible(e) && !e.matches(A.tabDisabled()); }).map(function (e) {
+				// a filter in the header of a column has no id of its own (a select of the browser until 3.3.1)
+				var th = e.closest('th');
+				return [th && /j_idt\d+$/.test(e.id) ? th.closest(A.tables()).id + ' filter ' + header(th) : e.id, e.querySelector(A.selectTrigger()) || e];
+			});
 		},
 		legend: function () {
 			return all(A.legends()).filter(visible).map(function (e) { return [clean(e.textContent), e]; });
@@ -150,12 +163,14 @@ window.pagewalk = (function () {
 		submenu: function () {
 			return all(A.submenus()).filter(visible).map(function (e, n) { return ['menu bar ' + n, e]; });
 		},
-		// the calendars: a library of the application itself (jquery.fullCalendar.js), not of PrimeFaces
 		calendar: function () {
-			return ['next', 'month', 'agendaDay', 'today'].map(function (b) { return [b, all('.fc-button-' + b + ', .fc-' + b + '-button').filter(visible)[0]]; }).filter(function (x) { return x[1]; });
+			return ['next', 'month', 'agendaDay', 'today'].map(function (b) { return [b, all(A.calendarButton(b)).filter(visible)[0]]; }).filter(function (x) { return x[1]; });
 		},
 		event: function () {
-			return all('.fc-event').filter(visible).slice(0, 1).map(function (e) { return ['first', e]; });
+			// one that opens the dialog; the versions have the events in different orders
+			return all('.fc-event').filter(visible).filter(function (e) {
+				return /PW room\s*booking 0|duty 0/.test(e.textContent);
+			}).slice(0, 1).map(function (e) { return ['first', e]; });
 		},
 		// write pass: a button by its label, in the dialog on top if there is one
 		action: function () {
@@ -212,6 +227,11 @@ window.pagewalk = (function () {
 			}
 			e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
 			var r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+			if (kind === 'event') {
+				// where it starts, others can cover the rest
+				x = r.left + 15;
+				y = r.top + 8;
+			}
 			if (e.tagName === 'TH') {
 				// the title, not the filter below it
 				var range = document.createRange(), w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT, function (n) { return clean(n.data) && n.parentElement.checkVisibility() ? 1 : 2; });
@@ -253,6 +273,10 @@ window.pagewalk = (function () {
 			return entries('tab').some(function (x) { var e = x[0] === key && document.getElementById(tabId(x[1])); return !!e && visible(e); });
 		},
 		dialogs: function () { return openDialogs().length; },
+		// whether a row of the table is shown as selected
+		selected: function (id) {
+			return all(A.tables()).some(function (t) { return t.id === id && own(t, A.rows()).some(function (r) { return r.matches(A.rowSelected()); }); });
+		},
 		expanded: function () { return all(A.expandedRow()).filter(visible).length; },
 		// the overlay a click opened
 		overlay: function (kind, key) {
@@ -278,7 +302,9 @@ window.pagewalk = (function () {
 				}
 			});
 			return {
-				url: location.pathname + location.search, title: document.title, text: texts(document.body), values: values(), ids: Object.keys(ids).sort(),
+				url: location.pathname + location.search, title: document.title, text: texts(document.body),
+				// texts next to an icon, e.g. the counters of the eCRF status: not in the text, as the baseline of 3.3.1 took them for a part of the icon
+				icons: [].concat.apply([], all('.ctsms-list-ui-icon').filter(visible).map(texts)), values: values(), ids: Object.keys(ids).sort(),
 				messages: top(all(A.errors()).filter(visible)).map(function (e) { return clean(e.innerText); }).filter(Boolean),
 				version: A.version()
 			};

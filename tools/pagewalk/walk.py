@@ -1,15 +1,14 @@
 """Opens every page and tab of the application in a headless browser and records what it finds.
 
-  py walk.py <run folder> [--url https://192.168.1.162] [--lanes 3] [--passes pages,widgets,write] [--only <regex>]
+  py walk.py <run folder> --url https://192.168.1.158 [--lanes 3] [--passes pages,widgets,write] [--only <regex>]
 
 Passes: pages (every page, every tab of the entity pages, nested tabs), widgets (dialogs, tables, pickers and menus of the
 same pages), write (add, change and delete rows of throw-away entities). Restore the test data before every run
 (vm/restore.sh). The run folder gets steps.jsonl (one line per step), run.json and shots/. compare.py compares two runs.
 """
 import argparse
+import base64
 import datetime
-import email.utils
-import html
 import json
 import os
 import queue
@@ -124,7 +123,7 @@ class Run:
             if not first <= t - datetime.timedelta(days=days) <= last:
                 return m.group()
             return '<now%+dd>' % days if days else '<now>'
-        text = STAMP.sub(f, text)
+        text = STAMP.sub(f, re.sub(r'^Logout in [\d:]+ - ', '', text))
         return NUMBER.sub(lambda m: '<new id>' if 0 < int(m.group()) - self.last_id < 100000 else m.group(), text) if self.last_id else text
 
     def record(self, step):
@@ -193,12 +192,12 @@ class Lane:
             if unit.tab and not action and not self.js('tabOpen', 'tabView:' + unit.tab):
                 problem = problem or 'tab not shown'
         except (RuntimeError, TimeoutError) as e:
-            problem, state, ms = problem or 'walk: %s' % e, dict(url='', title='', text=[], values={}, ids=[], messages=[]), int((time.time() - t) * 1000)
+            problem, state, ms = problem or 'walk: %s' % e, dict(url='', title='', text=[], icons=[], values={}, ids=[], messages=[]), int((time.time() - t) * 1000)
         errors = self.page.take_errors()
         dialogs, self.page.dialogs = self.page.dialogs, []
         name = '%s' % name
         step = dict(step=name, view=unit.view, ms=ms, problem=problem, errors=errors, alerts=dialogs, messages=state['messages'], title=state['title'], url=re.sub(r'^.*?(/[^/]*/[^/?]*)?(\?|$).*', r'\1', state['url']), shown=lines or [],
-                    text=[self.run.normalise(x) for x in state['text']], values={k: REFERENCE.sub('<ref>', v) if k.endswith('Ref') else self.run.normalise(v) for k, v in state['values'].items()}, ids=state['ids'])
+                    text=[self.run.normalise(x) for x in state['text']], icons=state['icons'], values={k: REFERENCE.sub('<ref>', v) if k.endswith('Ref') else self.run.normalise(v) for k, v in state['values'].items()}, ids=state['ids'])
         if shot or problem or errors:
             step['shot'] = re.sub(r'[^\w.-]+', '_', name)[:110] + '_%d.webp' % (abs(hash(name)) % 10000)
             try:
@@ -250,7 +249,7 @@ class Lane:
 
     def widgets(self, unit, main):
         self.open(unit)
-        address = self.page.evaluate('location.href')
+        address, later = self.page.evaluate('location.href'), []
         for kind in WIDGETS:
             for key in self.js('list', kind):
                 if key not in self.js('list', kind):
@@ -259,19 +258,30 @@ class Lane:
                     for legend in self.js('list', 'legend') if kind != 'legend' else []:
                         self.click('legend', legend)
                         self.settle()
+                before = self.js('list', kind)
                 self.widget(unit, kind, key)
+                if kind == 'select':
+                    later.append((key, [k for k in self.js('list', kind) if k not in before]))
                 if self.page.evaluate('location.href') != address or self.js('dialogs') or self.settle():
                     # the action has left the page (or a dialog does not close): the next one starts again
                     self.open(unit)
+        # a row in a table that only the selection in another one shows, e.g. an eCRF of a proband
+        for key, tables in later:
+            for table in tables:
+                self.open(unit)
+                self.click('select', key)
+                self.settle()
+                self.step('%s > select %s then %s' % (unit.name, key.replace('tabView:', ''), table.replace('tabView:', '')), unit, lambda: self.click('select', table),
+                          check=lambda: (None, ['row selected' if self.js('selected', table) else 'row not selected']))
 
     def widget(self, unit, kind, key):
         name = '%s > %s %s' % (unit.name, kind, key.replace('tabView:', ''))
         if kind in ('menu', 'date', 'button', 'submenu'):
             def check():
                 shown = self.js('overlay', kind, key)
-                self.page.key('Escape', 27)
                 return None if shown else 'nothing opened', shown
             self.step(name, unit, lambda: self.click(kind, key), shot=False, check=check)
+            self.page.key('Escape', 27)
             self.page.park()
         elif kind in ('autocomplete', 'filter'):
             def type():
@@ -279,7 +289,6 @@ class Lane:
                     return 'not found'
                 n = len(self.page.sent)
                 self.page.type('a')
-                self.page.key('a', 65)
                 # the request comes after the query delay of the component; without one the step shows an unchanged page
                 end = time.time() + 2
                 while len(self.page.sent) == n and time.time() < end:
@@ -339,22 +348,20 @@ def write(lane, unit, views, ids):
                 break
 
 
-def server_clock(url):
-    """Seconds the clock of Tomcat is ahead of this one. Apache in front of it answers with its own Date, so the time comes from the Expires of a JSF resource: now + com.sun.faces.defaultResourceMaxAge"""
-    context = ssl._create_unverified_context()
-    with urllib.request.urlopen(url + '/login.jsf', timeout=60, context=context) as r:
-        resource = html.unescape(re.search(r'(?:src|href)="(/j\w+\.faces\.resource/[^"]+)"', r.read().decode()).group(1))
+def server_clock(url, user, password):
+    """Seconds the clock of Tomcat is ahead of this one. Apache in front of it answers with its own Date, so the time comes from a logon by the REST API, which returns the time of the last logon in UTC"""
+    credentials = base64.b64encode(('%s:%s' % (user, password)).encode()).decode()
+    request = urllib.request.Request(url + '/rest/tools/logon', data=b'', headers={'Authorization': 'Basic ' + credentials})
     t = time.time()
-    with urllib.request.urlopen(url + resource, timeout=60, context=context) as r:
-        web = open(os.path.join(views_module.WEBAPP, 'WEB-INF', 'web.xml'), encoding='utf-8').read()
-        age = int(re.search(r'defaultResourceMaxAge</param-name>\s*<param-value>(\d+)', web).group(1)) / 1000
-        return round(email.utils.parsedate_to_datetime(r.headers['Expires']).timestamp() - age - (t + time.time()) / 2)
+    with urllib.request.urlopen(request, timeout=60, context=ssl._create_unverified_context()) as r:
+        now = datetime.datetime.strptime(json.load(r)['lastLogonAttemptTimestamp'], '%Y-%m-%d %H:%M:%S')
+    return round(now.replace(tzinfo=datetime.timezone.utc).timestamp() - (t + time.time()) / 2)
 
 
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument('folder')
-    a.add_argument('--url', default='https://192.168.1.162')
+    a.add_argument('--url', required=True, help='of the VM with the build to walk and the test data, e.g. https://192.168.1.158')
     a.add_argument('--lanes', type=int, default=3)
     a.add_argument('--passes', default='pages,widgets,write')
     a.add_argument('--only', help='only units whose name matches')
@@ -368,7 +375,7 @@ def main():
     ids = json.load(open(os.path.join(HERE, 'data', 'entities.json')))
     units = [u for u in plan(views, ids) if not o.only or re.search(o.only, u.name)]
     begin = time.time()
-    run = Run(o.folder, o.url.rstrip('/'), server_clock(o.url.rstrip('/')), ids['last_id'])
+    run = Run(o.folder, o.url.rstrip('/'), server_clock(o.url.rstrip('/'), o.user, o.password), ids['last_id'])
     print('server time %s' % run.start.strftime('%Y-%m-%d %H:%M:%S'), flush=True)
     browsers = []
     passes, failures = {}, []

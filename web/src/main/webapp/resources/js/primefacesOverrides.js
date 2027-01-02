@@ -65,6 +65,24 @@ PrimeFaces.components = new Proxy(PrimeFaces.components, {
 	});
 })();
 
+// An upload sends the whole form, as a multipart request. Tomcat takes 50 parts (maxPartCount of the connector) and drops all parameters
+// if there are more, so nothing happened in the forms of eCRFs and inquiries. Only the processed components are sent, like in the other requests.
+jQuery.ajaxPrefilter(function(options) {
+	var data = options.data;
+	if (!(data instanceof FormData) || !data.has('jakarta.faces.partial.execute')) {
+		return;
+	}
+	var processed = data.get('jakarta.faces.partial.execute').split(' ');
+	Array.from(new Set(data.keys())).forEach(function(name) {
+		var needed = name.indexOf('jakarta.faces.') == 0 || document.getElementById(name) instanceof HTMLFormElement || processed.some(function(id) {
+			return name == id || name.indexOf(id + '_') == 0 || name.indexOf(id + ':') == 0;
+		});
+		if (!needed) {
+			data['delete'](name); // the minifier does not know it as a name
+		}
+	});
+});
+
 // The select in the filter facet of a column: p:column has no filterOptions any more.
 function filterDataTable(element) {
 	var id = jQuery(element).closest('.p-datatable').attr('id');
@@ -159,6 +177,37 @@ function ctsmsScheduleExtender(widget, weekOnClick, dateOnClick, monthOnClick) {
 		},
 		// the first field is not focused when a dialog opens, a date picker would open its calendar
 		applyFocus : function() {
+		}
+	});
+
+	// The cursor stays in the field when it opens its calendar, so that a date can be typed after a click. Arrow down goes to the calendar.
+	// It is open only after a transition: if the field was left meanwhile, it closes instead of taking the focus from the next field.
+	var focusCalendar = component.DatePicker.prototype.focusOverlay;
+	var stepMinute = component.DatePicker.prototype.stepMinute;
+	extend('DatePicker', {
+		focusOverlay : function() {
+			if (this.input[0] === document.activeElement) {
+				this.input.attr('aria-expanded', 'true');
+			} else if (this.panel[0].contains(document.activeElement)) {
+				focusCalendar.call(this);
+			} else {
+				this.hideOverlay(true); // with an argument the field does not get the focus back
+			}
+		},
+		// the interval is for the arrows, a typed time (12:01) was changed to the next multiple (12:05)
+		stepMinute : function(minute, step) {
+			return step ? stepMinute.call(this, minute, step) : minute;
+		}
+	});
+	// an open calendar swallowed the keys typed in its field
+	after('DatePicker', 'bindDocumentClickListener', function() {
+		PrimeFaces.utils.enableTabbing(undefined, this.id + '_panel');
+	});
+	after('DatePicker', 'onInputKeyDown', function(event) {
+		if (event.key === 'ArrowDown' && this.isPanelVisible()) {
+			focusCalendar.call(this);
+		} else if (event.key === 'Tab') {
+			this.hideOverlay(event);
 		}
 	});
 
