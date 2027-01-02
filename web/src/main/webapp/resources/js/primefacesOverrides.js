@@ -155,6 +155,23 @@ function ctsmsScheduleExtender(widget, weekOnClick, dateOnClick, monthOnClick) {
 		}
 	});
 
+	// The cursor stays in the field when it opens its calendar, so that a date can be typed after a click. Arrow down goes to the calendar.
+	var focusCalendar = component.DatePicker.prototype.focusOverlay;
+	extend('DatePicker', {
+		focusOverlay : function() {
+			if (this.input[0] === document.activeElement) {
+				this.input.attr('aria-expanded', 'true');
+			} else {
+				focusCalendar.call(this);
+			}
+		}
+	});
+	after('DatePicker', 'onInputKeyDown', function(event) {
+		if (event.key === 'ArrowDown' && this.isPanelVisible()) {
+			focusCalendar.call(this);
+		}
+	});
+
 	[ 'InputText', 'InputTextarea', 'Password' ].forEach(function(name) {
 		extend(name, {
 			getValue : function() {
