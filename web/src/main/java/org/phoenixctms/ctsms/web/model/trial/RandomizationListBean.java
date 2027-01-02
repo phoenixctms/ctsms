@@ -7,10 +7,10 @@ import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
 
-import javax.annotation.PostConstruct;
-import javax.faces.application.FacesMessage;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
+import jakarta.annotation.PostConstruct;
+import jakarta.faces.application.FacesMessage;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.ViewScoped;
 
 import org.phoenixctms.ctsms.enumeration.JournalModule;
 import org.phoenixctms.ctsms.enumeration.RandomizationMode;
@@ -36,11 +36,11 @@ import org.phoenixctms.ctsms.web.util.SettingCodes;
 import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.context.RequestContext;
+import org.primefaces.PrimeFaces;
 import org.primefaces.event.SelectEvent;
 import org.primefaces.event.UnselectEvent;
 
-@ManagedBean
+@Named
 @ViewScoped
 public class RandomizationListBean extends GenerateRandomListBean {
 
@@ -116,7 +116,7 @@ public class RandomizationListBean extends GenerateRandomListBean {
 
 	@Override
 	protected void appendRequestContextCallbackArgs(boolean operationSuccess) {
-		RequestContext requestContext = WebUtil.appendRequestContextCallbackTabTitleArgs(null,
+		PrimeFaces requestContext = WebUtil.appendRequestContextCallbackTabTitleArgs(null,
 				JSValues.AJAX_STRATIFICATION_RANDOMIZATION_LIST_TAB_TITLE_BASE64, JSValues.AJAX_STRATIFICATION_RANDOMIZATION_LIST_COUNT,
 				MessageCodes.STRATIFICATION_RANDOMIZATION_LISTS_TAB_TITLE, MessageCodes.STRATIFICATION_RANDOMIZATION_LISTS_TAB_TITLE_WITH_COUNT,
 				new Long(randomizationListModel.getRowCount()));

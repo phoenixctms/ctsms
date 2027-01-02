@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>input field units</title>
 </h:head>
@@ -93,28 +93,28 @@
 							<ui:param name="value" value="#{unit.vo.preset}" />
 						</ui:include>
 					</p:column>
-					<p:column rendered="#{inputFieldUnitBean.integer or inputFieldUnitBean.float}">
+					<p:column rendered="#{inputFieldUnitBean.integer or inputFieldUnitBean['float']}">
 						<f:facet name="header">
 							<h:outputText
 								value="#{inputfieldlabels.input_field_unit_unit_list_lower_limit_column}" />
 						</f:facet>
 						<h:outputText rendered="#{inputFieldUnitBean.integer}"
 							value="#{unit.vo.longLowerLimit}" />
-						<h:outputText rendered="#{inputFieldUnitBean.float}"
+						<h:outputText rendered="#{inputFieldUnitBean['float']}"
 							value="#{unit.vo.floatLowerLimit}">
 							<f:converter converterId="ctsms.Double" />
 							<f:attribute name="floatPrecision"
 								value="#{inputFieldUnitBean.inputField.floatPrecision}" />
 						</h:outputText>
 					</p:column>
-					<p:column rendered="#{inputFieldUnitBean.integer or inputFieldUnitBean.float}">
+					<p:column rendered="#{inputFieldUnitBean.integer or inputFieldUnitBean['float']}">
 						<f:facet name="header">
 							<h:outputText
 								value="#{inputfieldlabels.input_field_unit_unit_list_upper_limit_column}" />
 						</f:facet>
 						<h:outputText rendered="#{inputFieldUnitBean.integer}"
 							value="#{unit.vo.longUpperLimit}" />
-						<h:outputText rendered="#{inputFieldUnitBean.float}"
+						<h:outputText rendered="#{inputFieldUnitBean['float']}"
 							value="#{unit.vo.floatUpperLimit}">
 							<f:converter converterId="ctsms.Double" />
 							<f:attribute name="floatPrecision"
@@ -199,7 +199,7 @@
 									value="#{inputFieldUnitBean.in.longLowerLimit}" required="false"
 									label="#{inputfieldlabels.input_field_unit_lower_limit}"
 									styleClass="ctsms-control-integer">
-									<f:converter converterId="javax.faces.Long" />
+									<f:converter converterId="jakarta.faces.Long" />
 								</p:inputText>
 								<p:tooltip rendered="#{enableTooltips}" for="unitlonglowerlimit">
 									<h:outputText
@@ -215,7 +215,7 @@
 									value="#{inputFieldUnitBean.in.longUpperLimit}" required="false"
 									label="#{inputfieldlabels.input_field_unit_upper_limit}"
 									styleClass="ctsms-control-integer">
-									<f:converter converterId="javax.faces.Long" />
+									<f:converter converterId="jakarta.faces.Long" />
 								</p:inputText>
 								<p:tooltip rendered="#{enableTooltips}" for="unitlongupperlimit">
 									<h:outputText
@@ -224,9 +224,9 @@
 								</p:tooltip>
 							</h:panelGroup>
 							<p:message for="unitlongupperlimit" rendered="#{inputFieldUnitBean.integer}" />
-							<h:outputLabel for="unitfloatlowerlimit" rendered="#{inputFieldUnitBean.float}"
+							<h:outputLabel for="unitfloatlowerlimit" rendered="#{inputFieldUnitBean['float']}"
 								value="#{inputfieldlabels.input_field_unit_lower_limit_label}" />
-							<h:panelGroup rendered="#{inputFieldUnitBean.float}">
+							<h:panelGroup rendered="#{inputFieldUnitBean['float']}">
 								<p:inputText id="unitfloatlowerlimit"
 									value="#{inputFieldUnitBean.in.floatLowerLimit}" required="false"
 									label="#{inputfieldlabels.input_field_unit_lower_limit}"
@@ -241,10 +241,10 @@
 										escape="false" />
 								</p:tooltip>
 							</h:panelGroup>
-							<p:message for="unitfloatlowerlimit" rendered="#{inputFieldUnitBean.float}" />
-							<h:outputLabel for="unitfloatupperlimit" rendered="#{inputFieldUnitBean.float}"
+							<p:message for="unitfloatlowerlimit" rendered="#{inputFieldUnitBean['float']}" />
+							<h:outputLabel for="unitfloatupperlimit" rendered="#{inputFieldUnitBean['float']}"
 								value="#{inputfieldlabels.input_field_unit_upper_limit_label}" />
-							<h:panelGroup rendered="#{inputFieldUnitBean.float}">
+							<h:panelGroup rendered="#{inputFieldUnitBean['float']}">
 								<p:inputText id="unitfloatupperlimit"
 									value="#{inputFieldUnitBean.in.floatUpperLimit}" required="false"
 									label="#{inputfieldlabels.input_field_unit_upper_limit}"
@@ -259,10 +259,10 @@
 										escape="false" />
 								</p:tooltip>
 							</h:panelGroup>
-							<p:message for="unitfloatupperlimit" rendered="#{inputFieldUnitBean.float}" />
-							<h:outputLabel for="unitvalidationerrormsg" rendered="#{inputFieldUnitBean.integer or inputFieldUnitBean.float}"
+							<p:message for="unitfloatupperlimit" rendered="#{inputFieldUnitBean['float']}" />
+							<h:outputLabel for="unitvalidationerrormsg" rendered="#{inputFieldUnitBean.integer or inputFieldUnitBean['float']}"
 								value="#{inputfieldlabels.input_field_unit_validation_error_msg_label}" />
-							<h:panelGroup rendered="#{inputFieldUnitBean.integer or inputFieldUnitBean.float}">
+							<h:panelGroup rendered="#{inputFieldUnitBean.integer or inputFieldUnitBean['float']}">
 								<p:inputText id="unitvalidationerrormsg"
 									value="#{inputFieldUnitBean.in.validationErrorMsg}" required="false"
 									label="#{inputfieldlabels.input_field_unit_validation_error_msg}"
@@ -273,7 +273,7 @@
 										escape="false" />
 								</p:tooltip>
 							</h:panelGroup>
-							<p:message for="unitvalidationerrormsg" rendered="#{inputFieldUnitBean.integer or inputFieldUnitBean.float}" />
+							<p:message for="unitvalidationerrormsg" rendered="#{inputFieldUnitBean.integer or inputFieldUnitBean['float']}" />
 							<h:outputLabel for="unitposition"
 								value="#{inputfieldlabels.input_field_unit_position_label}" />
 							<h:panelGroup>
@@ -281,7 +281,7 @@
 									value="#{inputFieldUnitBean.in.position}" required="true"
 									label="#{inputfieldlabels.input_field_unit_position}"
 									styleClass="ctsms-control-integer">
-									<f:converter converterId="javax.faces.Long" />
+									<f:converter converterId="jakarta.faces.Long" />
 								</p:inputText>
 								<p:tooltip rendered="#{enableTooltips}" for="unitposition">
 									<h:outputText
@@ -298,42 +298,42 @@
 								<h:outputText styleClass="ctsms-toolbar-text"
 									value="#{inputFieldUnitBean.created ? inputFieldUnitBean.modifiedAnnotation : ''}" />
 							</p:toolbarGroup>
-							<p:separator />
+							<p:divider />
 							<p:toolbarGroup align="right">
 								<p:commandButton process="@this"
 									value="#{labels.reset_button_label}"
 									actionListener="#{inputFieldUnitBean.reset}"
 									oncomplete="handleUpdateInputFieldTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-close" ajax="true" disabled="false"
+									icon="pi pi-times" ajax="true" disabled="false"
 									update="unit_list,unit_input" />
 								<p:commandButton process="@this,unit_input"
 									id="add" value="#{labels.add_button_label}"
 									actionListener="#{inputFieldUnitBean.add}"
 									oncomplete="handleUpdateInputFieldTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-plusthick" ajax="true"
+									icon="pi pi-plus" ajax="true"
 									disabled="#{!inputFieldUnitBean.createable}"
 									update="unit_list,unit_input" />
 								<p:commandButton process="@this,unit_input"
 									id="update" value="#{labels.update_button_label}"
 									actionListener="#{inputFieldUnitBean.update}"
 									oncomplete="handleUpdateInputFieldTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-disk" ajax="true"
+									icon="pi pi-save" ajax="true"
 									disabled="#{!inputFieldUnitBean.editable}"
 									update="unit_list,unit_input" />
 								<p:commandButton process="@this"
 									value="#{labels.delete_button_label}"
 									onclick="if('inputFieldUnitDeleteReason' in window){inputFieldUnitDeleteReason.setValue(#{applicationScopeBean.quoteJsString(inputFieldUnitBean.deferredDeleteReason)});}inputFieldUnitDeleteConfirmation.show()"
 									disabled="#{!inputFieldUnitBean.removable}"
-									icon="ui-icon ui-icon-trash" type="button" />
+									icon="pi pi-trash" type="button" />
 								<p:commandButton process="@this"
 									value="#{labels.load_button_label}"
 									actionListener="#{inputFieldUnitBean.load}"
 									oncomplete="handleUpdateInputFieldTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-refresh" ajax="true"
+									icon="pi pi-refresh" ajax="true"
 									disabled="#{!inputFieldUnitBean.created}"
 									update="unit_list,unit_input" />
 							</p:toolbarGroup>
-							<p:separator />
+							<p:divider />
 							<p:toolbarGroup align="right">
 								<ui:include src="../shared/toolbarAjaxStatus.xhtml" />
 							</p:toolbarGroup>
@@ -341,7 +341,7 @@
 					</h:panelGrid>
 				</p:panel>
 			</h:panelGrid>
-			<p:confirmDialog appendToBody="false" severity="alert" width="500"
+			<p:confirmDialog appendTo="@(body)" severity="alert" width="500"
 				widgetVar="inputFieldUnitDeleteConfirmation">
 				<f:facet name="message">
 					<h:outputText

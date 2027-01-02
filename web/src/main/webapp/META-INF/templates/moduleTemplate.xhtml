@@ -2,10 +2,10 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html
 	xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <head>
 <title>module template</title>
 </head>
@@ -23,7 +23,7 @@
 					columns="3"
 					cellpadding="0"
 					styleClass="ctsms-menubar"
-					columnClasses="ui-widget-content ui-corner-all ctsms-logo-column,ctsms-usermenubar-column,ctsms-menubar-column">
+					columnClasses="p-component-content p-corner-all ctsms-logo-column,ctsms-usermenubar-column,ctsms-menubar-column">
 					<h:outputLink value="https://www.phoenixctms.org" target="_blank"
 						title="www.phoenixctms.org" styleClass="ctsms-logo-link" />
 					<ui:include src="../includes/shared/userMenuBar.xhtml" />

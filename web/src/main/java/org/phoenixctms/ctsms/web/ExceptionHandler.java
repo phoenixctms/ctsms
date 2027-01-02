@@ -3,15 +3,15 @@ package org.phoenixctms.ctsms.web;
 import java.io.IOException;
 import java.util.Iterator;
 
-import javax.el.ELException;
-import javax.faces.FacesException;
-import javax.faces.application.FacesMessage;
-import javax.faces.application.ViewExpiredException;
-import javax.faces.context.ExceptionHandlerWrapper;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ExceptionQueuedEvent;
-import javax.faces.event.ExceptionQueuedEventContext;
-import javax.servlet.http.HttpServletRequest;
+import jakarta.el.ELException;
+import jakarta.faces.FacesException;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.application.ViewExpiredException;
+import jakarta.faces.context.ExceptionHandlerWrapper;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ExceptionQueuedEvent;
+import jakarta.faces.event.ExceptionQueuedEventContext;
+import jakarta.servlet.http.HttpServletRequest;
 
 import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.util.AuthenticationExceptionCodes;
@@ -32,14 +32,14 @@ import org.slf4j.LoggerFactory;
 public class ExceptionHandler extends ExceptionHandlerWrapper {
 
 	private final static Logger logger = LoggerFactory.getLogger(ExceptionHandler.class);
-	private javax.faces.context.ExceptionHandler wrapped;
+	private jakarta.faces.context.ExceptionHandler wrapped;
 
-	public ExceptionHandler(javax.faces.context.ExceptionHandler wrapped) {
+	public ExceptionHandler(jakarta.faces.context.ExceptionHandler wrapped) {
 		this.wrapped = wrapped;
 	}
 
 	@Override
-	public javax.faces.context.ExceptionHandler getWrapped() {
+	public jakarta.faces.context.ExceptionHandler getWrapped() {
 		return this.wrapped;
 	}
 

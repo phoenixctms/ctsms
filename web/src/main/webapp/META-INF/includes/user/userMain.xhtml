@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html
 	xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>user main</title>
 </h:head>
@@ -62,8 +62,7 @@
 						value="#{userBean.userRoot}"
 						styleClass="ctsms-user-tree"
 						var="user"
-						dynamic="false"
-						expanded="true">
+						dynamic="false">
 						<p:treeNode type="#{applicationScopeBean.parentNodeType}">
 							<ui:include src="../shared/treeIcon.xhtml">
 								<ui:param
@@ -232,7 +231,6 @@
 										maxResults="#{autoCompleteMaxResultsLdapEntry}"
 										queryDelay="#{autoCompleteQueryDelayLdapEntry}"
 										dropdown="#{autoCompleteDropdownLdapEntry}"
-										global="#{autoCompleteGlobalLdapEntry}"
 										scrollHeight="#{autoCompleteScrollHeightLdapEntry}"
 										completeMethod="#{userBean.completeLdapEntry}"
 										forceSelection="true"
@@ -310,7 +308,6 @@
 										minQueryLength="#{autoCompleteMinQueryLengthDepartment}"
 										maxResults="#{autoCompleteMaxResultsDepartment}"
 										queryDelay="#{autoCompleteQueryDelayDepartment}"
-										global="#{autoCompleteGlobalDepartment}"
 										dropdown="#{autoCompleteDropdownDepartment}"
 										scrollHeight="#{autoCompleteScrollHeightDepartment}"
 										completeMethod="#{userBean.completeDepartment}"
@@ -517,29 +514,29 @@
 											value="#{applicationScopeBean.clipStringPicker(userBean.identityName)}"
 											title="#{userlabels.user_identity_tooltip}#{labels.open_staff_button_label}"
 											styleClass="ctsms-picker"
-											icon="ui-icon ui-icon-extlink"
+											icon="pi pi-external-link"
 											type="button"
 											onclick="openPickedStaff('tabView:usermain_form:identity')" />
 									</h:panelGroup>
 									<p:commandButton
 										title="#{labels.pick_active_identity_staff_button_label}"
-										icon="ui-icon ui-icon-person"
+										icon="pi pi-user"
 										type="button"
 										disabled="#{!sessionScopeBean.hasUserIdentity}"
 										onclick="setIDAjax('tabView:usermain_form:identity',#{sessionScopeBean.hasUserIdentity ? sessionScopeBean.userIdentity.id : 'null'},'tabView:usermain_form:identityName','#{sessionScopeBean.userIdentityName}')" />
 									<p:commandButton
 										title="#{labels.pick_staff_button_label}"
-										icon="ui-icon ui-icon-search"
+										icon="pi pi-search"
 										type="button"
 										onclick="openStaffPickerAjax('tabView:usermain_form:identity','tabView:usermain_form:identityName')" />
 									<p:commandButton
 										title="#{labels.clear_staff_button_label}"
-										icon="ui-icon ui-icon-close"
+										icon="pi pi-times"
 										type="button"
 										onclick="clearIDAjax('tabView:usermain_form:identity','tabView:usermain_form:identityName','#{applicationScopeBean.noStaffPickedMessage}')" />
 									<p:commandButton
 										title="#{messages.create_new_staff}"
-										icon="ui-icon ui-icon-plusthick"
+										icon="pi pi-plus"
 										type="button"
 										onclick="openNewStaff()" />
 								</h:panelGrid>
@@ -567,29 +564,29 @@
 											value="#{applicationScopeBean.clipStringPicker(userBean.parentName)}"
 											title="#{userlabels.user_parent_tooltip}#{labels.open_user_button_label}"
 											styleClass="ctsms-picker"
-											icon="ui-icon ui-icon-extlink"
+											icon="pi pi-external-link"
 											type="button"
 											onclick="openPickedUser('tabView:usermain_form:parent')" />
 									</h:panelGroup>
 									<p:commandButton
 										title="#{labels.pick_user_button_label}"
-										icon="ui-icon ui-icon-search"
+										icon="pi pi-search"
 										type="button"
 										onclick="openUserPickerAjax('tabView:usermain_form:parent','tabView:usermain_form:parentName','clearInheritedPropertiesTooltips')" />
 									<p:commandButton
 										title="#{labels.clear_user_button_label}"
-										icon="ui-icon ui-icon-close"
+										icon="pi pi-times"
 										type="button"
 										onclick="clearIDAjax('tabView:usermain_form:parent','tabView:usermain_form:parentName','#{applicationScopeBean.noUserPickedMessage}','clearInheritedPropertiesTooltips')" />
 									<p:commandButton process="@this"
 										title="#{userlabels.enable_inherited_properties_button_label}"
 										actionListener="#{userBean.enableInheritedProperties}"
-										icon="ui-icon ui-icon-squaresmall-close" ajax="true"
+										icon="pi pi-times-circle" ajax="true"
 										update="@([id$=\'inherit_input\'],[id$=\'Module\'],[id$=\'ModuleTabs\'])" />
 									<p:commandButton process="@this"
 										title="#{userlabels.disable_inherited_properties_button_label}"
 										actionListener="#{userBean.disableInheritedProperties}"
-										icon="ui-icon ui-icon-circlesmall-close" ajax="true"
+										icon="pi pi-times-circle" ajax="true"
 										update="@([id$=\'inherit_input\'],[id$=\'Module\'],[id$=\'ModuleTabs\'])" />										
 								</h:panelGrid>
 								<p:message for="parent" />
@@ -665,13 +662,13 @@
 									styleClass="ctsms-toolbar-text"
 									value="#{userBean.created ? userBean.modifiedAnnotation : ''}" />
 							</p:toolbarGroup>
-							<p:separator />
+							<p:divider />
 							<p:toolbarGroup align="right">
 								<p:commandButton
 									process="@this"
 									value="#{labels.reset_button_label}"
 									actionListener="#{userBean.reset}"
-									icon="ui-icon ui-icon-close"
+									icon="pi pi-times"
 									ajax="true"
 									oncomplete="handleUserChanged(xhr, status, args)"
 									disabled="false"
@@ -682,7 +679,7 @@
 									id="add"
 									value="#{labels.add_button_label}"
 									actionListener="#{userBean.add}"
-									icon="ui-icon ui-icon-plusthick"
+									icon="pi pi-plus"
 									ajax="true"
 									oncomplete="handleUserChanged(xhr, status, args)"
 									disabled="#{!userBean.createable}"
@@ -693,7 +690,7 @@
 									value="#{labels.add_button_label}"
 									onclick="userAddConfirmation.show()"
 									disabled="#{!userBean.createable}"
-									icon="ui-icon ui-icon-plusthick"
+									icon="pi pi-plus"
 									type="button" />
 								<p:commandButton
 									rendered="#{userBean.newDepartmentPasswordRequired}"
@@ -701,7 +698,7 @@
 									value="#{labels.add_button_label}"
 									onclick="userAddDepartmentPasswordDialog.show()"
 									disabled="#{!userBean.createable}"
-									icon="ui-icon ui-icon-plusthick"
+									icon="pi pi-plus"
 									type="button" />
 								<p:commandButton
 									rendered="#{!userBean.newDepartmentPasswordRequired and !userBean.oldDepartmentPasswordRequired}"
@@ -709,7 +706,7 @@
 									id="update"
 									value="#{labels.update_button_label}"
 									actionListener="#{userBean.update}"
-									icon="ui-icon ui-icon-disk"
+									icon="pi pi-save"
 									ajax="true"
 									oncomplete="handleUserChanged(xhr, status, args)"
 									disabled="#{!userBean.editable}"
@@ -720,13 +717,13 @@
 									value="#{labels.update_button_label}"
 									onclick="userUpdateDepartmentPasswordDialog.show()"
 									disabled="#{!userBean.editable}"
-									icon="ui-icon ui-icon-disk"
+									icon="pi pi-save"
 									type="button" />									
 								<p:commandButton 
 									process="@this"
 									value="#{labels.restore_table_column_defaults_button_label}"
 									actionListener="#{userBean.clearTableColumns}"
-									icon="ui-icon ui-icon-arrowreturnthick-1-w"
+									icon="pi pi-undo"
 									ajax="true"
 									oncomplete="handleUserChanged(xhr, status, args)"
 									disabled="#{!userBean.editable or userBean.tableColumnCount == 0}"
@@ -736,19 +733,19 @@
 									value="#{labels.delete_button_label}"
 									onclick="if('userDeleteReason' in window){userDeleteReason.setValue(#{applicationScopeBean.quoteJsString(userBean.deferredDeleteReason)});}userDeleteConfirmation.show()"
 									disabled="#{!userBean.removable}"
-									icon="ui-icon ui-icon-trash"
+									icon="pi pi-trash"
 									type="button" />
 								<p:commandButton
 									process="@this"
 									value="#{labels.load_button_label}"
 									actionListener="#{userBean.load}"
-									icon="ui-icon-refresh"
+									icon="pi pi-refresh"
 									ajax="true"
 									oncomplete="handleUserChanged(xhr, status, args)"
 									disabled="#{!userBean.created}"
 									update="user_tree,user_input,useradd_departmentpassword,userupdate_departmentpassword" />
 							</p:toolbarGroup>
-							<p:separator />
+							<p:divider />
 							<p:toolbarGroup align="right">
 								<ui:include src="../shared/toolbarAjaxStatus.xhtml" />
 							</p:toolbarGroup>
@@ -757,7 +754,7 @@
 				</p:panel>
 			</h:panelGrid>
 			<p:confirmDialog
-				appendToBody="false"
+				appendTo="@(body)"
 				severity="alert"
 				width="500"
 				widgetVar="userDeleteConfirmation">
@@ -814,7 +811,7 @@
 					type="button" />
 			</p:confirmDialog>
 			<p:confirmDialog
-				appendToBody="false"
+				appendTo="@(body)"
 				severity="info"
 				widgetVar="userAddConfirmation">
 				<f:facet name="message">
@@ -865,7 +862,7 @@
 			</p:confirmDialog>
 			
 			<p:confirmDialog
-				appendToBody="false"
+				appendTo="@(body)"
 				severity="info"
 				id="useradd_departmentpassword"
 				widgetVar="userAddDepartmentPasswordDialog">
@@ -952,7 +949,7 @@
 			</p:confirmDialog>		
 			
 			<p:confirmDialog
-				appendToBody="false"
+				appendTo="@(body)"
 				severity="info"
 				id="userupdate_departmentpassword"
 				widgetVar="userUpdateDepartmentPasswordDialog">

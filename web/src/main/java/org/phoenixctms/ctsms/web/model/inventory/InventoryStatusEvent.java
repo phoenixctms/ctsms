@@ -61,7 +61,7 @@ public class InventoryStatusEvent extends ScheduleEventBase<InventoryStatusEntry
 	}
 
 	@Override
-	public Date getEndDate() {
+	protected Date getStop() {
 		return getOpenStopTimestamp(in.getStop());
 	}
 
@@ -70,7 +70,7 @@ public class InventoryStatusEvent extends ScheduleEventBase<InventoryStatusEntry
 	}
 
 	@Override
-	public Date getStartDate() {
+	protected Date getStart() {
 		return DateUtil.sanitizeScheduleTimestamp(true, in.getStart());
 	}
 

@@ -17,20 +17,20 @@
 	padding-top: 0.2em;
 }
 
-.ctsms-inputfieldrow .ui-selectmanycheckbox td,
-.ctsms-inputfieldrow .ui-selectoneradio td {
+.ctsms-inputfieldrow .p-selectmanycheckbox td,
+.ctsms-inputfieldrow .p-selectoneradio td {
 	vertical-align: middle;
 }
 
-.ctsms-inputfieldrow .ui-selectmanycheckbox label,
-.ctsms-inputfieldrow .ui-selectoneradio label {
+.ctsms-inputfieldrow .p-selectmanycheckbox label,
+.ctsms-inputfieldrow .p-selectoneradio label {
 	margin-top: 0;
 }
 
 /* the checkbox/radio box is floated, so contain it to give the wrapper a height;
    keep the wrapper as narrow as the box, clicks on the wrapper's center must hit the box */
-.ctsms-inputfieldrow .ui-chkbox,
-.ctsms-inputfieldrow .ui-selectoneradio .ui-radiobutton {
+.ctsms-inputfieldrow .p-chkbox,
+.ctsms-inputfieldrow .p-selectoneradio .p-radiobutton {
 	display: flow-root;
 	width: -moz-fit-content;
 	width: fit-content;

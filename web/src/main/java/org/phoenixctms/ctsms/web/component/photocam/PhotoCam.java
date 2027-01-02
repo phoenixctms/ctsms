@@ -1,17 +1,16 @@
 package org.phoenixctms.ctsms.web.component.photocam;
 
-import javax.el.MethodExpression;
-import javax.faces.component.FacesComponent;
-import javax.faces.component.UIInput;
-import javax.faces.component.UINamingContainer;
-import javax.faces.context.FacesContext;
-import javax.faces.event.AbortProcessingException;
-import javax.faces.event.FacesEvent;
+import jakarta.el.MethodExpression;
+import jakarta.faces.component.FacesComponent;
+import jakarta.faces.component.UIInput;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.AbortProcessingException;
+import jakarta.faces.event.FacesEvent;
 
 import org.primefaces.event.CaptureEvent;
 
 @FacesComponent("ctsms.PhotoCam")
-public class PhotoCam extends UIInput implements org.primefaces.component.api.Widget {
+public class PhotoCam extends UIInput implements org.primefaces.component.api.PrimeClientComponent {
 
 	protected enum PropertyKeys {
 		widgetVar, style, styleClass, process, update, listener, width, height, displayWidth, autoStart;
@@ -90,22 +89,13 @@ public class PhotoCam extends UIInput implements org.primefaces.component.api.Wi
 		return (java.lang.String) getStateHelper().eval(PropertyKeys.update, null);
 	}
 
+	@Override
 	public java.lang.String getWidgetVar() {
 		return (java.lang.String) getStateHelper().eval(PropertyKeys.widgetVar, null);
 	}
 
 	public int getWidth() {
 		return (java.lang.Integer) getStateHelper().eval(PropertyKeys.width, DEFAULT_WIDTH);
-	}
-
-	@Override
-	public String resolveWidgetVar() {
-		FacesContext context = FacesContext.getCurrentInstance();
-		String userWidgetVar = (String) getAttributes().get("widgetVar");
-		if (userWidgetVar != null)
-			return userWidgetVar;
-		else
-			return "widget_" + getClientId(context).replaceAll("-|" + UINamingContainer.getSeparatorChar(context), "_");
 	}
 
 	public void setDisplayWidth(int _displayWidth) {

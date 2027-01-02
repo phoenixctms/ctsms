@@ -2,9 +2,9 @@ package org.phoenixctms.ctsms.web.model.trial;
 
 import java.util.HashMap;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
+import jakarta.faces.application.FacesMessage;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.ViewScoped;
 
 import org.phoenixctms.ctsms.enumeration.ECRFFieldStatusQueue;
 import org.phoenixctms.ctsms.enumeration.JournalModule;
@@ -25,9 +25,9 @@ import org.phoenixctms.ctsms.web.util.SettingCodes;
 import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.context.RequestContext;
+import org.primefaces.PrimeFaces;
 
-@ManagedBean
+@Named
 @ViewScoped
 public class EcrfFieldStatusBean extends EcrfFieldStatusEntryBeanBase {
 
@@ -58,9 +58,9 @@ public class EcrfFieldStatusBean extends EcrfFieldStatusEntryBeanBase {
 
 	@Override
 	protected void appendRequestContextCallbackArgs(boolean operationSuccess) {
-		RequestContext requestContext = RequestContext.getCurrentInstance();
+		PrimeFaces requestContext = PrimeFaces.current();
 		if (requestContext != null) {
-			requestContext.addCallbackParam(JSValues.AJAX_OPERATION_SUCCESS.toString(), operationSuccess);
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_OPERATION_SUCCESS.toString(), operationSuccess);
 			if (operationSuccess && trialId != null) {
 				WebUtil.appendRequestContextCallbackTabTitleArgs(requestContext,
 						JSValues.AJAX_ECRF_FIELD_STATUS_TAB_TITLE_BASE64,

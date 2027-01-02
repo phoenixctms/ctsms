@@ -7,9 +7,9 @@ import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
+import jakarta.faces.application.FacesMessage;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.ViewScoped;
 
 import org.phoenixctms.ctsms.enumeration.JournalModule;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
@@ -23,9 +23,9 @@ import org.phoenixctms.ctsms.web.util.JSValues;
 import org.phoenixctms.ctsms.web.util.MessageCodes;
 import org.phoenixctms.ctsms.web.util.Messages;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.context.RequestContext;
+import org.primefaces.PrimeFaces;
 
-@ManagedBean
+@Named
 @ViewScoped
 public class TrustedDeviceBean extends ManagedBeanBase {
 
@@ -39,7 +39,7 @@ public class TrustedDeviceBean extends ManagedBeanBase {
 
 	@Override
 	protected void appendRequestContextCallbackArgs(boolean operationSuccess) {
-		RequestContext requestContext = WebUtil.appendRequestContextCallbackTabTitleArgs(null, JSValues.AJAX_TRUSTED_DEVICE_TAB_TITLE_BASE64,
+		PrimeFaces requestContext = WebUtil.appendRequestContextCallbackTabTitleArgs(null, JSValues.AJAX_TRUSTED_DEVICE_TAB_TITLE_BASE64,
 				JSValues.AJAX_TRUSTED_DEVICE_COUNT, MessageCodes.TRUSTED_DEVICES_TAB_TITLE, MessageCodes.TRUSTED_DEVICES_TAB_TITLE_WITH_COUNT,
 				new Long(devices.size()));
 		if (operationSuccess && userId != null) {

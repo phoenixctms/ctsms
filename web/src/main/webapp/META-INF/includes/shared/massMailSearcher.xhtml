@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>mass mail search</title>
 </h:head>
@@ -22,12 +22,12 @@
 					<h:outputText styleClass="ctsms-toolbar-text"
 						value="#{massMailSearchBean.created ? massMailSearchBean.modifiedAnnotation : ''}" />
 				</p:toolbarGroup>
-				<p:separator />
+				<p:divider />
 				<p:toolbarGroup align="right">
 					<p:commandButton process="@this"
 						value="#{labels.reset_button_label}"
 						actionListener="#{massMailSearchBean.reset}"
-						icon="ui-icon ui-icon-close" ajax="true"
+						icon="pi pi-times" ajax="true"
 						onstart="massMailResultList.clearFilters()"
 						oncomplete="handleCriteriaChanged(xhr, status, args);handleSearchTabChange(oldSearchTabIndex);"
 						disabled="false"
@@ -36,7 +36,7 @@
 						process="@this,:search_form:tabView:criteria_input" id="add"
 						value="#{labels.add_button_label}"
 						actionListener="#{massMailSearchBean.add}"
-						icon="ui-icon ui-icon-plusthick" ajax="true"
+						icon="pi pi-plus" ajax="true"
 						oncomplete="handleCriteriaChanged(xhr, status, args);handleSearchTabChange(oldSearchTabIndex);"
 						disabled="#{!massMailSearchBean.createable}"
 						update="category_filter,criteria_list,:search_form:tabView:criteria_input,messages,criteria_toolbar" />
@@ -44,12 +44,12 @@
 						process="@this" value="#{labels.add_button_label}"
 						onclick="criteriaAddConfirmation.show()"
 						disabled="#{!massMailSearchBean.createable}"
-						icon="ui-icon ui-icon-plusthick" type="button" />
+						icon="pi pi-plus" type="button" />
 					<p:commandButton
 						process="@this,:search_form:tabView:criteria_input" id="update"
 						value="#{labels.update_button_label}"
 						actionListener="#{massMailSearchBean.update}"
-						icon="ui-icon ui-icon-disk" ajax="true"
+						icon="pi pi-save" ajax="true"
 						oncomplete="handleCriteriaChanged(xhr, status, args);handleSearchTabChange(oldSearchTabIndex);"
 						disabled="#{!massMailSearchBean.editable}"
 						update="category_filter,criteria_list,:search_form:tabView:criteria_input,messages,criteria_toolbar" />
@@ -57,10 +57,10 @@
 						value="#{labels.delete_button_label}"
 						onclick="if('criteriaDeleteReason' in window){criteriaDeleteReason.setValue(#{applicationScopeBean.quoteJsString(massMailSearchBean.deferredDeleteReason)});}criteriaDeleteConfirmation.show()"
 						disabled="#{!massMailSearchBean.removable}"
-						icon="ui-icon ui-icon-trash" type="button" />
+						icon="pi pi-trash" type="button" />
 					<p:commandButton process="@this"
 						value="#{labels.load_button_label}"
-						actionListener="#{massMailSearchBean.load}" icon="ui-icon-refresh"
+						actionListener="#{massMailSearchBean.load}" icon="pi pi-refresh"
 						ajax="true" onstart="massMailResultList.clearFilters()"
 						oncomplete="handleCriteriaChanged(xhr, status, args);handleSearchTabChange(oldSearchTabIndex);"
 						disabled="#{!massMailSearchBean.created}"
@@ -70,13 +70,13 @@
 						process="@this,:search_form:tabView:criteria_input"
 						value="#{labels.search_button_label}"
 						actionListener="#{massMailSearchBean.search}"
-						icon="ui-icon ui-icon-search" ajax="true"
+						icon="pi pi-search" ajax="true"
 						onstart="massMailResultList.clearFilters()"
 						oncomplete="handleCriteriaChanged(xhr, status, args);handleSearchTabChange(oldSearchTabIndex);"
 						disabled="#{!massMailSearchBean.createable}"
 						update=":search_form:tabView:criteria_input,messages,#{massMailSearchBean.resultListId}" />
 				</p:toolbarGroup>
-				<p:separator />
+				<p:divider />
 				<p:toolbarGroup align="right">
 					<ui:include src="toolbarAjaxStatus.xhtml" />
 				</p:toolbarGroup>
@@ -109,7 +109,7 @@
 						</h:panelGroup>
 						<p:commandButton type="button"
 							title="#{labels.open_table_columns_dialog_button_label}"
-							icon="ui-icon ui-icon-wrench"
+							icon="pi pi-wrench"
 							styleClass="ctsms-list-header-button"
 							onclick="searchTableColumnsDialog.show()" />
 					</h:panelGrid>
@@ -140,8 +140,8 @@
 				</p:column>
 
 				<p:column sortBy="#{massMail.vo.type}"
-					filterBy="#{massMail.vo.type.id}"
-					filterOptions="#{sessionScopeBean.filterMassMailTypes}">
+					filterBy="#{massMail.vo.type.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterMassMailTypes}" /></p:selectOneMenu></f:facet>
 					<f:facet name="header">
 						<h:outputText
 							value="#{massmaillabels.search_mass_mail_result_list_mass_mail_type_column}" />
@@ -164,8 +164,8 @@
 					</ui:include>
 				</p:column>
 
-				<p:column filterBy="#{massMail.vo.probandListStates.id}"
-					filterOptions="#{sessionScopeBean.filterProbandListStatusTypes}">
+				<p:column filterBy="#{massMail.vo.probandListStates.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterProbandListStatusTypes}" /></p:selectOneMenu></f:facet>
 					<f:attribute name="visibleDefault"
 						value="#{!massMailSearchBean.picker}" />
 					<f:facet name="header">
@@ -195,8 +195,8 @@
 						value="#{applicationScopeBean.clipStringMid(applicationScopeBean.ecrfsToString(massMail.vo.ecrfs))}" />
 				</p:column>
 
-				<p:column filterBy="#{massMail.vo.ecrfStates.id}"
-					filterOptions="#{sessionScopeBean.filterEcrfStatusTypes}">
+				<p:column filterBy="#{massMail.vo.ecrfStates.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterEcrfStatusTypes}" /></p:selectOneMenu></f:facet>
 					<f:attribute name="visibleDefault"
 						value="#{!massMailSearchBean.picker}" />
 					<f:facet name="header">
@@ -221,8 +221,8 @@
 
 				<p:column sortBy="#{massMail.vo.locale}"
 					filterBy="#{massMail.vo.locale}"
-					filterOptions="#{sessionScopeBean.filterLocales}"
 					rendered="#{!massMailSearchBean.picker}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterLocales}" /></p:selectOneMenu></f:facet>
 					<f:facet name="header">
 						<h:outputText
 							value="#{massmaillabels.search_mass_mail_result_list_locale_column}" />
@@ -233,8 +233,8 @@
 
 
 				<p:column sortBy="#{massMail.vo.probandTo}"
-					filterBy="#{massMail.vo.probandTo}"
-					filterOptions="#{sessionScopeBean.filterBooleans}">
+					filterBy="#{massMail.vo.probandTo}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 					<f:attribute name="visibleDefault" value="false" />
 					<f:facet name="header">
 						<h:outputText
@@ -246,8 +246,8 @@
 				</p:column>
 
 				<p:column sortBy="#{massMail.vo.physicianTo}"
-					filterBy="#{massMail.vo.physicianTo}"
-					filterOptions="#{sessionScopeBean.filterBooleans}">
+					filterBy="#{massMail.vo.physicianTo}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 					<f:attribute name="visibleDefault" value="false" />
 					<f:facet name="header">
 						<h:outputText
@@ -270,8 +270,8 @@
 				</p:column>
 
 				<p:column sortBy="#{massMail.vo.html}"
-					filterBy="#{massMail.vo.html}"
-					filterOptions="#{sessionScopeBean.filterBooleans}">
+					filterBy="#{massMail.vo.html}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 					<f:attribute name="visibleDefault" value="false" />
 					<f:facet name="header">
 						<h:outputText
@@ -283,8 +283,8 @@
 				</p:column>
 
 				<p:column sortBy="#{massMail.vo.status}"
-					filterBy="#{massMail.vo.status.id}"
-					filterOptions="#{sessionScopeBean.filterMassMailStatusTypes}">
+					filterBy="#{massMail.vo.status.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterMassMailStatusTypes}" /></p:selectOneMenu></f:facet>
 					<f:facet name="header">
 						<h:outputText
 							value="#{massmaillabels.search_mass_mail_result_list_mass_mail_status_type_column}" />
@@ -296,8 +296,8 @@
 					</ui:include>
 				</p:column>
 				
-				<p:column sortBy="#{massMail.vo.storeMessages}"
-				    filterOptions="#{sessionScopeBean.filterBooleans}">
+				<p:column sortBy="#{massMail.vo.storeMessages}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 					<f:attribute name="visibleDefault" value="false" />
 					<f:facet name="header">
 						<h:outputText
@@ -338,7 +338,7 @@
 			</p:dataTable>
 			</h:panelGroup>
 		</h:panelGrid>
-		<p:confirmDialog appendToBody="false" severity="alert" width="500"
+		<p:confirmDialog appendTo="@(body)" severity="alert" width="500"
 			widgetVar="criteriaDeleteConfirmation">
 			<f:facet name="message">
 				<h:outputText
@@ -377,7 +377,7 @@
 			<p:commandButton value="#{labels.no_button_label}"
 				onclick="criteriaDeleteConfirmation.hide()" type="button" />
 		</p:confirmDialog>
-		<p:confirmDialog appendToBody="false" severity="info"
+		<p:confirmDialog appendTo="@(body)" severity="info"
 			widgetVar="criteriaAddConfirmation">
 			<f:facet name="message">
 				<h:outputText

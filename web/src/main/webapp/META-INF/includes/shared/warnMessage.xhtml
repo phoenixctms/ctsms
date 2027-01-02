@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html
 	xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>warn message</title>
 </h:head>
@@ -15,11 +15,11 @@
 			rendered="#{rendered}"
 			layout="block"
 			style="#{hidden ? 'display: none;' : ''}"			
-			styleClass="ui-message-warn ui-widget ui-corner-all">
-			<span class="ui-message-warn-icon"></span>
+			styleClass="p-message-warn p-component p-corner-all">
+			<span class="p-message-warn-icon"></span>
 			<h:outputText
 			    id="#{error_message_id}"
-				styleClass="ui-message-warn-detail"
+				styleClass="p-message-warn-detail"
 				value="#{value}" />
 		</h:panelGroup>
 	</ui:composition>

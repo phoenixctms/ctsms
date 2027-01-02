@@ -57,7 +57,7 @@ public class CourseEvent extends ScheduleEventBase<CourseInVO> {
 	}
 
 	@Override
-	public Date getEndDate() {
+	protected Date getStop() {
 		return DateUtil.sanitizeScheduleDate(true, in.getStop());
 	}
 
@@ -66,8 +66,8 @@ public class CourseEvent extends ScheduleEventBase<CourseInVO> {
 	}
 
 	@Override
-	public Date getStartDate() {
-		return in.getStart() == null ? getEndDate() : DateUtil.sanitizeScheduleDate(true, in.getStart());
+	protected Date getStart() {
+		return in.getStart() == null ? getStop() : DateUtil.sanitizeScheduleDate(true, in.getStart());
 	}
 
 	@Override

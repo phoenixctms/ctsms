@@ -221,7 +221,7 @@ var RestApi = RestApi || {};
 	}
 
 	function unwrapAjaxData(result) {
-		if (jQuery.isArray(result) && result.length >= 1 && typeof result[1] === 'string') {
+		if (Array.isArray(result) && result.length >= 1 && typeof result[1] === 'string') {
 			return result[0];
 		}
 		return result;

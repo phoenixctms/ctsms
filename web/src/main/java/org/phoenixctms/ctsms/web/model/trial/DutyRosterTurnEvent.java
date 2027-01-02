@@ -66,7 +66,7 @@ public class DutyRosterTurnEvent extends ScheduleEventBase<DutyRosterTurnInVO> {
 	}
 
 	@Override
-	public Date getEndDate() {
+	protected Date getStop() {
 		return DateUtil.sanitizeScheduleTimestamp(true, in.getStop());
 	}
 
@@ -75,7 +75,7 @@ public class DutyRosterTurnEvent extends ScheduleEventBase<DutyRosterTurnInVO> {
 	}
 
 	@Override
-	public Date getStartDate() {
+	protected Date getStart() {
 		return DateUtil.sanitizeScheduleTimestamp(true, in.getStart());
 	}
 

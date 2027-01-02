@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>job</title>
 </h:head>
@@ -48,7 +48,7 @@
 						</h:panelGroup>
 						<p:commandButton type="button"
 							title="#{labels.open_table_columns_dialog_button_label}"
-							icon="ui-icon ui-icon-wrench"
+							icon="pi pi-wrench"
 							styleClass="ctsms-list-header-button"
 							onclick="jobTableColumnsDialog.show()" />
 					</h:panelGrid>
@@ -59,15 +59,15 @@
 					</f:facet>
 					<h:outputText value="#{job.vo.id}" />
 				</p:column>
-				<p:column sortBy="#{job.vo.type}" filterBy="#{job.vo.type.id}"
-					filterOptions="#{jobBean.filterTypes}">
+				<p:column sortBy="#{job.vo.type}" filterBy="#{job.vo.type.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{jobBean.filterTypes}" /></p:selectOneMenu></f:facet>
 					<f:facet name="header">
 						<h:outputText value="#{labels.job_job_list_type_column}" />
 					</f:facet>
 					<h:outputText value="#{job.vo.type.name}" />
 				</p:column>
-				<p:column sortBy="#{job.vo.status}" filterBy="#{job.vo.status}"
-					filterOptions="#{sessionScopeBean.filterJobStates}">
+				<p:column sortBy="#{job.vo.status}" filterBy="#{job.vo.status}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterJobStates}" /></p:selectOneMenu></f:facet>
 					<f:facet name="header">
 						<h:outputText value="#{labels.job_job_list_status_column}" />
 					</f:facet>
@@ -77,8 +77,8 @@
 				</p:column>
 				<p:column sortBy="#{job.vo.type.frequent}"
 					filterBy="#{job.vo.type.frequent}"
-					filterOptions="#{sessionScopeBean.filterBooleans}"
 					rendered="#{!jobBean.criteriaJob}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 					<f:attribute name="visibleDefault" value="false" />
 					<f:facet name="header">
 						<h:outputText value="#{labels.job_job_list_frequent_column}" />
@@ -89,8 +89,8 @@
 				</p:column>
 				<p:column sortBy="#{job.vo.type.daily}"
 					filterBy="#{job.vo.type.daily}"
-					filterOptions="#{sessionScopeBean.filterBooleans}"
 					rendered="#{!jobBean.criteriaJob}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 					<f:attribute name="visibleDefault" value="false" />
 					<f:facet name="header">
 						<h:outputText value="#{labels.job_job_list_daily_column}" />
@@ -101,8 +101,8 @@
 				</p:column>
 				<p:column sortBy="#{job.vo.type.weekly}"
 					filterBy="#{job.vo.type.weekly}"
-					filterOptions="#{sessionScopeBean.filterBooleans}"
 					rendered="#{!jobBean.criteriaJob}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 					<f:attribute name="visibleDefault" value="false" />
 					<f:facet name="header">
 						<h:outputText value="#{labels.job_job_list_weekly_column}" />
@@ -113,8 +113,8 @@
 				</p:column>
 				<p:column sortBy="#{job.vo.type.monthly}"
 					filterBy="#{job.vo.type.monthly}"
-					filterOptions="#{sessionScopeBean.filterBooleans}"
 					rendered="#{!jobBean.criteriaJob}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 					<f:attribute name="visibleDefault" value="false" />
 					<f:facet name="header">
 						<h:outputText value="#{labels.job_job_list_monthly_column}" />
@@ -202,9 +202,10 @@
 								rendered="#{jobBean.typeGroupsShown}">
 								<h:outputText value="#{labels[typeGroup.labelKey]}" />
 							</h:panelGroup>
-							<p:dataGrid var="type" value="#{typeGroup.items}"
+							<p:dataView var="type" value="#{typeGroup.items}"
 								styleClass="ctsms-job-type-group"
-								paginator="false" columns="4">
+								paginator="false"
+								layout="grid"><p:dataViewGridItem columns="4">
 								<p:column>
 									<h:panelGrid columns="2" cellpadding="2"
 										columnClasses="ctsms-input-column,ctsms-label-for-column">
@@ -215,7 +216,7 @@
 											title="#{type.trialSpecific ? labels.job_type_trial_specific_tooltip : ''}" />
 									</h:panelGrid>
 								</p:column>
-							</p:dataGrid>
+							</p:dataViewGridItem></p:dataView>
 						</ui:repeat>
 						<h:outputText value="#{labels.no_job_types_message}"
 							rendered="#{empty jobBean.types}" />
@@ -289,12 +290,10 @@
 						<p:fileUpload
 							rendered="#{jobBean.inputFile and jobBean.createable}"
 							id="jobFileUpload"
-							fileUploadListener="#{jobBean.handleFileUpload}" mode="advanced"
+							listener="#{jobBean.handleFileUpload}" mode="advanced"
 							update="clearfilebutton,filelink,messages" multiple="false"
 							auto="true" label="#{labels.choose_file_button_label}"
-							styleClass="#{jobBean.type.encryptFile ? 'ctsms-upload-control-encryption' : (markUnEncrypted ? 'ctsms-upload-control-noencryption' : 'ctsms-upload-control')}"
-							sizeLimit="#{jobBean.getUploadSizeLimit()}"
-							allowTypes="#{jobBean.allowTypes}" />
+							styleClass="#{jobBean.type.encryptFile ? 'ctsms-upload-control-encryption' : (markUnEncrypted ? 'ctsms-upload-control-noencryption' : 'ctsms-upload-control')}"><p:validateFile sizeLimit="#{jobBean.getUploadSizeLimit()}" allowTypes="#{jobBean.allowTypes}" /></p:fileUpload>
 
 					</h:panelGrid>
 
@@ -327,13 +326,13 @@
 							<h:outputText styleClass="ctsms-toolbar-text"
 								value="#{jobBean.created ? jobBean.modifiedAnnotation : ''}" />
 						</p:toolbarGroup>
-						<p:separator />
+						<p:divider />
 						<p:toolbarGroup align="right">
 
 							<p:commandButton process="@this" id="clearfilebutton"
 								value="#{labels.clear_job_file_label}"
 								actionListener="#{jobBean.clearFile}"
-								icon="ui-icon ui-icon-close" ajax="true"
+								icon="pi pi-times" ajax="true"
 								disabled="#{!jobBean.hasFile or !jobBean.decrypted}"
 								rendered="#{jobBean.inputFile}" update="job_input" />
 
@@ -342,24 +341,24 @@
 								value="#{labels.start_button_label}"
 								actionListener="#{jobBean.add}"
 								oncomplete="#{jsUpdateTabTitles}(xhr, status, args)"
-								icon="ui-icon ui-icon-play" ajax="true"
+								icon="pi pi-play" ajax="true"
 								disabled="#{!jobBean.createable}" update="job_list,job_input" />
 
 							<p:commandButton process="@this"
 								value="#{labels.delete_button_label}"
 								actionListener="#{jobBean.delete}"
 								oncomplete="#{jsUpdateTabTitles}(xhr, status, args)"
-								icon="ui-icon ui-icon-trash" ajax="true"
+								icon="pi pi-trash" ajax="true"
 								disabled="#{!jobBean.removable}" update="job_list,job_input" />
 							<p:commandButton process="@this"
 								value="#{labels.load_button_label}"
 								actionListener="#{jobBean.load}"
 								oncomplete="#{jsUpdateTabTitles}(xhr, status, args)"
-								icon="ui-icon-refresh" ajax="true"
+								icon="pi pi-refresh" ajax="true"
 								disabled="#{!jobBean.created}" update="job_list,job_input" />
 
 						</p:toolbarGroup>
-						<p:separator />
+						<p:divider />
 						<p:toolbarGroup rendered="#{!jobBean.criteriaJob}" align="right">
 							<ui:include src="toolbarAjaxStatus.xhtml" />
 						</p:toolbarGroup>

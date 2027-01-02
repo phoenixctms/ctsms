@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>trial duty roster turns</title>
 </h:head>
@@ -198,24 +198,24 @@
 									<p:commandButton id="staffName"
 										value="#{applicationScopeBean.clipStringPicker(trialDutyRosterTurnBean.staffName)}"
 										title="#{triallabels.trial_duty_roster_turn_staff_tooltip}#{labels.open_staff_button_label}"
-										styleClass="ctsms-picker" icon="ui-icon ui-icon-extlink"
+										styleClass="ctsms-picker" icon="pi pi-external-link"
 										type="button"
 										onclick="openPickedStaff(':tabView:trialdutyrosterturn_form:staff')" />
 								</h:panelGroup>
 								<p:commandButton
 									title="#{labels.pick_active_identity_staff_button_label}"
-									icon="ui-icon ui-icon-person" type="button"
+									icon="pi pi-user" type="button"
 									disabled="#{!sessionScopeBean.hasUserIdentity}"
 									onclick="setIDAjax(':tabView:trialdutyrosterturn_form:staff',#{sessionScopeBean.hasUserIdentity ? sessionScopeBean.userIdentity.id : 'null'},':tabView:trialdutyrosterturn_form:staffName','#{sessionScopeBean.userIdentityName}')" />
 								<p:commandButton
 									title="#{labels.pick_trial_team_member_button_label}"
-									icon="ui-icon ui-icon-team" type="button"
+									icon="pi pi-users" type="button"
 									onclick="openTeamMemberPickerAjax(#{trialDutyRosterTurnBean.in.trialId},dutyRosterTurnStart.getDate(),dutyRosterTurnStop.getDate(),':tabView:trialdutyrosterturn_form:staff',':tabView:trialdutyrosterturn_form:staffName')" />
 								<p:commandButton title="#{labels.pick_staff_button_label}"
-									icon="ui-icon ui-icon-search" type="button"
+									icon="pi pi-search" type="button"
 									onclick="openStaffPickerAjax(':tabView:trialdutyrosterturn_form:staff',':tabView:trialdutyrosterturn_form:staffName')" />
 								<p:commandButton title="#{labels.clear_staff_button_label}"
-									icon="ui-icon ui-icon-close" type="button"
+									icon="pi pi-times" type="button"
 									onclick="clearIDAjax(':tabView:trialdutyrosterturn_form:staff',':tabView:trialdutyrosterturn_form:staffName','#{applicationScopeBean.noStaffPickedMessage}')" />
 							</h:panelGrid>
 							<p:message for="staff" />
@@ -248,44 +248,44 @@
 								<h:outputText styleClass="ctsms-toolbar-text"
 									value="#{trialDutyRosterTurnBean.created ? trialDutyRosterTurnBean.modifiedAnnotation : ''}" />
 							</p:toolbarGroup>
-							<p:separator />
+							<p:divider />
 							<p:toolbarGroup align="right">
 								<p:commandButton process="@this"
 									value="#{labels.reset_button_label}"
 									actionListener="#{trialDutyRosterTurnBean.reset}"
 									oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-close" ajax="true" disabled="false"
+									icon="pi pi-times" ajax="true" disabled="false"
 									update="dutyrosterturn_list,dutyrosterturn_input" />
 								<p:commandButton process="@this,dutyrosterturn_input" id="add"
 									value="#{labels.add_button_label}"
 									actionListener="#{trialDutyRosterTurnBean.add}"
 									oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-plusthick" ajax="true"
+									icon="pi pi-plus" ajax="true"
 									disabled="#{!trialDutyRosterTurnBean.createable}"
 									update="dutyrosterturn_list,dutyrosterturn_input" />
 								<p:commandButton process="@this,dutyrosterturn_input"
 									id="update" value="#{labels.update_button_label}"
 									actionListener="#{trialDutyRosterTurnBean.update}"
 									oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-disk" ajax="true"
+									icon="pi pi-save" ajax="true"
 									disabled="#{!trialDutyRosterTurnBean.editable}"
 									update="dutyrosterturn_list,dutyrosterturn_input" />
 								<p:commandButton process="@this"
 									value="#{labels.delete_button_label}"
 									actionListener="#{trialDutyRosterTurnBean.delete}"
 									oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-trash" ajax="true"
+									icon="pi pi-trash" ajax="true"
 									disabled="#{!trialDutyRosterTurnBean.removable}"
 									update="dutyrosterturn_list,dutyrosterturn_input" />
 								<p:commandButton process="@this"
 									value="#{labels.load_button_label}"
 									actionListener="#{trialDutyRosterTurnBean.load}"
 									oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-refresh" ajax="true"
+									icon="pi pi-refresh" ajax="true"
 									disabled="#{!trialDutyRosterTurnBean.created}"
 									update="dutyrosterturn_list,dutyrosterturn_input" />
 							</p:toolbarGroup>
-							<p:separator />
+							<p:divider />
 							<p:toolbarGroup align="right">
 								<ui:include src="../shared/toolbarAjaxStatus.xhtml" />
 							</p:toolbarGroup>

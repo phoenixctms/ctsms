@@ -2,9 +2,9 @@ package org.phoenixctms.ctsms.web.model.course;
 
 import java.util.HashMap;
 
-import javax.annotation.PostConstruct;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
+import jakarta.annotation.PostConstruct;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.ViewScoped;
 
 import org.phoenixctms.ctsms.enumeration.JournalModule;
 import org.phoenixctms.ctsms.util.CommonUtil;
@@ -26,9 +26,9 @@ import org.phoenixctms.ctsms.web.util.SettingCodes;
 import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.context.RequestContext;
+import org.primefaces.PrimeFaces;
 
-@ManagedBean
+@Named
 @ViewScoped
 public class CourseInventoryBookingBean extends InventoryBookingBeanBase {
 
@@ -66,7 +66,7 @@ public class CourseInventoryBookingBean extends InventoryBookingBeanBase {
 
 	@Override
 	protected void appendRequestContextCallbackArgs(boolean operationSuccess) {
-		RequestContext requestContext = WebUtil.appendRequestContextCallbackTabTitleArgs(null, JSValues.AJAX_COURSE_INVENTORY_BOOKING_TAB_TITLE_BASE64,
+		PrimeFaces requestContext = WebUtil.appendRequestContextCallbackTabTitleArgs(null, JSValues.AJAX_COURSE_INVENTORY_BOOKING_TAB_TITLE_BASE64,
 				JSValues.AJAX_COURSE_INVENTORY_BOOKING_COUNT, MessageCodes.COURSE_INVENTORY_BOOKINGS_TAB_TITLE, MessageCodes.COURSE_INVENTORY_BOOKINGS_TAB_TITLE_WITH_COUNT,
 				new Long(bookingModel.getRowCount()));
 		if (operationSuccess && in.getCourseId() != null) {

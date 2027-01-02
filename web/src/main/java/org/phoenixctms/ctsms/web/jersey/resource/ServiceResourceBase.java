@@ -7,8 +7,8 @@ import java.util.Collection;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import javax.ws.rs.core.MultivaluedMap;
-import javax.ws.rs.core.UriInfo;
+import jakarta.ws.rs.core.MultivaluedMap;
+import jakarta.ws.rs.core.UriInfo;
 
 import org.phoenixctms.ctsms.enumeration.FileModule;
 import org.phoenixctms.ctsms.util.AssociationPath;
@@ -20,7 +20,7 @@ import org.phoenixctms.ctsms.web.jersey.index.IndexBase;
 import org.phoenixctms.ctsms.web.jersey.resource.shared.IndexResource;
 
 import com.google.gson.JsonElement;
-import javax.ws.rs.NotFoundException;
+import jakarta.ws.rs.NotFoundException;
 
 public abstract class ServiceResourceBase {
 

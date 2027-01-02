@@ -5,12 +5,12 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 
-import javax.annotation.PostConstruct;
-import javax.faces.application.FacesMessage;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
-import javax.faces.event.AjaxBehaviorEvent;
-import javax.faces.model.SelectItem;
+import jakarta.annotation.PostConstruct;
+import jakarta.faces.application.FacesMessage;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.ViewScoped;
+import jakarta.faces.event.AjaxBehaviorEvent;
+import jakarta.faces.model.SelectItem;
 
 import org.phoenixctms.ctsms.enumeration.RangePeriod;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
@@ -43,15 +43,15 @@ import org.phoenixctms.ctsms.web.util.SettingCodes;
 import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.event.DateSelectEvent;
-import org.primefaces.event.ScheduleEntryMoveEvent;
-import org.primefaces.event.ScheduleEntryResizeEvent;
-import org.primefaces.event.ScheduleEntrySelectEvent;
+import org.primefaces.event.SelectEvent;
+import org.primefaces.event.schedule.ScheduleEntryMoveEvent;
+import org.primefaces.event.schedule.ScheduleEntryResizeEvent;
+import org.primefaces.event.SelectEvent;
 import org.primefaces.model.DefaultStreamedContent;
 import org.primefaces.model.ScheduleEvent;
 import org.primefaces.model.StreamedContent;
 
-@ManagedBean
+@Named
 @ViewScoped
 public class ScheduleInventoryBookingBean extends InventoryBookingBeanBase {
 
@@ -246,7 +246,7 @@ public class ScheduleInventoryBookingBean extends InventoryBookingBeanBase {
 				this.in.setStop(DateUtil.addDayMinuteDelta(in.getStop(), moveEvent.getDayDelta(), moveEvent.getMinuteDelta()));
 			}
 			if (resizeEvent != null) {
-				this.in.setStop(DateUtil.addDayMinuteDelta(in.getStop(), resizeEvent.getDayDelta(), resizeEvent.getMinuteDelta()));
+				this.in.setStop(DateUtil.addDayMinuteDelta(in.getStop(), resizeEvent.getDayDeltaEnd(), resizeEvent.getMinuteDeltaEnd()));
 			}
 			this.update();
 		} else if (event instanceof InventoryStatusEvent) {
@@ -329,10 +329,10 @@ public class ScheduleInventoryBookingBean extends InventoryBookingBeanBase {
 		}
 	}
 
-	public void onDateSelect(DateSelectEvent selectEvent) {
+	public void onDateSelect(SelectEvent selectEvent) {
 		this.out = null;
 		initIn();
-		in.setStart(DateUtil.sanitizeScheduleTimestamp(false, selectEvent.getDate()));
+		in.setStart(DateUtil.sanitizeScheduleTimestamp(false, DateUtil.fromScheduleDate((java.time.LocalDateTime) selectEvent.getObject())));
 		in.setStop(DateUtil.addDayMinuteDelta(in.getStart(), 0,
 				Settings.getInt(SettingCodes.BOOKING_DURATION_MINUTES_PRESET, Bundle.SETTINGS, DefaultSettings.BOOKING_DURATION_MINUTES_PRESET)));
 		bookingEvent = new InventoryBookingEvent(in);
@@ -354,8 +354,8 @@ public class ScheduleInventoryBookingBean extends InventoryBookingBeanBase {
 		moveResizeEvent(resizeEvent);
 	}
 
-	public void onEventSelect(ScheduleEntrySelectEvent selectEvent) {
-		ScheduleEvent event = selectEvent.getScheduleEvent();
+	public void onEventSelect(SelectEvent selectEvent) {
+		ScheduleEvent event = (ScheduleEvent) selectEvent.getObject();
 		this.out = null;
 		if (event instanceof InventoryBookingEvent) {
 			bookingEvent = (InventoryBookingEvent) event;
@@ -512,7 +512,7 @@ public class ScheduleInventoryBookingBean extends InventoryBookingBeanBase {
 			InventoryBookingsExcelVO excel = WebUtil.getServiceLocator().getInventoryService().exportInventoryBookings(
 					WebUtil.getAuthentication(), bookingScheduleModel.getDepartmentId(), null, null, bookingScheduleModel.calendars,
 					range.getStart(), range.getStop(), true, true, null, null, null, null);
-			return new DefaultStreamedContent(new ByteArrayInputStream(excel.getDocumentDatas()), excel.getContentType().getMimeType(), excel.getFileName());
+			return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(excel.getDocumentDatas())).contentType(excel.getContentType().getMimeType()).name(excel.getFileName()).build();
 		} catch (AuthenticationException e) {
 			WebUtil.publishException(e);
 			throw e;
@@ -527,7 +527,7 @@ public class ScheduleInventoryBookingBean extends InventoryBookingBeanBase {
 			InventoryBookingsExcelVO excel = WebUtil.getServiceLocator().getInventoryService().exportInventoryBookings(
 					WebUtil.getAuthentication(), null, bookingScheduleModel.getDepartmentId(), null, bookingScheduleModel.calendars,
 					range.getStart(), range.getStop(), null, null, true, true, null, null);
-			return new DefaultStreamedContent(new ByteArrayInputStream(excel.getDocumentDatas()), excel.getContentType().getMimeType(), excel.getFileName());
+			return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(excel.getDocumentDatas())).contentType(excel.getContentType().getMimeType()).name(excel.getFileName()).build();
 		} catch (AuthenticationException e) {
 			WebUtil.publishException(e);
 			throw e;
@@ -542,7 +542,7 @@ public class ScheduleInventoryBookingBean extends InventoryBookingBeanBase {
 			InventoryBookingsExcelVO excel = WebUtil.getServiceLocator().getInventoryService().exportInventoryBookings(
 					WebUtil.getAuthentication(), null, null, bookingScheduleModel.getDepartmentId(), bookingScheduleModel.calendars,
 					range.getStart(), range.getStop(), null, null, null, null, true, true);
-			return new DefaultStreamedContent(new ByteArrayInputStream(excel.getDocumentDatas()), excel.getContentType().getMimeType(), excel.getFileName());
+			return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(excel.getDocumentDatas())).contentType(excel.getContentType().getMimeType()).name(excel.getFileName()).build();
 		} catch (AuthenticationException e) {
 			WebUtil.publishException(e);
 			throw e;
@@ -557,7 +557,7 @@ public class ScheduleInventoryBookingBean extends InventoryBookingBeanBase {
 			VisitScheduleExcelVO excel = WebUtil.getServiceLocator().getTrialService().exportVisitAppointmentSchedule(
 					WebUtil.getAuthentication(), bookingScheduleModel.getTrialId(),
 					bookingScheduleModel.getProbandId(), bookingScheduleModel.getDepartmentId(), null, range.getStart(), range.getStop());
-			return new DefaultStreamedContent(new ByteArrayInputStream(excel.getDocumentDatas()), excel.getContentType().getMimeType(), excel.getFileName());
+			return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(excel.getDocumentDatas())).contentType(excel.getContentType().getMimeType()).name(excel.getFileName()).build();
 		} catch (AuthenticationException e) {
 			WebUtil.publishException(e);
 			throw e;

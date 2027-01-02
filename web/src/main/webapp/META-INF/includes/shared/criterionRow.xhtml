@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html
 	xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:h="jakarta.faces.html"
 	xmlns:pe="http://primefaces.org/ui/extensions">
 <h:head>
 	<title>criterion row</title>
@@ -25,13 +25,13 @@
 			<p:droppable
 				for="row#{index}"
 				tolerance="pointer"
-				activeStyleClass="ui-state-highlight"
+				activeStyleClass="p-state-highlight"
 				hoverStyleClass="ctsms-criterion-hover"
 				onDrop="criterionRowHandleDrop" />
 			<p:commandButton
 				process=":search_form:tabView:row#{index}"
 				title="#{labels.criterion_insert_button_label}"
-				icon="ui-icon ui-icon-plus"
+				icon="pi pi-plus"
 				actionListener="#{searchBean.insertCriterion(index)}"
 				ajax="true"
 				disabled="#{!searchBean.isInsertCriterionEnabled[index]}"
@@ -39,7 +39,7 @@
 			<p:commandButton
 				process="@this"
 				title="#{labels.criterion_remove_button_label}"
-				icon="ui-icon ui-icon-close"
+				icon="pi pi-times"
 				actionListener="#{searchBean.deleteCriterion(index)}"
 				ajax="true"
 				disabled="#{!searchBean.isCriterionRowRendered[index]}"
@@ -140,7 +140,6 @@
 				maxResults="#{autoCompleteMaxResultsCriteriaText}"
 				queryDelay="#{autoCompleteQueryDelayCriteriaText}"
 				dropdown="#{autoCompleteDropdownCriteriaText}"
-				global="#{autoCompleteGlobalCriteriaText}"
 				scrollHeight="#{autoCompleteScrollHeightCriteriaText}"
 				completeMethod="#{searchBean.completeTextValue}">
 				<p:ajax />
@@ -166,7 +165,7 @@
 				label="#{labels.criterion_long} #{searchBean.criterionsIn[index].position}"
 				rendered="#{searchBean.isInteger[index] and searchBean.isCriterionPropertyRendered[index] and applicationScopeBean.inputFieldIntegerText}"
 				styleClass="ctsms-control-integer">
-				<f:converter converterId="javax.faces.Long" />
+				<f:converter converterId="jakarta.faces.Long" />
 				<p:ajax />
 			</p:inputText>
 			<p:selectBooleanCheckbox
@@ -187,7 +186,7 @@
 				<f:converter converterId="ctsms.Double" />
 				<p:ajax />
 			</p:inputText>
-			<p:calendar
+			<p:datePicker
 				id="date#{index}"
 				value="#{searchBean.criterionsIn[index].dateValue}"
 				required="false"
@@ -195,10 +194,11 @@
 				pattern="#{sessionScopeBean.inputDatePattern}"
 				yearRange="#{applicationScopeBean.calendarYearRange}"
 				showWeek="true"
-				navigator="true"
+				monthNavigator="true"
 				locale="#{sessionScopeBean.locale}"
 				rendered="#{searchBean.isDate[index] and searchBean.isCriterionPropertyRendered[index]}"
-				styleClass="ctsms-calendar-date">
+				styleClass="ctsms-calendar-date"
+				yearNavigator="true">
 				<f:converter converterId="ctsms.Date" />
 				<f:attribute name="timeZone" value="#{applicationScopeBean.defaultTimeZone}" />
 				<p:ajax
@@ -207,8 +207,8 @@
 				<p:ajax
 					event="dateSelect"
 					process="@this" />
-			</p:calendar>
-			<p:calendar
+			</p:datePicker>
+			<p:datePicker
 				id="timestamp#{index}"
 				value="#{searchBean.criterionsIn[index].timestampValue}"
 				required="false"
@@ -216,10 +216,12 @@
 				pattern="#{sessionScopeBean.inputDateTimePattern}"
 				yearRange="#{applicationScopeBean.calendarYearRange}"
 				showWeek="true"
-				navigator="true"
+				monthNavigator="true"
 				locale="#{sessionScopeBean.locale}"
 				rendered="#{searchBean.isTimestamp[index] and searchBean.isCriterionPropertyRendered[index]}"
-				styleClass="ctsms-calendar-datetime">
+				styleClass="ctsms-calendar-datetime"
+				showTime="true"
+				yearNavigator="true">
 				<f:converter converterId="ctsms.DateTime" />
 				<f:attribute name="timeZone" value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
 				<p:ajax
@@ -228,27 +230,26 @@
 				<p:ajax
 					event="dateSelect"
 					process="@this" />
-			</p:calendar>
+			</p:datePicker>
 			
-			<pe:timePicker
+			<p:datePicker
 					id="time#{index}"
 					value="#{searchBean.criterionsIn[index].timeValue}"
 					required="false"
 					label="#{labels.criterion_timestamp} #{searchBean.criterionsIn[index].position}"
-					timeSeparator="#{applicationScopeBean.timeSeparator}"
-					mode="spinner"
-					intervalMinutes="#{applicationScopeBean.timePickerIntervalMinutes}"
-					showCloseButton="true"
+					pattern="HH#{applicationScopeBean.timeSeparator}mm"
+					stepMinute="#{applicationScopeBean.timePickerIntervalMinutes}"
 					locale="#{sessionScopeBean.locale}"
 					rendered="#{searchBean.isTime[index] and searchBean.isCriterionPropertyRendered[index]}"
-					styleClass="ctsms-timepicker" >
+					styleClass="ctsms-timepicker"
+					timeOnly="true" >
 					<p:ajax
 						event="blur"
 						process="@this" />					
 					<p:ajax
-						event="timeSelect"
+						event="dateSelect"
 						process="@this" />
-			</pe:timePicker>
+			</p:datePicker>
 			
 			<p:selectOneMenu
 				id="selection#{index}"
@@ -294,7 +295,6 @@
 				maxResults="#{autoCompleteMaxResultsCriteriaVo}"
 				queryDelay="#{autoCompleteQueryDelayCriteriaVo}"
 				dropdown="#{autoCompleteDropdownCriteriaVo}"
-				global="#{autoCompleteGlobalCriteriaVo}"
 				scrollHeight="#{autoCompleteScrollHeightCriteriaVo}"
 				completeMethod="#{searchBean.completeVo}"
 				forceSelection="true"
@@ -339,18 +339,18 @@
 						value="#{applicationScopeBean.clipStringPicker(searchBean.inventoryName[index])}"
 						title="#{labels.open_inventory_button_label}"
 						styleClass="ctsms-picker"
-						icon="ui-icon ui-icon-extlink"
+						icon="pi pi-external-link"
 						type="button"
 						onclick="openPickedInventory(':search_form:tabView:inventory#{index}')" />
 				</h:panelGroup>
 				<p:commandButton
 					title="#{labels.pick_inventory_button_label}"
-					icon="ui-icon ui-icon-search"
+					icon="pi pi-search"
 					type="button"
 					onclick="openInventoryPickerAjaxUpdate(':search_form:tabView:inventory#{index}',':search_form:tabView:inventoryName#{index}',':search_form:tabView:row#{index}')" />
 				<p:commandButton
 					title="#{labels.clear_inventory_button_label}"
-					icon="ui-icon ui-icon-close"
+					icon="pi pi-times"
 					type="button"
 					onclick="clearIDAjaxUpdate(':search_form:tabView:inventory#{index}',':search_form:tabView:inventoryName#{index}','#{applicationScopeBean.noInventoryPickedMessage}',':search_form:tabView:row#{index}')" />
 			</h:panelGrid>
@@ -370,18 +370,18 @@
 						value="#{applicationScopeBean.clipStringPicker(searchBean.staffName[index])}"
 						title="#{labels.open_staff_button_label}"
 						styleClass="ctsms-picker"
-						icon="ui-icon ui-icon-extlink"
+						icon="pi pi-external-link"
 						type="button"
 						onclick="openPickedStaff(':search_form:tabView:staff#{index}')" />
 				</h:panelGroup>
 				<p:commandButton
 					title="#{labels.pick_staff_button_label}"
-					icon="ui-icon ui-icon-search"
+					icon="pi pi-search"
 					type="button"
 					onclick="openStaffPickerAjaxUpdate(':search_form:tabView:staff#{index}',':search_form:tabView:staffName#{index}',':search_form:tabView:row#{index}')" />
 				<p:commandButton
 					title="#{labels.clear_staff_button_label}"
-					icon="ui-icon ui-icon-close"
+					icon="pi pi-times"
 					type="button"
 					onclick="clearIDAjaxUpdate(':search_form:tabView:staff#{index}',':search_form:tabView:staffName#{index}','#{applicationScopeBean.noStaffPickedMessage}',':search_form:tabView:row#{index}')" />
 			</h:panelGrid>
@@ -401,18 +401,18 @@
 						value="#{applicationScopeBean.clipStringPicker(searchBean.courseName[index])}"
 						title="#{labels.open_course_button_label}"
 						styleClass="ctsms-picker"
-						icon="ui-icon ui-icon-extlink"
+						icon="pi pi-external-link"
 						type="button"
 						onclick="openPickedCourse(':search_form:tabView:course#{index}')" />
 				</h:panelGroup>
 				<p:commandButton
 					title="#{labels.pick_course_button_label}"
-					icon="ui-icon ui-icon-search"
+					icon="pi pi-search"
 					type="button"
 					onclick="openCoursePickerAjaxUpdate(':search_form:tabView:course#{index}',':search_form:tabView:courseName#{index}',':search_form:tabView:row#{index}')" />
 				<p:commandButton
 					title="#{labels.clear_course_button_label}"
-					icon="ui-icon ui-icon-close"
+					icon="pi pi-times"
 					type="button"
 					onclick="clearIDAjaxUpdate(':search_form:tabView:course#{index}',':search_form:tabView:courseName#{index}','#{applicationScopeBean.noCoursePickedMessage}',':search_form:tabView:row#{index}')" />
 			</h:panelGrid>
@@ -432,18 +432,18 @@
 						value="#{applicationScopeBean.clipStringPicker(searchBean.userName[index])}"
 						title="#{labels.open_user_button_label}"
 						styleClass="ctsms-picker"
-						icon="ui-icon ui-icon-extlink"
+						icon="pi pi-external-link"
 						type="button"
 						onclick="openPickedUser(':search_form:tabView:user#{index}')" />
 				</h:panelGroup>
 				<p:commandButton
 					title="#{labels.pick_user_button_label}"
-					icon="ui-icon ui-icon-search"
+					icon="pi pi-search"
 					type="button"
 					onclick="openUserPickerAjaxUpdate(':search_form:tabView:user#{index}',':search_form:tabView:userName#{index}',':search_form:tabView:row#{index}')" />
 				<p:commandButton
 					title="#{labels.clear_user_button_label}"
-					icon="ui-icon ui-icon-close"
+					icon="pi pi-times"
 					type="button"
 					onclick="clearIDAjaxUpdate(':search_form:tabView:user#{index}',':search_form:tabView:userName#{index}','#{applicationScopeBean.noUserPickedMessage}',':search_form:tabView:row#{index}')" />
 			</h:panelGrid>
@@ -463,18 +463,18 @@
 						value="#{applicationScopeBean.clipStringPicker(searchBean.trialName[index])}"
 						title="#{labels.open_trial_button_label}"
 						styleClass="ctsms-picker"
-						icon="ui-icon ui-icon-extlink"
+						icon="pi pi-external-link"
 						type="button"
 						onclick="openPickedTrial(':search_form:tabView:trial#{index}')" />
 				</h:panelGroup>
 				<p:commandButton
 					title="#{labels.pick_trial_button_label}"
-					icon="ui-icon ui-icon-search"
+					icon="pi pi-search"
 					type="button"
 					onclick="openTrialPickerAjaxUpdate(':search_form:tabView:trial#{index}',':search_form:tabView:trialName#{index}',':search_form:tabView:row#{index}')" />
 				<p:commandButton
 					title="#{labels.clear_trial_button_label}"
-					icon="ui-icon ui-icon-close"
+					icon="pi pi-times"
 					type="button"
 					onclick="clearIDAjaxUpdate(':search_form:tabView:trial#{index}',':search_form:tabView:trialName#{index}','#{applicationScopeBean.noTrialPickedMessage}',':search_form:tabView:row#{index}')" />
 			</h:panelGrid>
@@ -494,18 +494,18 @@
 						value="#{applicationScopeBean.clipStringPicker(searchBean.probandName[index])}"
 						title="#{labels.open_proband_button_label}"
 						styleClass="ctsms-picker"
-						icon="ui-icon ui-icon-extlink"
+						icon="pi pi-external-link"
 						type="button"
 						onclick="openPickedProband(':search_form:tabView:proband#{index}')" />
 				</h:panelGroup>
 				<p:commandButton
 					title="#{labels.pick_proband_button_label}"
-					icon="ui-icon ui-icon-search"
+					icon="pi pi-search"
 					type="button"
 					onclick="openProbandPickerAjaxUpdate(':search_form:tabView:proband#{index}',':search_form:tabView:probandName#{index}',':search_form:tabView:row#{index}')" />
 				<p:commandButton
 					title="#{labels.clear_proband_button_label}"
-					icon="ui-icon ui-icon-close"
+					icon="pi pi-times"
 					type="button"
 					onclick="clearIDAjaxUpdate(':search_form:tabView:proband#{index}',':search_form:tabView:probandName#{index}','#{applicationScopeBean.noProbandPickedMessage}',':search_form:tabView:row#{index}')" />
 			</h:panelGrid>
@@ -525,18 +525,18 @@
 						value="#{applicationScopeBean.clipStringPicker(searchBean.inputFieldName[index])}"
 						title="#{labels.open_input_field_button_label}"
 						styleClass="ctsms-picker"
-						icon="ui-icon ui-icon-extlink"
+						icon="pi pi-external-link"
 						type="button"
 						onclick="openPickedInputField(':search_form:tabView:inputField#{index}')" />
 				</h:panelGroup>
 				<p:commandButton
 					title="#{labels.pick_input_field_button_label}"
-					icon="ui-icon ui-icon-search"
+					icon="pi pi-search"
 					type="button"
 					onclick="openInputFieldPickerAjaxUpdate(':search_form:tabView:inputField#{index}',':search_form:tabView:inputFieldName#{index}',':search_form:tabView:row#{index}')" />
 				<p:commandButton
 					title="#{labels.clear_input_field_button_label}"
-					icon="ui-icon ui-icon-close"
+					icon="pi pi-times"
 					type="button"
 					onclick="clearIDAjaxUpdate(':search_form:tabView:inputField#{index}',':search_form:tabView:inputFieldName#{index}','#{applicationScopeBean.noInputFieldPickedMessage}',':search_form:tabView:row#{index}')" />
 			</h:panelGrid>
@@ -556,18 +556,18 @@
 						value="#{applicationScopeBean.clipStringPicker(searchBean.massMailName[index])}"
 						title="#{labels.open_mass_mail_button_label}"
 						styleClass="ctsms-picker"
-						icon="ui-icon ui-icon-extlink"
+						icon="pi pi-external-link"
 						type="button"
 						onclick="openPickedMassMail(':search_form:tabView:massMail#{index}')" />
 				</h:panelGroup>
 				<p:commandButton
 					title="#{labels.pick_mass_mail_button_label}"
-					icon="ui-icon ui-icon-search"
+					icon="pi pi-search"
 					type="button"
 					onclick="openMassMailPickerAjaxUpdate(':search_form:tabView:massMail#{index}',':search_form:tabView:massMailName#{index}',':search_form:tabView:row#{index}')" />
 				<p:commandButton
 					title="#{labels.clear_mass_mail_button_label}"
-					icon="ui-icon ui-icon-close"
+					icon="pi pi-times"
 					type="button"
 					onclick="clearIDAjaxUpdate(':search_form:tabView:massMail#{index}',':search_form:tabView:massMailName#{index}','#{applicationScopeBean.noMassMailPickedMessage}',':search_form:tabView:row#{index}')" />
 			</h:panelGrid>			

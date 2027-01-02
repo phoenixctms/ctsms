@@ -5,10 +5,10 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 
-import javax.annotation.PostConstruct;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
-import javax.faces.model.SelectItem;
+import jakarta.annotation.PostConstruct;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.ViewScoped;
+import jakarta.faces.model.SelectItem;
 
 import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.AuthorisationException;
@@ -33,11 +33,11 @@ import org.phoenixctms.ctsms.web.util.SettingCodes;
 import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.context.RequestContext;
+import org.primefaces.PrimeFaces;
 import org.primefaces.model.DefaultStreamedContent;
 import org.primefaces.model.StreamedContent;
 
-@ManagedBean
+@Named
 @ViewScoped
 public class ProbandVisitScheduleBean extends ManagedBeanBase {
 
@@ -75,7 +75,7 @@ public class ProbandVisitScheduleBean extends ManagedBeanBase {
 
 	@Override
 	protected void appendRequestContextCallbackArgs(boolean operationSuccess) {
-		RequestContext requestContext = WebUtil.appendRequestContextCallbackTabTitleArgs(null, JSValues.AJAX_PROBAND_VISIT_SCHEDULE_TAB_TITLE_BASE64,
+		PrimeFaces requestContext = WebUtil.appendRequestContextCallbackTabTitleArgs(null, JSValues.AJAX_PROBAND_VISIT_SCHEDULE_TAB_TITLE_BASE64,
 				JSValues.AJAX_PROBAND_VISIT_SCHEDULE_ITEM_COUNT,
 				MessageCodes.PROBAND_VISIT_SCHEDULE_TAB_TITLE, MessageCodes.PROBAND_VISIT_SCHEDULE_TAB_TITLE_WITH_COUNT, new Long(visitScheduleItemModel.getRowCount()));
 	}
@@ -158,7 +158,7 @@ public class ProbandVisitScheduleBean extends ManagedBeanBase {
 	public StreamedContent getVisitPlanExcelStreamedContent(Long trialId) throws Exception {
 		try {
 			VisitScheduleExcelVO excel = WebUtil.getServiceLocator().getProbandService().exportVisitPlan(WebUtil.getAuthentication(), probandId, trialId);
-			return new DefaultStreamedContent(new ByteArrayInputStream(excel.getDocumentDatas()), excel.getContentType().getMimeType(), excel.getFileName());
+			return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(excel.getDocumentDatas())).contentType(excel.getContentType().getMimeType()).name(excel.getFileName()).build();
 		} catch (AuthenticationException e) {
 			WebUtil.publishException(e);
 			throw e;
@@ -170,7 +170,7 @@ public class ProbandVisitScheduleBean extends ManagedBeanBase {
 	public StreamedContent getTravelExpensesVisitScheduleExcelStreamedContent(Long trialId) throws Exception {
 		try {
 			VisitScheduleExcelVO excel = WebUtil.getServiceLocator().getTrialService().exportTravelExpensesVisitSchedule(WebUtil.getAuthentication(), trialId, probandId);
-			return new DefaultStreamedContent(new ByteArrayInputStream(excel.getDocumentDatas()), excel.getContentType().getMimeType(), excel.getFileName());
+			return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(excel.getDocumentDatas())).contentType(excel.getContentType().getMimeType()).name(excel.getFileName()).build();
 		} catch (AuthenticationException e) {
 			WebUtil.publishException(e);
 			throw e;
@@ -202,7 +202,7 @@ public class ProbandVisitScheduleBean extends ManagedBeanBase {
 	public StreamedContent getVisitScheduleExcelStreamedContent(Long trialId) throws Exception {
 		try {
 			VisitScheduleExcelVO excel = WebUtil.getServiceLocator().getProbandService().exportVisitSchedule(WebUtil.getAuthentication(), probandId, trialId);
-			return new DefaultStreamedContent(new ByteArrayInputStream(excel.getDocumentDatas()), excel.getContentType().getMimeType(), excel.getFileName());
+			return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(excel.getDocumentDatas())).contentType(excel.getContentType().getMimeType()).name(excel.getFileName()).build();
 		} catch (AuthenticationException e) {
 			WebUtil.publishException(e);
 			throw e;

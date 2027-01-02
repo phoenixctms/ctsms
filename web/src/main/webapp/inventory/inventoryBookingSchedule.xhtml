@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:h="jakarta.faces.html"
 	xmlns:ctsms="http://phoenixctms.org/ctsms-taglib">
 <h:head>
 	<title>inventory booking schedule</title>
@@ -19,8 +19,6 @@
 			<h:outputStylesheet name="mimetypes.min.css" library="css"
 				target="head" />
 			<h:outputScript name="inventory.min.js" library="js" target="head" />
-			<h:outputScript name="jquery.fullCalendar.min.js" library="js"
-				target="head" />
 		</ui:define>
 		<ui:define name="content">
 			<h:form id="inventorybookingschedule_form">
@@ -102,12 +100,10 @@
 										minQueryLength="#{autoCompleteMinQueryLengthCategory}"
 										maxResults="#{autoCompleteMaxResultsCategory}"
 										queryDelay="#{autoCompleteQueryDelayCategory}"
-										global="#{autoCompleteGlobalCategory}"
 										scrollHeight="#{autoCompleteScrollHeightCategory}"
-				                        onstart="setSupressWait()"
 				                        completeMethod="#{scheduleInventoryBookingBean.completeCalendar}"
 				                        multiple="true" var="calendar" itemValue="#{calendar}"
-										itemLabel="#{calendar}">
+										itemLabel="#{calendar}"><p:ajax event="query" onstart="setSupressWait()" />
 										<p:ajax
 											onstart="setSupressWait()"
 											listener="#{scheduleInventoryBookingBean.bookingScheduleModel.handleCalendarSelect}"
@@ -176,15 +172,15 @@
 										<p:commandButton id="inventory_filterName"
 											value="#{applicationScopeBean.clipStringPicker(scheduleInventoryBookingBean.bookingScheduleModel.inventoryName)}"
 											title="#{inventorylabels.booking_schedule_inventory_filter_tooltip}#{labels.open_inventory_button_label}"
-											styleClass="ctsms-picker" icon="ui-icon ui-icon-extlink"
+											styleClass="ctsms-picker" icon="pi pi-external-link"
 											type="button"
 											onclick="openPickedInventory(':inventorybookingschedule_form:inventory_filter')" />
 									</h:panelGroup>
 									<p:commandButton title="#{labels.pick_inventory_button_label}"
-										icon="ui-icon ui-icon-search" type="button"
+										icon="pi pi-search" type="button"
 										onclick="openInventoryPicker(':inventorybookingschedule_form:inventory_filter',':inventorybookingschedule_form:inventory_filterName','changeInventory')" />
 									<p:commandButton title="#{labels.clear_inventory_button_label}"
-										icon="ui-icon ui-icon-close" type="button"
+										icon="pi pi-times" type="button"
 										onclick="clearID(':inventorybookingschedule_form:inventory_filter',':inventorybookingschedule_form:inventory_filterName','#{applicationScopeBean.noInventoryPickedMessage}','changeInventory')" />
 								</h:panelGrid>
 								<p:message
@@ -204,15 +200,15 @@
 										<p:commandButton id="proband_filterName"
 											value="#{applicationScopeBean.clipStringPicker(scheduleInventoryBookingBean.bookingScheduleModel.probandName)}"
 											title="#{inventorylabels.booking_schedule_proband_filter_tooltip}#{labels.open_proband_button_label}"
-											styleClass="ctsms-picker" icon="ui-icon ui-icon-extlink"
+											styleClass="ctsms-picker" icon="pi pi-external-link"
 											type="button"
 											onclick="openPickedProband(':inventorybookingschedule_form:proband_filter')" />
 									</h:panelGroup>
 									<p:commandButton title="#{labels.pick_proband_button_label}"
-										icon="ui-icon ui-icon-search" type="button"
+										icon="pi pi-search" type="button"
 										onclick="openProbandPicker(':inventorybookingschedule_form:proband_filter',':inventorybookingschedule_form:proband_filterName','changeProband')" />
 									<p:commandButton title="#{labels.clear_proband_button_label}"
-										icon="ui-icon ui-icon-close" type="button"
+										icon="pi pi-times" type="button"
 										onclick="clearID(':inventorybookingschedule_form:proband_filter',':inventorybookingschedule_form:proband_filterName','#{applicationScopeBean.noProbandPickedMessage}','changeProband')" />
 								</h:panelGrid>
 								<p:message
@@ -232,15 +228,15 @@
 										<p:commandButton id="course_filterName"
 											value="#{applicationScopeBean.clipStringPicker(scheduleInventoryBookingBean.bookingScheduleModel.courseName)}"
 											title="#{inventorylabels.booking_schedule_course_filter_tooltip}#{labels.open_course_button_label}"
-											styleClass="ctsms-picker" icon="ui-icon ui-icon-extlink"
+											styleClass="ctsms-picker" icon="pi pi-external-link"
 											type="button"
 											onclick="openPickedCourse(':inventorybookingschedule_form:course_filter')" />
 									</h:panelGroup>
 									<p:commandButton title="#{labels.pick_course_button_label}"
-										icon="ui-icon ui-icon-search" type="button"
+										icon="pi pi-search" type="button"
 										onclick="openCoursePicker(':inventorybookingschedule_form:course_filter',':inventorybookingschedule_form:course_filterName','changeCourse')" />
 									<p:commandButton title="#{labels.clear_course_button_label}"
-										icon="ui-icon ui-icon-close" type="button"
+										icon="pi pi-times" type="button"
 										onclick="clearID(':inventorybookingschedule_form:course_filter',':inventorybookingschedule_form:course_filterName','#{applicationScopeBean.noCoursePickedMessage}','changeCourse')" />
 								</h:panelGrid>
 								<p:message
@@ -261,15 +257,15 @@
 										<p:commandButton id="trial_filterName"
 											value="#{applicationScopeBean.clipStringPicker(scheduleInventoryBookingBean.bookingScheduleModel.trialName)}"
 											title="#{inventorylabels.booking_schedule_trial_filter_tooltip}#{labels.open_trial_button_label}"
-											styleClass="ctsms-picker" icon="ui-icon ui-icon-extlink"
+											styleClass="ctsms-picker" icon="pi pi-external-link"
 											type="button"
 											onclick="openPickedTrial(':inventorybookingschedule_form:trial_filter')" />
 									</h:panelGroup>
 									<p:commandButton title="#{labels.pick_trial_button_label}"
-										icon="ui-icon ui-icon-search" type="button"
+										icon="pi pi-search" type="button"
 										onclick="openTrialPicker(':inventorybookingschedule_form:trial_filter',':inventorybookingschedule_form:trial_filterName','changeTrial')" />
 									<p:commandButton title="#{labels.clear_trial_button_label}"
-										icon="ui-icon ui-icon-close" type="button"
+										icon="pi pi-times" type="button"
 										onclick="clearID(':inventorybookingschedule_form:trial_filter',':inventorybookingschedule_form:trial_filterName','#{applicationScopeBean.noTrialPickedMessage}','changeTrial')" />
 								</h:panelGrid>
 								<p:message
@@ -289,20 +285,20 @@
 										<p:commandButton id="responsibleperson_filterName"
 											value="#{applicationScopeBean.clipStringPicker(scheduleInventoryBookingBean.bookingScheduleModel.responsiblePersonName)}"
 											title="#{inventorylabels.booking_schedule_responsible_person_filter_tooltip}#{labels.open_staff_button_label}"
-											styleClass="ctsms-picker" icon="ui-icon ui-icon-extlink"
+											styleClass="ctsms-picker" icon="pi pi-external-link"
 											type="button"
 											onclick="openPickedStaff(':inventorybookingschedule_form:responsibleperson_filter')" />
 									</h:panelGroup>
 									<p:commandButton
 										title="#{labels.pick_active_identity_staff_button_label}"
-										icon="ui-icon ui-icon-person" type="button"
+										icon="pi pi-user" type="button"
 										disabled="#{!sessionScopeBean.hasUserIdentity}"
 										onclick="setID(':inventorybookingschedule_form:responsibleperson_filter',#{sessionScopeBean.hasUserIdentity ? sessionScopeBean.userIdentity.id : 'null'},':inventorybookingschedule_form:responsibleperson_filterName','#{sessionScopeBean.userIdentityName}','changeResponsiblePerson')" />
 									<p:commandButton title="#{labels.pick_staff_button_label}"
-										icon="ui-icon ui-icon-search" type="button"
+										icon="pi pi-search" type="button"
 										onclick="openStaffPicker(':inventorybookingschedule_form:responsibleperson_filter',':inventorybookingschedule_form:responsibleperson_filterName','changeResponsiblePerson')" />
 									<p:commandButton title="#{labels.clear_staff_button_label}"
-										icon="ui-icon ui-icon-close" type="button"
+										icon="pi pi-times" type="button"
 										onclick="clearID(':inventorybookingschedule_form:responsibleperson_filter',':inventorybookingschedule_form:responsibleperson_filterName','#{applicationScopeBean.noStaffPickedMessage}','changeResponsiblePerson')" />
 								</h:panelGrid>
 								<p:message
@@ -483,24 +479,23 @@
 								<p:commandButton type="button"
 									onclick="calendarPrintPreview('#{labels.schedule_print_window_title}')"
 									title="#{labels.print_schedule_button_title}"
-									icon="ui-icon-print" />
+									icon="pi pi-print" />
 								<ui:include src="/META-INF/includes/shared/ajaxStatus.xhtml" />
 								<p:commandButton type="button" onclick="updateBookingSchedule()"
 									title="#{inventorylabels.refresh_booking_schedule_button_title}"
-									icon="ui-icon-refresh" />
+									icon="pi pi-refresh" />
 							</h:panelGrid>
 						</h:panelGrid>
 					</p:panel>
 					<ctsms:schedule
-						value="#{scheduleInventoryBookingBean.bookingScheduleModel}"
-						editable="true" draggable="true" resizable="true"
+						value="#{scheduleInventoryBookingBean.bookingScheduleModel}" draggable="true" resizable="true"
 						widgetVar="bookingSchedule" showWeekends="true"
-						axisFormat="#{applicationScopeBean.scheduleTimePattern}"
+						slotLabelFormat="#{applicationScopeBean.scheduleTimePattern}"
 						timeFormat="#{applicationScopeBean.scheduleTimePattern}"
 						styleClass="ctsms-schedule" locale="#{sessionScopeBean.locale}"
 						timeZone="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}"
 						view="agendaDay" leftHeaderTemplate="prev,today,next"
-						centerTemplate="title"
+						centerHeaderTemplate="title"
 						rightHeaderTemplate="#{applicationScopeBean.scheduleRightHeaderTemplate}"
 						weekNumberOnClick="openDateRangePeriodDialog(prepareRemoteCommandParameters({#{applicationScopeBean.parameterName('DATE')}:time,#{applicationScopeBean.parameterName('RANGE_PERIOD')}:'WEEK',#{applicationScopeBean.parameterName('RANGE_LABEL')}:label}));"
 						dateOnClick="openDateRangePeriodDialog(prepareRemoteCommandParameters({#{applicationScopeBean.parameterName('DATE')}:time,#{applicationScopeBean.parameterName('RANGE_PERIOD')}:'DAY',#{applicationScopeBean.parameterName('RANGE_LABEL')}:label}));"
@@ -546,16 +541,16 @@
 											<p:commandButton id="inventoryName"
 												value="#{applicationScopeBean.clipStringPicker(scheduleInventoryBookingBean.inventoryName)}"
 												title="#{inventorylabels.booking_schedule_inventory_tooltip}#{labels.open_inventory_button_label}"
-												styleClass="ctsms-picker" icon="ui-icon ui-icon-extlink"
+												styleClass="ctsms-picker" icon="pi pi-external-link"
 												type="button"
 												onclick="openPickedInventory(':inventorybookingschedule_form:tabView:inventory')" />
 										</h:panelGroup>
 										<p:commandButton title="#{labels.pick_inventory_button_label}"
-											icon="ui-icon ui-icon-search" type="button"
+											icon="pi pi-search" type="button"
 											onclick="openInventoryPickerAjax(':inventorybookingschedule_form:tabView:inventory',':inventorybookingschedule_form:tabView:inventoryName')" />
 										<p:commandButton
 											title="#{labels.clear_inventory_button_label}"
-											icon="ui-icon ui-icon-close" type="button"
+											icon="pi pi-times" type="button"
 											onclick="clearIDAjax(':inventorybookingschedule_form:tabView:inventory',':inventorybookingschedule_form:tabView:inventoryName','#{applicationScopeBean.noInventoryPickedMessage}')" />
 									</h:panelGrid>
 									<p:message for="inventory" />
@@ -593,19 +588,19 @@
 										<h:outputText styleClass="ctsms-toolbar-text"
 											value="#{scheduleInventoryBookingBean.created ? scheduleInventoryBookingBean.modifiedAnnotation : ''}" />
 									</p:toolbarGroup>
-									<p:separator />
+									<p:divider />
 									<p:toolbarGroup align="right">
 										<p:commandButton process="@this"
 											value="#{labels.reset_button_label}"
 											onstart="setSupressWait()"
 											actionListener="#{scheduleInventoryBookingBean.reset}"
-											icon="ui-icon ui-icon-close" ajax="true" disabled="false"
+											icon="pi pi-times" ajax="true" disabled="false"
 											update=":inventorybookingschedule_form:tabView" />
 										<p:commandButton
 											process="@this,inventorybookingschedule_input" id="add"
 											value="#{labels.add_button_label}" onstart="setSupressWait()"
 											actionListener="#{scheduleInventoryBookingBean.add}"
-											icon="ui-icon ui-icon-plusthick"
+											icon="pi pi-plus"
 											oncomplete="updateBookingSchedule()" ajax="true"
 											disabled="#{!scheduleInventoryBookingBean.createable}"
 											update=":inventorybookingschedule_form:tabView,:inventorybookingschedule_form:calendar_filter" />
@@ -614,7 +609,7 @@
 											value="#{labels.update_button_label}"
 											onstart="setSupressWait()"
 											actionListener="#{scheduleInventoryBookingBean.update}"
-											icon="ui-icon ui-icon-disk"
+											icon="pi pi-save"
 											oncomplete="updateBookingSchedule()" ajax="true"
 											disabled="#{!scheduleInventoryBookingBean.editable}"
 											update=":inventorybookingschedule_form:tabView,:inventorybookingschedule_form:calendar_filter" />
@@ -622,7 +617,7 @@
 											value="#{labels.delete_button_label}"
 											onstart="setSupressWait()"
 											actionListener="#{scheduleInventoryBookingBean.delete}"
-											icon="ui-icon ui-icon-trash"
+											icon="pi pi-trash"
 											oncomplete="updateBookingSchedule()" ajax="true"
 											disabled="#{!scheduleInventoryBookingBean.removable}"
 											update=":inventorybookingschedule_form:tabView,:inventorybookingschedule_form:calendar_filter" />
@@ -630,11 +625,11 @@
 											value="#{labels.load_button_label}"
 											onstart="setSupressWait()"
 											actionListener="#{scheduleInventoryBookingBean.load}"
-											icon="ui-icon ui-icon-refresh" ajax="true"
+											icon="pi pi-refresh" ajax="true"
 											disabled="#{!scheduleInventoryBookingBean.created}"
 											update=":inventorybookingschedule_form:tabView" />
 									</p:toolbarGroup>
-									<p:separator />
+									<p:divider />
 									<p:toolbarGroup align="right">
 										<ui:include
 											src="/META-INF/includes/shared/toolbarAjaxStatus.xhtml" />

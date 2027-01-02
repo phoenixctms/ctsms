@@ -27,12 +27,12 @@ import java.net.URLConnection;
 import java.net.URLEncoder;
 import java.util.Iterator;
 
-import javax.faces.FacesException;
-import javax.faces.application.FacesMessage;
-import javax.faces.component.FacesComponent;
-import javax.faces.component.UIInput;
-import javax.faces.context.FacesContext;
-import javax.servlet.http.HttpServletRequest;
+import jakarta.faces.FacesException;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.component.FacesComponent;
+import jakarta.faces.component.UIInput;
+import jakarta.faces.context.FacesContext;
+import jakarta.servlet.http.HttpServletRequest;
 
 import org.phoenixctms.ctsms.web.util.DefaultSettings;
 import org.phoenixctms.ctsms.web.util.MessageCodes;
@@ -41,6 +41,7 @@ import org.phoenixctms.ctsms.web.util.SettingCodes;
 import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
+import org.primefaces.util.ComponentUtils;
 import org.primefaces.util.MessageFactory;
 
 import com.google.gson.JsonElement;
@@ -227,17 +228,17 @@ public class Captcha extends UIInput {
 					context.addMessage(getClientId(context), msg);
 				} else if (ReCaptchaVersions.V1.equals(RECAPTCHA_VERSION)) {
 					Object[] params = new Object[2];
-					params[0] = MessageFactory.getLabel(context, this);
+					params[0] = ComponentUtils.getLabel(context, this);
 					params[1] = verification.getAnswer();
-					FacesMessage msg = MessageFactory.getMessage(Captcha.INVALID_MESSAGE_ID, FacesMessage.SEVERITY_ERROR, params);
+					FacesMessage msg = MessageFactory.getFacesMessage(context, Captcha.INVALID_MESSAGE_ID, FacesMessage.SEVERITY_ERROR, params);
 					context.addMessage(getClientId(context), msg);
 				} else if (ReCaptchaVersions.V2.equals(RECAPTCHA_VERSION)) {
 					if (errorCodes.length() > 0) {
 						Messages.addLocalizedMessageClientId(getClientId(context), FacesMessage.SEVERITY_ERROR, MessageCodes.CAPTCHA_ERROR_MESSAGE,
-								MessageFactory.getLabel(context, this), errorCodes.toString());
+								ComponentUtils.getLabel(context, this), errorCodes.toString());
 					} else {
 						Messages.addLocalizedMessageClientId(getClientId(context), FacesMessage.SEVERITY_ERROR, MessageCodes.CAPTCHA_NOT_VERIFIED_ERROR_MESSAGE,
-								MessageFactory.getLabel(context, this));
+								ComponentUtils.getLabel(context, this));
 					}
 				} else {
 					throw new FacesException("reCAPTCHA version not supported");

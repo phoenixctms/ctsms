@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html
 	xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>staff status overview</title>
 </h:head>
@@ -98,7 +98,7 @@
 									process="@this"
 									actionListener="#{staffStatusOverviewBean.load}"
 									title="#{labels.update_datatable_button_title}"
-									icon="ui-icon-refresh"
+									icon="pi pi-refresh"
 									styleClass="ctsms-list-header-button"
 									ajax="true"
 									update=":staffstatusoverview_form:staffstatus_list" />
@@ -131,8 +131,8 @@
 						</p:column>
 						<p:column
 							sortBy="#{statusEntry.vo.staff.category}"
-							filterBy="#{statusEntry.vo.staff.category.id}"
-							filterOptions="#{sessionScopeBean.filterStaffCategories}">
+							filterBy="#{statusEntry.vo.staff.category.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterStaffCategories}" /></p:selectOneMenu></f:facet>
 							<f:facet name="header">
 								<h:outputText value="#{stafflabels.staff_status_overview_staffstatus_list_staff_category_column}" />
 							</f:facet>
@@ -150,8 +150,8 @@
 						</p:column>
 						<p:column
 							sortBy="#{statusEntry.vo.type}"
-							filterBy="#{statusEntry.vo.type.id}"
-							filterOptions="#{sessionScopeBean.filterStaffStatusTypes}">
+							filterBy="#{statusEntry.vo.type.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterStaffStatusTypes}" /></p:selectOneMenu></f:facet>
 							<f:facet name="header">
 								<h:outputText value="#{stafflabels.staff_status_overview_staffstatus_list_status_type_column}" />
 							</f:facet>
@@ -232,7 +232,7 @@
 							<p:commandButton
 								type="button"
 								title="#{labels.open_staff_button_label}"
-								icon="ui-icon ui-icon-extlink"
+								icon="pi pi-external-link"
 								onclick="openStaff(#{statusEntry.vo.staff.id})" />
 						</p:column>
 						<p:rowExpansion rendered="#{staffStatusOverviewBean.showCollisions}">

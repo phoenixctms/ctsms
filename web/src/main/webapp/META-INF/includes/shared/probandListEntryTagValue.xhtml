@@ -1,23 +1,23 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html
 	xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>proband list entry tag values</title>
 </h:head>
 <h:body>
 	<ui:composition>
-		<p:dataGrid
+		<p:dataView
 			var="inputModelRow"
 			value="#{probandListBean.probandListEntryTagValueBean.inputModels}"
 			paginator="false"
-			columns="1"
 			emptyMessage="#{probandlabels.proband_list_entry_tag_values_empty_message}"
 			styleClass="ctsms-values-datagrid ctsms-values-datagrid-#{probandListBean.probandListEntryTagValueBean.paginator.fieldsPerRow}"
-			id="tagvalue_inputs">
+			id="tagvalue_inputs"
+			layout="grid"><p:dataViewGridItem columns="1">
 			<p:column>
 				<h:panelGrid
 					columns="#{probandListBean.probandListEntryTagValueBean.paginator.fieldsPerRow}"
@@ -406,7 +406,7 @@
 					
 				</h:panelGrid>
 			</p:column>
-		</p:dataGrid>
+		</p:dataViewGridItem></p:dataView>
 	</ui:composition>
 </h:body>
 </html>

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>department search</title>
 </h:head>
@@ -22,12 +22,12 @@
 					<h:outputText styleClass="ctsms-toolbar-text"
 						value="#{departmentSearchBean.created ? departmentSearchBean.modifiedAnnotation : ''}" />
 				</p:toolbarGroup>
-				<p:separator />
+				<p:divider />
 				<p:toolbarGroup align="right">
 					<p:commandButton process="@this"
 						value="#{labels.reset_button_label}"
 						actionListener="#{departmentSearchBean.reset}"
-						icon="ui-icon ui-icon-close" ajax="true"
+						icon="pi pi-times" ajax="true"
 						onstart="departmentResultList.clearFilters()"
 						oncomplete="handleCriteriaChanged(xhr, status, args);handleSearchTabChange(oldSearchTabIndex);"
 						disabled="false"
@@ -36,7 +36,7 @@
 						process="@this,:search_form:tabView:criteria_input" id="add"
 						value="#{labels.add_button_label}"
 						actionListener="#{departmentSearchBean.add}"
-						icon="ui-icon ui-icon-plusthick" ajax="true"
+						icon="pi pi-plus" ajax="true"
 						oncomplete="handleCriteriaChanged(xhr, status, args);handleSearchTabChange(oldSearchTabIndex);"
 						disabled="#{!departmentSearchBean.createable}"
 						update="category_filter,criteria_list,:search_form:tabView:criteria_input,messages,criteria_toolbar" />
@@ -44,12 +44,12 @@
 						process="@this" value="#{labels.add_button_label}"
 						onclick="criteriaAddConfirmation.show()"
 						disabled="#{!departmentSearchBean.createable}"
-						icon="ui-icon ui-icon-plusthick" type="button" />
+						icon="pi pi-plus" type="button" />
 					<p:commandButton
 						process="@this,:search_form:tabView:criteria_input" id="update"
 						value="#{labels.update_button_label}"
 						actionListener="#{departmentSearchBean.update}"
-						icon="ui-icon ui-icon-disk" ajax="true"
+						icon="pi pi-save" ajax="true"
 						oncomplete="handleCriteriaChanged(xhr, status, args);handleSearchTabChange(oldSearchTabIndex);"
 						disabled="#{!departmentSearchBean.editable}"
 						update="category_filter,criteria_list,:search_form:tabView:criteria_input,messages,criteria_toolbar" />
@@ -57,10 +57,10 @@
 						value="#{labels.delete_button_label}"
 						onclick="if('criteriaDeleteReason' in window){criteriaDeleteReason.setValue(#{applicationScopeBean.quoteJsString(departmentSearchBean.deferredDeleteReason)});}criteriaDeleteConfirmation.show()"
 						disabled="#{!departmentSearchBean.removable}"
-						icon="ui-icon ui-icon-trash" type="button" />
+						icon="pi pi-trash" type="button" />
 					<p:commandButton process="@this"
 						value="#{labels.load_button_label}"
-						actionListener="#{departmentSearchBean.load}" icon="ui-icon-refresh"
+						actionListener="#{departmentSearchBean.load}" icon="pi pi-refresh"
 						ajax="true" onstart="departmentResultList.clearFilters()"
 						oncomplete="handleCriteriaChanged(xhr, status, args);handleSearchTabChange(oldSearchTabIndex);"
 						disabled="#{!departmentSearchBean.created}"
@@ -70,13 +70,13 @@
 						process="@this,:search_form:tabView:criteria_input"
 						value="#{labels.search_button_label}"
 						actionListener="#{departmentSearchBean.search}"
-						icon="ui-icon ui-icon-search" ajax="true"
+						icon="pi pi-search" ajax="true"
 						onstart="departmentResultList.clearFilters()"
 						oncomplete="handleCriteriaChanged(xhr, status, args);handleSearchTabChange(oldSearchTabIndex);"
 						disabled="#{!departmentSearchBean.createable}"
 						update=":search_form:tabView:criteria_input,messages,#{departmentSearchBean.resultListId}" />
 				</p:toolbarGroup>
-				<p:separator />
+				<p:divider />
 				<p:toolbarGroup align="right">
 					<ui:include src="toolbarAjaxStatus.xhtml" />
 				</p:toolbarGroup>
@@ -107,7 +107,7 @@
 						</h:panelGroup>
 						<p:commandButton type="button"
 							title="#{labels.open_table_columns_dialog_button_label}"
-							icon="ui-icon ui-icon-wrench"
+							icon="pi pi-wrench"
 							styleClass="ctsms-list-header-button"
 							onclick="searchTableColumnsDialog.show()" />
 					</h:panelGrid>
@@ -137,8 +137,8 @@
 					<h:outputText value="#{department.vo.nameL10nKey}" />
 				</p:column>
 
-				<p:column sortBy="#{department.vo.visible}" filterBy="#{department.vo.visible}"
-					filterOptions="#{sessionScopeBean.filterBooleans}">
+				<p:column sortBy="#{department.vo.visible}" filterBy="#{department.vo.visible}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 					<f:facet name="header">
 						<h:outputText
 							value="#{departmentlabels.search_department_result_list_department_visible_column}" />
@@ -224,8 +224,8 @@
 					<h:outputText value="#{departmentSearchBean.departmentResultModel.getJobCount(department.vo.id)}" />
 				</p:column>
 
-				<p:column sortBy="#{department.vo.sendMassMailsJob}" filterBy="#{department.vo.sendMassMailsJob}"
-					filterOptions="#{sessionScopeBean.filterBooleans}">
+				<p:column sortBy="#{department.vo.sendMassMailsJob}" filterBy="#{department.vo.sendMassMailsJob}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 					<f:attribute name="visibleDefault" value="false" />
 					<f:facet name="header">
 						<h:outputText value="#{departmentlabels.search_department_result_list_job_send_mass_mails_column}" />
@@ -237,8 +237,8 @@
 					</h:panelGroup>
 				</p:column>
 
-				<p:column sortBy="#{department.vo.prepareMassMailRecipientsJob}" filterBy="#{department.vo.prepareMassMailRecipientsJob}"
-					filterOptions="#{sessionScopeBean.filterBooleans}">
+				<p:column sortBy="#{department.vo.prepareMassMailRecipientsJob}" filterBy="#{department.vo.prepareMassMailRecipientsJob}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 					<f:attribute name="visibleDefault" value="false" />
 					<f:facet name="header">
 						<h:outputText value="#{departmentlabels.search_department_result_list_job_prepare_mass_mail_recipients_column}" />
@@ -250,8 +250,8 @@
 					</h:panelGroup>
 				</p:column>
 
-				<p:column sortBy="#{department.vo.prepareNotificationsJob}" filterBy="#{department.vo.prepareNotificationsJob}"
-					filterOptions="#{sessionScopeBean.filterBooleans}">
+				<p:column sortBy="#{department.vo.prepareNotificationsJob}" filterBy="#{department.vo.prepareNotificationsJob}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 					<f:attribute name="visibleDefault" value="false" />
 					<f:facet name="header">
 						<h:outputText value="#{departmentlabels.search_department_result_list_job_prepare_notifications_column}" />
@@ -263,8 +263,8 @@
 					</h:panelGroup>
 				</p:column>
 
-				<p:column sortBy="#{department.vo.sendNotificationsJob}" filterBy="#{department.vo.sendNotificationsJob}"
-					filterOptions="#{sessionScopeBean.filterBooleans}">
+				<p:column sortBy="#{department.vo.sendNotificationsJob}" filterBy="#{department.vo.sendNotificationsJob}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 					<f:attribute name="visibleDefault" value="false" />
 					<f:facet name="header">
 						<h:outputText value="#{departmentlabels.search_department_result_list_job_send_notifications_column}" />
@@ -276,8 +276,8 @@
 					</h:panelGroup>
 				</p:column>
 
-				<p:column sortBy="#{department.vo.removeProbandsJob}" filterBy="#{department.vo.removeProbandsJob}"
-					filterOptions="#{sessionScopeBean.filterBooleans}">
+				<p:column sortBy="#{department.vo.removeProbandsJob}" filterBy="#{department.vo.removeProbandsJob}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 					<f:attribute name="visibleDefault" value="false" />
 					<f:facet name="header">
 						<h:outputText value="#{departmentlabels.search_department_result_list_job_remove_probands_column}" />
@@ -289,8 +289,8 @@
 					</h:panelGroup>
 				</p:column>
 
-				<p:column sortBy="#{department.vo.performDeferredDeleteAllJob}" filterBy="#{department.vo.performDeferredDeleteAllJob}"
-					filterOptions="#{sessionScopeBean.filterBooleans}">
+				<p:column sortBy="#{department.vo.performDeferredDeleteAllJob}" filterBy="#{department.vo.performDeferredDeleteAllJob}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 					<f:attribute name="visibleDefault" value="false" />
 					<f:facet name="header">
 						<h:outputText value="#{departmentlabels.search_department_result_list_job_perform_deferred_delete_all_column}" />
@@ -302,8 +302,8 @@
 					</h:panelGroup>
 				</p:column>
 
-				<p:column sortBy="#{department.vo.detectDuplicateProbandsJob}" filterBy="#{department.vo.detectDuplicateProbandsJob}"
-					filterOptions="#{sessionScopeBean.filterBooleans}">
+				<p:column sortBy="#{department.vo.detectDuplicateProbandsJob}" filterBy="#{department.vo.detectDuplicateProbandsJob}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 					<f:attribute name="visibleDefault" value="false" />
 					<f:facet name="header">
 						<h:outputText value="#{departmentlabels.search_department_result_list_job_detect_duplicate_probands_column}" />
@@ -315,8 +315,8 @@
 					</h:panelGroup>
 				</p:column>
 
-				<p:column sortBy="#{department.vo.validateAllPendingEcrfsJob}" filterBy="#{department.vo.validateAllPendingEcrfsJob}"
-					filterOptions="#{sessionScopeBean.filterBooleans}">
+				<p:column sortBy="#{department.vo.validateAllPendingEcrfsJob}" filterBy="#{department.vo.validateAllPendingEcrfsJob}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 					<f:attribute name="visibleDefault" value="false" />
 					<f:facet name="header">
 						<h:outputText value="#{departmentlabels.search_department_result_list_job_validate_all_pending_ecrfs_column}" />
@@ -332,7 +332,7 @@
 
 			</p:dataTable>
 		</h:panelGrid>
-		<p:confirmDialog appendToBody="false" severity="alert" width="500"
+		<p:confirmDialog appendTo="@(body)" severity="alert" width="500"
 			widgetVar="criteriaDeleteConfirmation">
 			<f:facet name="message">
 				<h:outputText
@@ -371,7 +371,7 @@
 			<p:commandButton value="#{labels.no_button_label}"
 				onclick="criteriaDeleteConfirmation.hide()" type="button" />
 		</p:confirmDialog>
-		<p:confirmDialog appendToBody="false" severity="info"
+		<p:confirmDialog appendTo="@(body)" severity="info"
 			widgetVar="criteriaAddConfirmation">
 			<f:facet name="message">
 				<h:outputText

@@ -50,12 +50,12 @@ public class StaffNaCountEvent extends ScheduleEventBase<DateCountVO> {
 	}
 
 	@Override
-	public Date getEndDate() {
-		return this.getStartDate();
+	protected Date getStop() {
+		return this.getStart();
 	}
 
 	@Override
-	public Date getStartDate() {
+	protected Date getStart() {
 		return DateUtil.sanitizeScheduleDate(true, in.getDate());
 	}
 

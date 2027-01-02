@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map.Entry;
 import java.util.Set;
 
-import javax.faces.application.FacesMessage;
+import jakarta.faces.application.FacesMessage;
 
 import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.AuthorisationException;
@@ -50,7 +50,7 @@ import org.phoenixctms.ctsms.web.util.SettingCodes;
 import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.context.RequestContext;
+import org.primefaces.PrimeFaces;
 import org.primefaces.model.DefaultStreamedContent;
 import org.primefaces.model.StreamedContent;
 
@@ -332,9 +332,9 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 
 	@Override
 	public void appendRequestContextCallbackArgs(boolean operationSuccess) {
-		RequestContext requestContext = RequestContext.getCurrentInstance();
+		PrimeFaces requestContext = PrimeFaces.current();
 		if (requestContext != null) {
-			requestContext.addCallbackParam(JSValues.AJAX_OPERATION_SUCCESS.toString(), operationSuccess);
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_OPERATION_SUCCESS.toString(), operationSuccess);
 			if (ecrfFieldValuesIn != null && ecrfFieldValuesOut != null && ecrfFieldValuesOut.size() > 0
 					&& jsEcrfFieldValuesOut != null && jsEcrfFieldValuesOut.size() > 0) {
 				ProbandListEntryOutVO listEntry = null;
@@ -424,19 +424,19 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 					}
 				}
 				if (!CommonUtil.isEmptyString(deltaErrorMessageId)) {
-					requestContext.addCallbackParam(JSValues.AJAX_FIELD_DELTA_ERROR_MESSAGE_ID.toString(), deltaErrorMessageId);
+					requestContext.ajax().addCallbackParam(JSValues.AJAX_FIELD_DELTA_ERROR_MESSAGE_ID.toString(), deltaErrorMessageId);
 				}
-				requestContext.addCallbackParam(JSValues.AJAX_INPUT_FIELD_VARIABLE_VALUES_BASE64.toString(),
+				requestContext.ajax().addCallbackParam(JSValues.AJAX_INPUT_FIELD_VARIABLE_VALUES_BASE64.toString(),
 						JsUtil.encodeBase64(JsUtil.inputFieldVariableValueToJson(out), false));
-				requestContext.addCallbackParam(JSValues.AJAX_INPUT_FIELD_PROBAND_LIST_ENTRY_TAG_VALUES_BASE64.toString(),
+				requestContext.ajax().addCallbackParam(JSValues.AJAX_INPUT_FIELD_PROBAND_LIST_ENTRY_TAG_VALUES_BASE64.toString(),
 						JsUtil.encodeBase64(JsUtil.inputFieldVariableValueToJson(tagValues), false));
-				requestContext.addCallbackParam(JSValues.AJAX_INPUT_FIELD_PROBAND_LIST_ENTRY_BASE64.toString(),
+				requestContext.ajax().addCallbackParam(JSValues.AJAX_INPUT_FIELD_PROBAND_LIST_ENTRY_BASE64.toString(),
 						JsUtil.encodeBase64(JsUtil.voToJson(listEntry), false));
-				requestContext.addCallbackParam(JSValues.AJAX_INPUT_FIELD_VISIT_SCHEDULE_ITEMS_BASE64.toString(), JsUtil.encodeBase64(JsUtil.voToJson(visitSchedule), false));
-				requestContext.addCallbackParam(JSValues.AJAX_INPUT_FIELD_PROBAND_GROUPS_BASE64.toString(), JsUtil.encodeBase64(JsUtil.voToJson(groups), false));
-				//requestContext.addCallbackParam(JSValues.AJAX_INPUT_FIELD_INQUIRY_VALUES_BASE64.toString(),
+				requestContext.ajax().addCallbackParam(JSValues.AJAX_INPUT_FIELD_VISIT_SCHEDULE_ITEMS_BASE64.toString(), JsUtil.encodeBase64(JsUtil.voToJson(visitSchedule), false));
+				requestContext.ajax().addCallbackParam(JSValues.AJAX_INPUT_FIELD_PROBAND_GROUPS_BASE64.toString(), JsUtil.encodeBase64(JsUtil.voToJson(groups), false));
+				//requestContext.ajax().addCallbackParam(JSValues.AJAX_INPUT_FIELD_INQUIRY_VALUES_BASE64.toString(),
 				//		JsUtil.encodeBase64(JsUtil.inputFieldVariableValueToJson(inquiryValues), false));
-				requestContext.addCallbackParam(JSValues.AJAX_INPUT_FIELD_ACTIVE_USER_BASE64.toString(),
+				requestContext.ajax().addCallbackParam(JSValues.AJAX_INPUT_FIELD_ACTIVE_USER_BASE64.toString(),
 						JsUtil.encodeBase64(JsUtil.voToJson(WebUtil.getUser()), false));
 			}
 			WebUtil.appendRestApiJwtCallbackParam(requestContext, true);
@@ -667,8 +667,7 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 			Long ecrfId = ecrf == null ? null : ecrf.getId();
 			Long visitId = visit != null ? visit.getId() : null;
 			AuditTrailExcelVO auditTrailExcel = WebUtil.getServiceLocator().getTrialService().exportAuditTrail(WebUtil.getAuthentication(), null, listEntryId, ecrfId, visitId, repeatIndex);
-			return new DefaultStreamedContent(new ByteArrayInputStream(auditTrailExcel.getDocumentDatas()), auditTrailExcel.getContentType().getMimeType(),
-					auditTrailExcel.getFileName());
+			return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(auditTrailExcel.getDocumentDatas())).contentType(auditTrailExcel.getContentType().getMimeType()).name(auditTrailExcel.getFileName()).build();
 		} catch (AuthenticationException e) {
 			WebUtil.publishException(e);
 			throw e;
@@ -751,7 +750,7 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 			} else {
 				ecrfPdf = WebUtil.getServiceLocator().getTrialService().renderEcrf(WebUtil.getAuthentication(), listEntryId, ecrfId, visitId, repeatIndex, filterSection, false);
 			}
-			return new DefaultStreamedContent(new ByteArrayInputStream(ecrfPdf.getDocumentDatas()), ecrfPdf.getContentType().getMimeType(), ecrfPdf.getFileName());
+			return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(ecrfPdf.getDocumentDatas())).contentType(ecrfPdf.getContentType().getMimeType()).name(ecrfPdf.getFileName()).build();
 		} catch (AuthenticationException e) {
 			WebUtil.publishException(e);
 			throw e;
@@ -772,7 +771,7 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 			} else {
 				ecrfPdf = WebUtil.getServiceLocator().getTrialService().renderEcrf(WebUtil.getAuthentication(), listEntryId, ecrfId, visitId, repeatIndex, filterSection, blank);
 			}
-			return new DefaultStreamedContent(new ByteArrayInputStream(ecrfPdf.getDocumentDatas()), ecrfPdf.getContentType().getMimeType(), ecrfPdf.getFileName());
+			return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(ecrfPdf.getDocumentDatas())).contentType(ecrfPdf.getContentType().getMimeType()).name(ecrfPdf.getFileName()).build();
 		} catch (AuthenticationException e) {
 			WebUtil.publishException(e);
 			throw e;

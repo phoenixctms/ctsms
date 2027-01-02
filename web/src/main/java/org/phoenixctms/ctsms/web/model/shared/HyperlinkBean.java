@@ -7,11 +7,11 @@ import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
 
-import javax.annotation.PostConstruct;
-import javax.faces.application.FacesMessage;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
-import javax.faces.model.SelectItem;
+import jakarta.annotation.PostConstruct;
+import jakarta.faces.application.FacesMessage;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.ViewScoped;
+import jakarta.faces.model.SelectItem;
 
 import org.phoenixctms.ctsms.enumeration.HyperlinkModule;
 import org.phoenixctms.ctsms.enumeration.JournalModule;
@@ -41,11 +41,11 @@ import org.phoenixctms.ctsms.web.util.SettingCodes;
 import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.context.RequestContext;
+import org.primefaces.PrimeFaces;
 import org.primefaces.event.SelectEvent;
 import org.primefaces.event.UnselectEvent;
 
-@ManagedBean
+@Named
 @ViewScoped
 public class HyperlinkBean extends ManagedBeanBase {
 
@@ -138,7 +138,7 @@ public class HyperlinkBean extends ManagedBeanBase {
 	@Override
 	protected void appendRequestContextCallbackArgs(boolean operationSuccess) {
 		if (module != null) {
-			RequestContext requestContext;
+			PrimeFaces requestContext;
 			switch (module) {
 				case INVENTORY_HYPERLINK:
 					requestContext = WebUtil.appendRequestContextCallbackTabTitleArgs(null, JSValues.AJAX_INVENTORY_HYPERLINK_TAB_TITLE_BASE64,
@@ -296,9 +296,9 @@ public class HyperlinkBean extends ManagedBeanBase {
 
 	public void handleCategoryChange() {
 		loadSelectedCategory();
-		RequestContext requestContext = RequestContext.getCurrentInstance();
+		PrimeFaces requestContext = PrimeFaces.current();
 		if (requestContext != null && category != null) {
-			requestContext.addCallbackParam(JSValues.AJAX_HYPERLINK_CATEGORY_TITLE_PRESET_BASE64.toString(), JsUtil.encodeBase64(category.getTitlePreset(), false));
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_HYPERLINK_CATEGORY_TITLE_PRESET_BASE64.toString(), JsUtil.encodeBase64(category.getTitlePreset(), false));
 		}
 	}
 

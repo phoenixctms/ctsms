@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html"
-	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:h="jakarta.faces.html"
+	xmlns:c="jakarta.tags.core"
 	xmlns:pe="http://primefaces.org/ui/extensions">
 <h:head>
 	<title>reimbursements</title>
@@ -157,8 +157,8 @@
 
 
 						<p:column sortBy="#{summary.vo.lastStatus.status}"
-							filterBy="#{summary.vo.lastStatus.status.id}"
-							filterOptions="#{sessionScopeBean.filterPersonProbandListStatusTypes}">
+							filterBy="#{summary.vo.lastStatus.status.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterPersonProbandListStatusTypes}" /></p:selectOneMenu></f:facet>
 							<f:facet name="header">
 								<h:outputText
 									value="#{triallabels.reimbursements_proband_money_transfer_summary_list_last_status_column}" />
@@ -199,7 +199,7 @@
 											value="#{reimbursementsBean.probandMoneyTransferSummaryModel.truncatedCostTypes}"
 											var="selectItem" itemLabel="#{selectItem.label}"
 											itemValue="#{selectItem.value}" />
-										<pe:javascript
+										<p:callback
 											execute="ajaxRequest(':tabView:reimbursements_form:probandmoneytransfersummary_list:truncatedCostTypeIndex',':tabView:reimbursements_form:probandmoneytransfersummary_list:truncatedCostTypeIndex',':tabView:reimbursements_form:probandmoneytransfersummary_list',null,ext)" />
 									</p:selectOneMenu>
 									<p:tooltip rendered="#{enableTooltips}"
@@ -235,7 +235,7 @@
 						<p:column style="width:128px;white-space:nowrap;">
 							<p:commandButton
 								title="#{triallabels.money_transfers_update_paid_button_title}"
-								id="updateMoneyTransfersPaid" icon="ui-icon ui-icon-check"
+								id="updateMoneyTransfersPaid" icon="pi pi-check"
 								type="button"
 								disabled="#{reimbursementsBean.getOpenSummary(summary.vo.listEntry).count == 0}"
 								onclick="updateAllPaid(prepareRemoteCommandParameters({#{applicationScopeBean.parameterName('TRIAL_ID')}:'#{summary.vo.trial.id}',#{applicationScopeBean.parameterName('PROBAND_ID')}:'#{summary.vo.proband.id}' }));" />
@@ -255,7 +255,7 @@
 							</p:commandButton>
 							<p:commandButton type="button"
 								title="#{labels.open_proband_button_label}"
-								icon="ui-icon ui-icon-extlink"
+								icon="pi pi-external-link"
 								onclick="openProband(#{summary.vo.proband.id})" />
 						</p:column>
 						<p:rowExpansion>
@@ -360,8 +360,8 @@
 							<h:outputText value="#{summary.vo.proband.department.name}" />
 						</p:column>
 						<p:column sortBy="#{summary.vo.category}"
-							filterBy="#{summary.vo.category.id}"
-							filterOptions="#{sessionScopeBean.filterProbandCategories}">
+							filterBy="#{summary.vo.category.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterProbandCategories}" /></p:selectOneMenu></f:facet>
 							<f:facet name="header">
 								<h:outputText
 									value="#{triallabels.reimbursements_proband_money_transfer_no_participation_summary_list_proband_category_column}" />
@@ -407,7 +407,7 @@
 											value="#{reimbursementsBean.probandMoneyTransferNoParticipationSummaryModel.truncatedCostTypes}"
 											var="selectItem" itemLabel="#{selectItem.label}"
 											itemValue="#{selectItem.value}" />
-										<pe:javascript
+										<p:callback
 											execute="ajaxRequest(':tabView:reimbursements_form:probandmoneytransfernoparticipationsummary_list:noParticipationTruncatedCostTypeIndex',':tabView:reimbursements_form:probandmoneytransfernoparticipationsummary_list:noParticipationTruncatedCostTypeIndex',':tabView:reimbursements_form:probandmoneytransfernoparticipationsummary_list',null,ext)" />
 									</p:selectOneMenu>
 									<p:tooltip rendered="#{enableTooltips}"
@@ -443,7 +443,7 @@
 						<p:column style="width:96px;white-space:nowrap;">
 							<p:commandButton
 								title="#{triallabels.money_transfers_update_paid_button_title}"
-								id="updateMoneyTransfersPaid" icon="ui-icon ui-icon-check"
+								id="updateMoneyTransfersPaid" icon="pi pi-check"
 								type="button"
 								disabled="#{reimbursementsBean.getOpenNoParticipationSummary(summary.vo.proband).count == 0}"
 								onclick="updateAllPaid(prepareRemoteCommandParameters({#{applicationScopeBean.parameterName('TRIAL_ID')}:'#{summary.vo.trial.id}',#{applicationScopeBean.parameterName('PROBAND_ID')}:'#{summary.vo.proband.id}' }));" />
@@ -456,7 +456,7 @@
 							</p:commandButton>
 							<p:commandButton type="button"
 								title="#{labels.open_proband_button_label}"
-								icon="ui-icon ui-icon-extlink"
+								icon="pi pi-external-link"
 								onclick="openProband(#{summary.vo.proband.id})" />
 						</p:column>
 						<p:rowExpansion>
@@ -495,7 +495,7 @@
 							disabled="#{reimbursementsBean.getOpenSummary().count == 0}"
 							value="#{reimbursementsBean.getReimbursementsExcelButtonLabel(false)}"
 							title="#{labels.reimbursements_export_button_label}"
-							icon="ui-icon ui-icon-xls">
+							icon="pi pi-file-excel">
 							<p:fileDownload
 								value="#{reimbursementsBean.getReimbursementsExcelStreamedContent(false)}" />
 							<c:forEach var="method"
@@ -522,7 +522,7 @@
 							disabled="#{reimbursementsBean.getPaidSummary().count == 0}"
 							value="#{reimbursementsBean.getReimbursementsExcelButtonLabel(true)}"
 							title="#{labels.reimbursements_export_button_label}"
-							icon="ui-icon ui-icon-xls">
+							icon="pi pi-file-excel">
 							<p:fileDownload
 								value="#{reimbursementsBean.getReimbursementsExcelStreamedContent(true)}" />
 							<c:forEach var="method"
@@ -549,7 +549,7 @@
 							disabled="#{reimbursementsBean.getOpenPaidSummary().count == 0}"
 							value="#{reimbursementsBean.getReimbursementsExcelButtonLabel()}"
 							title="#{labels.reimbursements_export_button_label}"
-							icon="ui-icon ui-icon-xls">
+							icon="pi pi-file-excel">
 							<p:fileDownload
 								value="#{reimbursementsBean.getReimbursementsExcelStreamedContent()}" />
 							<c:forEach var="method"
@@ -576,18 +576,18 @@
 							value="#{triallabels.reimbursements_all_probands_pdf_button_label}"
 							title="#{labels.reimbursements_pdf_button_label}"
 							disabled="#{reimbursementsBean.getPayOffSummary().count == 0}"
-							icon="ui-icon ui-icon-pdf"
-							styleClass="ui-buttonset">
+							icon="pi pi-file-pdf"
+							styleClass="p-buttonset">
 							<p:fileDownload
 								value="#{reimbursementsBean.reimbursementsPdfStreamedContent}" />
 						</p:commandButton>
 						<p:commandButton process="@this"
 							actionListener="#{reimbursementsBean.refreshProbandMoneyTransferSummaries}"
 							value="#{labels.update_datatable_button_label}"
-							icon="ui-icon-refresh" ajax="true"
+							icon="pi pi-refresh" ajax="true"
 							update="probandmoneytransfersummary_list,probandmoneytransfernoparticipationsummary_list,toolbar" />
 					</p:toolbarGroup>
-					<p:separator />
+					<p:divider />
 					<p:toolbarGroup align="right">
 						<ui:include src="../shared/toolbarAjaxStatus.xhtml" />
 					</p:toolbarGroup>

@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-import javax.faces.application.FacesMessage;
+import jakarta.faces.application.FacesMessage;
 
 import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.AuthorisationException;
@@ -27,7 +27,7 @@ import org.phoenixctms.ctsms.web.util.SettingCodes;
 import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.context.RequestContext;
+import org.primefaces.PrimeFaces;
 
 public abstract class ProbandListEntryBeanBase extends ManagedBeanBase {
 
@@ -327,9 +327,9 @@ public abstract class ProbandListEntryBeanBase extends ManagedBeanBase {
 			this.initIn();
 			initSets(false, false, true);
 			this.probandListEntryTagValueBean.appendRequestContextCallbackArgs(true);
-			RequestContext requestContext = RequestContext.getCurrentInstance();
+			PrimeFaces requestContext = PrimeFaces.current();
 			if (requestContext != null) {
-				requestContext.addCallbackParam(JSValues.AJAX_PROBAND_LIST_TAB_TITLE_BASE64.toString(), JsUtil.encodeBase64(getMainTabTitle(), false));
+				requestContext.ajax().addCallbackParam(JSValues.AJAX_PROBAND_LIST_TAB_TITLE_BASE64.toString(), JsUtil.encodeBase64(getMainTabTitle(), false));
 			}
 		}
 	}

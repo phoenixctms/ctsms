@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html
 	xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>admin upcoming courses</title>
 </h:head>
@@ -53,7 +53,7 @@
 									process="@this"
 									actionListener="#{adminUpcomingCourseOverviewBean.load}"
 									title="#{labels.update_datatable_button_title}"
-									icon="ui-icon-refresh"
+									icon="pi pi-refresh"
 									styleClass="ctsms-list-header-button"
 									ajax="true"
 									update=":adminupcomingcourseoverview_form:upcomingcourse_list" />
@@ -64,7 +64,7 @@
 							<p:commandButton
 								type="button"
 								title="#{labels.open_course_button_label}"
-								icon="ui-icon ui-icon-extlink"
+								icon="pi pi-external-link"
 								onclick="openCourse(#{course.vo.id})" />
 						</p:column>
 					</p:dataTable>

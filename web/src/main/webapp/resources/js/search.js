@@ -29,11 +29,11 @@ function updateQueryTextActionButtons() {
 		buttons[i].disabled = empty;
 		var className = buttons[i].className;
 		if (empty) {
-			if (className.indexOf("ui-state-disabled") < 0) {
-				buttons[i].className = className + " ui-state-disabled";
+			if (className.indexOf("p-state-disabled") < 0) {
+				buttons[i].className = className + " p-state-disabled";
 			}
 		} else {
-			buttons[i].className = className.replace(/(^|\s)ui-state-disabled(\s|$)/g, " ");
+			buttons[i].className = className.replace(/(^|\s)p-state-disabled(\s|$)/g, " ");
 		}
 	}
 }
@@ -43,23 +43,23 @@ function enableQueryTextButtons(styleClass, enabled) {
 	for (var i = 0; i < buttons.length; i++) {
 		buttons[i].disabled = !enabled;
 		if (enabled) {
-			buttons[i].className = buttons[i].className.replace(/\s*ui-state-disabled/g, "");
-		} else if (buttons[i].className.indexOf("ui-state-disabled") < 0) {
-			buttons[i].className = buttons[i].className + " ui-state-disabled";
+			buttons[i].className = buttons[i].className.replace(/\s*p-state-disabled/g, "");
+		} else if (buttons[i].className.indexOf("p-state-disabled") < 0) {
+			buttons[i].className = buttons[i].className + " p-state-disabled";
 		}
 	}
 }
 
 // a generated query waits in the editor: Apply in query builder shows the active color of the theme until it is clicked or a new run starts.
-// PrimeFaces takes ui-state-active off a button on mouseout and mouseup, so the marker class puts it back.
+// PrimeFaces takes p-state-active off a button on mouseout and mouseup, so the marker class puts it back.
 var QUERY_TEXT_APPLY_READY_CLASS = "ctsms-query-text-apply-ready";
 
 function highlightQueryTextApply(ready) {
-	jQuery(".ctsms-query-text-apply").toggleClass(QUERY_TEXT_APPLY_READY_CLASS + " ui-state-active", ready);
+	jQuery(".ctsms-query-text-apply").toggleClass(QUERY_TEXT_APPLY_READY_CLASS + " p-state-active", ready);
 }
 
 jQuery(document).on("mouseout mouseup", "." + QUERY_TEXT_APPLY_READY_CLASS, function() {
-	jQuery(this).addClass("ui-state-active");
+	jQuery(this).addClass("p-state-active");
 });
 
 function setQueryTextBusy(busy) {
@@ -79,8 +79,8 @@ function setQueryTextBusy(busy) {
 	var buttons = document.getElementsByClassName("ctsms-query-text-requires-content");
 	for (var i = 0; i < buttons.length; i++) {
 		buttons[i].disabled = true;
-		if (buttons[i].className.indexOf("ui-state-disabled") < 0) {
-			buttons[i].className = buttons[i].className + " ui-state-disabled";
+		if (buttons[i].className.indexOf("p-state-disabled") < 0) {
+			buttons[i].className = buttons[i].className + " p-state-disabled";
 		}
 	}
 }
@@ -879,7 +879,7 @@ function restoreCriterionMenuWidths() {
 			continue;
 		}
 		menus[i].style.width = "";
-		var label = menus[i].querySelector(".ui-selectonemenu-label");
+		var label = menus[i].querySelector(".p-selectonemenu-label");
 		if (label) {
 			label.style.width = "";
 		}
@@ -1273,7 +1273,7 @@ function _createIntermediateSetChart() {
 		canvasD3 = d3.select("#intermediateSetsChartCanvas");
 		tooltipD3 = d3.select("body").append("div")
 		.attr("id", "intermediateSetsChartTooltip")
-		.attr("class", "ui-widget ctsms-intermediatesets-tooltip");
+		.attr("class", "p-component ctsms-intermediatesets-tooltip");
 		tooltip = document.getElementById('intermediateSetsChartTooltip');
 		return true;
 	}

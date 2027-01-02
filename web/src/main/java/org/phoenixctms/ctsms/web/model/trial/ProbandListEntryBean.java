@@ -7,10 +7,10 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Set;
 
-import javax.annotation.PostConstruct;
-import javax.faces.application.FacesMessage;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
+import jakarta.annotation.PostConstruct;
+import jakarta.faces.application.FacesMessage;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.ViewScoped;
 
 import org.phoenixctms.ctsms.enumeration.JournalModule;
 import org.phoenixctms.ctsms.enumeration.PositionMovement;
@@ -41,11 +41,11 @@ import org.phoenixctms.ctsms.web.util.SettingCodes;
 import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.context.RequestContext;
+import org.primefaces.PrimeFaces;
 import org.primefaces.model.DefaultStreamedContent;
 import org.primefaces.model.StreamedContent;
 
-@ManagedBean
+@Named
 @ViewScoped
 public class ProbandListEntryBean extends ProbandListEntryBeanBase {
 
@@ -123,7 +123,7 @@ public class ProbandListEntryBean extends ProbandListEntryBeanBase {
 
 	@Override
 	protected void appendRequestContextCallbackArgs(boolean operationSuccess) {
-		RequestContext requestContext = WebUtil.appendRequestContextCallbackTabTitleArgs(null, JSValues.AJAX_PROBAND_LIST_ENTRY_TAB_TITLE_BASE64,
+		PrimeFaces requestContext = WebUtil.appendRequestContextCallbackTabTitleArgs(null, JSValues.AJAX_PROBAND_LIST_ENTRY_TAB_TITLE_BASE64,
 				JSValues.AJAX_PROBAND_LIST_ENTRY_COUNT, MessageCodes.PROBAND_LIST_TAB_TITLE, MessageCodes.PROBAND_LIST_TAB_TITLE_WITH_COUNT,
 				new Long(probandListEntryModel.getRowCount()));
 		if (operationSuccess && in.getTrialId() != null) {
@@ -272,7 +272,7 @@ public class ProbandListEntryBean extends ProbandListEntryBeanBase {
 	public StreamedContent getProbandListExcelStreamedContent() throws Exception {
 		try {
 			ProbandListExcelVO excel = WebUtil.getServiceLocator().getTrialService().exportProbandList(WebUtil.getAuthentication(), trialId, null, null);
-			return new DefaultStreamedContent(new ByteArrayInputStream(excel.getDocumentDatas()), excel.getContentType().getMimeType(), excel.getFileName());
+			return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(excel.getDocumentDatas())).contentType(excel.getContentType().getMimeType()).name(excel.getFileName()).build();
 		} catch (AuthenticationException e) {
 			WebUtil.publishException(e);
 			throw e;

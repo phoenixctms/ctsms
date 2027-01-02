@@ -20,6 +20,8 @@ import org.primefaces.model.SortOrder;
 
 public class EcrfVisitLazyModel extends LazyDataModel<ECRFVisitVO> implements SelectableDataModel<ECRFVisitVO> {
 
+	// not a comma: the table splits the selected row keys there
+	private static final String ROW_KEY_SEPARATOR = "_";
 	private Boolean active;
 	private Long probandListEntryId;
 
@@ -59,7 +61,7 @@ public class EcrfVisitLazyModel extends LazyDataModel<ECRFVisitVO> implements Se
 		VisitOutVO visit = null;
 		Long repeatIndex = null;
 		if (key != null && key.length() > 0) {
-			String[] ids = WebUtil.ID_SEPARATOR_REGEXP.split(key, 3);
+			String[] ids = key.split(ROW_KEY_SEPARATOR, 3);
 			if (ids.length > 0) {
 				ecrf = WebUtil.getEcrf(WebUtil.stringToLong(ids[0]));
 			}
@@ -79,11 +81,11 @@ public class EcrfVisitLazyModel extends LazyDataModel<ECRFVisitVO> implements Se
 	@Override
 	public String getRowKey(ECRFVisitVO element) {
 		StringBuilder sb = new StringBuilder(Long.toString(element.getEcrf().getId()));
-		sb.append(WebUtil.ID_SEPARATOR_STRING);
+		sb.append(ROW_KEY_SEPARATOR);
 		if (element.getVisit() != null) {
 			sb.append(Long.toString(element.getVisit().getId()));
 		}
-		sb.append(WebUtil.ID_SEPARATOR_STRING);
+		sb.append(ROW_KEY_SEPARATOR);
 		if (element.getRepeatIndex() != null) {
 			sb.append(Long.toString(element.getRepeatIndex()));
 		}

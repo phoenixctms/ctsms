@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>user settings input</title>
 </h:head>
@@ -63,7 +63,6 @@
 				maxResults="#{autoCompleteMaxResultsTimeZone}"
 				queryDelay="#{autoCompleteQueryDelayTimeZone}"
 				dropdown="#{autoCompleteDropdownTimeZone}"
-				global="#{autoCompleteGlobalTimeZone}"
 				scrollHeight="#{autoCompleteScrollHeightTimeZone}"
 				completeMethod="#{bean.completeTimeZone}" forceSelection="true"
 				var="timezone" itemValue="#{timezone}" itemLabel="#{timezone.name}"
@@ -265,7 +264,6 @@
 				minQueryLength="#{autoCompleteMinQueryLengthCategory}"
 				maxResults="#{autoCompleteMaxResultsCategory}"
 				queryDelay="#{autoCompleteQueryDelayCategory}"
-				global="#{autoCompleteGlobalCategory}"
 				scrollHeight="#{autoCompleteScrollHeightCategory}"
 				completeMethod="#{bean.completeDutyRosterCalendar}" multiple="true"
 				var="calendar" itemValue="#{calendar}" itemLabel="#{calendar}">
@@ -312,7 +310,6 @@
 				minQueryLength="#{autoCompleteMinQueryLengthCategory}"
 				maxResults="#{autoCompleteMaxResultsCategory}"
 				queryDelay="#{autoCompleteQueryDelayCategory}"
-				global="#{autoCompleteGlobalCategory}"
 				scrollHeight="#{autoCompleteScrollHeightCategory}"
 				completeMethod="#{bean.completeInventoryBookingCalendar}"
 				multiple="true" var="calendar" itemValue="#{calendar}"

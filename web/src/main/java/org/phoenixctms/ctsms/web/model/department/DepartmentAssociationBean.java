@@ -2,9 +2,9 @@ package org.phoenixctms.ctsms.web.model.department;
 
 import java.util.LinkedHashMap;
 
-import javax.annotation.PostConstruct;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
+import jakarta.annotation.PostConstruct;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.ViewScoped;
 
 import org.phoenixctms.ctsms.web.bundle.DepartmentLabels;
 import org.phoenixctms.ctsms.web.model.ManagedBeanBase;
@@ -17,7 +17,7 @@ import org.phoenixctms.ctsms.web.util.WebUtil;
  * The associations tab of a site: what belongs to the site (users, staff, inventory, courses, trials, probands,
  * mass mails), one list each. A site can only be deleted while all lists are empty.
  */
-@ManagedBean
+@Named
 @ViewScoped
 public class DepartmentAssociationBean extends ManagedBeanBase {
 

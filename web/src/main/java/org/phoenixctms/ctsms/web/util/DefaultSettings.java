@@ -23,7 +23,7 @@ import org.phoenixctms.ctsms.web.util.DateUtil.DurationUnitOfTime;
 
 public final class DefaultSettings {
 
-	public final static String THEME = "aristo";
+	public final static String THEME = "aura";
 	public final static String TAB_ORIENTATION = "top";
 	public final static ArrayList<String> DEFAULT_DUTY_ROSTER_CALENDAR_FILTERS = new ArrayList<String>();
 	public final static ArrayList<String> DEFAULT_INVENTORY_BOOKING_CALENDAR_FILTERS = new ArrayList<String>();
@@ -352,7 +352,7 @@ public final class DefaultSettings {
 	public final static boolean USER_DECRYPT_UNTRUSTED_PRESET = false;
 	public static final String USER_LOCALE_PRESET = CommonUtil.localeToString(Locale.getDefault());
 	public static final String USER_TIME_ZONE_PRESET = CommonUtil.timeZoneToString(TimeZone.getDefault());
-	public static final String USER_THEME_PRESET = "aristo";
+	public static final String USER_THEME_PRESET = "aura";
 	public static final String USER_TAB_ORIENTATION_PRESET = "top";
 	public static final ArrayList<String> USER_DUTY_ROSTER_CALENDAR_FILTERS_PRESET = new ArrayList<String>();
 	public static final ArrayList<String> USER_INVENTORY_BOOKING_CALENDAR_FILTERS_PRESET = new ArrayList<String>();
@@ -482,7 +482,6 @@ public final class DefaultSettings {
 	public static final boolean DUTY_ROSTER_SCHEDULE_ENABLE_HOLIDAY_FILTER = true;
 	public static final boolean INPUT_FIELD_DUMMY_OPTIONAL_PRESET = false;
 	public static final boolean INPUT_FIELD_DUMMY_DISABLED_PRESET = false;
-	public final static boolean ENABLE_PRIMEFACES_SCHEDULE_DST_WORKAROUND = true; // still required 2012-03+
 	public final static boolean DATE_TIME_USER_TIME_ZONE = true;
 	public final static boolean TIME_USER_TIME_ZONE = true;
 	public final static boolean FILTER_USER_TIME_ZONE = true;

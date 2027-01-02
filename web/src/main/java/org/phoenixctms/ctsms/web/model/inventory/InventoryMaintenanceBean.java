@@ -5,11 +5,11 @@ import java.util.Collection;
 import java.util.Date;
 import java.util.Iterator;
 
-import javax.annotation.PostConstruct;
-import javax.faces.application.FacesMessage;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
-import javax.faces.model.SelectItem;
+import jakarta.annotation.PostConstruct;
+import jakarta.faces.application.FacesMessage;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.ViewScoped;
+import jakarta.faces.model.SelectItem;
 
 import org.phoenixctms.ctsms.enumeration.JournalModule;
 import org.phoenixctms.ctsms.enumeration.VariablePeriod;
@@ -37,9 +37,9 @@ import org.phoenixctms.ctsms.web.util.SettingCodes;
 import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.context.RequestContext;
+import org.primefaces.PrimeFaces;
 
-@ManagedBean
+@Named
 @ViewScoped
 public class InventoryMaintenanceBean extends ManagedBeanBase implements VariablePeriodSelectorListener {
 
@@ -161,7 +161,7 @@ public class InventoryMaintenanceBean extends ManagedBeanBase implements Variabl
 
 	@Override
 	protected void appendRequestContextCallbackArgs(boolean operationSuccess) {
-		RequestContext requestContext = WebUtil.appendRequestContextCallbackTabTitleArgs(null, JSValues.AJAX_INVENTORY_MAINTENANCE_TAB_TITLE_BASE64,
+		PrimeFaces requestContext = WebUtil.appendRequestContextCallbackTabTitleArgs(null, JSValues.AJAX_INVENTORY_MAINTENANCE_TAB_TITLE_BASE64,
 				JSValues.AJAX_INVENTORY_MAINTENANCE_ITEM_COUNT, MessageCodes.MAINTENANCE_ITEMS_TAB_TITLE, MessageCodes.MAINTENANCE_ITEMS_TAB_TITLE_WITH_COUNT, new Long(
 						maintenanceItemModel.getRowCount()));
 		if (operationSuccess && in.getInventoryId() != null) {
@@ -284,9 +284,9 @@ public class InventoryMaintenanceBean extends ManagedBeanBase implements Variabl
 
 	public void handleTypeChange() {
 		loadSelectedType();
-		RequestContext requestContext = RequestContext.getCurrentInstance();
+		PrimeFaces requestContext = PrimeFaces.current();
 		if (requestContext != null && maintenanceType != null) {
-			requestContext.addCallbackParam(JSValues.AJAX_MAINTENANCE_TYPE_TITLE_PRESET_BASE64.toString(), JsUtil.encodeBase64(maintenanceType.getTitlePreset(), false));
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_MAINTENANCE_TYPE_TITLE_PRESET_BASE64.toString(), JsUtil.encodeBase64(maintenanceType.getTitlePreset(), false));
 		}
 	}
 

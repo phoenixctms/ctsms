@@ -1,10 +1,10 @@
 package org.phoenixctms.ctsms.web;
 
-import javax.faces.component.EditableValueHolder;
-import javax.faces.component.UIComponent;
-import javax.faces.context.FacesContext;
-import javax.faces.validator.FacesValidator;
-import javax.faces.validator.RequiredValidator;
+import jakarta.faces.component.EditableValueHolder;
+import jakarta.faces.component.UIComponent;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.validator.FacesValidator;
+import jakarta.faces.validator.RequiredValidator;
 
 @FacesValidator(value = SkipRequiredValidator.VALIDATOR_ID)
 public class SkipRequiredValidator extends RequiredValidator {

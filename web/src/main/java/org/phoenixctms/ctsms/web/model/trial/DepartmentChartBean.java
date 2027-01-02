@@ -25,7 +25,7 @@ import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.vo.DepartmentVO;
 import org.phoenixctms.ctsms.vo.ProbandListExcelVO;
 import org.phoenixctms.ctsms.vo.ProbandListStatusChartEntryVO;
-import org.phoenixctms.ctsms.web.model.CartesianChartModel;
+import org.phoenixctms.ctsms.web.model.chart.CartesianChartModel;
 import org.phoenixctms.ctsms.web.model.ManagedBeanBase;
 import org.phoenixctms.ctsms.web.util.DateUtil;
 import org.phoenixctms.ctsms.web.util.DefaultSettings;
@@ -37,7 +37,7 @@ import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 import org.primefaces.model.DefaultStreamedContent;
 import org.primefaces.model.StreamedContent;
-import org.primefaces.model.chart.ChartSeries;
+import org.phoenixctms.ctsms.web.model.chart.ChartSeries;
 
 public class DepartmentChartBean extends ManagedBeanBase {
 
@@ -84,7 +84,7 @@ public class DepartmentChartBean extends ManagedBeanBase {
 	}
 
 	private String dateToString(Date date) {
-		return WebUtil.quoteJSString(DateUtil.getJqPlotJsDateFormat().format(date), true);
+		return DateUtil.getJqPlotJsDateFormat().format(date);
 	}
 
 	public CartesianChartModel getChartModel() {
@@ -106,7 +106,7 @@ public class DepartmentChartBean extends ManagedBeanBase {
 	public StreamedContent getEnrollmentLogExcelStreamedContent() throws Exception {
 		try {
 			ProbandListExcelVO excel = WebUtil.getServiceLocator().getTrialService().exportProbandList(WebUtil.getAuthentication(), trialId, null, ProbandListStatusLogLevel.ENROLLMENT);
-			return new DefaultStreamedContent(new ByteArrayInputStream(excel.getDocumentDatas()), excel.getContentType().getMimeType(), excel.getFileName());
+			return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(excel.getDocumentDatas())).contentType(excel.getContentType().getMimeType()).name(excel.getFileName()).build();
 		} catch (AuthenticationException e) {
 			WebUtil.publishException(e);
 			throw e;
@@ -115,23 +115,23 @@ public class DepartmentChartBean extends ManagedBeanBase {
 		}
 	}
 
-	public long getMaxX() {
-		return (maxX != null ? maxX : WebUtil.subIntervals(new Date(), VariablePeriod.MONTH, null, 1)).getTime();
+	public String getMaxX() {
+		return dateToString(maxX != null ? maxX : WebUtil.subIntervals(new Date(), VariablePeriod.MONTH, null, 1));
 	}
 
 	public Integer getMaxY() {
 		return maxY;
 	}
 
-	public long getMinX() {
-		return (minX != null ? minX : new Date()).getTime();
+	public String getMinX() {
+		return dateToString(minX != null ? minX : new Date());
 	}
 
 	public StreamedContent getPreScreeningLogExcelStreamedContent() throws Exception {
 		try {
 			ProbandListExcelVO excel = WebUtil.getServiceLocator().getTrialService()
 					.exportProbandList(WebUtil.getAuthentication(), trialId, null, ProbandListStatusLogLevel.PRE_SCREENING);
-			return new DefaultStreamedContent(new ByteArrayInputStream(excel.getDocumentDatas()), excel.getContentType().getMimeType(), excel.getFileName());
+			return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(excel.getDocumentDatas())).contentType(excel.getContentType().getMimeType()).name(excel.getFileName()).build();
 		} catch (AuthenticationException e) {
 			WebUtil.publishException(e);
 			throw e;
@@ -143,7 +143,7 @@ public class DepartmentChartBean extends ManagedBeanBase {
 	public StreamedContent getScreeningLogExcelStreamedContent() throws Exception {
 		try {
 			ProbandListExcelVO excel = WebUtil.getServiceLocator().getTrialService().exportProbandList(WebUtil.getAuthentication(), trialId, null, ProbandListStatusLogLevel.SCREENING);
-			return new DefaultStreamedContent(new ByteArrayInputStream(excel.getDocumentDatas()), excel.getContentType().getMimeType(), excel.getFileName());
+			return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(excel.getDocumentDatas())).contentType(excel.getContentType().getMimeType()).name(excel.getFileName()).build();
 		} catch (AuthenticationException e) {
 			WebUtil.publishException(e);
 			throw e;
@@ -159,7 +159,7 @@ public class DepartmentChartBean extends ManagedBeanBase {
 	public StreamedContent getSiclExcelStreamedContent() throws Exception {
 		try {
 			ProbandListExcelVO excel = WebUtil.getServiceLocator().getTrialService().exportProbandList(WebUtil.getAuthentication(), trialId, null, ProbandListStatusLogLevel.SICL);
-			return new DefaultStreamedContent(new ByteArrayInputStream(excel.getDocumentDatas()), excel.getContentType().getMimeType(), excel.getFileName());
+			return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(excel.getDocumentDatas())).contentType(excel.getContentType().getMimeType()).name(excel.getFileName()).build();
 		} catch (AuthenticationException e) {
 			WebUtil.publishException(e);
 			throw e;
@@ -172,7 +172,7 @@ public class DepartmentChartBean extends ManagedBeanBase {
 		try {
 			ProbandListExcelVO excel = WebUtil.getServiceLocator().getTrialService().exportProbandList(WebUtil.getAuthentication(), trialId, null,
 					ProbandListStatusLogLevel.PROBAND_STATUS);
-			return new DefaultStreamedContent(new ByteArrayInputStream(excel.getDocumentDatas()), excel.getContentType().getMimeType(), excel.getFileName());
+			return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(excel.getDocumentDatas())).contentType(excel.getContentType().getMimeType()).name(excel.getFileName()).build();
 		} catch (AuthenticationException e) {
 			WebUtil.publishException(e);
 			throw e;

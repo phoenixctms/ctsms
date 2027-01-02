@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html
 	xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>inventory maintenance overview</title>
 </h:head>
@@ -103,7 +103,7 @@
 										process="@this"
 										actionListener="#{inventoryMaintenanceOverviewBean.load}"
 										title="#{labels.update_datatable_button_title}"
-										icon="ui-icon-refresh"
+										icon="pi pi-refresh"
 										styleClass="ctsms-list-header-button"
 										ajax="true"
 										update=":inventorymaintenanceoverview_form:inventorymaintenance_list" />
@@ -143,14 +143,14 @@
 									process="@this"
 									title="#{inventorylabels.dismiss_maintenance_item_button_label}"
 									actionListener="#{inventoryMaintenanceOverviewBean.dismiss(maintenanceItem.vo)}"
-									icon="ui-icon ui-icon-check"
+									icon="pi pi-check"
 									ajax="true"
 									disabled="false"
 									update=":inventorymaintenanceoverview_form:inventorymaintenance_list_wrapper,:inventorymaintenanceoverview_form:messages" />
 								<p:commandButton
 									type="button"
 									title="#{labels.open_inventory_button_label}"
-									icon="ui-icon ui-icon-extlink"
+									icon="pi pi-external-link"
 									onclick="openInventory(#{maintenanceItem.vo.inventory.id})" />
 							</p:column>
 						</p:dataTable>

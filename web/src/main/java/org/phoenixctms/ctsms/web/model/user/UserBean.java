@@ -8,11 +8,11 @@ import java.util.Iterator;
 import java.util.Objects;
 import java.util.List;
 
-import javax.annotation.PostConstruct;
-import javax.faces.model.SelectItem;
-import javax.faces.application.FacesMessage;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
+import jakarta.annotation.PostConstruct;
+import jakarta.faces.model.SelectItem;
+import jakarta.faces.application.FacesMessage;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.ViewScoped;
 
 import org.phoenixctms.ctsms.enumeration.AuthenticationType;
 import org.phoenixctms.ctsms.enumeration.DBModule;
@@ -52,12 +52,12 @@ import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.Urls;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.context.RequestContext;
+import org.primefaces.PrimeFaces;
 import org.primefaces.event.SelectEvent;
 import org.primefaces.event.UnselectEvent;
 import org.primefaces.model.TreeNode;
 
-@ManagedBean
+@Named
 @ViewScoped
 public class UserBean extends UserSettingsBeanBase implements AuthenticationTypeSelectorListener {
 
@@ -347,20 +347,20 @@ public class UserBean extends UserSettingsBeanBase implements AuthenticationType
 			settingsVersion = null;
 			WebUtil.logout();
 		} else {
-			RequestContext requestContext = RequestContext.getCurrentInstance();
+			PrimeFaces requestContext = PrimeFaces.current();
 			if (requestContext != null) {
 				if (settingsVersion != null) {
 					// handleUserChanged() reloads this page and tells the other windows to reload:
-					requestContext.addCallbackParam(JSValues.AJAX_SETTINGS_VERSION.toString(), settingsVersion);
+					requestContext.ajax().addCallbackParam(JSValues.AJAX_SETTINGS_VERSION.toString(), settingsVersion);
 					// the page url may still be the one of a user shown before:
-					requestContext.addCallbackParam(JSValues.AJAX_SETTINGS_RELOAD_URL.toString(),
+					requestContext.ajax().addCallbackParam(JSValues.AJAX_SETTINGS_RELOAD_URL.toString(),
 							WebUtil.createViewUrl(Urls.USER, false, GetParamNames.USER_ID, in.getId()));
 					settingsVersion = null;
 				}
-				requestContext.addCallbackParam(JSValues.AJAX_WINDOW_TITLE_BASE64.toString(), JsUtil.encodeBase64(getTitle(operationSuccess), false));
-				requestContext.addCallbackParam(JSValues.AJAX_WINDOW_NAME.toString(), getWindowName(operationSuccess));
-				requestContext.addCallbackParam(JSValues.AJAX_OPERATION_SUCCESS.toString(), operationSuccess);
-				requestContext.addCallbackParam(JSValues.AJAX_ROOT_ENTITY_CREATED.toString(), out != null);
+				requestContext.ajax().addCallbackParam(JSValues.AJAX_WINDOW_TITLE_BASE64.toString(), JsUtil.encodeBase64(getTitle(operationSuccess), false));
+				requestContext.ajax().addCallbackParam(JSValues.AJAX_WINDOW_NAME.toString(), getWindowName(operationSuccess));
+				requestContext.ajax().addCallbackParam(JSValues.AJAX_OPERATION_SUCCESS.toString(), operationSuccess);
+				requestContext.ajax().addCallbackParam(JSValues.AJAX_ROOT_ENTITY_CREATED.toString(), out != null);
 				WebUtil.appendRequestContextCallbackTabTitleArgs(requestContext, JSValues.AJAX_PASSWORD_TAB_TITLE_BASE64, JSValues.AJAX_PASSWORD_COUNT,
 						MessageCodes.PASSWORD_TAB_TITLE, MessageCodes.PASSWORD_TAB_TITLE_WITH_COUNT, tabCountMap.get(JSValues.AJAX_PASSWORD_COUNT.toString()));
 				WebUtil.appendRequestContextCallbackTabTitleArgs(requestContext, JSValues.AJAX_TRUSTED_DEVICE_TAB_TITLE_BASE64, JSValues.AJAX_TRUSTED_DEVICE_COUNT,

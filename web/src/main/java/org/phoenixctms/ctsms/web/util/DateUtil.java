@@ -4,6 +4,8 @@ import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.Calendar;
 import java.util.Collection;
 import java.util.Date;
@@ -16,7 +18,7 @@ import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import javax.faces.model.SelectItem;
+import jakarta.faces.model.SelectItem;
 
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.date.DateCalc;
@@ -771,24 +773,23 @@ public final class DateUtil {
 	}
 
 	/**
-	 * For the schedule: the PrimeFaces schedule shifts dates by the raw offset of its time zone and the browser offset of "now",
-	 * so dates in the other half of the year are off by the DST savings. This adds them back (in the schedule's time zone).
+	 * The dates of the schedule are given with their time zone, so there is nothing to correct.
 	 */
 	public static Date sanitizeScheduleTimestamp(boolean add, Date date) {
-		if (date != null) {
-			if (Settings.getBoolean(SettingCodes.ENABLE_PRIMEFACES_SCHEDULE_DST_WORKAROUND, Bundle.SETTINGS, DefaultSettings.ENABLE_PRIMEFACES_SCHEDULE_DST_WORKAROUND)) {
-				TimeZone timeZone = getClientTimeZone();
-				if (timeZone.inDaylightTime(new Date())) {
-					GregorianCalendar cal = new GregorianCalendar();
-					cal.setTime(date);
-					cal.add(Calendar.MILLISECOND, (add ? 1 : -1) * timeZone.getDSTSavings());
-					return cal.getTime();
-				}
-			}
-			return new Date(date.getTime());
-		}
-		return null;
+		return date != null ? new Date(date.getTime()) : null;
 	}
+
+	/**
+	 * The schedule takes the dates of the events as local dates of its time zone.
+	 */
+	public static LocalDateTime toScheduleDate(Date date) {
+		return date != null ? LocalDateTime.ofInstant(Instant.ofEpochMilli(date.getTime()), getClientTimeZone().toZoneId()) : null;
+	}
+
+	public static Date fromScheduleDate(LocalDateTime date) {
+		return date != null ? Date.from(date.atZone(getClientTimeZone().toZoneId()).toInstant()) : null;
+	}
+
 
 	public static SelectItem getDurationItem(Integer seconds, boolean signed, DurationUnitOfTime mostSignificant,
 			DurationUnitOfTime leastSignificant, int leastSignificantDecimals) {

@@ -31,7 +31,7 @@ function showTrialDiagram(id, data) {
 }
 
 function _appendTrialTitle(root, title) {
-	root.append('div').attr('class', 'ui-widget ctsms-trial-diagram-title').text(title);
+	root.append('div').attr('class', 'p-component ctsms-trial-diagram-title').text(title);
 }
 
 // right of the diagram, entries: [ { color or styleClass, label } ]. Returns its width.
@@ -318,7 +318,7 @@ function _drawEcrfMatrixDiagram(root, data, width) {
 	var rowLabelStep = Math.ceil(12 / cellHeight);
 	var matrixWidth = labelWidth + data.columns.length * cellWidth + 1;
 	var gap = cellHeight > 4 ? 1 : 0;
-	var scroll = body.append('div').attr('class', 'ui-widget ctsms-trial-matrix');
+	var scroll = body.append('div').attr('class', 'p-component ctsms-trial-matrix');
 	var header = _createTrialCanvas(scroll.append('div').attr('class', 'ctsms-trial-matrix-header').style('width', matrixWidth + 'px'), matrixWidth, headerHeight).context;
 	header.fillStyle = '#191919';
 	data.columns.forEach(function(column, c) {

@@ -61,7 +61,7 @@ public class StaffStatusEvent extends ScheduleEventBase<StaffStatusEntryInVO> {
 	}
 
 	@Override
-	public Date getEndDate() {
+	protected Date getStop() {
 		return getOpenStopTimestamp(in.getStop());
 	}
 
@@ -70,7 +70,7 @@ public class StaffStatusEvent extends ScheduleEventBase<StaffStatusEntryInVO> {
 	}
 
 	@Override
-	public Date getStartDate() {
+	protected Date getStart() {
 		return DateUtil.sanitizeScheduleTimestamp(true, in.getStart());
 	}
 

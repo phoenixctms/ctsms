@@ -2,7 +2,7 @@ package org.phoenixctms.ctsms.web.model.shared;
 
 import java.util.Date;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 
 import org.phoenixctms.ctsms.web.model.ManagedBeanBase;
 import org.phoenixctms.ctsms.web.model.ShiftDurationSummaryModel;

@@ -4,9 +4,9 @@ import java.io.ByteArrayInputStream;
 import java.util.Date;
 import java.util.HashSet;
 
-import javax.annotation.PostConstruct;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
+import jakarta.annotation.PostConstruct;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.ViewScoped;
 
 import org.phoenixctms.ctsms.enumeration.DBModule;
 import org.phoenixctms.ctsms.enumeration.JobModule;
@@ -29,7 +29,7 @@ import org.phoenixctms.ctsms.web.util.WebUtil;
 import org.primefaces.model.DefaultStreamedContent;
 import org.primefaces.model.StreamedContent;
 
-@ManagedBean
+@Named
 @ViewScoped
 public class CourseSearchBean extends SearchBeanBase {
 
@@ -54,8 +54,7 @@ public class CourseSearchBean extends SearchBeanBase {
 		try {
 			CourseParticipantListPDFVO participantList = WebUtil.getServiceLocator().getSearchService()
 					.renderCourseParticipantListPDFs(WebUtil.getAuthentication(), criteriaIn, new HashSet<CriterionInVO>(criterionsIn), null);
-			return new DefaultStreamedContent(new ByteArrayInputStream(participantList.getDocumentDatas()), participantList.getContentType().getMimeType(),
-					participantList.getFileName());
+			return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(participantList.getDocumentDatas())).contentType(participantList.getContentType().getMimeType()).name(participantList.getFileName()).build();
 		} catch (AuthenticationException e) {
 			WebUtil.publishException(e);
 			throw e;
@@ -104,7 +103,7 @@ public class CourseSearchBean extends SearchBeanBase {
 		try {
 			SearchResultExcelVO excel = WebUtil.getServiceLocator().getSearchService()
 					.exportCourse(WebUtil.getAuthentication(), criteriaIn, new HashSet<CriterionInVO>(criterionsIn), null);
-			return new DefaultStreamedContent(new ByteArrayInputStream(excel.getDocumentDatas()), excel.getContentType().getMimeType(), excel.getFileName());
+			return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(excel.getDocumentDatas())).contentType(excel.getContentType().getMimeType()).name(excel.getFileName()).build();
 		} catch (AuthenticationException e) {
 			WebUtil.publishException(e);
 			throw e;

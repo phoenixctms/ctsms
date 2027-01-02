@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html
 	xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>user search</title>
 </h:head>
@@ -32,13 +32,13 @@
 						styleClass="ctsms-toolbar-text"
 						value="#{userSearchBean.created ? userSearchBean.modifiedAnnotation : ''}" />
 				</p:toolbarGroup>
-				<p:separator />
+				<p:divider />
 				<p:toolbarGroup align="right">
 					<p:commandButton
 						process="@this"
 						value="#{labels.reset_button_label}"
 						actionListener="#{userSearchBean.reset}"
-						icon="ui-icon ui-icon-close"
+						icon="pi pi-times"
 						ajax="true"
 						onstart="userResultList.clearFilters()"
 						oncomplete="handleCriteriaChanged(xhr, status, args);handleSearchTabChange(oldSearchTabIndex);"
@@ -50,7 +50,7 @@
 						id="add"
 						value="#{labels.add_button_label}"
 						actionListener="#{userSearchBean.add}"
-						icon="ui-icon ui-icon-plusthick"
+						icon="pi pi-plus"
 						ajax="true"
 						oncomplete="handleCriteriaChanged(xhr, status, args);handleSearchTabChange(oldSearchTabIndex);"
 						disabled="#{!userSearchBean.createable}"
@@ -61,14 +61,14 @@
 						value="#{labels.add_button_label}"
 						onclick="criteriaAddConfirmation.show()"
 						disabled="#{!userSearchBean.createable}"
-						icon="ui-icon ui-icon-plusthick"
+						icon="pi pi-plus"
 						type="button" />
 					<p:commandButton
 						process="@this,:search_form:tabView:criteria_input"
 						id="update"
 						value="#{labels.update_button_label}"
 						actionListener="#{userSearchBean.update}"
-						icon="ui-icon ui-icon-disk"
+						icon="pi pi-save"
 						ajax="true"
 						oncomplete="handleCriteriaChanged(xhr, status, args);handleSearchTabChange(oldSearchTabIndex);"
 						disabled="#{!userSearchBean.editable}"
@@ -78,13 +78,13 @@
 						value="#{labels.delete_button_label}"
 						onclick="if('criteriaDeleteReason' in window){criteriaDeleteReason.setValue(#{applicationScopeBean.quoteJsString(userSearchBean.deferredDeleteReason)});}criteriaDeleteConfirmation.show()"
 						disabled="#{!userSearchBean.removable}"
-						icon="ui-icon ui-icon-trash"
+						icon="pi pi-trash"
 						type="button" />
 					<p:commandButton
 						process="@this"
 						value="#{labels.load_button_label}"
 						actionListener="#{userSearchBean.load}"
-						icon="ui-icon-refresh"
+						icon="pi pi-refresh"
 						ajax="true"
 						onstart="userResultList.clearFilters()"
 						oncomplete="handleCriteriaChanged(xhr, status, args);handleSearchTabChange(oldSearchTabIndex);"
@@ -95,14 +95,14 @@
 						process="@this,:search_form:tabView:criteria_input"
 						value="#{labels.search_button_label}"
 						actionListener="#{userSearchBean.search}"
-						icon="ui-icon ui-icon-search"
+						icon="pi pi-search"
 						ajax="true"
 						onstart="userResultList.clearFilters()"
 						oncomplete="handleCriteriaChanged(xhr, status, args);handleSearchTabChange(oldSearchTabIndex);"
 						disabled="#{!userSearchBean.createable}"
 						update=":search_form:tabView:criteria_input,messages,#{userSearchBean.resultListId}" />
 				</p:toolbarGroup>
-				<p:separator />
+				<p:divider />
 				<p:toolbarGroup align="right">
 					<ui:include src="toolbarAjaxStatus.xhtml" />
 				</p:toolbarGroup>
@@ -142,7 +142,7 @@
 						<p:commandButton
 							type="button"
 							title="#{labels.open_table_columns_dialog_button_label}"
-							icon="ui-icon ui-icon-wrench"
+							icon="pi pi-wrench"
 							styleClass="ctsms-list-header-button"
 							onclick="searchTableColumnsDialog.show()" />
 					</h:panelGrid>
@@ -230,8 +230,8 @@
 					<h:outputText value="#{user.vo.identity.department.name}" />
 				</p:column>
 				<p:column
-					filterBy="#{user.vo.authMethod}"
-					filterOptions="#{sessionScopeBean.filterAuthenticationTypes}">
+					filterBy="#{user.vo.authMethod}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterAuthenticationTypes}" /></p:selectOneMenu></f:facet>
 					<f:facet name="header">
 						<h:outputText value="#{userlabels.search_user_result_list_auth_method_column}" />
 					</f:facet>
@@ -283,7 +283,7 @@
 						<h:outputText value="#{userlabels.search_user_result_list_logon_state_column}" />
 					</f:facet>
 					<span
-						class="#{userSearchBean.getLogonState(user.vo) eq 'SUCCESSFUL' ? 'ui-icon ui-icon-check' : (userSearchBean.getLogonState(user.vo) eq 'UNSUCCESSFUL' ? 'ui-icon ui-icon-cancel' : '')}"
+						class="#{userSearchBean.getLogonState(user.vo) eq 'SUCCESSFUL' ? 'pi pi-check' : (userSearchBean.getLogonState(user.vo) eq 'UNSUCCESSFUL' ? 'pi pi-ban' : '')}"
 						title="#{userSearchBean.getLogonState(user.vo) eq 'SUCCESSFUL' ? userlabels.search_user_result_list_logon_state_successful : (userSearchBean.getLogonState(user.vo) eq 'UNSUCCESSFUL' ? userlabels.search_user_result_list_logon_state_unsuccessful : (userSearchBean.getLogonState(user.vo) eq 'NO_ATTEMPT' ? userlabels.search_user_result_list_logon_state_no_attempt : ''))}"></span>
 				</p:column>
 				<p:column>
@@ -296,7 +296,7 @@
 			</p:dataTable>
 		</h:panelGrid>
 		<p:confirmDialog
-			appendToBody="false"
+			appendTo="@(body)"
 			severity="alert"
 			width="500"
 			widgetVar="criteriaDeleteConfirmation">
@@ -353,7 +353,7 @@
 				type="button" />
 		</p:confirmDialog>
 		<p:confirmDialog
-			appendToBody="false"
+			appendTo="@(body)"
 			severity="info"
 			widgetVar="criteriaAddConfirmation">
 			<f:facet name="message">

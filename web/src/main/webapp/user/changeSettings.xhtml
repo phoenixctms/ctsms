@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>change settings</title>
 </h:head>
@@ -52,14 +52,14 @@
 									<p:commandButton process="@this"
 										value="#{labels.reset_button_label}"
 										actionListener="#{userSettingsBean.reset}"
-										icon="ui-icon ui-icon-close" ajax="true"
+										icon="pi pi-times" ajax="true"
 										disabled="#{!userSettingsBean.editable}"
 										update="changesettings_input" />
 
 									<p:commandButton process="@this"
 										value="#{labels.restore_table_column_defaults_button_label}"
 										actionListener="#{userSettingsBean.clearTableColumns}"
-										icon="ui-icon ui-icon-arrowreturnthick-1-w" ajax="true"
+										icon="pi pi-undo" ajax="true"
 										disabled="#{!userSettingsBean.editable or userSettingsBean.tableColumnCount == 0}"
 										update="user_table_column_count_message,messages">
 									</p:commandButton>
@@ -69,13 +69,13 @@
 									<p:commandButton process="@this,changesettings_input"
 										id="update" value="#{labels.update_button_label}"
 										actionListener="#{userSettingsBean.update}"
-										icon="ui-icon ui-icon-disk" ajax="true"
+										icon="pi pi-save" ajax="true"
 										disabled="#{!userSettingsBean.editable}"
 										update="changesettings_input"
 										oncomplete="handleReload(xhr, status, args)" />
 
 								</p:toolbarGroup>
-								<p:separator />
+								<p:divider />
 								<p:toolbarGroup align="right">
 									<ui:include
 										src="/META-INF/includes/shared/toolbarAjaxStatus.xhtml" />

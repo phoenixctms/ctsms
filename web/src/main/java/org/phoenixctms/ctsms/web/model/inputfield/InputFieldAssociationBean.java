@@ -1,13 +1,13 @@
 package org.phoenixctms.ctsms.web.model.inputfield;
 
-import javax.annotation.PostConstruct;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
+import jakarta.annotation.PostConstruct;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.ViewScoped;
 
 import org.phoenixctms.ctsms.web.component.datatable.DataTable;
 import org.phoenixctms.ctsms.web.model.ManagedBeanBase;
 
-@ManagedBean
+@Named
 @ViewScoped
 public class InputFieldAssociationBean extends ManagedBeanBase {
 

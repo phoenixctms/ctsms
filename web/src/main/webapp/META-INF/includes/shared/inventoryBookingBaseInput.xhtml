@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html
 	xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>inventory booking core input</title>
 </h:head>
@@ -29,24 +29,24 @@
 					value="#{applicationScopeBean.clipStringPicker(bookingBean.onBehalfOfName)}"
 					title="#{inventorylabels.inventory_booking_core_input_onbehalfof_tooltip}#{labels.open_staff_button_label}"
 					styleClass="ctsms-picker"
-					icon="ui-icon ui-icon-extlink"
+					icon="pi pi-external-link"
 					type="button"
 					onclick="openPickedStaff('#{namingContainer}:onBehalfOf')" />
 			</h:panelGroup>
 			<p:commandButton
 				title="#{labels.pick_active_identity_staff_button_label}"
-				icon="ui-icon ui-icon-person"
+				icon="pi pi-user"
 				type="button"
 				disabled="#{!sessionScopeBean.hasUserIdentity}"
 				onclick="setIDAjax('#{namingContainer}:onBehalfOf',#{sessionScopeBean.hasUserIdentity ? sessionScopeBean.userIdentity.id : 'null'},'#{namingContainer}:onBehalfOfName','#{sessionScopeBean.userIdentityName}')" />
 			<p:commandButton
 				title="#{labels.pick_staff_button_label}"
-				icon="ui-icon ui-icon-search"
+				icon="pi pi-search"
 				type="button"
 				onclick="openStaffPickerAjax('#{namingContainer}:onBehalfOf','#{namingContainer}:onBehalfOfName')" />
 			<p:commandButton
 				title="#{labels.clear_staff_button_label}"
-				icon="ui-icon ui-icon-close"
+				icon="pi pi-times"
 				type="button"
 				onclick="clearIDAjax('#{namingContainer}:onBehalfOf','#{namingContainer}:onBehalfOfName','#{applicationScopeBean.noStaffPickedMessage}')" />
 		</h:panelGrid>
@@ -65,10 +65,8 @@
 				maxResults="#{autoCompleteMaxResultsCategory}"
 				queryDelay="#{autoCompleteQueryDelayCategory}"
 				dropdown="#{autoCompleteDropdownCategory}"
-				global="#{autoCompleteGlobalCategory}"
 				scrollHeight="#{autoCompleteScrollHeightCategory}"
-				onstart="setSupressWait()"
-				completeMethod="#{bookingBean.completeCalendar}">
+				completeMethod="#{bookingBean.completeCalendar}"><p:ajax event="query" onstart="setSupressWait()" />
 				<p:ajax
 					onstart="setSupressWait()"
 					event="itemSelect"
@@ -95,7 +93,7 @@
 			cellpadding="0"
 			styleClass="ctsms-calendar-panelgrid">
 			<h:panelGroup>
-				<p:calendar
+				<p:datePicker
 					id="bookingstart"
 					value="#{bookingBean.in.start}"
 					required="true"
@@ -103,12 +101,14 @@
 					pattern="#{sessionScopeBean.inputDateTimePattern}"
 					yearRange="#{applicationScopeBean.calendarYearRange}"
 					showWeek="true"
-					navigator="true"
+					monthNavigator="true"
 					locale="#{sessionScopeBean.locale}"
-					styleClass="ctsms-calendar-datetime" >
+					styleClass="ctsms-calendar-datetime"
+					showTime="true"
+					yearNavigator="true" >
 					<f:converter converterId="ctsms.DateTime" />
 					<f:attribute name="timeZone" value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
-				</p:calendar>
+				</p:datePicker>
 				<p:tooltip
 					rendered="#{enableTooltips}"
 					for="bookingstart">
@@ -122,7 +122,7 @@
 				onstart="setSupressWait()"
 				title="#{labels.add_one_day_button_label}"
 				actionListener="#{bookingBean.bookingStartAddOneDay}"
-				icon="ui-icon ui-icon-squaresmall-plus"
+				icon="pi pi-plus-circle"
 				ajax="true"
 				update="bookingstart" />
 			<p:commandButton
@@ -130,7 +130,7 @@
 				onstart="setSupressWait()"
 				title="#{labels.sub_one_day_button_label}"
 				actionListener="#{bookingBean.bookingStartSubOneDay}"
-				icon="ui-icon ui-icon-squaresmall-minus"
+				icon="pi pi-minus-circle"
 				ajax="true"
 				update="bookingstart" />
 		</h:panelGrid>
@@ -143,7 +143,7 @@
 			cellpadding="0"
 			styleClass="ctsms-calendar-panelgrid">
 			<h:panelGroup>
-				<p:calendar
+				<p:datePicker
 					id="bookingstop"
 					value="#{bookingBean.in.stop}"
 					required="true"
@@ -151,12 +151,14 @@
 					pattern="#{sessionScopeBean.inputDateTimePattern}"
 					yearRange="#{applicationScopeBean.calendarYearRange}"
 					showWeek="true"
-					navigator="true"
+					monthNavigator="true"
 					locale="#{sessionScopeBean.locale}"
-					styleClass="ctsms-calendar-datetime" >
+					styleClass="ctsms-calendar-datetime"
+					showTime="true"
+					yearNavigator="true" >
 					<f:converter converterId="ctsms.DateTime" />
 					<f:attribute name="timeZone" value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
-				</p:calendar>
+				</p:datePicker>
 				<p:tooltip
 					rendered="#{enableTooltips}"
 					for="bookingstop">
@@ -170,7 +172,7 @@
 				onstart="setSupressWait()"
 				title="#{labels.add_one_day_button_label}"
 				actionListener="#{bookingBean.bookingStopAddOneDay}"
-				icon="ui-icon ui-icon-squaresmall-plus"
+				icon="pi pi-plus-circle"
 				ajax="true"
 				update="bookingstop" />
 			<p:commandButton
@@ -178,7 +180,7 @@
 				onstart="setSupressWait()"
 				title="#{labels.sub_one_day_button_label}"
 				actionListener="#{bookingBean.bookingStopSubOneDay}"
-				icon="ui-icon ui-icon-squaresmall-minus"
+				icon="pi pi-minus-circle"
 				ajax="true"
 				update="bookingstop" />
 		</h:panelGrid>

@@ -3,7 +3,7 @@ package org.phoenixctms.ctsms.web.model.shared.search;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-import javax.faces.model.SelectItem;
+import jakarta.faces.model.SelectItem;
 
 import org.phoenixctms.ctsms.vo.CriterionInVO;
 import org.phoenixctms.ctsms.vo.CriterionPropertyVO;

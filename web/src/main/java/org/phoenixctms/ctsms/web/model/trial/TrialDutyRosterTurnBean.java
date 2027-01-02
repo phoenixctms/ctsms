@@ -2,11 +2,11 @@ package org.phoenixctms.ctsms.web.model.trial;
 
 import java.util.ArrayList;
 
-import javax.annotation.PostConstruct;
-import javax.faces.application.FacesMessage;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
-import javax.faces.model.SelectItem;
+import jakarta.annotation.PostConstruct;
+import jakarta.faces.application.FacesMessage;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.ViewScoped;
+import jakarta.faces.model.SelectItem;
 
 import org.phoenixctms.ctsms.enumeration.JournalModule;
 import org.phoenixctms.ctsms.vo.DutyRosterTurnInVO;
@@ -24,9 +24,9 @@ import org.phoenixctms.ctsms.web.util.SettingCodes;
 import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.context.RequestContext;
+import org.primefaces.PrimeFaces;
 
-@ManagedBean
+@Named
 @ViewScoped
 public class TrialDutyRosterTurnBean extends DutyRosterTurnBeanBase {
 
@@ -61,7 +61,7 @@ public class TrialDutyRosterTurnBean extends DutyRosterTurnBeanBase {
 
 	@Override
 	protected void appendRequestContextCallbackArgs(boolean operationSuccess) {
-		RequestContext requestContext = WebUtil.appendRequestContextCallbackTabTitleArgs(null, JSValues.AJAX_TRIAL_DUTY_ROSTER_TURN_TAB_TITLE_BASE64,
+		PrimeFaces requestContext = WebUtil.appendRequestContextCallbackTabTitleArgs(null, JSValues.AJAX_TRIAL_DUTY_ROSTER_TURN_TAB_TITLE_BASE64,
 				JSValues.AJAX_TRIAL_DUTY_ROSTER_TURN_COUNT, MessageCodes.TRIAL_DUTY_ROSTER_TURNS_TAB_TITLE, MessageCodes.TRIAL_DUTY_ROSTER_TURNS_TAB_TITLE_WITH_COUNT, new Long(
 						dutyRosterTurnModel.getRowCount()));
 		if (operationSuccess && in.getTrialId() != null) {

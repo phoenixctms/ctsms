@@ -70,7 +70,7 @@ public class InventoryBookingEvent extends ScheduleEventBase<InventoryBookingInV
 	}
 
 	@Override
-	public Date getEndDate() {
+	protected Date getStop() {
 		return DateUtil.sanitizeScheduleTimestamp(true, in.getStop());
 	}
 
@@ -79,7 +79,7 @@ public class InventoryBookingEvent extends ScheduleEventBase<InventoryBookingInV
 	}
 
 	@Override
-	public Date getStartDate() {
+	protected Date getStart() {
 		return DateUtil.sanitizeScheduleTimestamp(true, in.getStart());
 	}
 

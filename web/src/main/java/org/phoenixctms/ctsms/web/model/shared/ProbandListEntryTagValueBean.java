@@ -9,7 +9,7 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 
-import javax.faces.application.FacesMessage;
+import jakarta.faces.application.FacesMessage;
 
 import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.AuthorisationException;
@@ -41,7 +41,7 @@ import org.phoenixctms.ctsms.web.util.SettingCodes;
 import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.context.RequestContext;
+import org.primefaces.PrimeFaces;
 import org.primefaces.model.DefaultStreamedContent;
 import org.primefaces.model.StreamedContent;
 
@@ -226,9 +226,9 @@ public class ProbandListEntryTagValueBean extends ManagedBeanBase {
 
 	@Override
 	public void appendRequestContextCallbackArgs(boolean operationSuccess) {
-		RequestContext requestContext = RequestContext.getCurrentInstance();
+		PrimeFaces requestContext = PrimeFaces.current();
 		if (requestContext != null) {
-			requestContext.addCallbackParam(JSValues.AJAX_OPERATION_SUCCESS.toString(), operationSuccess);
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_OPERATION_SUCCESS.toString(), operationSuccess);
 			if (tagValuesIn != null && tagValuesOut != null && jsTagValuesOut != null && jsTagValuesOut.size() > 0) {
 				ProbandListEntryOutVO listEntry = null;
 				Collection<VisitScheduleItemOutVO> visitSchedule = null;
@@ -275,15 +275,15 @@ public class ProbandListEntryTagValueBean extends ManagedBeanBase {
 						inquiryValues = loadInquiryValues(null);
 					}
 				}
-				requestContext.addCallbackParam(JSValues.AJAX_INPUT_FIELD_VARIABLE_VALUES_BASE64.toString(),
+				requestContext.ajax().addCallbackParam(JSValues.AJAX_INPUT_FIELD_VARIABLE_VALUES_BASE64.toString(),
 						JsUtil.encodeBase64(JsUtil.inputFieldVariableValueToJson(out), false));
-				requestContext.addCallbackParam(JSValues.AJAX_INPUT_FIELD_PROBAND_LIST_ENTRY_BASE64.toString(),
+				requestContext.ajax().addCallbackParam(JSValues.AJAX_INPUT_FIELD_PROBAND_LIST_ENTRY_BASE64.toString(),
 						JsUtil.encodeBase64(JsUtil.voToJson(listEntry), false));
-				requestContext.addCallbackParam(JSValues.AJAX_INPUT_FIELD_VISIT_SCHEDULE_ITEMS_BASE64.toString(), JsUtil.encodeBase64(JsUtil.voToJson(visitSchedule), false));
-				requestContext.addCallbackParam(JSValues.AJAX_INPUT_FIELD_PROBAND_GROUPS_BASE64.toString(), JsUtil.encodeBase64(JsUtil.voToJson(groups), false));
-				requestContext.addCallbackParam(JSValues.AJAX_INPUT_FIELD_INQUIRY_VALUES_BASE64.toString(),
+				requestContext.ajax().addCallbackParam(JSValues.AJAX_INPUT_FIELD_VISIT_SCHEDULE_ITEMS_BASE64.toString(), JsUtil.encodeBase64(JsUtil.voToJson(visitSchedule), false));
+				requestContext.ajax().addCallbackParam(JSValues.AJAX_INPUT_FIELD_PROBAND_GROUPS_BASE64.toString(), JsUtil.encodeBase64(JsUtil.voToJson(groups), false));
+				requestContext.ajax().addCallbackParam(JSValues.AJAX_INPUT_FIELD_INQUIRY_VALUES_BASE64.toString(),
 						JsUtil.encodeBase64(JsUtil.inputFieldVariableValueToJson(inquiryValues), false));
-				requestContext.addCallbackParam(JSValues.AJAX_INPUT_FIELD_ACTIVE_USER_BASE64.toString(),
+				requestContext.ajax().addCallbackParam(JSValues.AJAX_INPUT_FIELD_ACTIVE_USER_BASE64.toString(),
 						JsUtil.encodeBase64(JsUtil.voToJson(WebUtil.getUser()), false));
 			}
 			WebUtil.appendRestApiJwtCallbackParam(requestContext, true);
@@ -381,8 +381,7 @@ public class ProbandListEntryTagValueBean extends ManagedBeanBase {
 			try {
 				ProbandListEntryTagsPDFVO probandListEntryTagPdf = WebUtil.getServiceLocator().getTrialService().renderProbandListEntryTags(WebUtil.getAuthentication(),
 						probandListEntry.getTrial().getId(), probandListEntry.getProband().getId(), blank);
-				return new DefaultStreamedContent(new ByteArrayInputStream(probandListEntryTagPdf.getDocumentDatas()), probandListEntryTagPdf.getContentType().getMimeType(),
-						probandListEntryTagPdf.getFileName());
+				return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(probandListEntryTagPdf.getDocumentDatas())).contentType(probandListEntryTagPdf.getContentType().getMimeType()).name(probandListEntryTagPdf.getFileName()).build();
 			} catch (AuthenticationException e) {
 				WebUtil.publishException(e);
 				throw e;

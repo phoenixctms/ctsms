@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html
 	xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:h="jakarta.faces.html"
 	xmlns:pe="http://primefaces.org/ui/extensions">
 <h:head>
 	<title>input field main</title>
@@ -165,7 +165,6 @@
 									maxResults="#{autoCompleteMaxResultsCategory}"
 									queryDelay="#{autoCompleteQueryDelayCategory}"
 									dropdown="#{autoCompleteDropdownCategory}"
-									global="#{autoCompleteGlobalCategory}"
 									scrollHeight="#{autoCompleteScrollHeightCategory}"
 									completeMethod="#{inputFieldBean.completeCategory}">
 									<p:ajax
@@ -426,7 +425,6 @@
 									minQueryLength="#{autoCompleteMinQueryLengthMimeType}"
 									maxResults="#{autoCompleteMaxResultsMimeType}"
 									queryDelay="#{autoCompleteQueryDelayMimeType}"
-									global="#{autoCompleteGlobalMimeType}"
 									scrollHeight="#{autoCompleteScrollHeightMimeType}"
 									completeMethod="#{inputFieldBean.completeAllowedMimeType}" multiple="true"
 									var="mimeType" itemValue="#{mimeType}"
@@ -504,7 +502,7 @@
 									required="false"
 									rendered="#{applicationScopeBean.inputFieldIntegerText}"
 									label="#{inputfieldlabels.input_field_long_lower_limit}">
-									<f:converter converterId="javax.faces.Long" />
+									<f:converter converterId="jakarta.faces.Long" />
 								</p:inputText>
 								<p:tooltip
 									rendered="#{enableTooltips and not applicationScopeBean.inputFieldIntegerText}"
@@ -550,7 +548,7 @@
 									required="false"
 									rendered="#{applicationScopeBean.inputFieldIntegerText}"
 									label="#{inputfieldlabels.input_field_long_upper_limit}">
-									<f:converter converterId="javax.faces.Long" />
+									<f:converter converterId="jakarta.faces.Long" />
 								</p:inputText>
 								<p:tooltip
 									rendered="#{enableTooltips and not applicationScopeBean.inputFieldIntegerText}"
@@ -596,7 +594,7 @@
 									required="false"
 									rendered="#{applicationScopeBean.inputFieldIntegerText}"
 									label="#{inputfieldlabels.input_field_long_preset}">
-									<f:converter converterId="javax.faces.Long" />
+									<f:converter converterId="jakarta.faces.Long" />
 								</p:inputText>
 								<p:tooltip
 									rendered="#{enableTooltips and not applicationScopeBean.inputFieldIntegerText}"
@@ -621,9 +619,9 @@
 								rendered="#{inputFieldBean.config.integer and applicationScopeBean.inputFieldIntegerText}" />
 							<h:outputLabel
 								for="floatLowerLimit"
-								rendered="#{inputFieldBean.config.float}"
+								rendered="#{inputFieldBean.config['float']}"
 								value="#{inputfieldlabels.input_field_float_lower_limit_label}" />
-							<h:panelGroup rendered="#{inputFieldBean.config.float}">
+							<h:panelGroup rendered="#{inputFieldBean.config['float']}">
 								<p:inputText
 									id="floatLowerLimit"
 									value="#{inputFieldBean.in.floatLowerLimit}"
@@ -642,12 +640,12 @@
 							</h:panelGroup>
 							<p:message
 								for="floatLowerLimit"
-								rendered="#{inputFieldBean.config.float}" />
+								rendered="#{inputFieldBean.config['float']}" />
 							<h:outputLabel
 								for="floatUpperLimit"
-								rendered="#{inputFieldBean.config.float}"
+								rendered="#{inputFieldBean.config['float']}"
 								value="#{inputfieldlabels.input_field_float_upper_limit_label}" />
-							<h:panelGroup rendered="#{inputFieldBean.config.float}">
+							<h:panelGroup rendered="#{inputFieldBean.config['float']}">
 								<p:inputText
 									id="floatUpperLimit"
 									value="#{inputFieldBean.in.floatUpperLimit}"
@@ -666,12 +664,12 @@
 							</h:panelGroup>
 							<p:message
 								for="floatUpperLimit"
-								rendered="#{inputFieldBean.config.float}" />
+								rendered="#{inputFieldBean.config['float']}" />
 							<h:outputLabel
 								for="floatPreset"
-								rendered="#{inputFieldBean.config.float}"
+								rendered="#{inputFieldBean.config['float']}"
 								value="#{inputfieldlabels.input_field_float_preset_label}" />
-							<h:panelGroup rendered="#{inputFieldBean.config.float}">
+							<h:panelGroup rendered="#{inputFieldBean.config['float']}">
 								<p:inputText
 									id="floatPreset"
 									value="#{inputFieldBean.in.floatPreset}"
@@ -690,19 +688,19 @@
 							</h:panelGroup>
 							<p:message
 								for="floatPreset"
-								rendered="#{inputFieldBean.config.float}" />
+								rendered="#{inputFieldBean.config['float']}" />
 							<h:outputLabel
 								for="floatPrecision"
-								rendered="#{inputFieldBean.config.float}"
+								rendered="#{inputFieldBean.config['float']}"
 								value="#{inputfieldlabels.input_field_float_precision_label}" />
-							<h:panelGroup rendered="#{inputFieldBean.config.float}">
+							<h:panelGroup rendered="#{inputFieldBean.config['float']}">
 								<p:inputText
 									id="floatPrecision"
 									value="#{inputFieldBean.in.floatPrecision}"
 									required="false"
 									label="#{inputfieldlabels.input_field_float_precision}"
 									styleClass="ctsms-control-integer">
-									<f:converter converterId="javax.faces.Integer" />
+									<f:converter converterId="jakarta.faces.Integer" />
 								</p:inputText>
 								<p:tooltip
 									rendered="#{enableTooltips}"
@@ -714,13 +712,13 @@
 							</h:panelGroup>
 							<p:message
 								for="floatPrecision"
-								rendered="#{inputFieldBean.config.float}" />
+								rendered="#{inputFieldBean.config['float']}" />
 							<h:outputLabel
 								for="minDate"
 								rendered="#{inputFieldBean.config.date}"
 								value="#{inputfieldlabels.input_field_min_date_label}" />
 							<h:panelGroup rendered="#{inputFieldBean.config.date}">
-								<p:calendar
+								<p:datePicker
 									id="minDate"
 									value="#{inputFieldBean.in.minDate}"
 									required="false"
@@ -728,12 +726,13 @@
 									pattern="#{sessionScopeBean.inputDatePattern}"
 									yearRange="#{applicationScopeBean.calendarYearRange}"
 									showWeek="true"
-									navigator="true"
+									monthNavigator="true"
 									locale="#{sessionScopeBean.locale}"
-									styleClass="ctsms-calendar-date" >
+									styleClass="ctsms-calendar-date"
+									yearNavigator="true" >
 									<f:converter converterId="ctsms.Date" />
 									<f:attribute name="timeZone" value="#{applicationScopeBean.defaultTimeZone}" />
-								</p:calendar>
+								</p:datePicker>
 								<p:tooltip
 									rendered="#{enableTooltips}"
 									for="minDate">
@@ -750,7 +749,7 @@
 								rendered="#{inputFieldBean.config.date}"
 								value="#{inputfieldlabels.input_field_max_date_label}" />
 							<h:panelGroup rendered="#{inputFieldBean.config.date}">
-								<p:calendar
+								<p:datePicker
 									id="maxDate"
 									value="#{inputFieldBean.in.maxDate}"
 									required="false"
@@ -758,12 +757,13 @@
 									pattern="#{sessionScopeBean.inputDatePattern}"
 									yearRange="#{applicationScopeBean.calendarYearRange}"
 									showWeek="true"
-									navigator="true"
+									monthNavigator="true"
 									locale="#{sessionScopeBean.locale}"
-									styleClass="ctsms-calendar-date" >
+									styleClass="ctsms-calendar-date"
+									yearNavigator="true" >
 									<f:converter converterId="ctsms.Date" />
 									<f:attribute name="timeZone" value="#{applicationScopeBean.defaultTimeZone}" />
-								</p:calendar>
+								</p:datePicker>
 								<p:tooltip
 									rendered="#{enableTooltips}"
 									for="maxDate">
@@ -780,7 +780,7 @@
 								rendered="#{inputFieldBean.config.date}"
 								value="#{inputfieldlabels.input_field_date_preset_label}" />
 							<h:panelGroup rendered="#{inputFieldBean.config.date}">
-								<p:calendar
+								<p:datePicker
 									id="datePreset"
 									value="#{inputFieldBean.in.datePreset}"
 									required="false"
@@ -788,12 +788,13 @@
 									pattern="#{sessionScopeBean.inputDatePattern}"
 									yearRange="#{applicationScopeBean.calendarYearRange}"
 									showWeek="true"
-									navigator="true"
+									monthNavigator="true"
 									locale="#{sessionScopeBean.locale}"
-									styleClass="ctsms-calendar-date" >
+									styleClass="ctsms-calendar-date"
+									yearNavigator="true" >
 									<f:converter converterId="ctsms.Date" />
 									<f:attribute name="timeZone" value="#{applicationScopeBean.defaultTimeZone}" />
-								</p:calendar>
+								</p:datePicker>
 								<p:tooltip
 									rendered="#{enableTooltips}"
 									for="datePreset">
@@ -810,7 +811,7 @@
 								rendered="#{inputFieldBean.config.timestamp}"
 								value="#{inputfieldlabels.input_field_min_timestamp_label}" />
 							<h:panelGroup rendered="#{inputFieldBean.config.timestamp}">
-								<p:calendar
+								<p:datePicker
 									id="minTimestamp"
 									value="#{inputFieldBean.in.minTimestamp}"
 									required="false"
@@ -818,12 +819,14 @@
 									pattern="#{sessionScopeBean.inputDateTimePattern}"
 									yearRange="#{applicationScopeBean.calendarYearRange}"
 									showWeek="true"
-									navigator="true"
+									monthNavigator="true"
 									locale="#{sessionScopeBean.locale}"
-									styleClass="ctsms-calendar-datetime" >
+									styleClass="ctsms-calendar-datetime"
+									showTime="true"
+									yearNavigator="true" >
 									<f:converter converterId="ctsms.DateTime" />
 									<f:attribute name="timeZone" value="#{inputFieldBean.in.userTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
-								</p:calendar>
+								</p:datePicker>
 								<p:tooltip
 									rendered="#{enableTooltips}"
 									for="minTimestamp">
@@ -841,7 +844,7 @@
 								rendered="#{inputFieldBean.config.timestamp}"
 								value="#{inputfieldlabels.input_field_max_timestamp_label}" />
 							<h:panelGroup rendered="#{inputFieldBean.config.timestamp}">
-								<p:calendar
+								<p:datePicker
 									id="maxTimestamp"
 									value="#{inputFieldBean.in.maxTimestamp}"
 									required="false"
@@ -849,12 +852,14 @@
 									pattern="#{sessionScopeBean.inputDateTimePattern}"
 									yearRange="#{applicationScopeBean.calendarYearRange}"
 									showWeek="true"
-									navigator="true"
+									monthNavigator="true"
 									locale="#{sessionScopeBean.locale}"
-									styleClass="ctsms-calendar-datetime" >
+									styleClass="ctsms-calendar-datetime"
+									showTime="true"
+									yearNavigator="true" >
 									<f:converter converterId="ctsms.DateTime" />
 									<f:attribute name="timeZone" value="#{inputFieldBean.in.userTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
-								</p:calendar>
+								</p:datePicker>
 								<p:tooltip
 									rendered="#{enableTooltips}"
 									for="maxTimestamp">
@@ -872,7 +877,7 @@
 								rendered="#{inputFieldBean.config.timestamp}"
 								value="#{inputfieldlabels.input_field_timestamp_preset_label}" />
 							<h:panelGroup rendered="#{inputFieldBean.config.timestamp}">
-								<p:calendar
+								<p:datePicker
 									id="timestampPreset"
 									value="#{inputFieldBean.in.timestampPreset}"
 									required="false"
@@ -880,12 +885,14 @@
 									pattern="#{sessionScopeBean.inputDateTimePattern}"
 									yearRange="#{applicationScopeBean.calendarYearRange}"
 									showWeek="true"
-									navigator="true"
+									monthNavigator="true"
 									locale="#{sessionScopeBean.locale}"
-									styleClass="ctsms-calendar-datetime" >
+									styleClass="ctsms-calendar-datetime"
+									showTime="true"
+									yearNavigator="true" >
 									<f:converter converterId="ctsms.DateTime" />
 									<f:attribute name="timeZone" value="#{inputFieldBean.in.userTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
-								</p:calendar>
+								</p:datePicker>
 								<p:tooltip
 									rendered="#{enableTooltips}"
 									for="timestampPreset">
@@ -930,17 +937,16 @@
 								rendered="#{inputFieldBean.config.time}"
 								value="#{inputfieldlabels.input_field_min_time_label}" />
 							<h:panelGroup rendered="#{inputFieldBean.config.time}">
-								<pe:timePicker
+								<p:datePicker
 									id="minTime"
 									value="#{inputFieldBean.in.minTime}"
 									required="false"
 									label="#{inputfieldlabels.input_field_min_time}"
-									timeSeparator="#{applicationScopeBean.timeSeparator}"
-									mode="spinner"
-									intervalMinutes="#{applicationScopeBean.timePickerIntervalMinutes}"
-									showCloseButton="true"
+									pattern="HH#{applicationScopeBean.timeSeparator}mm"
+									stepMinute="#{applicationScopeBean.timePickerIntervalMinutes}"
 									locale="#{sessionScopeBean.locale}"
-									styleClass="ctsms-timepicker" />
+									styleClass="ctsms-timepicker"
+									timeOnly="true" />
 								<p:tooltip
 									rendered="#{enableTooltips}"
 									for="minTime">
@@ -957,17 +963,16 @@
 								rendered="#{inputFieldBean.config.time}"
 								value="#{inputfieldlabels.input_field_max_time_label}" />
 							<h:panelGroup rendered="#{inputFieldBean.config.time}">
-								<pe:timePicker
+								<p:datePicker
 									id="maxTime"
 									value="#{inputFieldBean.in.maxTime}"
 									required="false"
 									label="#{inputfieldlabels.input_field_max_time}"
-									timeSeparator="#{applicationScopeBean.timeSeparator}"
-									mode="spinner"
-									intervalMinutes="#{applicationScopeBean.timePickerIntervalMinutes}"
-									showCloseButton="true"
+									pattern="HH#{applicationScopeBean.timeSeparator}mm"
+									stepMinute="#{applicationScopeBean.timePickerIntervalMinutes}"
 									locale="#{sessionScopeBean.locale}"
-									styleClass="ctsms-timepicker" />
+									styleClass="ctsms-timepicker"
+									timeOnly="true" />
 								<p:tooltip
 									rendered="#{enableTooltips}"
 									for="maxTime">
@@ -984,17 +989,16 @@
 								rendered="#{inputFieldBean.config.time}"
 								value="#{inputfieldlabels.input_field_time_preset_label}" />
 							<h:panelGroup rendered="#{inputFieldBean.config.time}">
-								<pe:timePicker
+								<p:datePicker
 									id="timePreset"
 									value="#{inputFieldBean.in.timePreset}"
 									required="false"
 									label="#{inputfieldlabels.input_field_time_preset}"
-									timeSeparator="#{applicationScopeBean.timeSeparator}"
-									mode="spinner"
-									intervalMinutes="#{applicationScopeBean.timePickerIntervalMinutes}"
-									showCloseButton="true"
+									pattern="HH#{applicationScopeBean.timeSeparator}mm"
+									stepMinute="#{applicationScopeBean.timePickerIntervalMinutes}"
 									locale="#{sessionScopeBean.locale}"
-									styleClass="ctsms-timepicker" />
+									styleClass="ctsms-timepicker"
+									timeOnly="true" />
 								<p:tooltip
 									rendered="#{enableTooltips}"
 									for="timePreset">
@@ -1069,15 +1073,13 @@
 							styleClass="ctsms-input-panelgrid">
 							<p:fileUpload
 								id="imageUpload"
-								fileUploadListener="#{inputFieldBean.handleFileUpload}"
+								listener="#{inputFieldBean.handleFileUpload}"
 								mode="advanced"
 								update="clearimagebutton,filedownload,width,height,messages"
 								multiple="false"
 								auto="true"
 								label="#{labels.choose_file_button_label}"
-								styleClass="ctsms-upload-control"
-								sizeLimit="#{inputFieldBean.getUploadSizeLimit()}"
-								allowTypes="#{inputFieldBean.allowTypes}" />
+								styleClass="ctsms-upload-control"><p:validateFile sizeLimit="#{inputFieldBean.getUploadSizeLimit()}" allowTypes="#{inputFieldBean.allowTypes}" /></p:fileUpload>
 						</h:panelGrid>
 						<h:panelGrid
 							columns="1"
@@ -1167,14 +1169,14 @@
 									styleClass="ctsms-toolbar-text"
 									value="#{inputFieldBean.created ? inputFieldBean.modifiedAnnotation : ''}" />
 							</p:toolbarGroup>
-							<p:separator />
+							<p:divider />
 							<p:toolbarGroup align="right">
 								<p:commandButton
 									process="@this"
 									id="clearimagebutton"
 									value="#{inputfieldlabels.clear_input_field_image_label}"
 									actionListener="#{inputFieldBean.clearImage}"
-									icon="ui-icon ui-icon-close"
+									icon="pi pi-times"
 									ajax="true"
 									disabled="#{!inputFieldBean.hasImage}"
 									update="filedownload" />
@@ -1182,7 +1184,7 @@
 									process="@this"
 									value="#{labels.reset_button_label}"
 									actionListener="#{inputFieldBean.reset}"
-									icon="ui-icon ui-icon-close"
+									icon="pi pi-times"
 									ajax="true"
 									oncomplete="handleInputFieldChanged(xhr, status, args)"
 									disabled="false"
@@ -1193,7 +1195,7 @@
 									id="add"
 									value="#{labels.add_button_label}"
 									actionListener="#{inputFieldBean.add}"
-									icon="ui-icon ui-icon-plusthick"
+									icon="pi pi-plus"
 									ajax="true"
 									oncomplete="handleInputFieldChanged(xhr, status, args)"
 									disabled="#{!inputFieldBean.createable}"
@@ -1207,7 +1209,7 @@
 											value="#{labels.clone_button_label}"
 											actionListener="#{inputFieldBean.addClone}"
 											oncomplete="handleInputFieldChanged(xhr, status, args)"
-											icon="ui-icon ui-icon-copy"
+											icon="pi pi-copy"
 											ajax="true"
 											disabled="#{!inputFieldBean.cloneable}"
 											update="input_field_input" />									
@@ -1221,14 +1223,14 @@
 									value="#{labels.add_button_label}"
 									onclick="inputFieldAddConfirmation.show()"
 									disabled="#{!inputFieldBean.createable}"
-									icon="ui-icon ui-icon-plusthick"
+									icon="pi pi-plus"
 									type="button" />
 								<p:commandButton
 									process="@this,input_field_input"
 									id="update"
 									value="#{labels.update_button_label}"
 									actionListener="#{inputFieldBean.update}"
-									icon="ui-icon ui-icon-disk"
+									icon="pi pi-save"
 									ajax="true"
 									oncomplete="handleInputFieldChanged(xhr, status, args)"
 									disabled="#{!inputFieldBean.editable}"
@@ -1238,19 +1240,19 @@
 									value="#{labels.delete_button_label}"
 									onclick="if('inputFieldDeleteReason' in window){inputFieldDeleteReason.setValue(#{applicationScopeBean.quoteJsString(inputFieldBean.deferredDeleteReason)});}inputFieldDeleteConfirmation.show()"
 									disabled="#{!inputFieldBean.removable}"
-									icon="ui-icon ui-icon-trash"
+									icon="pi pi-trash"
 									type="button" />
 								<p:commandButton
 									process="@this"
 									value="#{labels.load_button_label}"
 									actionListener="#{inputFieldBean.load}"
-									icon="ui-icon-refresh"
+									icon="pi pi-refresh"
 									ajax="true"
 									oncomplete="handleInputFieldChanged(xhr, status, args)"
 									disabled="#{!inputFieldBean.created}"
 									update="input_field_input" />
 							</p:toolbarGroup>
-							<p:separator />
+							<p:divider />
 							<p:toolbarGroup align="right">
 								<ui:include src="../shared/toolbarAjaxStatus.xhtml" />
 							</p:toolbarGroup>
@@ -1259,7 +1261,7 @@
 				</p:panel>
 			</h:panelGrid>
 			<p:confirmDialog
-				appendToBody="false"
+				appendTo="@(body)"
 				severity="alert"
 				width="500"
 				widgetVar="inputFieldDeleteConfirmation">
@@ -1316,7 +1318,7 @@
 					type="button" />
 			</p:confirmDialog>
 			<p:confirmDialog
-				appendToBody="false"
+				appendTo="@(body)"
 				severity="info"
 				widgetVar="inputFieldAddConfirmation">
 				<f:facet name="message">

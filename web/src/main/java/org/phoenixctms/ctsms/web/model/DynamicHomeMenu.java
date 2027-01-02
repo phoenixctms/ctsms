@@ -7,10 +7,10 @@ import org.phoenixctms.ctsms.vo.JournalEntryOutVO;
 import org.phoenixctms.ctsms.web.util.MessageCodes;
 import org.phoenixctms.ctsms.web.util.Messages;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.component.menuitem.MenuItem;
-import org.primefaces.component.submenu.Submenu;
-import org.primefaces.model.DefaultMenuModel;
-import org.primefaces.model.MenuModel;
+import org.primefaces.model.menu.DefaultMenuItem;
+import org.primefaces.model.menu.DefaultSubMenu;
+import org.primefaces.model.menu.DefaultMenuModel;
+import org.primefaces.model.menu.MenuModel;
 
 public abstract class DynamicHomeMenu extends RecentEntityMenuBase {
 
@@ -20,28 +20,28 @@ public abstract class DynamicHomeMenu extends RecentEntityMenuBase {
 			@Override
 			protected void addMenuItems(SessionScopeBean sessionScopeBean, MenuModel entityModel) {
 				if (entityModel != null) {
-					Submenu subMenu = addSubMenu(sessionScopeBean, entityModel);
-					MenuItem adminUpcomingCoursesMenuItem = new MenuItem();
+					DefaultSubMenu subMenu = addSubMenu(sessionScopeBean, entityModel);
+					DefaultMenuItem adminUpcomingCoursesMenuItem = new DefaultMenuItem();
 					adminUpcomingCoursesMenuItem.setValue(Messages.getString(MessageCodes.ADMIN_UPCOMING_COURSES_MENU_ITEM_LABEL));
 					adminUpcomingCoursesMenuItem.setIcon(WebUtil.MENUBAR_ICON_STYLECLASS + " ctsms-icon-upcomingcourse");
 					adminUpcomingCoursesMenuItem.setOnclick("openAdminUpcomingCourseOverview()");
 					adminUpcomingCoursesMenuItem.setUrl("#");
 					adminUpcomingCoursesMenuItem.setId("adminUpcomingCoursesMenuItem");
-					subMenu.getChildren().add(adminUpcomingCoursesMenuItem);
-					MenuItem expiringCoursesMenuItem = new MenuItem();
+					subMenu.getElements().add(adminUpcomingCoursesMenuItem);
+					DefaultMenuItem expiringCoursesMenuItem = new DefaultMenuItem();
 					expiringCoursesMenuItem.setValue(Messages.getString(MessageCodes.EXPIRING_COURSES_MENU_ITEM_LABEL));
 					expiringCoursesMenuItem.setIcon(WebUtil.MENUBAR_ICON_STYLECLASS + " ctsms-icon-courseexpiration");
 					expiringCoursesMenuItem.setOnclick("openExpiringCourseOverview()");
 					expiringCoursesMenuItem.setUrl("#");
 					expiringCoursesMenuItem.setId("expiringCoursesMenuItem");
-					subMenu.getChildren().add(expiringCoursesMenuItem);
-					MenuItem adminExpiringParticipationsMenuItem = new MenuItem();
+					subMenu.getElements().add(expiringCoursesMenuItem);
+					DefaultMenuItem adminExpiringParticipationsMenuItem = new DefaultMenuItem();
 					adminExpiringParticipationsMenuItem.setValue(Messages.getString(MessageCodes.ADMIN_EXPIRING_PARTICIPATIONS_MENU_ITEM_LABEL));
 					adminExpiringParticipationsMenuItem.setIcon(WebUtil.MENUBAR_ICON_STYLECLASS + " ctsms-icon-admincourseexpiration");
 					adminExpiringParticipationsMenuItem.setOnclick("openAdminExpiringParticipationOverview()");
 					adminExpiringParticipationsMenuItem.setUrl("#");
 					adminExpiringParticipationsMenuItem.setId("adminExpiringParticipationsMenuItem");
-					subMenu.getChildren().add(adminExpiringParticipationsMenuItem);
+					subMenu.getElements().add(adminExpiringParticipationsMenuItem);
 				}
 			}
 
@@ -168,35 +168,35 @@ public abstract class DynamicHomeMenu extends RecentEntityMenuBase {
 			@Override
 			protected void addMenuItems(SessionScopeBean sessionScopeBean, MenuModel entityModel) {
 				if (entityModel != null) {
-					Submenu subMenu = addSubMenu(sessionScopeBean, entityModel);
-					MenuItem availabilityStatusMenuItem = new MenuItem();
+					DefaultSubMenu subMenu = addSubMenu(sessionScopeBean, entityModel);
+					DefaultMenuItem availabilityStatusMenuItem = new DefaultMenuItem();
 					availabilityStatusMenuItem.setValue(Messages.getString(MessageCodes.INVENTORY_AVAILABILITY_STATUS_MENU_ITEM_LABEL));
 					availabilityStatusMenuItem.setIcon(WebUtil.MENUBAR_ICON_STYLECLASS + " ctsms-icon-information");
 					availabilityStatusMenuItem.setOnclick("openInventoryStatusOverview()");
 					availabilityStatusMenuItem.setUrl("#");
 					availabilityStatusMenuItem.setId("availabilityStatusMenuItem");
-					subMenu.getChildren().add(availabilityStatusMenuItem);
-					MenuItem maintenanceRemindersMenuItem = new MenuItem();
+					subMenu.getElements().add(availabilityStatusMenuItem);
+					DefaultMenuItem maintenanceRemindersMenuItem = new DefaultMenuItem();
 					maintenanceRemindersMenuItem.setValue(Messages.getString(MessageCodes.MAINTENANCE_REMINDERS_MENU_ITEM_LABEL));
 					maintenanceRemindersMenuItem.setIcon(WebUtil.MENUBAR_ICON_STYLECLASS + " ctsms-icon-maintenance");
 					maintenanceRemindersMenuItem.setOnclick("openInventoryMaintenanceOverview()");
 					maintenanceRemindersMenuItem.setUrl("#");
 					maintenanceRemindersMenuItem.setId("maintenanceRemindersMenuItem");
-					subMenu.getChildren().add(maintenanceRemindersMenuItem);
-					MenuItem bookingScheduleMenuItem = new MenuItem();
+					subMenu.getElements().add(maintenanceRemindersMenuItem);
+					DefaultMenuItem bookingScheduleMenuItem = new DefaultMenuItem();
 					bookingScheduleMenuItem.setValue(Messages.getString(MessageCodes.BOOKING_SCHEDULE_MENU_ITEM_LABEL));
 					bookingScheduleMenuItem.setIcon(WebUtil.MENUBAR_ICON_STYLECLASS + " ctsms-icon-calendar");
 					bookingScheduleMenuItem.setOnclick("openInventoryBookingSchedule()");
 					bookingScheduleMenuItem.setUrl("#");
 					bookingScheduleMenuItem.setId("bookingScheduleMenuItem");
-					subMenu.getChildren().add(bookingScheduleMenuItem);
-					MenuItem bookingSummaryOverviewMenuItem = new MenuItem();
+					subMenu.getElements().add(bookingScheduleMenuItem);
+					DefaultMenuItem bookingSummaryOverviewMenuItem = new DefaultMenuItem();
 					bookingSummaryOverviewMenuItem.setValue(Messages.getString(MessageCodes.BOOKING_SUMMARY_OVERVIEW_MENU_ITEM_LABEL));
 					bookingSummaryOverviewMenuItem.setIcon(WebUtil.MENUBAR_ICON_STYLECLASS + " ctsms-icon-clock");
 					bookingSummaryOverviewMenuItem.setOnclick("openBookingSummaryOverview()");
 					bookingSummaryOverviewMenuItem.setUrl("#");
 					bookingSummaryOverviewMenuItem.setId("bookingSummaryOverviewMenuItem");
-					subMenu.getChildren().add(bookingSummaryOverviewMenuItem);
+					subMenu.getElements().add(bookingSummaryOverviewMenuItem);
 				}
 			}
 
@@ -263,14 +263,14 @@ public abstract class DynamicHomeMenu extends RecentEntityMenuBase {
 			@Override
 			protected void addMenuItems(SessionScopeBean sessionScopeBean, MenuModel entityModel) {
 				if (entityModel != null) {
-					Submenu subMenu = addSubMenu(sessionScopeBean, entityModel);
-					MenuItem recipientOverviewMenuItem = new MenuItem();
+					DefaultSubMenu subMenu = addSubMenu(sessionScopeBean, entityModel);
+					DefaultMenuItem recipientOverviewMenuItem = new DefaultMenuItem();
 					recipientOverviewMenuItem.setValue(Messages.getString(MessageCodes.RECIPIENT_OVERVIEW_MENU_ITEM_LABEL));
 					recipientOverviewMenuItem.setIcon(WebUtil.MENUBAR_ICON_STYLECLASS + " ctsms-icon-queue");
 					recipientOverviewMenuItem.setOnclick("openRecipientOverview()");
 					recipientOverviewMenuItem.setUrl("#");
 					recipientOverviewMenuItem.setId("recipientOverviewMenuItem");
-					subMenu.getChildren().add(recipientOverviewMenuItem);
+					subMenu.getElements().add(recipientOverviewMenuItem);
 				}
 			}
 
@@ -337,21 +337,21 @@ public abstract class DynamicHomeMenu extends RecentEntityMenuBase {
 			@Override
 			protected void addMenuItems(SessionScopeBean sessionScopeBean, MenuModel entityModel) {
 				if (entityModel != null) {
-					Submenu subMenu = addSubMenu(sessionScopeBean, entityModel);
-					MenuItem availabilityStatusMenuItem = new MenuItem();
+					DefaultSubMenu subMenu = addSubMenu(sessionScopeBean, entityModel);
+					DefaultMenuItem availabilityStatusMenuItem = new DefaultMenuItem();
 					availabilityStatusMenuItem.setValue(Messages.getString(MessageCodes.PROBAND_AVAILABILITY_STATUS_MENU_ITEM_LABEL));
 					availabilityStatusMenuItem.setIcon(WebUtil.MENUBAR_ICON_STYLECLASS + " ctsms-icon-information");
 					availabilityStatusMenuItem.setOnclick("openProbandStatusOverview()");
 					availabilityStatusMenuItem.setUrl("#");
 					availabilityStatusMenuItem.setId("availabilityStatusMenuItem");
-					subMenu.getChildren().add(availabilityStatusMenuItem);
-					MenuItem autoDeleteRemindersMenuItem = new MenuItem();
+					subMenu.getElements().add(availabilityStatusMenuItem);
+					DefaultMenuItem autoDeleteRemindersMenuItem = new DefaultMenuItem();
 					autoDeleteRemindersMenuItem.setValue(Messages.getString(MessageCodes.AUTO_DELETE_REMINDERS_MENU_ITEM_LABEL));
 					autoDeleteRemindersMenuItem.setIcon(WebUtil.MENUBAR_ICON_STYLECLASS + " ctsms-icon-autodelete");
 					autoDeleteRemindersMenuItem.setOnclick("openAutoDeletionProbandOverview()");
 					autoDeleteRemindersMenuItem.setUrl("#");
 					autoDeleteRemindersMenuItem.setId("autoDeleteRemindersMenuItem");
-					subMenu.getChildren().add(autoDeleteRemindersMenuItem);
+					subMenu.getElements().add(autoDeleteRemindersMenuItem);
 				}
 			}
 
@@ -418,21 +418,21 @@ public abstract class DynamicHomeMenu extends RecentEntityMenuBase {
 			@Override
 			protected void addMenuItems(SessionScopeBean sessionScopeBean, MenuModel entityModel) {
 				if (entityModel != null) {
-					Submenu subMenu = addSubMenu(sessionScopeBean, entityModel);
-					MenuItem availabilityStatusMenuItem = new MenuItem();
+					DefaultSubMenu subMenu = addSubMenu(sessionScopeBean, entityModel);
+					DefaultMenuItem availabilityStatusMenuItem = new DefaultMenuItem();
 					availabilityStatusMenuItem.setValue(Messages.getString(MessageCodes.STAFF_AVAILABILITY_STATUS_MENU_ITEM_LABEL));
 					availabilityStatusMenuItem.setIcon(WebUtil.MENUBAR_ICON_STYLECLASS + " ctsms-icon-information");
 					availabilityStatusMenuItem.setOnclick("openStaffStatusOverview()");
 					availabilityStatusMenuItem.setUrl("#");
 					availabilityStatusMenuItem.setId("availabilityStatusMenuItem");
-					subMenu.getChildren().add(availabilityStatusMenuItem);
-					MenuItem staffShiftSummaryOverviewMenuItem = new MenuItem();
+					subMenu.getElements().add(availabilityStatusMenuItem);
+					DefaultMenuItem staffShiftSummaryOverviewMenuItem = new DefaultMenuItem();
 					staffShiftSummaryOverviewMenuItem.setValue(Messages.getString(MessageCodes.STAFF_SHIFT_SUMMARY_OVERVIEW_MENU_ITEM_LABEL));
 					staffShiftSummaryOverviewMenuItem.setIcon(WebUtil.MENUBAR_ICON_STYLECLASS + " ctsms-icon-clock");
 					staffShiftSummaryOverviewMenuItem.setOnclick("openStaffShiftSummaryOverview()");
 					staffShiftSummaryOverviewMenuItem.setUrl("#");
 					staffShiftSummaryOverviewMenuItem.setId("staffShiftSummaryOverviewMenuItem");
-					subMenu.getChildren().add(staffShiftSummaryOverviewMenuItem);
+					subMenu.getElements().add(staffShiftSummaryOverviewMenuItem);
 				}
 			}
 
@@ -499,63 +499,63 @@ public abstract class DynamicHomeMenu extends RecentEntityMenuBase {
 			@Override
 			protected void addMenuItems(SessionScopeBean sessionScopeBean, MenuModel entityModel) {
 				if (entityModel != null) {
-					Submenu subMenu = addSubMenu(sessionScopeBean, entityModel);
-					MenuItem timelineEventRemindersMenuItem = new MenuItem();
+					DefaultSubMenu subMenu = addSubMenu(sessionScopeBean, entityModel);
+					DefaultMenuItem timelineEventRemindersMenuItem = new DefaultMenuItem();
 					timelineEventRemindersMenuItem.setValue(Messages.getString(MessageCodes.TIMELINE_EVENT_REMINDERS_MENU_ITEM_LABEL));
 					timelineEventRemindersMenuItem.setIcon(WebUtil.MENUBAR_ICON_STYLECLASS + " ctsms-icon-timelineevents");
 					timelineEventRemindersMenuItem.setOnclick("openTimelineEventOverview()");
 					timelineEventRemindersMenuItem.setUrl("#");
 					timelineEventRemindersMenuItem.setId("timelineEventRemindersMenuItem");
-					subMenu.getChildren().add(timelineEventRemindersMenuItem);
-					MenuItem timelineMenuItem = new MenuItem();
+					subMenu.getElements().add(timelineEventRemindersMenuItem);
+					DefaultMenuItem timelineMenuItem = new DefaultMenuItem();
 					timelineMenuItem.setValue(Messages.getString(MessageCodes.TIMELINE_MENU_ITEM_LABEL));
 					timelineMenuItem.setIcon(WebUtil.MENUBAR_ICON_STYLECLASS + " ctsms-icon-timeline");
 					timelineMenuItem.setOnclick("openTrialTimeline()");
 					timelineMenuItem.setUrl("#");
 					timelineMenuItem.setId("timelineMenuItem");
-					subMenu.getChildren().add(timelineMenuItem);
+					subMenu.getElements().add(timelineMenuItem);
 					if (sessionScopeBean != null) {
-						subMenu.getChildren().add(getDutyRosterScheduleMenuItem());
+						subMenu.getElements().add(getDutyRosterScheduleMenuItem());
 					}
-					MenuItem trialShiftSummaryOverviewMenuItem = new MenuItem();
+					DefaultMenuItem trialShiftSummaryOverviewMenuItem = new DefaultMenuItem();
 					trialShiftSummaryOverviewMenuItem.setValue(Messages.getString(MessageCodes.TRIAL_SHIFT_SUMMARY_OVERVIEW_MENU_ITEM_LABEL));
 					trialShiftSummaryOverviewMenuItem.setIcon(WebUtil.MENUBAR_ICON_STYLECLASS + " ctsms-icon-clock");
 					trialShiftSummaryOverviewMenuItem.setOnclick("openTrialShiftSummaryOverview()");
 					trialShiftSummaryOverviewMenuItem.setUrl("#");
 					trialShiftSummaryOverviewMenuItem.setId("trialShiftSummaryOverviewMenuItem");
-					subMenu.getChildren().add(trialShiftSummaryOverviewMenuItem);
-					MenuItem moneyTransferOverviewMenuItem = new MenuItem();
+					subMenu.getElements().add(trialShiftSummaryOverviewMenuItem);
+					DefaultMenuItem moneyTransferOverviewMenuItem = new DefaultMenuItem();
 					moneyTransferOverviewMenuItem.setValue(Messages.getString(MessageCodes.MONEY_TRANSFER_OVERVIEW_MENU_ITEM_LABEL));
 					moneyTransferOverviewMenuItem.setIcon(WebUtil.MENUBAR_ICON_STYLECLASS + " ctsms-icon-moneytransfers");
 					moneyTransferOverviewMenuItem.setOnclick("openMoneyTransferOverview()");
 					moneyTransferOverviewMenuItem.setUrl("#");
 					moneyTransferOverviewMenuItem.setId("moneyTransferOverviewMenuItem");
-					subMenu.getChildren().add(moneyTransferOverviewMenuItem);
-					MenuItem ecrfProgressOverviewMenuItem = new MenuItem();
+					subMenu.getElements().add(moneyTransferOverviewMenuItem);
+					DefaultMenuItem ecrfProgressOverviewMenuItem = new DefaultMenuItem();
 					ecrfProgressOverviewMenuItem.setValue(Messages.getString(MessageCodes.ECRF_PROGRESS_OVERVIEW_MENU_ITEM_LABEL));
 					ecrfProgressOverviewMenuItem.setIcon(WebUtil.MENUBAR_ICON_STYLECLASS + " ctsms-icon-ecrfprogress");
 					ecrfProgressOverviewMenuItem.setOnclick("openEcrfProgressOverview()");
 					ecrfProgressOverviewMenuItem.setUrl("#");
 					ecrfProgressOverviewMenuItem.setId("ecrfProgressOverviewMenuItem");
-					subMenu.getChildren().add(ecrfProgressOverviewMenuItem);
+					subMenu.getElements().add(ecrfProgressOverviewMenuItem);
 					// EXPERIMENTAL_ECRF_SIGN_OVERVIEW: the "eCRFs to sign" overview is linked for experimental users only. To drop
 					// the limit, remove the condition marked EXPERIMENTAL_ECRF_SIGN_OVERVIEW.
 					if (sessionScopeBean != null && sessionScopeBean.isExperimentalUser()) {
-						MenuItem ecrfSignOverviewMenuItem = new MenuItem();
+						DefaultMenuItem ecrfSignOverviewMenuItem = new DefaultMenuItem();
 						ecrfSignOverviewMenuItem.setValue(Messages.getString(MessageCodes.ECRF_SIGN_OVERVIEW_MENU_ITEM_LABEL));
 						ecrfSignOverviewMenuItem.setIcon(WebUtil.MENUBAR_ICON_STYLECLASS + " ctsms-icon-signature");
 						ecrfSignOverviewMenuItem.setOnclick("openEcrfSignOverview()");
 						ecrfSignOverviewMenuItem.setUrl("#");
 						ecrfSignOverviewMenuItem.setId("ecrfSignOverviewMenuItem");
-						subMenu.getChildren().add(ecrfSignOverviewMenuItem);
+						subMenu.getElements().add(ecrfSignOverviewMenuItem);
 					}
-					MenuItem randomizationCodeOverviewMenuItem = new MenuItem();
+					DefaultMenuItem randomizationCodeOverviewMenuItem = new DefaultMenuItem();
 					randomizationCodeOverviewMenuItem.setValue(Messages.getString(MessageCodes.RANDOMIZATION_CODE_OVERVIEW_MENU_ITEM_LABEL));
 					randomizationCodeOverviewMenuItem.setIcon(WebUtil.MENUBAR_ICON_STYLECLASS + " ctsms-icon-randomizationcodes");
 					randomizationCodeOverviewMenuItem.setOnclick("openRandomizationCodeOverview()");
 					randomizationCodeOverviewMenuItem.setUrl("#");
 					randomizationCodeOverviewMenuItem.setId("randomizationCodeOverviewMenuItem");
-					subMenu.getChildren().add(randomizationCodeOverviewMenuItem);
+					subMenu.getElements().add(randomizationCodeOverviewMenuItem);
 				}
 			}
 
@@ -747,22 +747,22 @@ public abstract class DynamicHomeMenu extends RecentEntityMenuBase {
 		if (WebUtil.getModuleEnabled(getDbModule())) {
 			addRecentEntityMenu(entityModel, sessionScopeBean.getInheritedUser(), maxRecentEntities);
 			addMenuItems(sessionScopeBean, entityModel);
-			MenuItem searchMenuItem = new MenuItem();
+			DefaultMenuItem searchMenuItem = new DefaultMenuItem();
 			searchMenuItem.setValue(Messages.getString(MessageCodes.SEARCH_MENU_ITEM_LABEL));
 			searchMenuItem.setIcon(WebUtil.MENUBAR_ICON_STYLECLASS + " ctsms-icon-search");
 			searchMenuItem.setOnclick(getSearchMenuItemOnClick());
 			searchMenuItem.setUrl("#");
 			searchMenuItem.setId(SEARCH_MENU_ITEM_ID_PREFIX + moduleValue);
-			entityModel.addMenuItem(searchMenuItem);
+			entityModel.getElements().add(searchMenuItem);
 			addNewEntityMenuItem(entityModel);
 		}
-		MenuItem portalMenuItem = new MenuItem();
+		DefaultMenuItem portalMenuItem = new DefaultMenuItem();
 		portalMenuItem.setValue(Messages.getString(MessageCodes.PORTAL_MENU_ITEM_LABEL));
 		portalMenuItem.setIcon(WebUtil.MENUBAR_ICON_STYLECLASS + " ctsms-icon-home");
 		portalMenuItem.setOnclick("openPortal()");
 		portalMenuItem.setUrl("#");
 		portalMenuItem.setId(RecentEntityMenuBase.PORTAL_MENU_ITEM_ID_PREFIX + moduleValue);
-		entityModel.addMenuItem(portalMenuItem);
+		entityModel.getElements().add(portalMenuItem);
 		return entityModel;
 	}
 

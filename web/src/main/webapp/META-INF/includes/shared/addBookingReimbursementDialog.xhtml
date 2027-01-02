@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html
 	xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>add booking reimbursement dialog</title>
 </h:head>
@@ -81,14 +81,14 @@
 							styleClass="ctsms-toolbar-text"
 							value="#{reimbursementBean.created ? reimbursementBean.modifiedAnnotation : ''}" />
 					</p:toolbarGroup>
-					<p:separator />
+					<p:divider />
 					<p:toolbarGroup align="right">
 						<p:commandButton
 							process="@this"
 							value="#{labels.reset_button_label}"
 							actionListener="#{reimbursementBean.reset}"
 							oncomplete="handleUpdateProbandTabTitles(xhr, status, args)"
-							icon="ui-icon ui-icon-close"
+							icon="pi pi-times"
 							ajax="true"
 							disabled="false"
 							update="moneytransfer_input" />
@@ -98,7 +98,7 @@
 							id="updateAmount"
 							value="#{probandlabels.update_reimbursement_amount_button_label}"
 							actionListener="#{reimbursementBean.updateCommentAmount}"
-							icon="ui-icon ui-icon-arrowreturn-1-n"
+							icon="pi pi-undo"
 							ajax="true"
 							update="moneyTransferAmount,comment" />
 
@@ -108,13 +108,13 @@
 							value="#{labels.add_button_label}"
 							actionListener="#{reimbursementBean.add}"
 							oncomplete="handleUpdateProbandTabTitles(xhr, status, args);if(#{closeDialog} &amp;&amp; _testFlag(args, AJAX_OPERATION_SUCCESS)){setTimeout(function(){#{addReimbursementDialog}.hide();},1000);}"
-							icon="ui-icon ui-icon-plusthick"
+							icon="pi pi-plus"
 							ajax="true"
 							disabled="#{!reimbursementBean.createable}"
 							update="moneytransfer_input" />
 							
 					</p:toolbarGroup>
-					<p:separator />
+					<p:divider />
 					<p:toolbarGroup align="right">
 						<ui:include src="toolbarAjaxStatus.xhtml" />
 					</p:toolbarGroup>

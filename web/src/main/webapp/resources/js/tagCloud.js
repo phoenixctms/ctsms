@@ -326,3 +326,10 @@ var TagCloudLayout = (function() {
 		}
 	};
 })();
+
+PrimeFaces.component.TagCloud = class extends PrimeFaces.component.BaseComponent {
+	init(cfg) {
+		super.init(cfg);
+		TagCloudLayout.init(this.id);
+	}
+};

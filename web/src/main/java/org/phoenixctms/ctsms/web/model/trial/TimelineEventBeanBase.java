@@ -6,8 +6,8 @@ import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.model.SelectItem;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.model.SelectItem;
 
 import org.phoenixctms.ctsms.enumeration.EventImportance;
 import org.phoenixctms.ctsms.enumeration.VariablePeriod;
@@ -36,7 +36,7 @@ import org.phoenixctms.ctsms.web.util.SettingCodes;
 import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.context.RequestContext;
+import org.primefaces.PrimeFaces;
 import org.primefaces.event.SelectEvent;
 import org.primefaces.event.UnselectEvent;
 
@@ -314,13 +314,13 @@ public abstract class TimelineEventBeanBase extends ManagedBeanBase implements V
 
 	public void handleTypeChange() {
 		loadSelectedType();
-		RequestContext requestContext = RequestContext.getCurrentInstance();
+		PrimeFaces requestContext = PrimeFaces.current();
 		if (requestContext != null && timelineEventType != null) {
-			requestContext.addCallbackParam(JSValues.AJAX_TIMELINE_EVENT_TYPE_IMPORTANCE_PRESET.toString(), timelineEventType.getImportancePreset().name());
-			requestContext.addCallbackParam(JSValues.AJAX_TIMELINE_EVENT_TYPE_SHOW_PRESET.toString(), timelineEventType.getShowPreset());
-			requestContext.addCallbackParam(JSValues.AJAX_TIMELINE_EVENT_TYPE_NOTIFY_PRESET.toString(), timelineEventType.getNotifyPreset());
-			requestContext.addCallbackParam(JSValues.AJAX_TIMELINE_EVENT_TYPE_TITLE_PRESET_BASE64.toString(), JsUtil.encodeBase64(getTitlePreset(), false));
-			requestContext.addCallbackParam(JSValues.AJAX_TIMELINE_EVENT_TYPE_TITLE_PRESET_FIXED.toString(), timelineEventType.getTitlePresetFixed());
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_TIMELINE_EVENT_TYPE_IMPORTANCE_PRESET.toString(), timelineEventType.getImportancePreset().name());
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_TIMELINE_EVENT_TYPE_SHOW_PRESET.toString(), timelineEventType.getShowPreset());
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_TIMELINE_EVENT_TYPE_NOTIFY_PRESET.toString(), timelineEventType.getNotifyPreset());
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_TIMELINE_EVENT_TYPE_TITLE_PRESET_BASE64.toString(), JsUtil.encodeBase64(getTitlePreset(), false));
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_TIMELINE_EVENT_TYPE_TITLE_PRESET_FIXED.toString(), timelineEventType.getTitlePresetFixed());
 		}
 	}
 

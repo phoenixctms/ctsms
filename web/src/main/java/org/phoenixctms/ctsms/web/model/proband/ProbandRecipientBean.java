@@ -1,9 +1,9 @@
 package org.phoenixctms.ctsms.web.model.proband;
 
-import javax.annotation.PostConstruct;
-import javax.faces.application.FacesMessage;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
+import jakarta.annotation.PostConstruct;
+import jakarta.faces.application.FacesMessage;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.ViewScoped;
 
 import org.phoenixctms.ctsms.enumeration.JournalModule;
 import org.phoenixctms.ctsms.vo.MassMailRecipientInVO;
@@ -15,9 +15,9 @@ import org.phoenixctms.ctsms.web.util.JSValues;
 import org.phoenixctms.ctsms.web.util.MessageCodes;
 import org.phoenixctms.ctsms.web.util.Messages;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.context.RequestContext;
+import org.primefaces.PrimeFaces;
 
-@ManagedBean
+@Named
 @ViewScoped
 public class ProbandRecipientBean extends MassMailRecipientBeanBase {
 
@@ -40,7 +40,7 @@ public class ProbandRecipientBean extends MassMailRecipientBeanBase {
 
 	@Override
 	protected void appendRequestContextCallbackArgs(boolean operationSuccess) {
-		RequestContext requestContext = WebUtil.appendRequestContextCallbackTabTitleArgs(null, JSValues.AJAX_PROBAND_RECIPIENT_TAB_TITLE_BASE64,
+		PrimeFaces requestContext = WebUtil.appendRequestContextCallbackTabTitleArgs(null, JSValues.AJAX_PROBAND_RECIPIENT_TAB_TITLE_BASE64,
 				JSValues.AJAX_PROBAND_RECIPIENT_COUNT,
 				MessageCodes.PROBAND_RECIPIENTS_TAB_TITLE, MessageCodes.PROBAND_RECIPIENTS_TAB_TITLE_WITH_COUNT, new Long(massMailRecipientModel.getRowCount()));
 		if (operationSuccess && in.getProbandId() != null) {

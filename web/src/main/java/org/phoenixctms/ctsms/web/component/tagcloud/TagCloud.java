@@ -18,13 +18,12 @@ package org.phoenixctms.ctsms.web.component.tagcloud;
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import javax.faces.component.FacesComponent;
-import javax.faces.component.UINamingContainer;
-import javax.faces.component.UIOutput;
-import javax.faces.context.FacesContext;
+import jakarta.faces.component.FacesComponent;
+import jakarta.faces.component.UIOutput;
+import jakarta.faces.context.FacesContext;
 
 @FacesComponent("ctsms.TagCloud")
-public class TagCloud extends UIOutput implements org.primefaces.component.api.Widget {
+public class TagCloud extends UIOutput implements org.primefaces.component.api.PrimeClientComponent {
 
 	protected enum PropertyKeys {
 		widgetVar, model, style, styleClass, emptyMessage;
@@ -46,7 +45,7 @@ public class TagCloud extends UIOutput implements org.primefaces.component.api.W
 
 	public static final String COMPONENT_TYPE = "ctsms.TagCloud";
 	private static final String DEFAULT_RENDERER = "ctsms.TagCloud";
-	public final static String STYLE_CLASS = "ui-tagcloud ui-widget ui-widget-content ui-corner-all";
+	public final static String STYLE_CLASS = "ctsms-tagcloud-container p-component";
 
 	public TagCloud() {
 		setRendererType(DEFAULT_RENDERER);
@@ -78,18 +77,9 @@ public class TagCloud extends UIOutput implements org.primefaces.component.api.W
 		return (java.lang.String) getStateHelper().eval(PropertyKeys.styleClass, null);
 	}
 
+	@Override
 	public java.lang.String getWidgetVar() {
 		return (java.lang.String) getStateHelper().eval(PropertyKeys.widgetVar, null);
-	}
-
-	@Override
-	public String resolveWidgetVar() {
-		FacesContext context = FacesContext.getCurrentInstance();
-		String userWidgetVar = (String) getAttributes().get("widgetVar");
-		if (userWidgetVar != null)
-			return userWidgetVar;
-		else
-			return "widget_" + getClientId(context).replaceAll("-|" + UINamingContainer.getSeparatorChar(context), "_");
 	}
 
 	public void setEmptyMessage(java.lang.String _emptyMessage) {

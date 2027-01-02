@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:h="jakarta.faces.html"
 	xmlns:pe="http://primefaces.org/ui/extensions"
 	xmlns:ctsms="http://phoenixctms.org/ctsms-taglib">
 <h:head>
@@ -22,7 +22,7 @@
 					<h:outputText
 						styleClass="#{fieldInput.deferredDelete ? 'ctsms-strikethrough' : ''}"
 						value="#{fieldInput.name}" />
-					<h:panelGroup styleClass="ui-icon ui-icon-pencil ctsms-input-unsaved-icon"
+					<h:panelGroup styleClass="pi pi-pencil ctsms-input-unsaved-icon"
 						rendered="#{not empty fieldInput.unsavedStyleClass}" />
 				</h:panelGroup>
 			</f:facet>
@@ -85,7 +85,7 @@
 						value="#{fieldInput.title}" />
 					<h:outputLabel for="float#{index}"
 						styleClass="#{fieldInput.deferredDelete ? 'ctsms-strikethrough' : ''}"
-						rendered="#{fieldInput.float}" value="#{fieldInput.title}" />
+						rendered="#{fieldInput['float']}" value="#{fieldInput.title}" />
 					<h:outputLabel for="date#{index}"
 						styleClass="#{fieldInput.deferredDelete ? 'ctsms-strikethrough' : ''}"
 						rendered="#{fieldInput.date}" value="#{fieldInput.title}" />
@@ -200,7 +200,6 @@
 							maxResults="#{autoCompleteMaxResultsInputField}"
 							queryDelay="#{autoCompleteQueryDelayInputField}"
 							dropdown="#{autoCompleteDropdownInputField or fieldInput.inputField.strict}"
-							global="#{autoCompleteGlobalInputField}"
 							scrollHeight="#{autoCompleteScrollHeightInputField}"
 							completeMethod="#{fieldInput.completeValue}"
 							onkeyup="#{fieldInput.getEventJSCall('FieldCalculation.autoCompleteOnChange')}">
@@ -256,7 +255,7 @@
 							styleClass="ctsms-control-integer" autocomplete="off"
 							onkeyup="#{fieldInput.getEventJSCall('FieldCalculation.integerOnChange')}"
 							onchange="#{fieldInput.getEventJSCall('FieldCalculation.integerOnChange')}">
-							<f:converter converterId="javax.faces.Long" />
+							<f:converter converterId="jakarta.faces.Long" />
 							<p:ajax />
 						</p:inputText>
 						<p:tooltip
@@ -267,7 +266,7 @@
 						<p:inputText id="float#{index}"
 							widgetVar="#{fieldInput.widgetVar}"
 							value="#{fieldInput.floatValue}" label="#{fieldInput.label}"
-							rendered="#{fieldInput.float}"
+							rendered="#{fieldInput['float']}"
 							required="#{!optional and !fieldInput.optional}"
 							requiredMessage="#{fieldInput.requiredMessage}"
 							disabled="#{!enabled or (fieldInput.disabled and facesContext.currentPhaseId.ordinal eq 6)}"
@@ -279,7 +278,7 @@
 							<p:ajax />
 						</p:inputText>
 						<p:tooltip
-							rendered="#{enableTooltips and fieldInput.showTooltip and fieldInput.float}"
+							rendered="#{enableTooltips and fieldInput.showTooltip and fieldInput['float']}"
 							for="float#{index}">
 							<h:outputText value="#{fieldInput.tooltip}" escape="false" />
 						</p:tooltip>
@@ -303,7 +302,7 @@
 								itemValue="#{selectItem.value}" />
 							<p:ajax />
 						</p:selectOneMenu>
-						<p:calendar id="date#{index}" widgetVar="#{fieldInput.widgetVar}"
+						<p:datePicker id="date#{index}" widgetVar="#{fieldInput.widgetVar}"
 							value="#{fieldInput.dateValue}" label="#{fieldInput.label}"
 							rendered="#{fieldInput.date}"
 							required="#{!optional and !fieldInput.optional}"
@@ -311,22 +310,23 @@
 							disabled="#{!enabled or (fieldInput.disabled and facesContext.currentPhaseId.ordinal eq 6)}"
 							pattern="#{sessionScopeBean.inputDatePattern}"
 							yearRange="#{applicationScopeBean.calendarYearRange}"
-							showWeek="true" navigator="true"
+							showWeek="true" monthNavigator="true"
 							locale="#{sessionScopeBean.locale}"
 							styleClass="ctsms-calendar-date" autocomplete="off"
-							onkeyup="#{fieldInput.getEventJSCall('FieldCalculation.dateOnChange')}">
+							onkeyup="#{fieldInput.getEventJSCall('FieldCalculation.dateOnChange')}"
+							yearNavigator="true">
 
 							<p:ajax event="blur" process="@this"
 								oncomplete="#{fieldInput.getEventJSCall('FieldCalculation.dateOnChange')}" />
 							<p:ajax event="dateSelect" process="@this"
 								oncomplete="#{fieldInput.getEventJSCall('FieldCalculation.dateOnChange')}" />
-						</p:calendar>
+						</p:datePicker>
 						<p:tooltip
 							rendered="#{enableTooltips and fieldInput.showTooltip and fieldInput.date}"
 							for="date#{index}">
 							<h:outputText value="#{fieldInput.tooltip}" escape="false" />
 						</p:tooltip>
-						<p:calendar id="timestamp#{index}"
+						<p:datePicker id="timestamp#{index}"
 							widgetVar="#{fieldInput.widgetVar}"
 							value="#{fieldInput.timestampValue}" label="#{fieldInput.label}"
 							rendered="#{fieldInput.timestamp}"
@@ -335,42 +335,43 @@
 							disabled="#{!enabled or (fieldInput.disabled and facesContext.currentPhaseId.ordinal eq 6)}"
 							pattern="#{sessionScopeBean.inputDateTimePattern}"
 							yearRange="#{applicationScopeBean.calendarYearRange}"
-							showWeek="true" navigator="true"
+							showWeek="true" monthNavigator="true"
 							locale="#{sessionScopeBean.locale}"
 							styleClass="ctsms-calendar-datetime" autocomplete="off"
 							onkeyup="#{fieldInput.getEventJSCall('FieldCalculation.timestampOnChange')}"
-							onchange="#{fieldInput.getEventJSCall('FieldCalculation.timestampOnChange')}">
+							onchange="#{fieldInput.getEventJSCall('FieldCalculation.timestampOnChange')}"
+							showTime="true"
+							yearNavigator="true">
 
 							<f:converter converterId="ctsms.DateTime" />
 							<f:attribute name="timeZone"
 								value="#{fieldInput.inputField.userTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
 							<p:ajax event="blur" process="@this" />
 							<p:ajax event="dateSelect" process="@this" />
-						</p:calendar>
+						</p:datePicker>
 						<p:tooltip
 							rendered="#{enableTooltips and fieldInput.showTooltip and fieldInput.timestamp}"
 							for="timestamp#{index}">
 							<h:outputText value="#{fieldInput.tooltip}" escape="false" />
 						</p:tooltip>
-						<pe:timePicker id="time#{index}"
+						<p:datePicker id="time#{index}"
 							widgetVar="#{fieldInput.widgetVar}"
 							value="#{fieldInput.timeValue}" label="#{fieldInput.label}"
 							rendered="#{fieldInput.time}"
 							required="#{!optional and !fieldInput.optional}"
 							requiredMessage="#{fieldInput.requiredMessage}"
 							disabled="#{!enabled or (fieldInput.disabled and facesContext.currentPhaseId.ordinal eq 6)}"
-							timeSeparator="#{applicationScopeBean.timeSeparator}"
-							mode="popup"
-							intervalMinutes="#{applicationScopeBean.timePickerIntervalMinutes}"
-							showCloseButton="true" showNowButton="true"
+							pattern="HH#{applicationScopeBean.timeSeparator}mm"
+							stepMinute="#{applicationScopeBean.timePickerIntervalMinutes}"
 							locale="#{sessionScopeBean.locale}" styleClass="ctsms-timepicker"
-							autocomplete="off">
+							autocomplete="off"
+							timeOnly="true">
 
 							<p:ajax event="blur" process="@this"
 								oncomplete="#{fieldInput.getEventJSCall('FieldCalculation.timeOnChange')}" />
-							<p:ajax event="timeSelect" process="@this"
+							<p:ajax event="dateSelect" process="@this"
 								oncomplete="#{fieldInput.getEventJSCall('FieldCalculation.timeOnChange')}" />
-						</pe:timePicker>
+						</p:datePicker>
 						<p:tooltip
 							rendered="#{enableTooltips and fieldInput.showTooltip and fieldInput.time}"
 							for="time#{index}">
@@ -397,7 +398,7 @@
 						rendered="#{fieldInput.integer and not applicationScopeBean.inputFieldIntegerText}" />
 					<p:message for="integerText#{index}"
 						rendered="#{fieldInput.integer and applicationScopeBean.inputFieldIntegerText}" />
-					<p:message for="float#{index}" rendered="#{fieldInput.float}" />
+					<p:message for="float#{index}" rendered="#{fieldInput['float']}" />
 					<p:message for="date#{index}" rendered="#{fieldInput.date}" />
 					<p:message for="timestamp#{index}"
 						rendered="#{fieldInput.timestamp}" />
@@ -417,7 +418,7 @@
 							required="#{!optional and !fieldInput.optional}"
 							requiredMessage="#{fieldInput.requiredMessage}"
 							disabled="#{!enabled or (fieldInput.disabled and facesContext.currentPhaseId.ordinal eq 6)}" autoResize="false"
-							styleClass="ctsms-textarea" autocomplete="off"
+							styleClass="ctsms-textarea"
 							label="#{fieldInput.label}"
 							onkeyup="#{fieldInput.getEventJSCall('FieldCalculation.multiLineTextOnChange')}"
 							onchange="#{fieldInput.getEventJSCall('FieldCalculation.multiLineTextOnChange')}">
@@ -618,26 +619,24 @@
 					</h:panelGroup>
 					<p:fileUpload id="fileupload#{index}"
 						rendered="#{enabled and !fieldInput.disabled}"
-						fileUploadListener="#{fieldInput.handleFileUpload}"
+						listener="#{fieldInput.handleFileUpload}"
 						mode="advanced" update="file#{index}" multiple="false"
 						auto="true" label="#{labels.choose_file_button_label}"
-						styleClass="ctsms-upload-control #{not empty fieldInput.fileImagePreview ? 'ctsms-upload-control-file' : ''} #{fieldInput.widgetVar}_fileupload"
-						sizeLimit="#{fieldInput.uploadSizeLimit}"
-						allowTypes="#{fieldInput.allowTypes}" />
+						styleClass="ctsms-upload-control #{not empty fieldInput.fileImagePreview ? 'ctsms-upload-control-file' : ''} #{fieldInput.widgetVar}_fileupload"><p:validateFile sizeLimit="#{fieldInput.uploadSizeLimit}" allowTypes="#{fieldInput.allowTypes}" /></p:fileUpload>
 					<h:panelGroup rendered="#{enabled and !fieldInput.disabled}"
 						styleClass="#{fieldInput.widgetVar}_filebuttons" style="display:none;">
-						<p:commandButton type="button" icon="ui-icon ui-icon-video"
+						<p:commandButton type="button" icon="pi pi-video"
 							rendered="#{fieldInput.photo}"
 							value="#{labels.photo_camera_label}"
 							onclick="#{fieldInput.widgetVar}_photocam.toggle()" />
-						<p:commandButton type="button" icon="ui-icon ui-icon-image"
+						<p:commandButton type="button" icon="pi pi-image"
 							rendered="#{fieldInput.photo}"
 							value="#{labels.capture_photo_label}" disabled="true"
 							styleClass="#{fieldInput.widgetVar}_capture"
 							onclick="#{fieldInput.widgetVar}_photocam.capture()" />
 						<p:commandButton process="@this" value="#{labels.clear_file_label}"
 							actionListener="#{fieldInput.clearFile}"
-							icon="ui-icon ui-icon-close" ajax="true"
+							icon="pi pi-times" ajax="true"
 							disabled="#{!fieldInput.hasFile}" update="file#{index}" />
 						<script type="text/javascript">
 							// show the buttons in the button bar of the upload control, next to "choose file", the image preview
@@ -646,8 +645,8 @@
 								moveIntoFileUploadButtonBar('.#{fieldInput.widgetVar}_fileupload', '.#{fieldInput.widgetVar}_filebuttons');
 								moveIntoFileUploadContent('.#{fieldInput.widgetVar}_fileupload', '.#{fieldInput.widgetVar}_filecurrent');
 								if (#{fieldInput.photo}) {
-									PrimeFaces.widget.PhotoCam.embedInFileUpload('.#{fieldInput.widgetVar}_photocam', '.#{fieldInput.widgetVar}_fileupload');
-									PrimeFaces.widget.PhotoCam.bindCaptureButton('#{fieldInput.widgetVar}_photocam', '.#{fieldInput.widgetVar}_capture');
+									PrimeFaces.component.PhotoCam.embedInFileUpload('.#{fieldInput.widgetVar}_photocam', '.#{fieldInput.widgetVar}_fileupload');
+									PrimeFaces.component.PhotoCam.bindCaptureButton('#{fieldInput.widgetVar}_photocam', '.#{fieldInput.widgetVar}_capture');
 								}
 							});
 						</script>
@@ -703,7 +702,7 @@
 							required="#{(not (!enabled)) and fieldInput.reasonForChangeRequired and reasonForChangeRequired and fieldInput.unsaved}"
 							requiredMessage="#{labels.audit_trail_reason_for_change_required_message}"
 							disabled="#{!enabled}" autoResize="false"
-							styleClass="ctsms-textarea ctsms-reasonforchange-textarea" autocomplete="off"
+							styleClass="ctsms-textarea ctsms-reasonforchange-textarea"
 							label="#{labels.audit_trail_reason_for_change}">
 							<p:ajax />
 						</p:inputTextarea>
@@ -721,121 +720,121 @@
 						<h:outputText styleClass="ctsms-toolbar-text"
 							value="#{fieldInput.created ? fieldInput.modifiedAnnotation : ''}" />
 					</p:toolbarGroup>
-					<p:separator />
+					<p:divider />
 					<p:toolbarGroup align="right">
 
 						<p:commandButton type="button" rendered="#{fieldInput.auditTrail}"
 							disabled="#{!audit_trail_enabled}" tabindex="-1"
 							title="#{labels.audit_trail_button_title}"
-							icon="ui-icon ui-icon-flag"
+							icon="pi pi-flag"
 							onclick="#{openAuditTrailRemoteCommand}" />
 
 						<p:commandButton type="button"
 							rendered="#{fieldInput.singleLineText and !fieldInput.jsValueExpressionEmpty}"
 							tabindex="-1"
 							title="#{labels.apply_calculated_value_button_title}"
-							icon="ui-icon ui-icon-arrowreturn-1-n"
+							icon="pi pi-undo"
 							onclick="FieldCalculation.singleLineTextApplyCalculatedValue('#{fieldInput.jsVariableName}',#{empty fieldInput.seriesIndex ? 'null' : fieldInput.seriesIndex},#{fieldInput.widgetVar},'#{namingContainer}:singleLineText#{index}','#{namingContainer}:row#{index}')" />
 						<p:commandButton type="button"
 							rendered="#{fieldInput.multiLineText and !fieldInput.jsValueExpressionEmpty}"
 							tabindex="-1"
 							title="#{labels.apply_calculated_value_button_title}"
-							icon="ui-icon ui-icon-arrowreturn-1-n"
+							icon="pi pi-undo"
 							onclick="FieldCalculation.multiLineTextApplyCalculatedValue('#{fieldInput.jsVariableName}',#{empty fieldInput.seriesIndex ? 'null' : fieldInput.seriesIndex},#{fieldInput.widgetVar},'#{namingContainer}:multiLineText#{index}','#{namingContainer}:row#{index}')" />
 						<p:commandButton type="button"
 							rendered="#{fieldInput.selectOneDropdown and !fieldInput.jsValueExpressionEmpty}"
 							tabindex="-1"
 							title="#{labels.apply_calculated_value_button_title}"
-							icon="ui-icon ui-icon-arrowreturn-1-n"
+							icon="pi pi-undo"
 							onclick="FieldCalculation.selectOneDropdownApplyCalculatedValue('#{fieldInput.jsVariableName}',#{empty fieldInput.seriesIndex ? 'null' : fieldInput.seriesIndex},#{fieldInput.widgetVar},'#{namingContainer}:selectOneMenu#{index}','#{namingContainer}:row#{index}')" />
 
 						<p:commandButton type="button"
 							rendered="#{fieldInput.selectOneRadio and !fieldInput.jsValueExpressionEmpty}"
 							tabindex="-1"
 							title="#{labels.apply_calculated_value_button_title}"
-							icon="ui-icon ui-icon-arrowreturn-1-n"
+							icon="pi pi-undo"
 							onclick="FieldCalculation.selectOneRadioApplyCalculatedValue('#{fieldInput.jsVariableName}',#{empty fieldInput.seriesIndex ? 'null' : fieldInput.seriesIndex},#{fieldInput.widgetVar},'#{namingContainer}:selectOneRadio#{index}','#{namingContainer}:row#{index}')" />
 
 						<p:commandButton type="button"
 							rendered="#{fieldInput.selectMany and !fieldInput.jsValueExpressionEmpty}"
 							tabindex="-1"
 							title="#{labels.apply_calculated_value_button_title}"
-							icon="ui-icon ui-icon-arrowreturn-1-n"
+							icon="pi pi-undo"
 							onclick="FieldCalculation.selectManyApplyCalculatedValue('#{fieldInput.jsVariableName}',#{empty fieldInput.seriesIndex ? 'null' : fieldInput.seriesIndex},#{fieldInput.widgetVar},'#{namingContainer}:selectMany#{index}','#{namingContainer}:row#{index}')" />
 						<p:commandButton type="button"
 							rendered="#{fieldInput.selectMatrix and !fieldInput.jsValueExpressionEmpty}"
 							tabindex="-1"
 							title="#{labels.apply_calculated_value_button_title}"
-							icon="ui-icon ui-icon-arrowreturn-1-n"
+							icon="pi pi-undo"
 							onclick="FieldCalculation.selectManyApplyCalculatedValue('#{fieldInput.jsVariableName}',#{empty fieldInput.seriesIndex ? 'null' : fieldInput.seriesIndex},#{fieldInput.widgetVar},'#{namingContainer}:selectMatrix#{index}','#{namingContainer}:row#{index}')" />
 						<p:commandButton type="button"
 							rendered="#{fieldInput.autocomplete and !fieldInput.jsValueExpressionEmpty}"
 							tabindex="-1"
 							title="#{labels.apply_calculated_value_button_title}"
-							icon="ui-icon ui-icon-arrowreturn-1-n"
+							icon="pi pi-undo"
 							onclick="FieldCalculation.autoCompleteApplyCalculatedValue('#{fieldInput.jsVariableName}',#{empty fieldInput.seriesIndex ? 'null' : fieldInput.seriesIndex},#{fieldInput.widgetVar},'#{namingContainer}:autocomplete#{index}','#{namingContainer}:row#{index}')" />
 						<p:commandButton type="button"
 							rendered="#{fieldInput.checkBox and !fieldInput.jsValueExpressionEmpty}"
 							tabindex="-1"
 							title="#{labels.apply_calculated_value_button_title}"
-							icon="ui-icon ui-icon-arrowreturn-1-n"
+							icon="pi pi-undo"
 							onclick="FieldCalculation.checkBoxApplyCalculatedValue('#{fieldInput.jsVariableName}',#{empty fieldInput.seriesIndex ? 'null' : fieldInput.seriesIndex},#{fieldInput.widgetVar},'#{namingContainer}:checkBox#{index}','#{namingContainer}:row#{index}')" />
 						<p:commandButton type="button"
 							rendered="#{fieldInput.integer and !fieldInput.jsValueExpressionEmpty}"
 							tabindex="-1"
 							title="#{labels.apply_calculated_value_button_title}"
-							icon="ui-icon ui-icon-arrowreturn-1-n"
+							icon="pi pi-undo"
 							onclick="FieldCalculation.integerApplyCalculatedValue('#{fieldInput.jsVariableName}',#{empty fieldInput.seriesIndex ? 'null' : fieldInput.seriesIndex},#{fieldInput.widgetVar},'#{namingContainer}:integer#{index}','#{namingContainer}:row#{index}')" />
 						<p:commandButton type="button"
-							rendered="#{fieldInput.float and !fieldInput.jsValueExpressionEmpty}"
+							rendered="#{fieldInput['float'] and !fieldInput.jsValueExpressionEmpty}"
 							tabindex="-1"
 							title="#{labels.apply_calculated_value_button_title}"
-							icon="ui-icon ui-icon-arrowreturn-1-n"
+							icon="pi pi-undo"
 							onclick="FieldCalculation.floatApplyCalculatedValue('#{fieldInput.jsVariableName}',#{empty fieldInput.seriesIndex ? 'null' : fieldInput.seriesIndex},#{fieldInput.widgetVar},'#{namingContainer}:float#{index}','#{namingContainer}:row#{index}')" />
 						<p:commandButton type="button"
 							rendered="#{fieldInput.date and !fieldInput.jsValueExpressionEmpty}"
 							tabindex="-1"
 							title="#{labels.apply_calculated_value_button_title}"
-							icon="ui-icon ui-icon-arrowreturn-1-n"
+							icon="pi pi-undo"
 							onclick="FieldCalculation.dateApplyCalculatedValue('#{fieldInput.jsVariableName}',#{empty fieldInput.seriesIndex ? 'null' : fieldInput.seriesIndex},#{fieldInput.widgetVar},'#{namingContainer}:date#{index}','#{namingContainer}:row#{index}')" />
 						<p:commandButton type="button"
 							rendered="#{fieldInput.timestamp and !fieldInput.jsValueExpressionEmpty}"
 							tabindex="-1"
 							title="#{labels.apply_calculated_value_button_title}"
-							icon="ui-icon ui-icon-arrowreturn-1-n"
+							icon="pi pi-undo"
 							onclick="FieldCalculation.timestampApplyCalculatedValue('#{fieldInput.jsVariableName}',#{empty fieldInput.seriesIndex ? 'null' : fieldInput.seriesIndex},#{fieldInput.widgetVar},'#{namingContainer}:timestamp#{index}','#{namingContainer}:row#{index}')" />
 
 						<p:commandButton type="button"
 							rendered="#{fieldInput.time and !fieldInput.jsValueExpressionEmpty}"
 							tabindex="-1"
 							title="#{labels.apply_calculated_value_button_title}"
-							icon="ui-icon ui-icon-arrowreturn-1-n"
+							icon="pi pi-undo"
 							onclick="FieldCalculation.timeApplyCalculatedValue('#{fieldInput.jsVariableName}',#{empty fieldInput.seriesIndex ? 'null' : fieldInput.seriesIndex},#{fieldInput.widgetVar},'#{namingContainer}:time#{index}','#{namingContainer}:row#{index}')" />
 
 						<p:commandButton type="button"
 							rendered="#{fieldInput.sketch and !fieldInput.jsValueExpressionEmpty}"
 							tabindex="-1"
 							title="#{labels.apply_calculated_value_button_title}"
-							icon="ui-icon ui-icon-arrowreturn-1-n"
+							icon="pi pi-undo"
 							onclick="FieldCalculation.sketchApplyCalculatedValue('#{fieldInput.jsVariableName}',#{empty fieldInput.seriesIndex ? 'null' : fieldInput.seriesIndex},#{fieldInput.widgetVar},'#{namingContainer}:sketchpad#{index}_input','#{namingContainer}:row#{index}')" />
 						<p:commandButton process="@this"
 							title="#{labels.reset_button_label}"
 							actionListener="#{fieldInput.reset}" tabindex="-1"
 							oncomplete="FieldCalculation.handleUpdateInputFieldVariables(xhr, status, args)"
-							icon="ui-icon ui-icon-close" ajax="true" disabled="false"
+							icon="pi pi-times" ajax="true" disabled="false"
 							update="row#{index}" />
 						<p:commandButton process="@this,row#{index}" id="check#{index}"
 							title="#{labels.test_dummy_input_button_label}"
 							actionListener="#{fieldInput.check}" tabindex="-1"
 							oncomplete="FieldCalculation.handleUpdateInputFieldVariables(xhr, status, args)"
-							icon="ui-icon ui-icon-help" rendered="#{fieldInput.dummy}"
+							icon="pi pi-question" rendered="#{fieldInput.dummy}"
 							ajax="true" disabled="false" update="row#{index},#{update}" />
 						<p:commandButton process="@this,row#{index}" id="update#{index}"
 							styleClass="ctsms-input-update-button"
 							title="#{labels.update_button_label}"
 							actionListener="#{fieldInput.forceUpdate}" tabindex="-1"
 							oncomplete="FieldCalculation.handleUpdateInputFieldVariables(xhr, status, args);#{updateOnComplete}"
-							icon="ui-icon ui-icon-disk" rendered="#{!fieldInput.dummy}"
+							icon="pi pi-save" rendered="#{!fieldInput.dummy}"
 							ajax="true" disabled="#{!editable or !fieldInput.editable}"
 							update="row#{index},#{update}" >
 							<f:param name="includeDisabled" value="true" />
@@ -844,7 +843,7 @@
 							title="#{labels.load_button_label}"
 							actionListener="#{fieldInput.load}" tabindex="-1"
 							oncomplete="FieldCalculation.handleUpdateInputFieldVariables(xhr, status, args)"
-							icon="ui-icon-refresh" ajax="true" disabled="#{fieldInput.dummy}"
+							icon="pi pi-refresh" ajax="true" disabled="#{fieldInput.dummy}"
 							update="row#{index}" />
 
 

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>procedures</title>
 </h:head>
@@ -123,7 +123,6 @@
 									maxResults="#{autoCompleteMaxResultsCoding}"
 									queryDelay="#{autoCompleteQueryDelayCoding}"
 									dropdown="#{autoCompleteDropdownCoding}"
-									global="#{autoCompleteGlobalCoding}"
 									scrollHeight="#{autoCompleteScrollHeightCoding}"
 									completeMethod="#{procedureBean.completeOpsCode}"
 									forceSelection="true" var="opsCode" itemValue="#{opsCode}"
@@ -189,17 +188,18 @@
 							<h:outputLabel for="start"
 								value="#{probandlabels.procedure_start_label}" />
 							<h:panelGroup>
-								<p:calendar id="start" value="#{procedureBean.in.start}"
+								<p:datePicker id="start" value="#{procedureBean.in.start}"
 									required="false" label="#{probandlabels.procedure_start}"
 									pattern="#{sessionScopeBean.inputDatePattern}"
 									yearRange="#{applicationScopeBean.calendarYearRange}"
-									showWeek="true" navigator="true"
+									showWeek="true" monthNavigator="true"
 									locale="#{sessionScopeBean.locale}"
-									styleClass="ctsms-calendar-date">
+									styleClass="ctsms-calendar-date"
+									yearNavigator="true">
 									<f:converter converterId="ctsms.Date" />
 									<f:attribute name="timeZone"
 										value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
-								</p:calendar>
+								</p:datePicker>
 								<p:tooltip rendered="#{enableTooltips}" for="start">
 									<h:outputText value="#{probandlabels.procedure_start_tooltip}"
 										escape="false" />
@@ -209,17 +209,18 @@
 							<h:outputLabel for="stop"
 								value="#{probandlabels.procedure_stop_label}" />
 							<h:panelGroup>
-								<p:calendar id="stop" value="#{procedureBean.in.stop}"
+								<p:datePicker id="stop" value="#{procedureBean.in.stop}"
 									required="false" label="#{probandlabels.procedure_stop}"
 									pattern="#{sessionScopeBean.inputDatePattern}"
 									yearRange="#{applicationScopeBean.calendarYearRange}"
-									showWeek="true" navigator="true"
+									showWeek="true" monthNavigator="true"
 									locale="#{sessionScopeBean.locale}"
-									styleClass="ctsms-calendar-date">
+									styleClass="ctsms-calendar-date"
+									yearNavigator="true">
 									<f:converter converterId="ctsms.Date" />
 									<f:attribute name="timeZone"
 										value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
-								</p:calendar>
+								</p:datePicker>
 								<p:tooltip rendered="#{enableTooltips}" for="stop">
 									<h:outputText value="#{probandlabels.procedure_stop_tooltip}"
 										escape="false" />
@@ -253,44 +254,44 @@
 								<h:outputText styleClass="ctsms-toolbar-text"
 									value="#{procedureBean.created ? procedureBean.modifiedAnnotation : ''}" />
 							</p:toolbarGroup>
-							<p:separator />
+							<p:divider />
 							<p:toolbarGroup align="right">
 								<p:commandButton process="@this"
 									value="#{labels.reset_button_label}"
 									actionListener="#{procedureBean.reset}"
 									oncomplete="handleUpdateProbandTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-close" ajax="true" disabled="false"
+									icon="pi pi-times" ajax="true" disabled="false"
 									update="procedure_list,procedure_input" />
 								<p:commandButton process="@this,procedure_input" id="add"
 									value="#{labels.add_button_label}"
 									actionListener="#{procedureBean.add}"
 									oncomplete="handleUpdateProbandTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-plusthick" ajax="true"
+									icon="pi pi-plus" ajax="true"
 									disabled="#{!procedureBean.createable}"
 									update="procedure_list,procedure_input" />
 								<p:commandButton process="@this,procedure_input" id="update"
 									value="#{labels.update_button_label}"
 									actionListener="#{procedureBean.update}"
 									oncomplete="handleUpdateProbandTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-disk" ajax="true"
+									icon="pi pi-save" ajax="true"
 									disabled="#{!procedureBean.editable}"
 									update="procedure_list,procedure_input" />
 								<p:commandButton process="@this"
 									value="#{labels.delete_button_label}"
 									actionListener="#{procedureBean.delete}"
 									oncomplete="handleUpdateProbandTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-trash" ajax="true"
+									icon="pi pi-trash" ajax="true"
 									disabled="#{!procedureBean.removable}"
 									update="procedure_list,procedure_input" />
 								<p:commandButton process="@this"
 									value="#{labels.load_button_label}"
 									actionListener="#{procedureBean.load}"
 									oncomplete="handleUpdateProbandTabTitles(xhr, status, args)"
-									icon="ui-icon-refresh" ajax="true"
+									icon="pi pi-refresh" ajax="true"
 									disabled="#{!procedureBean.created}"
 									update="procedure_list,procedure_input" />
 							</p:toolbarGroup>
-							<p:separator />
+							<p:divider />
 							<p:toolbarGroup align="right">
 								<ui:include src="../shared/toolbarAjaxStatus.xhtml" />
 							</p:toolbarGroup>

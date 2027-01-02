@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html
 	xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>maintenanceitem datatable columns</title>
 </h:head>
@@ -34,8 +34,8 @@
 		</p:column>
 		<p:column
 			sortBy="#{maintenanceItem.vo.inventory.category}"
-			filterBy="#{maintenanceItem.vo.inventory.category.id}"
-			filterOptions="#{sessionScopeBean.filterInventoryCategories}">
+			filterBy="#{maintenanceItem.vo.inventory.category.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterInventoryCategories}" /></p:selectOneMenu></f:facet>
 			<f:facet name="header">
 				<h:outputText value="#{inventorylabels.inventorymaintenance_list_inventory_category_column}" />
 			</f:facet>
@@ -53,8 +53,8 @@
 		</p:column>
 		<p:column
 			sortBy="#{maintenanceItem.vo.type}"
-			filterBy="#{maintenanceItem.vo.type.id}"
-			filterOptions="#{sessionScopeBean.filterMaintenanceTypes}">
+			filterBy="#{maintenanceItem.vo.type.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterMaintenanceTypes}" /></p:selectOneMenu></f:facet>
 			<f:facet name="header">
 				<h:outputText value="#{inventorylabels.inventorymaintenance_list_maintenance_type_column}" />
 			</f:facet>
@@ -70,8 +70,8 @@
 		</p:column>
 		<p:column
 			sortBy="#{maintenanceItem.vo.recurrencePeriod}"
-			filterBy="#{maintenanceItem.vo.recurrencePeriod}"
-			filterOptions="#{sessionScopeBean.filterVariablePeriods}">
+			filterBy="#{maintenanceItem.vo.recurrencePeriod}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterVariablePeriods}" /></p:selectOneMenu></f:facet>
 			<f:facet name="header">
 				<h:outputText value="#{inventorylabels.inventorymaintenance_list_recurrence_period_column}" />
 			</f:facet>

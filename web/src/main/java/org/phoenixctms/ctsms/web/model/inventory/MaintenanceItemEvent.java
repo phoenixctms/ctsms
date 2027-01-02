@@ -63,8 +63,8 @@ public class MaintenanceItemEvent extends ScheduleEventBase<MaintenanceScheduleI
 	}
 
 	@Override
-	public Date getEndDate() {
-		return getStartDate();
+	protected Date getStop() {
+		return getStart();
 	}
 
 	public MaintenanceScheduleItemOutVO getOut() {
@@ -72,7 +72,7 @@ public class MaintenanceItemEvent extends ScheduleEventBase<MaintenanceScheduleI
 	}
 
 	@Override
-	public Date getStartDate() {
+	protected Date getStart() {
 		return DateUtil.sanitizeScheduleDate(true, date == null ? in.getDate() : date);
 	}
 

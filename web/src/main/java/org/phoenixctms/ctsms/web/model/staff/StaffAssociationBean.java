@@ -3,10 +3,10 @@ package org.phoenixctms.ctsms.web.model.staff;
 import java.util.ArrayList;
 import java.util.Date;
 
-import javax.annotation.PostConstruct;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
-import javax.faces.model.SelectItem;
+import jakarta.annotation.PostConstruct;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.ViewScoped;
+import jakarta.faces.model.SelectItem;
 
 import org.phoenixctms.ctsms.web.component.datatable.DataTable;
 import org.phoenixctms.ctsms.web.model.ManagedBeanBase;
@@ -14,7 +14,7 @@ import org.phoenixctms.ctsms.web.model.ShiftDurationSummaryModel;
 import org.phoenixctms.ctsms.web.model.ShiftDurationSummaryModel.ShiftDurationSummaryType;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 
-@ManagedBean
+@Named
 @ViewScoped
 public class StaffAssociationBean extends ManagedBeanBase {
 

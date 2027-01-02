@@ -13,8 +13,8 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 
-import javax.faces.event.ActionEvent;
-import javax.faces.model.SelectItem;
+import jakarta.faces.event.ActionEvent;
+import jakarta.faces.model.SelectItem;
 
 import org.phoenixctms.ctsms.enumeration.Color;
 import org.phoenixctms.ctsms.enumeration.FileModule;
@@ -44,14 +44,14 @@ import org.phoenixctms.ctsms.web.util.SettingCodes;
 import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.context.RequestContext;
+import org.primefaces.PrimeFaces;
 import org.primefaces.event.CaptureEvent;
 import org.primefaces.event.FileUploadEvent;
-import org.primefaces.json.JSONArray;
-import org.primefaces.json.JSONException;
+import org.primefaces.shaded.json.JSONArray;
+import org.primefaces.shaded.json.JSONException;
 import org.primefaces.model.DefaultStreamedContent;
 import org.primefaces.model.StreamedContent;
-import org.primefaces.model.UploadedFile;
+import org.primefaces.model.file.UploadedFile;
 
 public abstract class InputModel extends InputFieldOutVOConfigBase {
 
@@ -107,9 +107,9 @@ public abstract class InputModel extends InputFieldOutVOConfigBase {
 	}
 
 	protected void appendRequestContextCallbackArgs(Object out) {
-		RequestContext requestContext = RequestContext.getCurrentInstance();
+		PrimeFaces requestContext = PrimeFaces.current();
 		if (requestContext != null) {
-			requestContext.addCallbackParam(JSValues.AJAX_INPUT_FIELD_VARIABLE_VALUES_BASE64.toString(),
+			requestContext.ajax().addCallbackParam(JSValues.AJAX_INPUT_FIELD_VARIABLE_VALUES_BASE64.toString(),
 					JsUtil.encodeBase64(JsUtil.inputFieldVariableValueToJson(out), false));
 		}
 	}
@@ -355,11 +355,11 @@ public abstract class InputModel extends InputFieldOutVOConfigBase {
 	public StreamedContent getFileStreamedContent() throws Exception {
 		FileContentInVO fileValue = getFileValue();
 		if (fileValue != null) {
-			return new DefaultStreamedContent(new ByteArrayInputStream(fileValue.getDatas()), fileValue.getMimeType(), fileValue.getFileName());
+			return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(fileValue.getDatas())).contentType(fileValue.getMimeType()).name(fileValue.getFileName()).build();
 		} else if (getFileValueId() != null) {
 			FileContentOutVO content = loadFileValueContent();
 			if (content != null) {
-				return new DefaultStreamedContent(new ByteArrayInputStream(content.getDatas()), content.getContentType().getMimeType(), content.getFileName());
+				return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(content.getDatas())).contentType(content.getContentType().getMimeType()).name(content.getFileName()).build();
 			}
 		}
 		return null;
@@ -379,7 +379,7 @@ public abstract class InputModel extends InputFieldOutVOConfigBase {
 					CommonUtil.humanReadableByteCount(uploadSizeLimit, WebUtil.getDecimalSeparator())));
 			return;
 		}
-		setFileValue(new FileContentInVO(uploadedFile.getFileName(), uploadedFile.getContentType(), uploadedFile.getContents()));
+		setFileValue(new FileContentInVO(uploadedFile.getFileName(), uploadedFile.getContentType(), uploadedFile.getContent()));
 		setErrorMessage(null);
 		executeFileOnChange();
 	}
@@ -399,7 +399,7 @@ public abstract class InputModel extends InputFieldOutVOConfigBase {
 
 	private void executeFileOnChange() {
 		if (isJsVariable()) {
-			RequestContext requestContext = RequestContext.getCurrentInstance();
+			PrimeFaces requestContext = PrimeFaces.current();
 			if (requestContext != null) {
 				StringBuilder sb = new StringBuilder("FieldCalculation.fileOnChange('");
 				sb.append(getJsVariableName());
@@ -408,7 +408,7 @@ public abstract class InputModel extends InputFieldOutVOConfigBase {
 				sb.append(',');
 				sb.append(getFileJsonValue());
 				sb.append(");");
-				requestContext.execute(sb.toString());
+				requestContext.executeScript(sb.toString());
 			}
 		}
 	}

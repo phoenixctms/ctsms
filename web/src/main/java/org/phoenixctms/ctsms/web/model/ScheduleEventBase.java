@@ -1,9 +1,12 @@
 package org.phoenixctms.ctsms.web.model;
 
+import java.time.LocalDateTime;
 import java.util.Date;
+import java.util.Map;
 
 import org.phoenixctms.ctsms.web.util.DateUtil;
 import org.phoenixctms.ctsms.web.util.WebUtil.ColorOpacity;
+import org.primefaces.model.ScheduleDisplayMode;
 import org.primefaces.model.ScheduleEvent;
 
 public abstract class ScheduleEventBase<IN> implements ScheduleEvent {
@@ -60,6 +63,99 @@ public abstract class ScheduleEventBase<IN> implements ScheduleEvent {
 	@Override
 	public String getId() {
 		return this.id;
+	}
+
+	protected abstract Date getStart();
+
+	protected abstract Date getStop();
+
+	@Override
+	public final LocalDateTime getStartDate() {
+		return DateUtil.toScheduleDate(getStart());
+	}
+
+	/**
+	 * The calendar takes the end of an all day event as the first day after it, getStop() is its last day.
+	 */
+	@Override
+	public final LocalDateTime getEndDate() {
+		LocalDateTime end = DateUtil.toScheduleDate(getStop());
+		return end != null && isAllDay() ? end.plusDays(1) : end;
+	}
+
+	/**
+	 * The dates come from the value object. When an event is moved or resized, the bean shifts them.
+	 */
+	@Override
+	public void setStartDate(LocalDateTime start) {
+	}
+
+	@Override
+	public void setEndDate(LocalDateTime end) {
+	}
+
+	@Override
+	public void setAllDay(boolean allDay) {
+	}
+
+	/**
+	 * Whether the user can move and resize the event.
+	 */
+	public abstract boolean isEditable();
+
+	@Override
+	public Boolean isDraggable() {
+		return isEditable();
+	}
+
+	@Override
+	public Boolean isResizable() {
+		return isEditable();
+	}
+
+	@Override
+	public boolean isOverlapAllowed() {
+		return true;
+	}
+
+	@Override
+	public String getGroupId() {
+		return null;
+	}
+
+	@Override
+	public ScheduleDisplayMode getDisplay() {
+		return null;
+	}
+
+	@Override
+	public String getBackgroundColor() {
+		return null;
+	}
+
+	@Override
+	public String getBorderColor() {
+		return null;
+	}
+
+	@Override
+	public String getTextColor() {
+		return null;
+	}
+
+	@Override
+	public String getDescription() {
+		return null;
+	}
+
+	@Override
+	public String getUrl() {
+		return null;
+	}
+
+	@Override
+	public Map<String, Object> getDynamicProperties() {
+		return null;
 	}
 
 	protected final Date getOpenStartDate(Date start) {

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>mass mail recipient datatable columns</title>
 </h:head>
@@ -18,8 +18,8 @@
 				value="#{applicationScopeBean.byteCountToString(massMailRecipient.vo.mimeMessageSize)}" />
 		</p:column>
 		<p:column filterBy="#{massMailRecipient.vo.sent}"
-			filterOptions="#{sessionScopeBean.filterBooleans}"
 			sortBy="#{massMailRecipient.vo.sent}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 			<f:facet name="header">
 				<h:outputText
 					value="#{massmaillabels.mass_mail_recipient_mass_mail_recipient_list_sent_column}" />
@@ -35,7 +35,7 @@
 					value="#{massmaillabels.mass_mail_recipient_mass_mail_recipient_list_error_message_column}" />
 			</f:facet>
 			<h:outputText
-				styleClass="#{massMailRecipient.vo.sent ? 'ui-state-disabled' : ''}"
+				styleClass="#{massMailRecipient.vo.sent ? 'p-state-disabled' : ''}"
 				value="#{applicationScopeBean.clipStringTrailing(massMailRecipient.vo.errorMessage,48)}" />
 		</p:column>
 		<p:column sortBy="#{massMailRecipient.vo.token}"

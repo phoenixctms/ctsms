@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>probands to be autodeleted</title>
 </h:head>
@@ -92,7 +92,7 @@
 									<p:commandButton process="@this"
 										actionListener="#{autoDeletionProbandOverviewBean.load}"
 										title="#{labels.update_datatable_button_title}"
-										icon="ui-icon-refresh" styleClass="ctsms-list-header-button"
+										icon="pi pi-refresh" styleClass="ctsms-list-header-button"
 										ajax="true"
 										update=":autodeletionprobandoverview_form:autodeletionproband_list" />
 								</h:panelGrid>
@@ -125,8 +125,8 @@
 								<h:outputText value="#{proband.vo.department.name}" />
 							</p:column>
 							<p:column sortBy="#{proband.vo.category}"
-								filterBy="#{proband.vo.category.id}"
-								filterOptions="#{sessionScopeBean.filterProbandCategories}">
+								filterBy="#{proband.vo.category.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterProbandCategories}" /></p:selectOneMenu></f:facet>
 								<f:facet name="header">
 									<h:outputText
 										value="#{probandlabels.auto_deletion_proband_overview_autodeletionproband_list_proband_category_column}" />
@@ -159,8 +159,8 @@
 									value="#{autoDeletionProbandOverviewBean.getProbandDueInString(proband.vo)}" />
 							</p:column>
 							<p:column sortBy="#{proband.vo.category.delete}"
-								filterBy="#{proband.vo.category.delete}"
-								filterOptions="#{sessionScopeBean.filterBooleans}">
+								filterBy="#{proband.vo.category.delete}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 								<f:facet name="header">
 									<h:outputText
 										value="#{probandlabels.auto_deletion_proband_overview_autodeletionproband_list_delete_column}" />
@@ -172,8 +172,8 @@
 							</p:column>
 							<p:column style="width:0px;"
 								sortBy="#{proband.vo.privacyConsentStatus}"
-								filterBy="#{proband.vo.privacyConsentStatus.id}"
-								filterOptions="#{autoDeletionProbandOverviewBean.filterPrivacyConsentStatusTypes}">
+								filterBy="#{proband.vo.privacyConsentStatus.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{autoDeletionProbandOverviewBean.filterPrivacyConsentStatusTypes}" /></p:selectOneMenu></f:facet>
 								<f:facet name="header">
 									<h:outputText
 										value="#{probandlabels.auto_deletion_proband_overview_autodeletionproband_list_current_privacy_consent_status_column}" />
@@ -209,18 +209,18 @@
 								<p:commandButton process="@this"
 									title="#{proband.vo.category.delete ? probandlabels.reset_auto_delete_proband_delete_deadline_button_label : probandlabels.reset_auto_delete_proband_due_deadline_button_label}"
 									actionListener="#{autoDeletionProbandOverviewBean.resetAutoDeleteDeadline(proband.vo)}"
-									icon="ui-icon ui-icon-clock" ajax="true"
+									icon="pi pi-clock" ajax="true"
 									disabled="#{proband.vo.category.locked}"
 									update=":autodeletionprobandoverview_form:autodeletionproband_list_wrapper,:autodeletionprobandoverview_form:messages" />
 								<p:commandButton immediate="true" ajax="false"
 									title="#{probandlabels.open_proband_letters_button_label}"
-									icon="ui-icon ui-icon-pdf">
+									icon="pi pi-file-pdf">
 									<p:fileDownload
 										value="#{autoDeletionProbandOverviewBean.getProbandLettersPdfStreamedContent(proband.vo.id)}" />
 								</p:commandButton>
 								<p:commandButton type="button"
 									title="#{labels.open_proband_button_label}"
-									icon="ui-icon ui-icon-extlink"
+									icon="pi pi-external-link"
 									onclick="openProband(#{proband.vo.id})" />
 							</p:column>
 						</p:dataTable>

@@ -1,7 +1,7 @@
 package org.phoenixctms.ctsms.web;
 
-import javax.servlet.http.HttpSessionEvent;
-import javax.servlet.http.HttpSessionListener;
+import jakarta.servlet.http.HttpSessionEvent;
+import jakarta.servlet.http.HttpSessionListener;
 
 import org.phoenixctms.ctsms.web.model.ApplicationScopeBean;
 import org.phoenixctms.ctsms.web.util.WebUtil;

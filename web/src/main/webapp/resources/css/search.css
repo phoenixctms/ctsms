@@ -68,7 +68,7 @@ table.ctsms-criterion-position tr:nth-child(2) {
 	text-align: right;
 }
 
-/* td .ui-selectonemenu is display:block, and a hidden tab measures these menus at 0.
+/* td .p-selectonemenu is display:block, and a hidden tab measures these menus at 0.
    An inline width from that measurement then beats the class width when the tab is shown again.
    Tie and operator keep their original fixed widths. The property dropdown stays between a
    minimum and a maximum: long names stay readable, and the row does not grow without limit. */
@@ -99,7 +99,7 @@ table.ctsms-criterion-position tr:nth-child(2) {
 }
 
 /* the closed label is the textbox; 100% fills the menu up to the arrow */
-.ctsms-criterion-row-drag .ui-selectonemenu-label {
+.ctsms-criterion-row-drag .p-selectonemenu-label {
 	display: block !important;
 	width: 100% !important;
 	box-sizing: border-box;
@@ -111,13 +111,13 @@ table.ctsms-criterion-position tr:nth-child(2) {
 
 /* The outer menu is at least the minimum. This label has to grow into that width;
    width:auto alone stays on the text and leaves a gap before the arrow. */
-.ctsms-criterion-property .ui-selectonemenu-label {
+.ctsms-criterion-property .p-selectonemenu-label {
 	flex: 1 1 auto;
 	width: auto !important;
 	max-width: 100%;
 }
 
-.ctsms-criterion-property .ui-selectonemenu-trigger {
+.ctsms-criterion-property .p-selectonemenu-trigger {
 	flex: 0 0 auto;
 }
 
@@ -129,7 +129,7 @@ table.ctsms-criterion-position tr:nth-child(2) {
 	box-sizing: border-box;
 }
 
-.ctsms-criterion-property-panel .ui-selectonemenu-item {
+.ctsms-criterion-property-panel .p-selectonemenu-item {
 	white-space: nowrap;
 }
 
@@ -181,7 +181,7 @@ table.ctsms-criterion-position tr:nth-child(2) {
 }
 
 /* icon buttons are the table's most compressible cells once a hidden tab is shown again */
-.ctsms-criterion-row-drag > tbody > tr > td > .ui-button {
+.ctsms-criterion-row-drag > tbody > tr > td > .p-button {
 	min-width: 2.2em;
 	box-sizing: border-box;
 }
@@ -236,20 +236,20 @@ table.ctsms-criterion-position tr:nth-child(2) {
 	vertical-align: middle;
 }
 
-.ctsms-query-text-format-column .ui-selectonemenu {
+.ctsms-query-text-format-column .p-selectonemenu {
 	display: inline-block;
 	width: 12em !important;
 	vertical-align: middle;
 	text-align: left;
 }
 
-.ctsms-query-text-format-column .ui-selectonemenu-label {
+.ctsms-query-text-format-column .p-selectonemenu-label {
 	width: 100% !important;
 	box-sizing: border-box;
 	padding-right: 1.6em;
 }
 
-.ctsms-query-text-format-column .ui-button {
+.ctsms-query-text-format-column .p-button {
 	margin-left: 4px;
 	vertical-align: middle;
 }
@@ -279,7 +279,7 @@ table.ctsms-criterion-position tr:nth-child(2) {
 	display: none;
 }
 
-/* border and background come from the theme (ui-widget-content), the editor itself has no background */
+/* border and background come from the theme (p-component-content), the editor itself has no background */
 .ctsms-query-text-editor-frame {
 	margin-top: 4px;
 }
@@ -294,7 +294,7 @@ table.ctsms-criterion-position tr:nth-child(2) {
 	height: 100% !important;
 }
 
-/* border and colours from the theme (ui-widget-content, ui-widget-header) */
+/* border and colours from the theme (p-component-content, p-component-header) */
 .ctsms-query-text-progress {
 	margin-top: 4px;
 }
@@ -415,7 +415,7 @@ table.ctsms-criterion-position tr:nth-child(2) {
 }
 
 /* the result of the whole query, whose set expression can be long */
-.ctsms-intermediatesets-steps-table .ui-datatable-footer {
+.ctsms-intermediatesets-steps-table .p-datatable-footer {
 	text-align: left;
 	white-space: normal;
 	overflow-wrap: anywhere;

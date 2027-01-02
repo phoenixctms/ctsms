@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>trial team members</title>
 </h:head>
@@ -52,7 +52,7 @@
 							</h:panelGroup>
 							<p:commandButton type="button"
 								title="#{labels.open_table_columns_dialog_button_label}"
-								icon="ui-icon ui-icon-wrench"
+								icon="pi pi-wrench"
 								styleClass="ctsms-list-header-button"
 								onclick="teamMemberTableColumnsDialog.show()" />
 						</h:panelGrid>
@@ -112,13 +112,13 @@
 					<p:column style="width:64px;white-space:nowrap;">
 						<p:commandButton immediate="true" ajax="false"
 							title="#{triallabels.open_trial_training_record_button_label}"
-							icon="ui-icon ui-icon-pdf">
+							icon="pi pi-file-pdf">
 							<p:fileDownload
 								value="#{teamMemberBean.getTrialTrainingRecordPdfStreamedContent(teamMember.vo,true)}" />
 						</p:commandButton>
 						<p:commandButton type="button"
 							title="#{labels.open_staff_button_label}"
-							icon="ui-icon ui-icon-extlink"
+							icon="pi pi-external-link"
 							onclick="openStaff(#{teamMember.vo.staff.id})" />						
 					</p:column>
 					<p:rowExpansion>
@@ -162,10 +162,10 @@
 						styleClass="ctsms-sidepanel ctsms-panel-maxheight">
 						<f:facet name="header">
 							<h:panelGroup>
-								<a href="#" class="ui-panel-titlebar-icon ui-corner-all ui-state-default ctsms-sidepanel-toggler"
+								<a href="#" class="p-panel-titlebar-icon p-corner-all p-state-default ctsms-sidepanel-toggler"
 									title="#{labels.bulk_creation_label}"><span
-									class="ui-icon ui-icon-triangle-1-w ctsms-sidepanel-collapse-icon">&#160;</span><span
-									class="ui-icon ui-icon-triangle-1-e ctsms-sidepanel-expand-icon">&#160;</span></a>
+									class="pi pi-caret-left ctsms-sidepanel-collapse-icon">&#160;</span><span
+									class="pi pi-caret-right ctsms-sidepanel-expand-icon">&#160;</span></a>
 								<h:outputText value="#{labels.bulk_creation_label}" />
 							</h:panelGroup>
 						</f:facet>
@@ -177,19 +177,19 @@
 								<h:outputText
 									value="#{teamMemberBean.staffMultiPicker.count} #{triallabels.teammembers_picked_label}" />
 								<p:commandButton title="#{labels.multipick_staff_button_label}"
-									icon="ui-icon ui-icon-cart" type="button"
+									icon="pi pi-shopping-cart" type="button"
 									onclick="openStaffMultiPicker(':tabView:teammember_form:lastPickedStaffIds','addStaffIDs')" />
 								<p:commandButton process="@this"
 									title="#{labels.multipick_clear_all_button_label}"
 									actionListener="#{teamMemberBean.staffMultiPicker.clear}"
-									icon="ui-icon ui-icon-close" ajax="true"
+									icon="pi pi-times" ajax="true"
 									disabled="#{!teamMemberBean.staffMultiPicker.isEnabled}"
 									update="team_member_bulkadd" />
 								<h:inputHidden id="lastPickedStaffIds" required="false"
 									value="#{teamMemberBean.staffMultiPicker.ids}">
 								</h:inputHidden>
 							</h:panelGrid>
-							<p:dataList type="#{multiPickerDataListsType}"
+							<p:dataView
 								rows="#{multiPickerDataListsRows}"
 								paginator="#{multiPickerDataListsPaginator}"
 								paginatorTemplate="#{multiPickerDataListsPaginatorTemplate}"
@@ -199,39 +199,40 @@
 								paginatorAlwaysVisible="#{multiPickerDataListsPaginatorAlwaysVisible}"
 								id="staff_selection" var="staff"
 								styleClass="ctsms-teammember-staffpicker-list"
-								value="#{teamMemberBean.staffMultiPicker.selection}">
-								<f:facet name="description">
+								value="#{teamMemberBean.staffMultiPicker.selection}"
+								layout="list"><p:dataViewListItem>
+								<h:panelGroup layout="block" styleClass="ctsms-datalist-description">
 									<h:outputText value="" />
-								</f:facet>
-								<p:column>
+								</h:panelGroup>
+								<h:panelGroup styleClass="ctsms-datalist-column">
 									<h:outputText value="#{staff.rowPosition}." />
-								</p:column>
-								<p:column>
+								</h:panelGroup>
+								<h:panelGroup styleClass="ctsms-datalist-column">
 									<h:outputText value=" " />
-								</p:column>
-								<p:column style="width:32px;">
+								</h:panelGroup>
+								<h:panelGroup styleClass="ctsms-datalist-column" style="width:32px;">
 									<p:commandButton type="button"
 										title="#{labels.open_staff_button_label}"
-										icon="ui-icon ui-icon-extlink"
+										icon="pi pi-external-link"
 										onclick="openStaff(#{staff.vo.id})" />
-								</p:column>
-								<p:column style="width:32px;">
+								</h:panelGroup>
+								<h:panelGroup styleClass="ctsms-datalist-column" style="width:32px;">
 									<p:commandButton process="@this"
 										title="#{labels.multipick_clear_button_label}"
 										actionListener="#{teamMemberBean.staffMultiPicker.removeId(staff.vo.id)}"
-										icon="ui-icon ui-icon-close"
+										icon="pi pi-times"
 										update=":tabView:teammember_form:team_member_bulkadd" />
-								</p:column>
-								<p:column>
+								</h:panelGroup>
+								<h:panelGroup styleClass="ctsms-datalist-column">
 									<h:outputText value=" " />
-								</p:column>
-								<p:column>
+								</h:panelGroup>
+								<h:panelGroup styleClass="ctsms-datalist-column">
 									<h:outputText
 									    styleClass="#{staff.vo.deferredDelete ? 'ctsms-strikethrough' : ''}"
 										value="#{applicationScopeBean.escapeHtml(staff.vo.name)}"
 										escape="false" />
-								</p:column>
-							</p:dataList>
+								</h:panelGroup>
+							</p:dataViewListItem></p:dataView>
 							<h:panelGrid columns="3" cellpadding="2"
 								columnClasses="ctsms-label-for-column,ctsms-input-column,ctsms-message-for-column">
 								<h:outputLabel for="bulkAddTeamMemberRole"
@@ -397,7 +398,7 @@
 										id="bulkAdd" value="#{labels.add_button_label}"
 										actionListener="#{teamMemberBean.addBulk}"
 										oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
-										icon="ui-icon ui-icon-plusthick" ajax="true"
+										icon="pi pi-plus" ajax="true"
 										disabled="#{!teamMemberBean.staffBulkCreateable}"
 										update="team_member_list,team_member_bulkadd" />
 								</p:toolbarGroup>
@@ -446,20 +447,20 @@
 										<p:commandButton id="teamMemberStaffName"
 											value="#{applicationScopeBean.clipStringPicker(teamMemberBean.staffName)}"
 											title="#{triallabels.team_member_staff_tooltip}#{labels.open_staff_button_label}"
-											styleClass="ctsms-picker" icon="ui-icon ui-icon-extlink"
+											styleClass="ctsms-picker" icon="pi pi-external-link"
 											type="button"
 											onclick="openPickedStaff(':tabView:teammember_form:teamMemberStaff')" />
 									</h:panelGroup>
 									<p:commandButton
 										title="#{labels.pick_active_identity_staff_button_label}"
-										icon="ui-icon ui-icon-person" type="button"
+										icon="pi pi-user" type="button"
 										disabled="#{!sessionScopeBean.hasUserIdentity}"
 										onclick="setIDAjax(':tabView:teammember_form:teamMemberStaff',#{sessionScopeBean.hasUserIdentity ? sessionScopeBean.userIdentity.id : 'null'},':tabView:teammember_form:teamMemberStaffName','#{sessionScopeBean.userIdentityName}')" />
 									<p:commandButton title="#{labels.pick_staff_button_label}"
-										icon="ui-icon ui-icon-search" type="button"
+										icon="pi pi-search" type="button"
 										onclick="openStaffPickerAjax(':tabView:teammember_form:teamMemberStaff',':tabView:teammember_form:teamMemberStaffName')" />
 									<p:commandButton title="#{labels.clear_staff_button_label}"
-										icon="ui-icon ui-icon-close" type="button"
+										icon="pi pi-times" type="button"
 										onclick="clearIDAjax(':tabView:teammember_form:teamMemberStaff',':tabView:teammember_form:teamMemberStaffName','#{applicationScopeBean.noStaffPickedMessage}')" />
 								</h:panelGrid>
 								<p:message for="teamMemberStaff" />
@@ -693,45 +694,45 @@
 									<h:outputText styleClass="ctsms-toolbar-text"
 										value="#{teamMemberBean.created ? teamMemberBean.modifiedAnnotation : ''}" />
 								</p:toolbarGroup>
-								<p:separator />
+								<p:divider />
 								<p:toolbarGroup align="right">
 									<p:commandButton process="@this"
 										value="#{labels.reset_button_label}"
 										actionListener="#{teamMemberBean.reset}"
 										oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
-										icon="ui-icon ui-icon-close" ajax="true" disabled="false"
+										icon="pi pi-times" ajax="true" disabled="false"
 										update="team_member_list,team_member_input" />
 									<p:commandButton process="@this,team_member_input" id="add"
 										value="#{labels.add_button_label}"
 										actionListener="#{teamMemberBean.add}"
 										oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
-										icon="ui-icon ui-icon-plusthick" ajax="true"
+										icon="pi pi-plus" ajax="true"
 										disabled="#{!teamMemberBean.createable}"
 										update="team_member_list,team_member_input" />
 									<p:commandButton process="@this,team_member_input" id="update"
 										value="#{labels.update_button_label}"
 										actionListener="#{teamMemberBean.update}"
 										oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
-										icon="ui-icon ui-icon-disk" ajax="true"
+										icon="pi pi-save" ajax="true"
 										disabled="#{!teamMemberBean.editable}"
 										update="team_member_list,team_member_input" />
 									<p:commandButton process="@this"
 										value="#{labels.delete_button_label}"
 										actionListener="#{teamMemberBean.delete}"
 										oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
-										icon="ui-icon ui-icon-trash" ajax="true"
+										icon="pi pi-trash" ajax="true"
 										disabled="#{!teamMemberBean.removable}"
 										update="team_member_list,team_member_input" />
 									<p:commandButton process="@this"
 										value="#{labels.load_button_label}"
 										actionListener="#{teamMemberBean.load}"
 										oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
-										icon="ui-icon-refresh" ajax="true"
+										icon="pi pi-refresh" ajax="true"
 										disabled="#{!teamMemberBean.created}"
 										update="team_member_list,team_member_input" />
 									<p:splitButton immediate="true" ajax="false"
 										value="#{triallabels.export_team_members_button_label}"
-										icon="ui-icon ui-icon-xls">
+										icon="pi pi-file-excel">
 										<p:fileDownload
 											value="#{teamMemberBean.teamMembersExcelStreamedContent}" />
 										<p:menuitem immediate="true" ajax="false"
@@ -742,7 +743,7 @@
 										</p:menuitem>
 									</p:splitButton>
 								</p:toolbarGroup>
-								<p:separator />
+								<p:divider />
 								<p:toolbarGroup align="right">
 									<ui:include src="../shared/toolbarAjaxStatus.xhtml" />
 								</p:toolbarGroup>

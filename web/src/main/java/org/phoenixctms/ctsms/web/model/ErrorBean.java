@@ -2,11 +2,11 @@ package org.phoenixctms.ctsms.web.model;
 
 import java.util.Map;
 
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.RequestScoped;
-import javax.faces.context.FacesContext;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.RequestScoped;
+import jakarta.faces.context.FacesContext;
 
-@ManagedBean
+@Named
 @RequestScoped
 public class ErrorBean {
 
@@ -18,7 +18,7 @@ public class ErrorBean {
 		FacesContext context = FacesContext.getCurrentInstance();
 		Map requestMap = context.getExternalContext().getRequestMap();
 		// Fetch the exception
-		Throwable ex = (Throwable) requestMap.get("javax.servlet.error.exception");
+		Throwable ex = (Throwable) requestMap.get("jakarta.servlet.error.exception");
 		return ex != null ? ex.getLocalizedMessage() : "";
 	}
 }

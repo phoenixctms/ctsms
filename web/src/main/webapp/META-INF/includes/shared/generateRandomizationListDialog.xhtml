@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html
 	xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>generate randomization list dialog</title>
 </h:head>
@@ -101,7 +101,7 @@
 							process="@this"
 							value="#{labels.reset_button_label}"
 							actionListener="#{generateRandomizationListBean.clearGenerateRandomizationList}"
-							icon="ui-icon ui-icon-close"
+							icon="pi pi-times"
 							ajax="true"
 							disabled="false"
 							update="generate_randomization_list_input" />					
@@ -110,17 +110,17 @@
 							id="updateRandomizationList"
 							value="#{triallabels.generate_randomization_list_button_label}"
 							actionListener="#{generateRandomizationListBean.updateRandomizationList}"
-							icon="ui-icon ui-icon-arrowreturn-1-n"
+							icon="pi pi-undo"
 							ajax="true"
 							update="generate_randomization_list_input" />
 						<p:commandButton
-							icon="ui-icon ui-icon-copy"
+							icon="pi pi-copy"
 							value="#{triallabels.copy_randomization_list_button_label}"
 							type="button"
 							disabled="#{empty generateRandomizationListBean.generatedRandomizationList}"
 							onclick="copy_#{openGenerateRandomizationListCommand}()" />
 					</p:toolbarGroup>
-					<p:separator />
+					<p:divider />
 					<p:toolbarGroup align="right">
 						<ui:include src="toolbarAjaxStatus.xhtml" />
 					</p:toolbarGroup>

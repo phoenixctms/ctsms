@@ -6,10 +6,10 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 
-import javax.annotation.PostConstruct;
-import javax.faces.application.FacesMessage;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
+import jakarta.annotation.PostConstruct;
+import jakarta.faces.application.FacesMessage;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.ViewScoped;
 
 import org.phoenixctms.ctsms.enumeration.PaymentMethod;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
@@ -35,7 +35,7 @@ import org.phoenixctms.ctsms.web.util.WebUtil;
 import org.primefaces.model.DefaultStreamedContent;
 import org.primefaces.model.StreamedContent;
 
-@ManagedBean
+@Named
 @ViewScoped
 public class ReimbursementsBean extends ManagedBeanBase {
 
@@ -294,7 +294,7 @@ public class ReimbursementsBean extends ManagedBeanBase {
 	private StreamedContent getReimbursementsExcelStreamedContent(String costType, PaymentMethod method, Boolean paid) throws Exception {
 		try {
 			ReimbursementsExcelVO excel = WebUtil.getServiceLocator().getTrialService().exportReimbursements(WebUtil.getAuthentication(), trialId, costType, method, paid);
-			return new DefaultStreamedContent(new ByteArrayInputStream(excel.getDocumentDatas()), excel.getContentType().getMimeType(), excel.getFileName());
+			return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(excel.getDocumentDatas())).contentType(excel.getContentType().getMimeType()).name(excel.getFileName()).build();
 		} catch (AuthenticationException e) {
 			WebUtil.publishException(e);
 			throw e;
@@ -311,8 +311,7 @@ public class ReimbursementsBean extends ManagedBeanBase {
 		try {
 			ReimbursementsPDFVO reimbursementPdf = WebUtil.getServiceLocator().getTrialService()
 					.renderReimbursements(WebUtil.getAuthentication(), trialId, probandId, payOffPaymentMethod, false);
-			return new DefaultStreamedContent(new ByteArrayInputStream(reimbursementPdf.getDocumentDatas()), reimbursementPdf.getContentType().getMimeType(),
-					reimbursementPdf.getFileName());
+			return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(reimbursementPdf.getDocumentDatas())).contentType(reimbursementPdf.getContentType().getMimeType()).name(reimbursementPdf.getFileName()).build();
 		} catch (AuthenticationException e) {
 			WebUtil.publishException(e);
 			throw e;
@@ -324,7 +323,7 @@ public class ReimbursementsBean extends ManagedBeanBase {
 	public StreamedContent getVisitScheduleExcelStreamedContent(Long probandId) throws Exception {
 		try {
 			VisitScheduleExcelVO excel = WebUtil.getServiceLocator().getTrialService().exportTravelExpensesVisitSchedule(WebUtil.getAuthentication(), trialId, probandId);
-			return new DefaultStreamedContent(new ByteArrayInputStream(excel.getDocumentDatas()), excel.getContentType().getMimeType(), excel.getFileName());
+			return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(excel.getDocumentDatas())).contentType(excel.getContentType().getMimeType()).name(excel.getFileName()).build();
 		} catch (AuthenticationException e) {
 			WebUtil.publishException(e);
 			throw e;

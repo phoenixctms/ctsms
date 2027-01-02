@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html
 	xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>duty roster turn basic input</title>
 </h:head>
@@ -24,10 +24,8 @@
 				maxResults="#{autoCompleteMaxResultsCategory}"
 				queryDelay="#{autoCompleteQueryDelayCategory}"
 				dropdown="#{autoCompleteDropdownCategory}"
-				global="#{autoCompleteGlobalCategory}"
 				scrollHeight="#{autoCompleteScrollHeightCategory}"
-				onstart="setSupressWait()"
-				completeMethod="#{dutyRosterTurnBean.completeCalendar}">
+				completeMethod="#{dutyRosterTurnBean.completeCalendar}"><p:ajax event="query" onstart="setSupressWait()" />
 				<p:ajax
 					onstart="setSupressWait()"
 					event="itemSelect"
@@ -60,10 +58,8 @@
 				maxResults="#{autoCompleteMaxResultsCategory}"
 				queryDelay="#{autoCompleteQueryDelayCategory}"
 				dropdown="#{autoCompleteDropdownCategory}"
-				global="#{autoCompleteGlobalCategory}"
 				scrollHeight="#{autoCompleteScrollHeightCategory}"
-				onstart="setSupressWait()"
-				completeMethod="#{dutyRosterTurnBean.completeTitle}">
+				completeMethod="#{dutyRosterTurnBean.completeTitle}"><p:ajax event="query" onstart="setSupressWait()" />
 				<p:ajax
 					onstart="setSupressWait()"
 					event="itemSelect"
@@ -107,7 +103,7 @@
 			cellpadding="0"
 			styleClass="ctsms-calendar-panelgrid">
 			<h:panelGroup>
-				<p:calendar
+				<p:datePicker
 					id="dutyrosterturnstart"
 					widgetVar="dutyRosterTurnStart"
 					value="#{dutyRosterTurnBean.in.start}"
@@ -116,9 +112,11 @@
 					pattern="#{sessionScopeBean.inputDateTimePattern}"
 					yearRange="#{applicationScopeBean.calendarYearRange}"
 					showWeek="true"
-					navigator="true"
+					monthNavigator="true"
 					locale="#{sessionScopeBean.locale}"
-					styleClass="ctsms-calendar-datetime">
+					styleClass="ctsms-calendar-datetime"
+					showTime="true"
+					yearNavigator="true">
 					<f:converter converterId="ctsms.DateTime" />
 					<f:attribute name="timeZone" value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
 					<p:ajax
@@ -131,7 +129,7 @@
 						event="dateSelect"
 						process="@this"
 						update="dutyrosterturnvisitscheduleitem" />
-				</p:calendar>
+				</p:datePicker>
 				<p:tooltip
 					rendered="#{enableTooltips}"
 					for="dutyrosterturnstart">
@@ -145,7 +143,7 @@
 				onstart="setSupressWait()"
 				title="#{labels.add_one_day_button_label}"
 				actionListener="#{dutyRosterTurnBean.dutyRosterTurnStartAddOneDay}"
-				icon="ui-icon ui-icon-squaresmall-plus"
+				icon="pi pi-plus-circle"
 				ajax="true"
 				update="dutyrosterturnstart,dutyrosterturnvisitscheduleitem" />
 			<p:commandButton
@@ -153,7 +151,7 @@
 				onstart="setSupressWait()"
 				title="#{labels.sub_one_day_button_label}"
 				actionListener="#{dutyRosterTurnBean.dutyRosterTurnStartSubOneDay}"
-				icon="ui-icon ui-icon-squaresmall-minus"
+				icon="pi pi-minus-circle"
 				ajax="true"
 				update="dutyrosterturnstart,dutyrosterturnvisitscheduleitem" />
 		</h:panelGrid>
@@ -166,7 +164,7 @@
 			cellpadding="0"
 			styleClass="ctsms-calendar-panelgrid">
 			<h:panelGroup>
-				<p:calendar
+				<p:datePicker
 					id="dutyrosterturnstop"
 					widgetVar="dutyRosterTurnStop"
 					value="#{dutyRosterTurnBean.in.stop}"
@@ -175,9 +173,11 @@
 					pattern="#{sessionScopeBean.inputDateTimePattern}"
 					yearRange="#{applicationScopeBean.calendarYearRange}"
 					showWeek="true"
-					navigator="true"
+					monthNavigator="true"
 					locale="#{sessionScopeBean.locale}"
-					styleClass="ctsms-calendar-datetime">
+					styleClass="ctsms-calendar-datetime"
+					showTime="true"
+					yearNavigator="true">
 					<f:converter converterId="ctsms.DateTime" />
 					<f:attribute name="timeZone" value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
 					<p:ajax
@@ -190,7 +190,7 @@
 						event="dateSelect"
 						process="@this"
 						update="dutyrosterturnvisitscheduleitem" />
-				</p:calendar>
+				</p:datePicker>
 				<p:tooltip
 					rendered="#{enableTooltips}"
 					for="dutyrosterturnstop">
@@ -204,7 +204,7 @@
 				onstart="setSupressWait()"
 				title="#{labels.add_one_day_button_label}"
 				actionListener="#{dutyRosterTurnBean.dutyRosterTurnStopAddOneDay}"
-				icon="ui-icon ui-icon-squaresmall-plus"
+				icon="pi pi-plus-circle"
 				ajax="true"
 				update="dutyrosterturnstop,dutyrosterturnvisitscheduleitem" />
 			<p:commandButton
@@ -212,7 +212,7 @@
 				onstart="setSupressWait()"
 				title="#{labels.sub_one_day_button_label}"
 				actionListener="#{dutyRosterTurnBean.dutyRosterTurnStopSubOneDay}"
-				icon="ui-icon ui-icon-squaresmall-minus"
+				icon="pi pi-minus-circle"
 				ajax="true"
 				update="dutyrosterturnstop,dutyrosterturnvisitscheduleitem" />
 		</h:panelGrid>

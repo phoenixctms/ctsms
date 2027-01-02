@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html"
-	xmlns:c="http://java.sun.com/jsp/jstl/core">
+	xmlns:h="jakarta.faces.html"
+	xmlns:c="jakarta.tags.core">
 <h:head>
 	<title>visit schedule items</title>
 </h:head>
@@ -69,7 +69,7 @@
 							
 							<p:commandButton type="button"
 								title="#{labels.open_table_columns_dialog_button_label}"
-								icon="ui-icon ui-icon-wrench"
+								icon="pi pi-wrench"
 								styleClass="ctsms-list-header-button"
 								onclick="visitScheduleTableColumnsDialog.show()" />
 						</h:panelGrid>
@@ -111,8 +111,8 @@
 					<ui:include src="../shared/visitScheduleItemTableColumns.xhtml" />
 
 					<p:column sortBy="#{visitScheduleItem.vo.mode}"
-						filterBy="#{visitScheduleItem.vo.mode}"
-						filterOptions="#{sessionScopeBean.filterVisitScheduleDateModes}">
+						filterBy="#{visitScheduleItem.vo.mode}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterVisitScheduleDateModes}" /></p:selectOneMenu></f:facet>
 
 						<f:facet name="header">
 							<h:outputText
@@ -170,8 +170,8 @@
 					</p:column>
 
 					<p:column sortBy="#{visitScheduleItem.vo.duration}"
-						filterBy="#{visitScheduleItem.vo.duration}"
-						filterOptions="#{sessionScopeBean.filterVisitScheduleDurations}">
+						filterBy="#{visitScheduleItem.vo.duration}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterVisitScheduleDurations}" /></p:selectOneMenu></f:facet>
 						<f:attribute name="visibleDefault" value="false" />
 						<f:facet name="header">
 							<h:outputText
@@ -182,8 +182,8 @@
 					</p:column>
 
 					<p:column sortBy="#{visitScheduleItem.vo.offsetSeconds}"
-						filterBy="#{visitScheduleItem.vo.offsetSeconds}"
-						filterOptions="#{sessionScopeBean.filterVisitScheduleOffsets}">
+						filterBy="#{visitScheduleItem.vo.offsetSeconds}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterVisitScheduleOffsets}" /></p:selectOneMenu></f:facet>
 						<f:attribute name="visibleDefault" value="false" />
 						<f:facet name="header">
 							<h:outputText
@@ -204,8 +204,8 @@
 					</p:column>
 					
 					<p:column sortBy="#{visitScheduleItem.vo.internal}"
-						filterBy="#{visitScheduleItem.vo.internal}"
-						filterOptions="#{sessionScopeBean.filterBooleans}">
+						filterBy="#{visitScheduleItem.vo.internal}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 						<f:facet name="header">
 							<h:outputText
 								value="#{triallabels.visit_schedule_visitschedule_list_internal_column}" />
@@ -216,8 +216,8 @@
 					</p:column>
 
 					<p:column sortBy="#{visitScheduleItem.vo.notify}"
-						filterBy="#{visitScheduleItem.vo.notify}"
-						filterOptions="#{sessionScopeBean.filterBooleans}">
+						filterBy="#{visitScheduleItem.vo.notify}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 						<f:facet name="header">
 							<h:outputText
 								value="#{triallabels.visit_schedule_visitschedule_list_notify_column}" />
@@ -405,10 +405,10 @@
 						styleClass="ctsms-sidepanel ctsms-panel-maxheight">
 						<f:facet name="header">
 							<h:panelGroup>
-								<a href="#" class="ui-panel-titlebar-icon ui-corner-all ui-state-default ctsms-sidepanel-toggler"
+								<a href="#" class="p-panel-titlebar-icon p-corner-all p-state-default ctsms-sidepanel-toggler"
 									title="#{triallabels.select_group_visit_label}"><span
-									class="ui-icon ui-icon-triangle-1-w ctsms-sidepanel-collapse-icon">&#160;</span><span
-									class="ui-icon ui-icon-triangle-1-e ctsms-sidepanel-expand-icon">&#160;</span></a>
+									class="pi pi-caret-left ctsms-sidepanel-collapse-icon">&#160;</span><span
+									class="pi pi-caret-right ctsms-sidepanel-expand-icon">&#160;</span></a>
 								<h:outputText value="#{triallabels.select_group_visit_label}" />
 							</h:panelGroup>
 						</f:facet>
@@ -442,7 +442,6 @@
 										maxResults="#{autoCompleteMaxResultsProbandGroup}"
 										queryDelay="#{autoCompleteQueryDelayProbandGroup}"
 										dropdown="#{autoCompleteDropdownProbandGroup}"
-										global="#{autoCompleteGlobalProbandGroup}"
 										scrollHeight="#{autoCompleteScrollHeightProbandGroup}"
 										completeMethod="#{visitScheduleBean.completeGroup}"
 										forceSelection="true" var="group"
@@ -481,7 +480,6 @@
 										maxResults="#{autoCompleteMaxResultsVisit}"
 										queryDelay="#{autoCompleteQueryDelayVisit}"
 										dropdown="#{autoCompleteDropdownVisit}"
-										global="#{autoCompleteGlobalVisit}"
 										scrollHeight="#{autoCompleteScrollHeightVisit}"
 										completeMethod="#{visitScheduleBean.completeVisit}"
 										forceSelection="true" var="visit"
@@ -587,19 +585,21 @@
 									rendered="#{visitScheduleBean.startVisible}"
 									styleClass="ctsms-calendar-panelgrid">
 									<h:panelGroup>
-										<p:calendar id="visitscheduleitemstart"
+										<p:datePicker id="visitscheduleitemstart"
 											value="#{visitScheduleBean.in.start}" required="false"
 											disabled="#{visitScheduleBean.stale}"
 											label="#{triallabels.visit_schedule_start}"
 											pattern="#{sessionScopeBean.inputDateTimePattern}"
 											yearRange="#{applicationScopeBean.calendarYearRange}"
-											showWeek="true" navigator="true"
+											showWeek="true" monthNavigator="true"
 											locale="#{sessionScopeBean.locale}"
-											styleClass="ctsms-calendar-datetime">
+											styleClass="ctsms-calendar-datetime"
+											showTime="true"
+											yearNavigator="true">
 											<f:converter converterId="ctsms.DateTime" />
 											<f:attribute name="timeZone"
 												value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
-										</p:calendar>
+										</p:datePicker>
 										<p:tooltip rendered="#{enableTooltips}"
 											for="visitscheduleitemstart">
 											<h:outputText
@@ -611,13 +611,13 @@
 										title="#{labels.add_one_day_button_label}"
 										rendered="#{!visitScheduleBean.stale}"
 										actionListener="#{visitScheduleBean.visitScheduleItemStartAddOneDay}"
-										icon="ui-icon ui-icon-squaresmall-plus" ajax="true"
+										icon="pi pi-plus-circle" ajax="true"
 										update="visitscheduleitemstart" />
 									<p:commandButton process="@this,visitscheduleitemstart"
 										title="#{labels.sub_one_day_button_label}"
 										rendered="#{!visitScheduleBean.stale}"
 										actionListener="#{visitScheduleBean.visitScheduleItemStartSubOneDay}"
-										icon="ui-icon ui-icon-squaresmall-minus" ajax="true"
+										icon="pi pi-minus-circle" ajax="true"
 										update="visitscheduleitemstart" />
 								</h:panelGrid>
 								<p:message for="visitscheduleitemstart"
@@ -629,19 +629,21 @@
 									rendered="#{visitScheduleBean.stopVisible}"
 									styleClass="ctsms-calendar-panelgrid">
 									<h:panelGroup>
-										<p:calendar id="visitscheduleitemstop"
+										<p:datePicker id="visitscheduleitemstop"
 											value="#{visitScheduleBean.in.stop}" required="false"
 											disabled="#{visitScheduleBean.stale}"
 											label="#{triallabels.visit_schedule_stop}"
 											pattern="#{sessionScopeBean.inputDateTimePattern}"
 											yearRange="#{applicationScopeBean.calendarYearRange}"
-											showWeek="true" navigator="true"
+											showWeek="true" monthNavigator="true"
 											locale="#{sessionScopeBean.locale}"
-											styleClass="ctsms-calendar-datetime">
+											styleClass="ctsms-calendar-datetime"
+											showTime="true"
+											yearNavigator="true">
 											<f:converter converterId="ctsms.DateTime" />
 											<f:attribute name="timeZone"
 												value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
-										</p:calendar>
+										</p:datePicker>
 										<p:tooltip rendered="#{enableTooltips}"
 											for="visitscheduleitemstop">
 											<h:outputText
@@ -653,13 +655,13 @@
 										title="#{labels.add_one_day_button_label}"
 										rendered="#{!visitScheduleBean.stale}"
 										actionListener="#{visitScheduleBean.visitScheduleItemStopAddOneDay}"
-										icon="ui-icon ui-icon-squaresmall-plus" ajax="true"
+										icon="pi pi-plus-circle" ajax="true"
 										update="visitscheduleitemstop" />
 									<p:commandButton process="@this,visitscheduleitemstop"
 										title="#{labels.sub_one_day_button_label}"
 										rendered="#{!visitScheduleBean.stale}"
 										actionListener="#{visitScheduleBean.visitScheduleItemStopSubOneDay}"
-										icon="ui-icon ui-icon-squaresmall-minus" ajax="true"
+										icon="pi pi-minus-circle" ajax="true"
 										update="visitscheduleitemstop" />
 								</h:panelGrid>
 								<p:message for="visitscheduleitemstop"
@@ -682,7 +684,6 @@
 										maxResults="#{autoCompleteMaxResultsProbandListEntryTag}"
 										queryDelay="#{autoCompleteQueryDelayProbandListEntryTag}"
 										dropdown="#{autoCompleteDropdownProbandListEntryTag}"
-										global="#{autoCompleteGlobalProbandListEntryTag}"
 										scrollHeight="#{autoCompleteScrollHeightProbandListEntryTag}"
 										completeMethod="#{visitScheduleBean.completeProbandListEntryTag}"
 										forceSelection="true" var="listEntryTag"
@@ -738,7 +739,6 @@
 										maxResults="#{autoCompleteMaxResultsProbandListEntryTag}"
 										queryDelay="#{autoCompleteQueryDelayProbandListEntryTag}"
 										dropdown="#{autoCompleteDropdownProbandListEntryTag}"
-										global="#{autoCompleteGlobalProbandListEntryTag}"
 										scrollHeight="#{autoCompleteScrollHeightProbandListEntryTag}"
 										completeMethod="#{visitScheduleBean.completeProbandListEntryTag}"
 										forceSelection="true" var="listEntryTag"
@@ -797,7 +797,6 @@
 										maxResults="#{autoCompleteMaxResultsDuration}"
 										queryDelay="#{autoCompleteQueryDelayDuration}"
 										dropdown="#{autoCompleteDropdownDuration}"
-										global="#{autoCompleteGlobalDuration}"
 										scrollHeight="#{autoCompleteScrollHeightDuration}"
 										completeMethod="#{visitScheduleBean.completeDurations}"
 										forceSelection="false" var="selectItem" itemValue="#{selectItem}"
@@ -840,7 +839,6 @@
 										maxResults="#{autoCompleteMaxResultsDuration}"
 										queryDelay="#{autoCompleteQueryDelayDuration}"
 										dropdown="#{autoCompleteDropdownDuration}"
-										global="#{autoCompleteGlobalDuration}"
 										scrollHeight="#{autoCompleteScrollHeightDuration}"
 										completeMethod="#{visitScheduleBean.completeOffsets}"
 										forceSelection="false" var="selectItem" itemValue="#{selectItem}"
@@ -889,50 +887,50 @@
 									<h:outputText styleClass="ctsms-toolbar-text"
 										value="#{visitScheduleBean.created ? visitScheduleBean.modifiedAnnotation : ''}" />
 								</p:toolbarGroup>
-								<p:separator />
+								<p:divider />
 								<p:toolbarGroup align="right">
 									<p:commandButton process="@this"
 										value="#{labels.reset_button_label}"
 										actionListener="#{visitScheduleBean.reset}"
 										oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
-										icon="ui-icon ui-icon-close" ajax="true" disabled="false"
+										icon="pi pi-times" ajax="true" disabled="false"
 										update="visitschedule_list,visitschedule_matrix,visitschedule_input" />
 									<p:commandButton process="@this,visitschedule_input" id="add"
 										value="#{labels.add_button_label}"
 										actionListener="#{visitScheduleBean.add}"
 										oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
-										icon="ui-icon ui-icon-plusthick" ajax="true"
+										icon="pi pi-plus" ajax="true"
 										disabled="#{!visitScheduleBean.createable}"
 										update="visitschedule_list,visitschedule_matrix,visitschedule_input" />
 									<p:commandButton process="@this,visitschedule_input"
 										id="update" value="#{labels.update_button_label}"
 										actionListener="#{visitScheduleBean.update}"
 										oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
-										icon="ui-icon ui-icon-disk" ajax="true"
+										icon="pi pi-save" ajax="true"
 										disabled="#{!visitScheduleBean.editable}"
 										update="visitschedule_list,visitschedule_matrix,visitschedule_input" />
 									<p:commandButton process="@this"
 										value="#{labels.delete_button_label}"
 										actionListener="#{visitScheduleBean.delete}"
 										oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
-										icon="ui-icon ui-icon-trash" ajax="true"
+										icon="pi pi-trash" ajax="true"
 										disabled="#{!visitScheduleBean.removable}"
 										update="visitschedule_list,visitschedule_matrix,visitschedule_input" />
 									<p:commandButton process="@this"
 										value="#{labels.load_button_label}"
 										actionListener="#{visitScheduleBean.load}"
 										oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
-										icon="ui-icon-refresh" ajax="true"
+										icon="pi pi-refresh" ajax="true"
 										disabled="#{!visitScheduleBean.created}"
 										update="visitschedule_list,visitschedule_matrix,visitschedule_input" />
 									<p:commandButton immediate="true" ajax="false"
 										value="#{triallabels.export_visit_schedule_button_label}"
-										icon="ui-icon ui-icon-xls">
+										icon="pi pi-file-excel">
 										<p:fileDownload
 											value="#{visitScheduleBean.visitScheduleExcelStreamedContent}" />
 									</p:commandButton>
 								</p:toolbarGroup>
-								<p:separator />
+								<p:divider />
 								<p:toolbarGroup align="right">
 									<ui:include src="../shared/toolbarAjaxStatus.xhtml" />
 								</p:toolbarGroup>

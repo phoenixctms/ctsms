@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>ecrf field values</title>
 </h:head>
@@ -11,11 +11,12 @@
 	<ui:composition>
 
 
-		<p:dataGrid var="inputModelRow"
+		<p:dataView var="inputModelRow"
 			value="#{ecrfStatusEntryBean.ecrfFieldValueBean.inputModelsMap[section]}"
-			paginator="false" columns="1"
+			paginator="false"
 			styleClass="ctsms-values-datagrid ctsms-values-datagrid-#{ecrfStatusEntryBean.ecrfFieldValueBean.paginator.fieldsPerRow}"
-			id="section_inputs">
+			id="section_inputs"
+			layout="grid"><p:dataViewGridItem columns="1">
 			<p:column>
 				<h:panelGrid
 					columns="#{ecrfStatusEntryBean.ecrfFieldValueBean.paginator.fieldsPerRow}"
@@ -307,7 +308,7 @@
 
 				</h:panelGrid>
 			</p:column>
-		</p:dataGrid>
+		</p:dataViewGridItem></p:dataView>
 
 
 

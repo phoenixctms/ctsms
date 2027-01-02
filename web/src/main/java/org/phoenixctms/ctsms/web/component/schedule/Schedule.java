@@ -1,118 +1,62 @@
 package org.phoenixctms.ctsms.web.component.schedule;
 
-import javax.faces.application.ResourceDependencies;
-import javax.faces.application.ResourceDependency;
-import javax.faces.component.FacesComponent;
-import javax.faces.context.FacesContext;
+import org.phoenixctms.ctsms.web.util.DateUtil;
+import jakarta.faces.component.FacesComponent;
 
-@ResourceDependencies({
-		@ResourceDependency(library = "primefaces", name = "primefaces.css"),
-		@ResourceDependency(library = "primefaces", name = "schedule/schedule.css"),
-		@ResourceDependency(library = "primefaces", name = "jquery/jquery.js"),
-		@ResourceDependency(library = "primefaces", name = "primefaces.js"),
-		@ResourceDependency(library = "primefaces", name = "schedule/schedule.js")
-})
-@FacesComponent("ctsms.Schedule")
+/**
+ * The PrimeFaces schedule, with javascript for a click on a week number, a day or the month in the title. It gets the variables "time"
+ * (milliseconds) and "label", see ctsmsScheduleExtender in primefacesOverrides.js.
+ */
+@FacesComponent(Schedule.COMPONENT_TYPE)
 public class Schedule extends org.primefaces.component.schedule.Schedule {
 
 	public static final String COMPONENT_TYPE = "ctsms.Schedule";
-	private static final String DEFAULT_RENDERER = "ctsms.Schedule";
 
 	protected enum PropertyKeys {
-
-		widgetVar,
-		value,
-		locale,
-		aspectRatio,
-		view,
-		initialDate,
-		showWeekends,
-		style,
-		styleClass,
-		draggable,
-		resizable,
-		showHeader,
-		leftHeaderTemplate,
-		centerHeaderTemplate,
-		rightHeaderTemplate,
-		allDaySlot,
-		slotMinutes,
-		firstHour,
-		minTime,
-		maxTime,
-		axisFormat,
-		timeFormat,
-		timeZone,
-		weekNumberOnClick,
-		dateOnClick,
-		monthOnClick;
-
-		String toString;
-
-		PropertyKeys(String toString) {
-			this.toString = toString;
-		}
-
-		PropertyKeys() {
-		}
-
-		public String toString() {
-			return ((this.toString != null) ? this.toString : super.toString());
-		}
+		weekNumberOnClick, dateOnClick, monthOnClick
 	}
 
-	public Schedule() {
-		super();
-		setRendererType(DEFAULT_RENDERER);
+	private static String getFunction(String javaScript) {
+		return javaScript != null ? "function(time,label){" + javaScript + "}" : "null";
 	}
 
-	public java.lang.String getWeekNumberOnClick() {
-		return (java.lang.String) getStateHelper().eval(PropertyKeys.weekNumberOnClick, null);
+	/**
+	 * Called by the widget before it creates the calendar.
+	 */
+	@Override
+	public String getExtender() {
+		return "function(){ctsmsScheduleExtender(this," + getFunction(getWeekNumberOnClick()) + "," + getFunction(getDateOnClick()) + "," + getFunction(getMonthOnClick()) + ");}";
 	}
 
-	public void setWeekNumberOnClick(java.lang.String _weekNumberOnClick) {
-		getStateHelper().put(PropertyKeys.weekNumberOnClick, _weekNumberOnClick);
-		handleAttribute("weekNumberOnClick", _weekNumberOnClick);
+	/**
+	 * The zone of the dates in our schedule models (DateUtil.toScheduleDate()).
+	 */
+	@Override
+	public Object getTimeZone() {
+		return DateUtil.getClientTimeZone().toZoneId();
 	}
 
-	public java.lang.String getDateOnClick() {
-		return (java.lang.String) getStateHelper().eval(PropertyKeys.dateOnClick, null);
+	public String getWeekNumberOnClick() {
+		return (String) getStateHelper().eval(PropertyKeys.weekNumberOnClick, null);
 	}
 
-	public java.lang.String getMonthOnClick() {
-		return (java.lang.String) getStateHelper().eval(PropertyKeys.monthOnClick, null);
+	public void setWeekNumberOnClick(String weekNumberOnClick) {
+		getStateHelper().put(PropertyKeys.weekNumberOnClick, weekNumberOnClick);
 	}
 
-	public void setDateOnClick(java.lang.String _dateOnClick) {
-		getStateHelper().put(PropertyKeys.dateOnClick, _dateOnClick);
-		handleAttribute("dateOnClick", _dateOnClick);
+	public String getDateOnClick() {
+		return (String) getStateHelper().eval(PropertyKeys.dateOnClick, null);
 	}
 
-	public void setMonthOnClick(java.lang.String _monthOnClick) {
-		getStateHelper().put(PropertyKeys.monthOnClick, _monthOnClick);
-		handleAttribute("monthOnClick", _monthOnClick);
+	public void setDateOnClick(String dateOnClick) {
+		getStateHelper().put(PropertyKeys.dateOnClick, dateOnClick);
 	}
 
-	public String getFamily() {
-		return COMPONENT_FAMILY;
+	public String getMonthOnClick() {
+		return (String) getStateHelper().eval(PropertyKeys.monthOnClick, null);
 	}
 
-	private java.util.Locale appropriateLocale;
-
-	java.util.Locale calculateLocale(FacesContext facesContext) {
-		if (appropriateLocale == null) {
-			Object userLocale = getLocale();
-			if (userLocale != null) {
-				if (userLocale instanceof String)
-					appropriateLocale = new java.util.Locale((String) userLocale, "");
-				else if (userLocale instanceof java.util.Locale)
-					appropriateLocale = (java.util.Locale) userLocale;
-				else
-					throw new IllegalArgumentException("Type:" + userLocale.getClass() + " is not a valid locale type for calendar:" + this.getClientId(facesContext));
-			} else {
-				appropriateLocale = facesContext.getViewRoot().getLocale();
-			}
-		}
-		return appropriateLocale;
+	public void setMonthOnClick(String monthOnClick) {
+		getStateHelper().put(PropertyKeys.monthOnClick, monthOnClick);
 	}
 }

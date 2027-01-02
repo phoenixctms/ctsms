@@ -46,7 +46,7 @@ var PortalTiles = (function() {
 		}
 		var rows = [].slice.call(body.rows);
 		var cells = [];
-		[].forEach.call(body.querySelectorAll('td.ui-datagrid-column'), function(cell) {
+		[].forEach.call(body.querySelectorAll('td.p-datagrid-column'), function(cell) {
 			if (getToggler(cell)) {
 				cells.push(cell);
 			} else {

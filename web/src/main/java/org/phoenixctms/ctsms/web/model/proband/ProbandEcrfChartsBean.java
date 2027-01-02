@@ -6,6 +6,7 @@ import java.util.Calendar;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
+import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.HashMap;
@@ -17,11 +18,11 @@ import java.util.TimeZone;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import javax.annotation.PostConstruct;
-import javax.faces.application.FacesMessage;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
-import javax.faces.model.SelectItem;
+import jakarta.annotation.PostConstruct;
+import jakarta.faces.application.FacesMessage;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.ViewScoped;
+import jakarta.faces.model.SelectItem;
 
 import org.phoenixctms.ctsms.enumeration.Color;
 import org.phoenixctms.ctsms.enumeration.ECRFChartType;
@@ -41,21 +42,21 @@ import org.phoenixctms.ctsms.vo.ECRFFieldOutVO;
 import org.phoenixctms.ctsms.vo.ECRFOutVO;
 import org.phoenixctms.ctsms.vo.ProbandGroupOutVO;
 import org.phoenixctms.ctsms.vo.ProbandListEntryOutVO;
-import org.phoenixctms.ctsms.web.model.CartesianChartModel;
+import org.phoenixctms.ctsms.web.model.chart.CartesianChartModel;
 import org.phoenixctms.ctsms.web.model.ManagedBeanBase;
 import org.phoenixctms.ctsms.web.util.DateUtil;
 import org.phoenixctms.ctsms.web.util.MessageCodes;
 import org.phoenixctms.ctsms.web.util.Messages;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.extensions.model.timeline.TimelineEvent;
-import org.primefaces.extensions.model.timeline.TimelineModel;
-import org.primefaces.model.chart.ChartSeries;
+import org.primefaces.model.timeline.TimelineEvent;
+import org.primefaces.model.timeline.TimelineModel;
+import org.phoenixctms.ctsms.web.model.chart.ChartSeries;
 
 /**
  * The eCRF charts of a proband: the charts are defined per trial (ECRFChart) and drawn with the eCRF values of the selected
  * trial participation of the proband, as a timeline (start/stop date fields) or as a line chart (value fields over a date field).
  */
-@ManagedBean
+@Named
 @ViewScoped
 public class ProbandEcrfChartsBean extends ManagedBeanBase {
 
@@ -106,12 +107,12 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 			return minY;
 		}
 
-		public Date getRangeEnd() {
-			return rangeEnd;
+		public LocalDateTime getRangeEnd() {
+			return DateUtil.toScheduleDate(rangeEnd);
 		}
 
-		public Date getRangeStart() {
-			return rangeStart;
+		public LocalDateTime getRangeStart() {
+			return DateUtil.toScheduleDate(rangeStart);
 		}
 
 		public String getSeriesColors() {
@@ -909,8 +910,7 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 					lineUnitNames.put(key, value.getUnitName());
 				}
 				Date clientDate = x.getClientDate();
-				// the renderer writes the x value into a javascript array as it is
-				line.add(new Point(x.date, WebUtil.quoteJSString(x.getJqPlotDate(), true), y));
+				line.add(new Point(x.date, x.getJqPlotDate(), y));
 				first = first == null || clientDate.before(first) ? clientDate : first;
 				last = last == null || clientDate.after(last) ? clientDate : last;
 				min = min == null ? y.doubleValue() : Math.min(min, y.doubleValue());
@@ -927,21 +927,19 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 		// the unit all values have in common is shown at the y axis, different ones in the legend
 		boolean singleUnit = unitNames.size() == 1;
 		if (singleUnit && !CommonUtil.isEmptyString(unitNames.iterator().next())) {
-			// the renderer writes the label into a javascript string as it is, and the axis shows it as html
-			chart.yAxisLabel = WebUtil.quoteJSString(WebUtil.escapeHtml(unitNames.iterator().next()), false);
+			chart.yAxisLabel = unitNames.iterator().next();
 		}
 		Iterator<Color> colorsIt = CommonUtil.getCircularIterator(java.util.Arrays.asList(SERIES_COLORS));
 		Iterator<Entry<String, ArrayList<Point>>> linesIt = lines.entrySet().iterator();
 		while (linesIt.hasNext()) {
 			Entry<String, ArrayList<Point>> line = linesIt.next();
 			ChartSeries series = new ChartSeries();
-			// the renderer writes the label into a javascript string as it is, and the legend shows it as html
 			String label = labels.get(line.getKey());
 			String unitName = lineUnitNames.get(line.getKey());
 			if (!singleUnit && !CommonUtil.isEmptyString(unitName)) {
 				label = Messages.getMessage(MessageCodes.ECRF_CHART_UNIT_LABEL, label, unitName);
 			}
-			series.setLabel(WebUtil.quoteJSString(WebUtil.escapeHtml(label), false));
+			series.setLabel(label);
 			// in the order of the dates; values at the same date stay in the order of visit, form and index
 			Collections.sort(line.getValue(), POINT_DATE_COMPARATOR);
 			Iterator<Point> pointsIt = line.getValue().iterator();
@@ -1047,9 +1045,9 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 			}
 			TimelineEvent event = new TimelineEvent();
 			event.setData(new ChartEvent(label, tooltip.toString()));
-			event.setStartDate(startDate);
+			event.setStartDate(DateUtil.toScheduleDate(startDate));
 			if (stopDate != null) {
-				event.setEndDate(stopDate);
+				event.setEndDate(DateUtil.toScheduleDate(stopDate));
 			}
 			event.setEditable(false);
 			timelineModel.add(event);

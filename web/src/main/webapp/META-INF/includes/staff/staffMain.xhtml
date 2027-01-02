@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>staff main</title>
 </h:head>
@@ -74,8 +74,7 @@
 						<h:outputText value="#{staffBean.staffTreeLabel}" />
 					</f:facet>
 					<p:tree id="staff_tree" value="#{staffBean.staffRoot}"
-						styleClass="ctsms-staff-tree" var="staff" dynamic="false"
-						expanded="true">
+						styleClass="ctsms-staff-tree" var="staff" dynamic="false">
 						<p:treeNode type="#{applicationScopeBean.parentNodeType}">
 							<ui:include src="../shared/treeIcon.xhtml">
 								<ui:param name="iconClass"
@@ -189,7 +188,6 @@
 										maxResults="#{autoCompleteMaxResultsTitle}"
 										queryDelay="#{autoCompleteQueryDelayTitle}"
 										dropdown="#{autoCompleteDropdownTitle}"
-										global="#{autoCompleteGlobalTitle}"
 										scrollHeight="#{autoCompleteScrollHeightTitle}"
 										completeMethod="#{staffBean.completePrefixedTitle1}">
 										<p:ajax listener="#{staffBean.handlePrefixedTitle1Select}"
@@ -210,7 +208,6 @@
 										maxResults="#{autoCompleteMaxResultsTitle}"
 										queryDelay="#{autoCompleteQueryDelayTitle}"
 										dropdown="#{autoCompleteDropdownTitle}"
-										global="#{autoCompleteGlobalTitle}"
 										scrollHeight="#{autoCompleteScrollHeightTitle}"
 										completeMethod="#{staffBean.completePrefixedTitle2}">
 										<p:ajax listener="#{staffBean.handlePrefixedTitle2Select}"
@@ -231,7 +228,6 @@
 										maxResults="#{autoCompleteMaxResultsTitle}"
 										queryDelay="#{autoCompleteQueryDelayTitle}"
 										dropdown="#{autoCompleteDropdownTitle}"
-										global="#{autoCompleteGlobalTitle}"
 										scrollHeight="#{autoCompleteScrollHeightTitle}"
 										completeMethod="#{staffBean.completePrefixedTitle3}">
 										<p:ajax listener="#{staffBean.handlePrefixedTitle3Select}"
@@ -289,7 +285,6 @@
 										maxResults="#{autoCompleteMaxResultsTitle}"
 										queryDelay="#{autoCompleteQueryDelayTitle}"
 										dropdown="#{autoCompleteDropdownTitle}"
-										global="#{autoCompleteGlobalTitle}"
 										scrollHeight="#{autoCompleteScrollHeightTitle}"
 										completeMethod="#{staffBean.completePostpositionedTitle1}">
 										<p:ajax
@@ -313,7 +308,6 @@
 										maxResults="#{autoCompleteMaxResultsTitle}"
 										queryDelay="#{autoCompleteQueryDelayTitle}"
 										dropdown="#{autoCompleteDropdownTitle}"
-										global="#{autoCompleteGlobalTitle}"
 										scrollHeight="#{autoCompleteScrollHeightTitle}"
 										completeMethod="#{staffBean.completePostpositionedTitle2}">
 										<p:ajax
@@ -337,7 +331,6 @@
 										maxResults="#{autoCompleteMaxResultsTitle}"
 										queryDelay="#{autoCompleteQueryDelayTitle}"
 										dropdown="#{autoCompleteDropdownTitle}"
-										global="#{autoCompleteGlobalTitle}"
 										scrollHeight="#{autoCompleteScrollHeightTitle}"
 										completeMethod="#{staffBean.completePostpositionedTitle3}">
 										<p:ajax
@@ -367,7 +360,6 @@
 									maxResults="#{autoCompleteMaxResultsTitle}"
 									queryDelay="#{autoCompleteQueryDelayTitle}"
 									dropdown="#{autoCompleteDropdownTitle}"
-									global="#{autoCompleteGlobalTitle}"
 									scrollHeight="#{autoCompleteScrollHeightTitle}"
 									completeMethod="#{staffBean.completeCvAcademicTitle}">
 									<p:ajax listener="#{staffBean.handleCvAcademicTitleSelect}"
@@ -385,13 +377,14 @@
 								rendered="#{staffBean.in.person}"
 								value="#{stafflabels.date_of_birth_label}" />
 							<h:panelGroup rendered="#{staffBean.in.person}">
-								<p:calendar id="dateOfBirth" value="#{staffBean.in.dateOfBirth}"
+								<p:datePicker id="dateOfBirth" value="#{staffBean.in.dateOfBirth}"
 									required="false" label="#{stafflabels.date_of_birth}"
 									pattern="#{sessionScopeBean.inputDatePattern}"
 									yearRange="#{applicationScopeBean.calendarYearRange}"
-									showWeek="true" navigator="true"
+									showWeek="true" monthNavigator="true"
 									locale="#{sessionScopeBean.locale}"
-									styleClass="ctsms-calendar-date">
+									styleClass="ctsms-calendar-date"
+									yearNavigator="true">
 									<f:converter converterId="ctsms.Date" />
 									<f:attribute name="timeZone"
 										value="#{applicationScopeBean.defaultTimeZone}" />
@@ -401,7 +394,7 @@
 									<p:ajax event="dateSelect" process="@this"
 										listener="#{staffBean.loadDuplicates}"
 										oncomplete="duplicatePersonsDialogPop(xhr, status, args)" />
-								</p:calendar>
+								</p:datePicker>
 								<p:tooltip rendered="#{enableTooltips}" for="dateOfBirth">
 									<h:outputText value="#{stafflabels.date_of_birth_tooltip}"
 										escape="false" />
@@ -438,7 +431,6 @@
 									maxResults="#{autoCompleteMaxResultsCountry}"
 									queryDelay="#{autoCompleteQueryDelayCountry}"
 									dropdown="#{autoCompleteDropdownCountry}"
-									global="#{autoCompleteGlobalCountry}"
 									scrollHeight="#{autoCompleteScrollHeightCountry}"
 									completeMethod="#{staffBean.completeCitizenship}">
 									<p:ajax listener="#{staffBean.handleCitizenshipSelect}"
@@ -462,7 +454,6 @@
 									minQueryLength="#{autoCompleteMinQueryLengthDepartment}"
 									maxResults="#{autoCompleteMaxResultsDepartment}"
 									queryDelay="#{autoCompleteQueryDelayDepartment}"
-									global="#{autoCompleteGlobalDepartment}"
 									dropdown="#{autoCompleteDropdownDepartment}"
 									scrollHeight="#{autoCompleteScrollHeightDepartment}"
 									completeMethod="#{staffBean.completeDepartment}"
@@ -584,20 +575,20 @@
 									<p:commandButton id="parentName"
 										value="#{applicationScopeBean.clipStringPicker(staffBean.parentName)}"
 										title="#{stafflabels.staff_parent_tooltip}#{labels.open_staff_button_label}"
-										styleClass="ctsms-picker" icon="ui-icon ui-icon-extlink"
+										styleClass="ctsms-picker" icon="pi pi-external-link"
 										type="button"
 										onclick="openPickedStaff(':tabView:staffmain_form:parent')" />
 								</h:panelGroup>
 								<p:commandButton
 									title="#{labels.pick_active_identity_staff_button_label}"
-									icon="ui-icon ui-icon-person" type="button"
+									icon="pi pi-user" type="button"
 									disabled="#{!sessionScopeBean.hasUserIdentity}"
 									onclick="setID(':tabView:staffmain_form:parent',#{sessionScopeBean.hasUserIdentity ? sessionScopeBean.userIdentity.id : 'null'},':tabView:staffmain_form:parentName','#{sessionScopeBean.userIdentityName}')" />
 								<p:commandButton title="#{labels.pick_staff_button_label}"
-									icon="ui-icon ui-icon-search" type="button"
+									icon="pi pi-search" type="button"
 									onclick="openStaffPickerAjax(':tabView:staffmain_form:parent',':tabView:staffmain_form:parentName')" />
 								<p:commandButton title="#{labels.clear_staff_button_label}"
-									icon="ui-icon ui-icon-close" type="button"
+									icon="pi pi-times" type="button"
 									onclick="clearIDAjax(':tabView:staffmain_form:parent',':tabView:staffmain_form:parentName','#{applicationScopeBean.noStaffPickedMessage}')" />
 							</h:panelGrid>
 							<p:message for="parent" />
@@ -608,29 +599,29 @@
 								<h:outputText styleClass="ctsms-toolbar-text"
 									value="#{staffBean.created ? staffBean.modifiedAnnotation : ''}" />
 							</p:toolbarGroup>
-							<p:separator />
+							<p:divider />
 							<p:toolbarGroup align="right">
 								<p:commandButton process="@this"
 									rendered="#{staffBean.in.person}"
 									value="#{labels.duplicates_button_label}"
 									onclick="duplicatePersonsDialogShow()" disabled="false"
-									icon="ui-icon ctsms-icon-duplicates" type="button" />
+									icon="pi ctsms-icon-duplicates" type="button" />
 								<p:commandButton process="@this"
 									rendered="#{!staffBean.in.person}"
 									value="#{labels.duplicates_button_label}"
 									onclick="duplicateOrganisationsDialogShow()" disabled="false"
-									icon="ui-icon ctsms-icon-duplicates" type="button" />
+									icon="pi ctsms-icon-duplicates" type="button" />
 								<p:commandButton process="@this"
 									value="#{labels.reset_button_label}"
 									actionListener="#{staffBean.reset}"
-									icon="ui-icon ui-icon-close" ajax="true"
+									icon="pi pi-times" ajax="true"
 									oncomplete="handleStaffChanged(xhr, status, args)"
 									disabled="false" update="staff_tree,staff_input" />
 								<p:commandButton rendered="#{!staffBean.created}"
 									process="@this,staff_input" id="add"
 									value="#{labels.add_button_label}"
 									actionListener="#{staffBean.add}"
-									icon="ui-icon ui-icon-plusthick" ajax="true"
+									icon="pi pi-plus" ajax="true"
 									oncomplete="handleStaffChanged(xhr, status, args)"
 									disabled="#{!staffBean.createable}"
 									update="staff_tree,staff_input" />
@@ -638,27 +629,27 @@
 									value="#{labels.add_button_label}"
 									onclick="staffAddConfirmation.show()"
 									disabled="#{!staffBean.createable}"
-									icon="ui-icon ui-icon-plusthick" type="button" />
+									icon="pi pi-plus" type="button" />
 								<p:commandButton process="@this,staff_input" id="update"
 									value="#{labels.update_button_label}"
 									actionListener="#{staffBean.update}"
-									icon="ui-icon ui-icon-disk" ajax="true"
+									icon="pi pi-save" ajax="true"
 									oncomplete="handleStaffChanged(xhr, status, args)"
 									disabled="#{!staffBean.editable}"
 									update="staff_tree,staff_input" />
 								<p:commandButton process="@this"
 									value="#{labels.delete_button_label}"
 									onclick="if('staffDeleteReason' in window){staffDeleteReason.setValue(#{applicationScopeBean.quoteJsString(staffBean.deferredDeleteReason)});}staffDeleteConfirmation.show()"
-									disabled="#{!staffBean.removable}" icon="ui-icon ui-icon-trash"
+									disabled="#{!staffBean.removable}" icon="pi pi-trash"
 									type="button" />
 								<p:commandButton process="@this"
 									value="#{labels.load_button_label}"
-									actionListener="#{staffBean.load}" icon="ui-icon-refresh"
+									actionListener="#{staffBean.load}" icon="pi pi-refresh"
 									ajax="true" oncomplete="handleStaffChanged(xhr, status, args)"
 									disabled="#{!staffBean.created}"
 									update="staff_tree,staff_input" />
 							</p:toolbarGroup>
-							<p:separator />
+							<p:divider />
 							<p:toolbarGroup align="right">
 								<ui:include src="../shared/toolbarAjaxStatus.xhtml" />
 							</p:toolbarGroup>
@@ -666,7 +657,7 @@
 					</h:panelGrid>
 				</p:panel>
 			</h:panelGrid>
-			<p:confirmDialog appendToBody="false" severity="alert" width="500"
+			<p:confirmDialog appendTo="@(body)" severity="alert" width="500"
 				widgetVar="staffDeleteConfirmation">
 				<f:facet name="message">
 					<h:outputText
@@ -706,7 +697,7 @@
 				<p:commandButton value="#{labels.no_button_label}"
 					onclick="staffDeleteConfirmation.hide()" type="button" />
 			</p:confirmDialog>
-			<p:confirmDialog appendToBody="false" severity="info"
+			<p:confirmDialog appendTo="@(body)" severity="info"
 				widgetVar="staffAddConfirmation">
 				<f:facet name="message">
 					<h:outputText

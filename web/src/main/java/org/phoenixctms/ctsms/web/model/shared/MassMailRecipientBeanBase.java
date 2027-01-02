@@ -2,7 +2,7 @@ package org.phoenixctms.ctsms.web.model.shared;
 
 import java.io.ByteArrayInputStream;
 
-import javax.faces.application.FacesMessage;
+import jakarta.faces.application.FacesMessage;
 
 import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.AuthorisationException;
@@ -91,7 +91,7 @@ public abstract class MassMailRecipientBeanBase extends ManagedBeanBase {
 
 	public StreamedContent getEmailAttachmentStreamedContent(EmailAttachmentVO attachment) throws Exception {
 		if (attachment != null) {
-			return new DefaultStreamedContent(new ByteArrayInputStream(attachment.getDatas()), attachment.getContentType().getMimeType(), attachment.getFileName());
+			return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(attachment.getDatas())).contentType(attachment.getContentType().getMimeType()).name(attachment.getFileName()).build();
 		}
 		return null;
 	}

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>proband list status entry input</title>
 </h:head>
@@ -52,11 +52,10 @@
 					disabled="#{probandListBean.probandListStatusEntryBean.created}"
 					value="#{probandListBean.probandListStatusEntryBean.visitScheduleItems}"
 					label="#{triallabels.proband_list_status_entry_visit_schedule_items}"
-					styleClass="ctsms-control-larger#{probandListBean.probandListStatusEntryBean.created ? ' ui-state-disabled' : ''}"
+					styleClass="ctsms-control-larger#{probandListBean.probandListStatusEntryBean.created ? ' p-state-disabled' : ''}"
 					minQueryLength="#{autoCompleteMinQueryLengthVisitScheduleItem}"
 					maxResults="#{autoCompleteMaxResultsVisitScheduleItem}"
 					queryDelay="#{autoCompleteQueryDelayVisitScheduleItem}"
-					global="#{autoCompleteGlobalVisitScheduleItem}"
 					scrollHeight="#{autoCompleteScrollHeightVisitScheduleItem}"
 					completeMethod="#{probandListBean.probandListStatusEntryBean.completeVisitScheduleItem}"
 					multiple="true" var="visitScheduleItem"
@@ -107,20 +106,22 @@
 			<h:outputLabel for="realTimestamp"
 				value="#{triallabels.proband_list_status_entry_input_real_timestamp_label}" />
 			<h:panelGroup>
-				<p:calendar id="realTimestamp"
+				<p:datePicker id="realTimestamp"
 					disabled="#{probandListBean.probandListStatusEntryBean.created}"
 					value="#{probandListBean.probandListStatusEntryBean.in.realTimestamp}"
 					required="true"
 					label="#{triallabels.proband_list_status_entry_input_real_timestamp}"
 					pattern="#{sessionScopeBean.inputDateTimePattern}"
 					yearRange="#{applicationScopeBean.calendarYearRange}"
-					showWeek="true" navigator="true"
+					showWeek="true" monthNavigator="true"
 					locale="#{sessionScopeBean.locale}"
-					styleClass="ctsms-calendar-datetime">
+					styleClass="ctsms-calendar-datetime"
+					showTime="true"
+					yearNavigator="true">
 					<f:converter converterId="ctsms.DateTime" />
 					<f:attribute name="timeZone"
 						value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
-				</p:calendar>
+				</p:datePicker>
 				<p:tooltip rendered="#{enableTooltips}" for="realTimestamp">
 					<h:outputText
 						value="#{triallabels.proband_list_status_entry_input_real_timestamp_tooltip}"

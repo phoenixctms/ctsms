@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>input field associations</title>
 </h:head>
@@ -51,13 +51,13 @@
 										<ui:include src="../shared/ajaxStatus.xhtml" />
 										<p:commandButton type="button"
 											title="#{labels.open_table_columns_dialog_button_label}"
-											icon="ui-icon ui-icon-wrench"
+											icon="pi pi-wrench"
 											styleClass="ctsms-list-header-button"
 											onclick="probandListEntryTagTableColumnsDialog.show()" />
 										<p:commandButton process="@this"
 											actionListener="#{inputFieldAssociationBean.refreshProbandListEntryTagUsage}"
 											title="#{labels.update_datatable_button_title}"
-											icon="ui-icon-refresh" styleClass="ctsms-list-header-button"
+											icon="pi pi-refresh" styleClass="ctsms-list-header-button"
 											ajax="true"
 											update=":tabView:inputfieldassociation_form:association_lists:probandlistentrytag_list" />
 									</h:panelGrid>
@@ -87,8 +87,8 @@
 										value="#{probandListEntryTag.vo.trial.department.name}" />
 								</p:column>
 								<p:column sortBy="#{probandListEntryTag.vo.trial.status}"
-									filterBy="#{probandListEntryTag.vo.trial.status.id}"
-									filterOptions="#{sessionScopeBean.filterTrialStatusTypes}">
+									filterBy="#{probandListEntryTag.vo.trial.status.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterTrialStatusTypes}" /></p:selectOneMenu></f:facet>
 									<f:facet name="header">
 										<h:outputText
 											value="#{inputfieldlabels.input_field_association_probandlistentrytag_list_trial_status_column}" />
@@ -111,8 +111,8 @@
 										title="#{probandListEntryTag.vo.title ne probandListEntryTag.vo.titleL10nKey ? probandListEntryTag.vo.title : null}" />
 								</p:column>
 								<p:column sortBy="#{probandListEntryTag.vo.optional}"
-									filterBy="#{probandListEntryTag.vo.optional}"
-									filterOptions="#{sessionScopeBean.filterBooleans}">
+									filterBy="#{probandListEntryTag.vo.optional}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 									<f:attribute name="visibleDefault" value="false" />
 									<f:facet name="header">
 										<h:outputText
@@ -124,8 +124,8 @@
 									</ui:include>
 								</p:column>
 								<p:column sortBy="#{probandListEntryTag.vo.disabled}"
-									filterBy="#{probandListEntryTag.vo.disabled}"
-									filterOptions="#{sessionScopeBean.filterBooleans}">
+									filterBy="#{probandListEntryTag.vo.disabled}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 									<f:attribute name="visibleDefault" value="false" />
 									<f:facet name="header">
 										<h:outputText
@@ -158,7 +158,7 @@
 								<p:column style="width:32px;">
 									<p:commandButton type="button"
 										title="#{labels.open_trial_button_label}"
-										icon="ui-icon ui-icon-extlink"
+										icon="pi pi-external-link"
 										onclick="openTrial(#{probandListEntryTag.vo.trial.id})" />
 								</p:column>
 							</p:dataTable>
@@ -195,13 +195,13 @@
 										<ui:include src="../shared/ajaxStatus.xhtml" />
 										<p:commandButton type="button"
 											title="#{labels.open_table_columns_dialog_button_label}"
-											icon="ui-icon ui-icon-wrench"
+											icon="pi pi-wrench"
 											styleClass="ctsms-list-header-button"
 											onclick="inquiryTableColumnsDialog.show()" />
 										<p:commandButton process="@this"
 											actionListener="#{inputFieldAssociationBean.refreshInquiryUsage}"
 											title="#{labels.update_datatable_button_title}"
-											icon="ui-icon-refresh" styleClass="ctsms-list-header-button"
+											icon="pi pi-refresh" styleClass="ctsms-list-header-button"
 											ajax="true"
 											update=":tabView:inputfieldassociation_form:association_lists:inquiry_list" />
 									</h:panelGrid>
@@ -230,8 +230,8 @@
 									<h:outputText value="#{inquiry.vo.trial.department.name}" />
 								</p:column>
 								<p:column sortBy="#{inquiry.vo.trial.status}"
-									filterBy="#{inquiry.vo.trial.status.id}"
-									filterOptions="#{sessionScopeBean.filterTrialStatusTypes}">
+									filterBy="#{inquiry.vo.trial.status.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterTrialStatusTypes}" /></p:selectOneMenu></f:facet>
 									<f:facet name="header">
 										<h:outputText
 											value="#{inputfieldlabels.input_field_association_inquiry_list_trial_status_column}" />
@@ -265,8 +265,8 @@
 								</p:column>
 
 								<p:column sortBy="#{inquiry.vo.active}"
-									filterBy="#{inquiry.vo.active}"
-									filterOptions="#{sessionScopeBean.filterBooleans}">
+									filterBy="#{inquiry.vo.active}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 									<f:attribute name="visibleDefault" value="false" />
 									<f:facet name="header">
 										<h:outputText
@@ -277,8 +277,8 @@
 									</ui:include>
 								</p:column>
 								<p:column sortBy="#{inquiry.vo.activeSignup}"
-									filterBy="#{inquiry.vo.activeSignup}"
-									filterOptions="#{sessionScopeBean.filterBooleans}">
+									filterBy="#{inquiry.vo.activeSignup}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 									<f:attribute name="visibleDefault" value="false" />
 									<f:facet name="header">
 										<h:outputText
@@ -289,8 +289,8 @@
 									</ui:include>
 								</p:column>
 								<p:column sortBy="#{inquiry.vo.optional}"
-									filterBy="#{inquiry.vo.optional}"
-									filterOptions="#{sessionScopeBean.filterBooleans}">
+									filterBy="#{inquiry.vo.optional}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 									<f:attribute name="visibleDefault" value="false" />
 									<f:facet name="header">
 										<h:outputText
@@ -301,8 +301,8 @@
 									</ui:include>
 								</p:column>
 								<p:column sortBy="#{inquiry.vo.disabled}"
-									filterBy="#{inquiry.vo.disabled}"
-									filterOptions="#{sessionScopeBean.filterBooleans}">
+									filterBy="#{inquiry.vo.disabled}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 									<f:attribute name="visibleDefault" value="false" />
 									<f:facet name="header">
 										<h:outputText
@@ -334,7 +334,7 @@
 								<p:column style="width:32px;">
 									<p:commandButton type="button"
 										title="#{labels.open_trial_button_label}"
-										icon="ui-icon ui-icon-extlink"
+										icon="pi pi-external-link"
 										onclick="openTrial(#{inquiry.vo.trial.id})" />
 								</p:column>
 							</p:dataTable>
@@ -388,13 +388,13 @@
 										<ui:include src="../shared/ajaxStatus.xhtml" />
 										<p:commandButton type="button"
 											title="#{labels.open_table_columns_dialog_button_label}"
-											icon="ui-icon ui-icon-wrench"
+											icon="pi pi-wrench"
 											styleClass="ctsms-list-header-button"
 											onclick="ecrfFieldTableColumnsDialog.show()" />
 										<p:commandButton process="@this"
 											actionListener="#{inputFieldAssociationBean.refreshEcrfFieldUsage}"
 											title="#{labels.update_datatable_button_title}"
-											icon="ui-icon-refresh" styleClass="ctsms-list-header-button"
+											icon="pi pi-refresh" styleClass="ctsms-list-header-button"
 											ajax="true"
 											update=":tabView:inputfieldassociation_form:association_lists:ecrffield_list" />
 									</h:panelGrid>
@@ -423,8 +423,8 @@
 									<h:outputText value="#{ecrfField.vo.trial.department.name}" />
 								</p:column>
 								<p:column sortBy="#{ecrfField.vo.trial.status}"
-									filterBy="#{ecrfField.vo.trial.status.id}"
-									filterOptions="#{sessionScopeBean.filterTrialStatusTypes}">
+									filterBy="#{ecrfField.vo.trial.status.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterTrialStatusTypes}" /></p:selectOneMenu></f:facet>
 									<f:facet name="header">
 										<h:outputText
 											value="#{inputfieldlabels.input_field_association_ecrffield_list_trial_status_column}" />
@@ -468,8 +468,8 @@
 								</p:column>
 
 								<p:column sortBy="#{ecrfField.vo.series}"
-									filterBy="#{ecrfField.vo.series}"
-									filterOptions="#{sessionScopeBean.filterBooleans}">
+									filterBy="#{ecrfField.vo.series}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 
 									<f:facet name="header">
 										<h:outputText
@@ -480,8 +480,8 @@
 									</ui:include>
 								</p:column>
 								<p:column sortBy="#{ecrfField.vo.optional}"
-									filterBy="#{ecrfField.vo.optional}"
-									filterOptions="#{sessionScopeBean.filterBooleans}">
+									filterBy="#{ecrfField.vo.optional}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 									<f:attribute name="visibleDefault" value="false" />
 									<f:facet name="header">
 										<h:outputText
@@ -492,8 +492,8 @@
 									</ui:include>
 								</p:column>
 								<p:column sortBy="#{ecrfField.vo.disabled}"
-									filterBy="#{ecrfField.vo.disabled}"
-									filterOptions="#{sessionScopeBean.filterBooleans}">
+									filterBy="#{ecrfField.vo.disabled}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 									<f:attribute name="visibleDefault" value="false" />
 									<f:facet name="header">
 										<h:outputText
@@ -525,7 +525,7 @@
 								<p:column style="width:32px;">
 									<p:commandButton type="button"
 										title="#{labels.open_trial_button_label}"
-										icon="ui-icon ui-icon-extlink"
+										icon="pi pi-external-link"
 										onclick="openTrial(#{ecrfField.vo.trial.id})" />
 								</p:column>
 							</p:dataTable>

@@ -2,12 +2,12 @@ package org.phoenixctms.ctsms.web.jersey.provider;
 
 import java.util.regex.Pattern;
 
-import javax.ws.rs.WebApplicationException;
-import javax.ws.rs.container.ContainerRequestContext;
-import javax.ws.rs.container.ContainerRequestFilter;
-import javax.ws.rs.container.PreMatching;
-import javax.ws.rs.core.Context;
-import javax.ws.rs.ext.Provider;
+import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.container.ContainerRequestContext;
+import jakarta.ws.rs.container.ContainerRequestFilter;
+import jakarta.ws.rs.container.PreMatching;
+import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.ext.Provider;
 
 import org.phoenixctms.ctsms.exception.AuthorisationException;
 import org.phoenixctms.ctsms.util.AuthorisationExceptionCodes;
@@ -24,7 +24,7 @@ import org.phoenixctms.ctsms.web.util.WebUtil;
 public class TrustedHostFilter extends ExceptionMapperBase implements ContainerRequestFilter {
 
 	@Context
-	javax.servlet.http.HttpServletRequest request;
+	jakarta.servlet.http.HttpServletRequest request;
 
 	@Override
 	public void filter(ContainerRequestContext request) {

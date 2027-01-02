@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>ecrf field status entry input</title>
 </h:head>
@@ -84,45 +84,45 @@
 					<h:outputText styleClass="ctsms-toolbar-text"
 						value="#{ecrfFieldStatusEntryBean.created ? ecrfFieldStatusEntryBean.modifiedAnnotation : ''}" />
 				</p:toolbarGroup>
-				<p:separator />
+				<p:divider />
 				<p:toolbarGroup align="right">
 
 					<p:commandButton process="@this" id="updateComment#{id_suffix}"
 						value="#{labels.update_ecrf_field_status_comment_button_label}"
 						actionListener="#{ecrfFieldStatusEntryBean.updateComment}"
-						icon="ui-icon ui-icon-copy" ajax="true"
+						icon="pi pi-copy" ajax="true"
 						disabled="#{!ecrfFieldStatusEntryBean.createable or !ecrfFieldStatusEntryBean.updateCommentEnabled}"
 						update="#{id_prefix}_comment" />
 
 					<p:commandButton process="@this"
 						value="#{labels.new_state_button_label}"
 						actionListener="#{ecrfFieldStatusEntryBean.reset}"
-						icon="ui-icon ui-icon-star" ajax="true"
+						icon="pi pi-star" ajax="true"
 						disabled="#{empty ecrfFieldStatusEntryBean.queue}"
 						update="#{id_prefix}_input" />
 					<p:commandButton process="@this,#{id_prefix}_input"
 						id="addEcrfFieldStatusEntry#{id_suffix}"
 						value="#{labels.add_button_label}"
 						actionListener="#{ecrfFieldStatusEntryBean.add}"
-						oncomplete="#{updateOnComplete}" icon="ui-icon ui-icon-plusthick"
+						oncomplete="#{updateOnComplete}" icon="pi pi-plus"
 						ajax="true" disabled="#{!ecrfFieldStatusEntryBean.createable}"
 						update="#{id_prefix}_list,#{id_prefix}_input" />
 
 					<p:commandButton process="@this"
 						value="#{labels.delete_button_label}"
 						actionListener="#{ecrfFieldStatusEntryBean.delete}"
-						oncomplete="#{updateOnComplete}" icon="ui-icon ui-icon-trash"
+						oncomplete="#{updateOnComplete}" icon="pi pi-trash"
 						ajax="true" disabled="#{!ecrfFieldStatusEntryBean.removable}"
 						update="#{id_prefix}_list,#{id_prefix}_input" />
 
 					<p:commandButton process="@this"
 						value="#{labels.load_button_label}"
 						actionListener="#{ecrfFieldStatusEntryBean.load}"
-						icon="ui-icon-refresh" ajax="true"
+						icon="pi pi-refresh" ajax="true"
 						disabled="#{!ecrfFieldStatusEntryBean.created}"
 						update="#{id_prefix}_list,#{id_prefix}_input" />
 				</p:toolbarGroup>
-				<p:separator />
+				<p:divider />
 				<p:toolbarGroup align="right">
 					<ui:include src="toolbarAjaxStatus.xhtml" />
 				</p:toolbarGroup>

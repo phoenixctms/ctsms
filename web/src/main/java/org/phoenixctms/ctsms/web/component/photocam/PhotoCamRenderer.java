@@ -4,30 +4,33 @@ import java.io.IOException;
 import java.util.Base64;
 import java.util.Map;
 
-import javax.faces.application.ResourceDependencies;
-import javax.faces.application.ResourceDependency;
-import javax.faces.component.UIComponent;
-import javax.faces.context.FacesContext;
-import javax.faces.context.ResponseWriter;
-import javax.faces.event.PhaseId;
-import javax.faces.render.FacesRenderer;
+import jakarta.faces.application.ResourceDependencies;
+import jakarta.faces.application.ResourceDependency;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.context.ResponseWriter;
+import jakarta.faces.event.PhaseId;
+import jakarta.faces.render.FacesRenderer;
 
 import org.phoenixctms.ctsms.web.util.MessageCodes;
 import org.phoenixctms.ctsms.web.util.Messages;
-import org.phoenixctms.ctsms.web.util.WebUtil;
 import org.primefaces.event.CaptureEvent;
 import org.primefaces.renderkit.CoreRenderer;
-import org.primefaces.util.ComponentUtils;
+import org.primefaces.expression.SearchExpressionUtils;
+import org.primefaces.util.ComponentScriptBuilder;
+
+import com.google.gson.Gson;
+import com.google.gson.JsonObject;
 
 @ResourceDependencies({
-		@ResourceDependency(library = "primefaces", name = "primefaces.css"),
+		@ResourceDependency(library = "primefaces", name = "components.css"),
 		@ResourceDependency(library = "css", name = "photoCam.min.css"),
 		@ResourceDependency(library = "primefaces", name = "jquery/jquery.js"),
-		@ResourceDependency(library = "primefaces", name = "primefaces.js"),
+		@ResourceDependency(library = "primefaces", name = "core.js"),
+		@ResourceDependency(library = "primefaces", name = "components.js"),
 		@ResourceDependency(library = "js", name = "photoCam.min.js")
 })
-@FacesRenderer(componentFamily = "javax.faces.Input", rendererType = "ctsms.PhotoCam")
-public class PhotoCamRenderer extends CoreRenderer {
+@FacesRenderer(componentFamily = "jakarta.faces.Input", rendererType = "ctsms.PhotoCam")
+public class PhotoCamRenderer extends CoreRenderer<PhotoCam> {
 
 	private final static String DATA_URL_PREFIX = "data:image/jpeg;base64,";
 
@@ -35,13 +38,12 @@ public class PhotoCamRenderer extends CoreRenderer {
 		return cam.getClientId(context) + "_data";
 	}
 
-	private static void writeMessage(ResponseWriter writer, boolean first, String name, String messageCode) throws IOException {
-		writer.write((first ? "" : ",") + name + ":" + WebUtil.quoteJSString(Messages.getString(messageCode), true));
+	private static void addMessage(JsonObject messages, String name, String messageCode) {
+		messages.addProperty(name, Messages.getString(messageCode));
 	}
 
 	@Override
-	public void decode(FacesContext context, UIComponent component) {
-		PhotoCam cam = (PhotoCam) component;
+	public void decode(FacesContext context, PhotoCam cam) {
 		Map<String, String> params = context.getExternalContext().getRequestParameterMap();
 		String dataUrl = params.get(getDataParameterName(cam, context));
 		if (dataUrl != null && dataUrl.startsWith(DATA_URL_PREFIX)) {
@@ -61,8 +63,7 @@ public class PhotoCamRenderer extends CoreRenderer {
 	}
 
 	@Override
-	public void encodeEnd(FacesContext context, UIComponent component) throws IOException {
-		PhotoCam cam = (PhotoCam) component;
+	public void encodeEnd(FacesContext context, PhotoCam cam) throws IOException {
 		encodeMarkup(context, cam);
 		encodeScript(context, cam);
 	}
@@ -104,33 +105,27 @@ public class PhotoCamRenderer extends CoreRenderer {
 	}
 
 	protected void encodeScript(FacesContext context, PhotoCam cam) throws IOException {
-		ResponseWriter writer = context.getResponseWriter();
-		String clientId = cam.getClientId(context);
-		startScript(writer, clientId);
-		writer.write("$(function() {");
-		writer.write("PrimeFaces.cw('PhotoCam','" + cam.resolveWidgetVar() + "',{");
-		writer.write("id:'" + clientId + "'");
-		writer.write(",dataParam:'" + getDataParameterName(cam, context) + "'");
-		writer.write(",width:" + cam.getWidth());
-		writer.write(",height:" + cam.getHeight());
-		writer.write(",autoStart:" + cam.isAutoStart());
+		ComponentScriptBuilder script = getComponentScriptBuilder(context).init("PhotoCam", cam)
+				.attr("dataParam", getDataParameterName(cam, context))
+				.attr("width", cam.getWidth())
+				.attr("height", cam.getHeight())
+				.attr("autoStart", cam.isAutoStart());
 		if (cam.getUpdate() != null) {
-			writer.write(",update:'" + ComponentUtils.findClientIds(context, cam, cam.getUpdate()) + "'");
+			script.attr("update", SearchExpressionUtils.resolveClientIdsForClientSide(context, cam, cam.getUpdate()));
 		}
 		if (cam.getProcess() != null) {
-			writer.write(",process:'" + ComponentUtils.findClientIds(context, cam, cam.getProcess()) + "'");
+			script.attr("process", SearchExpressionUtils.resolveClientIdsForClientSide(context, cam, cam.getProcess()));
 		}
-		writer.write(",msgs:{");
-		writeMessage(writer, true, "notSupported", MessageCodes.PHOTO_CAM_NOT_SUPPORTED);
-		writeMessage(writer, false, "insecureContext", MessageCodes.PHOTO_CAM_INSECURE_CONTEXT);
-		writeMessage(writer, false, "permissionDenied", MessageCodes.PHOTO_CAM_PERMISSION_DENIED);
-		writeMessage(writer, false, "noDevice", MessageCodes.PHOTO_CAM_NO_DEVICE);
-		writeMessage(writer, false, "notReadable", MessageCodes.PHOTO_CAM_NOT_READABLE);
-		writeMessage(writer, false, "notReady", MessageCodes.PHOTO_CAM_NOT_READY);
-		writeMessage(writer, false, "error", MessageCodes.PHOTO_CAM_ERROR);
-		writeMessage(writer, false, "device", MessageCodes.PHOTO_CAM_DEVICE_LABEL);
-		writer.write("}");
-		writer.write("});});");
-		endScript(writer);
+		JsonObject messages = new JsonObject();
+		addMessage(messages, "notSupported", MessageCodes.PHOTO_CAM_NOT_SUPPORTED);
+		addMessage(messages, "insecureContext", MessageCodes.PHOTO_CAM_INSECURE_CONTEXT);
+		addMessage(messages, "permissionDenied", MessageCodes.PHOTO_CAM_PERMISSION_DENIED);
+		addMessage(messages, "noDevice", MessageCodes.PHOTO_CAM_NO_DEVICE);
+		addMessage(messages, "notReadable", MessageCodes.PHOTO_CAM_NOT_READABLE);
+		addMessage(messages, "notReady", MessageCodes.PHOTO_CAM_NOT_READY);
+		addMessage(messages, "error", MessageCodes.PHOTO_CAM_ERROR);
+		addMessage(messages, "device", MessageCodes.PHOTO_CAM_DEVICE_LABEL);
+		// Gson escapes the characters with a meaning in HTML
+		script.nativeAttr("msgs", new Gson().toJson(messages)).finish();
 	}
 }

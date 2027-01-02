@@ -3,11 +3,11 @@ package org.phoenixctms.ctsms.web.model.shared;
 import java.io.ByteArrayInputStream;
 import java.util.ArrayList;
 
-import javax.annotation.PostConstruct;
-import javax.faces.application.FacesMessage;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
-import javax.faces.model.SelectItem;
+import jakarta.annotation.PostConstruct;
+import jakarta.faces.application.FacesMessage;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.ViewScoped;
+import jakarta.faces.model.SelectItem;
 
 import org.phoenixctms.ctsms.enumeration.FileModule;
 import org.phoenixctms.ctsms.enumeration.JobModule;
@@ -38,13 +38,13 @@ import org.phoenixctms.ctsms.web.util.SettingCodes;
 import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.context.RequestContext;
+import org.primefaces.PrimeFaces;
 import org.primefaces.event.FileUploadEvent;
 import org.primefaces.model.DefaultStreamedContent;
 import org.primefaces.model.StreamedContent;
-import org.primefaces.model.UploadedFile;
+import org.primefaces.model.file.UploadedFile;
 
-@ManagedBean
+@Named
 @ViewScoped
 public class JobBean extends ManagedBeanBase {
 
@@ -113,7 +113,7 @@ public class JobBean extends ManagedBeanBase {
 	@Override
 	protected void appendRequestContextCallbackArgs(boolean operationSuccess) {
 		if (module != null) {
-			RequestContext requestContext;
+			PrimeFaces requestContext;
 			switch (module) {
 				case TRIAL_JOB:
 					requestContext = WebUtil.appendRequestContextCallbackTabTitleArgs(null, JSValues.AJAX_TRIAL_JOB_TAB_TITLE_BASE64,
@@ -328,7 +328,7 @@ public class JobBean extends ManagedBeanBase {
 
 	public StreamedContent getFileStreamedContent() throws Exception {
 		if (isHasFile()) {
-			return new DefaultStreamedContent(new ByteArrayInputStream(in.getDatas()), in.getMimeType(), in.getFileName());
+			return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(in.getDatas())).contentType(in.getMimeType()).name(in.getFileName()).build();
 		}
 		return null;
 	}
@@ -341,7 +341,7 @@ public class JobBean extends ManagedBeanBase {
 		UploadedFile uploadedFile = event.getFile();
 		in.setFileName(uploadedFile.getFileName());
 		in.setMimeType(WebUtil.getUploadMimeType(uploadedFile.getContentType(), uploadedFile.getFileName()));
-		in.setDatas(uploadedFile.getContents());
+		in.setDatas(uploadedFile.getContent());
 		inFileChanged = true;
 		addOperationSuccessMessage(MessageCodes.UPLOAD_OPERATION_SUCCESSFUL);
 	}
@@ -585,13 +585,13 @@ public class JobBean extends ManagedBeanBase {
 			return;
 		}
 		String clientIdPrefix = (namingContainer.startsWith(":") ? namingContainer.substring(1) : namingContainer) + ":";
-		RequestContext requestContext = RequestContext.getCurrentInstance();
+		PrimeFaces requestContext = PrimeFaces.current();
 		if (!isRunning(out) || hadJobOutput != hasJobOutput(out)) {
 			// the output fieldset appears, disappears or gets its final collapsed state
-			requestContext.update(clientIdPrefix + "job_output");
+			requestContext.ajax().update(clientIdPrefix + "job_output");
 		} else if (hasJobOutput(out)) {
 			// refresh just the text, so a fieldset the user expanded stays open
-			requestContext.update(clientIdPrefix + "job_output_text");
+			requestContext.ajax().update(clientIdPrefix + "job_output_text");
 		}
 	}
 

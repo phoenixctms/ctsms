@@ -2,15 +2,15 @@ package org.phoenixctms.ctsms.web.model.inventory;
 
 import java.util.Date;
 
-import javax.annotation.PostConstruct;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
+import jakarta.annotation.PostConstruct;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.ViewScoped;
 
 import org.phoenixctms.ctsms.web.model.BookingDurationSummaryModel;
 import org.phoenixctms.ctsms.web.model.BookingDurationSummaryModel.BookingDurationSummaryType;
 import org.phoenixctms.ctsms.web.model.ManagedBeanBase;
 
-@ManagedBean
+@Named
 @ViewScoped
 public class InventoryBookingDurationBean extends ManagedBeanBase {
 

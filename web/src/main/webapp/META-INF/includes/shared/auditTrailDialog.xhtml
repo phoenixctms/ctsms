@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>field value audit trail and field status entry dialog</title>
 </h:head>
@@ -140,7 +140,7 @@
 										</h:panelGrid>
 									</h:panelGrid>
 									<h:panelGrid columns="1" cellpadding="0"
-										styleClass="ui-widget-content ui-corner-all ctsms-changecomment-frame">
+										styleClass="p-component-content p-corner-all ctsms-changecomment-frame">
 										<ui:include src="multiLineOutputText.xhtml">
 											<ui:param name="multiLineText"
 												value="#{fieldValue.vo.changeComment}" />

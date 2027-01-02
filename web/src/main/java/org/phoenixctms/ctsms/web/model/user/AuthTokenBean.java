@@ -6,9 +6,9 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
+import jakarta.faces.application.FacesMessage;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.ViewScoped;
 
 import org.phoenixctms.ctsms.enumeration.JournalModule;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
@@ -21,12 +21,12 @@ import org.phoenixctms.ctsms.web.util.JSValues;
 import org.phoenixctms.ctsms.web.util.MessageCodes;
 import org.phoenixctms.ctsms.web.util.Messages;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.context.RequestContext;
+import org.primefaces.PrimeFaces;
 
 /**
  * The tokens without expiry of a user (calendar links, credential secrets), to revoke them.
  */
-@ManagedBean
+@Named
 @ViewScoped
 public class AuthTokenBean extends ManagedBeanBase {
 
@@ -40,7 +40,7 @@ public class AuthTokenBean extends ManagedBeanBase {
 
 	@Override
 	protected void appendRequestContextCallbackArgs(boolean operationSuccess) {
-		RequestContext requestContext = WebUtil.appendRequestContextCallbackTabTitleArgs(null, JSValues.AJAX_AUTH_TOKEN_TAB_TITLE_BASE64,
+		PrimeFaces requestContext = WebUtil.appendRequestContextCallbackTabTitleArgs(null, JSValues.AJAX_AUTH_TOKEN_TAB_TITLE_BASE64,
 				JSValues.AJAX_AUTH_TOKEN_COUNT, MessageCodes.AUTH_TOKENS_TAB_TITLE, MessageCodes.AUTH_TOKENS_TAB_TITLE_WITH_COUNT,
 				new Long(tokens.size()));
 		if (operationSuccess && userId != null) {

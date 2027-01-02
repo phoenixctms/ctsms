@@ -6,9 +6,9 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 
-import javax.annotation.PostConstruct;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
+import jakarta.annotation.PostConstruct;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.ViewScoped;
 
 import org.phoenixctms.ctsms.enumeration.DBModule;
 import org.phoenixctms.ctsms.enumeration.JobModule;
@@ -36,7 +36,7 @@ import org.phoenixctms.ctsms.web.util.WebUtil;
 import org.primefaces.model.DefaultStreamedContent;
 import org.primefaces.model.StreamedContent;
 
-@ManagedBean
+@Named
 @ViewScoped
 public class StaffSearchBean extends SearchBeanBase {
 
@@ -78,7 +78,7 @@ public class StaffSearchBean extends SearchBeanBase {
 		clearCaches();
 		try {
 			CvPDFVO cv = WebUtil.getServiceLocator().getSearchService().renderCvPDFs(WebUtil.getAuthentication(), criteriaIn, new HashSet<CriterionInVO>(criterionsIn), null);
-			return new DefaultStreamedContent(new ByteArrayInputStream(cv.getDocumentDatas()), cv.getContentType().getMimeType(), cv.getFileName());
+			return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(cv.getDocumentDatas())).contentType(cv.getContentType().getMimeType()).name(cv.getFileName()).build();
 		} catch (AuthenticationException e) {
 			WebUtil.publishException(e);
 			throw e;
@@ -92,8 +92,7 @@ public class StaffSearchBean extends SearchBeanBase {
 		try {
 			TrainingRecordPDFVO trainingRecord = WebUtil.getServiceLocator().getSearchService().renderTrainingRecordPDFs(WebUtil.getAuthentication(), criteriaIn,
 					new HashSet<CriterionInVO>(criterionsIn), allTrials, appendCertificates, null);
-			return new DefaultStreamedContent(new ByteArrayInputStream(trainingRecord.getDocumentDatas()), trainingRecord.getContentType().getMimeType(),
-					trainingRecord.getFileName());
+			return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(trainingRecord.getDocumentDatas())).contentType(trainingRecord.getContentType().getMimeType()).name(trainingRecord.getFileName()).build();
 		} catch (AuthenticationException e) {
 			WebUtil.publishException(e);
 			throw e;
@@ -116,7 +115,7 @@ public class StaffSearchBean extends SearchBeanBase {
 		try {
 			SearchResultExcelVO excel = WebUtil.getServiceLocator().getSearchService()
 					.exportStaff(WebUtil.getAuthentication(), criteriaIn, new HashSet<CriterionInVO>(criterionsIn), null);
-			return new DefaultStreamedContent(new ByteArrayInputStream(excel.getDocumentDatas()), excel.getContentType().getMimeType(), excel.getFileName());
+			return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(excel.getDocumentDatas())).contentType(excel.getContentType().getMimeType()).name(excel.getFileName()).build();
 		} catch (AuthenticationException e) {
 			WebUtil.publishException(e);
 			throw e;

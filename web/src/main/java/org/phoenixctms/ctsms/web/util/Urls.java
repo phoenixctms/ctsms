@@ -1,6 +1,6 @@
 package org.phoenixctms.ctsms.web.util;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
 import org.phoenixctms.ctsms.enumeration.DBModule;
 import org.phoenixctms.ctsms.util.CommonUtil;

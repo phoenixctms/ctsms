@@ -6,11 +6,11 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.Set;
 
-import javax.annotation.PostConstruct;
-import javax.faces.application.FacesMessage;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
-import javax.faces.model.SelectItem;
+import jakarta.annotation.PostConstruct;
+import jakarta.faces.application.FacesMessage;
+import jakarta.inject.Named;
+import org.phoenixctms.ctsms.web.scope.ViewScoped;
+import jakarta.faces.model.SelectItem;
 
 import org.phoenixctms.ctsms.enumeration.JournalModule;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
@@ -36,11 +36,11 @@ import org.phoenixctms.ctsms.web.util.SettingCodes;
 import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.context.RequestContext;
+import org.primefaces.PrimeFaces;
 import org.primefaces.model.DefaultStreamedContent;
 import org.primefaces.model.StreamedContent;
 
-@ManagedBean
+@Named
 @ViewScoped
 public class AdminCourseParticipationStatusBean extends CourseParticipationStatusBeanBase {
 
@@ -141,7 +141,7 @@ public class AdminCourseParticipationStatusBean extends CourseParticipationStatu
 
 	@Override
 	protected void appendRequestContextCallbackArgs(boolean operationSuccess) {
-		RequestContext requestContext = WebUtil.appendRequestContextCallbackTabTitleArgs(null, JSValues.AJAX_ADMIN_COURSE_PARTICIPATION_STATUS_TAB_TITLE_BASE64,
+		PrimeFaces requestContext = WebUtil.appendRequestContextCallbackTabTitleArgs(null, JSValues.AJAX_ADMIN_COURSE_PARTICIPATION_STATUS_TAB_TITLE_BASE64,
 				JSValues.AJAX_ADMIN_COURSE_PARTICIPATION_STATUS_ENTRY_COUNT, MessageCodes.ADMIN_COURSE_PARTICIPATION_STATUS_TAB_TITLE,
 				MessageCodes.ADMIN_COURSE_PARTICIPATION_STATUS_TAB_TITLE_WITH_COUNT, new Long(statusEntryModel.getRowCount()));
 		if (operationSuccess && in.getCourseId() != null) {
@@ -189,7 +189,7 @@ public class AdminCourseParticipationStatusBean extends CourseParticipationStatu
 		if (statusEntry != null) {
 			try {
 				CourseCertificatePDFVO certificate = WebUtil.getServiceLocator().getCourseService().renderCourseCertificate(WebUtil.getAuthentication(), statusEntry.getId());
-				return new DefaultStreamedContent(new ByteArrayInputStream(certificate.getDocumentDatas()), certificate.getContentType().getMimeType(), certificate.getFileName());
+				return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(certificate.getDocumentDatas())).contentType(certificate.getContentType().getMimeType()).name(certificate.getFileName()).build();
 			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
 				throw e;
 			} catch (AuthenticationException e) {
@@ -203,7 +203,7 @@ public class AdminCourseParticipationStatusBean extends CourseParticipationStatu
 	public StreamedContent getCourseCertificatesPdfStreamedContent() throws Exception {
 		try {
 			CourseCertificatePDFVO certificates = WebUtil.getServiceLocator().getCourseService().renderCourseCertificates(WebUtil.getAuthentication(), courseId);
-			return new DefaultStreamedContent(new ByteArrayInputStream(certificates.getDocumentDatas()), certificates.getContentType().getMimeType(), certificates.getFileName());
+			return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(certificates.getDocumentDatas())).contentType(certificates.getContentType().getMimeType()).name(certificates.getFileName()).build();
 		} catch (AuthenticationException e) {
 			WebUtil.publishException(e);
 			throw e;
@@ -215,8 +215,7 @@ public class AdminCourseParticipationStatusBean extends CourseParticipationStatu
 	public StreamedContent getCourseParticipantListPdfStreamedContent() throws Exception {
 		try {
 			CourseParticipantListPDFVO participantList = WebUtil.getServiceLocator().getCourseService().renderCourseParticipantList(WebUtil.getAuthentication(), courseId, false);
-			return new DefaultStreamedContent(new ByteArrayInputStream(participantList.getDocumentDatas()), participantList.getContentType().getMimeType(),
-					participantList.getFileName());
+			return DefaultStreamedContent.builder().stream(() -> new ByteArrayInputStream(participantList.getDocumentDatas())).contentType(participantList.getContentType().getMimeType()).name(participantList.getFileName()).build();
 		} catch (AuthenticationException e) {
 			WebUtil.publishException(e);
 			throw e;

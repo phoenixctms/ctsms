@@ -3,7 +3,7 @@ package org.phoenixctms.ctsms.web.model.shared.search;
 import java.util.ArrayList;
 import java.util.Collection;
 
-import javax.faces.application.FacesMessage;
+import jakarta.faces.application.FacesMessage;
 
 import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.AuthorisationException;

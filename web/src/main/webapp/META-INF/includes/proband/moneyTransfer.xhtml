@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html"
-	xmlns:c="http://java.sun.com/jsp/jstl/core">
+	xmlns:h="jakarta.faces.html"
+	xmlns:c="jakarta.tags.core">
 <h:head>
 	<title>money transfers</title>
 </h:head>
@@ -49,7 +49,7 @@
 							</h:panelGroup>
 							<p:commandButton type="button"
 								title="#{labels.open_table_columns_dialog_button_label}"
-								icon="ui-icon ui-icon-wrench"
+								icon="pi pi-wrench"
 								styleClass="ctsms-list-header-button"
 								onclick="moneyTransferTableColumnsDialog.show()" />
 						</h:panelGrid>
@@ -62,8 +62,8 @@
 						<h:outputText value="#{moneyTransfer.vo.id}" />
 					</p:column>
 					<p:column sortBy="#{moneyTransfer.vo.trial.name}"
-						filterBy="#{moneyTransfer.vo.trial.id}"
-						filterOptions="#{moneyTransferBean.filterTrials}">
+						filterBy="#{moneyTransfer.vo.trial.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{moneyTransferBean.filterTrials}" /></p:selectOneMenu></f:facet>
 						<f:facet name="header">
 							<h:outputText
 								value="#{probandlabels.money_transfer_moneytransfer_list_trial_column}" />
@@ -76,8 +76,8 @@
 						</ui:include>
 					</p:column>
 					<p:column sortBy="#{moneyTransfer.vo.costType}"
-						filterBy="#{moneyTransfer.vo.costType}"
-						filterOptions="#{moneyTransferBean.filterCostTypes}">
+						filterBy="#{moneyTransfer.vo.costType}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{moneyTransferBean.filterCostTypes}" /></p:selectOneMenu></f:facet>
 						<f:facet name="header">
 							<h:outputText
 								value="#{probandlabels.money_transfer_moneytransfer_list_cost_type_column}" />
@@ -85,8 +85,8 @@
 						<h:outputText value="#{moneyTransfer.vo.costType}" />
 					</p:column>
 					<p:column sortBy="#{moneyTransfer.vo.method}"
-						filterBy="#{moneyTransfer.vo.method}"
-						filterOptions="#{sessionScopeBean.filterPaymentMethods}">
+						filterBy="#{moneyTransfer.vo.method}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterPaymentMethods}" /></p:selectOneMenu></f:facet>
 						<f:facet name="header">
 							<h:outputText
 								value="#{probandlabels.money_transfer_moneytransfer_list_payment_method_name_column}" />
@@ -115,8 +115,8 @@
 						</h:outputText>
 					</p:column>
 					<p:column sortBy="#{moneyTransfer.vo.bankAccount}"
-						filterBy="#{moneyTransfer.vo.bankAccount.id}"
-						filterOptions="#{moneyTransferBean.filterBankAccounts}">
+						filterBy="#{moneyTransfer.vo.bankAccount.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{moneyTransferBean.filterBankAccounts}" /></p:selectOneMenu></f:facet>
 						<f:facet name="header">
 							<h:outputText
 								value="#{probandlabels.money_transfer_moneytransfer_list_bank_account_name_column}" />
@@ -152,8 +152,8 @@
 
 
 					<p:column sortBy="#{moneyTransfer.vo.showComment}"
-						filterBy="#{moneyTransfer.vo.showComment}"
-						filterOptions="#{sessionScopeBean.filterBooleans}">
+						filterBy="#{moneyTransfer.vo.showComment}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 						<f:attribute name="visibleDefault" value="false" />
 						<f:facet name="header">
 							<h:outputText
@@ -174,8 +174,8 @@
 					</p:column>
 
 					<p:column sortBy="#{moneyTransfer.vo.paid}"
-						filterBy="#{moneyTransfer.vo.paid}"
-						filterOptions="#{sessionScopeBean.filterBooleans}">
+						filterBy="#{moneyTransfer.vo.paid}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 						<f:facet name="header">
 							<h:outputText
 								value="#{probandlabels.money_transfer_moneytransfer_list_paid_column}" />
@@ -187,12 +187,12 @@
 					<p:column style="width:64px;white-space:nowrap;">
 						<p:commandButton
 							title="#{probandlabels.money_transfer_update_paid_button_title}"
-							id="updateMoneyTransferPaid" icon="ui-icon ui-icon-check"
+							id="updateMoneyTransferPaid" icon="pi pi-check"
 							type="button" disabled="#{moneyTransfer.vo.paid}"
 							onclick="updatePaid(prepareRemoteCommandParameters({#{applicationScopeBean.parameterName('MONEY_TRANSFER_ID')}:'#{moneyTransfer.vo.id}',#{applicationScopeBean.parameterName('VERSION')}:'#{moneyTransfer.vo.version}' }));" />
 						<p:commandButton type="button"
 							title="#{labels.open_trial_button_label}"
-							icon="ui-icon ui-icon-extlink"
+							icon="pi pi-external-link"
 							disabled="#{empty moneyTransfer.vo.trial}"
 							onclick="openTrial(#{moneyTransfer.vo.trial.id})" />
 					</p:column>
@@ -218,15 +218,15 @@
 									<p:commandButton id="trialName"
 										value="#{applicationScopeBean.clipStringPicker(moneyTransferBean.trialName)}"
 										title="#{probandlabels.money_transfer_trial_tooltip}#{labels.open_trial_button_label}"
-										styleClass="ctsms-picker" icon="ui-icon ui-icon-extlink"
+										styleClass="ctsms-picker" icon="pi pi-external-link"
 										type="button"
 										onclick="openPickedTrial(':tabView:moneytransfer_form:trial')" />
 								</h:panelGroup>
 								<p:commandButton title="#{labels.pick_trial_button_label}"
-									icon="ui-icon ui-icon-search" type="button"
+									icon="pi pi-search" type="button"
 									onclick="openTrialPickerAjaxUpdate(':tabView:moneytransfer_form:trial',':tabView:moneytransfer_form:trialName',':tabView:moneytransfer_form:costtype')" />
 								<p:commandButton title="#{labels.clear_trial_button_label}"
-									icon="ui-icon ui-icon-close" type="button"
+									icon="pi pi-times" type="button"
 									onclick="clearIDAjaxUpdate(':tabView:moneytransfer_form:trial',':tabView:moneytransfer_form:trialName','#{applicationScopeBean.noTrialPickedMessage}',':tabView:moneytransfer_form:costtype')" />
 							</h:panelGrid>
 							<p:message for="trial" />
@@ -264,20 +264,22 @@
 							<h:outputLabel for="moneyTransferTransactionTimestamp"
 								value="#{probandlabels.money_transfer_transaction_timestamp_label}" />
 							<h:panelGroup>
-								<p:calendar id="moneyTransferTransactionTimestamp"
+								<p:datePicker id="moneyTransferTransactionTimestamp"
 									value="#{moneyTransferBean.in.transactionTimestamp}"
 									required="true"
 									label="#{probandlabels.money_transfer_transaction_timestamp}"
 									pattern="#{sessionScopeBean.inputDateTimePattern}"
 									yearRange="#{applicationScopeBean.calendarYearRange}"
-									showWeek="true" navigator="true"
+									showWeek="true" monthNavigator="true"
 									locale="#{sessionScopeBean.locale}"
-									styleClass="ctsms-calendar-datetime">
+									styleClass="ctsms-calendar-datetime"
+									showTime="true"
+									yearNavigator="true">
 									<f:converter converterId="ctsms.DateTime" />
 									<f:attribute name="timeZone"
 										value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
 									<p:ajax />
-								</p:calendar>
+								</p:datePicker>
 								<p:tooltip rendered="#{enableTooltips}"
 									for="moneyTransferTransactionTimestamp">
 									<h:outputText
@@ -351,47 +353,47 @@
 								<h:outputText styleClass="ctsms-toolbar-text"
 									value="#{moneyTransferBean.created ? moneyTransferBean.modifiedAnnotation : ''}" />
 							</p:toolbarGroup>
-							<p:separator />
+							<p:divider />
 							<p:toolbarGroup align="right">
 								<p:commandButton process="@this"
 									value="#{labels.reset_button_label}"
 									actionListener="#{moneyTransferBean.reset}"
 									oncomplete="handleUpdateProbandTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-close" ajax="true" disabled="false"
+									icon="pi pi-times" ajax="true" disabled="false"
 									update="moneytransfer_list,moneytransfer_input" />
 								<p:commandButton process="@this,moneytransfer_input" id="add"
 									value="#{labels.add_button_label}"
 									actionListener="#{moneyTransferBean.add}"
 									oncomplete="handleUpdateProbandTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-plusthick" ajax="true"
+									icon="pi pi-plus" ajax="true"
 									disabled="#{!moneyTransferBean.createable}"
 									update="moneytransfer_list,moneytransfer_input" />
 								<p:commandButton process="@this,moneytransfer_input" id="update"
 									value="#{labels.update_button_label}"
 									actionListener="#{moneyTransferBean.update}"
 									oncomplete="handleUpdateProbandTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-disk" ajax="true"
+									icon="pi pi-save" ajax="true"
 									disabled="#{!moneyTransferBean.editable}"
 									update="moneytransfer_list,moneytransfer_input" />
 								<p:commandButton process="@this"
 									value="#{labels.delete_button_label}"
 									actionListener="#{moneyTransferBean.delete}"
 									oncomplete="handleUpdateProbandTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-trash" ajax="true"
+									icon="pi pi-trash" ajax="true"
 									disabled="#{!moneyTransferBean.removable}"
 									update="moneytransfer_list,moneytransfer_input" />
 								<p:commandButton process="@this"
 									value="#{labels.load_button_label}"
 									actionListener="#{moneyTransferBean.load}"
 									oncomplete="handleUpdateProbandTabTitles(xhr, status, args)"
-									icon="ui-icon-refresh" ajax="true"
+									icon="pi pi-refresh" ajax="true"
 									disabled="#{!moneyTransferBean.created}"
 									update="moneytransfer_list,moneytransfer_input" />
 								<p:commandButton immediate="true" ajax="false"
 									disabled="#{!moneyTransferBean.person}"
 									value="#{labels.reimbursements_export_button_label}"
 									title="#{labels.reimbursements_export_button_label}"
-									icon="ui-icon ui-icon-xls">
+									icon="pi pi-file-excel">
 									<p:fileDownload
 										value="#{moneyTransferBean.reimbursementsExcelStreamedContent}" />
 								</p:commandButton>
@@ -399,7 +401,7 @@
 									disabled="#{!moneyTransferBean.person or moneyTransferBean.openSummary.count == 0}"
 									value="#{moneyTransferBean.getReimbursementsPdfNoTrialButtonLabel()}"
 									title="#{labels.reimbursements_pdf_button_label}"
-									icon="ui-icon ui-icon-pdf">
+									icon="pi pi-file-pdf">
 									<p:fileDownload
 										value="#{moneyTransferBean.getReimbursementsPdfNoTrialStreamedContent()}" />
 									<c:forEach var="trial"
@@ -414,7 +416,7 @@
 									</c:forEach>
 								</p:splitButton>
 							</p:toolbarGroup>
-							<p:separator />
+							<p:divider />
 							<p:toolbarGroup align="right">
 								<ui:include src="../shared/toolbarAjaxStatus.xhtml" />
 							</p:toolbarGroup>

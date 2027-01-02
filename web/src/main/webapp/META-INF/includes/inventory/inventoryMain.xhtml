@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html
 	xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>inventory main</title>
 </h:head>
@@ -85,8 +85,7 @@
 						value="#{inventoryBean.inventoryRoot}"
 						styleClass="ctsms-inventory-tree"
 						var="inventory"
-						dynamic="false"
-						expanded="true">
+						dynamic="false">
 						<p:treeNode type="#{applicationScopeBean.parentNodeType}">
 							<ui:include src="../shared/treeIcon.xhtml">
 								<ui:param
@@ -172,7 +171,6 @@
 									minQueryLength="#{autoCompleteMinQueryLengthDepartment}"
 									maxResults="#{autoCompleteMaxResultsDepartment}"
 									queryDelay="#{autoCompleteQueryDelayDepartment}"
-									global="#{autoCompleteGlobalDepartment}"
 									dropdown="#{autoCompleteDropdownDepartment}"
 									scrollHeight="#{autoCompleteScrollHeightDepartment}"
 									completeMethod="#{inventoryBean.completeDepartment}"
@@ -306,24 +304,24 @@
 										value="#{applicationScopeBean.clipStringPicker(inventoryBean.ownerName)}"
 										title="#{inventorylabels.inventory_owner_tooltip}#{labels.open_staff_button_label}"
 										styleClass="ctsms-picker"
-										icon="ui-icon ui-icon-extlink"
+										icon="pi pi-external-link"
 										type="button"
 										onclick="openPickedStaff('tabView:inventorymain_form:owner')" />
 								</h:panelGroup>
 								<p:commandButton
 									title="#{labels.pick_active_identity_staff_button_label}"
-									icon="ui-icon ui-icon-person"
+									icon="pi pi-user"
 									type="button"
 									disabled="#{!sessionScopeBean.hasUserIdentity}"
 									onclick="setIDAjax('tabView:inventorymain_form:owner',#{sessionScopeBean.hasUserIdentity ? sessionScopeBean.userIdentity.id : 'null'},'tabView:inventorymain_form:ownerName','#{sessionScopeBean.userIdentityName}')" />
 								<p:commandButton
 									title="#{labels.pick_staff_button_label}"
-									icon="ui-icon ui-icon-search"
+									icon="pi pi-search"
 									type="button"
 									onclick="openStaffPickerAjax('tabView:inventorymain_form:owner','tabView:inventorymain_form:ownerName')" />
 								<p:commandButton
 									title="#{labels.clear_staff_button_label}"
-									icon="ui-icon ui-icon-close"
+									icon="pi pi-times"
 									type="button"
 									onclick="clearIDAjax('tabView:inventorymain_form:owner','tabView:inventorymain_form:ownerName','#{applicationScopeBean.noStaffPickedMessage}')" />
 							</h:panelGrid>
@@ -346,18 +344,18 @@
 										value="#{applicationScopeBean.clipStringPicker(inventoryBean.parentName)}"
 										title="#{inventorylabels.inventory_parent_tooltip}#{labels.open_inventory_button_label}"
 										styleClass="ctsms-picker"
-										icon="ui-icon ui-icon-extlink"
+										icon="pi pi-external-link"
 										type="button"
 										onclick="openPickedInventory('tabView:inventorymain_form:parent')" />
 								</h:panelGroup>
 								<p:commandButton
 									title="#{labels.pick_inventory_button_label}"
-									icon="ui-icon ui-icon-search"
+									icon="pi pi-search"
 									type="button"
 									onclick="openInventoryPickerAjax('tabView:inventorymain_form:parent','tabView:inventorymain_form:parentName')" />
 								<p:commandButton
 									title="#{labels.clear_inventory_button_label}"
-									icon="ui-icon ui-icon-close"
+									icon="pi pi-times"
 									type="button"
 									onclick="clearIDAjax('tabView:inventorymain_form:parent','tabView:inventorymain_form:parentName','#{applicationScopeBean.noInventoryPickedMessage}')" />
 							</h:panelGrid>
@@ -370,13 +368,13 @@
 									styleClass="ctsms-toolbar-text"
 									value="#{inventoryBean.created ? inventoryBean.modifiedAnnotation : ''}" />
 							</p:toolbarGroup>
-							<p:separator />
+							<p:divider />
 							<p:toolbarGroup align="right">
 								<p:commandButton
 									process="@this"
 									value="#{labels.reset_button_label}"
 									actionListener="#{inventoryBean.reset}"
-									icon="ui-icon ui-icon-close"
+									icon="pi pi-times"
 									ajax="true"
 									oncomplete="handleInventoryChanged(xhr, status, args)"
 									disabled="false"
@@ -387,7 +385,7 @@
 									id="add"
 									value="#{labels.add_button_label}"
 									actionListener="#{inventoryBean.add}"
-									icon="ui-icon ui-icon-plusthick"
+									icon="pi pi-plus"
 									ajax="true"
 									oncomplete="handleInventoryChanged(xhr, status, args)"
 									disabled="#{!inventoryBean.createable}"
@@ -398,14 +396,14 @@
 									value="#{labels.add_button_label}"
 									onclick="inventoryAddConfirmation.show()"
 									disabled="#{!inventoryBean.createable}"
-									icon="ui-icon ui-icon-plusthick"
+									icon="pi pi-plus"
 									type="button" />
 								<p:commandButton
 									process="@this,inventory_input"
 									id="update"
 									value="#{labels.update_button_label}"
 									actionListener="#{inventoryBean.update}"
-									icon="ui-icon ui-icon-disk"
+									icon="pi pi-save"
 									ajax="true"
 									oncomplete="handleInventoryChanged(xhr, status, args)"
 									disabled="#{!inventoryBean.editable}"
@@ -415,19 +413,19 @@
 									value="#{labels.delete_button_label}"
 									onclick="if('inventoryDeleteReason' in window){inventoryDeleteReason.setValue(#{applicationScopeBean.quoteJsString(inventoryBean.deferredDeleteReason)});}inventoryDeleteConfirmation.show()"
 									disabled="#{!inventoryBean.removable}"
-									icon="ui-icon ui-icon-trash"
+									icon="pi pi-trash"
 									type="button" />
 								<p:commandButton
 									process="@this"
 									value="#{labels.load_button_label}"
 									actionListener="#{inventoryBean.load}"
-									icon="ui-icon-refresh"
+									icon="pi pi-refresh"
 									ajax="true"
 									oncomplete="handleInventoryChanged(xhr, status, args)"
 									disabled="#{!inventoryBean.created}"
 									update="inventory_tree,inventory_input" />
 							</p:toolbarGroup>
-							<p:separator />
+							<p:divider />
 							<p:toolbarGroup align="right">
 								<ui:include src="../shared/toolbarAjaxStatus.xhtml" />
 							</p:toolbarGroup>
@@ -436,7 +434,7 @@
 				</p:panel>
 			</h:panelGrid>
 			<p:confirmDialog
-				appendToBody="false"
+				appendTo="@(body)"
 				severity="alert"
 				width="500"
 				widgetVar="inventoryDeleteConfirmation">
@@ -493,7 +491,7 @@
 					type="button" />
 			</p:confirmDialog>
 			<p:confirmDialog
-				appendToBody="false"
+				appendTo="@(body)"
 				severity="info"
 				widgetVar="inventoryAddConfirmation">
 				<f:facet name="message">

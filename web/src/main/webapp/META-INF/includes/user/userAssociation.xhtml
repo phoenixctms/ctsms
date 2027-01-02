@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>user associations</title>
 </h:head>
@@ -24,7 +24,7 @@
 			<h:panelGrid columns="1" cellpadding="0"
 				styleClass="ctsms-content-panelgrid">
 				<p:tabView id="association_lists"
-					onTabShow="handleUserAssociationTabShow(index)">
+					onTabShow="handleUserAssociationTabShow(this.panelContainer.children().eq(index))">
 					<p:tab titleStyleClass="ctsms-tabtitle"
 						title="#{messages.user_activity_tab_label}">
 						<h:panelGrid columns="1" cellpadding="0" styleClass="ctsms-content-panelgrid">
@@ -57,7 +57,7 @@
 										<p:commandButton process="@this"
 											actionListener="#{userActivityBean.refresh}"
 											title="#{labels.update_datatable_button_title}"
-											icon="ui-icon-refresh" styleClass="ctsms-list-header-button"
+											icon="pi pi-refresh" styleClass="ctsms-list-header-button"
 											ajax="true"
 											update=":tabView:userassociation_form:association_lists:useractivity_list" />
 									</h:panelGrid>
@@ -72,8 +72,8 @@
 									<h:outputText value="#{journalEntry.vo.id}" />
 								</p:column>
 								<p:column sortBy="#{journalEntry.vo.systemMessage}"
-									filterBy="#{journalEntry.vo.systemMessage}"
-									filterOptions="#{sessionScopeBean.filterBooleans}">
+									filterBy="#{journalEntry.vo.systemMessage}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 									<f:facet name="header">
 										<h:outputText
 											value="#{userlabels.user_activity_useractivity_list_system_message_column}" />
@@ -111,8 +111,8 @@
 											value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
 									</h:outputText>
 								</p:column>
-								<p:column filterBy="#{journalEntry.vo.systemMessageModule}"
-									filterOptions="#{userActivityBean.filterJournalModules}">
+								<p:column filterBy="#{journalEntry.vo.systemMessageModule}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{userActivityBean.filterJournalModules}" /></p:selectOneMenu></f:facet>
 									<f:facet name="header">
 										<h:outputText
 											value="#{userlabels.user_activity_useractivity_list_system_message_entity_name_column}" />
@@ -127,8 +127,8 @@
 									</ui:include>
 								</p:column>
 								<p:column sortBy="#{journalEntry.vo.category}"
-									filterBy="#{journalEntry.vo.category.id}"
-									filterOptions="#{userActivityBean.filterCategories}">
+									filterBy="#{journalEntry.vo.category.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{userActivityBean.filterCategories}" /></p:selectOneMenu></f:facet>
 									<f:facet name="header">
 										<h:outputText
 											value="#{userlabels.user_activity_useractivity_list_category_column}" />
@@ -141,8 +141,8 @@
 											value="#{!journalEntry.vo.systemMessage}" />
 									</ui:include>
 								</p:column>
-								<p:column filterBy="#{journalEntry.vo.category.module}"
-									filterOptions="#{userActivityBean.filterJournalModules}">
+								<p:column filterBy="#{journalEntry.vo.category.module}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{userActivityBean.filterJournalModules}" /></p:selectOneMenu></f:facet>
 									<f:facet name="header">
 										<h:outputText
 											value="#{userlabels.user_activity_useractivity_list_user_message_entity_name_column}" />
@@ -156,8 +156,8 @@
 											value="#{!journalEntry.vo.systemMessage}" />
 									</ui:include>
 								</p:column>
-								<p:column filterBy="#{journalEntry.vo.criteria.module}"
-									filterOptions="#{userActivityBean.filterDbModules}">
+								<p:column filterBy="#{journalEntry.vo.criteria.module}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{userActivityBean.filterDbModules}" /></p:selectOneMenu></f:facet>
 									<f:facet name="header">
 										<h:outputText
 											value="#{userlabels.user_activity_useractivity_list_criteria_name_column}" />
@@ -171,7 +171,7 @@
 								</p:column>
 								<p:column style="width:32px;">
 									<p:commandButton title="#{userlabels.open_entity_button_label}"
-										type="button" disabled="false" icon="ui-icon ui-icon-extlink"
+										type="button" disabled="false" icon="pi pi-external-link"
 										onclick="#{userActivityBean.getOpenEntityJSCall(journalEntry.vo)}" />
 								</p:column>
 								<p:rowExpansion>

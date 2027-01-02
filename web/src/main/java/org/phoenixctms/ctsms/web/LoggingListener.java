@@ -1,7 +1,7 @@
 package org.phoenixctms.ctsms.web;
 
-import javax.servlet.ServletContextEvent;
-import javax.servlet.ServletContextListener;
+import jakarta.servlet.ServletContextEvent;
+import jakarta.servlet.ServletContextListener;
 
 import org.phoenixctms.ctsms.util.Logging;
 

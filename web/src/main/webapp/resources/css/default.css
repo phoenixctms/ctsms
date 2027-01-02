@@ -6,12 +6,12 @@ body {
 }
 
 /* http://stackoverflow.com/questions/8856704/ie8-and-primefaces-pselectonemenu-misbehave-when-having-a-lots-of-pselectoneme */
-td .ui-selectonemenu,td .ui-selectcheckboxmenu {
+td .p-selectonemenu,td .p-selectcheckboxmenu {
 	display: block;
 }
 
 /* same height as text inputs (padding 4px); the label lists the selected items */
-.ui-selectcheckboxmenu .ui-selectcheckboxmenu-label {
+.p-selectcheckboxmenu .p-selectcheckboxmenu-label {
 	padding-top: 4px;
 	padding-bottom: 4px;
 	white-space: nowrap;
@@ -24,31 +24,31 @@ td .ui-selectonemenu,td .ui-selectcheckboxmenu {
 	text-decoration: none !important;
 }
 
-.ui-editor {
+.p-texteditor {
 	width: 99.5% !important;
 }
 
-.ui-datatable-odd,.ui-datatable-even {
+.p-datatable-odd,.p-datatable-even {
 	font-weight: bolder !important;
 	font-size: 12px;
 }
 
-.ui-chkbox .ui-chkbox-label {
+.p-chkbox .p-chkbox-label {
     margin: 3px 3px;
 }
 
 /*
  * SelectManyCheckbox (PF 3.3.1): hidden inputs use position:absolute inside
- * .ui-helper-hidden-accessible, but .ui-chkbox is not a positioning context
- * (unlike .ui-radiobutton). After AJAX/reflow those helpers can cover the
+ * .p-hidden-accessible, but .p-chkbox is not a positioning context
+ * (unlike .p-radiobutton). After AJAX/reflow those helpers can cover the
  * option list with theme chrome and steal clicks until a full reload.
  */
-.ui-selectmanycheckbox .ui-chkbox {
+.p-selectmanycheckbox .p-chkbox {
 	position: relative;
 }
 
-.ui-selectmanycheckbox .ui-helper-hidden-accessible,
-.ui-selectoneradio .ui-helper-hidden-accessible {
+.p-selectmanycheckbox .p-hidden-accessible,
+.p-selectoneradio .p-hidden-accessible {
 	width: 1px !important;
 	height: 1px !important;
 	margin: -1px !important;
@@ -59,11 +59,11 @@ td .ui-selectonemenu,td .ui-selectcheckboxmenu {
 }
 
 /*
- * Job type grid (p:radioButton in a custom layout): the theme floats the radio box, so its .ui-radiobutton
+ * Job type grid (p:radioButton in a custom layout): the theme floats the radio box, so its .p-radiobutton
  * wrapper has no height and the box hangs below the middle of the label beside it. Contain the float (like the
  * input field radios in inputField.css), so the box and the label are centered alike.
  */
-.ctsms-job-types .ui-radiobutton {
+.ctsms-job-types .p-radiobutton {
 	display: flow-root;
 	margin: 0;
 }
@@ -80,16 +80,16 @@ td .ui-selectonemenu,td .ui-selectcheckboxmenu {
 
 /* equal columns, so the columns of all groups line up; long job type names wrap instead of running into the next
    column in narrow windows */
-.ctsms-job-type-group table.ui-datagrid-data {
+.ctsms-job-type-group table.p-datagrid-data {
 	width: 100%;
 	table-layout: fixed;
 }
 
-.ctsms-job-type-group .ui-datagrid-column td.ctsms-label-for-column {
+.ctsms-job-type-group .p-datagrid-column td.ctsms-label-for-column {
 	white-space: normal;
 }
 
-.ctsms-job-type-group .ui-datagrid-column label {
+.ctsms-job-type-group .p-datagrid-column label {
 	overflow-wrap: anywhere;
 }
 
@@ -98,23 +98,23 @@ td .ui-selectonemenu,td .ui-selectcheckboxmenu {
 	font-style: italic;
 }
 
-.ui-selectmanycheckbox,
-.ui-selectmanycheckbox tr,
-.ui-selectmanycheckbox td {
+.p-selectmanycheckbox,
+.p-selectmanycheckbox tr,
+.p-selectmanycheckbox td {
 	border: none !important;
 	background: none !important;
 	background-image: none !important;
 	box-shadow: none !important;
 }
 
-.ui-expanded-row-content  {
+.p-expanded-row-content  {
 	text-shadow: unset !important;
 }
 
-.ui-expanded-row-content.ui-state-highlight {
+.p-expanded-row-content.p-state-highlight {
 	background: none !important;	
 }
-.ui-expanded-row-content.ui-state-hover {
+.p-expanded-row-content.p-state-hover {
 	background: none !important;	
 }
 
@@ -123,7 +123,7 @@ td .ui-selectonemenu,td .ui-selectcheckboxmenu {
    --ctsms-active-color, the colour also marking unsaved field values; the text colour if not set),
    without the highlight's text shadow (meant for its own text colour, eg. aristo), glow
    (eg. afterdark) or border colour (eg. aristo's dark one around a selected row expansion) */
-.ui-datatable .ui-datatable-data > tr.ui-state-highlight {
+.p-datatable .p-datatable-data > tr.p-state-highlight {
 	background: none;
 	color: inherit;
 	text-shadow: none;
@@ -131,40 +131,40 @@ td .ui-selectonemenu,td .ui-selectcheckboxmenu {
 	border-color: inherit;
 }
 
-.ui-datatable .ui-datatable-data > tr.ui-state-highlight:not(.ui-expanded-row-content) > td {
+.p-datatable .p-datatable-data > tr.p-state-highlight:not(.p-expanded-row-content) > td {
 	--ctsms-selected-row-frame: var(--ctsms-active-color, currentColor);
 	box-shadow: inset 0 2px 0 var(--ctsms-selected-row-frame), inset 0 -2px 0 var(--ctsms-selected-row-frame);
 }
 
-.ui-datatable .ui-datatable-data > tr.ui-state-highlight:not(.ui-expanded-row-content) > td:first-child {
+.p-datatable .p-datatable-data > tr.p-state-highlight:not(.p-expanded-row-content) > td:first-child {
 	box-shadow: inset 2px 0 0 var(--ctsms-selected-row-frame), inset 0 2px 0 var(--ctsms-selected-row-frame), inset 0 -2px 0 var(--ctsms-selected-row-frame);
 }
 
-.ui-datatable .ui-datatable-data > tr.ui-state-highlight:not(.ui-expanded-row-content) > td:last-child {
+.p-datatable .p-datatable-data > tr.p-state-highlight:not(.p-expanded-row-content) > td:last-child {
 	box-shadow: inset -2px 0 0 var(--ctsms-selected-row-frame), inset 0 2px 0 var(--ctsms-selected-row-frame), inset 0 -2px 0 var(--ctsms-selected-row-frame);
 }
 
-.ui-datatable .ui-datatable-data > tr.ui-state-highlight:not(.ui-expanded-row-content) > td:first-child:last-child {
+.p-datatable .p-datatable-data > tr.p-state-highlight:not(.p-expanded-row-content) > td:first-child:last-child {
 	box-shadow: inset 2px 0 0 var(--ctsms-selected-row-frame), inset -2px 0 0 var(--ctsms-selected-row-frame), inset 0 2px 0 var(--ctsms-selected-row-frame), inset 0 -2px 0 var(--ctsms-selected-row-frame);
 }
 
 /* datatable columns may get narrower than their header and filter: headers wrap, and the filters
    (100px wide by default, dropdowns as wide as their longest option) follow the column width.
    Headers align at the bottom, so filters line up even if labels wrap or carry an icon */
-.ui-datatable th {
+.p-datatable th {
 	white-space: normal;
 	vertical-align: bottom;
 }
 
 /* the line height of a 16px header icon (ctsms-list-header-icon), so titles with and without an
    icon share the baseline and the icon is centered on its title */
-.ui-datatable th .ui-dt-c > span {
+.p-datatable th .p-dt-c > span {
 	line-height: 16px;
 }
 
 /* the same height for text and dropdown filters (a dropdown is 2px taller by default), at most
    14em wide (centered by PrimeFaces' auto margins) so filters of wide columns stay compact */
-.ui-datatable th .ui-column-filter {
+.p-datatable th .p-column-filter {
 	width: 100%;
 	min-width: 3em;
 	max-width: 14em;
@@ -175,7 +175,7 @@ td .ui-selectonemenu,td .ui-selectcheckboxmenu {
 
 /* in a table with filters, a column without one keeps the filter's room below its title,
    so its title lines up with the others instead of with the filters */
-.ui-datatable thead:has(th.ui-filter-column) th:not(.ui-filter-column) div.ui-dt-c::after {
+.p-datatable thead:has(th.p-filter-column) th:not(.p-filter-column) div.p-dt-c::after {
 	content: "";
 	display: block;
 	height: 2.1em;
@@ -183,18 +183,18 @@ td .ui-selectonemenu,td .ui-selectcheckboxmenu {
 }
 
 /* half of the default 10px horizontal cell padding */
-.ui-datatable th div.ui-dt-c,
-.ui-datatable .ui-datatable-data td div.ui-dt-c,
-.ui-datatable .ui-datatable-data-empty td div.ui-dt-c,
-.ui-datatable tfoot td div.ui-dt-c {
+.p-datatable th div.p-dt-c,
+.p-datatable .p-datatable-data td div.p-dt-c,
+.p-datatable .p-datatable-empty-message td div.p-dt-c,
+.p-datatable tfoot td div.p-dt-c {
 	padding-left: 5px;
 	padding-right: 5px;
 }
 
 /* headers center their text, and a dropdown in the header inherits that, so a short
    selected value sits in the middle of the box. Keep it at the left, clear of the arrow. */
-.ui-datatable th .ui-selectonemenu-label,
-.ui-datatable tfoot td .ui-selectonemenu-label {
+.p-datatable th .p-selectonemenu-label,
+.p-datatable tfoot td .p-selectonemenu-label {
 	text-align: left;
 	box-sizing: border-box;
 	padding-right: 22px;
@@ -294,19 +294,19 @@ td .ui-selectonemenu,td .ui-selectcheckboxmenu {
 	min-height: 48px;
 }
 
-.ui-menu .ui-menu-parent .ui-menu-child {
+.p-menu .p-menu-parent .p-menu-child {
 	width: 250px;
 }
 
 /* primefaces.css loads after the theme, so its transparent menu link border also wins over the
    theme's hover border: the hovered item gets a border in a darker shade of its own (theme)
    background instead, and without the theme's glow (eg. aristo) it keeps crisp edges */
-.ui-menu .ui-menuitem-link.ui-state-hover {
+.p-menu .p-menuitem-link.p-state-hover {
 	box-shadow: none;
 	border-color: rgba(0, 0, 0, 0.2);
 }
 
-.ui-menu .ui-menuitem-text {
+.p-menu .p-menuitem-text {
 	float: left;
 	font-size: 1.3em;
 	padding-left: 1px;
@@ -314,7 +314,7 @@ td .ui-selectonemenu,td .ui-selectcheckboxmenu {
 }
 
 /* splitbuttons */
-.ui-menu.ui-menu-dynamic {
+.p-menu.p-menu-dynamic {
 	display: none;
 	position: absolute;
 	width: 320px;
@@ -326,67 +326,60 @@ td .ui-selectonemenu,td .ui-selectcheckboxmenu {
 }
 
 /* the clearfix dot overflows its 0 height box and shows a scrollbar */
-.ui-menu.ui-menu-dynamic.ui-helper-clearfix:after {
+.p-menu.p-menu-dynamic.p-helper-clearfix:after {
 	content: "";
 }
 
-.ui-tooltip img {
+.p-tooltip img {
     opacity: 0.5;
     filter: alpha(opacity=50); /* For IE8 and earlier */
 }
 
-.ui-icon {
-    -webkit-border-radius: 0px !important;
-	-moz-border-radius: 0px !important;
-	-o-border-radius: 0px !important;
-	border-radius: 0px !important;
-}
-
-.ui-tabs-left > .ui-tabs-nav {
+.p-tabs-left > .p-tabs-nav {
     width: 200px !important;
     padding: 2px 0px !important;
     height: 100% !important;
 }
 
-.ui-tabs-right > .ui-tabs-nav {
+.p-tabs-right > .p-tabs-nav {
     width: 200px !important;
     padding: 2px 0px !important;
     height: 100% !important;
 } 
  
-.ui-tabs-left > .ui-tabs-panels {
+.p-tabs-left > .p-tabs-panels {
     width: calc(100% - 200px) !important;
 }
 
-.ui-tabs-right > .ui-tabs-panels {
+.p-tabs-right > .p-tabs-panels {
     width: calc(100% - 200px) !important;
 }
 
-.ui-tabs .ui-tabs-panel {
+.p-tabs .p-tabs-panel {
     padding: 0px 0px;
 }
 
 /* primefaces removes the inner border of left/right tabs with a border-right/left shorthand, which also resets its colour to the text colour.
-   the tab list has no border of its own, so it passes the tab view's (ui-widget-content) border colour on to the tabs */
-.ui-tabs.ui-tabs-left > .ui-tabs-nav,
-.ui-tabs.ui-tabs-right > .ui-tabs-nav {
+   the tab list has no border of its own, so it passes the tab view's (p-component-content) border colour on to the tabs */
+.p-tabs.p-tabs-left > .p-tabs-nav,
+.p-tabs.p-tabs-right > .p-tabs-nav {
 	border-color: inherit;
 }
 
-.ui-tabs.ui-tabs-left > .ui-tabs-nav li {
+.p-tabs.p-tabs-left > .p-tabs-nav li {
 	border-right-width: 1px;
 	border-right-style: solid;
 	border-right-color: inherit;
 }
 
-.ui-tabs.ui-tabs-right > .ui-tabs-nav li {
+.p-tabs.p-tabs-right > .p-tabs-nav li {
 	border-left-width: 1px;
 	border-left-style: solid;
 	border-left-color: inherit;
 }
 
 
-.ui-tabs .ui-tabs-nav li a {
+.p-tabs .p-tabs-nav li a {
 	font-size: inherit;
 }
 
@@ -405,7 +398,7 @@ td .ui-selectonemenu,td .ui-selectcheckboxmenu {
 	margin-left: 6px;
 }
 
-.ui-tabs .ui-tabs-nav li.ctsms-tabtitle-emphasized a {
+.p-tabs .p-tabs-nav li.ctsms-tabtitle-emphasized a {
 	padding-left: 2em;
 }
 
@@ -435,7 +428,7 @@ td .ui-selectonemenu,td .ui-selectcheckboxmenu {
 	width: 100px !important;
 }
 
-.ctsms-control-smaller .ui-inputfield {
+.ctsms-control-smaller .p-inputfield {
 	width: inherit !important;
 }
 
@@ -448,7 +441,7 @@ td .ui-selectonemenu,td .ui-selectcheckboxmenu {
 	width: inherit !important;
 }
 
-.ctsms-control-smaller .ui-autocomplete-multiple-container {
+.ctsms-control-smaller .p-autocomplete-multiple-container {
     width: 100% ;
 }
 
@@ -457,7 +450,7 @@ td .ui-selectonemenu,td .ui-selectcheckboxmenu {
 	font-family: monospace !important;
 }
 
-.ctsms-control-codeline .ui-inputfield {
+.ctsms-control-codeline .p-inputfield {
 	width: inherit !important;
 }
 
@@ -486,7 +479,7 @@ td .ui-selectonemenu,td .ui-selectcheckboxmenu {
 	width: 150px !important;
 }
 
-.ctsms-control-small .ui-inputfield {
+.ctsms-control-small .p-inputfield {
 	width: inherit !important;
 }
 
@@ -499,7 +492,7 @@ td .ui-selectonemenu,td .ui-selectcheckboxmenu {
 	width: inherit !important;
 }
 
-.ctsms-control-small .ui-autocomplete-multiple-container {
+.ctsms-control-small .p-autocomplete-multiple-container {
     width: 100% ;
 }
 
@@ -507,7 +500,7 @@ td .ui-selectonemenu,td .ui-selectcheckboxmenu {
 	width: 200px !important;
 }
 
-.ctsms-control .ui-inputfield {
+.ctsms-control .p-inputfield {
 	width: inherit !important;
 }
 
@@ -520,7 +513,7 @@ td .ui-selectonemenu,td .ui-selectcheckboxmenu {
 	width: inherit !important;
 }
 
-.ctsms-control .ui-autocomplete-multiple-container {
+.ctsms-control .p-autocomplete-multiple-container {
     width: 100% ;
 }
 
@@ -528,7 +521,7 @@ td .ui-selectonemenu,td .ui-selectcheckboxmenu {
 	width: 300px !important;
 }
 
-.ctsms-control-larger .ui-inputfield {
+.ctsms-control-larger .p-inputfield {
 	width: inherit !important;
 }
 
@@ -541,7 +534,7 @@ td .ui-selectonemenu,td .ui-selectcheckboxmenu {
 	width: inherit !important;
 }
 
-.ctsms-control-larger .ui-autocomplete-multiple-container {
+.ctsms-control-larger .p-autocomplete-multiple-container {
     width: 100% ;
 }
 
@@ -549,7 +542,7 @@ td .ui-selectonemenu,td .ui-selectcheckboxmenu {
 	width: 500px !important;
 }
 
-.ctsms-control-largest .ui-inputfield {
+.ctsms-control-largest .p-inputfield {
 	width: inherit !important;
 }
 
@@ -562,7 +555,7 @@ td .ui-selectonemenu,td .ui-selectcheckboxmenu {
 	width: inherit !important;
 }
 
-.ctsms-control-largest .ui-autocomplete-multiple-container {
+.ctsms-control-largest .p-autocomplete-multiple-container {
     width: 100% ;
 }
 
@@ -571,7 +564,7 @@ td .ui-selectonemenu,td .ui-selectcheckboxmenu {
 	width: 800px !important;
 }
 
-.ctsms-control-max .ui-inputfield {
+.ctsms-control-max .p-inputfield {
 	width: inherit !important;
 }
 
@@ -584,36 +577,36 @@ td .ui-selectonemenu,td .ui-selectcheckboxmenu {
 	width: inherit !important;
 }
 
-.ctsms-control-max .ui-autocomplete-multiple-container {
+.ctsms-control-max .p-autocomplete-multiple-container {
     width: 100% ;
 }
 
-.ctsms-section-filter.ui-selectonemenu {
+.ctsms-section-filter.p-selectonemenu {
 	max-width: calc(100vw - 24px);
 }
 
-.ctsms-ecrf-section-filter-panel.ui-selectonemenu-panel {
+.ctsms-ecrf-section-filter-panel.p-selectonemenu-panel {
 	width: min(720px, calc(100vw - 24px)) !important;
 	min-width: min(500px, calc(100vw - 24px));
 	max-width: min(720px, calc(100vw - 24px));
 }
 
-.ctsms-ecrf-section-filter-panel .ui-selectonemenu-items td {
+.ctsms-ecrf-section-filter-panel .p-selectonemenu-items td {
 	padding-right: 8px;
 	vertical-align: middle;
 }
 
 /* the section index and hidden unsaved values columns have the same width in every row, picked by position,
    as their cells are empty in most rows; the progress column is as wide as its bar */
-.ctsms-ecrf-section-filter-panel .ui-selectonemenu-items td:nth-child(2),
-.ctsms-ecrf-section-filter-panel .ui-selectonemenu-items td:nth-child(3) {
+.ctsms-ecrf-section-filter-panel .p-selectonemenu-items td:nth-child(2),
+.ctsms-ecrf-section-filter-panel .p-selectonemenu-items td:nth-child(3) {
 	width: 52px;
 	min-width: 52px;
 	box-sizing: border-box;
 	white-space: nowrap;
 }
 
-.ctsms-ecrf-section-filter-panel .ui-selectonemenu-items td:nth-child(4) {
+.ctsms-ecrf-section-filter-panel .p-selectonemenu-items td:nth-child(4) {
 	width: 1%;
 	box-sizing: border-box;
 	white-space: nowrap;
@@ -630,7 +623,7 @@ td .ui-selectonemenu,td .ui-selectcheckboxmenu {
 /* section list: like a selected datatable row, the selected section is framed in the theme's active colour
    (--ctsms-active-color, see common.js) instead of the theme highlight; sections with hidden unsaved values
    have a light shade of the theme's active background (the look of the legend of unsaved field values) */
-.ctsms-ecrf-section-filter-panel .ui-selectonemenu-items tr.ui-state-highlight {
+.ctsms-ecrf-section-filter-panel .p-selectonemenu-items tr.p-state-highlight {
 	background: none;
 	color: inherit;
 	text-shadow: none;
@@ -638,27 +631,27 @@ td .ui-selectonemenu,td .ui-selectcheckboxmenu {
 	border-color: inherit;
 }
 
-.ctsms-ecrf-section-filter-panel .ui-selectonemenu-items tr.ui-state-highlight > td {
+.ctsms-ecrf-section-filter-panel .p-selectonemenu-items tr.p-state-highlight > td {
 	--ctsms-selected-row-frame: var(--ctsms-active-color, currentColor);
 	box-shadow: inset 0 2px 0 var(--ctsms-selected-row-frame), inset 0 -2px 0 var(--ctsms-selected-row-frame);
 }
 
-.ctsms-ecrf-section-filter-panel .ui-selectonemenu-items tr.ui-state-highlight > td:first-child {
+.ctsms-ecrf-section-filter-panel .p-selectonemenu-items tr.p-state-highlight > td:first-child {
 	box-shadow: inset 2px 0 0 var(--ctsms-selected-row-frame), inset 0 2px 0 var(--ctsms-selected-row-frame), inset 0 -2px 0 var(--ctsms-selected-row-frame);
 }
 
-.ctsms-ecrf-section-filter-panel .ui-selectonemenu-items tr.ui-state-highlight > td:last-child {
+.ctsms-ecrf-section-filter-panel .p-selectonemenu-items tr.p-state-highlight > td:last-child {
 	box-shadow: inset -2px 0 0 var(--ctsms-selected-row-frame), inset 0 2px 0 var(--ctsms-selected-row-frame), inset 0 -2px 0 var(--ctsms-selected-row-frame);
 }
 
-.ctsms-ecrf-section-filter-panel .ui-selectonemenu-items tr:has(.ctsms-ecrf-section-drafts) {
+.ctsms-ecrf-section-filter-panel .p-selectonemenu-items tr:has(.ctsms-ecrf-section-drafts) {
 	/* the active background of the theme (colour or image), half covered with the content background */
 	--ctsms-section-drafts-cover: color-mix(in srgb, var(--ctsms-content-background, #ffffff) 50%, transparent);
 	background: linear-gradient(var(--ctsms-section-drafts-cover), var(--ctsms-section-drafts-cover)),
 		var(--ctsms-active-background-image, none) 50% 50% repeat-x var(--ctsms-active-background, transparent);
 }
 
-.ctsms-ecrf-section-drafts .ui-icon {
+.ctsms-ecrf-section-drafts .pi {
 	display: inline-block;
 	vertical-align: middle;
 }
@@ -670,7 +663,7 @@ td .ui-selectonemenu,td .ui-selectcheckboxmenu {
 	overflow: hidden;
 }
 
-.ctsms-section-progress .ui-progressbar-value {
+.ctsms-section-progress .p-progressbar-value {
 	display: block;
 	position: absolute;
 	left: 0;
@@ -719,7 +712,7 @@ td .ui-selectonemenu,td .ui-selectcheckboxmenu {
 	width: 200px;
 }
 
-.ui-password {
+.p-password {
 	width: 200px;
 }
 
@@ -727,7 +720,7 @@ td .ui-selectonemenu,td .ui-selectcheckboxmenu {
 	width: 80px;
 }
 
-.ctsms-spinner .ui-spinner-input {
+.ctsms-spinner .p-spinner-input {
 	width: 54px !important;
 }
 
@@ -735,7 +728,7 @@ td .ui-selectonemenu,td .ui-selectcheckboxmenu {
 	width: 80px;
 }
 
-.ctsms-calendar-date .ui-inputfield {
+.ctsms-calendar-date .p-inputfield {
 	width: inherit !important;
 }
 
@@ -743,7 +736,7 @@ td .ui-selectonemenu,td .ui-selectcheckboxmenu {
 	width: 120px;
 }
 
-.ctsms-calendar-datetime .ui-inputfield {
+.ctsms-calendar-datetime .p-inputfield {
 	width: inherit !important;
 }
 
@@ -756,7 +749,7 @@ td .ui-selectonemenu,td .ui-selectcheckboxmenu {
 	width: 80px !important;
 }
 
-.ctsms-control-float .ui-inputfield {
+.ctsms-control-float .p-inputfield {
 	width: inherit !important;
 }
 
@@ -764,7 +757,7 @@ td .ui-selectonemenu,td .ui-selectcheckboxmenu {
 	width: 80px !important;
 }
 
-.ctsms-control-integer .ui-inputfield {
+.ctsms-control-integer .p-inputfield {
 	width: inherit !important;
 }
 
@@ -772,11 +765,11 @@ td .ui-selectonemenu,td .ui-selectcheckboxmenu {
 	width: 100%;
 }
 
-.ctsms-tablecolumns-dialog .ui-dialog-content {
+.ctsms-tablecolumns-dialog .p-dialog-content {
 	overflow: hidden !important;
 }
 
-.ctsms-duplicates-dialog .ui-dialog-content {
+.ctsms-duplicates-dialog .p-dialog-content {
 	overflow: hidden !important;
 }
 
@@ -970,11 +963,11 @@ td.ctsms-sidepanel-collapsed .ctsms-sidepanel {
 	flex-direction: column;
 }
 
-td.ctsms-sidepanel-collapsed .ctsms-sidepanel > .ui-panel-content {
+td.ctsms-sidepanel-collapsed .ctsms-sidepanel > .p-panel-content {
 	display: none;
 }
 
-td.ctsms-sidepanel-collapsed .ctsms-sidepanel > .ui-panel-titlebar {
+td.ctsms-sidepanel-collapsed .ctsms-sidepanel > .p-panel-titlebar {
 	flex: 1 1 auto;
 	writing-mode: vertical-rl;
 	white-space: nowrap;
@@ -986,13 +979,13 @@ td.ctsms-sidepanel-collapsed .ctsms-sidepanel > .ui-panel-titlebar {
 }
 
 /* the clearfix "." would take a line (a column in vertical writing) of its own */
-td.ctsms-sidepanel-collapsed .ctsms-sidepanel > .ui-panel-titlebar:before,
-td.ctsms-sidepanel-collapsed .ctsms-sidepanel > .ui-panel-titlebar:after {
+td.ctsms-sidepanel-collapsed .ctsms-sidepanel > .p-panel-titlebar:before,
+td.ctsms-sidepanel-collapsed .ctsms-sidepanel > .p-panel-titlebar:after {
 	display: none;
 }
 
 /* toggler and title in one line, centered (the flex row runs top-down in vertical writing) */
-td.ctsms-sidepanel-collapsed .ctsms-sidepanel > .ui-panel-titlebar .ui-panel-title {
+td.ctsms-sidepanel-collapsed .ctsms-sidepanel > .p-panel-titlebar .p-panel-title {
 	display: flex;
 	align-items: center;
 	margin: 0;
@@ -1019,7 +1012,7 @@ td.ctsms-sidepanel-collapsed .ctsms-sidepanel .ctsms-sidepanel-toggler {
 /* the former fixed height, as a minimum, so error messages make the dialog grow instead of scroll.
    It never needs to scroll: a 1px rounding overflow otherwise adds a vertical scrollbar, which narrows
    the 100% wide panelgrid below its width and adds a horizontal one */
-.ctsms-login-dialog .ui-dialog-content {
+.ctsms-login-dialog .p-dialog-content {
 	min-height: 340px;
 	overflow: visible;
 }
@@ -1197,7 +1190,7 @@ td.ctsms-sidepanel-collapsed .ctsms-sidepanel .ctsms-sidepanel-toggler {
 	overflow: hidden;
 }
 
-.ctsms-sms-segment .ui-progressbar-value {
+.ctsms-sms-segment .p-progressbar-value {
 	display: block;
 	position: absolute;
 	left: 0;
@@ -1206,7 +1199,7 @@ td.ctsms-sidepanel-collapsed .ctsms-sidepanel .ctsms-sidepanel-toggler {
 	margin: 0;
 }
 
-.ctsms-sms-segment-exceeded .ui-progressbar-value {
+.ctsms-sms-segment-exceeded .p-progressbar-value {
 	background: red;
 	border-color: red;
 }
@@ -1423,16 +1416,16 @@ div.timeline-event-content {
 	grid-template-columns: minmax(0, 1fr);
 }
 
-.ctsms-ecrf-charts>.ui-panel {
+.ctsms-ecrf-charts>.p-panel {
 	margin: 2px;
 }
 
-.ctsms-ecrf-chart-panel>.ui-panel-content {
+.ctsms-ecrf-chart-panel>.p-panel-content {
 	overflow: hidden;
 }
 
 /* title left, buttons right in the title bar of a chart */
-.ctsms-ecrf-chart-panel > .ui-panel-titlebar > .ui-panel-title {
+.ctsms-ecrf-chart-panel > .p-panel-titlebar > .p-panel-title {
 	display: block;
 }
 
@@ -1443,7 +1436,7 @@ div.timeline-event-content {
 }
 
 /* a collapsed chart is its title bar only */
-.ctsms-ecrf-chart-collapsed > .ui-panel-content {
+.ctsms-ecrf-chart-collapsed > .p-panel-content {
 	display: none;
 }
 
@@ -1590,7 +1583,7 @@ div.timeline-event-content {
 	min-height: 0;
 }
 
-.ctsms-values-datagrid>div>table>tbody>tr>td>table>tbody>tr>td>.ctsms-inputfieldrow>.ui-fieldset {
+.ctsms-values-datagrid>div>table>tbody>tr>td>table>tbody>tr>td>.ctsms-inputfieldrow>.p-fieldset {
 	flex: 1 1 auto;
 	height: 100%;
 	width: 100%;
@@ -1600,11 +1593,11 @@ div.timeline-event-content {
 	flex-direction: column;
 }
 
-.ctsms-values-datagrid>div>table>tbody>tr>td>table>tbody>tr>td>.ctsms-inputfieldrow>.ui-fieldset>.ui-fieldset-legend {
+.ctsms-values-datagrid>div>table>tbody>tr>td>table>tbody>tr>td>.ctsms-inputfieldrow>.p-fieldset>.p-fieldset-legend {
 	flex: 0 0 auto;
 }
 
-.ctsms-values-datagrid>div>table>tbody>tr>td>table>tbody>tr>td>.ctsms-inputfieldrow>.ui-fieldset>.ui-fieldset-content {
+.ctsms-values-datagrid>div>table>tbody>tr>td>table>tbody>tr>td>.ctsms-inputfieldrow>.p-fieldset>.p-fieldset-content {
 	flex: 1 1 auto;
 	min-width: 0;
 	min-height: 0;
@@ -1612,13 +1605,13 @@ div.timeline-event-content {
 	flex-direction: column;
 }
 
-.ctsms-values-datagrid>div>table>tbody>tr>td>table>tbody>tr>td>.ctsms-inputfieldrow>.ui-fieldset>.ui-fieldset-content>.ctsms-input-panelgrid {
+.ctsms-values-datagrid>div>table>tbody>tr>td>table>tbody>tr>td>.ctsms-inputfieldrow>.p-fieldset>.p-fieldset-content>.ctsms-input-panelgrid {
 	flex: 1 1 auto;
 	height: 100%;
 }
 
-.ctsms-values-datagrid .ctsms-inputfieldrow .ui-fieldset-content > table,
-.ctsms-values-datagrid .ctsms-inputfieldrow .ui-fieldset-content > .ctsms-input-panelgrid {
+.ctsms-values-datagrid .ctsms-inputfieldrow .p-fieldset-content > table,
+.ctsms-values-datagrid .ctsms-inputfieldrow .p-fieldset-content > .ctsms-input-panelgrid {
 	width: 100%;
 }
 
@@ -1660,7 +1653,7 @@ div.timeline-event-content {
 
 /* the dropdown button of p:autoComplete gets the height of the input, instead of a height from its
    own text padding (taller than the input, by an amount depending on the theme) */
-.ui-autocomplete:has(> button.ui-button-icon-only) {
+.p-autocomplete:has(> button.p-button-icon-only) {
 	display: inline-flex;
 	align-items: stretch;
 }
@@ -1668,34 +1661,34 @@ div.timeline-event-content {
 /* a p:selectOneMenu adds its border outside the ctsms-control width (200px + 2px), the flex box
    of the autocomplete cannot: the button reaches 2px past it (instead of the jQuery UI margin-right
    of .1em), so both controls end at the same edge */
-.ui-autocomplete:has(> button.ui-button-icon-only) > button.ui-button-icon-only {
+.p-autocomplete:has(> button.p-button-icon-only) > button.p-button-icon-only {
 	flex: 0 0 auto;
 	margin-right: -2px;
 }
 
-.ctsms-values-datagrid .ui-autocomplete:has(> button.ui-button-icon-only) > button.ui-button-icon-only {
+.ctsms-values-datagrid .p-autocomplete:has(> button.p-button-icon-only) > button.p-button-icon-only {
 	margin-right: 0;
 }
 
 /* Chromium does not shrink the input below its width otherwise, and the button sticks out */
-.ui-autocomplete:has(> button.ui-button-icon-only) > .ui-inputfield {
+.p-autocomplete:has(> button.p-button-icon-only) > .p-inputfield {
 	min-width: 0;
 }
 
-.ui-autocomplete:has(> button.ui-button-icon-only) > button.ui-button-icon-only .ui-button-text {
+.p-autocomplete:has(> button.p-button-icon-only) > button.p-button-icon-only .p-button-text {
 	padding: 0;
 }
 
 /* p:autoComplete puts ctsms-control-larger on an inline span, so width and
    max-width do not apply and the input inherits 100% of the table cell.
    inline-flex, not inline-block, to keep the dropdown button as high as the input */
-.ctsms-values-datagrid .ui-autocomplete.ctsms-control-larger {
+.ctsms-values-datagrid .p-autocomplete.ctsms-control-larger {
 	display: inline-flex;
 	vertical-align: middle;
 }
 
-.ctsms-values-datagrid .ui-autocomplete.ctsms-control-larger .ui-inputfield,
-.ctsms-values-datagrid .ui-autocomplete.ctsms-control-larger .highlightTextarea {
+.ctsms-values-datagrid .p-autocomplete.ctsms-control-larger .p-inputfield,
+.ctsms-values-datagrid .p-autocomplete.ctsms-control-larger .highlightTextarea {
 	width: 100% !important;
 	max-width: 100%;
 	box-sizing: border-box;
@@ -1710,17 +1703,17 @@ div.timeline-event-content {
 
 /* a field with a message: the 100% width of the input column above would push the message to the
    right edge, so the table gets as wide as its content and the message is next to the input */
-.ctsms-values-datagrid .ctsms-input-row > td > table:has(> tbody > tr > td > div[class^="ui-message-"]) {
+.ctsms-values-datagrid .ctsms-input-row > td > table:has(> tbody > tr > td > div[class^="p-message-"]) {
 	width: auto;
 	max-width: 100%;
 }
 
-.ctsms-values-datagrid .ctsms-input-row > td > table > tbody > tr:has(> td > div[class^="ui-message-"]) > td:not(:first-child) {
+.ctsms-values-datagrid .ctsms-input-row > td > table > tbody > tr:has(> td > div[class^="p-message-"]) > td:not(:first-child) {
 	width: auto;
 }
 
 /* the 300px of ctsms-control-larger (its 100% width does not widen the column), shrinking in a narrow card */
-.ctsms-values-datagrid .ctsms-input-row > td > table > tbody > tr:has(> td > div[class^="ui-message-"]) > td:not(:first-child):has(> .ctsms-control-larger) {
+.ctsms-values-datagrid .ctsms-input-row > td > table > tbody > tr:has(> td > div[class^="p-message-"]) > td:not(:first-child):has(> .ctsms-control-larger) {
 	width: 300px;
 }
 
@@ -1753,7 +1746,7 @@ div.timeline-event-content {
 	white-space: nowrap;
 }
 
-.ctsms-pages-button-column .ui-buttonset {
+.ctsms-pages-button-column .p-buttonset {
 	margin-right: 1px;
 }
 
@@ -1880,30 +1873,6 @@ table.ctsms-file-content-panelgrid > tbody > tr > td > .ctsms-file-input-panelgr
 
 .ctsms-upload-control-encryption {
 	height: 100%;
-}
-
-.ui-state-default .ui-icon-pdf {
-	background-image: url(../resources/images/css/pdf_small.gif);
-	background-position: 0px 2px;
-	background-repeat: no-repeat;
-}
-
-.ui-state-default .ui-icon-xls {
-	background-image: url(../resources/images/css/excel_small.gif);
-	background-position: 0px 2px;
-	background-repeat: no-repeat;
-}
-
-.ui-state-default .ui-icon-signature {
-	background-image: url(../resources/images/css/rosette.png);
-	background-position: 0px 1px;
-	background-repeat: no-repeat;
-}
-
-.ui-state-default .ui-icon-team {
-	background-image: url(../resources/images/css/team.png);
-	background-position: 0px 0px;
-	background-repeat: no-repeat;
 }
 
 .tree-icon {
@@ -2049,7 +2018,7 @@ table.ctsms-file-content-panelgrid > tbody > tr > td > .ctsms-file-input-panelgr
 	vertical-align: top;
 }
 
-.ctsms-portalitems-datagrid .ui-datagrid-column {
+.ctsms-portalitems-datagrid .p-datagrid-column {
 	width:20%;
 }
 
@@ -2073,7 +2042,7 @@ table.ctsms-file-content-panelgrid > tbody > tr > td > .ctsms-file-input-panelgr
 	display: flex;
 }
 
-.ctsms-portalitems-datagrid>div>table>tbody>tr>td.ui-datagrid-column {
+.ctsms-portalitems-datagrid>div>table>tbody>tr>td.p-datagrid-column {
 	display: flex;
 	/* without a full row an open box has the defined width */
 	flex: 0 1 var(--ctsms-portal-tile-width);
@@ -2084,17 +2053,17 @@ table.ctsms-file-content-panelgrid > tbody > tr > td > .ctsms-file-input-panelgr
 }
 
 /* the open boxes of a full row and the strips of the collapsed ones fill the row (portalTiles.js: the most strips of a full row); the boxes of all rows are equally wide then */
-.ctsms-portalitems-datagrid>div>table>tbody.ctsms-portal-rows-full>tr>td.ui-datagrid-column {
+.ctsms-portalitems-datagrid>div>table>tbody.ctsms-portal-rows-full>tr>td.p-datagrid-column {
 	flex: 0 1 calc((100% - var(--ctsms-portal-strips, 0) * 37px) / var(--ctsms-portal-columns, 5));
 }
 
-.ctsms-portalitems-datagrid .ui-datagrid-column>.ui-panel {
+.ctsms-portalitems-datagrid .p-datagrid-column>.p-panel {
 	flex: 1 1 auto;
 	display: flex;
 	flex-direction: column;
 }
 
-.ctsms-portalitems-datagrid .ui-datagrid-column:not(.ctsms-sidepanel-collapsed)>.ui-panel>.ui-panel-content {
+.ctsms-portalitems-datagrid .p-datagrid-column:not(.ctsms-sidepanel-collapsed)>.p-panel>.p-panel-content {
 	flex: 1 1 auto;
 	display: flex;
 	flex-direction: column;
@@ -2114,7 +2083,7 @@ table.ctsms-file-content-panelgrid > tbody > tr > td > .ctsms-file-input-panelgr
    so the height of the rows stays when the width of the boxes changes (portalTiles.js). Less on both sides: 3px cell
    padding, 1px panel border, 0.2em panel padding, 1em panel content padding (no sum in calc: the minifier takes the
    blanks of a plus sign) */
-.ctsms-portalitems-datagrid .ui-datagrid-column>.ui-panel>.ui-panel-content>.ctsms-input-panelgrid {
+.ctsms-portalitems-datagrid .p-datagrid-column>.p-panel>.p-panel-content>.ctsms-input-panelgrid {
 	width: calc(var(--ctsms-portal-tile-width) - 8px - 2.4em);
 	max-width: 100%;
 }
@@ -2328,9 +2297,9 @@ overflow-y:scroll;
 
 /* The change comment of a system message or an audit trail entry: a diff of the old and the new
    entity dump (diff_match_patch HTML: <del>/<ins> with inline red/green backgrounds), or the plain
-   dump. The frame gets the theme's border (ui-widget-content) and round corners, a fixed width,
+   dump. The frame gets the theme's border (p-component-content) and round corners, a fixed width,
    the full height of the row and a monospaced font. The table selector is more specific than
-   PrimeFaces' ".ui-datatable table" (width 100%, collapsed borders) in the audit trail row
+   PrimeFaces' ".p-datatable table" (width 100%, collapsed borders) in the audit trail row
    expansion. */
 table.ctsms-changecomment-panelgrid {
 	height: 1px; /* lets the cells' content resolve height: 100% */
@@ -2340,7 +2309,7 @@ table.ctsms-changecomment-panelgrid > tbody > tr > td {
 	height: 100%;
 }
 
-table.ui-widget-content.ctsms-changecomment-frame {
+table.p-component-content.ctsms-changecomment-frame {
 	display: inline-block;
 	box-sizing: border-box;
 	width: 640px;
@@ -2359,7 +2328,7 @@ table.ctsms-changecomment-frame td {
 	padding: 0px !important;
 }
 
-/* more specific than the theme's ".ui-widget .ui-widget" font size */
+/* more specific than the theme's ".p-component .p-component" font size */
 .ctsms-changecomment-frame pre.ctsms-changecomment {
 	margin: 0px;
 	font-family: Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace !important;
@@ -3202,8 +3171,8 @@ table.ctsms-changecomment-frame td {
 
 /* center the radios/checkboxes in their columns, like the head labels
    (more specific than the .ctsms-inputfieldrow rules in inputField.css) */
-.ctsms-inputfieldrow .ctsms-select-matrix .ui-selectoneradio .ui-radiobutton,
-.ctsms-inputfieldrow .ctsms-select-matrix .ui-selectmanycheckbox .ui-chkbox {
+.ctsms-inputfieldrow .ctsms-select-matrix .p-selectoneradio .p-radiobutton,
+.ctsms-inputfieldrow .ctsms-select-matrix .p-selectmanycheckbox .p-chkbox {
 	float: none;
 	margin-left: auto;
 	margin-right: auto;
@@ -3246,7 +3215,7 @@ table.ctsms-changecomment-frame td {
 }
 
 /* transposed: shade the lines across the label column and all vertical option groups
-   (!important beats the "background: none !important" of .ui-selectmanycheckbox tr) */
+   (!important beats the "background: none !important" of .p-selectmanycheckbox tr) */
 .ctsms-select-matrix-lines tr:nth-child(odd),
 .ctsms-select-matrix-transposed .ctsms-select-matrix-cells > table tr:nth-child(odd) {
 	background-color: rgba(128, 128, 128, 0.1) !important;
@@ -3514,15 +3483,15 @@ table.ctsms-changecomment-frame td {
 }
 
 /* value forms: entered but not yet saved field values. The background keeps the field color (saved/new/error);
-   common.js puts the legend and the field's own save button in the theme's active state (ui-state-active, like a selected tab),
+   common.js puts the legend and the field's own save button in the theme's active state (p-state-active, like a selected tab),
    and draws a bar on the row's left edge in the active legend's border color. The legend shows a pencil icon
    after the field name. */
-.ui-fieldset .ctsms-input-unsaved-icon {
+.p-fieldset .ctsms-input-unsaved-icon {
 	display: none;
 }
 
 /* negative vertical margins: the 16px icon must not make the legend taller than its text */
-.ui-fieldset.ctsms-input-unsaved > .ui-fieldset-legend .ctsms-input-unsaved-icon {
+.p-fieldset.ctsms-input-unsaved > .p-fieldset-legend .ctsms-input-unsaved-icon {
 	display: inline-block;
 	vertical-align: middle;
 	margin: -4px 0 -4px 0.3em;
@@ -3577,4 +3546,59 @@ table.ctsms-changecomment-frame td {
 
 .ctsms-l10n-missing-fieldset {
 	margin-bottom: 12px;
+}
+
+/* PrimeFaces 17, theme Aura: what the pages need to be usable, the rest of the look follows later */
+
+html {
+	font-size: 14px;
+}
+
+body, button, input, select, textarea {
+	font-family: "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+/* tables of h:panelGrid in the header of a data table, and in its cells */
+.p-datatable-header table, .p-datatable-header table td {
+	border: 0 none;
+}
+
+.p-datatable td table td {
+	overflow: visible;
+}
+
+/* a date picker has its button inside the width of the field */
+.p-datepicker.p-calendar {
+	display: inline-flex;
+	width: auto;
+}
+
+/* filters */
+.p-datatable th .p-column-filter, .p-datatable th .ctsms-column-filter {
+	width: 100%;
+	min-width: 0;
+	box-sizing: border-box;
+}
+
+/* p:dataView as a grid (component/datagrid/DataGridRenderer.java) */
+.p-datagrid-data, .p-datagrid-column > table {
+	width: 100%;
+}
+
+/* the list of a tag cloud (component/tagcloud) */
+.ctsms-tagcloud-container ul {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+/* PrimeFaces gives all tables within a table component columns of equal or given width. Our layout tables in the cells and
+   headers keep columns as wide as their content; tables of components (with a role) are left alone */
+.p-datatable table table:where(:not([role])),
+.p-datatable .p-datatable-header table,
+.p-datatable .p-datatable-footer table,
+.p-treetable table table:where(:not([role])),
+.p-treetable .p-treetable-header table,
+.p-treetable .p-treetable-footer table {
+	table-layout: auto;
 }

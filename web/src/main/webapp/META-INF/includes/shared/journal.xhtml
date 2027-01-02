@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html
 	xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>journal</title>
 </h:head>
@@ -54,8 +54,8 @@
 				</p:column>
 				<p:column
 					sortBy="#{journalEntry.vo.category}"
-					filterBy="#{journalEntry.vo.category.id}"
-					filterOptions="#{journalBean.filterCategories}">
+					filterBy="#{journalEntry.vo.category.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{journalBean.filterCategories}" /></p:selectOneMenu></f:facet>
 					<f:facet name="header">
 						<h:outputText value="#{labels.journal_journal_list_category_column}" />
 					</f:facet>
@@ -73,8 +73,8 @@
 				</p:column>
 				<p:column
 					sortBy="#{journalEntry.vo.systemMessage}"
-					filterBy="#{journalEntry.vo.systemMessage}"
-					filterOptions="#{sessionScopeBean.filterBooleans}">
+					filterBy="#{journalEntry.vo.systemMessage}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 					<f:facet name="header">
 						<h:outputText value="#{labels.journal_journal_list_system_message_column}" />
 					</f:facet>
@@ -137,8 +137,8 @@
 				<p:column
 				    rendered="#{journalBean.loadFilterUsers}"
 					sortBy="#{journalEntry.vo.modifiedUser.name}"
-					filterBy="#{journalEntry.vo.modifiedUser.id}"
-					filterOptions="#{journalBean.filterUsers}">
+					filterBy="#{journalEntry.vo.modifiedUser.id}">
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{journalBean.filterUsers}" /></p:selectOneMenu></f:facet>
 					<f:facet name="header">
 						<h:outputText value="#{labels.journal_journal_list_user_column}" />
 					</f:facet>
@@ -204,7 +204,7 @@
 							for="journalrealTimestamp"
 							value="#{labels.journal_real_timestamp_label}" />
 						<h:panelGroup>
-							<p:calendar
+							<p:datePicker
 								id="journalrealTimestamp"
 								value="#{journalBean.in.realTimestamp}"
 								required="#{validate}"
@@ -212,12 +212,14 @@
 								pattern="#{sessionScopeBean.inputDateTimePattern}"
 								yearRange="#{applicationScopeBean.calendarYearRange}"
 								showWeek="true"
-								navigator="true"
+								monthNavigator="true"
 								locale="#{sessionScopeBean.locale}"
-								styleClass="ctsms-calendar-datetime" >
+								styleClass="ctsms-calendar-datetime"
+								showTime="true"
+								yearNavigator="true" >
 								<f:converter converterId="ctsms.DateTime" />
 								<f:attribute name="timeZone" value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
-							</p:calendar>
+							</p:datePicker>
 							<p:tooltip
 								rendered="#{enableTooltips}"
 								for="journalrealTimestamp">
@@ -301,14 +303,14 @@
 								styleClass="ctsms-toolbar-text"
 								value="#{journalBean.created ? journalBean.modifiedAnnotation : ''}" />
 						</p:toolbarGroup>
-						<p:separator />
+						<p:divider />
 						<p:toolbarGroup align="right">
 							<p:commandButton
 								process="@this"
 								value="#{labels.reset_button_label}"
 								actionListener="#{journalBean.reset}"
 								oncomplete="#{jsUpdateTabTitles}(xhr, status, args)"
-								icon="ui-icon ui-icon-close"
+								icon="pi pi-times"
 								ajax="true"
 								disabled="false"
 								update="journal_list,journal_input" />
@@ -318,7 +320,7 @@
 								value="#{labels.add_button_label}"
 								actionListener="#{journalBean.add}"
 								oncomplete="#{jsUpdateTabTitles}(xhr, status, args)"
-								icon="ui-icon ui-icon-plusthick"
+								icon="pi pi-plus"
 								ajax="true"
 								disabled="#{!journalBean.createable}"
 								update="journal_list,journal_input" />
@@ -328,7 +330,7 @@
 								value="#{labels.update_button_label}"
 								actionListener="#{journalBean.update}"
 								oncomplete="#{jsUpdateTabTitles}(xhr, status, args)"
-								icon="ui-icon ui-icon-disk"
+								icon="pi pi-save"
 								ajax="true"
 								disabled="#{!journalBean.editable}"
 								update="journal_list,journal_input" />
@@ -337,7 +339,7 @@
 								value="#{labels.delete_button_label}"
 								actionListener="#{journalBean.delete}"
 								oncomplete="#{jsUpdateTabTitles}(xhr, status, args)"
-								icon="ui-icon ui-icon-trash"
+								icon="pi pi-trash"
 								ajax="true"
 								disabled="#{!journalBean.removable}"
 								update="journal_list,journal_input" />
@@ -346,7 +348,7 @@
 								value="#{labels.load_button_label}"
 								actionListener="#{journalBean.load}"
 								oncomplete="#{jsUpdateTabTitles}(xhr, status, args)"
-								icon="ui-icon-refresh"
+								icon="pi pi-refresh"
 								ajax="true"
 								disabled="#{!journalBean.created}"
 								update="journal_list,journal_input" />
@@ -355,11 +357,11 @@
 								immediate="true"
 								ajax="false"
 								value="#{labels.journal_export_journal_button_label}"
-								icon="ui-icon ui-icon-xls">
+								icon="pi pi-file-excel">
 								<p:fileDownload value="#{journalBean.excelStreamedContent}" />
 							</p:commandButton>
 						</p:toolbarGroup>
-						<p:separator />
+						<p:divider />
 						<p:toolbarGroup rendered="#{!journalBean.criteriaJournal}" align="right">
 							<ui:include src="toolbarAjaxStatus.xhtml" />
 						</p:toolbarGroup>
@@ -368,7 +370,7 @@
 			</p:panel>
 		</h:panelGrid>
 		<p:confirmDialog
-			appendToBody="false"
+			appendTo="@(body)"
 			severity="info"
 			widgetVar="journalEntryTitlePresetOverrideConfirmation">
 			<f:facet name="message">

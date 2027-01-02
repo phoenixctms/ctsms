@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>group visit selector</title>
 </h:head>
@@ -16,7 +16,7 @@
 				rendered="#{!matrixBean.matrix.matrixVisitsVertical and matrixBean.matrix.paginator.psf.rowCount gt 0}">
 
 				<table
-					class="ctsms-groupvisitmatrix-table ui-widget-content ui-corner-all">
+					class="ctsms-groupvisitmatrix-table p-component-content p-corner-all">
 					<tr>
 						<td><span class="ctsms-groupvisitmatrix-corner">#{triallabels.matrix_groups_visits_label}</span></td>
 						<ui:repeat value="#{matrixBean.matrix.matrixVisits}" var="visit">
@@ -46,7 +46,7 @@
 				rendered="#{matrixBean.matrix.matrixVisitsVertical and matrixBean.matrix.paginator.psf.rowCount gt 0}">
 
 				<table
-					class="ctsms-groupvisitmatrix-table ui-widget-content ui-corner-all">
+					class="ctsms-groupvisitmatrix-table p-component-content p-corner-all">
 					<tr>
 						<td><span class="ctsms-groupvisitmatrix-corner">#{triallabels.matrix_visits_groups_label}</span></td>
 						<ui:repeat value="#{matrixBean.matrix.matrixGroups}" var="group">

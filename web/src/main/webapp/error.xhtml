@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html
 	xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>error page</title>
 </h:head>
@@ -12,7 +12,7 @@
 	<ui:composition template="/META-INF/templates/baseTemplate.xhtml">
 		<ui:param
 			name="title"
-			value="#{labels.error_title} #{requestScope['javax.servlet.error.status_code']}" />
+			value="#{labels.error_title} #{requestScope['jakarta.servlet.error.status_code']}" />
 		<ui:param
 			name="showUserMenuBar"
 			value="false" />
@@ -26,7 +26,7 @@
 			<p:dialog
 				closable="false"
 				visible="true"
-				header="#{labels.error_title} #{requestScope['javax.servlet.error.status_code']}"
+				header="#{labels.error_title} #{requestScope['jakarta.servlet.error.status_code']}"
 				width="620"
 				showEffect="#{effect}"
 				hideEffect="#{effect}">
@@ -37,9 +37,9 @@
 					<h:outputText value="#{labels.error_prompt}" />
 					<h:panelGroup>
 						<ul>
-							<li><h:outputText value="#{labels.error_page} #{requestScope['javax.servlet.forward.request_uri']}" /></li>
+							<li><h:outputText value="#{labels.error_page} #{requestScope['jakarta.servlet.forward.request_uri']}" /></li>
 							<li><h:outputText
-									value="#{labels.error_type} #{requestScope['javax.servlet.error.status_code'] == '403' ? labels.error_403 : (requestScope['javax.servlet.error.status_code'] == '404' ? labels.error_404 : (requestScope['javax.servlet.error.status_code'] == '500' ? labels.error_500 : ''))}" /></li>
+									value="#{labels.error_type} #{requestScope['jakarta.servlet.error.status_code'] == '403' ? labels.error_403 : (requestScope['jakarta.servlet.error.status_code'] == '404' ? labels.error_404 : (requestScope['jakarta.servlet.error.status_code'] == '500' ? labels.error_500 : ''))}" /></li>
 						</ul>
 					</h:panelGroup>
 					<ui:include src="/META-INF/includes/shared/summaryErrorMessage.xhtml">

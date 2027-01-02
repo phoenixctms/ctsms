@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:ui="http://java.sun.com/jsf/facelets"
-	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
-	xmlns:h="http://java.sun.com/jsf/html">
+	xmlns:h="jakarta.faces.html">
 <h:head>
 	<title>proband inventory bookings</title>
 </h:head>
@@ -63,7 +63,7 @@
 							
 							<p:commandButton type="button"
 								title="#{labels.open_table_columns_dialog_button_label}"
-								icon="ui-icon ui-icon-wrench"
+								icon="pi pi-wrench"
 								styleClass="ctsms-list-header-button"
 								onclick="probandInventoryBookingTableColumnsDialog.show()" />
 						</h:panelGrid>
@@ -150,7 +150,7 @@
 					<p:column style="width:32px;">
 						<p:commandButton
 							title="#{probandlabels.add_reimbursement_button_title}"
-							icon="ui-icon ui-icon-suitcase" type="button"
+							icon="pi pi-briefcase" type="button"
 							disabled="#{!probandInventoryBookingBean.isReimbursementCreateable(booking.vo)}"
 							onclick="openAddBookingReimbursement(prepareRemoteCommandParameters({#{applicationScopeBean.parameterName('INVENTORY_BOOKING_ID')}:'#{booking.vo.id}'}));" />
 					</p:column>
@@ -261,44 +261,44 @@
 								<h:outputText styleClass="ctsms-toolbar-text"
 									value="#{probandInventoryBookingBean.created ? probandInventoryBookingBean.modifiedAnnotation : ''}" />
 							</p:toolbarGroup>
-							<p:separator />
+							<p:divider />
 							<p:toolbarGroup align="right">
 								<p:commandButton process="@this"
 									value="#{labels.reset_button_label}"
 									actionListener="#{probandInventoryBookingBean.reset}"
 									oncomplete="handleUpdateProbandTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-close" ajax="true" disabled="false"
+									icon="pi pi-times" ajax="true" disabled="false"
 									update="inventorybooking_list,inventorybooking_input" />
 								<p:commandButton process="@this,inventorybooking_input" id="add"
 									value="#{labels.add_button_label}"
 									actionListener="#{probandInventoryBookingBean.add}"
 									oncomplete="handleUpdateProbandTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-plusthick" ajax="true"
+									icon="pi pi-plus" ajax="true"
 									disabled="#{!probandInventoryBookingBean.createable}"
 									update="inventorybooking_list,inventorybooking_input" />
 								<p:commandButton process="@this,inventorybooking_input"
 									id="update" value="#{labels.update_button_label}"
 									actionListener="#{probandInventoryBookingBean.update}"
 									oncomplete="handleUpdateProbandTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-disk" ajax="true"
+									icon="pi pi-save" ajax="true"
 									disabled="#{!probandInventoryBookingBean.editable}"
 									update="inventorybooking_list,inventorybooking_input" />
 								<p:commandButton process="@this"
 									value="#{labels.delete_button_label}"
 									actionListener="#{probandInventoryBookingBean.delete}"
 									oncomplete="handleUpdateProbandTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-trash" ajax="true"
+									icon="pi pi-trash" ajax="true"
 									disabled="#{!probandInventoryBookingBean.created}"
 									update="inventorybooking_list,inventorybooking_input" />
 								<p:commandButton process="@this"
 									value="#{labels.load_button_label}"
 									actionListener="#{probandInventoryBookingBean.load}"
 									oncomplete="handleUpdateProbandTabTitles(xhr, status, args)"
-									icon="ui-icon ui-icon-refresh" ajax="true"
+									icon="pi pi-refresh" ajax="true"
 									disabled="#{!probandInventoryBookingBean.created}"
 									update="inventorybooking_list,inventorybooking_input" />
 							</p:toolbarGroup>
-							<p:separator />
+							<p:divider />
 							<p:toolbarGroup align="right">
 								<ui:include src="../shared/toolbarAjaxStatus.xhtml" />
 							</p:toolbarGroup>

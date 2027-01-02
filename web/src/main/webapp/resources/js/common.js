@@ -857,7 +857,7 @@ function ajaxRequest(source, process, update, oncomplete, ext) {
 		};
 	}
 	setSupressWait();
-	PrimeFaces.ajax.AjaxRequest(ajaxCfg);
+	PrimeFaces.ajax.Request.handle(ajaxCfg);
 }
 
 function _getElement(pickTargetField) {
@@ -1646,15 +1646,15 @@ function sendBuildTabParam(tabViewWidgetVar) {
 	_buildTabWidgetVar = tabViewWidgetVar;
 	// take the tab when a request is created, not when it is sent: a request can wait in the queue
 	// while another tab is selected, and still needs the components of its own tab.
-	var ajaxRequest = PrimeFaces.ajax.AjaxRequest;
-	PrimeFaces.ajax.AjaxRequest = function(cfg, ext) {
+	var ajaxRequest = PrimeFaces.ajax.Request.handle;
+	PrimeFaces.ajax.Request.handle = function(cfg, ext) {
 		if (cfg && cfg.buildTab === undefined) {
 			cfg.buildTab = _getBuildTab(cfg.source);
 		}
 		return ajaxRequest.apply(this, arguments);
 	};
-	var send = PrimeFaces.ajax.AjaxUtils.send;
-	PrimeFaces.ajax.AjaxUtils.send = function(cfg) {
+	var send = PrimeFaces.ajax.Request.send;
+	PrimeFaces.ajax.Request.send = function(cfg) {
 		_sendingBuildTab = (cfg && cfg.buildTab != null) ? cfg.buildTab : null;
 		try {
 			return send.apply(this, arguments);
@@ -1685,7 +1685,7 @@ function restoreTabIndexParam(tabView) {
 	var match = new RegExp('[?&]' + TAB + '=(\\d+)(&|$)').exec(location.search);
 	if (match && tabView) {
 		var index = reverseTabIndex(parseInt(match[1], 10));
-		if (index != null && index > 0 && index < tabView.getLength() && !tabView.navContainer.children().eq(index).hasClass('ui-state-disabled')) {
+		if (index != null && index > 0 && index < tabView.getLength() && !tabView.navContainer.children().eq(index).hasClass('p-state-disabled')) {
 			tabView.select(index);
 		}
 	}
@@ -2027,17 +2027,17 @@ function disableBrowserAutofill(root, reinit) {
 jQuery(function() {
 	disableBrowserAutofill();
 });
-jQuery(document).ajaxComplete(function() {
+jQuery(document).on('pfAjaxComplete', function() {
 	disableBrowserAutofill();
 });
 
 // A collapsed toggleable fieldset hides the messages and invalid inputs inside it, so a failed save
 // would show nothing; expand it through its widget (which also keeps the collapsed state holder in sync):
 function expandFieldsetsWithErrors() {
-	jQuery("fieldset.ui-fieldset").each(function() {
+	jQuery("fieldset.p-fieldset").each(function() {
 		var widget = jQuery(this).data("widget");
 		if (widget && widget.cfg && widget.cfg.toggleable && widget.cfg.collapsed && widget.content
-				&& widget.content.find(".ui-messages-error, .ui-message-error, .ui-state-error").length > 0) {
+				&& widget.content.find(".p-messages-error, .p-message-error, .p-state-error").length > 0) {
 			widget.toggle();
 		}
 	});
@@ -2046,7 +2046,7 @@ function expandFieldsetsWithErrors() {
 jQuery(function() {
 	setTimeout(expandFieldsetsWithErrors, 0); // after the widgets of the page were created
 });
-jQuery(document).ajaxComplete(function() {
+jQuery(document).on('pfAjaxComplete', function() {
 	expandFieldsetsWithErrors();
 });
 
@@ -2214,21 +2214,21 @@ function updateUnsavedInputFields(root) {
 // (CSS cannot take the color from the theme):
 function markUnsavedInputField(fieldset) {
 	var unsaved = fieldset.hasClass("ctsms-input-unsaved");
-	var legend = fieldset.children(".ui-fieldset-legend").toggleClass("ui-state-active", unsaved);
+	var legend = fieldset.children(".p-fieldset-legend").toggleClass("p-state-active", unsaved);
 	fieldset.css("box-shadow", unsaved && legend.length > 0 ? "inset 4px 0 0 " + legend.css("border-top-color") : "");
 	fieldset.find(".ctsms-input-update-button").each(function() {
 		var button = jQuery(this);
-		button.toggleClass("ui-state-active", unsaved && !button.hasClass("ui-state-disabled"));
+		button.toggleClass("p-state-active", unsaved && !button.hasClass("p-state-disabled"));
 	});
 }
 
-// provide the theme's active color (the border color of ui-state-active, as of the bar of unsaved
+// provide the theme's active color (the border color of p-state-active, as of the bar of unsaved
 // field rows) to CSS as --ctsms-active-color, e.g. for the frame of a selected datatable row.
 // For a lighter shade of the active state (the legend of unsaved field rows), its background is provided
 // as --ctsms-active-background and --ctsms-active-background-image (themes like casablanca use an image),
 // with the content background to blend it with as --ctsms-content-background:
 function setThemeActiveColor() {
-	var probe = jQuery('<div class="ui-widget-content" style="position:absolute;visibility:hidden;"><span class="ui-state-active"></span></div>').appendTo("body");
+	var probe = jQuery('<div class="p-component-content" style="position:absolute;visibility:hidden;"><span class="p-state-active"></span></div>').appendTo("body");
 	var active = probe.children();
 	var properties = {
 		"--ctsms-active-color" : active.css("border-top-color"),
@@ -2248,7 +2248,7 @@ jQuery(document).ready(function() {
 	setThemeActiveColor();
 	updateUnsavedInputFields();
 });
-jQuery(document).ajaxComplete(function() {
+jQuery(document).on('pfAjaxComplete', function() {
 	updateUnsavedInputFields();
 });
 jQuery(document).on("change input keyup mouseup touchend", "fieldset.ctsms-input-unsaved-tracked", function() {
@@ -2257,9 +2257,9 @@ jQuery(document).on("change input keyup mouseup touchend", "fieldset.ctsms-input
 		updateUnsavedInputFields(fieldset);
 	}, 0);
 });
-// PrimeFaces buttons drop ui-state-active on mouseout, mouseup and keyup, and a toggleable
+// PrimeFaces buttons drop p-state-active on mouseout, mouseup and keyup, and a toggleable
 // fieldset legend toggles it on mousedown and mouseup, so restore it afterwards:
-jQuery(document).on("mouseout mouseup keyup", "fieldset.ctsms-input-unsaved-tracked .ctsms-input-update-button, fieldset.ctsms-input-unsaved-tracked > .ui-fieldset-legend", function() {
+jQuery(document).on("mouseout mouseup keyup", "fieldset.ctsms-input-unsaved-tracked .ctsms-input-update-button, fieldset.ctsms-input-unsaved-tracked > .p-fieldset-legend", function() {
 	var fieldset = jQuery(this).closest("fieldset.ctsms-input-unsaved-tracked");
 	setTimeout(function() {
 		markUnsavedInputField(fieldset);
@@ -2267,7 +2267,7 @@ jQuery(document).on("mouseout mouseup keyup", "fieldset.ctsms-input-unsaved-trac
 });
 // Side panels collapse to the left (see default.css): the toggler switches the column cell's state,
 // a click anywhere on a collapsed panel's title bar expands it.
-jQuery(document).on("click", "td.ctsms-sidepanel-column .ctsms-sidepanel > .ui-panel-titlebar", function(e) {
+jQuery(document).on("click", "td.ctsms-sidepanel-column .ctsms-sidepanel > .p-panel-titlebar", function(e) {
 	var column = jQuery(this).closest("td.ctsms-sidepanel-column");
 	if (column.hasClass("ctsms-sidepanel-collapsed") || jQuery(e.target).closest(".ctsms-sidepanel-toggler").length > 0) {
 		column.toggleClass("ctsms-sidepanel-collapsed").trigger("sidepaneltoggle");
@@ -2276,7 +2276,7 @@ jQuery(document).on("click", "td.ctsms-sidepanel-column .ctsms-sidepanel > .ui-p
 });
 // like the PrimeFaces panel title bar icons:
 jQuery(document).on("mouseenter mouseleave", ".ctsms-sidepanel-toggler", function(e) {
-	jQuery(this).toggleClass("ui-state-hover", e.type === "mouseenter");
+	jQuery(this).toggleClass("p-state-hover", e.type === "mouseenter");
 });
 
 // localization tab: the bundle tabs take the rest of the page height (all of them the same, so switching
@@ -2294,7 +2294,7 @@ function _getL10nEditor(index) {
 	if (!tabView) {
 		return null;
 	}
-	var editor = window['widget_' + tabView.id.replace(/:/g, '_') + '_l10ntext_' + index];
+	var editor = window['pf_' + tabView.id.replace(/:/g, '_') + '_l10ntext_' + index];
 	return editor && editor.instance ? editor.instance : null;
 }
 
@@ -2303,7 +2303,7 @@ function _getL10nPropertiesEditor(index) {
 	if (!tabView) {
 		return null;
 	}
-	var editor = window['widget_' + tabView.id.replace(/:/g, '_') + '_l10nproperties_' + index];
+	var editor = window['pf_' + tabView.id.replace(/:/g, '_') + '_l10nproperties_' + index];
 	return editor && editor.instance ? editor.instance : null;
 }
 
@@ -2337,10 +2337,10 @@ function sizeL10nEditors() {
 	if (!tabView || tabView.offsetParent === null) {
 		return; // the localization tab is not shown
 	}
-	var nav = tabView.querySelector('.ui-tabs-nav');
+	var nav = tabView.querySelector('.p-tabs-nav');
 	var top = (nav != null ? nav.getBoundingClientRect().bottom : tabView.getBoundingClientRect().top);
 	var height = Math.max(L10N_MIN_PANEL_HEIGHT, Math.floor(window.innerHeight - top - L10N_BOTTOM_MARGIN));
-	var panels = tabView.querySelectorAll('.ui-tabs-panel');
+	var panels = tabView.querySelectorAll('.p-tabs-panel');
 	for (var i = 0; i < panels.length; i++) {
 		panels[i].style.height = height + 'px';
 		panels[i].style.overflow = 'hidden';
@@ -2350,7 +2350,7 @@ function sizeL10nEditors() {
 
 function clearL10nMessages() {
 	// as on other tab switches, the messages of the last action are gone when another editor tab is shown:
-	$('.ctsms-l10n-tabview .ui-messages').empty();
+	$('.ctsms-l10n-tabview .p-messages').empty();
 }
 
 // a missing key to add once its editor tab is shown (a tab not shown before is loaded first):

@@ -1,6 +1,6 @@
 package org.phoenixctms.ctsms.web.model.shared;
 
-import javax.faces.application.FacesMessage;
+import jakarta.faces.application.FacesMessage;
 
 import org.phoenixctms.ctsms.enumeration.ECRFFieldStatusQueue;
 import org.phoenixctms.ctsms.util.CommonUtil;
