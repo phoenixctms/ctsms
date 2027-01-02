@@ -16,6 +16,8 @@ from client import sha
 IGNORED_HEADERS = {'date', 'keep-alive', 'connection'}
 TIMESTAMP = re.compile(r'(?<!\d)(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d)(?::(\d\d))?(?!\d)')
 COMPACT = re.compile(r'(?<!\d)(20\d\d)(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)(?!\d)')
+GERMAN = re.compile(r'(?<!\d)(\d\d)\.(\d\d)\.(\d{4}) (\d\d):(\d\d)(?!\d)')
+AUTO_DELETE = 31 * 86400  # new probands
 UUID = re.compile(r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}')
 JWT = re.compile(r'eyJ[\w-]+\.[\w-]*(?:\.[\w-]*)?')
 HTTP_DATE = re.compile(r'\w{3}, \d\d \w{3} \d{4} \d\d:\d\d:\d\d GMT')
@@ -49,14 +51,19 @@ class Normalizer:
     def __init__(self, server):
         self.server, self.start, self.end = server, server.start - 120, server.end + 120
         self.last_id = server.entities['last_id']
+        self.same = set()  # times that both servers give for a call are those of the test data
 
     def timestamp(self, m):
         d = m if isinstance(m, datetime.datetime) else datetime.datetime(*[int(x or 0) for x in m.groups()])
+        if not d is m and m.group(0) in self.same:
+            return m.group(0)
         t = d.replace(tzinfo=datetime.timezone.utc).timestamp()
         for zone in range(-12, 15):
             # midnight is a date, not a time of the run
             if self.start <= t - zone * 3600 <= self.end and t % 86400:
                 return '<now%+dh>' % zone
+            if self.start <= t - zone * 3600 - AUTO_DELETE <= self.end:
+                return '<now%+dh, auto delete>' % zone
         return str(m) if d is m else m.group(0)
 
     def http_date(self, m):
@@ -69,7 +76,12 @@ class Normalizer:
         # the old and the new time, marked digit by digit
         s = re.sub(r'modified timestamp: .*?(?=<br>|$)', 'modified timestamp: <now>', s) if '<ins' in s or '<del' in s else s
         s = TIMESTAMP.sub(self.timestamp, s)
-        s = COMPACT.sub(lambda m: self.timestamp(m), s)
+        s = COMPACT.sub(self.timestamp, s)
+        s = GERMAN.sub(lambda m: self.timestamp(datetime.datetime.strptime(m.group(0), '%d.%m.%Y %H:%M')), s)
+        # folders and process ids of the bulk-processor
+        s = re.sub(r'/tmp/\w{10}/', '/tmp/<random>/', s)
+        s = re.sub(r'time elapsed: [\d:]+', 'time elapsed: <time>', s)
+        s = re.sub(r'(email_<now[^>]*>_)\d+(\.log)', r'\1<pid>\2', s)
         return re.sub(r'(?<![\d.])6\d{5}(?![\d.])', lambda m: '<id %s>' % m.group(0) if self.is_new(int(m.group(0))) else m.group(0), s)
 
     def is_new(self, n):
@@ -118,6 +130,12 @@ def pdf_streams(data):
     return result
 
 
+def entry(data, name, normalizer):
+    if name.endswith(('.xml', '.rels', '.csv', '.txt', '.log')):
+        return normalizer.text(data.decode('utf-8', 'replace')).split('<si>')
+    return sha(data)
+
+
 def body(server, answer, normalizer):
     """(kind, comparable value)"""
     d = answer.body
@@ -128,7 +146,7 @@ def body(server, answer, normalizer):
     if d[:4] == b'PK\x03\x04':
         try:
             z = zipfile.ZipFile(io.BytesIO(d))
-            return 'zip', {n: sha(z.read(n)) for n in z.namelist() if n != 'docProps/core.xml'}
+            return 'zip', {n: entry(z.read(n), n, normalizer) for n in z.namelist() if n != 'docProps/core.xml'}
         except zipfile.BadZipFile:
             pass
     try:
@@ -144,7 +162,10 @@ def body(server, answer, normalizer):
         return 'wadl', wadl(text)
     if len(text) > 200000:
         return 'text', '%d bytes, sha256 %s' % (len(d), sha(d))
-    return 'text', normalizer.text(text)
+    text = normalizer.text(text)
+    if re.match(r'(INFO|WARN\w*) - ', text):
+        text = '\n'.join(sorted(text.splitlines()))  # log of a job: Perl goes through its hashes in any order
+    return 'text', text
 
 
 def headers(answer, normalizer):
@@ -165,6 +186,7 @@ def compare_call(name, a, b, na, nb, servers, pairs):
     result = []
     if a.status != b.status:
         result.append(('status', a.status, b.status))
+    na.same = nb.same = {m.group(0) for m in TIMESTAMP.finditer(a.body.decode('latin-1'))} & {m.group(0) for m in TIMESTAMP.finditer(b.body.decode('latin-1'))}
     ka, va = body(servers[0], a, na)
     kb, vb = body(servers[1], b, nb)
     ha, hb = headers(a, na), headers(b, nb)

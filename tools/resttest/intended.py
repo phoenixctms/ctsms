@@ -14,8 +14,22 @@ def theme(name, where, a, b):
     return where.endswith('.theme') and (a, b) == ('aristo', 'aura')
 
 
+def no_content_type(name, where, a, b):
+    # which of the two methods of a path, for JSON and for multipart, is named in the 415: in no defined order
+    return 'no content type' in name and where == 'body.message' and a.startswith(READER) and b.startswith(READER)
+
+
+def swagger_method(name, where, a, b):
+    return 'application.wadl' in name and [str(x).count(y) for x, y in ((a, 'getListing'), (b, 'getDocument'))] == [1, 1]
+
+
+READER = 'org.glassfish.jersey.message.internal.MessageBodyProviderNotFoundException: MessageBodyReader not found for media type=application/octet-stream, '
 RULES = [
     ('exceptions of JAX-RS are named jakarta.ws.rs instead of javax.ws.rs', package),
     ('the length of such an exception in the answer to HEAD', package_length),
     ('the default theme of the user interface is aura instead of aristo', theme),
+    ('without a content type: the 415 names the JSON method of the path or the multipart one', no_content_type),
+    ('the method that answers /swagger.json has another name in the WADL', swagger_method),
+    ('a file of the web application has the time of its build', lambda name, where, a, b: name == 'error: path /..' and where in ('header last-modified', 'header etag')),
+    ('a random password', lambda name, where, a, b: name == 'GET /tools/newpassword' and where == 'body.password' and len(a) == len(b)),
 ]

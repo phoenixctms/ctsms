@@ -212,7 +212,8 @@ def no_login(s, doc):
 
 
 def busy(s):
-    """more wrong passwords at once than may wait: some are refused with 503; how many differs from run to run"""
+    """more wrong passwords at once than may wait: some are refused with 503. How many differs from run to run, and
+    Apache refuses some by itself, with a page of its own, if it has no connection to Tomcat left: until one is the application's."""
     name = user_name(s, 'password plain')
     answers = []
     barrier = threading.Barrier(60)
@@ -225,8 +226,11 @@ def busy(s):
         except OSError:
             pass
 
-    s.parallel([lambda i=i: guess(i) for i in range(60)], 60)
-    refused = [a for a in answers if a.status == 503]
+    refused = []
+    for burst in range(10):
+        if not refused:
+            s.parallel([lambda i=i: guess(i) for i in range(60)], 60)
+            refused = [a for a in answers if a.status == 503 and a.header('Content-Type') == 'application/json']
     s.fact('busy: status of the answers', sorted({a.status for a in answers}))
     s.fact('busy: some are refused', len(refused) > 0)
     if refused:

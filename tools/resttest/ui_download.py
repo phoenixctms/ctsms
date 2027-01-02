@@ -69,7 +69,10 @@ def main():
             page.navigate(url + path)
             lane.settle()
             if kind == 'inquiry value':
-                lane.enter('tabView:inquiryvalue_form:inquiriestrial', None)
+                lane.click('menu', 'tabView:inquiryvalue_form:inquiriestrial')
+                lane.settle()
+                lane.click('item', next(x for x in lane.js('list', 'item') if 'PW trial' in x))
+                lane.settle()
             if kind.startswith('file '):
                 # the same call as by a click in the tree of files, whose folders are closed
                 page.evaluate("selectFileByTreeNode(prepareRemoteCommandParameters({fileid:%s}))" % row)
@@ -81,6 +84,16 @@ def main():
                 lane.click('tab', next((t for t in lane.js('list', 'tab') if t.endswith('probandListEntryTagValues')), 'probandListEntryTagValues'))
                 lane.settle()
             expected = s.send('GET', api) if api else None
+            # fields are shown by pages: that of the file by its name
+            query = page.evaluate("(document.querySelector('input[id$=field_query]')||{}).id")
+            if query and not page.evaluate(LINKS + '.length'):
+                lane.js('field', query)
+                page.type('PW file')
+                page.key('End', 35)  # the page filters a moment after the last key
+                end = time.time() + 10
+                while time.time() < end and not page.evaluate(LINKS + '.length'):
+                    page.pump(.1)
+                lane.settle()
             n = page.evaluate(LINKS + '.length')
             result = 'no link (rows: %s)' % lane.js('list', 'row')[:5] if not n else 'no file to compare' if not expected else None
             for i in range(n if expected else 0):

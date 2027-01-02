@@ -23,7 +23,8 @@ Exit code 0: no difference; 1: differences or failed checks, see `report.md` in 
 
 - Status, all headers except `Date`, `Keep-Alive` and `Connection`.
 - JSON as data, PDFs by their streams, spreadsheets and zips by their entries, all else byte by byte.
-- Left out (`compare.py`): times within the run, new ids, generated uuids and JWTs, checksums of PDFs made for the call.
+- Left out (`compare.py`): times within the run, generated JWTs, checksums of PDFs made for the call, their embedded fonts if a time
+  is printed (other digits). An id or uuid given out during the run stands for one of the other server, and has to do so everywhere.
 - `swagger.json` by its operations only; its format differs (Swagger 2.0 and OpenAPI 3).
 - Differences that are meant are in `intended.py`, each with its reason, and are listed apart in the report.
 
@@ -49,6 +50,9 @@ Two builds can also be compared on one server, one after the other, each on rest
     py resttest.py https://<server> https://<server> --only reference --doc swagger.json --save work/master.pickle
     py resttest.py https://<server> https://<server> --answers work/master.pickle -o work/run
 
+A run takes 15 to 25 minutes and about 500 MB of memory. `--save` keeps the answers of the tested server too, with `--answers`.
+Look at the free space of the server before (`df /`): a restore is needed after each run, a full disk makes uploads fail with 422.
+
 `--doc` is the API document of the new build (`/rest/swagger.json`), from which the operations are taken.
 
 ## Trusted hosts
@@ -57,3 +61,10 @@ Two builds can also be compared on one server, one after the other, each on rest
     tools/resttest/vm/expire.sh                                            # on both servers: an expired password
     tools/resttest/vm/settings.sh trusted_ip_ranges=10.99.0.0/16           # on both servers
     py resttest.py ... --suites hosts --run 101500 --label "not trusted" -o work/hosts
+
+## Downloads in the pages
+
+    py ui_download.py https://<server> [regex of the kinds]
+
+Downloads a stored file of every kind as a user does, with the browser of the page walk, and compares it with what the API answers.
+To be run after a complete run, while the files that the suites stored are there.

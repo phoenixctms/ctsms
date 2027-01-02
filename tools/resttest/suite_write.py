@@ -115,4 +115,5 @@ def run(s, doc):
         s.call('write: eCRF status of another trial', 'POST', path)
         s.call('write: DELETE values of another trial', 'DELETE', path.replace('?', '/ecrffieldvalues?'))
     jobs.append(status)
-    s.parallel(jobs, 4)
+    for job in jobs:
+        job()  # one after the other: they share notifications, and deleting those at the same time fails now and then
