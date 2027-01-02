@@ -1,6 +1,7 @@
 """Writes the service calls (Calls.java) that build the entities of the page walk, one of each kind with all tabs filled:
 
   py fill.py > calls.jsonl
+  py fill.py entities.json > calls.jsonl     only variety(), for a database that has the rest
 
 Run on the VM (python3) after initdb.sh: ids of reference data are read from the database. All dates are relative to
 DAY, the day the clock of a walk is set to (vm/restore.sh), so overviews and calendars show entries.
@@ -13,6 +14,7 @@ import os
 import re
 import struct
 import subprocess
+import sys
 import zlib
 
 DAY = datetime.datetime(2027, 1, 4)
@@ -373,19 +375,159 @@ def columns():
                         call('user', 'setDataTableColumns', userId='$walk_user', columns=[dict(tableName=t, columnName=column.group(1), visible=True)])
 
 
+def vary(table, where, **columns):
+    """different values in a column, for its sort and filter: the rows get the values (SQL) of each list in turn, by id"""
+    sql('update %s t set %s from (select id, row_number() over (order by id) - 1 n from %s where %s) x where x.id = t.id' % (
+        table, ', '.join('%s = case x.n %% %d %s end' % (c, len(v), ' '.join('when %d then %s' % (i, e) for i, e in enumerate(v))) for c, v in columns.items()), table, where))
+
+
+def variety():
+    """rows and values for the columns pass, which sorts and filters every column: a column needs different values. Comes last, so that the ids of the entities before stay."""
+    person = lambda n, **a: dict(person=True, employee=n % 2 == 0, allocatable=n % 3 > 0, supervisor=False, maxOverlappingShifts=n, firstName='More%d' % n, lastName='Person %s' % 'DBCA'[n], dateOfBirth='1970-01-%02d 00:00:00' % (9 - n), gender=['MALE', 'FEMALE'][n % 2], citizenship='Austria',
+                               departmentId=DEPARTMENT, categoryId=ref('staff_category', ('nurse', 'student', 'auditor', 'nurse')[n]), **a)
+    for n in range(4):
+        call('staff', 'addStaff', person(n, parentId=[None, '$organisation', '$staff0', None][n]), 'more_staff%d' % n)
+        call('tools', 'addUser', dict(name='pw_more_user%d' % n, departmentId=DEPARTMENT, identityId='$more_staff%d' % n if n < 3 else '$staff0', parentId='$walk_user' if n % 2 else None, locale='en', timeZone='UTC', authMethod='LOCAL', decrypt=n % 2 == 0, decryptUntrusted=n == 1, locked=n == 2,
+             showTooltips=False, **{'enable%sModule' % m: True for m in ('Inventory', 'Staff', 'Course', 'Trial', 'InputField', 'Proband', 'MassMail', 'User', 'Department')}), 'more_user%d' % n,
+             newPassword=dict(password='walk-password', expires=True, validityPeriod='TEN_YEARS', limitLogons=False, limitWrongPasswordAttempts=False, prolongable=True), plainDepartmentPassword='walk-department')
+    for n in range(4):
+        call('inventory', 'addInventory', dict(name='PW more item %s' % 'DBCA'[n], pieces=n + 2, bookable=n % 2 == 0, maxOverlappingBookings=3, departmentId=DEPARTMENT, categoryId=ref('inventory_category', ('bed', 'drug', 'bed', 'av')[n]), ownerId=[None, '$staff1', '$more_staff0', None][n],
+             parentId=[None, '$inventory0', '$inventory1', None][n]), 'more_inventory%d' % n)
+        call('inventory', 'addInventoryStatusEntry', dict(typeId=ref('inventory_status_type', 'lent'), start=d(-50 + n, 8), stop=d(-40 - n, 8), comment='lent %d' % n, inventoryId='$more_inventory%d' % n, originatorId='$staff0', addresseeId='$staff%d' % (1 + n % 3)))
+        call('inventory', 'addInventoryStatusEntry', dict(typeId=ref('inventory_status_type', ('servicing', 'inspection', 'calibration', 'end_of_life')[n]), start=d(-1 - n, 8), stop=d(2 + n, 8), comment='now %d' % n, inventoryId='$more_inventory%d' % n,
+             **(dict(originatorId='$staff%d' % (1 + n % 3), addresseeId='$staff0') if n < 3 else {})))
+        call('inventory', 'addMaintenanceScheduleItem', dict(title='contact %s' % 'DBCA'[n], date=d(30 - n), charge=5.5 * n, active=n != 2, recurring=n % 2 == 1, recurrencePeriod='YEAR' if n % 2 else None, notify=n % 2 == 0, reminderPeriod=('WEEK', 'MONTH')[n % 2], inventoryId='$more_inventory%d' % n,
+             responsiblePersonId='$staff1', responsiblePersonProxyId=None, companyContactId='$staff0', typeId=ref('maintenance_type', ('servicing', 'inspection', 'reorder', 'servicing')[n])))
+    # trials with another type, state and sponsor each; the walk user is in their teams
+    for n in range(4):
+        call('trial', 'addTrial', dict(name='PW more trial %s' % 'DBCA'[n], title='title %d' % n, description='description', statusId=ref('trial_status_type', 'planned'), departmentId=DEPARTMENT, typeId=ref('trial_type', ('mpg', 'biobank', 'na', 'mpg')[n]), sponsoringId=ref('sponsoring_type', ('commissioned_trial', 'na')[n % 2]),
+             surveyStatusId=ref('survey_status_type', 'na'), exclusiveProbands=n % 2 == 1, dutySelfAllocationLocked=n % 2 == 0, inquiryValueInputEnabled=True, ecrfValueInputEnabled=True, recruitmentTarget=5 * n + 5), 'more_trial%d' % n)
+        t = dict(trialId='$more_trial%d' % n)
+        for k in range(1 + n % 2):
+            call('trial', 'addTeamMember', dict(access=k == 0, sign=True, resolve=True, verify=True, ecrfEntry=True, ecrfDesign=True, setup=True, roleId=ref('team_member_role', ('project_manager', 'monitor', 'study_nurse', 'monitor')[n]), staffId='$staff%d' % k, **t))
+        call('trial', 'addVisit', dict(token='M%d' % n, title='more visit %d' % n, typeId=ref('visit_type', 'outpatient'), reimbursement=5.0 * n, **t), 'more_visit%d' % n)
+        call('trial', 'addProbandGroup', dict(token='MG%d' % n, title='more group %d' % n, **t), 'more_group%d' % n)
+        call('trial', 'addTimelineEvent', dict(title='more event %d' % n, start=d(5 + n), stop=d(8 - n) if n < 2 else None, show=n != 1, importance=['LOW', 'HIGH'][n % 2], notify=True, reminderPeriod='MONTH', typeId=ref('timeline_event_type', ('event', 'deadline')[n % 2]), **t))
+        call('trial', 'addVisitScheduleItem', dict(token='S%d' % n, mode='STATIC', start=d(n, 8), stop=d(n, 11), notify=True, visitId='$more_visit%d' % n, groupId='$more_group%d' % n, **t))
+        call('staff', 'addDutyRosterTurn', dict(title='more duty %d' % n, calendar='night', selfAllocatable=False, start=d(-n, 20), stop=d(1 - n, 6), staffId='$staff%d' % (n % 2), **t))
+        call('trial', 'addProbandListEntryTag', dict(fieldId='$field_select_one_dropdown', title='more %d' % n, position=1, optional=n % 2 == 0, excelValue=True, **t))
+        call('trial', 'addInquiry', dict(category='more %d' % (n % 3), active=n != 1, activeSignup=n == 2, position=1, optional=n % 2 == 0, excelValue=True, fieldId='$field_select_one_dropdown', title='more title %d' % n, comment='more comment %d' % n, **t))
+        call('trial', 'addEcrf', dict(name='more form %d' % n, title='more form', active=n != 3, revision='R%d' % n, visitIds=['$more_visit%d' % n] if n % 2 else [], groupIds=[], charge=1.5 * n, **t), 'more_ecrf%d' % n)
+        call('trial', 'addEcrfField', dict(section='more section %d' % n, series=n == 1, position=1, optional=n % 2 == 0, auditTrail=True, ecrfId='$more_ecrf%d' % n, fieldId='$field_select_one_dropdown', title='more title %d' % n, comment='more comment %d' % n, **t), 'more_ecrf_field%d' % n)
+        call('massMail', 'addMassMail', dict(name='PW more mail %s' % 'DBCA'[n], description='description', departmentId=DEPARTMENT, start=d(6 + n), statusId=ref('mass_mail_status_type', ('closed', 'paused')[n % 2]), storeMessages=n % 2 == 0, typeId=ref('mass_mail_type', ('regulatory', 'welcome', 'newsletter')[n % 3]),
+             trialId='$more_trial%d' % n if n < 2 else '$trial', fromAddress='from@example.org', fromName='From', locale=('en', 'de')[n % 2], maleSalutation='Mr.', femaleSalutation='Ms.', subjectFormat='subject', textTemplate='text', probandTo=n % 2 == 0, physicianTo=n > 1, otherTo='nobody@example.org', replyToAddress='reply@example.org', replyToName='Reply', html=n == 1), 'more_mail%d' % n)
+    # probands: a course of states each, payments without participation, the walk user as physician
+    for n in range(5):
+        call('proband', 'addProband', dict(person=True, blinded=False, firstName='More%d' % n, lastName='Subject %s' % 'DBCAE'[n], dateOfBirth='19%d-06-06 00:00:00' % (89 - n), gender=['FEMALE', 'MALE'][n % 2], citizenship='Austria', departmentId=DEPARTMENT, categoryId=ref('proband_category', ('test', 'duplicate', 'signup', 'test', 'duplicate')[n]),
+             comment='comment', physicianId='$staff0', rating=n + 1, ratingMax=5, childIds=[]), 'more_proband%d' % n)
+        p = dict(probandId='$more_proband%d' % n)
+        call('proband', 'addMoneyTransfer', dict(method=['PETTY_CASH', 'VOUCHER'][n % 2], voucherCode='voucher %d' % n if n % 2 else None, transactionTimestamp=d(-10 - n, 10), amount=3.5 * (n + 1), costType=['travel', 'meal'][n % 2], paid=n != 1, trialId='$trial', showComment=n % 2 == 0, comment='more', **p))
+        call('proband', 'addProbandStatusEntry', dict(typeId=ref('proband_status_type', ('vacation', 'sick', 'na', 'no_time', 'sick')[n]), start=d(-1 - n), stop=d(1 + n), comment='now %d' % n, **p))
+    call('proband', 'addProband', dict(person=False, blinded=False, animalName='Pw more animal', dateOfBirth='2023-04-04 00:00:00', gender='MALE', departmentId=DEPARTMENT, categoryId=ref('proband_category', 'new_animal'), physicianId='$staff0', rating=1, ratingMax=5), 'more_animal')
+    for n in range(4):
+        t = dict(trialId='$more_trial%d' % n)
+        # the proband of the walk takes part in every trial
+        for k in range(2):
+            call('trial', 'addProbandListEntry', dict(probandId=['$proband0', '$more_proband%d' % n][k], position=k + 1 + n, groupId='$more_group%d' % n if n % 2 else None, rating=n + 1, ratingMax=5, **t), 'more_entry%d%d' % (n, k))
+        call('trial', 'addProbandListStatusEntry', dict(reason='more reason %d' % n, realTimestamp=d(1, 8 + n), statusId=ref('proband_list_status_type', ('contacted', 'cancelled', 'contacted', 'cancelled')[n]), listEntryId='$more_entry%d0' % n))
+        call('proband', 'addMoneyTransfer', dict(method=['PETTY_CASH', 'VOUCHER'][n % 2], voucherCode='voucher %s' % 'BA'[n // 2] if n % 2 else None, transactionTimestamp=d(-30 - n, 10), amount=7.25 * (n + 1), costType='meal', paid=True, showComment=False, comment='more', probandId='$proband0', **t))
+        for s in ('in_progress', 'validated', 'complete', 'complete_verified', 'complete_signed')[:5 if n % 2 == 0 else 1 + n]:
+            key = dict(probandListEntryId='$more_entry%d0' % n, ecrfId='$more_ecrf%d' % n, visitId='$more_visit%d' % n if n % 2 else None)
+            if s != 'in_progress':
+                call('trial', 'getEcrfStatusEntry', save='more_status%d' % n, **key)
+            call('trial', 'setEcrfStatusEntry', save='more_status%d' % n, version='$more_status%d.version' % n if s != 'in_progress' else 0, ecrfStatusTypeId=ref('ecrf_status_type', s), **dict(key, **({} if s == 'in_progress' else dict(ecrfStatusEntryId='$more_status%d' % n))))
+    call('inventory', 'addInventoryBooking', dict(calendar='animals', start=d(4, 9), stop=d(4, 12), comment='booking of an animal', inventoryId='$inventory0', onBehalfOfId='$staff2', probandId='$more_animal'))
+    call('inventory', 'addInventoryBooking', dict(calendar='animals', start=d(5, 9), stop=d(5, 12), comment='booking of another animal', inventoryId='$more_inventory0', onBehalfOfId='$staff0', probandId='$animal', trialId='$trial'))
+    for n in range(4):
+        call('inventory', 'addInventoryBooking', dict(calendar=['more', 'room'][n % 2], start=d(0, 8 + n), stop=d(1 + n, 12), comment='more booking %d' % n, inventoryId='$more_inventory%d' % n, onBehalfOfId='$staff%d' % (n % 3), probandId='$proband0', courseId='$course0', trialId='$more_trial%d' % n))
+    for n in range(4):
+        call('course', 'addCourse', dict(name='PW more course %s' % 'DBCA'[n], description='description', selfRegistration=n % 2 == 1, maxNumberOfParticipants=5 + n if n % 2 else None, participationDeadline=d(-120) if n % 2 else None, start=d(-340 + n), stop=d(-338 + n * 2), certificate=True, expires=True,
+             validityPeriod=('YEAR', 'TWO_YEARS')[n // 2], departmentId=DEPARTMENT, categoryId=ref('course_category', ('study_specific', 'first_aid', 'continuing_education', 'first_aid')[n]), institutionId='$organisation', trialId=['$trial', '$more_trial0', None, '$trial'][n]), 'more_course%d' % n)
+        call('course', 'addLecturer', dict(courseId='$more_course%d' % n, staffId='$staff0', competenceId=ref('lecturer_competence', ['lecturer', 'examiner'][n % 2])))
+        call('course', 'addCourseParticipationStatusEntry', dict(comment='more %d' % n, courseId='$more_course%d' % n, statusId=ref('course_participation_status_type', 'registered'), staffId='$staff0', showCv=False, showTrainingRecord=False), 'more_participation%d' % n)
+    sql('update course set institution_fk = ${staff0} where id in (${more_course0}, ${more_course1}, ${more_course2})')
+    sql("update course_participation_status_entry set status_fk = %d where id in (${more_participation0}, ${more_participation1}, ${more_participation2})" % ref('course_participation_status_type', 'passed'))
+    for k in range(3):
+        call('staff', 'addCvPosition', dict(title='at the walk user %d' % k, start=d(-900 + k), stop=d(-100 - k), showCv=k != 1, showCommentCv=False, institutionId='$staff0', sectionId=ref('cv_section', ('relevant_education', 'present_position', 'relevant_education')[k]), staffId='$staff%d' % (k + 1)))
+    for n in range(4):
+        call('staff', 'addStaffAddress', dict(countryName=['Germany', 'Austria'][n % 2], province=['Styria', 'Vienna', 'Carinthia', None][n], zipCode=str(9010 - n), cityName=['Wien', 'Bonn', 'Linz', 'Aachen'][n], streetName='Gasse %s' % 'DBCA'[n], houseNumber=str(20 - n), entrance='CABD'[n], doorNumber=str(n), cv=False, deliver=n % 2 == 0,
+             afnus=n == 3, typeId=ref('address_type', ('home', 'business')[n % 2]), staffId='$staff0'))
+        call('proband', 'addProbandAddress', dict(countryName='Austria', zipCode='8020', cityName='Graz', streetName='Gasse', houseNumber=str(n), deliver=n % 2 == 0, afnus=n == 3, typeId=ref('address_type', ('home', 'other')[n % 2]), probandId='$proband0'))
+        call('trial', 'addTeamMember', dict(access=n % 2 == 0, sign=False, resolve=False, verify=False, ecrfEntry=n > 1, ecrfDesign=False, setup=False, notifyOther=n % 2 == 1, notifyTimelineEvent=n == 1, notifyEcrfValidatedStatus=n == 2, notifyEcrfReviewStatus=n == 3, notifyEcrfVerifiedStatus=n == 0, notifyEcrfFieldStatus=n < 2,
+             roleId=ref('team_member_role', ('monitor', 'study_nurse')[n % 2]), trialId='$trial', staffId='$more_staff%d' % n))
+    call('massMail', 'addMassMailRecipients', massMailId='$more_mail1', probandIds=['$proband0', '$more_proband0', '$more_proband1', '$more_proband2'])
+    call('massMail', 'addMassMailRecipients', massMailId='$more_mail3', probandIds=['$proband0', '$proband1'])
+    call('massMail', 'addMassMailRecipients', massMailId='$more_mail2', probandIds=['$proband0'])
+    # entries the user of the user page wrote; "activity" are those with a system message
+    for n in range(3):
+        for s, m, v in (('journal', 'addJournalEntry', dict(title='by pw_user %d' % n, comment='comment', realTimestamp=d(-n), categoryId=ref('journal_category', 'general', "where module = 'TRIAL_JOURNAL'"), trialId='$trial')),
+                        ('staff', 'addStaffTagValue', dict(value='more %d' % n, tagId=ref('staff_tag', '02_description'), staffId='$staff%d' % (n + 1))),
+                        ('inventory', 'addInventoryTagValue', dict(value='more %d' % n, tagId=ref('inventory_tag', 'model'), inventoryId='$more_inventory%d' % n))):
+            call(s, m, v)
+            CALLS[-1].update(u='pw_user', p='walk-password')
+    # issues of three kinds at one field value
+    key = dict(listEntryId='$entry0', ecrfFieldId='$ecrf0_integer', visitId='$visit0')
+    for queue, statuses in (('QUERY', ('query_udate', 'query_corrected', 'query_closed')), ('VALIDATION', ('validation_failed', 'validation_corrected', 'validation_closed')), ('ANNOTATION', ('annotation', 'annotation'))):
+        for n, s in enumerate(statuses):
+            call('trial', 'addEcrfFieldStatusEntry', dict(comment='%s %d' % (queue.lower(), n), statusId=ref('ecrf_field_status_type', s), **key), queue=queue)
+    # devices and tokens with dates, which the real ones would have from the day the data is made
+    for u in ('user', 'walk_user'):
+        for n in range(4):
+            sql("insert into trusted_device (id, device_token, user_agent, created, created_host, last_used, last_used_host, password_fk) select nextval('hibernate_sequence'), 'token-%s-%d', '%s', '%s', '10.0.0.%d', '%s', '10.0.1.%d', max(id) from password where user_fk = ${%s}" % (
+                u, n, ('Mozilla/5.0 (Windows NT 10.0) Firefox/140.0', 'Mozilla/5.0 (Macintosh) Safari/605.1', 'Mozilla/5.0 (X11; Linux x86_64) Chrome/140.0 Safari/537.36')[n % 3], d(-3 - 20 * n, n), 9 - n, d(-1 - 7 * n, 2 * n), n, u))
+            sql("insert into auth_token (id, token_hash, audience, description, created, last_used, last_used_host, password_fk) select nextval('hibernate_sequence'), 'hash-%s-%d', null, 'other token %s', '%s', %s, '10.0.1.%d', max(id) from password where user_fk = ${%s}" % (
+                u, n, 'DBCA'[n], d(-5 - n, n), "'%s'" % d(-2 - 3 * n, n) if n != 2 else 'null', n, u))
+    # values the services would not take now or that no service sets
+    vary('mass_mail_recipient', 'mass_mail_fk in (${mail0}, ${more_mail1}, ${more_mail2}, ${more_mail3})', sent=['true', 'false'], times_processed=['1', '2', '0'], error_message=['null', "'mailbox full'", "'refused'"], processed_timestamp=["timestamp '%s'" % d(-n, n) for n in range(5)], read=['0', '2', '1'],
+         unsubscribed=['0', '1'], confirmed=['1', '0', '0'], mime_message_size=['null', '12345', '2345', '345678'], modified_timestamp=["timestamp '%s'" % d(-n - 9, n) for n in range(4)], modified_user_fk=['${walk_user}', '${user}'])
+    vary('job', "modified_timestamp >= '2026-12-20'", email_recipients=["'b@example.org'", 'null', "'a@example.org'"], modified_user_fk=['${walk_user}', '${user}'])
+    vary('job', 'trial_fk = ${trial}', type_fk=[str(ref('job_type', t)) for t in ('export_proband_list', 'export_ecrfs', 'export_inquiries')])
+    vary('job', 'department_fk = ${department}', type_fk=[str(ref('job_type', t)) for t in ('send_mass_mails', 'prepare_notifications', 'send_notifications')])
+    vary('journal_entry', "system_message = false and modified_timestamp is not null", modified_user_fk=['${walk_user}', '${user}', '${write_user}'])
+    vary('visit', 'trial_fk = ${trial}', description=["'visit D'", "'visit B'", "'visit C'", "'visit A'"], reimbursement=['20.5', '5', '11.25', '0'])
+    vary('proband_group', 'trial_fk = ${trial}', description=["'group D'", "'group B'", "'group C'", "'group A'"])
+    vary('visit_schedule_item', 'trial_fk = ${trial}', description=["'item D'", "'item B'", "'item C'", "'item A'"])
+    vary('ecrf', 'trial_fk = ${trial} and id not in (${ecrf0}, ${ecrf3})', active=['true', 'false'], disabled=['false', 'false', 'true'], enable_browser_field_calculation=['true', 'false'], charge=['12.5', '3', '7.25', '9'], revision=["'2'", "'1'", "'3'"], external_id=["'X3'", "'X1'", "'X2'"],
+         description=["'form D'", "'form B'", "'form C'", "'form A'"])
+    vary('ecrf_field', 'ecrf_fk = ${ecrf0}', disabled=['false'] * 7 + ['true'], external_id=["'D'", "'B'", "'C'", "'A'", "'E'"], optional=['true', 'false'], audit_trail=['true', 'true', 'false'], comment_l10n_key=["'comment D'", "'comment B'", "'comment C'", "'comment A'"])
+    vary('inquiry', 'trial_fk = ${trial}', disabled=['false'] * 7 + ['true'], external_id=["'D'", "'B'", "'C'", "'A'", "'E'"], optional=['true', 'true', 'false'], active=['true'] * 5 + ['false'], active_signup=['true'] * 6 + ['false'], comment_l10n_key=["'comment D'", "'comment B'", "'comment C'", "'comment A'"], title_l10n_key=["'title D'", "'title B'", "'title C'"])
+    vary('proband_list_entry_tag', 'trial_fk = ${trial}', disabled=['false'] * 6 + ['true'], external_id=["'D'", "'B'", "'C'", "'A'", "'E'"], optional=['true', 'true', 'false'], ecrf_value=['true', 'false'], comment_l10n_key=["'comment D'", "'comment B'", "'comment C'", "'comment A'"])
+    vary('proband_list_entry_tag', 'trial_fk in (${more_trial0}, ${more_trial1}, ${more_trial2}, ${more_trial3})', disabled=['false', 'false', 'true'], comment_l10n_key=["'comment D'", "'comment B'", "'comment C'", "'comment A'"])
+    vary('inquiry', 'trial_fk in (${more_trial0}, ${more_trial1}, ${more_trial2}, ${more_trial3})', disabled=['false', 'false', 'true'])
+    vary('ecrf_field', 'trial_fk in (${more_trial0}, ${more_trial1}, ${more_trial2}, ${more_trial3})', disabled=['false', 'false', 'true'])
+    vary('input_field', "name_l10n_key like 'PW %'", external_id=["'F4'", "'F2'", 'null', "'F1'", "'F3'"], category=["'page walk'", "'another category'", "'category'"])
+    vary('input_field_selection_set_value', 'field_fk = ${field_select_one_dropdown}', preset=['false', 'false', 'false', 'true', 'false', 'false', 'false', 'false'])
+    vary('timeline_event', 'trial_fk = ${trial}', show=['true', 'true', 'false'], reminder_period=["'MONTH'", "'WEEK'", "'YEAR'"])
+    vary('maintenance_schedule_item', 'inventory_fk = ${inventory0}', reminder_period=["'MONTH'", "'WEEK'", "'YEAR'"], responsible_person_fk=['${staff0}', '${staff1}'], responsible_person_proxy_fk=['${staff1}', 'null', '${staff2}'])
+    vary('hyperlink', 'true', all_departments=['true', 'true', 'false'])
+    vary('staff_contact_detail_value', 'staff_fk = ${staff0}', notify=['true', 'false', 'false'], na=['false'] * 4 + ['true'], comment=["'comment D'", "'comment B'", 'null', "'comment A'"])
+    vary('proband_contact_detail_value', 'proband_fk = ${proband0}', na=['false'] * 4 + ['true'])
+    vary('course_participation_status_entry', 'staff_fk = ${staff0} or course_fk = ${course0}', show_cv=['true', 'false'], show_comment_cv=['false', 'false', 'true'], show_training_record=['false', 'true', 'true'], show_comment_training_record=['true', 'false'], cv_section_fk=[str(ref('cv_section', s)) for s in ('relevant_education', 'present_position', 'relevant_education')],
+         training_record_section_fk=['(select min(id) from training_record_section)', '(select max(id) from training_record_section)'])
+    vary('medication', 'proband_fk = ${proband0}', stop=["timestamp '%s'" % d(-300 - 9 * n * (-1) ** n) for n in range(5)] + ['null'])
+    vary('cv_position', 'staff_fk = ${staff0}', institution_fk=['${organisation}', 'null', '${staff1}'])
+    vary('randomization_list_code', 'trial_fk = ${codes_trial}', broken=['true', 'false', 'true'], break_timestamp=["timestamp '%s'" % d(-3, 9), 'null', "timestamp '%s'" % d(-9, 9), "timestamp '%s'" % d(-5, 9), 'null', "timestamp '%s'" % d(-4, 9)], break_user_fk=['${walk_user}', 'null', '${user}', '${user}', 'null', '${walk_user}'],
+         reason_for_break=["'reason D'", 'null', "'reason B'", "'reason C'", 'null', "'reason A'"])
+    vary('notification', 'true', date=["date '%s'" % d(-3 - n * 2 % 7)[:10] for n in range(7)])
+    vary('proband', "id not in (select coalesce(proband_fk, 0) from proband_list_entry) and auto_delete_deadline is not null", auto_delete_deadline=["date '%s'" % d(-9 + n * 5 % 17)[:10] for n in range(17)], privacy_consent_status_fk=[str(ref('privacy_consent_status_type', s)) for s in ('registered', 'privacy_consent_sent', 'registered', 'privacy_consent_not_received')])
+    vary('department', 'id <> ${department}', visible=['true', 'false'])
+    vary('bank_account', 'proband_fk = ${proband0}', na=['false', 'true'])
+    vary('stratification_randomization_list', 'trial_fk = ${trial}', randomization_list=["'G0,G1,G1,G0,G0,G1'", "'G1,G0,G1,G0,G0,G1'", "'G0,G0,G1,G0,G1,G1'"])
+    for c in ('inventory', 'staff', 'course', 'trial', 'proband', 'inputfield', 'user', 'massmail', 'department'):
+        for n in range(4):
+            sql("insert into job (id, encrypted_file, email_recipients, status, job_output, modified_timestamp, version, type_fk, modified_user_fk, criteria_fk) select nextval('hibernate_sequence'), false, %s, '%s', 'output of the job', '%s', 0, t.id, ${%s}, ${criteria_%s} from job_type t where t.name_l10n_key = 'export_%s_criteria_result%s'" % (
+                ("'b@example.org'", 'null', "'a@example.org'", 'null')[n], ['OK', 'FAILED'][n % 2], d(-n, 8), ('walk_user', 'user')[n // 2], c, dict(inputfield='input_field', massmail='mass_mail').get(c, c), ('', '_monthly')[n % 2]))
+    sql("update trial set status_fk = case name when 'PW more trial D' then %d when 'PW more trial B' then %d when 'PW more trial C' then %d else %d end where name like 'PW more trial %%'" % tuple(ref('trial_status_type', s) for s in ('started', 'closed', 'interrupted', 'started')))
+
+
 if __name__ == '__main__':
-    CALLS.append(dict(ids=dict(department=DEPARTMENT, walk_user=int(psql("select id from users where name = 'walk'")))))
-    staff()
-    inventory()
-    fields()
-    trial()
-    course()
-    probands()
-    bookings()
-    mails()
-    users()
-    codes()
-    jobs()
-    searches()
-    columns()
+    if len(sys.argv) > 1:
+        # only what came last, for a database with the data before
+        with open(sys.argv[1]) as known:
+            CALLS.append(dict(ids={k: v for k, v in json.load(known).items() if k != 'last_id'}))
+    else:
+        CALLS.append(dict(ids=dict(department=DEPARTMENT, walk_user=int(psql("select id from users where name = 'walk'")))))
+        for part in (staff, inventory, fields, trial, course, probands, bookings, mails, users, codes, jobs, searches, columns):
+            part()
+    variety()
     print('\n'.join(json.dumps(c) for c in CALLS))

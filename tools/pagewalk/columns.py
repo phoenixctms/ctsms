@@ -135,7 +135,7 @@ class Columns:
         if table:
             if table['simple'] and any(len(r) != len(table['columns']) for r in table['rows']):
                 more['cells'] = 'a row has %s cells, the header %d' % ('/'.join(sorted({str(len(r)) for r in table['rows']})), len(table['columns']))
-            more.update({k: table[k] for k in ('columns', 'sorted', 'count', 'page', 'pages', 'perPage', 'keys')}, rows=[[run.normalise(c) for c in r] for r in table['rows']])
+            more.update({k: table[k] for k in ('columns', 'sorted', 'count', 'page', 'pages', 'perPage')}, keys=[k and run.normalise(k) for k in table['keys']], rows=[[run.normalise(c, True) for c in r] for r in table['rows']])
         step = dict(step=name, view=unit.view, ms=int((time.time() - self.start) * 1000), problem=problem, errors=errors, alerts=dialogs, messages=messages, title='', url='', shown=[], text=[], icons=[], values={}, ids=[], table=more)
         if problem or errors:
             step['shot'] = re.sub(r'[^\w.-]+', '_', name)[:100] + '_%d.webp' % run.count
@@ -294,13 +294,28 @@ class Columns:
             t = self.step('hide ' + label, lambda: self.choose_columns(key, lambda x: x != label))
             if t and everything['simple'] and t['simple']:
                 # apart from the comparison with the baseline: the other columns keep their cells
-                left = [n for n, c in enumerate(everything['columns']) if c in t['columns']]
-                expected = [[r[n] for n in left] for r in everything['rows'] if len(r) == len(everything['columns'])]
-                if len(everything['columns']) - len(t['columns']) != 1 or t['rows'] != expected:
+                problem = self.moved(everything, t)
+                if problem:
                     self.start = time.time()
-                    self.record(self.place.unit, '%s > hide %s, other columns' % (self.place.name, label), key,
-                                'other cells than before' if len(everything['columns']) - len(t['columns']) == 1 else '%d columns less' % (len(everything['columns']) - len(t['columns'])))
+                    self.record(self.place.unit, '%s > hide %s, other columns' % (self.place.name, label), key, problem)
         self.step('show all columns again', lambda: self.choose_columns(key, lambda label: True))
+
+    @staticmethod
+    def moved(before, after):
+        """what is wrong with the columns that are left when one is hidden, or None"""
+        # a column without a title is named by its place
+        old, new = [[re.sub(r'^column \d+$', '', c) for c in t['columns']] for t in (before, after)]
+        if len(old) != len(new) + 1:
+            return '%d columns less' % (len(old) - len(new))
+        gone = next((n for n, c in enumerate(new) if c != old[n]), len(new))
+        rows = [r[:gone] + r[gone + 1:] for r in before['rows'] if len(r) == len(old)]
+        if before['sorted'] != after['sorted']:
+            # the column that gave the order is the hidden one: the same rows if all are shown
+            if before['pages'] > 1:
+                rows = after['rows'] if old[:gone] + old[gone + 1:] == new else []
+            elif sorted(rows, key=str) == sorted(after['rows'], key=str):
+                rows = after['rows']
+        return None if old[:gone] + old[gone + 1:] == new and rows == after['rows'] else 'other cells than before'
 
     def collisions(self):
         """the checkbox above a table that adds the column with the collisions"""
@@ -314,6 +329,9 @@ class Columns:
         def look(t):
             for r in t['rows'] if t and t['simple'] else []:
                 for c, text in zip(t['columns'], r):
+                    # not what the run itself has added
+                    if '<' in self.run.normalise(text, True) and '<' not in text:
+                        text = ''
                     seen[c].append(text)
             return t
         look(self.state)
@@ -460,6 +478,11 @@ def defined():
     return result
 
 
+def has_id(column, ident):
+    """whether the table of the column can have this id; a part of it can be an expression"""
+    return column['table'] is not None and re.fullmatch('.*'.join(re.escape(x) for x in re.split(r'#\{.*?\}', column['table'])), ident)
+
+
 SORTED, FILTERED = ('not reached', 'no rows', 'one order only', 'checked'), ('not reached', 'no rows', 'all or nothing', 'checked')
 
 
@@ -487,8 +510,8 @@ def report(folder):
         name, view = place['name'], place['view']
         files = views_module.closure(views, view)
         ident = place['key'].split(':')[-1]
-        owners = {c['file'] for c in known if c['file'] in files and c['table'] and re.fullmatch(re.sub(r'#\\?\{.*?\\?\}', '.*', re.escape(c['table'])), ident)}
-        own = [c for c in known if c['file'] in owners and c['table'] and re.fullmatch(re.sub(r'#\\?\{.*?\\?\}', '.*', re.escape(c['table'])), ident)]
+        owners = {c['file'] for c in known if c['file'] in files and has_id(c, ident)}
+        own = [c for c in known if c['file'] in owners and has_id(c, ident)]
         parts = set().union(*[set(views[f]['includes']) for f in owners]) if owners else set()
         own += [c for c in known if c['table'] is None and c['file'] in parts]
         everything = (steps.get(name + ' > show all columns') or steps.get(name + ' > show all columns again') or steps.get(name) or {}).get('table') or {}

@@ -24,68 +24,68 @@
 				scrollable="#{dataTableScrollable}"
 				scrollHeight="#{dataTableScrollHeight}"
 				resizableColumns="#{dataTableResizableColumns}"
-				sortBy="#{statusEntry.vo.start}"
+				sortBy="#{collidingStatusEntry.vo.start}"
 				emptyMessage="#{labels.datatable_permission_empty_message}"
-				var="statusEntry"
+				var="collidingStatusEntry"
 				value="#{collidingStaffStatusEntryModel.allRows}"
 				id="collidingstaffstatusentry_list">
 				<p:column
 					rendered="#{showStaff}"
-					sortBy="#{statusEntry.vo.staff.nameSortable}">
+					sortBy="#{collidingStatusEntry.vo.staff.nameSortable}">
 					<f:facet name="header">
 						<h:outputText value="#{labels.collidingstaffstatusentry_list_staff_name_column}" />
 					</f:facet>
 					<ui:include src="listIcon.xhtml">
 						<ui:param
 							name="label"
-							value="#{statusEntry.vo.staff.name}" />
+							value="#{collidingStatusEntry.vo.staff.name}" />
 						<ui:param
 							name="icon"
-							value="#{statusEntry.vo.staff.category.nodeStyleClass}" />
+							value="#{collidingStatusEntry.vo.staff.category.nodeStyleClass}" />
 						<ui:param
 							name="rendered"
 							value="true" />
 					</ui:include>
 				</p:column>
-				<p:column sortBy="#{statusEntry.vo.type.name}">
+				<p:column sortBy="#{collidingStatusEntry.vo.type.name}">
 					<f:facet name="header">
 						<h:outputText value="#{labels.collidingstaffstatusentry_list_status_type_column}" />
 					</f:facet>
-					<h:outputText value="#{statusEntry.vo.type.name}" />
+					<h:outputText value="#{collidingStatusEntry.vo.type.name}" />
 				</p:column>
-				<p:column sortBy="#{statusEntry.vo.start}">
+				<p:column sortBy="#{collidingStatusEntry.vo.start}">
 					<f:facet name="header">
 						<h:outputText value="#{labels.collidingstaffstatusentry_list_start_column}" />
 					</f:facet>
-					<h:outputText value="#{statusEntry.vo.start}">
+					<h:outputText value="#{collidingStatusEntry.vo.start}">
 						<f:converter converterId="ctsms.DateTime" />
 						<f:attribute name="timeZone" value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
 					</h:outputText>
 				</p:column>
-				<p:column sortBy="#{statusEntry.vo.stop}">
+				<p:column sortBy="#{collidingStatusEntry.vo.stop}">
 					<f:facet name="header">
 						<h:outputText value="#{labels.collidingstaffstatusentry_list_stop_column}" />
 					</f:facet>
-					<h:outputText value="#{statusEntry.vo.stop}">
+					<h:outputText value="#{collidingStatusEntry.vo.stop}">
 						<f:converter converterId="ctsms.DateTime" />
 						<f:attribute name="timeZone" value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
 					</h:outputText>
 				</p:column>
-				<p:column sortBy="#{statusEntry.vo.type.staffActive}">
+				<p:column sortBy="#{collidingStatusEntry.vo.type.staffActive}">
 					<f:facet name="header">
 						<h:outputText value="#{labels.collidingstaffstatusentry_list_staff_active_column}" />
 					</f:facet>
 					<ui:include src="listBooleanIcon.xhtml">
 						<ui:param
 							name="value"
-							value="#{statusEntry.vo.type.staffActive}" />
+							value="#{collidingStatusEntry.vo.type.staffActive}" />
 					</ui:include>
 				</p:column>
-				<p:column sortBy="#{statusEntry.vo.comment}">
+				<p:column sortBy="#{collidingStatusEntry.vo.comment}">
 					<f:facet name="header">
 						<h:outputText value="#{labels.collidingstaffstatusentry_list_comment_column}" />
 					</f:facet>
-					<h:outputText value="#{applicationScopeBean.clipStringTrailing(statusEntry.vo.comment)}" />
+					<h:outputText value="#{applicationScopeBean.clipStringTrailing(collidingStatusEntry.vo.comment)}" />
 				</p:column>
 				<p:column
 					rendered="#{showStaff}"
@@ -94,7 +94,7 @@
 						type="button"
 						title="#{labels.open_staff_button_label}"
 						icon="pi pi-external-link"
-						onclick="openStaff(#{statusEntry.vo.staff.id})" />
+						onclick="openStaff(#{collidingStatusEntry.vo.staff.id})" />
 				</p:column>
 			</p:dataTable>
 		</p:tab>

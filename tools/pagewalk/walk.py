@@ -43,7 +43,8 @@ SEARCHES = {'inventory/inventorySearch.xhtml': 'inventory', 'staff/staffSearch.x
             'inputfield/inputFieldSearch.xhtml': 'inputfield', 'user/userSearch.xhtml': 'user', 'massmail/massMailSearch.xhtml': 'massmail', 'department/departmentSearch.xhtml': 'department',
             'shared/inventoryPicker.xhtml': 'inventory', 'shared/staffPicker.xhtml': 'staff', 'shared/coursePicker.xhtml': 'course', 'shared/trialPicker.xhtml': 'trial', 'shared/probandPicker.xhtml': 'proband',
             'shared/inputFieldPicker.xhtml': 'inputfield', 'shared/userPicker.xhtml': 'user', 'shared/massMailPicker.xhtml': 'massmail'}
-WIDGETS = ['legend', 'submenu', 'button', 'menu', 'date', 'autocomplete', 'select', 'collisions', 'expand', 'page', 'sort', 'filter', 'calendar', 'event', 'dialog']
+# sort before page: PrimeFaces 17 goes back to the first page with a sort, 3.3.1 stays on the page (intended difference)
+WIDGETS = ['legend', 'submenu', 'button', 'menu', 'date', 'autocomplete', 'select', 'collisions', 'expand', 'sort', 'page', 'filter', 'calendar', 'event', 'dialog']
 # write pass: page, entity, tab, fields of the tab form (None: the first choice of a menu), the field changed afterwards
 WRITE = [
     ('trial/trial.xhtml', 'write_trial', 'visits', 'visit_form', [('visittype', None), ('visittoken', 'W1'), ('visittitle', '')]),
@@ -111,10 +112,11 @@ class Run:
         """the clock of the server"""
         return datetime.datetime.fromtimestamp(time.time() + self.clock, datetime.timezone.utc).replace(tzinfo=None)
 
-    def normalise(self, text):
+    def normalise(self, text, exact=False):
         """
         A point in time during the run becomes <now>, the same time on another day <now-14d> (default periods of searches
         begin so many days before now). The clock of the server is the same in every run, apart from that.
+        exact: a full hour stays; in the cells of a table it is a time of the test data, whatever the hour of the run.
         The id of a row the run has added itself becomes <new id>: the lanes take them from one sequence, in any order.
         """
         first, last = self.start - datetime.timedelta(minutes=5), self.now() + datetime.timedelta(minutes=1)
@@ -122,7 +124,7 @@ class Run:
         def f(m):
             t = datetime.datetime(*(int(x) for x in m.groups()[:5]))
             days = (t.date() - first.date()).days
-            if not first <= t - datetime.timedelta(days=days) <= last:
+            if exact and not t.minute or not first <= t - datetime.timedelta(days=days) <= last:
                 return m.group()
             return '<now%+dd>' % days if days else '<now>'
         text = STAMP.sub(f, re.sub(r'^Logout in [\d:]+ - ', '', text))
@@ -426,9 +428,6 @@ def main():
                 tables = [dict(name=p.name, view=p.unit.view, key=p.key, path=p.path, rows=p.rows(), columns=p.state['columns'], sortable=p.state['sortable'], filters=p.state['texts'] + p.state['filters']) for p in chosen]
                 print('columns: %d tables, found in %d s' % (len(chosen), time.time() - t), flush=True)
             work_on = chosen if name == 'columns' else units if name != 'write' else list(dict.fromkeys(w[:2] for w in WRITE if not o.only or re.search(o.only, w[0])))
-            for u in work_on:
-                todo.put(u)
-
             def work(lane, u):
                 if name == 'write':
                     write(lane, u, views, ids)
@@ -436,7 +435,12 @@ def main():
                     columns.Columns(lane).table(u)
                 else:
                     getattr(lane, name)(u, tabs_of(u))
-            each(lanes, todo, work)
+            # the journal of a search page gets an entry with every search of its module: these tables first, as long as no other lane searches there
+            search = [u for u in work_on if name == 'columns' and u.key.endswith(':journal_list') and u.unit.view in SEARCHES]
+            for part in (search, [u for u in work_on if u not in search]):
+                for u in part:
+                    todo.put(u)
+                each(lanes, todo, work)
             passes[name] = dict(seconds=round(time.time() - t), steps=run.count - n)
             print('%s: %d steps, %d s' % (name, passes[name]['steps'], passes[name]['seconds']), flush=True)
     finally:
