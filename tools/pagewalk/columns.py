@@ -402,3 +402,145 @@ def choose_places(found):
                 columns |= set(p.state['columns'])
                 result.append(p)
     return result
+
+
+# report: the columns of the .xhtml files, and what a run has done with them
+
+RESOURCES = os.path.join(views_module.WEBAPP, '..', 'resources', 'org', 'phoenixctms', 'ctsms', 'web')
+
+
+def labels():
+    """the English texts of all modules, by the expression that shows them, e.g. triallabels.visit_list_title_column"""
+    result = {}
+    for path in glob.glob(os.path.join(RESOURCES, '**', 'labels.properties'), recursive=True):
+        module = os.path.relpath(os.path.dirname(path), RESOURCES)
+        with open(path, encoding='utf-8') as f:
+            for line in f:
+                m = re.match(r'\s*([\w.]+)\s*=\s*(.*)', line)
+                if m:
+                    result[('' if module == '.' else module) + 'labels.' + m.group(1)] = re.sub(r'\\u([0-9a-fA-F]{4})', lambda u: chr(int(u.group(1), 16)), m.group(2)).replace('\\', '').strip()
+    return result
+
+
+def defined():
+    """the columns with sortBy or filterBy, as the .xhtml files have them: of a table, or (table None) of a file that tables include"""
+    texts, result, values = labels(), [], {}
+    parsed = {}
+    for folder, _, files in os.walk(views_module.WEBAPP):
+        for f in files:
+            if f.endswith('.xhtml'):
+                name = os.path.relpath(os.path.join(folder, f), views_module.WEBAPP).replace(os.sep, '/')
+                with open(os.path.join(folder, f), encoding='utf-8') as x:
+                    parsed[name] = list(views_module.tags(x.read()))
+    for tags in parsed.values():
+        for _, tag, a, _ in tags:
+            if tag == 'ui:param' and a.get('name', '').endswith('ColumnLabel'):
+                # the title is a parameter of the file
+                values.setdefault(a['name'], []).append(a.get('value', ''))
+
+    def text(expression):
+        """the texts a title can have"""
+        m = re.fullmatch(r'#\{([\w.]+)\}', expression or '')
+        return [texts.get(m.group(1), m.group(1))] if m and m.group(1) not in values else [t for v in values[m.group(1)] for t in text(v)] if m else [expression or '']
+    for name, tags in sorted(parsed.items()):
+        tables, column = [], None
+        for closing, tag, a, single in tags:
+            if tag in ('p:dataTable', 'p:treeTable'):
+                if closing:
+                    tables.pop()
+                elif not single:
+                    tables.append(a.get('id'))
+            elif tag in ('p:column', 'p:columns'):
+                column = None
+                if not closing and ('sortBy' in a or 'filterBy' in a):
+                    column = dict(file=name, table=tables[-1] if tables else None, titles=text(a['headerText']) if 'headerText' in a else None, sort='sortBy' in a, filter='filterBy' in a, rendered=a.get('rendered'))
+                    result.append(column)
+            elif column is not None and column['titles'] is None and tag in ('h:outputText', 'p:selectOneMenu') and not closing and 'value' in a:
+                column['titles'] = [a.get('id', '?')] if tag == 'p:selectOneMenu' else text(a['value'])
+    return result
+
+
+SORTED, FILTERED = ('not reached', 'no rows', 'one order only', 'checked'), ('not reached', 'no rows', 'all or nothing', 'checked')
+
+
+def report(folder):
+    views = views_module.parse()
+    with open(os.path.join(folder, 'run.json'), encoding='utf-8') as f:
+        run = json.load(f)
+    steps = collections.OrderedDict()
+    with open(os.path.join(folder, 'steps.jsonl'), encoding='utf-8') as f:
+        for line in f:
+            s = json.loads(line)
+            steps[s['step']] = s
+    known = defined()
+    for c in known:
+        c.update(sorted=0, filtered=0, where=None, places=0)
+    unknown = []
+
+    def cells(step, column):
+        t = steps.get(step, {}).get('table') or {}
+        if 'rows' not in t or column not in t['columns']:
+            return None
+        n = t['columns'].index(column)
+        return [r[n] if n < len(r) else None for r in t['rows']], t
+    for place in run['tables']:
+        name, view = place['name'], place['view']
+        files = views_module.closure(views, view)
+        ident = place['key'].split(':')[-1]
+        owners = {c['file'] for c in known if c['file'] in files and c['table'] and re.fullmatch(re.sub(r'#\\?\{.*?\\?\}', '.*', re.escape(c['table'])), ident)}
+        own = [c for c in known if c['file'] in owners and c['table'] and re.fullmatch(re.sub(r'#\\?\{.*?\\?\}', '.*', re.escape(c['table'])), ident)]
+        parts = set().union(*[set(views[f]['includes']) for f in owners]) if owners else set()
+        own += [c for c in known if c['table'] is None and c['file'] in parts]
+        everything = (steps.get(name + ' > show all columns') or steps.get(name + ' > show all columns again') or steps.get(name) or {}).get('table') or {}
+        total = int(everything['count']) if (everything.get('count') or '').isdigit() else len(everything.get('rows', []))
+        for column in everything.get('columns', []):
+            sortable, filterable = column in place['sortable'] or name + ' > sort ' + column in steps, any(s.startswith('%s > filter %s, ' % (name, column)) for s in steps)
+            if not sortable and not filterable:
+                continue
+            title = re.sub(r' #\d+$', '', column)
+            match = [c for c in own if title in c['titles']]
+            if not match:
+                unknown.append('%s: %s' % (name, column))
+                continue
+            up, down = cells(name + ' > sort ' + column, column), cells('%s > sort %s again' % (name, column), column)
+            level = 1
+            if up and down:
+                level = 3 if up[0] != down[0] or up[1]['rows'] != down[1]['rows'] else 2
+            found = [int(t['count']) if (t.get('count') or '').isdigit() else len(t.get('rows', [])) for s, t in ((s, x['table']) for s, x in steps.items() if re.fullmatch(re.escape('%s > filter %s, ' % (name, column)) + r'(text|choice) \d+', s))]
+            for c in match:
+                c['places'] += 1
+                if c['sort'] and level > c['sorted']:
+                    c.update(sorted=level, where=name)
+                c['filtered'] = max(c['filtered'], 3 if any(0 < n < total for n in found) else 2 if found or total else 1)
+    return known, unknown, run, steps
+
+
+def main():
+    sys.stdout.reconfigure(encoding='utf-8')
+    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    a.add_argument('run')
+    a.add_argument('-o', '--output')
+    o = a.parse_args()
+    known, unknown, run, steps = report(o.run)
+    out = ['# Columns checked: %s\n' % os.path.basename(os.path.normpath(o.run)), '%d tables, %d steps, %d with a problem.\n' % (len(run['tables']), len(steps), sum(1 for s in steps.values() if s['problem'])), '| | sortBy | filterBy |\n|---|---|---|']
+    for n in (3, 2, 1, 0):
+        out.append('| %s | %d | %d |' % (SORTED[n] if n != 2 else 'without effect in the test data', sum(c['sorted'] == n for c in known if c['sort']), sum(c['filtered'] == n for c in known if c['filter'])))
+    for n in (0, 1, 2):
+        rest = [c for c in known if c['sort'] and c['sorted'] == n or c['filter'] and c['filtered'] == n]
+        out.append('\n## %s / %s: %d\n' % (SORTED[n], FILTERED[n], len(rest)) if SORTED[n] != FILTERED[n] else '\n## %s: %d\n' % (SORTED[n], len(rest)))
+        groups = collections.OrderedDict()
+        for c in rest:
+            groups.setdefault((c['file'], c['table']), []).append('%s (%s%s)' % (' or '.join(dict.fromkeys(c['titles'])), ', '.join((['sort'] if c['sort'] and c['sorted'] == n else []) + (['filter'] if c['filter'] and c['filtered'] == n else [])), ', only if ' + c['rendered'] if c['rendered'] and n == 0 else ''))
+        out += ['- %s, %s: %s' % (f, t or 'included columns', '; '.join(x)) for (f, t), x in groups.items()]
+    if unknown:
+        out.append('\n## Columns in the browser without one in the .xhtml files: %d\n' % len(unknown))
+        out += ['- ' + u for u in unknown]
+    text = '\n'.join(out) + '\n'
+    if o.output:
+        with open(o.output, 'w', encoding='utf-8') as f:
+            f.write(text)
+    print(text)
+
+
+if __name__ == '__main__':
+    main()

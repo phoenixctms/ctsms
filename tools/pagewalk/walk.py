@@ -423,7 +423,7 @@ def main():
                 each(lanes, todo, lambda lane, u: places.append((units.index(u), columns.Columns(lane).survey(u, tabs_of(u)))))
                 todo = queue.Queue()
                 chosen = columns.choose_places([p for _, found in sorted(places, key=lambda x: x[0]) for p in found])
-                tables = [dict(name=p.name, path=p.path, rows=p.rows(), columns=p.state['columns'], sortable=p.state['sortable'], filters=p.state['texts'] + p.state['filters']) for p in chosen]
+                tables = [dict(name=p.name, view=p.unit.view, key=p.key, path=p.path, rows=p.rows(), columns=p.state['columns'], sortable=p.state['sortable'], filters=p.state['texts'] + p.state['filters']) for p in chosen]
                 print('columns: %d tables, found in %d s' % (len(chosen), time.time() - t), flush=True)
             work_on = chosen if name == 'columns' else units if name != 'write' else list(dict.fromkeys(w[:2] for w in WRITE if not o.only or re.search(o.only, w[0])))
             for u in work_on:
