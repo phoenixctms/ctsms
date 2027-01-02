@@ -67,7 +67,7 @@ jQuery.ajaxPrefilter(function(options) {
 			return name == id || name.indexOf(id + '_') == 0 || name.indexOf(id + ':') == 0;
 		});
 		if (!needed) {
-			data.delete(name);
+			data['delete'](name); // the minifier does not know it as a name
 		}
 	});
 });
