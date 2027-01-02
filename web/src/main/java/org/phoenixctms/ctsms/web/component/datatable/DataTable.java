@@ -32,7 +32,11 @@ public class DataTable extends org.primefaces.component.datatable.DataTable {
 	private final static String DEFAULT_SORT_KEY = "default";
 	// what selects a row when clicked: the default of PrimeFaces, and the row toggler
 	private final static String ROW_SELECTOR = "td:not(.p-column-unselectable):not(.p-grouped-column),th[role=\"rowheader\"],span:not(.p-c),div.p-row-toggler";
+	static {
+		DataTableFeatures.replace(org.primefaces.component.datatable.feature.SelectionFeature.class, new SelectionFeature());
+	}
 	private boolean filtersChanged = false;
+	private boolean selectionSubmitted = false;
 
 	/**
 	 * The header, the rows, the footer and the filters are all made from these columns.
@@ -149,6 +153,29 @@ public class DataTable extends org.primefaces.component.datatable.DataTable {
 		if (DataTableFeatures.filterFeature().shouldDecode(context, this) && !filtersChanged) {
 			setFirst(first);
 		}
+	}
+
+	/**
+	 * The bean gets the selected row here, see SelectionFeature.
+	 */
+	@Override
+	public void processUpdates(FacesContext context) {
+		super.processUpdates(context);
+		if (isRendered() && selectionSubmitted) {
+			DataTableFeatures.selectionFeature().decodeSelection(context, this, getSelectedRowKeys());
+			selectionSubmitted = false;
+		}
+	}
+
+	/**
+	 * Whether a selected row came with this request that the bean has not got yet.
+	 */
+	boolean isSelectionSubmitted() {
+		return selectionSubmitted;
+	}
+
+	void setSelectionSubmitted(boolean selectionSubmitted) {
+		this.selectionSubmitted = selectionSubmitted;
 	}
 
 	@Override
