@@ -19,7 +19,7 @@ On the machine with the browser (Python 3.9 or later, Edge or Chrome, no package
     py compare.py <baseline> work/mine -o work/mine.md
 
 Baselines in `D:\ctsms\pagewalk`: `run-17-j` (first state on PrimeFaces 17) to see what a change did on the branch,
-`baseline-3.3.1` to see what is still different from master. A run takes 15 to 19 minutes. Exit code 0 of `compare.py` means nothing new. `--only 'trial/trial visits'` walks a part, `--passes pages` leaves the
+`baseline-3.3.1` to see what is still different from master. A run takes 15 to 19 minutes. Exit code 0 of `compare.py` means nothing new. It ignores the numbers that count the logins and searches of the walk itself. `--only 'trial/trial visits'` walks a part, `--passes pages` leaves the
 clicks out: both for looking at one problem, a change is checked with a full run.
 
 ## What a run does

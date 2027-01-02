@@ -32,9 +32,12 @@ def load(folder):
         for line in f:
             # pages show links with their own address, which depends on the VM
             s = json.loads(line.replace(run['url'], '<url>'))
-            if 'Search.xhtml' in s['view']:
-                # counts the searches of the user, which two lanes do at the same time
+            if 'Search.xhtml' in s['view'] or s['step'].startswith('user/user walk_user'):
+                # counts the logins and searches of the walk itself, which two lanes do at the same time
                 s['text'] = [re.sub(r'^Journal \(\d+\)$', 'Journal', t) for t in s['text']]
+            elif 'association_lists:' in s['step'] and 'Journal entries per hour' in s['text']:
+                # charts of the same entries: the legend and the numbers of the axis
+                s['text'] = [re.sub(r'^User \(\d+\)$', 'User', t) for t in s['text'] if not t.isdigit()]
             steps[s['step']] = s
     return steps, run
 
