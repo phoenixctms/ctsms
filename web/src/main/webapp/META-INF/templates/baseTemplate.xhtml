@@ -55,6 +55,8 @@
 			target="head" />
 		<h:outputScript library="primefaces" name="core.js" target="head" />
 		<h:outputScript library="primefaces" name="components.js" target="head" />
+		<!-- primefacesOverrides.js extends the date picker too, which has a script of its own -->
+		<h:outputScript library="primefaces" name="datepicker/datepicker.js" target="head" />
 		<h:outputScript rendered="#{applicationScopeBean.highlightTextInput}"
 			name="jquery.highlighttextarea.min.js" library="js" target="head" />
 		<h:outputScript name="primefacesOverrides.min.js" library="js"
