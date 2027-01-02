@@ -25,7 +25,7 @@ when the script runs on the tree before the port and the result is compared with
 - `org.phoenixctms.ctsms.web.scope`, `model.chart` (with `DepartmentChartBean`, `EnrollmentChartBean`), `LazyDataModel`, `LazyScheduleModelBase`,
   `ScheduleEventBase`, `RecentEntityMenuBase`, `ResourceHandlerWrapper`, `DefaultTreeNode`, `IDVOTreeNode`, the schedule dates in `DateUtil`,
   `SessionScopeBean.getTheme()` and `getImage()`, the time range and the group title of `TimelineTrialTimelineEventBean`, the time range of `ProbandEcrfChartsBean`, `DefaultSettings`, `SettingCodes`
-- the `ajaxPrefilter` for uploads in `primefacesOverrides.js`: only the processed components are sent, Tomcat takes 50 parts in a request; the cursor stays in the field of a `DatePicker`, what is typed there is neither swallowed nor rounded
+- the `ajaxPrefilter` for uploads in `primefacesOverrides.js`: only the processed components are sent, Tomcat takes 50 parts in a request; the cursor stays in the field of a `DatePicker`, what is typed there is neither swallowed nor rounded (`baseTemplate.xhtml` loads `datepicker/datepicker.js` for that, before our script)
 - `RestApiDocument`, `RestApiReader`, `ByteArrayConverter`, `RestApiDocumentResource` and `jersey.Application`: the swagger.json with Swagger 2, instead of `RestApiConfig` and `SwaggerSecurity`.
   The script converts `@Api` and a hidden `@ApiOperation`, other annotations of Swagger 1.6 (`@ApiResponse` in `SearchResource`) are changed by hand
 - `inventoryBookingSchedule.xhtml`, `dutyRosterSchedule.xhtml`: no FullCalendar script of our own
