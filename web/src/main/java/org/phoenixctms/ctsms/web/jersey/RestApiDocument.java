@@ -62,6 +62,7 @@ public class RestApiDocument {
 							.openAPI(createOpenApi())
 							.resourcePackages(Collections.singleton(Settings.WEB_ROOT_PACKAGE_NAME + ".jersey.resource"))
 							.readerClass(RestApiReader.class.getName())
+							.modelConverterClasses(Collections.singleton(ByteArrayConverter.class.getName()))
 							.defaultResponseCode(OK)
 							.sortOutput(true))
 					.init();

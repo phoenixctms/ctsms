@@ -4,7 +4,6 @@ import java.io.InputStream;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Method;
 import java.lang.reflect.Type;
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
@@ -37,11 +36,8 @@ import io.swagger.v3.oas.models.ExternalDocumentation;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.PathItem;
-import io.swagger.v3.oas.models.media.ArraySchema;
 import io.swagger.v3.oas.models.media.BinarySchema;
-import io.swagger.v3.oas.models.media.IntegerSchema;
 import io.swagger.v3.oas.models.media.ObjectSchema;
-import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.media.StringSchema;
 import io.swagger.v3.oas.models.parameters.Parameter;
 import io.swagger.v3.oas.models.parameters.RequestBody;
@@ -105,19 +101,7 @@ public class RestApiReader extends Reader {
 		// the groups of the operations
 		result.setTags(operations.values().stream().flatMap(operation -> operation.getTags().stream()).distinct().sorted().map(name -> new Tag().name(name))
 				.collect(Collectors.toList()));
-		result.getComponents().getSchemas().values().forEach(RestApiReader::setByteArrays);
 		return result;
-	}
-
-	/**
-	 * Swagger takes a byte[] for a base64 string, but Gson reads and writes it as an array of numbers (see GsonMessageBodyHandler).
-	 */
-	private static void setByteArrays(Schema<?> model) {
-		if (model.getProperties() != null) {
-			model.getProperties().replaceAll((name, property) -> "string".equals(property.getType()) && "byte".equals(property.getFormat())
-					? new ArraySchema().items(new IntegerSchema().minimum(BigDecimal.valueOf(Byte.MIN_VALUE)).maximum(BigDecimal.valueOf(Byte.MAX_VALUE)))
-					: property);
-		}
 	}
 
 	/**
