@@ -96,6 +96,9 @@ def change_tags(text, report, rule, name, change, new_name=None):
 def calendar(tag):
     if 'DateTimePattern' in (tag.get('pattern') or ''):
         tag.add('showTime', 'true')
+        tag.add('showButtonBar', 'true')
+    if tag.get('showWeek') == '"true"':
+        tag.add('weekCalculator', 'getIsoWeek')
     if tag.get('navigator') == '"true"':
         tag.replace('navigator', 'monthNavigator')
         tag.add('yearNavigator', 'true')
@@ -107,6 +110,7 @@ def time_picker(tag):
     tag.replace('timeSeparator', 'pattern', '"HH%smm"' % separator)
     tag.drop('mode', 'showCloseButton', 'showNowButton')
     tag.add('timeOnly', 'true')
+    tag.add('showButtonBar', 'true')
 
 
 def confirm_dialog(tag):
@@ -231,6 +235,8 @@ def data_views(text, report):
             columns = (tag.get('columns') or '"1"')
             tag.drop('columns', 'type', 'itemType')
             tag.add('layout', 'grid' if old == 'p:dataGrid' else 'list')
+            if old == 'p:dataList':
+                tag.add('emptyMessage', '')  # an empty p:dataList showed nothing
             body = match['body']
             facets = ''
             if old == 'p:dataList':
@@ -256,7 +262,7 @@ def filters(text, report):
             return match[0]
         tag.drop('filterOptions')
         report.add('views: p:column filterOptions -> filter facet')
-        return ('<p:column%s>\n<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value=%s /></p:selectOneMenu></f:facet>'
+        return ('<p:column%s>\n<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value=%s /></p:selectOneMenu></f:facet>'
             % (tag.attributes, options) + ('</p:column>' if tag.end.endswith('/>') else ''))
     return re.sub(r'<p:column\b(?P<attributes>%s)(?P<end>\s*/?>)' % ATTRIBUTES, column, text)
 

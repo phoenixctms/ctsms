@@ -237,7 +237,7 @@
 					</p:column>
 					<p:column sortBy="#{fieldStatusEntry.vo.status}"
 						filterBy="#{fieldStatusEntry.vo.status.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterEcrfFieldStatusTypes}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterEcrfFieldStatusTypes}" /></p:selectOneMenu></f:facet>
 						<f:facet name="header">
 							<h:outputText
 								value="#{labels.ecrffieldstatus_list_status_column}" />
@@ -246,7 +246,7 @@
 					</p:column>
 					<p:column sortBy="#{fieldStatusEntry.vo.status.resolved}"
 						filterBy="#{fieldStatusEntry.vo.status.resolved}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 						<f:facet name="header">
 							<h:outputText
 								value="#{labels.ecrffieldstatus_list_status_resolved_column}" />

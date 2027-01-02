@@ -126,7 +126,7 @@
 							</p:column>
 							<p:column sortBy="#{proband.vo.category}"
 								filterBy="#{proband.vo.category.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterProbandCategories}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterProbandCategories}" /></p:selectOneMenu></f:facet>
 								<f:facet name="header">
 									<h:outputText
 										value="#{probandlabels.auto_deletion_proband_overview_autodeletionproband_list_proband_category_column}" />
@@ -160,7 +160,7 @@
 							</p:column>
 							<p:column sortBy="#{proband.vo.category.delete}"
 								filterBy="#{proband.vo.category.delete}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 								<f:facet name="header">
 									<h:outputText
 										value="#{probandlabels.auto_deletion_proband_overview_autodeletionproband_list_delete_column}" />
@@ -173,7 +173,7 @@
 							<p:column style="width:0px;"
 								sortBy="#{proband.vo.privacyConsentStatus}"
 								filterBy="#{proband.vo.privacyConsentStatus.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{autoDeletionProbandOverviewBean.filterPrivacyConsentStatusTypes}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{autoDeletionProbandOverviewBean.filterPrivacyConsentStatusTypes}" /></p:selectOneMenu></f:facet>
 								<f:facet name="header">
 									<h:outputText
 										value="#{probandlabels.auto_deletion_proband_overview_autodeletionproband_list_current_privacy_consent_status_column}" />

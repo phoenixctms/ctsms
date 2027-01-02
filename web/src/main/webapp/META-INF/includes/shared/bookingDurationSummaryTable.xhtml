@@ -56,11 +56,11 @@
 								label="#{labels.booking_duration_summary_table_header_start}"
 								pattern="#{sessionScopeBean.inputDateTimePattern}"
 								yearRange="#{applicationScopeBean.calendarYearRange}"
-								showWeek="true"
+								showWeek="true" weekCalculator="getIsoWeek"
 								monthNavigator="true"
 								locale="#{sessionScopeBean.locale}"
 								styleClass="ctsms-calendar-datetime"
-								showTime="true"
+								showTime="true" showButtonBar="true"
 								yearNavigator="true">
 								<f:converter converterId="ctsms.DateTime" />
 								<f:attribute name="timeZone" value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
@@ -82,11 +82,11 @@
 								label="#{labels.booking_duration_summary_table_header_stop}"
 								pattern="#{sessionScopeBean.inputDateTimePattern}"
 								yearRange="#{applicationScopeBean.calendarYearRange}"
-								showWeek="true"
+								showWeek="true" weekCalculator="getIsoWeek"
 								monthNavigator="true"
 								locale="#{sessionScopeBean.locale}"
 								styleClass="ctsms-calendar-datetime"
-								showTime="true"
+								showTime="true" showButtonBar="true"
 								yearNavigator="true">
 								<f:converter converterId="ctsms.DateTime" />
 								<f:attribute name="timeZone" value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />

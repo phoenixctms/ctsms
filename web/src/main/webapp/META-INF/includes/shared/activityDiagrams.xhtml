@@ -24,7 +24,7 @@
 								label="#{labels.activity_from}"
 								pattern="#{sessionScopeBean.inputDatePattern}"
 								yearRange="#{applicationScopeBean.calendarYearRange}"
-								showWeek="true" monthNavigator="true"
+								showWeek="true" weekCalculator="getIsoWeek" monthNavigator="true"
 								locale="#{sessionScopeBean.locale}"
 								styleClass="ctsms-calendar-date"
 								yearNavigator="true">
@@ -46,7 +46,7 @@
 								label="#{labels.activity_to}"
 								pattern="#{sessionScopeBean.inputDatePattern}"
 								yearRange="#{applicationScopeBean.calendarYearRange}"
-								showWeek="true" monthNavigator="true"
+								showWeek="true" weekCalculator="getIsoWeek" monthNavigator="true"
 								locale="#{sessionScopeBean.locale}"
 								styleClass="ctsms-calendar-date"
 								yearNavigator="true">

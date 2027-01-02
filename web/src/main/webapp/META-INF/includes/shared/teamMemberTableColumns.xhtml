@@ -13,7 +13,7 @@
 		<p:column
 			sortBy="#{teamMember.vo.role}"
 			filterBy="#{teamMember.vo.role.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterTeamMemberRoles}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterTeamMemberRoles}" /></p:selectOneMenu></f:facet>
 			<f:facet name="header">
 				<h:outputText value="#{triallabels.team_member_list_role_column}" />
 			</f:facet>
@@ -22,7 +22,7 @@
 		<p:column
 			sortBy="#{teamMember.vo.access}"
 			filterBy="#{teamMember.vo.access}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 
 			<f:facet name="header">
 				<h:outputText value="#{triallabels.team_member_list_access_column}" />
@@ -36,7 +36,7 @@
 		<p:column
 			sortBy="#{teamMember.vo.ecrfEntry}"
 			filterBy="#{teamMember.vo.ecrfEntry}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 
 			<f:facet name="header">
 				<h:outputText value="#{triallabels.team_member_list_ecrf_entry_column}" />
@@ -50,7 +50,7 @@
 		<p:column
 			sortBy="#{teamMember.vo.ecrfDesign}"
 			filterBy="#{teamMember.vo.ecrfDesign}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 
 			<f:facet name="header">
 				<h:outputText value="#{triallabels.team_member_list_ecrf_design_column}" />
@@ -64,7 +64,7 @@
 		<p:column
 			sortBy="#{teamMember.vo.sign}"
 			filterBy="#{teamMember.vo.sign}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 			<f:facet name="header">
 				<h:outputText value="#{triallabels.team_member_list_sign_column}" />
 			</f:facet>
@@ -78,7 +78,7 @@
 		<p:column
 			sortBy="#{teamMember.vo.resolve}"
 			filterBy="#{teamMember.vo.resolve}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 
 			<f:facet name="header">
 				<h:outputText value="#{triallabels.team_member_list_resolve_column}" />
@@ -93,7 +93,7 @@
 		<p:column
 			sortBy="#{teamMember.vo.verify}"
 			filterBy="#{teamMember.vo.verify}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 
 			<f:facet name="header">
 				<h:outputText value="#{triallabels.team_member_list_verify_column}" />
@@ -107,7 +107,7 @@
 		<p:column
 			sortBy="#{teamMember.vo.unblind}"
 			filterBy="#{teamMember.vo.unblind}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 
 			<f:facet name="header">
 				<h:outputText value="#{triallabels.team_member_list_unblind_column}" />
@@ -121,7 +121,7 @@
 		<p:column
 			sortBy="#{teamMember.vo.setup}"
 			filterBy="#{teamMember.vo.setup}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 
 			<f:facet name="header">
 				<h:outputText value="#{triallabels.team_member_list_setup_column}" />
@@ -135,7 +135,7 @@
 
 		<p:column sortBy="#{teamMember.vo.notifyEcrfValidatedStatus}"
 			filterBy="#{teamMember.vo.notifyEcrfValidatedStatus}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 			<f:attribute name="visibleDefault" value = "false" />
 			<f:facet name="header">
 				<h:outputText value="#{triallabels.team_member_list_notifyecrfvalidatedstatus_column}" />
@@ -149,7 +149,7 @@
 		<p:column
 			sortBy="#{teamMember.vo.notifyEcrfReviewStatus}"
 			filterBy="#{teamMember.vo.notifyEcrfReviewStatus}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 			<f:attribute name="visibleDefault" value = "false" />
 			<f:facet name="header">
 				<h:outputText value="#{triallabels.team_member_list_notifyecrfreviewstatus_column}" />
@@ -163,7 +163,7 @@
 		<p:column
 			sortBy="#{teamMember.vo.notifyEcrfVerifiedStatus}"
 			filterBy="#{teamMember.vo.notifyEcrfVerifiedStatus}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 			<f:attribute name="visibleDefault" value = "false" />
 			<f:facet name="header">
 				<h:outputText value="#{triallabels.team_member_list_notifyecrfverifiedstatus_column}" />
@@ -178,7 +178,7 @@
 		<p:column
 			sortBy="#{teamMember.vo.notifyEcrfFieldStatus}"
 			filterBy="#{teamMember.vo.notifyEcrfFieldStatus}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 			<f:attribute name="visibleDefault" value = "false" />
 			<f:facet name="header">
 				<h:outputText value="#{triallabels.team_member_list_notifyecrffieldstatus_column}" />
@@ -193,7 +193,7 @@
 		<p:column
 			sortBy="#{teamMember.vo.notifyTimelineEvent}"
 			filterBy="#{teamMember.vo.notifyTimelineEvent}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 			<f:attribute name="visibleDefault" value = "false" />
 			<f:facet name="header">
 				<h:outputText value="#{triallabels.team_member_list_notifytimelineevent_column}" />
@@ -208,7 +208,7 @@
 		<p:column
 			sortBy="#{teamMember.vo.notifyOther}"
 			filterBy="#{teamMember.vo.notifyOther}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 			<f:attribute name="visibleDefault" value = "false" />
 			<f:facet name="header">
 				<h:outputText value="#{triallabels.team_member_list_notifyother_column}" />

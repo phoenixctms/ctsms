@@ -478,10 +478,10 @@
 											required="true" label="#{massmaillabels.mass_mail_start}"
 											pattern="#{sessionScopeBean.inputDateTimePattern}"
 											yearRange="#{applicationScopeBean.calendarYearRange}"
-											showWeek="true" monthNavigator="true"
+											showWeek="true" weekCalculator="getIsoWeek" monthNavigator="true"
 											locale="#{sessionScopeBean.locale}"
 											styleClass="ctsms-calendar-datetime"
-											showTime="true"
+											showTime="true" showButtonBar="true"
 											yearNavigator="true">
 											<f:converter converterId="ctsms.DateTime" />
 											<f:attribute name="timeZone"

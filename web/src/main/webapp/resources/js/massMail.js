@@ -188,18 +188,17 @@ function showMassMailTemplateHint(cm) {
 	showCodeMirrorHint(cm, massMailTemplateHint);
 }
 
-function handleMassMailTextTemplateKeyEvent(cm, event) {
-	if (event.type == "keypress" && isMassMailTemplateHintTrigger(String.fromCharCode(event.charCode || event.keyCode))) {
+function handleMassMailTextTemplateKeyPress(cm, event) {
+	if (isMassMailTemplateHintTrigger(String.fromCharCode(event.charCode || event.keyCode))) {
 		showTypedCodeMirrorHint(cm, massMailTemplateHint);
 	}
-	return false;
 }
 
 function initMassMailTextTemplateEditor(attempt) {
 	attempt = attempt || 0;
 	massMailTemplateVariables = null;
 	if (typeof massMailTextTemplateEditor !== "undefined" && massMailTextTemplateEditor && massMailTextTemplateEditor.instance) {
-		massMailTextTemplateEditor.instance.setOption("onKeyEvent", handleMassMailTextTemplateKeyEvent);
+		massMailTextTemplateEditor.instance.on("keypress", handleMassMailTextTemplateKeyPress);
 	} else if (attempt < 40) {
 		// the codeMirror widget may initialize after this script ran
 		window.setTimeout(function() {

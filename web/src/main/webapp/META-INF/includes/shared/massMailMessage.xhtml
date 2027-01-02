@@ -17,7 +17,7 @@
 					rendered="#{applicationScopeBean.getListSize(message.fromAddresses) > 0}">
 					<h:outputText
 						value="#{massmaillabels.mass_mail_recipient_from_label}" />
-					<p:dataView value="#{message.fromAddresses}" var="recipient" layout="list"><p:dataViewListItem>
+					<p:dataView value="#{message.fromAddresses}" var="recipient" layout="list" emptyMessage=""><p:dataViewListItem>
 						<h:outputLink value="mailto:#{recipient.address}">
 							<h:outputText
 								value="#{empty recipient.personal ? recipient.address : recipient.personal}" />
@@ -28,7 +28,7 @@
 					rendered="#{applicationScopeBean.getListSize(message.replyToAddresses) > 0}">
 					<h:outputText
 						value="#{massmaillabels.mass_mail_recipient_reply_to_label}" />
-					<p:dataView value="#{message.replyToAddresses}" var="recipient" layout="list"><p:dataViewListItem>
+					<p:dataView value="#{message.replyToAddresses}" var="recipient" layout="list" emptyMessage=""><p:dataViewListItem>
 						<h:outputLink value="mailto:#{recipient.address}">
 							<h:outputText
 								value="#{empty recipient.personal ? recipient.address : recipient.personal}" />
@@ -39,7 +39,7 @@
 					rendered="#{applicationScopeBean.getListSize(message.toAddresses) > 0}">
 					<h:outputText
 						value="#{massmaillabels.mass_mail_recipient_to_recipients_label}" />
-					<p:dataView value="#{message.toAddresses}" var="recipient" layout="list"><p:dataViewListItem>
+					<p:dataView value="#{message.toAddresses}" var="recipient" layout="list" emptyMessage=""><p:dataViewListItem>
 						<h:outputLink value="mailto:#{recipient.address}">
 							<h:outputText
 								value="#{empty recipient.personal ? recipient.address : recipient.personal}" />
@@ -50,7 +50,7 @@
 					rendered="#{applicationScopeBean.getListSize(message.ccAddresses) > 0}">
 					<h:outputText
 						value="#{massmaillabels.mass_mail_recipient_cc_recipients_label}" />
-					<p:dataView value="#{message.ccAddresses}" var="recipient" layout="list"><p:dataViewListItem>
+					<p:dataView value="#{message.ccAddresses}" var="recipient" layout="list" emptyMessage=""><p:dataViewListItem>
 						<h:outputLink value="mailto:#{recipient.address}">
 							<h:outputText
 								value="#{empty recipient.personal ? recipient.address : recipient.personal}" />
@@ -61,7 +61,7 @@
 					rendered="#{applicationScopeBean.getListSize(message.bccAddresses) > 0}">
 					<h:outputText
 						value="#{massmaillabels.mass_mail_recipient_bcc_recipients_label}" />
-					<p:dataView value="#{message.bccAddresses}" var="recipient" layout="list"><p:dataViewListItem>
+					<p:dataView value="#{message.bccAddresses}" var="recipient" layout="list" emptyMessage=""><p:dataViewListItem>
 						<h:outputLink value="mailto:#{recipient.address}">
 							<h:outputText
 								value="#{empty recipient.personal ? recipient.address : recipient.personal}" />

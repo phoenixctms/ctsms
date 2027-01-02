@@ -279,7 +279,7 @@
 						</p:column>
 						<p:column sortBy="#{ecrfField.vo.section}"
 							filterBy="#{ecrfField.vo.section}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{ecrfFieldBean.filterSections}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{ecrfFieldBean.filterSections}" /></p:selectOneMenu></f:facet>
 							<f:facet name="header">
 								<h:outputText
 									value="#{triallabels.ecrffield_ecrffield_list_section_column}" />
@@ -385,7 +385,7 @@
 									id="input_field_selection" var="inputField"
 									styleClass="ctsms-ecrffield-inputfieldpicker-list"
 									value="#{ecrfFieldBean.inputFieldMultiPicker.selection}"
-									layout="list"><p:dataViewListItem>
+									layout="list" emptyMessage=""><p:dataViewListItem>
 									<h:panelGroup layout="block" styleClass="ctsms-datalist-description">
 										<h:outputText value="" />
 									</h:panelGroup>

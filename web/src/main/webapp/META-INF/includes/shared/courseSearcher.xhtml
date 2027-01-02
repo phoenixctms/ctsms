@@ -174,7 +174,7 @@
 				<p:column
 					sortBy="#{course.vo.category}"
 					filterBy="#{course.vo.category.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterCourseCategories}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterCourseCategories}" /></p:selectOneMenu></f:facet>
 					<f:facet name="header">
 						<h:outputText value="#{courselabels.search_course_result_list_course_category_column}" />
 					</f:facet>

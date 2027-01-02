@@ -378,7 +378,7 @@
 	// its own below, and marks the upload control while the camera is open. call it whenever both are rendered:
 	PrimeFaces.component.PhotoCam.embedInFileUpload = function(camSelector, fileUploadSelector) {
 		var cam = $(camSelector);
-		var content = $(fileUploadSelector).find('.fileupload-content');
+		var content = $(fileUploadSelector).find('.p-fileupload-content');
 		cam.appendTo(content);
 		cam.find('.ctsms-photocam-devices').appendTo(content);
 		$(fileUploadSelector).toggleClass(FILE_UPLOAD_CAMERA_OPEN_CLASS, cam.length > 0 && cam.css('display') !== 'none');

@@ -243,10 +243,10 @@
 									label="#{inventorylabels.inventory_status_start}"
 									pattern="#{sessionScopeBean.inputDateTimePattern}"
 									yearRange="#{applicationScopeBean.calendarYearRange}"
-									showWeek="true" monthNavigator="true"
+									showWeek="true" weekCalculator="getIsoWeek" monthNavigator="true"
 									locale="#{sessionScopeBean.locale}"
 									styleClass="ctsms-calendar-datetime"
-									showTime="true"
+									showTime="true" showButtonBar="true"
 									yearNavigator="true">
 									<f:converter converterId="ctsms.DateTime" />
 									<f:attribute name="timeZone"
@@ -267,10 +267,10 @@
 									label="#{inventorylabels.inventory_status_stop}"
 									pattern="#{sessionScopeBean.inputDateTimePattern}"
 									yearRange="#{applicationScopeBean.calendarYearRange}"
-									showWeek="true" monthNavigator="true"
+									showWeek="true" weekCalculator="getIsoWeek" monthNavigator="true"
 									locale="#{sessionScopeBean.locale}"
 									styleClass="ctsms-calendar-datetime"
-									showTime="true"
+									showTime="true" showButtonBar="true"
 									yearNavigator="true">
 									<f:converter converterId="ctsms.DateTime" />
 									<f:attribute name="timeZone"

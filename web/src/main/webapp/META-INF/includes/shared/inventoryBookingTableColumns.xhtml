@@ -13,7 +13,7 @@
 		<p:column
 			sortBy="#{booking.vo.calendar}"
 			filterBy="#{booking.vo.calendar}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{bookingBean.filterCalendars}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{bookingBean.filterCalendars}" /></p:selectOneMenu></f:facet>
 			<f:attribute name="visibleDefault" value = "false" />
 			<f:facet name="header">
 				<h:outputText value="#{inventorylabels.inventorybooking_list_calendar_column}" />

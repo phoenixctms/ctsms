@@ -174,7 +174,7 @@
 				<p:column
 					sortBy="#{inventory.vo.category}"
 					filterBy="#{inventory.vo.category.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterInventoryCategories}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterInventoryCategories}" /></p:selectOneMenu></f:facet>
 					<f:facet name="header">
 						<h:outputText value="#{inventorylabels.search_inventory_result_list_inventory_category_column}" />
 					</f:facet>

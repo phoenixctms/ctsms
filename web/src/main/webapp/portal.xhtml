@@ -201,7 +201,7 @@
 						</p:column>
 						<p:column sortBy="#{notification.vo.type}"
 							filterBy="#{notification.vo.type.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{portalBean.filterNotificationTypes}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{portalBean.filterNotificationTypes}" /></p:selectOneMenu></f:facet>
 							<f:facet name="header">
 								<h:outputText
 									value="#{labels.notification_list_notification_type_column}" />
@@ -255,7 +255,7 @@
 									<h:outputText value="#{labels.notification_receiver_label}" />
 									<p:dataView value="#{notification.vo.recipients}"
 										var="recipient"
-										layout="list"><p:dataViewListItem>
+										layout="list" emptyMessage=""><p:dataViewListItem>
 										<h:outputText value="#{recipient.staff.name}" />
 									</p:dataViewListItem></p:dataView>
 								</h:panelGroup>

@@ -60,14 +60,14 @@
 					<h:outputText value="#{job.vo.id}" />
 				</p:column>
 				<p:column sortBy="#{job.vo.type}" filterBy="#{job.vo.type.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{jobBean.filterTypes}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{jobBean.filterTypes}" /></p:selectOneMenu></f:facet>
 					<f:facet name="header">
 						<h:outputText value="#{labels.job_job_list_type_column}" />
 					</f:facet>
 					<h:outputText value="#{job.vo.type.name}" />
 				</p:column>
 				<p:column sortBy="#{job.vo.status}" filterBy="#{job.vo.status}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterJobStates}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterJobStates}" /></p:selectOneMenu></f:facet>
 					<f:facet name="header">
 						<h:outputText value="#{labels.job_job_list_status_column}" />
 					</f:facet>
@@ -78,7 +78,7 @@
 				<p:column sortBy="#{job.vo.type.frequent}"
 					filterBy="#{job.vo.type.frequent}"
 					rendered="#{!jobBean.criteriaJob}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 					<f:attribute name="visibleDefault" value="false" />
 					<f:facet name="header">
 						<h:outputText value="#{labels.job_job_list_frequent_column}" />
@@ -90,7 +90,7 @@
 				<p:column sortBy="#{job.vo.type.daily}"
 					filterBy="#{job.vo.type.daily}"
 					rendered="#{!jobBean.criteriaJob}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 					<f:attribute name="visibleDefault" value="false" />
 					<f:facet name="header">
 						<h:outputText value="#{labels.job_job_list_daily_column}" />
@@ -102,7 +102,7 @@
 				<p:column sortBy="#{job.vo.type.weekly}"
 					filterBy="#{job.vo.type.weekly}"
 					rendered="#{!jobBean.criteriaJob}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 					<f:attribute name="visibleDefault" value="false" />
 					<f:facet name="header">
 						<h:outputText value="#{labels.job_job_list_weekly_column}" />
@@ -114,7 +114,7 @@
 				<p:column sortBy="#{job.vo.type.monthly}"
 					filterBy="#{job.vo.type.monthly}"
 					rendered="#{!jobBean.criteriaJob}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 					<f:attribute name="visibleDefault" value="false" />
 					<f:facet name="header">
 						<h:outputText value="#{labels.job_job_list_monthly_column}" />

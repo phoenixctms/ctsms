@@ -130,20 +130,9 @@ function bindQueryTextActionButtons() {
 	var cm = queryTextEditor.instance;
 	if (!cm.ctsmsQueryTextButtonsBound) {
 		cm.ctsmsQueryTextButtonsBound = true;
-		cm.setOption("onKeyEvent", handleQueryTextKeyEvent);
-		if (typeof cm.on === "function") {
-			cm.on("change", updateQueryTextActionButtons);
-			cm.on("change", clearQueryTextErrorLine);
-		} else if (typeof cm.setOption === "function") {
-			var previous = typeof cm.getOption === "function" ? cm.getOption("onChange") : null;
-			cm.setOption("onChange", function(editor, change) {
-				if (typeof previous === "function") {
-					previous(editor, change);
-				}
-				updateQueryTextActionButtons();
-				clearQueryTextErrorLine();
-			});
-		}
+		cm.on("keypress", handleQueryTextKeyPress);
+		cm.on("change", updateQueryTextActionButtons);
+		cm.on("change", clearQueryTextErrorLine);
 	}
 	updateQueryTextActionButtons();
 }
@@ -392,12 +381,11 @@ function handleQueryTextValueHintsLoaded(xhr, status, args) {
 		return;
 	}
 	queryTextValueHintsRequest = null;
-	// the open suggestions still show the values of the text typed before: closed by focusing the editor (blur)
+	// the open suggestions still show the values of the text typed before
 	if (isCodeMirrorHintOpen(request.cm)) {
-		var selected = jQuery(".CodeMirror-completions select").val();
-		request.cm.focus();
+		var selected = getSelectedCodeMirrorHint(request.cm);
 		showQueryTextHint(request.cm);
-		selectCodeMirrorHint(selected);
+		selectCodeMirrorHint(request.cm, selected);
 	} else if (document.activeElement === request.cm.getInputField()) {
 		if (request.typed) {
 			showTypedCodeMirrorHint(request.cm, typedQueryTextHint);
@@ -506,7 +494,7 @@ function queryTextHintListResult(cursor, start, query, list, typed) {
 function queryTextExpressionHint(cm, typed) {
 	var cursor = cm.getCursor();
 	var token = cm.getTokenAt(cursor);
-	if (token.className == "comment") {
+	if (token.type == "comment") {
 		return null;
 	}
 	var text = cm.getLine(cursor.line).substring(0, cursor.ch);
@@ -720,11 +708,10 @@ function showQueryTextHint(cm) {
 	} : undefined);
 }
 
-function handleQueryTextKeyEvent(cm, event) {
-	if (event.type == "keypress" && !event.ctrlKey && !event.altKey && (event.charCode || event.keyCode) >= 32) {
+function handleQueryTextKeyPress(cm, event) {
+	if (!event.ctrlKey && !event.altKey && (event.charCode || event.keyCode) >= 32) {
 		showTypedCodeMirrorHint(cm, typedQueryTextHint);
 	}
-	return false;
 }
 
 function refreshQueryTextEditor() {
@@ -757,11 +744,7 @@ function markQueryTextErrorLine(line) {
 	if (isNaN(index) || index < 0 || index >= cm.lineCount()) {
 		return;
 	}
-	if (typeof cm.addLineClass === "function") {
-		cm.ctsmsErrorLine = cm.addLineClass(index, "background", QUERY_TEXT_ERROR_LINE_CLASS);
-	} else if (typeof cm.setLineClass === "function") {
-		cm.ctsmsErrorLine = cm.setLineClass(index, null, QUERY_TEXT_ERROR_LINE_CLASS);
-	}
+	cm.ctsmsErrorLine = cm.addLineClass(index, "background", QUERY_TEXT_ERROR_LINE_CLASS);
 	cm.setCursor({
 		line : index,
 		ch : 0
@@ -778,11 +761,7 @@ function clearQueryTextErrorLine() {
 		return;
 	}
 	cm.ctsmsErrorLine = null;
-	if (typeof cm.removeLineClass === "function") {
-		cm.removeLineClass(handle, "background", QUERY_TEXT_ERROR_LINE_CLASS);
-	} else if (typeof cm.setLineClass === "function") {
-		cm.setLineClass(handle, null, null);
-	}
+	cm.removeLineClass(handle, "background", QUERY_TEXT_ERROR_LINE_CLASS);
 }
 
 function handleQueryTextApplied(xhr, status, args) {

@@ -741,7 +741,7 @@ function getExpressionCallbackProperties(cm, cursor, name) {
 function expressionHint(cm, typed) {
 	var cursor = cm.getCursor();
 	var token = cm.getTokenAt(cursor);
-	var inText = token.className == "string" || token.className == "comment";
+	var inText = token.type == "string" || token.type == "comment";
 	var textBefore = cm.getLine(cursor.line).substring(0, cursor.ch);
 	var word = /[\w$]*$/.exec(textBefore)[0];
 	var memberOf = /(?:^|[^\w$.\s])\s*([\w$]+)\s*\.\s*$/.exec(textBefore.substring(0, textBefore.length - word.length));
@@ -762,7 +762,9 @@ function expressionHint(cm, typed) {
 			};
 		}
 	}
-	var hint = CodeMirror.javascriptHint(cm);
+	var hint = CodeMirror.hint.javascript(cm, {
+		useGlobalScope : false
+	});
 	if (hint == null) {
 		return null;
 	}
@@ -770,7 +772,7 @@ function expressionHint(cm, typed) {
 	var query = line.substring(hint.from.ch, cursor.ch);
 	var member = /\.\s*$/.test(line.substring(0, hint.from.ch));
 	if (typed) {
-		if (member || query.length == 0 || inText || token.className == "number") {
+		if (member || query.length == 0 || inText || token.type == "number") {
 			return null;
 		}
 	}
@@ -849,8 +851,8 @@ function showExpressionCallTip(cm, name, parameters, index) {
 	jQuery(document.body).append(expressionCallTip);
 	var pos = cm.cursorCoords();
 	expressionCallTip.css({
-		left : pos.x + "px",
-		top : Math.max(0, pos.y - expressionCallTip.outerHeight() - 2) + "px"
+		left : pos.left + "px",
+		top : Math.max(0, pos.top - expressionCallTip.outerHeight() - 2) + "px"
 	});
 }
 

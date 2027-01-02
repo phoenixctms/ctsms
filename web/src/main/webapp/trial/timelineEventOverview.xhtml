@@ -161,7 +161,7 @@
 							<p:column
 								sortBy="#{timelineEvent.vo.trial.status}"
 								filterBy="#{timelineEvent.vo.trial.status.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterTrialStatusTypes}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterTrialStatusTypes}" /></p:selectOneMenu></f:facet>
 								<f:attribute name="visibleDefault" value="false" />
 								<f:facet name="header">
 									<h:outputText value="#{triallabels.timeline_event_overview_timelineevent_list_trial_status_type_column}" />
@@ -181,7 +181,7 @@
 							<p:column
 								sortBy="#{timelineEvent.vo.type}"
 								filterBy="#{timelineEvent.vo.type.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterTimelineEventTypes}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterTimelineEventTypes}" /></p:selectOneMenu></f:facet>
 								<f:facet name="header">
 									<h:outputText value="#{triallabels.timeline_event_overview_timelineevent_list_event_type_column}" />
 								</f:facet>

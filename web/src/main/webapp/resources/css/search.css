@@ -89,7 +89,8 @@ table.ctsms-criterion-position tr:nth-child(2) {
 	display: inline-flex !important;
 	align-items: stretch;
 	width: auto !important;
-	min-width: 300px;
+	/* the widget sets the width of the hidden select as min-width */
+	min-width: 300px !important;
 	max-width: 400px;
 }
 

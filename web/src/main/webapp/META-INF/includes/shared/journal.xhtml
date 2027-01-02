@@ -55,7 +55,7 @@
 				<p:column
 					sortBy="#{journalEntry.vo.category}"
 					filterBy="#{journalEntry.vo.category.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{journalBean.filterCategories}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{journalBean.filterCategories}" /></p:selectOneMenu></f:facet>
 					<f:facet name="header">
 						<h:outputText value="#{labels.journal_journal_list_category_column}" />
 					</f:facet>
@@ -74,7 +74,7 @@
 				<p:column
 					sortBy="#{journalEntry.vo.systemMessage}"
 					filterBy="#{journalEntry.vo.systemMessage}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 					<f:facet name="header">
 						<h:outputText value="#{labels.journal_journal_list_system_message_column}" />
 					</f:facet>
@@ -138,7 +138,7 @@
 				    rendered="#{journalBean.loadFilterUsers}"
 					sortBy="#{journalEntry.vo.modifiedUser.name}"
 					filterBy="#{journalEntry.vo.modifiedUser.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{journalBean.filterUsers}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{journalBean.filterUsers}" /></p:selectOneMenu></f:facet>
 					<f:facet name="header">
 						<h:outputText value="#{labels.journal_journal_list_user_column}" />
 					</f:facet>
@@ -211,11 +211,11 @@
 								label="#{labels.journal_real_timestamp}"
 								pattern="#{sessionScopeBean.inputDateTimePattern}"
 								yearRange="#{applicationScopeBean.calendarYearRange}"
-								showWeek="true"
+								showWeek="true" weekCalculator="getIsoWeek"
 								monthNavigator="true"
 								locale="#{sessionScopeBean.locale}"
 								styleClass="ctsms-calendar-datetime"
-								showTime="true"
+								showTime="true" showButtonBar="true"
 								yearNavigator="true" >
 								<f:converter converterId="ctsms.DateTime" />
 								<f:attribute name="timeZone" value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
