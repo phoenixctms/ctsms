@@ -1,0 +1,107 @@
+// Everything of the page walk that depends on the PrimeFaces version. Loaded into every page before collect.js.
+// A later stage changes this file only: add or correct a generation below; see "What a later stage has to do" in README.md.
+window.pagewalkAdapter = (function () {
+	'use strict';
+	// p: prefix of the CSS classes of PrimeFaces; the rest: selectors that are more than prefix + name
+	var generations = {
+		// 3.3.1 has no PrimeFaces.VERSION
+		'3': {
+			p: 'ui-',
+			datePanel: '#ui-datepicker-div',
+			dateTrigger: '.ui-datepicker-trigger',
+			rowToggler: '.ui-row-toggler',
+			expandedRow: '.ui-expanded-row-content',
+			menuTrigger: '.ui-splitbutton > button:last-of-type, .ui-splitbutton-menubutton, .ui-menubutton > button'
+		},
+		// 5 to 16
+		'5': {
+			p: 'ui-',
+			datePanel: '#ui-datepicker-div, .ui-datepicker-panel',
+			dateTrigger: '.ui-datepicker-trigger',
+			rowToggler: '.ui-row-toggler',
+			expandedRow: '.ui-expanded-row-content',
+			menuTrigger: '.ui-splitbutton-menubutton, .ui-menubutton > button, button.ui-menubutton'
+		},
+		'17': {
+			p: 'p-',
+			datePanel: '.p-datepicker-panel',
+			dateTrigger: '.p-datepicker-trigger',
+			rowToggler: '.p-row-toggler',
+			expandedRow: '.p-expanded-row-content',
+			menuTrigger: '.p-splitbutton-menubutton, .p-menubutton > button, button.p-menubutton'
+		}
+	};
+
+	function version() {
+		return window.PrimeFaces ? String(window.PrimeFaces.VERSION || '3.3.1') : null;
+	}
+
+	function generation() {
+		var major = parseInt(version() || '3', 10);
+		return generations[major >= 17 ? '17' : major >= 5 ? '5' : '3'];
+	}
+
+	// selector with the class prefix of this version: "%datatable th" -> ".ui-datatable th"
+	function s(selector) {
+		return selector.replace(/%/g, '.' + generation().p);
+	}
+
+	return {
+		version: version,
+		// why the page is not at rest (an ajax request of PrimeFaces or jQuery is open, an animation runs), or null
+		busy: function () {
+			var pf = window.PrimeFaces, jq = window.jQuery;
+			if (document.readyState !== 'complete') {
+				return 'loading';
+			}
+			if (pf && pf.ajax && pf.ajax.Queue && pf.ajax.Queue.isEmpty && !pf.ajax.Queue.isEmpty()) {
+				return 'ajax queue of PrimeFaces';
+			}
+			if (jq && jq.active) {
+				return 'request of jQuery';
+			}
+			var animated = jq ? jq.timers.map(function (t) { return t.elem; }) : [];
+			document.getAnimations().forEach(function (a) {
+				if (a.playState === 'running' && a.effect && a.effect.getComputedTiming().endTime !== Infinity) {
+					animated.push(a.effect.target);
+				}
+			});
+			return animated.length ? 'animation of ' + animated.map(function (e) { return e && (e.id || e.className) || '?'; }).join(', ') : null;
+		},
+		// error messages: of PrimeFaces and of the includes errorMessage.xhtml and summaryErrorMessage.xhtml
+		errors: function () {
+			return ['message', 'messages', 'growl'].map(function (c) {
+				var q = generation().p + c;
+				return '[class~="' + q + '-error"],[class~="' + q + '-fatal"]';
+			}).join(',') + ',[class~="ui-message-error"],[class~="ui-messages-error"]';
+		},
+		// text which is no content: icon texts, the options and filters of menus, paginators, loading indicators
+		noise: function () {
+			return s('%selectonemenu-items-wrapper, %selectonemenu-panel, %paginator, %autocomplete-panel, %datepicker, %tooltip, %button-icon-only, %icon, %blockui, %hidden-accessible, %helper-hidden-accessible, %rating, .qtip');
+		},
+		tabHeaders: function () { return s('%tabs-nav > li'); },
+		tabDisabled: function () { return s('%state-disabled'); },
+		tables: function () { return s('%datatable, %treetable'); },
+		sortable: function () { return s('th%sortable-column'); },
+		columnFilter: function () { return s('th input%column-filter, th %column-filter input'); },
+		nextPage: function () { return s('%paginator-next:not(%state-disabled)'); },
+		rowToggler: function () { return generation().rowToggler; },
+		checkbox: function () { return s('%chkbox-box'); },
+		expandedRow: function () { return generation().expandedRow; },
+		rows: function () { return s('tbody%datatable-data > tr:not(%datatable-empty-message):not(%expanded-row-content), tbody%treetable-data > tr'); },
+		dialogs: function () { return s('%dialog, %confirm-dialog, %confirmdialog'); },
+		dialogClose: function () { return s('%dialog-titlebar-close'); },
+		dateTrigger: function () { return generation().dateTrigger; },
+		datePanel: function () { return generation().datePanel; },
+		autocompletes: function () { return s('%autocomplete input[id$="_input"]'); },
+		autocompletePanel: function () { return s('%autocomplete-panel'); },
+		selects: function () { return s('%selectonemenu'); },
+		selectTrigger: function () { return s('%selectonemenu-trigger'); },
+		selectPanel: function () { return s('%selectonemenu-panel'); },
+		selectItem: function () { return s('%selectonemenu-item, %selectonemenu-row'); },
+		legends: function () { return s('%fieldset-toggleable > legend'); },
+		menuTriggers: function () { return generation().menuTrigger; },
+		menus: function () { return s('%menu, %menu-list, %tieredmenu'); },
+		submenus: function () { return s('%menubar > ul > li%menu-parent, %menubar %menubar-root-list > li%menu-parent, %menubar > ul > li%menuitem:has(ul)'); }
+	};
+})();
