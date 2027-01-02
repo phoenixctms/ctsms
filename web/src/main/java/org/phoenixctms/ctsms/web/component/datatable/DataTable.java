@@ -16,6 +16,7 @@ import org.phoenixctms.ctsms.web.model.LazyDataModel;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 import org.primefaces.component.api.UIColumn;
 import org.primefaces.component.column.Column;
+import org.primefaces.component.datatable.feature.DataTableFeatures;
 import org.primefaces.model.FilterMeta;
 import org.primefaces.model.SortMeta;
 import org.primefaces.model.SortOrder;
@@ -27,6 +28,9 @@ import org.primefaces.model.SortOrder;
 public class DataTable extends org.primefaces.component.datatable.DataTable {
 
 	private final static String DEFAULT_SORT_KEY = "default";
+	// what selects a row when clicked: the default of PrimeFaces, and the row toggler
+	private final static String ROW_SELECTOR = "td:not(.p-column-unselectable):not(.p-grouped-column),th[role=\"rowheader\"],span:not(.p-c),div.p-row-toggler";
+	private boolean filtersChanged = false;
 
 	/**
 	 * The header, the rows, the footer and the filters are all made from these columns.
@@ -117,7 +121,26 @@ public class DataTable extends org.primefaces.component.datatable.DataTable {
 	@Override
 	public void updateFilterByValuesWithFilterRequest(FacesContext context, Map<String, FilterMeta> filterBy) {
 		super.updateFilterByValuesWithFilterRequest(context, filterBy);
-		WebUtil.getSessionScopeBean().setFilterMap(getBaseClientId(this), getFilterValues(filterBy));
+		filtersChanged = WebUtil.getSessionScopeBean().setFilterMap(getBaseClientId(this), getFilterValues(filterBy));
+	}
+
+	/**
+	 * A filter request goes to the first page if the filters changed. Otherwise the table stays where it is: the views filter to reload the
+	 * rows after an update.
+	 */
+	@Override
+	public void processValidators(FacesContext context) {
+		int first = getFirst();
+		super.processValidators(context);
+		if (DataTableFeatures.filterFeature().shouldDecode(context, this) && !filtersChanged) {
+			setFirst(first);
+		}
+	}
+
+	@Override
+	public String getRowSelector() {
+		String rowSelector = super.getRowSelector();
+		return rowSelector != null ? rowSelector : ROW_SELECTOR;
 	}
 
 	/**

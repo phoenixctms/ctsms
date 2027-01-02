@@ -164,6 +164,11 @@
 			<artifactId>jgraphx</artifactId>
 			<version>4.2.2</version>
 		</dependency>
+		<dependency>
+			<groupId>org.testng</groupId>
+			<artifactId>testng</artifactId>
+			<scope>test</scope>
+		</dependency>
 	</dependencies>
 	<build>
 		<finalName>${application.id}-${project.version}</finalName>

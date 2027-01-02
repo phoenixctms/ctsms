@@ -94,7 +94,7 @@
 									</ui:include>
 								</p:column>
 								<p:column filterBy="#{row.vo.authMethod}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterAuthenticationTypes}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterAuthenticationTypes}" /></p:selectOneMenu></f:facet>
 									<f:facet name="header">
 										<h:outputText value="#{userlabels.search_user_result_list_auth_method_column}" />
 									</f:facet>
@@ -178,7 +178,7 @@
 									<h:outputText value="#{!row.vo.person ? row.vo.name : ''}" />
 								</p:column>
 								<p:column sortBy="#{row.vo.category}" filterBy="#{row.vo.category.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterStaffCategories}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterStaffCategories}" /></p:selectOneMenu></f:facet>
 									<f:facet name="header">
 										<h:outputText value="#{stafflabels.search_staff_result_list_staff_category_column}" />
 									</f:facet>
@@ -270,7 +270,7 @@
 									<h:outputText value="#{row.vo.name}" />
 								</p:column>
 								<p:column sortBy="#{row.vo.category}" filterBy="#{row.vo.category.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterInventoryCategories}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterInventoryCategories}" /></p:selectOneMenu></f:facet>
 									<f:facet name="header">
 										<h:outputText value="#{inventorylabels.search_inventory_result_list_inventory_category_column}" />
 									</f:facet>
@@ -362,7 +362,7 @@
 									<h:outputText value="#{row.vo.name}" />
 								</p:column>
 								<p:column sortBy="#{row.vo.category}" filterBy="#{row.vo.category.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterCourseCategories}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterCourseCategories}" /></p:selectOneMenu></f:facet>
 									<f:facet name="header">
 										<h:outputText value="#{courselabels.search_course_result_list_course_category_column}" />
 									</f:facet>
@@ -457,14 +457,14 @@
 									<h:outputText value="#{applicationScopeBean.clipStringTrailing(row.vo.title)}" />
 								</p:column>
 								<p:column sortBy="#{row.vo.type}" filterBy="#{row.vo.type.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterTrialTypes}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterTrialTypes}" /></p:selectOneMenu></f:facet>
 									<f:facet name="header">
 										<h:outputText value="#{triallabels.search_trial_result_list_trial_type_column}" />
 									</f:facet>
 									<h:outputText value="#{row.vo.type.name}" />
 								</p:column>
 								<p:column sortBy="#{row.vo.status}" filterBy="#{row.vo.status.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterTrialStatusTypes}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterTrialStatusTypes}" /></p:selectOneMenu></f:facet>
 									<f:facet name="header">
 										<h:outputText value="#{triallabels.search_trial_result_list_trial_status_type_column}" />
 									</f:facet>
@@ -524,7 +524,7 @@
 									<h:outputText value="#{row.vo.id}" />
 								</p:column>
 								<p:column sortBy="#{row.vo.category}" filterBy="#{row.vo.category.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterProbandCategories}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterProbandCategories}" /></p:selectOneMenu></f:facet>
 									<f:facet name="header">
 										<h:outputText value="#{probandlabels.search_proband_result_list_proband_category_column}" />
 									</f:facet>
@@ -535,7 +535,7 @@
 									</ui:include>
 								</p:column>
 								<p:column sortBy="#{row.vo.person}" filterBy="#{row.vo.person}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 									<f:facet name="header">
 										<h:outputText value="#{departmentlabels.department_associations_proband_person_column}" />
 									</f:facet>
@@ -544,7 +544,7 @@
 									</ui:include>
 								</p:column>
 								<p:column sortBy="#{row.vo.blinded}" filterBy="#{row.vo.blinded}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 									<f:facet name="header">
 										<h:outputText value="#{departmentlabels.department_associations_proband_blinded_column}" />
 									</f:facet>
@@ -553,7 +553,7 @@
 									</ui:include>
 								</p:column>
 								<p:column sortBy="#{row.vo.deferredDelete}" filterBy="#{row.vo.deferredDelete}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 									<f:facet name="header">
 										<h:outputText value="#{departmentlabels.department_associations_proband_deferred_delete_column}" />
 									</f:facet>
@@ -626,7 +626,7 @@
 									<h:outputText value="#{row.vo.name}" />
 								</p:column>
 								<p:column sortBy="#{row.vo.type}" filterBy="#{row.vo.type.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterMassMailTypes}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterMassMailTypes}" /></p:selectOneMenu></f:facet>
 									<f:facet name="header">
 										<h:outputText value="#{massmaillabels.search_mass_mail_result_list_mass_mail_type_column}" />
 									</f:facet>
@@ -648,7 +648,7 @@
 									</h:outputText>
 								</p:column>
 								<p:column sortBy="#{row.vo.status}" filterBy="#{row.vo.status.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterMassMailStatusTypes}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterMassMailStatusTypes}" /></p:selectOneMenu></f:facet>
 									<f:facet name="header">
 										<h:outputText value="#{massmaillabels.search_mass_mail_result_list_mass_mail_status_type_column}" />
 									</f:facet>

@@ -111,11 +111,11 @@
 					label="#{stafflabels.duty_roster_turn_core_input_start}"
 					pattern="#{sessionScopeBean.inputDateTimePattern}"
 					yearRange="#{applicationScopeBean.calendarYearRange}"
-					showWeek="true"
+					showWeek="true" weekCalculator="getIsoWeek"
 					monthNavigator="true"
 					locale="#{sessionScopeBean.locale}"
 					styleClass="ctsms-calendar-datetime"
-					showTime="true"
+					showTime="true" showButtonBar="true"
 					yearNavigator="true">
 					<f:converter converterId="ctsms.DateTime" />
 					<f:attribute name="timeZone" value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
@@ -172,11 +172,11 @@
 					label="#{stafflabels.duty_roster_turn_core_input_stop}"
 					pattern="#{sessionScopeBean.inputDateTimePattern}"
 					yearRange="#{applicationScopeBean.calendarYearRange}"
-					showWeek="true"
+					showWeek="true" weekCalculator="getIsoWeek"
 					monthNavigator="true"
 					locale="#{sessionScopeBean.locale}"
 					styleClass="ctsms-calendar-datetime"
-					showTime="true"
+					showTime="true" showButtonBar="true"
 					yearNavigator="true">
 					<f:converter converterId="ctsms.DateTime" />
 					<f:attribute name="timeZone" value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />

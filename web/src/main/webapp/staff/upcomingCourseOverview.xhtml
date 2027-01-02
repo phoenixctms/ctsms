@@ -63,7 +63,7 @@
 							<ui:include src="/META-INF/includes/shared/upcomingCourseTableColumns.xhtml" />
 							<p:column
 								filterBy="#{course.vo.participations.status.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterCourseParticipationStatusTypes}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterCourseParticipationStatusTypes}" /></p:selectOneMenu></f:facet>
 								<f:facet name="header">
 									<h:outputText value="#{stafflabels.upcoming_course_overview_upcomingcourse_list_participation_status_type_column}" />
 								</f:facet>

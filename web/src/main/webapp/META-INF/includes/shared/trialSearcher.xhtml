@@ -189,7 +189,7 @@
 				<p:column
 					sortBy="#{trial.vo.type}"
 					filterBy="#{trial.vo.type.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterTrialTypes}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterTrialTypes}" /></p:selectOneMenu></f:facet>
 					<f:facet name="header">
 						<h:outputText value="#{triallabels.search_trial_result_list_trial_type_column}" />
 					</f:facet>
@@ -198,7 +198,7 @@
 				<p:column
 					sortBy="#{trial.vo.status}"
 					filterBy="#{trial.vo.status.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterTrialStatusTypes}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterTrialStatusTypes}" /></p:selectOneMenu></f:facet>
 					<f:facet name="header">
 						<h:outputText value="#{triallabels.search_trial_result_list_trial_status_type_column}" />
 					</f:facet>
@@ -217,7 +217,7 @@
 				<p:column
 					sortBy="#{trial.vo.dutySelfAllocationLockedUntil}"
 					filterBy="#{trial.vo.dutySelfAllocationLocked}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 					<f:attribute name="visibleDefault" value = "false" />
 					<f:facet name="header">
 						<h:outputText value="#{triallabels.search_trial_result_list_duty_self_allocation_locked_column}" />
@@ -237,7 +237,7 @@
 				<p:column
 					sortBy="#{trial.vo.blockingPeriod}"
 					filterBy="#{trial.vo.exclusiveProbands}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 					<f:attribute name="visibleDefault" value = "#{!trialSearchBean.picker}" />
 					<f:facet name="header">
 						<h:outputText value="#{triallabels.search_trial_result_list_exclusive_probands_column}" />
@@ -300,7 +300,7 @@
 							rendered="#{applicationScopeBean.getListSize(trialSearchBean.getTrialTagValues(trial.vo)) > 0}"
 							value="#{trialSearchBean.getTrialTagValues(trial.vo)}"
 							var="tagValue"
-							layout="list"><p:dataViewListItem>
+							layout="list" emptyMessage=""><p:dataViewListItem>
 							<h:outputText value="#{tagValue.vo.tag.name}:" />
 							<h:panelGroup layout="block" styleClass="ctsms-datalist-description">
 								<h:outputText
@@ -315,7 +315,7 @@
 							rendered="#{applicationScopeBean.getListSize(trialSearchBean.getTeamMembers(trial.vo)) > 0}"
 							value="#{trialSearchBean.getTeamMembers(trial.vo)}"
 							var="teamMember"
-							layout="list"><p:dataViewListItem>
+							layout="list" emptyMessage=""><p:dataViewListItem>
 							<h:outputText value="#{teamMember.vo.role.name}:" />
 							<h:panelGroup layout="block" styleClass="ctsms-datalist-description">
 								<h:outputText
@@ -330,7 +330,7 @@
 							rendered="#{applicationScopeBean.getListSize(trialSearchBean.getTimelineEvents(trial.vo)) > 0}"
 							value="#{trialSearchBean.getTimelineEvents(trial.vo)}"
 							var="timelineEvent"
-							layout="list"><p:dataViewListItem>
+							layout="list" emptyMessage=""><p:dataViewListItem>
 							<h:outputText value="#{timelineEvent.vo.title}:" />
 							<h:panelGroup layout="block" styleClass="ctsms-datalist-description">
 								<h:outputText

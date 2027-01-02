@@ -193,7 +193,7 @@
 				label="#{labels.criterion_date} #{searchBean.criterionsIn[index].position}"
 				pattern="#{sessionScopeBean.inputDatePattern}"
 				yearRange="#{applicationScopeBean.calendarYearRange}"
-				showWeek="true"
+				showWeek="true" weekCalculator="getIsoWeek"
 				monthNavigator="true"
 				locale="#{sessionScopeBean.locale}"
 				rendered="#{searchBean.isDate[index] and searchBean.isCriterionPropertyRendered[index]}"
@@ -215,12 +215,12 @@
 				label="#{labels.criterion_timestamp} #{searchBean.criterionsIn[index].position}"
 				pattern="#{sessionScopeBean.inputDateTimePattern}"
 				yearRange="#{applicationScopeBean.calendarYearRange}"
-				showWeek="true"
+				showWeek="true" weekCalculator="getIsoWeek"
 				monthNavigator="true"
 				locale="#{sessionScopeBean.locale}"
 				rendered="#{searchBean.isTimestamp[index] and searchBean.isCriterionPropertyRendered[index]}"
 				styleClass="ctsms-calendar-datetime"
-				showTime="true"
+				showTime="true" showButtonBar="true"
 				yearNavigator="true">
 				<f:converter converterId="ctsms.DateTime" />
 				<f:attribute name="timeZone" value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
@@ -242,7 +242,7 @@
 					locale="#{sessionScopeBean.locale}"
 					rendered="#{searchBean.isTime[index] and searchBean.isCriterionPropertyRendered[index]}"
 					styleClass="ctsms-timepicker"
-					timeOnly="true" >
+					timeOnly="true" showButtonBar="true" >
 					<p:ajax
 						event="blur"
 						process="@this" />					

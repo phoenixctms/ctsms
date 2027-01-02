@@ -13,7 +13,7 @@
 		<p:column
 			sortBy="#{dutyRosterTurn.vo.calendar}"
 			filterBy="#{dutyRosterTurn.vo.calendar}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{dutyRosterTurnBean.filterCalendars}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{dutyRosterTurnBean.filterCalendars}" /></p:selectOneMenu></f:facet>
 			<f:facet name="header">
 				<h:outputText value="#{stafflabels.dutyrosterturn_list_calendar_column}" />
 			</f:facet>
@@ -22,7 +22,7 @@
 		<p:column
 			sortBy="#{dutyRosterTurn.vo.title}"
 			filterBy="#{dutyRosterTurn.vo.title}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{dutyRosterTurnBean.filterTitles}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{dutyRosterTurnBean.filterTitles}" /></p:selectOneMenu></f:facet>
 			<f:facet name="header">
 				<h:outputText value="#{stafflabels.dutyrosterturn_list_title_column}" />
 			</f:facet>

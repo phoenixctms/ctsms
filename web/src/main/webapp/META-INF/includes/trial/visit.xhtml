@@ -56,7 +56,7 @@
 						<h:outputText value="#{visit.vo.id}" />
 					</p:column>
 					<p:column sortBy="#{visit.vo.type}" filterBy="#{visit.vo.type.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterVisitTypes}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterVisitTypes}" /></p:selectOneMenu></f:facet>
 						<f:facet name="header">
 							<h:outputText value="#{triallabels.visit_visit_list_type_column}" />
 						</f:facet>
@@ -64,7 +64,7 @@
 					</p:column>
 					<p:column sortBy="#{visit.vo.type.travel}"
 						filterBy="#{visit.vo.type.travel}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 						<f:facet name="header">
 							<h:outputText
 								value="#{triallabels.visit_visit_list_type_travel_column}" />

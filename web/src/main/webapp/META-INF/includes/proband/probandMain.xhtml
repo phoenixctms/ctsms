@@ -491,7 +491,7 @@
 											label="#{probandlabels.date_of_birth}"
 											pattern="#{sessionScopeBean.inputDatePattern}"
 											yearRange="#{applicationScopeBean.calendarYearRange}"
-											showWeek="true" monthNavigator="true"
+											showWeek="true" weekCalculator="getIsoWeek" monthNavigator="true"
 											locale="#{sessionScopeBean.locale}"
 											styleClass="ctsms-calendar-date"
 											yearNavigator="true">
@@ -755,7 +755,7 @@
 									id="children_selection" var="proband"
 									styleClass="ctsms-proband-probandpicker-list"
 									value="#{probandBean.childrenMultiPicker.selection}"
-									layout="list"><p:dataViewListItem>
+									layout="list" emptyMessage=""><p:dataViewListItem>
 									<h:panelGroup layout="block" styleClass="ctsms-datalist-description">
 										<h:outputText value="" />
 									</h:panelGroup>

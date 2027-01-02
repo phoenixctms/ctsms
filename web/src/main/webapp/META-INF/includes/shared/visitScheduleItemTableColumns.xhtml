@@ -10,7 +10,7 @@
 <h:body>
 	<ui:composition>
 		<p:column filterBy="#{visitScheduleItem.vo.visit.type.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterVisitTypes}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterVisitTypes}" /></p:selectOneMenu></f:facet>
 			<f:facet name="header">
 				<h:outputText
 					value="#{triallabels.visitschedule_list_visit_type_column}" />

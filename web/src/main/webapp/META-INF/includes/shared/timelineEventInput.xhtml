@@ -129,7 +129,7 @@
 				label="#{triallabels.timeline_event_start}"
 				pattern="#{sessionScopeBean.inputDatePattern}"
 				yearRange="#{applicationScopeBean.calendarYearRange}"
-				showWeek="true" monthNavigator="true" locale="#{sessionScopeBean.locale}"
+				showWeek="true" weekCalculator="getIsoWeek" monthNavigator="true" locale="#{sessionScopeBean.locale}"
 				styleClass="ctsms-calendar-date"
 				yearNavigator="true">
 				<f:converter converterId="ctsms.Date" />
@@ -150,7 +150,7 @@
 				label="#{triallabels.timeline_event_stop}"
 				pattern="#{sessionScopeBean.inputDatePattern}"
 				yearRange="#{applicationScopeBean.calendarYearRange}"
-				showWeek="true" monthNavigator="true" locale="#{sessionScopeBean.locale}"
+				showWeek="true" weekCalculator="getIsoWeek" monthNavigator="true" locale="#{sessionScopeBean.locale}"
 				styleClass="ctsms-calendar-date"
 				yearNavigator="true">
 				<f:converter converterId="ctsms.Date" />

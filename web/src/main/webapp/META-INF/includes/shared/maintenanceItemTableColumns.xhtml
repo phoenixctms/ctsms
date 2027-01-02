@@ -35,7 +35,7 @@
 		<p:column
 			sortBy="#{maintenanceItem.vo.inventory.category}"
 			filterBy="#{maintenanceItem.vo.inventory.category.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterInventoryCategories}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterInventoryCategories}" /></p:selectOneMenu></f:facet>
 			<f:facet name="header">
 				<h:outputText value="#{inventorylabels.inventorymaintenance_list_inventory_category_column}" />
 			</f:facet>
@@ -54,7 +54,7 @@
 		<p:column
 			sortBy="#{maintenanceItem.vo.type}"
 			filterBy="#{maintenanceItem.vo.type.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterMaintenanceTypes}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterMaintenanceTypes}" /></p:selectOneMenu></f:facet>
 			<f:facet name="header">
 				<h:outputText value="#{inventorylabels.inventorymaintenance_list_maintenance_type_column}" />
 			</f:facet>
@@ -71,7 +71,7 @@
 		<p:column
 			sortBy="#{maintenanceItem.vo.recurrencePeriod}"
 			filterBy="#{maintenanceItem.vo.recurrencePeriod}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterVariablePeriods}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterVariablePeriods}" /></p:selectOneMenu></f:facet>
 			<f:facet name="header">
 				<h:outputText value="#{inventorylabels.inventorymaintenance_list_recurrence_period_column}" />
 			</f:facet>

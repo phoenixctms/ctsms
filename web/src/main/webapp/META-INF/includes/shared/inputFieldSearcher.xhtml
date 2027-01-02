@@ -171,7 +171,7 @@
 
 				<p:column sortBy="#{inputField.vo.fieldType}"
 					filterBy="#{inputField.vo.fieldType}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterInputFieldTypes}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterInputFieldTypes}" /></p:selectOneMenu></f:facet>
 					<f:facet name="header">
 						<h:outputText
 							value="#{inputfieldlabels.search_input_field_result_list_field_type_column}" />
@@ -242,7 +242,7 @@
 							rendered="#{applicationScopeBean.getListSize(inputFieldSearchBean.getInquiries(inputField.vo)) > 0}"
 							value="#{applicationScopeBean.mapToList(inputFieldSearchBean.getInquiryTrials(inputField.vo))}"
 							var="trialInquiries"
-							layout="list"><p:dataViewListItem>
+							layout="list" emptyMessage=""><p:dataViewListItem>
 							<h:outputText value="#{trialInquiries.key.vo.name}:" />
 							<h:panelGroup layout="block" styleClass="ctsms-datalist-description">
 								<ul>
@@ -261,7 +261,7 @@
 							rendered="#{applicationScopeBean.getListSize(inputFieldSearchBean.getProbandListEntryTags(inputField.vo)) > 0}"
 							value="#{applicationScopeBean.mapToList(inputFieldSearchBean.getProbandListEntryTagTrials(inputField.vo))}"
 							var="trialListEntryTags"
-							layout="list"><p:dataViewListItem>
+							layout="list" emptyMessage=""><p:dataViewListItem>
 							<h:outputText value="#{trialListEntryTags.key.vo.name}:" />
 							<h:panelGroup layout="block" styleClass="ctsms-datalist-description">
 								<ul>
@@ -281,7 +281,7 @@
 							rendered="#{applicationScopeBean.getListSize(inputFieldSearchBean.getEcrfFields(inputField.vo)) > 0}"
 							value="#{applicationScopeBean.mapToList(inputFieldSearchBean.getEcrfFieldTrials(inputField.vo))}"
 							var="trialEcrfFields"
-							layout="list"><p:dataViewListItem>
+							layout="list" emptyMessage=""><p:dataViewListItem>
 							<h:outputText value="#{trialEcrfFields.key.vo.name}:" />
 							<h:panelGroup layout="block" styleClass="ctsms-datalist-description">
 								<ul>

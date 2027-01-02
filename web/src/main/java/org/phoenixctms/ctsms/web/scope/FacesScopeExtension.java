@@ -14,6 +14,7 @@ import jakarta.enterprise.inject.spi.Bean;
 import jakarta.enterprise.inject.spi.BeforeBeanDiscovery;
 import jakarta.enterprise.inject.spi.Extension;
 import jakarta.faces.context.FacesContext;
+import jakarta.servlet.http.HttpSession;
 
 /**
  * CDI scopes that work like the scopes of the former JSF managed beans: the instance itself is kept in the view, session, application or
@@ -24,6 +25,9 @@ import jakarta.faces.context.FacesContext;
  * {@code sessionScopeBean} and {@code applicationScopeBean} as attributes. The scopes here are not "normal" scopes in the sense of CDI
  * (no proxy), and not passivating. As they are registered here instead of being marked with {@code @Scope}, they do not make a class a
  * bean by themselves, which is why beans.xml says {@code bean-discovery-mode="all"}.
+ * <p>
+ * Requests of a session run in parallel. Beans of the session and the application are created under a lock of their scope, so all
+ * requests get the same instance. An instance becomes visible to the others when it is complete.
  */
 public class FacesScopeExtension implements Extension {
 
@@ -31,10 +35,12 @@ public class FacesScopeExtension implements Extension {
 
 		private final Class<? extends Annotation> scope;
 		private final Function<FacesContext, Map<String, Object>> mapOfScope;
+		private final Function<FacesContext, Object> lockOfScope;
 
-		private MapContext(Class<? extends Annotation> scope, Function<FacesContext, Map<String, Object>> mapOfScope) {
+		private MapContext(Class<? extends Annotation> scope, Function<FacesContext, Map<String, Object>> mapOfScope, Function<FacesContext, Object> lockOfScope) {
 			this.scope = scope;
 			this.mapOfScope = mapOfScope;
+			this.lockOfScope = lockOfScope;
 		}
 
 		@Override
@@ -50,10 +56,21 @@ public class FacesScopeExtension implements Extension {
 		@SuppressWarnings("unchecked")
 		@Override
 		public <T> T get(Contextual<T> contextual, CreationalContext<T> creationalContext) {
+			T instance = (T) getMap().get(((Bean<T>) contextual).getName());
+			if (instance == null && creationalContext != null) {
+				synchronized (lockOfScope.apply(FacesContext.getCurrentInstance())) {
+					instance = getOrCreate(contextual, creationalContext);
+				}
+			}
+			return instance;
+		}
+
+		@SuppressWarnings("unchecked")
+		private <T> T getOrCreate(Contextual<T> contextual, CreationalContext<T> creationalContext) {
 			Map<String, Object> map = getMap();
 			String name = ((Bean<T>) contextual).getName();
 			T instance = (T) map.get(name);
-			if (instance == null && creationalContext != null) {
+			if (instance == null) {
 				instance = contextual.create(creationalContext);
 				map.put(name, instance);
 			}
@@ -85,10 +102,18 @@ public class FacesScopeExtension implements Extension {
 	}
 
 	void addContexts(@Observes AfterBeanDiscovery event) {
-		event.addContext(new MapContext(ViewScoped.class, context -> context.getViewRoot() != null ? context.getViewRoot().getViewMap() : null));
-		event.addContext(new MapContext(SessionScoped.class, context -> context.getExternalContext().getSessionMap()));
-		event.addContext(new MapContext(ApplicationScoped.class, context -> context.getExternalContext().getApplicationMap()));
-		event.addContext(new MapContext(RequestScoped.class, context -> context.getExternalContext().getRequestMap()));
+		// a request has its view and its request map for itself
+		event.addContext(new MapContext(ViewScoped.class, context -> context.getViewRoot() != null ? context.getViewRoot().getViewMap() : null, context -> context));
+		event.addContext(new MapContext(SessionScoped.class, context -> context.getExternalContext().getSessionMap(), FacesScopeExtension::getSessionLock));
+		event.addContext(new MapContext(ApplicationScoped.class, context -> context.getExternalContext().getApplicationMap(), context -> this));
+		event.addContext(new MapContext(RequestScoped.class, context -> context.getExternalContext().getRequestMap(), context -> context));
+	}
+
+	private static Object getSessionLock(FacesContext context) {
+		HttpSession session = (HttpSession) context.getExternalContext().getSession(true);
+		Object lock = session.getAttribute(SessionLockListener.ATTRIBUTE);
+		// Tomcat restores sessions after a restart, those of a version without the listener have no lock
+		return lock != null ? lock : session;
 	}
 
 	void addScopes(@Observes BeforeBeanDiscovery event) {

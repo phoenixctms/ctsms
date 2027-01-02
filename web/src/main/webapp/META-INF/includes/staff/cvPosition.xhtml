@@ -59,7 +59,7 @@
 					</p:column>
 					<p:column sortBy="#{cvPosition.vo.section}"
 						filterBy="#{cvPosition.vo.section.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterCvSections}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterCvSections}" /></p:selectOneMenu></f:facet>
 						<f:facet name="header">
 							<h:outputText
 								value="#{stafflabels.cv_position_cvposition_list_section_name_column}" />
@@ -110,7 +110,7 @@
 					</p:column>
 					<p:column sortBy="#{cvPosition.vo.showCv}"
 						filterBy="#{cvPosition.vo.showCv}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 						<f:facet name="header">
 							<h:outputText
 								value="#{stafflabels.cv_position_cvposition_list_show_cv_column}" />
@@ -187,7 +187,7 @@
 									label="#{stafflabels.cv_position_start}"
 									pattern="#{sessionScopeBean.inputDatePattern}"
 									yearRange="#{applicationScopeBean.calendarYearRange}"
-									showWeek="true" monthNavigator="true"
+									showWeek="true" weekCalculator="getIsoWeek" monthNavigator="true"
 									locale="#{sessionScopeBean.locale}"
 									styleClass="ctsms-calendar-date"
 									yearNavigator="true">
@@ -209,7 +209,7 @@
 									label="#{stafflabels.cv_position_stop}"
 									pattern="#{sessionScopeBean.inputDatePattern}"
 									yearRange="#{applicationScopeBean.calendarYearRange}"
-									showWeek="true" monthNavigator="true"
+									showWeek="true" weekCalculator="getIsoWeek" monthNavigator="true"
 									locale="#{sessionScopeBean.locale}"
 									styleClass="ctsms-calendar-date"
 									yearNavigator="true">
