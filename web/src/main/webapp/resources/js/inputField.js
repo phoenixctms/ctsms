@@ -302,7 +302,7 @@ function initSelectionSetValueRegionsSync(attempt) {
 	var sketch = jQuery(PrimeFaces.escapeClientId(sketchpad.inputId())).parent();
 	var pad = sketch.children(".sketchpad");
 	var height = Math.min(SELECTION_SET_VALUE_REGIONS_JSON_MAX_HEIGHT, Math.max(SELECTION_SET_VALUE_REGIONS_JSON_MIN_HEIGHT, pad.outerHeight()));
-	editor.getScrollerElement().style.height = height + "px";
+	editor.getWrapperElement().style.height = height + "px";
 	editor.refresh();
 	var editorCell = jQuery(editor.getWrapperElement()).closest("td");
 	var labelCell = editorCell.closest("tr").prev("tr").children("td").first();

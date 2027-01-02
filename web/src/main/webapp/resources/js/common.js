@@ -2301,22 +2301,22 @@ function _getL10nPropertiesEditor(index) {
 function _sizeL10nEditor(panel, panelHeight, index) {
 	var editor = _getL10nEditor(index);
 	if (editor && panel.offsetParent !== null) {
-		var scroller = editor.getScrollerElement();
+		var wrapper = editor.getWrapperElement();
 		// the read-only editor with the texts of the .properties files, if the language has some:
 		var properties = _getL10nPropertiesEditor(index);
-		var propertiesScroller = (properties && document.body.contains(properties.getWrapperElement()) ? properties.getScrollerElement() : null);
+		var propertiesWrapper = (properties && document.body.contains(properties.getWrapperElement()) ? properties.getWrapperElement() : null);
 		var grid = panel.querySelector('.ctsms-l10n-codemirror-panelgrid');
 		if (grid) {
 			// the labels and the toolbar keep their height, the editors get the rest (60:40 with the read-only one):
-			var others = grid.offsetHeight - scroller.offsetHeight - (propertiesScroller ? propertiesScroller.offsetHeight : 0);
-			var rest = Math.max(propertiesScroller ? 160 : 80, panelHeight - others);
-			if (propertiesScroller) {
+			var others = grid.offsetHeight - wrapper.offsetHeight - (propertiesWrapper ? propertiesWrapper.offsetHeight : 0);
+			var rest = Math.max(propertiesWrapper ? 160 : 80, panelHeight - others);
+			if (propertiesWrapper) {
 				var editorHeight = Math.floor(rest * 0.6);
-				scroller.style.height = editorHeight + 'px';
-				propertiesScroller.style.height = (rest - editorHeight) + 'px';
+				wrapper.style.height = editorHeight + 'px';
+				propertiesWrapper.style.height = (rest - editorHeight) + 'px';
 				properties.refresh();
 			} else {
-				scroller.style.height = rest + 'px';
+				wrapper.style.height = rest + 'px';
 			}
 		}
 		editor.refresh();
