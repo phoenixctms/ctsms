@@ -167,10 +167,9 @@ window.pagewalk = (function () {
 			return ['next', 'month', 'agendaDay', 'today'].map(function (b) { return [b, all(A.calendarButton(b)).filter(visible)[0]]; }).filter(function (x) { return x[1]; });
 		},
 		event: function () {
-			// where it shows its time: the middle can be covered by another one
-			return all('.fc-event .fc-event-time').filter(visible).filter(function (e) {
-				var r = e.getBoundingClientRect();
-				return e.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+			// one that opens the dialog; the versions have the events in different orders
+			return all('.fc-event').filter(visible).filter(function (e) {
+				return /PW room\s*booking 0|duty 0/.test(e.textContent);
 			}).slice(0, 1).map(function (e) { return ['first', e]; });
 		},
 		// write pass: a button by its label, in the dialog on top if there is one
@@ -228,6 +227,11 @@ window.pagewalk = (function () {
 			}
 			e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
 			var r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+			if (kind === 'event') {
+				// where it starts, others can cover the rest
+				x = r.left + 15;
+				y = r.top + 8;
+			}
 			if (e.tagName === 'TH') {
 				// the title, not the filter below it
 				var range = document.createRange(), w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT, function (n) { return clean(n.data) && n.parentElement.checkVisibility() ? 1 : 2; });
