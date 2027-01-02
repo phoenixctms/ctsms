@@ -59,7 +59,7 @@ Look at the free space of the server before (`df /`): a restore is needed after 
 
     py resttest.py ... --suites auth                                       # prints the run, e.g. 101500; makes the users
     tools/resttest/vm/expire.sh                                            # on both servers: an expired password
-    tools/resttest/vm/settings.sh trusted_ip_ranges=10.99.0.0/16           # on both servers
+    tools/resttest/vm/settings.sh trusted_ip_ranges=127.0.0.1              # on both servers
     py resttest.py ... --suites hosts --run 101500 --label "not trusted" -o work/hosts
 
 ## Downloads in the pages

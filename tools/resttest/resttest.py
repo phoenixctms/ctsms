@@ -57,7 +57,8 @@ def main():
     for s in called:
         s.run, s.label_of_run = o.run or run, o.label
         s.department_password = o.department_password
-        s.login()
+        if o.suites != 'hosts':  # may be refused for all
+            s.login()
     # the operations come from the document of the tested server, for both
     doc = json.load(open(o.doc, encoding='utf-8')) if o.doc else json.loads(servers[1].send('GET', '/swagger.json').body)
 
