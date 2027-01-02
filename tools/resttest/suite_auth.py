@@ -5,7 +5,7 @@ import re
 import threading
 import time
 
-from client import basic, to_in
+from client import basic, q
 from suite_upload import content_type, multipart, part, png, quoted
 
 PASSWORDS = {'plain': 'secret1234', 'umlauts': 'pa\u00dfw\u00f6rter12', 'cyrillic': '\u043f\u0430\u0440\u043e\u043b\u044cab12', 'symbols': 'a:b"c\\d %41+12', 'emoji': 'abcdefg\U0001F60012', 'spaces': ' with spaces 12 '}
@@ -136,8 +136,8 @@ def basic_header(s):
     s.call('auth: two headers, the second is right', 'GET', p, auth=False, headers=two[::-1])
     s.call('auth: right, with a cookie', 'GET', p, auth='Basic ' + right, headers={'Cookie': 'JSESSIONID=0123456789ABCDEF'})
     s.call('auth: wrong, XMLHttpRequest', 'GET', p, auth=basic(name, 'wrong'), headers={'X-Requested-With': 'XMLHttpRequest'})
-    for q in ('username=%s&password=%s' % (name, good), 'jwt=x'):
-        s.get('auth: no header, query ' + q.split('=')[0], p + '?' + q, auth=False)
+    for p2 in ('username=%s&password=%s' % (q(name), good), 'jwt=x'):
+        s.get('auth: no header, query ' + p2.split('=')[0], p + '?' + p2, auth=False)
     for m, path in (('HEAD', p), ('POST', '/tools/login'), ('POST', '/tools/logon'), ('GET', '/file/1'), ('GET', '/trial/1'), ('GET', '/nonsense')):
         s.call('auth: wrong password, %s %s' % (m, path), m, path, auth=basic(name, 'wrong'))
         s.call('auth: no header, %s %s' % (m, path), m, path, auth=False)

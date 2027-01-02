@@ -1,12 +1,14 @@
 """Compares the answers of the two servers and writes the report."""
 import collections
+import datetime
 import difflib
+import email.utils
 import io
 import json
 import re
 import zipfile
 import zlib
-import datetime
+import xml.etree.ElementTree as ElementTree
 
 from client import sha
 
@@ -15,7 +17,29 @@ IGNORED_HEADERS = {'date', 'keep-alive', 'connection'}
 TIMESTAMP = re.compile(r'(?<!\d)(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d)(?::(\d\d))?(?!\d)')
 COMPACT = re.compile(r'(?<!\d)(20\d\d)(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)(?!\d)')
 UUID = re.compile(r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}')
-JWT = re.compile(r'eyJ[\w-]+\.[\w-]+\.[\w-]*')
+JWT = re.compile(r'eyJ[\w-]+\.[\w-]*(?:\.[\w-]*)?')
+HTTP_DATE = re.compile(r'\w{3}, \d\d \w{3} \d{4} \d\d:\d\d:\d\d GMT')
+# ids given out and random values: <id 602123>, compared by Pairs
+TOKEN = re.compile(r'<(id|uuid) ([^<>]+)>')
+
+
+class Pairs:
+    """An id given out on one server stands for one on the other: the first time two of them are at the same place they are a
+    pair, and have to stay one."""
+
+    def __init__(self):
+        self.ab, self.ba = {}, {}
+
+    def same(self, a, b):
+        if not (isinstance(a, str) and isinstance(b, str)):
+            return a == b and type(a) is type(b)
+        if '<' not in a or TOKEN.sub(r'<\1>', a) != TOKEN.sub(r'<\1>', b):
+            return a == b
+        return all(self.ab.setdefault(x, y) == y and self.ba.setdefault(y, x) == x for x, y in zip(TOKEN.findall(a), TOKEN.findall(b)))
+
+    def key(self, k):
+        """a key of the first server as it is on the second"""
+        return TOKEN.sub(lambda m: '<%s %s>' % self.ab.get(m.groups(), m.groups()), k)
 
 
 class Normalizer:
@@ -25,24 +49,28 @@ class Normalizer:
     def __init__(self, server):
         self.server, self.start, self.end = server, server.start - 120, server.end + 120
         self.last_id = server.entities['last_id']
-        self.names = {}
-
-    def name(self, kind, value):
-        return self.names.setdefault((kind, value), '<%s %d>' % (kind, sum(1 for k in self.names if k[0] == kind) + 1))
 
     def timestamp(self, m):
-        t = datetime.datetime(*[int(x or 0) for x in m.groups()], tzinfo=datetime.timezone.utc).timestamp()
-        for quarter in range(-48, 57):  # time zones
-            if self.start <= t - quarter * 900 <= self.end:
-                return '<now%+.2fh>' % (quarter / 4)
-        return m.group(0)
+        d = m if isinstance(m, datetime.datetime) else datetime.datetime(*[int(x or 0) for x in m.groups()])
+        t = d.replace(tzinfo=datetime.timezone.utc).timestamp()
+        for zone in range(-12, 15):
+            # midnight is a date, not a time of the run
+            if self.start <= t - zone * 3600 <= self.end and t % 86400:
+                return '<now%+dh>' % zone
+        return str(m) if d is m else m.group(0)
+
+    def http_date(self, m):
+        return '<now>' if self.start <= email.utils.parsedate_to_datetime(m.group(0)).timestamp() <= self.end else m.group(0)
 
     def text(self, s):
         s = JWT.sub('<jwt>', s)
-        s = UUID.sub(lambda m: self.name('uuid', m.group(0)), s)
+        s = UUID.sub(r'<uuid \g<0>>', s)
+        s = HTTP_DATE.sub(self.http_date, s)
+        # the old and the new time, marked digit by digit
+        s = re.sub(r'modified timestamp: .*?(?=<br>|$)', 'modified timestamp: <now>', s) if '<ins' in s or '<del' in s else s
         s = TIMESTAMP.sub(self.timestamp, s)
         s = COMPACT.sub(lambda m: self.timestamp(m), s)
-        return re.sub(r'(?<![\d.])6\d{5}(?![\d.])', lambda m: self.name('id', int(m.group(0))) if self.is_new(int(m.group(0))) else m.group(0), s)
+        return re.sub(r'(?<![\d.])6\d{5}(?![\d.])', lambda m: '<id %s>' % m.group(0) if self.is_new(int(m.group(0))) else m.group(0), s)
 
     def is_new(self, n):
         return self.last_id < n < self.last_id + 50000
@@ -50,7 +78,10 @@ class Normalizer:
     def data(self, v, key=''):
         if isinstance(v, dict):
             if 'md5' in v and re.search(r'_<now', self.text(str(v.get('fileName')))):
-                v = dict(v, md5='<md5>')  # of a PDF made for the call, with the time in it
+                v = dict(v, md5='<md5>', size='<size>')  # of a PDF made for the call, with the time in it
+            if isinstance(v.get('services'), list):
+                # the index of the API: in the order of class names, its version has the commit in it if built from a git clone
+                v = dict(v, version=None, services={x['root']: dict(x, name='<class>' if 'swagger' in x['root'] else x['name']) for x in v['services']})
             return {self.text(k): self.data(x, k) for k, x in v.items()}
         if isinstance(v, list):
             if len(v) > 1000 and set(map(type, v)) == {int}:
@@ -59,19 +90,20 @@ class Normalizer:
         if isinstance(v, str):
             return self.text(v)
         if isinstance(v, int) and not isinstance(v, bool) and key.lower().endswith(('id', 'ids')) and self.is_new(v):
-            return self.name('id', v)
+            return '<id %d>' % v
         return v
 
 
-def paths(a, b, path=''):
+def paths(a, b, pairs, path=''):
     """the differences of two JSON values: (path, a, b)"""
     if isinstance(a, dict) and isinstance(b, dict):
+        a = {pairs.key(k): v for k, v in a.items()}
         for k in list(a) + [k for k in b if k not in a]:
-            yield from paths(a.get(k, '<missing>'), b.get(k, '<missing>'), '%s.%s' % (path, k))
+            yield from paths(a.get(k, '<missing>'), b.get(k, '<missing>'), pairs, '%s.%s' % (path, k))
     elif isinstance(a, list) and isinstance(b, list) and len(a) == len(b):
         for i, (x, y) in enumerate(zip(a, b)):
-            yield from paths(x, y, '%s[%d]' % (path, i))
-    elif a != b or type(a) is not type(b):
+            yield from paths(x, y, pairs, '%s[%d]' % (path, i))
+    elif not pairs.same(a, b):
         yield path or '(all)', a, b
 
 
@@ -108,6 +140,8 @@ def body(server, answer, normalizer):
             return 'json', normalizer.data(json.loads(text))
         except ValueError:
             pass
+    if (answer.header('Content-Type') or '').startswith('application/vnd.sun.wadl+xml'):
+        return 'wadl', wadl(text)
     if len(text) > 200000:
         return 'text', '%d bytes, sha256 %s' % (len(d), sha(d))
     return 'text', normalizer.text(text)
@@ -126,7 +160,7 @@ def short(v):
     return s if len(s) <= 300 else s[:300] + '...'
 
 
-def compare_call(name, a, b, na, nb, servers):
+def compare_call(name, a, b, na, nb, servers, pairs):
     """[(where, value of the first server, value of the second)]"""
     result = []
     if a.status != b.status:
@@ -137,65 +171,92 @@ def compare_call(name, a, b, na, nb, servers):
     if ka != kb:
         result.append(('body', ka + ' ' + short(va) if ka != 'pdf' else ka, kb + ' ' + short(vb) if kb != 'pdf' else kb))
     elif ka == 'pdf':
-        result += compare_pdf(va, vb, na, nb)
-    elif ka == 'text' and va != vb:
+        result += compare_pdf(va, vb, na, nb, pairs)
+    elif ka == 'text' and not pairs.same(va, vb):
         lines = [x for x in difflib.unified_diff(va.splitlines(), vb.splitlines(), lineterm='', n=0) if x[:1] in '+-' and x[:3] not in ('+++', '---')]
         result.append(('body', short('\n'.join(x[1:] for x in lines if x[0] == '-')), short('\n'.join(x[1:] for x in lines if x[0] == '+'))))
-    else:
-        result += [('body' + p, x, y) for p, x, y in paths(va, vb)]
-    same_body = len(result) == 0
+    elif ka != 'text':
+        result += [('body' + p, x, y) for p, x, y in paths(va, vb, pairs)]
     for k in list(ha) + [k for k in hb if k not in ha]:
         x, y = ha.get(k), hb.get(k)
-        if x == y:
+        if x and y and len(x) == len(y) and all(pairs.same(v, w) for v, w in zip(x, y)):
             continue
-        if k == 'content-length' and x and y and same_body and ka in ('json', 'text', 'pdf', 'zip') and \
-                int(x[0]) == len(a.body) and int(y[0]) == len(b.body):
-            continue  # e.g. another host name or document id within the same content
+        if k == 'content-length' and x and y and ka in ('json', 'text', 'pdf', 'zip', 'wadl') and int(x[0]) == len(a.body) and int(y[0]) == len(b.body):
+            continue  # the length is right, what differs in the body is listed if it has not to differ
         result.append(('header ' + k, '<missing>' if x is None else ' | '.join(x), '<missing>' if y is None else ' | '.join(y)))
     return result
 
 
-def compare_pdf(a, b, na, nb):
+PRINTED = re.compile(r'(\d{1,2})\. (January|February|March|April|May|June|July|August|September|October|November|December) (\d{4}) (\d\d):(\d\d)')
+
+
+def pdf_page(stream, normalizer):
+    """the content of a page with its text readable: fonts are embedded with two bytes for a glyph, 29 less than the character
+    for those of ASCII; and with the time of the run, in the foot of the pages, replaced"""
+    def text(m):
+        t = re.sub(rb'\\(.)', rb'\1', m.group(1), flags=re.S)
+        t = ''.join(chr(t[i] * 256 + t[i + 1] + 29) for i in range(0, len(t) - 1, 2))
+        t = PRINTED.sub(lambda p: normalizer.timestamp(datetime.datetime.strptime(p.group(0), '%d. %B %Y %H:%M')), t)
+        return ('(' + normalizer.text(t) + ') Tj').encode('utf-8')
+    return re.sub(rb'\(((?:\\.|[^\\)])*)\) ?Tj', text, stream, flags=re.S).decode('utf-8', 'replace')
+
+
+def compare_pdf(a, b, na, nb, pairs):
     sa, sb = pdf_streams(a), pdf_streams(b)
     if len(sa) != len(sb):
         return [('pdf', '%d streams' % len(sa), '%d streams' % len(sb))]
-    result = []
+    result, others, printed = [], [], False
     for i, ((da, x), (db, y)) in enumerate(zip(sa, sb)):
-        if x != y:
+        if x == y:
+            continue
+        where = 'pdf stream %d' % i
+        if re.search(rb'\bBT\b', x):
+            x, y = pdf_page(x, na), pdf_page(y, nb)
+            if pairs.same(x, y):
+                printed = True
+                continue
+        else:
             x, y = na.text(x.decode('latin-1')), nb.text(y.decode('latin-1'))
-            if x != y:
-                lines = [l for l in difflib.unified_diff(x.splitlines(), y.splitlines(), lineterm='', n=0) if l[:1] in '+-' and l[:3] not in ('+++', '---')]
-                result.append(('pdf stream %d' % i, short('\n'.join(l[1:] for l in lines if l[0] == '-')), short('\n'.join(l[1:] for l in lines if l[0] == '+'))))
-    return result
+            if pairs.same(x, y):
+                continue
+            others.append((where, short(x), short(y)))
+            continue
+        lines = [l for l in difflib.unified_diff(x.splitlines(), y.splitlines(), lineterm='', n=0) if l[:1] in '+-' and l[:3] not in ('+++', '---')]
+        result.append((where, short('\n'.join(l[1:] for l in lines if l[0] == '-')), short('\n'.join(l[1:] for l in lines if l[0] == '+'))))
+    # another time has other digits, so other glyphs are in the embedded fonts
+    return result + ([] if printed else others)
+
+
+def wadl(text):
+    """the description that Jersey makes: without its version, in an order of its own"""
+    def canonical(e):
+        return [e.tag, sorted((k, v) for k, v in e.attrib.items() if 'generatedBy' not in k), (e.text or '').strip(), sorted((canonical(c) for c in e), key=repr)]
+    return canonical(ElementTree.fromstring(text))
 
 
 def compare(servers, intended):
     """{rule or None: [(call, request, where, a, b)]}"""
     a, b = servers
+    if a is b:
+        return {}  # --only
     na, nb = Normalizer(a), Normalizer(b)
-    found = collections.OrderedDict()
+    found, pairs = collections.OrderedDict(), Pairs()
 
     def add(name, request, where, x, y):
         rule = next((text for text, matches in intended if matches(name, where, x, y)), None)
         found.setdefault(rule, []).append((name, request, where, x, y))
 
-    for s in servers:  # the order of the services is that of their class names, and swagger.json has another class
-        if 'GET /' in s.answers and s.answers['GET /'].ok:
-            x = s.answers['GET /'].json()
-            x['index']['services'] = {v['root']: dict(v, name='<class>' if 'swagger' in v['root'] else v['name']) for v in x['index']['services']}
-            x['index'].pop('version')  # has the commit in it if built from a git clone
-            s.answers['GET /'].body = json.dumps(x).encode()
-    for name in sorted(set(a.answers) | set(b.answers)):
+    for name in list(a.answers) + [n for n in b.answers if n not in a.answers]:
         if 'swagger' in name:
             continue  # its operations are compared as a fact
         x, y = a.answers.get(name), b.answers.get(name)
         if x is None or y is None:
             add(name, (x or y).request, 'call', 'sent' if x else 'not sent', 'sent' if y else 'not sent')
             continue
-        for where, v, w in compare_call(name, x, y, na, nb, servers):
+        for where, v, w in compare_call(name, x, y, na, nb, servers, pairs):
             add(name, x.request, where, v, w)
     for name in sorted(set(a.facts) | set(b.facts)):
         x, y = a.facts.get(name), b.facts.get(name)
-        if na.data(x) != nb.data(y):
+        if list(paths(na.data(x), nb.data(y), pairs)):
             add(name, '', 'fact', x, y)
     return found

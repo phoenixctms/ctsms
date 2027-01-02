@@ -9,6 +9,7 @@ import ssl
 import threading
 import time
 import urllib.parse
+import zlib
 
 TIMEOUT = 300
 HOST = 'resttest.example'
@@ -18,8 +19,18 @@ class Answer:
     def __init__(self, status, headers, body, request):
         self.status = status
         self.headers = headers  # [(name, value)] in the order of the response
-        self.body = body
         self.request = request
+        # large answers are kept compressed: the files of the test repeat themselves, and together they have some hundred MB
+        self.packed = len(body) > 100000
+        self.data = zlib.compress(body, 1) if self.packed else body
+
+    @property
+    def body(self):
+        return zlib.decompress(self.data) if self.packed else self.data
+
+    @body.setter
+    def body(self, body):
+        self.data, self.packed = body, False
 
     def header(self, name):
         return next((v for k, v in self.headers if k.lower() == name.lower()), None)

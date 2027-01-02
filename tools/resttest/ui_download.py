@@ -30,7 +30,7 @@ def main():
     tags = s.peek('/trial/%d/list/probandlistentrytag?s=100' % trial)['rows']
     tag = next((t['id'] for t in tags if t['field']['fieldType']['type'] == 'FILE'), None)
     files = s.peek('/trial/%d/files?s=1000&a=id' % trial)['rows']
-    job = next((j for j in s.peek('/trial/%d/list/job?s=100' % trial)['rows'] if j['hasFile']), None)
+    job = max((j for j in s.peek('/trial/%d/jobs?s=1000' % trial)['rows'] if j['hasFile']), key=lambda j: j['id'], default=None)
 
     def value_file(root, get):
         return '/%s/%d/file' % (root, s.peek(get)['rows'][0]['id'])
@@ -45,14 +45,14 @@ def main():
         'picture of an input field': ('/inputfield/inputField.jsf?inputfieldid=%d&tab=0' % e['field_sketch'], None, '/inputfield/%d/image' % e['field_sketch']),
         'inquiry value': ('/proband/proband.jsf?probandid=%d&tab=%d' % (e['proband3'], tab('proband/proband.xhtml', 'inquiryvalues')), None,
                           value_file('inquiryvalue', '/proband/%d/inquiryvalue/%d' % (e['proband3'], e['inquiry_file']))),
-        'job': ('/trial/trial.jsf?trialid=%d&tab=%d' % (trial, tab('trial/trial.xhtml', 'trialjobs')), job and job['type']['name'], job and '/job/%d/file' % job['id']),
+        'job': ('/trial/trial.jsf?trialid=%d&tab=%d' % (trial, tab('trial/trial.xhtml', 'trialjobs')), job and str(job['id']), job and '/job/%d/file' % job['id']),
     }
     if tag:
         cases['proband list attribute'] = ('/proband/proband.jsf?probandid=%d&tab=%d' % (e['proband3'], tab('proband/proband.xhtml', 'trialparticipations')), 'PW trial',
                                            value_file('probandlistentrytagvalue', '/probandlistentry/%d/tagvalue/%d' % (e['entry3'], tag)))
     for f in files:
         if f['logicalPath'].startswith(('/rest/', '/download')):
-            cases['file ' + f['title']] = ('/trial/trial.jsf?trialid=%d&tab=%d&fileid=%d' % (trial, tab('trial/trial.xhtml', 'trialfiles'), f['id']), f['title'], '/file/%d' % f['id'])
+            cases['file %s %s' % (f['logicalPath'].split('-')[0], f['title'])] = ('/trial/trial.jsf?trialid=%d&tab=%d' % (trial, tab('trial/trial.xhtml', 'trialfiles')), str(f['id']), '/file/%d' % f['id'])
     only = sys.argv[2] if len(sys.argv) > 2 else ''
     folder = tempfile.mkdtemp(prefix='resttest-')
     browser = cdp.Browser()
@@ -68,8 +68,17 @@ def main():
                 continue
             page.navigate(url + path)
             lane.settle()
-            if row and not page.evaluate(LINKS + '.length'):
+            if kind == 'inquiry value':
+                lane.enter('tabView:inquiryvalue_form:inquiriestrial', None)
+            if kind.startswith('file '):
+                # the same call as by a click in the tree of files, whose folders are closed
+                page.evaluate("selectFileByTreeNode(prepareRemoteCommandParameters({fileid:%s}))" % row)
+                lane.settle()
+            elif row and not page.evaluate(LINKS + '.length'):
                 lane.click('row', next((r for r in lane.js('list', 'row') if row in r), row))
+                lane.settle()
+            if kind == 'proband list attribute':
+                lane.click('tab', next((t for t in lane.js('list', 'tab') if t.endswith('probandListEntryTagValues')), 'probandListEntryTagValues'))
                 lane.settle()
             expected = s.send('GET', api) if api else None
             n = page.evaluate(LINKS + '.length')

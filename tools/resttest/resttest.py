@@ -78,7 +78,7 @@ def main():
         s.end = time.time()
     if o.save and not failed:
         with open(o.save, 'wb') as f:
-            pickle.dump({k: getattr(servers[0], k) for k in SAVED}, f)
+            pickle.dump({k: getattr(called[0], k) for k in SAVED}, f)
     found = compare.compare(servers, intended.RULES)
     write(o.out, servers, found, failed)
     bad = len(found.get(None, []))
