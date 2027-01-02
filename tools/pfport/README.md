@@ -25,9 +25,10 @@ when the script runs on the tree before the port and the result is compared with
 - `org.phoenixctms.ctsms.web.scope`, `model.chart` (with `DepartmentChartBean`, `EnrollmentChartBean`), `LazyDataModel`, `LazyScheduleModelBase`,
   `ScheduleEventBase`, `RecentEntityMenuBase`, `ResourceHandlerWrapper`, `DefaultTreeNode`, `IDVOTreeNode`, the schedule dates in `DateUtil`,
   `SessionScopeBean.getTheme()` and `getImage()`, the time range and the group title of `TimelineTrialTimelineEventBean`, the time range of `ProbandEcrfChartsBean`, `DefaultSettings`, `SettingCodes`
+- the `ajaxPrefilter` for uploads in `primefacesOverrides.js`: only the processed components are sent, Tomcat takes 50 parts in a request
 - `GsonMessageBodyHandler.isWriteable()`: leaves the swagger.json to Swagger
 - `inventoryBookingSchedule.xhtml`, `dutyRosterSchedule.xhtml`: no FullCalendar script of our own
-- `resources/js/primefacesOverrides.js` was written again (among others: uploads send the processed components only, Tomcat takes 50 parts in a request), `photoCam.js` and `tagCloud.js` are components of PrimeFaces 17 now; the trial timeline in `trial.js`
+- `resources/js/primefacesOverrides.js` was written again, `photoCam.js` and `tagCloud.js` are components of PrimeFaces 17 now; the trial timeline in `trial.js`
 - an application bean with `eager = true` has to be added to `EagerBeans`, the script says so when it drops the attribute
 - a script that uses widgets in a `load` handler of the window has to wait for `ready()` too, jQuery 4 can run it later: `transposeTabIndexes.xhtml`, `baseTemplate.xhtml`
 - `resources/css/primeicons.css` is a copy of the one in the library with the address of the font as JSF resource, to be copied again with a new version
