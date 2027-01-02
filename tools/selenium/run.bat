@@ -7,6 +7,7 @@ cd /d "%~dp0..\.."
 if "%CTSMS_PROPERTIES%"=="" set CTSMS_PROPERTIES=C:\ctsms\properties
 if "%CTSMS_JAVA%"=="" set CTSMS_JAVA=C:\ctsms\java
 if "%CTSMS_TEST_BASEURL%"=="" set CTSMS_TEST_BASEURL=http://localhost:8080/ctsms-web
+if "%CTSMS_TEST_SIGNUP_DEPARTMENT%"=="" set CTSMS_TEST_SIGNUP_DEPARTMENT=my_department
 
 rem not %2 %3 ..., which are split at the = of an option
 set OPTIONS=
@@ -35,7 +36,7 @@ if errorlevel 1 (
 :run
 set SECRETS=
 if not "%CTSMS_SECRETS%"=="" set SECRETS="-DCTSMS_SECRETS=%CTSMS_SECRETS%"
-call mvn -pl core resources:testResources compiler:testCompile surefire:test --no-transfer-progress -DskipTests=false %TESTS% "-DCTSMS_PROPERTIES=%CTSMS_PROPERTIES%" "-DCTSMS_JAVA=%CTSMS_JAVA%" %SECRETS% "-Dctsms.test.baseurl=%CTSMS_TEST_BASEURL%" -Dctsms.test.windowsize=1560,900 "-Dctsms.test.directory=%CD%\core\target\selenium" "-Dctsms.test.name=%NAME%" %OPTIONS%
+call mvn -pl core resources:testResources compiler:testCompile surefire:test --no-transfer-progress -DskipTests=false %TESTS% "-DCTSMS_PROPERTIES=%CTSMS_PROPERTIES%" "-DCTSMS_JAVA=%CTSMS_JAVA%" %SECRETS% "-Dctsms.test.baseurl=%CTSMS_TEST_BASEURL%" "-Dctsms.test.signupurl=%CTSMS_TEST_SIGNUPURL%" "-Dctsms.test.signupdepartment=%CTSMS_TEST_SIGNUP_DEPARTMENT%" "-Dctsms.test.signupdepartmentpassword=%CTSMS_TEST_SIGNUP_DEPARTMENT_PASSWORD%" -Dctsms.test.windowsize=1560,900 "-Dctsms.test.directory=%CD%\core\target\selenium" "-Dctsms.test.name=%NAME%" %OPTIONS%
 set RESULT=%ERRORLEVEL%
 if not "%NAME%"=="" echo report: %CD%\core\target\selenium\%NAME%.html
 exit /b %RESULT%

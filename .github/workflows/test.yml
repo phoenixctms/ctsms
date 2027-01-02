@@ -247,6 +247,13 @@ jobs:
             sudo apt-get -q -y install "$RUNNER_TEMP/wkhtmltox.deb"
           fi
           wkhtmltopdf --version
+      # the Signup web app behind Apache + mod_fcgid, as on an installed instance: the ePRO test (EproTest) fills in an
+      # inquiry form there
+      - name: Setup Signup
+        timeout-minutes: 20
+        run: |
+          sudo bash /home/runner/work/ctsms/ctsms/.github/workflows/setup_signup.sh
+          bash /home/runner/work/ctsms/ctsms/.github/workflows/setup_signup_site.sh
       # after the last apt install; only when the restore missed (new runner image or package list),
       # dropping .debs of superseded versions first so the cache does not grow from run to run
       - name: Clean apt packages
@@ -262,6 +269,8 @@ jobs:
           key: ${{ steps.apt-cache.outputs.cache-primary-key }}
 #          xvfb-run java -Dwebdriver.chrome.driver=/usr/bin/chromedriver -jar selenium-server-standalone-4.4.0.jar 2>&1 &
 #          sleep 5
+      - name: Wait for Signup
+        run: bash /home/runner/work/ctsms/ctsms/.github/workflows/wait_signup.sh
       - name: Load demo data
         run: |
           /ctsms/dbtool.sh -ldd -f
