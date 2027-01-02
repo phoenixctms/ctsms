@@ -16,6 +16,7 @@ Exit code 0: no difference; 1: differences or failed checks, see `report.md` in 
 | `auth` | users of every state, basic headers, JWTs, every operation without a login, too many password checks |
 | `write` | one entity of every kind: create, change, change with an old version, delete |
 | `error` | wrong bodies, content types, paths, methods, parameters, Accept, CORS |
+| `client` | the bulk-processor on the server: exports that upload files, imports that read one; not with the others, some minutes |
 | `hosts` | trusted hosts, not part of a normal run, see below |
 
 ## What is compared
@@ -42,6 +43,13 @@ The complete data is needed as the calls change it: PDFs write journal entries, 
 be repeated without a restore, except `upload` and `read`.
 
 `--only reference` sends the calls to one server, to try a suite. Two runs against the same server show what differs by itself.
+
+Two builds can also be compared on one server, one after the other, each on restored data:
+
+    py resttest.py https://<server> https://<server> --only reference --doc swagger.json --save work/master.pickle
+    py resttest.py https://<server> https://<server> --answers work/master.pickle -o work/run
+
+`--doc` is the API document of the new build (`/rest/swagger.json`), from which the operations are taken.
 
 ## Trusted hosts
 

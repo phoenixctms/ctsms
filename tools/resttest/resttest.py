@@ -7,6 +7,7 @@ import collections
 import importlib
 import json
 import os
+import pickle
 import re
 import sys
 import threading
@@ -18,6 +19,8 @@ import intended
 from client import Server
 
 SUITES = ['read', 'upload', 'download', 'auth', 'write', 'error']
+# what the comparison needs of a server
+SAVED = ['answers', 'facts', 'start', 'end', 'run']
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -31,6 +34,8 @@ def main():
     p.add_argument('--run', help='for the suite hosts: the run of the suite auth that made the users (printed at its end)')
     p.add_argument('--label', default='default', help='for the suite hosts: name of the settings in the report')
     p.add_argument('--only', help='send the calls to one server only, to try a suite: reference or tested')
+    p.add_argument('--save', help='with --only: keep the answers in this file, for --answers')
+    p.add_argument('--answers', help='the answers of the reference from this file instead of calls to it, e.g. to test two builds on one server')
     p.add_argument('--user', default='walk')
     p.add_argument('--password', default='walk-password')
     p.add_argument('--department-password', default='walk-department')
@@ -42,7 +47,14 @@ def main():
     run = time.strftime('%H%M%S')  # in names that have to be unique, so a run can follow another one
     if o.only:
         servers = [s for s in servers if s.label == o.only] * 2
-    for s in servers[:1] if o.only else servers:
+    called = servers[:1] if o.only else servers
+    if o.answers:
+        called = servers[1:]
+        with open(o.answers, 'rb') as f:
+            saved = pickle.load(f)
+        vars(servers[0]).update(saved)
+        run = saved['run']  # the same names on both
+    for s in called:
         s.run, s.label_of_run = o.run or run, o.label
         s.department_password = o.department_password
         s.login()
@@ -59,10 +71,15 @@ def main():
             failed.append(s.label)
             traceback.print_exc()
 
-    threads = [threading.Thread(target=suites, args=(s,)) for s in (servers[:1] if o.only else servers)]
+    threads = [threading.Thread(target=suites, args=(s,)) for s in called]
     [t.start() for t in threads]
     [t.join() for t in threads]
-    found = compare.compare(servers, time.time(), intended.RULES)
+    for s in called:
+        s.end = time.time()
+    if o.save and not failed:
+        with open(o.save, 'wb') as f:
+            pickle.dump({k: getattr(servers[0], k) for k in SAVED}, f)
+    found = compare.compare(servers, intended.RULES)
     write(o.out, servers, found, failed)
     bad = len(found.get(None, []))
     wrong = failures(servers)[0]

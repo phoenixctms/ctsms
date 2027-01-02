@@ -22,8 +22,8 @@ class Normalizer:
     """What is different on two servers by nature gets a name: the host, points in time within the run, ids given out and
     random values made during the run."""
 
-    def __init__(self, server, end):
-        self.server, self.start, self.end = server, server.start - 120, end + 120
+    def __init__(self, server):
+        self.server, self.start, self.end = server, server.start - 120, server.end + 120
         self.last_id = server.entities['last_id']
         self.names = {}
 
@@ -53,6 +53,8 @@ class Normalizer:
                 v = dict(v, md5='<md5>')  # of a PDF made for the call, with the time in it
             return {self.text(k): self.data(x, k) for k, x in v.items()}
         if isinstance(v, list):
+            if len(v) > 1000 and set(map(type, v)) == {int}:
+                return '%d numbers, sha256 %s' % (len(v), sha(repr(v).encode()))  # a file
             return [self.data(x, key) for x in v]
         if isinstance(v, str):
             return self.text(v)
@@ -167,10 +169,10 @@ def compare_pdf(a, b, na, nb):
     return result
 
 
-def compare(servers, end, intended):
+def compare(servers, intended):
     """{rule or None: [(call, request, where, a, b)]}"""
     a, b = servers
-    na, nb = Normalizer(a, end), Normalizer(b, end)
+    na, nb = Normalizer(a), Normalizer(b)
     found = collections.OrderedDict()
 
     def add(name, request, where, x, y):

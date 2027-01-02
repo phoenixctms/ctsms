@@ -3,8 +3,8 @@
 # Without arguments: the same host name in addresses on both servers (they are in mails, lists and the QR codes of PDFs).
 # With arguments: these settings as well, instead of those of the last call. web: = settings of the web application.
 # off: takes all of them out again.
-# Except for off it also marks the job types with a file as daily ones in the database (a restore takes that back): others are
-# started when they are added, a JVM for each, and the suite upload adds 80. Cron has to be off.
+# Except for off it also marks two job types as daily ones in the database (a restore takes that back), for the suite upload: others
+# are started when they are added, a JVM for each, and the suite adds 80. Cron has to be off.
 set -e
 . "$(dirname "$0")/../../pagewalk/vm/sudo.sh"
 P=/ctsms/properties; CORE=$P/ctsms-settings.properties; WEB=$P/org/phoenixctms/ctsms/web/settings.properties
@@ -18,6 +18,6 @@ if [ "$1" != off ]; then
 	add $CORE "${core[@]}"
 	[ ${#web[@]} = 0 ] || add $WEB "${web[@]}"
 fi
-[ "$1" = off ] || (cd / && sudo -u postgres psql -q -v ON_ERROR_STOP=1 -d ctsms -c "update job_type set daily = true where (input_file or output_file) and not weekly and not monthly")
+[ "$1" = off ] || (cd / && sudo -u postgres psql -q -v ON_ERROR_STOP=1 -d ctsms -c "update job_type set daily = true where name_l10n_key in ('import_ecrfs', 'export_ecrfs')")
 curl -s -o /dev/null -w 'cache cleared: %{http_code}\n' -X POST http://127.0.0.1:8080/rest/tools/clearhibernatecache
 curl -s -o /dev/null -w 'settings read again: %{http_code}\n' -X POST http://127.0.0.1:8080/rest/tools/clearresourcebundlecache

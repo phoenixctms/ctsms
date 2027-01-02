@@ -143,7 +143,7 @@ def forms(s):
         Form('PUT /job/', 'PUT', '/job/', job_update, job_read, text='jobOutput'),
         image('proband', 'proband2'), image('staff', 'staff2', showCv=True),
         value('PUT /ecrffieldvalue/', '/ecrffieldvalue/', '/ecrfstatusentry/%d/ecrffieldvalue/%d?visit_id=%d' % (e['entry5'], e['ecrf0_file'], e['visit0']),
-              {'listEntryId': e['entry5'], 'ecrfFieldId': e['ecrf0_file'], 'visitId': e['visit0'], 'repeatIndex': None, 'index': None, 'reasonForChange': 'rest'}),
+              {'listEntryId': e['entry5'], 'ecrfFieldId': e['ecrf0_file'], 'visitId': e['visit0'], 'repeatIndex': None, 'index': None}),
         value('PUT /inquiryvalue/', '/inquiryvalue/', '/proband/%d/inquiryvalue/%d' % (e['proband3'], e['inquiry_file']), {'probandId': e['proband3'], 'inquiryId': e['inquiry_file']}),
         value('PUT /probandlistentrytagvalue/', '/probandlistentrytagvalue/', '/probandlistentry/%d/tagvalue/%d' % (e['entry3'], s.tag_file), {'listEntryId': e['entry3'], 'tagId': s.tag_file}),
     ]

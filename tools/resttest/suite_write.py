@@ -13,7 +13,7 @@ def run(s, doc):
         rows = rows if isinstance(rows, list) else rows['rows']
         return rows[0] if rows else None
 
-    def entity(kind, source, change, reason=False, **more):
+    def entity(kind, source, change, reason=False, put='', **more):
         """create a copy of source (the answer of a GET) with the fields of more, then change it with the fields of change"""
         def work():
             schema = doc['paths']['/' + kind]['post']['requestBody']['content']['application/json']['schema']['$ref'].split('/')[-1]
@@ -37,10 +37,10 @@ def run(s, doc):
             if change is not None:
                 old = dict(new, id=i, version=out.get('version'))
                 old.update(change)
-                b = s.call('write: PUT ' + kind, 'PUT', '/' + kind, old)
+                b = s.call('write: PUT ' + kind, 'PUT', '/' + kind + put, old)
                 s.fact('write: %s changed' % kind, b.ok)
-                s.call('write: PUT %s, old version' % kind, 'PUT', '/' + kind, old)
-                s.call('write: PUT %s, unknown id' % kind, 'PUT', '/' + kind, dict(old, id=999999999))
+                s.call('write: PUT %s, old version' % kind, 'PUT', '/' + kind + put, old)
+                s.call('write: PUT %s, unknown id' % kind, 'PUT', '/' + kind + put, dict(old, id=999999999))
                 if has_get:
                     s.get('write: GET changed ' + kind, path)
             if reason:
@@ -67,9 +67,9 @@ def run(s, doc):
     entity('massmail', '/massmail/%d' % e['mail0'], {'description': text}, True, name=r)
     entity('inputfield', '/inputfield/%d' % e['field_integer'], {'comment': text}, True, name=r)
     entity('inputfieldselectionsetvalue', '/inputfieldselectionsetvalue/%d' % e['value_autocomplete_A'], {'name': text}, True, fieldId=e['field_autocomplete'], name=r, value='v' + s.run, preset=False)
-    entity('inputfieldunit', '/inputfieldunit/%d' % e['unit1'], None, True, unit='u' + s.run, value='u' + s.run)
+    entity('inputfieldunit', '/inputfieldunit/%d' % e['unit1'], None, True, name='u' + s.run, value='u' + s.run)
     entity('ecrf', '/ecrf/%d' % e['ecrf1'], {'title': text}, True, name=r)
-    entity('ecrffield', '/ecrffield/%d' % e['ecrf1_integer'], {'comment': text}, True, position=900, ref='r' + s.run, jsVariableName='r' + s.run, jsValueExpression=None, jsOutputExpression=None)
+    entity('ecrffield', '/ecrffield/%d' % e['ecrf1_integer'], {'comment': text}, True, ecrfId=e['ecrf5'], position=900, ref='r' + s.run, jsVariableName='r' + s.run, jsValueExpression=None, jsOutputExpression=None)
     entity('inquiry', '/inquiry/%d' % e['inquiry_integer'], {'comment': text}, True, position=900, ref='r' + s.run, jsVariableName='r' + s.run, jsValueExpression=None, jsOutputExpression=None)
     entity('visit', '/visit/%d' % e['visit0'], {'description': text}, title=r, token='v' + s.run)
     entity('probandgroup', '/probandgroup/%d' % e['group0'], {'description': text}, title=r, token='g' + s.run)
@@ -81,28 +81,30 @@ def run(s, doc):
     entity('staffaddress', listed(st + '/list/staffaddress'), {'cityName': text}, cv=False, afnus=False)
     entity('staffcontactdetailvalue', listed(st + '/list/staffcontactdetailvalue'), {'comment': text}, notify=False)
     entity('bankaccount', '/bankaccount/%d' % e['bank00'], {'bankName': text}, active=False)
-    entity('journal', listed(t + '/journal'), {'comment': text}, title=r, comment='new', categoryId=s.peek('/selectionset/journalcategories?module=TRIAL_JOURNAL&categoryId=')[0]['id'])
+    # GET /selectionset/journalcategories cannot be used, it does not know how to read its parameter module: an entry made by hand
+    journal_category = next(x['category']['id'] for x in s.peek(t + '/journal?s=500&a=id')['rows'] if x.get('category'))
+    entity('journal', listed(t + '/journal'), {'comment': text}, title=r, comment='new', categoryId=journal_category)
     entity('link', listed(t + '/links'), {'title': text}, title=r)
-    entity('probandlistentry', '/probandlistentry/%d' % e['entry0'], {'rating': 2}, probandId=e['proband7'], position=900, groupId=None)
+    entity('probandlistentry', '/probandlistentry/%d' % e['entry0'], {'rating': 2}, put='?randomize=false', probandId=e['proband7'], position=900, groupId=None)
     entity('moneytransfer', listed(p + '/list/moneytransfer'), {'comment': text})
-    entity('signupinstance', lambda: {'settings': '{}'}, {'name': r + ' 2'}, name=r)
+    entity('signupinstance', lambda: {'settings': '{}'}, {'name': 'rest2-' + s.run}, name='rest-' + s.run)
     entity('massmailrecipient', listed('/massmail/%d/list/massmailrecipient' % e['mail0']), None, massMailId=e['mail1'])
 
     def search():
         v = s.peek('/search/%d' % e['criteria_trial'])
-        criteria = to_in(v, schemas['CriteriaInVO']['properties'], drop=('id', 'version'))
+        criteria = to_in(v, schemas['CriterionInVOWrapper']['properties'], drop=('id', 'version', 'criterions'))
         criteria.update(label=r, loadByDefault=False)
         criterions = [to_in(c, schemas['CriterionInVO']['properties'], drop=('id', 'version')) for c in v['criterions']]
-        body = {'criteria': criteria, 'criterions': criterions}
+        body = dict(criteria, criterions=criterions)
         for module in ('trial', 'proband', 'inventory', 'staff', 'course', 'user', 'inputfield', 'department'):
             own = s.peek('/search/%d' % e['criteria_' + module])
             cs = [to_in(c, schemas['CriterionInVO']['properties'], drop=('id', 'version')) for c in own['criterions']]
-            s.call('write: search %s' % module, 'POST', '/search/%s/search?s=5' % module, {'criterions': cs})
+            s.call('write: search %s' % module, 'POST', '/search/%s/search?s=5' % module, {'module': own['module'], 'criterions': cs})
         a = s.call('write: POST search', 'POST', '/search', body)
         s.fact('write: search created', a.ok)
         if a.ok:
             i = a.json()['id']
-            body = {'criteria': dict(criteria, id=i, version=a.json()['version'], label=r + ' 2'), 'criterions': criterions}
+            body = dict(body, id=i, version=a.json()['version'], label=r + ' 2')
             s.call('write: PUT search', 'PUT', '/search', body)
             s.call('write: DELETE search', 'DELETE', '/search/%d?force=true' % i)
     jobs.append(search)
