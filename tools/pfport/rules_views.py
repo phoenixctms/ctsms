@@ -96,6 +96,7 @@ def change_tags(text, report, rule, name, change, new_name=None):
 def calendar(tag):
     if 'DateTimePattern' in (tag.get('pattern') or ''):
         tag.add('showTime', 'true')
+        tag.add('showButtonBar', 'true')
     if tag.get('navigator') == '"true"':
         tag.replace('navigator', 'monthNavigator')
         tag.add('yearNavigator', 'true')
@@ -107,6 +108,7 @@ def time_picker(tag):
     tag.replace('timeSeparator', 'pattern', '"HH%smm"' % separator)
     tag.drop('mode', 'showCloseButton', 'showNowButton')
     tag.add('timeOnly', 'true')
+    tag.add('showButtonBar', 'true')
 
 
 def confirm_dialog(tag):

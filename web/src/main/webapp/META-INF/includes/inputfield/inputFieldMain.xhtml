@@ -822,7 +822,7 @@
 									monthNavigator="true"
 									locale="#{sessionScopeBean.locale}"
 									styleClass="ctsms-calendar-datetime"
-									showTime="true"
+									showTime="true" showButtonBar="true"
 									yearNavigator="true" >
 									<f:converter converterId="ctsms.DateTime" />
 									<f:attribute name="timeZone" value="#{inputFieldBean.in.userTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
@@ -855,7 +855,7 @@
 									monthNavigator="true"
 									locale="#{sessionScopeBean.locale}"
 									styleClass="ctsms-calendar-datetime"
-									showTime="true"
+									showTime="true" showButtonBar="true"
 									yearNavigator="true" >
 									<f:converter converterId="ctsms.DateTime" />
 									<f:attribute name="timeZone" value="#{inputFieldBean.in.userTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
@@ -888,7 +888,7 @@
 									monthNavigator="true"
 									locale="#{sessionScopeBean.locale}"
 									styleClass="ctsms-calendar-datetime"
-									showTime="true"
+									showTime="true" showButtonBar="true"
 									yearNavigator="true" >
 									<f:converter converterId="ctsms.DateTime" />
 									<f:attribute name="timeZone" value="#{inputFieldBean.in.userTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
@@ -946,7 +946,7 @@
 									stepMinute="#{applicationScopeBean.timePickerIntervalMinutes}"
 									locale="#{sessionScopeBean.locale}"
 									styleClass="ctsms-timepicker"
-									timeOnly="true" />
+									timeOnly="true" showButtonBar="true" />
 								<p:tooltip
 									rendered="#{enableTooltips}"
 									for="minTime">
@@ -972,7 +972,7 @@
 									stepMinute="#{applicationScopeBean.timePickerIntervalMinutes}"
 									locale="#{sessionScopeBean.locale}"
 									styleClass="ctsms-timepicker"
-									timeOnly="true" />
+									timeOnly="true" showButtonBar="true" />
 								<p:tooltip
 									rendered="#{enableTooltips}"
 									for="maxTime">
@@ -998,7 +998,7 @@
 									stepMinute="#{applicationScopeBean.timePickerIntervalMinutes}"
 									locale="#{sessionScopeBean.locale}"
 									styleClass="ctsms-timepicker"
-									timeOnly="true" />
+									timeOnly="true" showButtonBar="true" />
 								<p:tooltip
 									rendered="#{enableTooltips}"
 									for="timePreset">

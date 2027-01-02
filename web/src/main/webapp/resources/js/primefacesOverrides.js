@@ -173,6 +173,22 @@ function ctsmsScheduleExtender(widget, weekOnClick, dateOnClick, monthOnClick) {
 		}
 	});
 
+	// the calendar weeks are those of ISO 8601 in all languages, not those of the language
+	function getIsoWeek(day) {
+		var thursday = new Date(Date.UTC(day.year, day.month, day.day));
+		thursday.setUTCDate(thursday.getUTCDate() + 4 - (thursday.getUTCDay() || 7));
+		return Math.floor((thursday.getTime() - Date.UTC(thursday.getUTCFullYear(), 0, 1)) / 604800000) + 1;
+	}
+
+	var initDatePicker = component.DatePicker.prototype.init;
+
+	extend('DatePicker', {
+		init : function(cfg) {
+			cfg.weekCalculator = getIsoWeek;
+			initDatePicker.call(this, cfg);
+		}
+	});
+
 	// The limits apply to the buttons and keys only. A typed or stored value out of range stays as it is, the validation reports it
 	// (the widget would change it without a word).
 	var parseSpinnerValue = component.Spinner.prototype.parseValue;
