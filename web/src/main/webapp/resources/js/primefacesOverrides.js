@@ -28,7 +28,18 @@ PrimeFaces.components = new Proxy(PrimeFaces.components, {
 		return processed.find(':input').add(processed.filter(':input')).filter(':disabled');
 	}
 
+	// the request for the content of a tab sends the state of the tab view only, not all fields of the tab that is left (up to some
+	// hundred in an eCRF form, the widget does the same for a tab that is loaded already)
+	function isTabContentRequest(cfg) {
+		return (cfg.params || []).some(function(param) {
+			return param.name == cfg.source + '_contentLoad';
+		});
+	}
+
 	PrimeFaces.ajax.Request.send = function(cfg) {
+		if (isTabContentRequest(cfg)) {
+			cfg.partialSubmitFilter = PrimeFaces.escapeClientId(cfg.source + '_active');
+		}
 		var fields = getDisabledFields(cfg);
 		var previous = sending;
 		sending = cfg;
