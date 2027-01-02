@@ -52,8 +52,8 @@ def run(s, doc):
         s.fact('client: %s has the value to change' % source, content.count(b'"text 0"') > 0)
         job(target, content.replace(b'"text 0"', '"imported \u00dc"'.encode('utf-8')), name, mime)
 
-    s.get('client: inquiry values after the import', '/proband/%d/inquiryvalues/%d?active_signup=&s=500' % (s.entities['proband0'], trial))
-    s.get('client: eCRF values after the import', '/ecrfstatusentry/%d/%d/ecrffieldvalues?visit_id=%d&s=500' % (s.entities['entry0'], s.entities['ecrf0'], s.entities['visit0']))
+    s.get('client: inquiry values after the import', '/proband/%d/inquiryvalues/%d?sort=true&load_all_js_values=false&s=500' % (s.entities['proband0'], trial))
+    s.get('client: eCRF values after the import', '/ecrfstatusentry/%d/%d/ecrffieldvalues?visit_id=%d&load_all_js_values=false&s=500' % (s.entities['entry0'], s.entities['ecrf0'], s.entities['visit0']))
 
 
 def lines(output):
