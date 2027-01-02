@@ -21,9 +21,9 @@ import org.phoenixctms.ctsms.vo.StaffAddressOutVO;
 import org.phoenixctms.ctsms.web.model.staff.StaffAddressBean;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 
-import io.swagger.annotations.Api;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
-@Api(value = "staff")
+@Tag(name = "staff")
 @Path("/staffaddress")
 public final class StaffAddressResource {
 

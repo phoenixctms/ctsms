@@ -19,13 +19,14 @@ any time: on a converted tree it changes nothing, and code that comes from `mast
 A merge from `master` that touches one of these needs a look, the script does not convert them. The list is what is left
 when the script runs on the tree before the port and the result is compared with this one:
 
-- `pom.xml`, `web/pom.xml`, `swagger/pom.xml` (the converted jar of swagger 1.6), `.github/workflows/`
+- `pom.xml`, `web/pom.xml`, `.github/workflows/`
 - `WEB-INF/web.xml`, `faces-config.xml`, `beans.xml`, `ctsms-taglib.xml`, `META-INF/templates/*.xhtml`
 - own components in `org.phoenixctms.ctsms.web.component`: `datatable`, `datagrid`, `schedule`, `photocam`, `captcha`, `tagcloud`, `sketchpad`
 - `org.phoenixctms.ctsms.web.scope`, `model.chart` (with `DepartmentChartBean`, `EnrollmentChartBean`), `LazyDataModel`, `LazyScheduleModelBase`,
   `ScheduleEventBase`, `RecentEntityMenuBase`, `ResourceHandlerWrapper`, `DefaultTreeNode`, `IDVOTreeNode`, the schedule dates in `DateUtil`,
   `SessionScopeBean.getTheme()` and `getImage()`, the time range and the group title of `TimelineTrialTimelineEventBean`, the time range of `ProbandEcrfChartsBean`, `DefaultSettings`, `SettingCodes`
-- `GsonMessageBodyHandler.isWriteable()`: leaves the swagger.json to Swagger
+- `RestApiDocument`, `RestApiReader`, `ByteArrayConverter`, `RestApiDocumentResource` and `jersey.Application`: the swagger.json with Swagger 2, instead of `RestApiConfig` and `SwaggerSecurity`.
+  The script converts `@Api` and a hidden `@ApiOperation`, other annotations of Swagger 1.6 (`@ApiResponse` in `SearchResource`) are changed by hand
 - `inventoryBookingSchedule.xhtml`, `dutyRosterSchedule.xhtml`: no FullCalendar script of our own
 - `resources/js/primefacesOverrides.js` was written again, `photoCam.js` and `tagCloud.js` are components of PrimeFaces 17 now; the trial timeline in `trial.js`
 - an application bean with `eager = true` has to be added to `EagerBeans`, the script says so when it drops the attribute

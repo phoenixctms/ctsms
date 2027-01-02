@@ -17,7 +17,8 @@
 		<jersey.version>3.1.12</jersey.version>
 		<primefaces.version>17.0.0-M3</primefaces.version>
 		<langchain4j.version>1.22.0</langchain4j.version>
-		<jackson.version>2.22.1</jackson.version>
+		<swagger.version>2.2.56</swagger.version>
+		<jackson.version>2.22.4</jackson.version>
 		<sonar.projectKey>phoenixctms_ctsms_web</sonar.projectKey>
 	</properties>
 	<dependencyManagement>
@@ -113,11 +114,18 @@
 			<artifactId>jersey-media-multipart</artifactId>
 			<version>${jersey.version}</version>
 		</dependency>
-		<!-- Swagger 1.6 on jakarta -->
+		<!-- writes the swagger.json of the REST API (OpenAPI 3) -->
 		<dependency>
-			<groupId>${project.groupId}</groupId>
-			<artifactId>ctsms-swagger</artifactId>
-			<version>${project.version}</version>
+			<groupId>io.swagger.core.v3</groupId>
+			<artifactId>swagger-jaxrs2-jakarta</artifactId>
+			<version>${swagger.version}</version>
+			<exclusions>
+				<!-- Jersey would take it for our JSON, which GsonMessageBodyHandler reads and writes -->
+				<exclusion>
+					<groupId>com.fasterxml.jackson.jakarta.rs</groupId>
+					<artifactId>jackson-jakarta-rs-json-provider</artifactId>
+				</exclusion>
+			</exclusions>
 		</dependency>
 		<dependency>
 			<groupId>org.primefaces</groupId>

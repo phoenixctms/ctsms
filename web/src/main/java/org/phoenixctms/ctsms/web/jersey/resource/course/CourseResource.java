@@ -44,10 +44,10 @@ import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 
-@Api(value = "course")
+@Tag(name = "course")
 @Path("/course")
 public final class CourseResource extends ServiceResourceBase {
 
@@ -235,7 +235,7 @@ public final class CourseResource extends ServiceResourceBase {
 	@GET
 	@Produces({ MediaType.APPLICATION_JSON })
 	@Path("list")
-	@ApiOperation(value = "list", hidden = true)
+	@Operation(hidden = true)
 	public CourseListIndex listIndex() throws Exception {
 		return LIST_INDEX;
 	}

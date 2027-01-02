@@ -1,6 +1,6 @@
 package org.phoenixctms.ctsms.web.jersey.resource.proband;
 
-import io.swagger.annotations.Api;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
@@ -25,7 +25,7 @@ import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 
-@Api(value = "proband")
+@Tag(name = "proband")
 @Path("/moneytransfer")
 public final class MoneyTransferResource {
 
