@@ -1190,7 +1190,8 @@ public class SeleniumTestBase implements OutputLogger, ITestListener {
 	}
 
 	protected boolean clickDatagridNextPage(String datagridId) {
-		WebElement btn = getChromeDriver().findElement(By.xpath("//table[@id='" + datagridId + "']//button[contains(@class,'p-paginator-next')]"));
+		// shared/paginator.xhtml
+		WebElement btn = getChromeDriver().findElement(By.xpath("//table[@id='" + datagridId + "']//button[span[contains(@class,'pi-angle-right')]]"));
 		if (btn != null && !getDisabled(btn)) {
 			info("loading next page of data grid: " + datagridId);
 			btn.click();
