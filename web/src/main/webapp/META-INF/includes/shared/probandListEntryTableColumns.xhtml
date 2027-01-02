@@ -15,7 +15,7 @@
 			rendered="#{person and lazyModel}"
 			sortBy="#{probandListEntry.vo.lastStatus.status}"
 			filterBy="#{probandListEntry.vo.lastStatus.status.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterPersonProbandListStatusTypes}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterPersonProbandListStatusTypes}" /></p:selectOneMenu></f:facet>
 			<f:facet name="header">
 				<h:outputText value="#{triallabels.probandlistentry_list_last_status_column}" />
 			</f:facet>
@@ -25,7 +25,7 @@
 			rendered="#{!person and lazyModel}"
 			sortBy="#{probandListEntry.vo.lastStatus.status}"
 			filterBy="#{probandListEntry.vo.lastStatus.status.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterAnimalProbandListStatusTypes}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterAnimalProbandListStatusTypes}" /></p:selectOneMenu></f:facet>
 			<f:facet name="header">
 				<h:outputText value="#{triallabels.probandlistentry_list_last_status_column}" />
 			</f:facet>
@@ -35,7 +35,7 @@
 			rendered="#{person and !lazyModel}"
 			sortBy="#{probandListEntry.vo.lastStatus.status.id}"
 			filterBy="#{probandListEntry.vo.lastStatus.status.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterPersonProbandListStatusTypes}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterPersonProbandListStatusTypes}" /></p:selectOneMenu></f:facet>
 			<f:facet name="header">
 				<h:outputText value="#{triallabels.probandlistentry_list_last_status_column}" />
 			</f:facet>
@@ -45,7 +45,7 @@
 			rendered="#{!person and !lazyModel}"
 			sortBy="#{probandListEntry.vo.lastStatus.status.id}"
 			filterBy="#{probandListEntry.vo.lastStatus.status.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterAnimalProbandListStatusTypes}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterAnimalProbandListStatusTypes}" /></p:selectOneMenu></f:facet>
 			<f:facet name="header">
 				<h:outputText value="#{triallabels.probandlistentry_list_last_status_column}" />
 			</f:facet>
@@ -328,7 +328,7 @@
 			<p:dataView
 				value="#{probandListEntryModel.getProbandListEntryTagInputFieldAValues(probandListEntry.vo)}"
 				var="tagValue"
-				layout="list"><p:dataViewListItem>
+				layout="list" emptyMessage=""><p:dataViewListItem>
 				<h:outputText value="#{probandListEntryModel.getProbandListEntryTagValueLabel(tagValue)}" />
 				<h:panelGroup layout="block" styleClass="ctsms-datalist-description">
 					<h:panelGroup
@@ -381,7 +381,7 @@
 			<p:dataView
 				value="#{probandListEntryModel.getProbandListEntryTagInputFieldBValues(probandListEntry.vo)}"
 				var="tagValue"
-				layout="list"><p:dataViewListItem>
+				layout="list" emptyMessage=""><p:dataViewListItem>
 				<h:outputText value="#{probandListEntryModel.getProbandListEntryTagValueLabel(tagValue)}" />
 				<h:panelGroup layout="block" styleClass="ctsms-datalist-description">
 					<h:panelGroup
@@ -434,7 +434,7 @@
 			<p:dataView
 				value="#{probandListEntryModel.getProbandListEntryTagInputFieldCValues(probandListEntry.vo)}"
 				var="tagValue"
-				layout="list"><p:dataViewListItem>
+				layout="list" emptyMessage=""><p:dataViewListItem>
 				<h:outputText value="#{probandListEntryModel.getProbandListEntryTagValueLabel(tagValue)}" />
 				<h:panelGroup layout="block" styleClass="ctsms-datalist-description">
 					<h:panelGroup
@@ -486,7 +486,7 @@
 			<p:dataView
 				value="#{allTrials ? probandListEntryModel.getAllTrialsInquiryInputFieldValues(probandListEntry.vo) : probandListEntryModel.getInquiryInputFieldValues(probandListEntry.vo)}"
 				var="inquiryValue"
-				layout="list"><p:dataViewListItem>
+				layout="list" emptyMessage=""><p:dataViewListItem>
 				<h:outputText value="#{applicationScopeBean.clipStringMid(probandListEntryModel.getAllTrialsInquiryValueLabel(inquiryValue,allTrials),64)}" />
 				<h:panelGroup layout="block" styleClass="ctsms-datalist-description">
 					<h:panelGroup

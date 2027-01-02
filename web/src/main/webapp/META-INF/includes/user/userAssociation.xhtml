@@ -73,7 +73,7 @@
 								</p:column>
 								<p:column sortBy="#{journalEntry.vo.systemMessage}"
 									filterBy="#{journalEntry.vo.systemMessage}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterBooleans}" /></p:selectOneMenu></f:facet>
 									<f:facet name="header">
 										<h:outputText
 											value="#{userlabels.user_activity_useractivity_list_system_message_column}" />
@@ -112,7 +112,7 @@
 									</h:outputText>
 								</p:column>
 								<p:column filterBy="#{journalEntry.vo.systemMessageModule}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{userActivityBean.filterJournalModules}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{userActivityBean.filterJournalModules}" /></p:selectOneMenu></f:facet>
 									<f:facet name="header">
 										<h:outputText
 											value="#{userlabels.user_activity_useractivity_list_system_message_entity_name_column}" />
@@ -128,7 +128,7 @@
 								</p:column>
 								<p:column sortBy="#{journalEntry.vo.category}"
 									filterBy="#{journalEntry.vo.category.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{userActivityBean.filterCategories}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{userActivityBean.filterCategories}" /></p:selectOneMenu></f:facet>
 									<f:facet name="header">
 										<h:outputText
 											value="#{userlabels.user_activity_useractivity_list_category_column}" />
@@ -142,7 +142,7 @@
 									</ui:include>
 								</p:column>
 								<p:column filterBy="#{journalEntry.vo.category.module}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{userActivityBean.filterJournalModules}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{userActivityBean.filterJournalModules}" /></p:selectOneMenu></f:facet>
 									<f:facet name="header">
 										<h:outputText
 											value="#{userlabels.user_activity_useractivity_list_user_message_entity_name_column}" />
@@ -157,7 +157,7 @@
 									</ui:include>
 								</p:column>
 								<p:column filterBy="#{journalEntry.vo.criteria.module}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{userActivityBean.filterDbModules}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{userActivityBean.filterDbModules}" /></p:selectOneMenu></f:facet>
 									<f:facet name="header">
 										<h:outputText
 											value="#{userlabels.user_activity_useractivity_list_criteria_name_column}" />

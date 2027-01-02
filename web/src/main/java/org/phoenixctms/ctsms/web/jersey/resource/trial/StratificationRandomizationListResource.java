@@ -1,6 +1,6 @@
 package org.phoenixctms.ctsms.web.jersey.resource.trial;
 
-import io.swagger.annotations.Api;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
@@ -25,7 +25,7 @@ import org.phoenixctms.ctsms.web.util.WebUtil;
  * Stratification randomization lists like the trial's randomization tab: the list text and the stratum's selection set value ids,
  * without randomization list codes (the code import job sets those).
  */
-@Api(value = "trial")
+@Tag(name = "trial")
 @Path("/stratificationrandomizationlist")
 public class StratificationRandomizationListResource {
 

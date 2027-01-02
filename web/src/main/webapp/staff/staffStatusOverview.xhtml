@@ -132,7 +132,7 @@
 						<p:column
 							sortBy="#{statusEntry.vo.staff.category}"
 							filterBy="#{statusEntry.vo.staff.category.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterStaffCategories}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterStaffCategories}" /></p:selectOneMenu></f:facet>
 							<f:facet name="header">
 								<h:outputText value="#{stafflabels.staff_status_overview_staffstatus_list_staff_category_column}" />
 							</f:facet>
@@ -151,7 +151,7 @@
 						<p:column
 							sortBy="#{statusEntry.vo.type}"
 							filterBy="#{statusEntry.vo.type.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterStaffStatusTypes}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterStaffStatusTypes}" /></p:selectOneMenu></f:facet>
 							<f:facet name="header">
 								<h:outputText value="#{stafflabels.staff_status_overview_staffstatus_list_status_type_column}" />
 							</f:facet>

@@ -40,10 +40,10 @@ import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 
-@Api(value = "massmail")
+@Tag(name = "massmail")
 @Path("/massmail")
 public final class MassMailResource extends ServiceResourceBase {
 
@@ -178,7 +178,7 @@ public final class MassMailResource extends ServiceResourceBase {
 	@GET
 	@Produces({ MediaType.APPLICATION_JSON })
 	@Path("list")
-	@ApiOperation(value = "list", hidden = true)
+	@Operation(hidden = true)
 	public MassMailListIndex listIndex() throws Exception {
 		return LIST_INDEX;
 	}

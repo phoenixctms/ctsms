@@ -155,7 +155,7 @@
 						<p:column
 							filterBy="#{probandListEntry.vo.proband.personParticulars.gender}"
 							rendered="#{probandListEntryBean.trial.type.person}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterSexes}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterSexes}" /></p:selectOneMenu></f:facet>
 							<f:attribute name="visibleDefault" value="false" />
 							<f:facet name="header">
 								<h:outputText
@@ -167,7 +167,7 @@
 						<p:column
 							filterBy="#{probandListEntry.vo.proband.animalParticulars.gender}"
 							rendered="#{!probandListEntryBean.trial.type.person}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterSexes}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterSexes}" /></p:selectOneMenu></f:facet>
 							<f:attribute name="visibleDefault" value="false" />
 							<f:facet name="header">
 								<h:outputText
@@ -355,7 +355,7 @@
 									rendered="#{applicationScopeBean.getListSize(probandListEntryBean.getProbandContactDetailValues(probandListEntry.vo.proband)) > 0}"
 									value="#{probandListEntryBean.getProbandContactDetailValues(probandListEntry.vo.proband)}"
 									var="contactDetailValue"
-									layout="list"><p:dataViewListItem>
+									layout="list" emptyMessage=""><p:dataViewListItem>
 									<h:outputText value="#{contactDetailValue.vo.type.name}:" />
 									<h:panelGroup layout="block" styleClass="ctsms-datalist-description">
 										<ui:include src="../shared/contactDetailValue.xhtml">
@@ -375,7 +375,7 @@
 									rendered="#{applicationScopeBean.getListSize(probandListEntryBean.getProbandAddresses(probandListEntry.vo.proband)) > 0}"
 									value="#{probandListEntryBean.getProbandAddresses(probandListEntry.vo.proband)}"
 									var="address"
-									layout="list"><p:dataViewListItem>
+									layout="list" emptyMessage=""><p:dataViewListItem>
 									<h:outputText value="#{address.vo.type.name}:" />
 									<h:panelGroup layout="block" styleClass="ctsms-datalist-description">
 										<h:outputText
@@ -390,7 +390,7 @@
 									rendered="#{applicationScopeBean.getListSize(probandListEntryBean.getProbandStatus(probandListEntry.vo.proband)) > 0}"
 									value="#{probandListEntryBean.getProbandStatus(probandListEntry.vo.proband)}"
 									var="statusEntry"
-									layout="list"><p:dataViewListItem>
+									layout="list" emptyMessage=""><p:dataViewListItem>
 									<h:outputText value="#{statusEntry.vo.type.name}:" />
 									<h:panelGroup layout="block" styleClass="ctsms-datalist-description">
 										<h:outputText
@@ -405,7 +405,7 @@
 									rendered="#{applicationScopeBean.getListSize(probandListEntryBean.getProbandListStatus(probandListEntry.vo.proband)) > 0}"
 									value="#{probandListEntryBean.getProbandListStatus(probandListEntry.vo.proband)}"
 									var="statusEntry"
-									layout="list"><p:dataViewListItem>
+									layout="list" emptyMessage=""><p:dataViewListItem>
 									<h:outputText value="#{statusEntry.vo.status.name}:" />
 									<h:panelGroup layout="block" styleClass="ctsms-datalist-description">
 										<h:outputText
@@ -463,7 +463,7 @@
 								id="proband_selection" var="proband"
 								styleClass="ctsms-probandlist-probandpicker-list"
 								value="#{probandListEntryBean.probandMultiPicker.selection}"
-								layout="list"><p:dataViewListItem>
+								layout="list" emptyMessage=""><p:dataViewListItem>
 								<h:panelGroup layout="block" styleClass="ctsms-datalist-description">
 									<h:outputText value="" />
 								</h:panelGroup>

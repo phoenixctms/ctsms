@@ -56,10 +56,10 @@ import org.glassfish.jersey.media.multipart.FormDataContentDisposition;
 import org.glassfish.jersey.media.multipart.FormDataBodyPart;
 import org.glassfish.jersey.media.multipart.FormDataParam;
 
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 
-@Api(value = "staff")
+@Tag(name = "staff")
 @Path("/staff")
 public class StaffResource extends ServiceResourceBase {
 
@@ -287,7 +287,7 @@ public class StaffResource extends ServiceResourceBase {
 	@GET
 	@Produces({ MediaType.APPLICATION_JSON })
 	@Path("list")
-	@ApiOperation(value = "list", hidden = true)
+	@Operation(hidden = true)
 	public StaffListIndex listIndex() throws Exception {
 		return LIST_INDEX;
 	}

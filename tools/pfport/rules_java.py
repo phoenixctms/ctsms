@@ -62,6 +62,15 @@ MENU_RULES = [
     ('java: menu model, item instead of component', r'\.addActionListener\(WebUtil\.createActionListenerMethodBinding\((.*?)\)\);', r'.setCommand(\1);'),
 ]
 
+# only in files with annotations of Swagger 1.6. What else is used of them has to be changed by hand
+SWAGGER_ANNOTATIONS = 'io.swagger.v3.oas.annotations'
+SWAGGER_RULES = [
+    ('java: Swagger 1.6 annotations -> Swagger 2', r'^@Api\(value\s*=\s*"\w+", hidden = true\)', '@Hidden'),
+    ('java: Swagger 1.6 annotations -> Swagger 2', r'^@Api\(value\s*=\s*("\w+")\)', r'@Tag(name = \1)'),
+    ('java: Swagger 1.6 annotations -> Swagger 2', r'@ApiOperation\(value = "\w+", hidden = true\)', '@Operation(hidden = true)'),
+    ('java: Swagger 1.6 annotations -> Swagger 2', r'^import io\.swagger\.annotations\.ApiOperation;', 'import %s.Operation;' % SWAGGER_ANNOTATIONS),
+]
+
 
 def arguments(text, start):
     """ the arguments of the call whose opening bracket is at start, and the position behind its closing bracket """
@@ -120,8 +129,18 @@ def servlet(text, report):
     return text
 
 
+def swagger(text, report):
+    if not re.search(r'^import io\.swagger\.annotations\.', text, flags=re.M):
+        return text
+    for rule, pattern, replacement in SWAGGER_RULES:
+        text, n = re.subn(pattern, replacement, text, flags=re.M)
+        report.add(rule, n)
+    annotation = 'Hidden' if re.search(r'^@Hidden\b', text, flags=re.M) else 'tags.Tag'
+    return re.sub(r'^import io\.swagger\.annotations\.Api;', 'import %s.%s;' % (SWAGGER_ANNOTATIONS, annotation), text, flags=re.M)
+
+
 def port(name, text, report):
-    text = servlet(text, report)
+    text = swagger(servlet(text, report), report)
     for rule, pattern, replacement in RULES:
         text, n = re.subn(pattern, replacement, text, flags=re.M)
         report.add(rule, n)

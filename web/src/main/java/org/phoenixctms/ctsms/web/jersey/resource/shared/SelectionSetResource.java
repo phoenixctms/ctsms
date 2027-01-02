@@ -25,9 +25,9 @@ import org.phoenixctms.ctsms.web.util.WebUtil;
 import com.google.gson.JsonElement;
 import jakarta.ws.rs.NotFoundException;
 
-import io.swagger.annotations.Api;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
-@Api(value = "shared")
+@Tag(name = "shared")
 @Path("/selectionset")
 public final class SelectionSetResource {
 

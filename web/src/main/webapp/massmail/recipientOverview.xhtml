@@ -163,7 +163,7 @@
 							</p:column>
 							<p:column sortBy="#{massMailRecipient.vo.massMail.type}"
 								filterBy="#{massMailRecipient.vo.massMail.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterMassMailTypes}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterMassMailTypes}" /></p:selectOneMenu></f:facet>
 								<f:facet name="header">
 									<h:outputText
 										value="#{massmaillabels.recipient_overview_massmailrecipient_list_mass_mail_type_column}" />

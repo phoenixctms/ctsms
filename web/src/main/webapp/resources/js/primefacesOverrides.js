@@ -28,7 +28,18 @@ PrimeFaces.components = new Proxy(PrimeFaces.components, {
 		return processed.find(':input').add(processed.filter(':input')).filter(':disabled');
 	}
 
+	// the request for the content of a tab sends the state of the tab view only, not all fields of the tab that is left (up to some
+	// hundred in an eCRF form, the widget does the same for a tab that is loaded already)
+	function isTabContentRequest(cfg) {
+		return (cfg.params || []).some(function(param) {
+			return param.name == cfg.source + '_contentLoad';
+		});
+	}
+
 	PrimeFaces.ajax.Request.send = function(cfg) {
+		if (isTabContentRequest(cfg)) {
+			cfg.partialSubmitFilter = PrimeFaces.escapeClientId(cfg.source + '_active');
+		}
 		var fields = getDisabledFields(cfg);
 		var previous = sending;
 		sending = cfg;
@@ -76,6 +87,20 @@ jQuery.ajaxPrefilter(function(options) {
 function filterDataTable(element) {
 	var id = jQuery(element).closest('.p-datatable').attr('id');
 	PrimeFaces.getComponentById(id).filter();
+}
+
+// A filter request answers with the rows only, and with the page they are from (component/datatable/DataTableRenderer.java).
+jQuery(document).on('pfAjaxComplete', function(e, xhr, settings, args) {
+	if (args && args.filterPage !== undefined) {
+		PrimeFaces.getComponentById(settings.source).getPaginator().setPage(args.filterPage, true);
+	}
+});
+
+// weekCalculator of the date pickers: the calendar weeks are those of ISO 8601 in all languages, not those of the language
+function getIsoWeek(day) {
+	var thursday = new Date(Date.UTC(day.year, day.month, day.day));
+	thursday.setUTCDate(thursday.getUTCDate() + 4 - (thursday.getUTCDay() || 7));
+	return Math.floor((thursday.getTime() - Date.UTC(thursday.getUTCFullYear(), 0, 1)) / 604800000) + 1;
 }
 
 // The week numbers, days and the title of our schedule component can be clicked (component/schedule/Schedule.java). Runs before the calendar is made.
@@ -206,8 +231,39 @@ function ctsmsScheduleExtender(widget, weekOnClick, dateOnClick, monthOnClick) {
 		}
 	});
 
-	// the text in the field, as it is formatted there
+	// The limits apply to the buttons and keys only. A typed or stored value out of range stays as it is, the validation reports it
+	// (the widget would change it without a word).
+	var parseSpinnerValue = component.Spinner.prototype.parseValue;
+
 	extend('Spinner', {
+		parseValue : function(value) {
+			if (typeof value == 'number') {
+				return parseSpinnerValue.call(this, value);
+			}
+			var min = this.cfg.min;
+			var max = this.cfg.max;
+			this.cfg.min = undefined;
+			this.cfg.max = undefined;
+			try {
+				return parseSpinnerValue.call(this, value);
+			} finally {
+				this.cfg.min = min;
+				this.cfg.max = max;
+			}
+		},
+		// adds the step to the value (the widget goes to the next multiple of it); an empty field starts at the minimum or 0
+		spin : function(dir) {
+			var value = this.value;
+			if (value == null) {
+				value = this.cfg.min !== undefined ? this.cfg.min + this.cfg.step * dir : 0;
+			} else {
+				value = Number(value) + this.cfg.step * dir;
+			}
+			this.value = this.parseValue(value);
+			this.format();
+			this.input.attr('aria-valuenow', this.getValue());
+		},
+		// the text in the field, as it is formatted there
 		getValue : function() {
 			return this.input.val();
 		},
@@ -282,12 +338,102 @@ function ctsmsScheduleExtender(widget, weekOnClick, dateOnClick, monthOnClick) {
 		}
 	});
 
+	// A menu whose change is being sent opens after that request only: it may render the menu again (rows of the query builder, eCRF forms),
+	// and the user would work in the old one. Until then a second click, a click elsewhere or escape takes the opening back.
+	var showMenu = component.SelectOneMenu.prototype.show;
+	var changingMenus = {};
+	var menuToShow = null;
+
+	$(document).on('mousedown.ctsmsMenuToShow keydown.ctsmsMenuToShow', function(e) {
+		if (menuToShow != null && (e.type == 'keydown' ? e.key == 'Escape' : $(e.target).closest(PrimeFaces.escapeClientId(menuToShow)).length == 0)) {
+			menuToShow = null;
+		}
+	});
+
+	PrimeFaces.ajax.Queue.offer = (function(offer) {
+		return function(request) {
+			var id = typeof request.source == 'string' ? request.source : $(request.source).attr('id');
+			var menu = id && PrimeFaces.getComponentById(id);
+			if (menu instanceof component.SelectOneMenu) {
+				var complete = request.oncomplete;
+				changingMenus[id] = (changingMenus[id] || 0) + 1;
+				request.oncomplete = function() {
+					changingMenus[id]--;
+					if (complete) {
+						complete.apply(this, arguments);
+					}
+					if (menuToShow == id && changingMenus[id] == 0) {
+						menuToShow = null;
+						menu = PrimeFaces.getComponentById(id);
+						if (menu && menu.jq.is(':visible')) {
+							menu.show();
+						}
+					}
+				};
+			}
+			return offer.apply(this, arguments);
+		};
+	})(PrimeFaces.ajax.Queue.offer);
+
+	extend('SelectOneMenu', {
+		show : function() {
+			if (changingMenus[this.id] > 0) {
+				menuToShow = menuToShow == this.id ? null : this.id;
+			} else {
+				showMenu.apply(this, arguments);
+			}
+		}
+	});
+
+	// A tab is shown at once with a loading sign while its content is loaded. onTabShow runs when the content is there, unless another tab
+	// was selected meanwhile. The former content comes back if the request failed.
+	var loadTab = component.TabView.prototype.loadDynamicTab;
+	var showTab = component.TabView.prototype.show;
+	var CONTENT_BEFORE_LOAD = 'ctsmsContentBeforeLoad';
+
+	extend('TabView', {
+		loadDynamicTab : function(panel) {
+			if (!panel.data(CONTENT_BEFORE_LOAD)) {
+				panel.data(CONTENT_BEFORE_LOAD, panel.contents().detach());
+			}
+			panel.html('<div class="ctsms-tab-loading"><span class="ctsms-field-icon ctsms-icon-loading"></span></div>');
+			var onTabShow = this.cfg.onTabShow;
+			this.cfg.onTabShow = null;
+			showTab.call(this, panel);
+			this.cfg.onTabShow = onTabShow;
+			loadTab.call(this, panel);
+		},
+		show : function(panel) {
+			var contentBeforeLoad = panel && panel.data(CONTENT_BEFORE_LOAD);
+			if (contentBeforeLoad) {
+				// the request for the content is complete
+				panel.removeData(CONTENT_BEFORE_LOAD);
+				if (panel.children('.ctsms-tab-loading').length > 0) {
+					panel.empty().append(contentBeforeLoad);
+					return;
+				}
+				if (panel.index() != this.cfg.selected) {
+					return;
+				}
+			}
+			showTab.apply(this, arguments);
+		}
+	});
+
 	// the row count in the header of a table is not part of the response to a filter request (only the rows are)
 	after('Paginator', 'setTotalRecords', function(value) {
 		var table = this.jq.closest('.p-datatable');
 		table.find('.ctsms-datatable-row-count').filter(function() {
 			return $(this).closest('.p-datatable')[0] === table[0];
 		}).text(value);
+	});
+
+	// The widget makes the filled part at least as wide as the text, which shows a wrong progress. The text has the whole bar (default.css),
+	// nothing is shown at 0.
+	after('ProgressBar', 'setValue', function(value) {
+		if (value >= 0 && value <= 100) {
+			this.jqValue.stop(true).css('width', value + '%').toggle(value > 0);
+		}
 	});
 
 	if (HIGHLIGHT_TEXT_INPUT) {

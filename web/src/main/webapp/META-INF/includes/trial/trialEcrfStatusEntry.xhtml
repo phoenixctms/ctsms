@@ -163,7 +163,7 @@
 						<p:column
 							filterBy="#{probandListEntry.vo.proband.personParticulars.gender}"
 							rendered="#{trialEcrfStatusEntryBean.trial.type.person}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterSexes}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterSexes}" /></p:selectOneMenu></f:facet>
 							<f:facet name="header">
 								<h:outputText
 									value="#{triallabels.trialecrfstatus_proband_list_proband_gender_column}" />
@@ -176,7 +176,7 @@
 						<p:column
 							filterBy="#{probandListEntry.vo.proband.animalParticulars.gender}"
 							rendered="#{!trialEcrfStatusEntryBean.trial.type.person}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterSexes}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterSexes}" /></p:selectOneMenu></f:facet>
 							<f:facet name="header">
 								<h:outputText
 									value="#{triallabels.trialecrfstatus_proband_list_proband_gender_column}" />
@@ -257,7 +257,7 @@
 						</p:column>
 						<p:column
 							filterBy="#{probandListEntry.vo.ecrfStatusEntries.status.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterEcrfStatusTypes}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterEcrfStatusTypes}" /></p:selectOneMenu></f:facet>
 							<f:facet name="header">
 								<h:outputText
 									value="#{triallabels.trialecrfstatus_proband_list_status_counts_column}" />

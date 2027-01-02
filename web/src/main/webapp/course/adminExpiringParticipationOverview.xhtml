@@ -136,7 +136,7 @@
 						</p:column>
 						<p:column sortBy="#{statusEntry.vo.course.category}"
 							filterBy="#{statusEntry.vo.course.category.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterCourseCategories}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterCourseCategories}" /></p:selectOneMenu></f:facet>
 							<f:facet name="header">
 								<h:outputText
 									value="#{courselabels.admin_expiring_participation_overview_expiringparticipation_list_course_category_column}" />
@@ -163,7 +163,7 @@
 						</p:column>
 						<p:column sortBy="#{statusEntry.vo.course.validityPeriod}"
 							filterBy="#{statusEntry.vo.course.validityPeriod}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterVariablePeriods}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterVariablePeriods}" /></p:selectOneMenu></f:facet>
 							<f:facet name="header">
 								<h:outputText
 									value="#{courselabels.admin_expiring_participation_overview_expiringparticipation_list_course_validity_period_column}" />

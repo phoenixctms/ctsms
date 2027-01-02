@@ -321,10 +321,10 @@
 									label="#{triallabels.trial_duty_self_allocation_locked_until}"
 									pattern="#{sessionScopeBean.inputDateTimePattern}"
 									yearRange="#{applicationScopeBean.calendarYearRange}"
-									showWeek="true" monthNavigator="true"
+									showWeek="true" weekCalculator="getIsoWeek" monthNavigator="true"
 									locale="#{sessionScopeBean.locale}"
 									styleClass="ctsms-calendar-datetime"
-									showTime="true"
+									showTime="true" showButtonBar="true"
 									yearNavigator="true">
 									<f:converter converterId="ctsms.DateTime" />
 									<f:attribute name="timeZone"
@@ -352,10 +352,10 @@
 									label="#{triallabels.trial_duty_self_allocation_locked_from}"
 									pattern="#{sessionScopeBean.inputDateTimePattern}"
 									yearRange="#{applicationScopeBean.calendarYearRange}"
-									showWeek="true" monthNavigator="true"
+									showWeek="true" weekCalculator="getIsoWeek" monthNavigator="true"
 									locale="#{sessionScopeBean.locale}"
 									styleClass="ctsms-calendar-datetime"
-									showTime="true"
+									showTime="true" showButtonBar="true"
 									yearNavigator="true">
 									<f:converter converterId="ctsms.DateTime" />
 									<f:attribute name="timeZone"
@@ -469,7 +469,7 @@
 									label="#{triallabels.trial_recruitment_start}"
 									pattern="#{sessionScopeBean.inputDatePattern}"
 									yearRange="#{applicationScopeBean.calendarYearRange}"
-									showWeek="true" monthNavigator="true"
+									showWeek="true" weekCalculator="getIsoWeek" monthNavigator="true"
 									locale="#{sessionScopeBean.locale}"
 									styleClass="ctsms-calendar-date"
 									yearNavigator="true">
@@ -490,7 +490,7 @@
 									label="#{triallabels.trial_recruitment_end}"
 									pattern="#{sessionScopeBean.inputDatePattern}"
 									yearRange="#{applicationScopeBean.calendarYearRange}"
-									showWeek="true" monthNavigator="true"
+									showWeek="true" weekCalculator="getIsoWeek" monthNavigator="true"
 									locale="#{sessionScopeBean.locale}"
 									styleClass="ctsms-calendar-date"
 									yearNavigator="true">

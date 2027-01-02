@@ -310,7 +310,7 @@
 							disabled="#{!enabled or (fieldInput.disabled and facesContext.currentPhaseId.ordinal eq 6)}"
 							pattern="#{sessionScopeBean.inputDatePattern}"
 							yearRange="#{applicationScopeBean.calendarYearRange}"
-							showWeek="true" monthNavigator="true"
+							showWeek="true" weekCalculator="getIsoWeek" monthNavigator="true"
 							locale="#{sessionScopeBean.locale}"
 							styleClass="ctsms-calendar-date" autocomplete="off"
 							onkeyup="#{fieldInput.getEventJSCall('FieldCalculation.dateOnChange')}"
@@ -335,12 +335,12 @@
 							disabled="#{!enabled or (fieldInput.disabled and facesContext.currentPhaseId.ordinal eq 6)}"
 							pattern="#{sessionScopeBean.inputDateTimePattern}"
 							yearRange="#{applicationScopeBean.calendarYearRange}"
-							showWeek="true" monthNavigator="true"
+							showWeek="true" weekCalculator="getIsoWeek" monthNavigator="true"
 							locale="#{sessionScopeBean.locale}"
 							styleClass="ctsms-calendar-datetime" autocomplete="off"
 							onkeyup="#{fieldInput.getEventJSCall('FieldCalculation.timestampOnChange')}"
 							onchange="#{fieldInput.getEventJSCall('FieldCalculation.timestampOnChange')}"
-							showTime="true"
+							showTime="true" showButtonBar="true"
 							yearNavigator="true">
 
 							<f:converter converterId="ctsms.DateTime" />
@@ -365,7 +365,7 @@
 							stepMinute="#{applicationScopeBean.timePickerIntervalMinutes}"
 							locale="#{sessionScopeBean.locale}" styleClass="ctsms-timepicker"
 							autocomplete="off"
-							timeOnly="true">
+							timeOnly="true" showButtonBar="true">
 
 							<p:ajax event="blur" process="@this"
 								oncomplete="#{fieldInput.getEventJSCall('FieldCalculation.timeOnChange')}" />

@@ -185,7 +185,7 @@
 				<p:column
 					sortBy="#{staff.vo.category}"
 					filterBy="#{staff.vo.category.id}">
-<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterStaffCategories}" /></p:selectOneMenu></f:facet>
+<f:facet name="filter"><p:selectOneMenu styleClass="ctsms-column-filter" autoWidth="false" onchange="filterDataTable(this)"><f:selectItems value="#{sessionScopeBean.filterStaffCategories}" /></p:selectOneMenu></f:facet>
 					<f:facet name="header">
 						<h:outputText value="#{stafflabels.search_staff_result_list_staff_category_column}" />
 					</f:facet>
@@ -269,7 +269,7 @@
 							rendered="#{applicationScopeBean.getListSize(staffSearchBean.getStaffTagValues(staff.vo)) > 0}"
 							value="#{staffSearchBean.getStaffTagValues(staff.vo)}"
 							var="tagValue"
-							layout="list"><p:dataViewListItem>
+							layout="list" emptyMessage=""><p:dataViewListItem>
 							<h:outputText value="#{tagValue.vo.tag.name}:" />
 							<h:panelGroup layout="block" styleClass="ctsms-datalist-description">
 								<h:outputText
@@ -284,7 +284,7 @@
 							rendered="#{applicationScopeBean.getListSize(staffSearchBean.getStaffContactDetailValues(staff.vo)) > 0}"
 							value="#{staffSearchBean.getStaffContactDetailValues(staff.vo)}"
 							var="contactDetailValue"
-							layout="list"><p:dataViewListItem>
+							layout="list" emptyMessage=""><p:dataViewListItem>
 							<h:outputText value="#{contactDetailValue.vo.type.name}:" />
 							<h:panelGroup layout="block" styleClass="ctsms-datalist-description">
 								<ui:include src="contactDetailValue.xhtml">
@@ -307,7 +307,7 @@
 							rendered="#{applicationScopeBean.getListSize(staffSearchBean.getStaffAddresses(staff.vo)) > 0}"
 							value="#{staffSearchBean.getStaffAddresses(staff.vo)}"
 							var="address"
-							layout="list"><p:dataViewListItem>
+							layout="list" emptyMessage=""><p:dataViewListItem>
 							<h:outputText value="#{address.vo.type.name}:" />
 							<h:panelGroup layout="block" styleClass="ctsms-datalist-description">
 								<h:outputText

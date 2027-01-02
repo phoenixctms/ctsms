@@ -295,21 +295,14 @@ function initSelectionSetValueRegionsSync(attempt) {
 	}
 	if (!editor.selectionSetValueRegionsSync) {
 		editor.selectionSetValueRegionsSync = true;
-		// keep the widget's handler, which copies the text to the textarea that gets submitted
-		var onChange = editor.getOption("onChange");
-		editor.setOption("onChange", function() {
-			if (onChange) {
-				onChange.apply(this, arguments);
-			}
-			_handleSelectionSetValueRegionsJsonChange();
-		});
+		editor.on("change", _handleSelectionSetValueRegionsJsonChange);
 	}
 	// next to the drawing area, as high as it: the label stays on top, the space below it
 	// takes the height of the sketch toolbar (the editor's frame is drawn by its table cell)
 	var sketch = jQuery(PrimeFaces.escapeClientId(sketchpad.inputId())).parent();
 	var pad = sketch.children(".sketchpad");
 	var height = Math.min(SELECTION_SET_VALUE_REGIONS_JSON_MAX_HEIGHT, Math.max(SELECTION_SET_VALUE_REGIONS_JSON_MIN_HEIGHT, pad.outerHeight()));
-	editor.getScrollerElement().style.height = height + "px";
+	editor.getWrapperElement().style.height = height + "px";
 	editor.refresh();
 	var editorCell = jQuery(editor.getWrapperElement()).closest("td");
 	var labelCell = editorCell.closest("tr").prev("tr").children("td").first();

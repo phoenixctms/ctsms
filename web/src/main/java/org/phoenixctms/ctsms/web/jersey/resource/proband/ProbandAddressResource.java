@@ -24,9 +24,9 @@ import org.phoenixctms.ctsms.vo.ProbandAddressOutVO;
 import org.phoenixctms.ctsms.vo.ProbandLetterPDFVO;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 
-import io.swagger.annotations.Api;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
-@Api(value = "proband")
+@Tag(name = "proband")
 @Path("/probandaddress")
 public final class ProbandAddressResource {
 

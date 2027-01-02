@@ -26,9 +26,9 @@ import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 
-import io.swagger.annotations.Api;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
-@Api(value = "trial")
+@Tag(name = "trial")
 @Path("/dutyrosterturn")
 public class DutyRosterTurnResource {
 

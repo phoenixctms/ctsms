@@ -269,7 +269,7 @@
 											required="false" label="#{courselabels.course_start}"
 											pattern="#{sessionScopeBean.inputDatePattern}"
 											yearRange="#{applicationScopeBean.calendarYearRange}"
-											showWeek="true" monthNavigator="true"
+											showWeek="true" weekCalculator="getIsoWeek" monthNavigator="true"
 											locale="#{sessionScopeBean.locale}"
 											styleClass="ctsms-calendar-date"
 											yearNavigator="true">
@@ -292,7 +292,7 @@
 											required="true" label="#{courselabels.course_stop}"
 											pattern="#{sessionScopeBean.inputDatePattern}"
 											yearRange="#{applicationScopeBean.calendarYearRange}"
-											showWeek="true" monthNavigator="true"
+											showWeek="true" weekCalculator="getIsoWeek" monthNavigator="true"
 											locale="#{sessionScopeBean.locale}"
 											styleClass="ctsms-calendar-date"
 											yearNavigator="true">
@@ -320,10 +320,10 @@
 											label="#{courselabels.participation_deadline}"
 											pattern="#{sessionScopeBean.inputDateTimePattern}"
 											yearRange="#{applicationScopeBean.calendarYearRange}"
-											showWeek="true" monthNavigator="true"
+											showWeek="true" weekCalculator="getIsoWeek" monthNavigator="true"
 											locale="#{sessionScopeBean.locale}"
 											styleClass="ctsms-calendar-datetime"
-											showTime="true"
+											showTime="true" showButtonBar="true"
 											yearNavigator="true">
 											<f:converter converterId="ctsms.DateTime" />
 											<f:attribute name="timeZone"
@@ -490,7 +490,7 @@
 										id="preceding_course_selection" var="course"
 										styleClass="ctsms-course-coursepicker-list"
 										value="#{courseBean.precedingCourseMultiPicker.selection}"
-										layout="list"><p:dataViewListItem>
+										layout="list" emptyMessage=""><p:dataViewListItem>
 										<h:panelGroup layout="block" styleClass="ctsms-datalist-description">
 											<h:outputText value="" />
 										</h:panelGroup>

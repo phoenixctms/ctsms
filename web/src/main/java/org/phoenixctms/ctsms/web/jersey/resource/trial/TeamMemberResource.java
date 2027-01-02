@@ -21,9 +21,9 @@ import org.phoenixctms.ctsms.vo.TeamMemberOutVO;
 import org.phoenixctms.ctsms.web.model.trial.TeamMemberBean;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 
-import io.swagger.annotations.Api;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
-@Api(value = "trial")
+@Tag(name = "trial")
 @Path("/teammember")
 public final class TeamMemberResource {
 

@@ -58,9 +58,9 @@ import org.phoenixctms.ctsms.web.util.WebUtil;
 import com.google.gson.JsonElement;
 import jakarta.ws.rs.NotFoundException;
 
-import io.swagger.annotations.Api;
+import io.swagger.v3.oas.annotations.Hidden;
 
-@Api(value = "shared", hidden = true)
+@Hidden
 @Path("/tools")
 public final class ToolsResource {
 

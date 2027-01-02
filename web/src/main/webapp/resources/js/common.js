@@ -85,12 +85,12 @@ function restoreFieldQueryFocus() {
 
 // moves (initially hidden) buttons into the button bar of a p:fileUpload, next to its "choose" button. call it whenever both are rendered:
 function moveIntoFileUploadButtonBar(fileUploadSelector, buttonsSelector) {
-	$(buttonsSelector).appendTo($(fileUploadSelector).find('.fileupload-buttonbar')).css('display', '');
+	$(buttonsSelector).appendTo($(fileUploadSelector).find('.p-fileupload-buttonbar')).css('display', '');
 }
 
 // moves (initially hidden) elements to the top of the content area of a p:fileUpload. call it whenever both are rendered:
 function moveIntoFileUploadContent(fileUploadSelector, elementsSelector) {
-	$(elementsSelector).prependTo($(fileUploadSelector).find('.fileupload-content')).css('display', '');
+	$(elementsSelector).prependTo($(fileUploadSelector).find('.p-fileupload-content')).css('display', '');
 }
 
 function noop() {
@@ -1991,7 +1991,8 @@ function disableBrowserAutofill(root, reinit) {
 		$el.attr('autocomplete', 'ctsms-off');
 		var useReadonly = tag === 'textarea'
 				|| (tag === 'input' && (!type || AUTOFILL_READONLY_TYPES[type]));
-		if (!useReadonly) {
+		// widgets that ask for readonly themselves: a spinner has no buttons and keys then, a multiple autocomplete does not remove items
+		if (!useReadonly || $el.is('.p-spinner-input, .p-autocomplete-multiple input')) {
 			return;
 		}
 		if (reinit) {
@@ -2120,27 +2121,43 @@ function filterHintNames(candidates, query) {
 	return starting.length > 0 ? starting : containing;
 }
 
-// the codeMirror whose suggestions were opened by showCodeMirrorHint
-var codeMirrorHintEditor = null;
-
-// show the suggestions (Ctrl-Space): in them, Tab picks one and Enter closes them and starts a new line
+// show the suggestions (Ctrl-Space): in them, Tab picks one and Enter closes them and starts a new line.
+// They follow the typed text, also over blanks and brackets, which are part of names
 function showCodeMirrorHint(cm, getHints, options) {
-	codeMirrorHintEditor = cm;
-	CodeMirror.simpleHint(cm, getHints, options);
+	cm.showHint(jQuery.extend({
+		hint : function(editor) {
+			return getHints(editor);
+		},
+		closeCharacters : /(?!)/,
+		extraKeys : {
+			Enter : function(editor, suggestions) {
+				suggestions.close();
+				editor.execCommand("newlineAndIndent");
+			}
+		}
+	}, options));
+}
+
+function getCodeMirrorHintWidget(cm) {
+	var completion = cm.state.completionActive;
+	return completion != null ? completion.widget : null;
 }
 
 function isCodeMirrorHintOpen(cm) {
-	return codeMirrorHintEditor === cm && jQuery(".CodeMirror-completions").length > 0;
+	return getCodeMirrorHintWidget(cm) != null;
+}
+
+function getSelectedCodeMirrorHint(cm) {
+	var widget = getCodeMirrorHintWidget(cm);
+	return widget != null ? widget.data.list[widget.selectedHint] : null;
 }
 
 // keep the selection of suggestions that were opened again
-function selectCodeMirrorHint(values) {
-	var value = values != null && values.length > 0 ? values[0] : null;
-	var options = jQuery(".CodeMirror-completions select option").filter(function() {
-		return jQuery(this).val() == value;
-	});
-	if (options.length > 0) {
-		jQuery(".CodeMirror-completions select").val([ value ]);
+function selectCodeMirrorHint(cm, value) {
+	var widget = getCodeMirrorHintWidget(cm);
+	var index = widget != null ? widget.data.list.indexOf(value) : -1;
+	if (index >= 0) {
+		widget.changeActive(index);
 	}
 }
 
@@ -2148,37 +2165,12 @@ function selectCodeMirrorHint(values) {
 // a single suggestion is not inserted right away while typing
 function showTypedCodeMirrorHint(cm, getHints) {
 	window.setTimeout(function() {
-		if (jQuery(".CodeMirror-completions").length == 0 && !cm.somethingSelected() && getHints(cm) != null) {
+		if (!isCodeMirrorHintOpen(cm) && !cm.somethingSelected() && getHints(cm) != null) {
 			showCodeMirrorHint(cm, getHints, {
 				completeSingle : false
 			});
 		}
 	}, 50);
-}
-
-// captured before simpleHint's own keydown handler of the suggestions, which is also reached by the suggestions it re-opens while typing
-function handleCodeMirrorHintKeyDown(event) {
-	var code = event.keyCode;
-	var cm = codeMirrorHintEditor;
-	if ((code != 9 && code != 13) || cm == null || !jQuery(event.target).is(".CodeMirror-completions select")) {
-		return;
-	}
-	event.preventDefault();
-	event.stopPropagation();
-	if (code == 9) {
-		// simpleHint picks on double click
-		var dblclick = document.createEvent("MouseEvents");
-		dblclick.initEvent("dblclick", true, true);
-		event.target.dispatchEvent(dblclick);
-	} else {
-		// focusing the editor closes the suggestions (blur)
-		cm.focus();
-		cm.execCommand("newlineAndIndent");
-	}
-}
-
-if (document.addEventListener) {
-	document.addEventListener("keydown", handleCodeMirrorHintKeyDown, true);
 }
 
 // value forms: mark a field as entered but not saved as soon as its value changes.
@@ -2310,22 +2302,22 @@ function _getL10nPropertiesEditor(index) {
 function _sizeL10nEditor(panel, panelHeight, index) {
 	var editor = _getL10nEditor(index);
 	if (editor && panel.offsetParent !== null) {
-		var scroller = editor.getScrollerElement();
+		var wrapper = editor.getWrapperElement();
 		// the read-only editor with the texts of the .properties files, if the language has some:
 		var properties = _getL10nPropertiesEditor(index);
-		var propertiesScroller = (properties && document.body.contains(properties.getWrapperElement()) ? properties.getScrollerElement() : null);
+		var propertiesWrapper = (properties && document.body.contains(properties.getWrapperElement()) ? properties.getWrapperElement() : null);
 		var grid = panel.querySelector('.ctsms-l10n-codemirror-panelgrid');
 		if (grid) {
 			// the labels and the toolbar keep their height, the editors get the rest (60:40 with the read-only one):
-			var others = grid.offsetHeight - scroller.offsetHeight - (propertiesScroller ? propertiesScroller.offsetHeight : 0);
-			var rest = Math.max(propertiesScroller ? 160 : 80, panelHeight - others);
-			if (propertiesScroller) {
+			var others = grid.offsetHeight - wrapper.offsetHeight - (propertiesWrapper ? propertiesWrapper.offsetHeight : 0);
+			var rest = Math.max(propertiesWrapper ? 160 : 80, panelHeight - others);
+			if (propertiesWrapper) {
 				var editorHeight = Math.floor(rest * 0.6);
-				scroller.style.height = editorHeight + 'px';
-				propertiesScroller.style.height = (rest - editorHeight) + 'px';
+				wrapper.style.height = editorHeight + 'px';
+				propertiesWrapper.style.height = (rest - editorHeight) + 'px';
 				properties.refresh();
 			} else {
-				scroller.style.height = rest + 'px';
+				wrapper.style.height = rest + 'px';
 			}
 		}
 		editor.refresh();

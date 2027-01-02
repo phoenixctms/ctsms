@@ -1,6 +1,6 @@
 package org.phoenixctms.ctsms.web.jersey.resource.trial;
 
-import io.swagger.annotations.Api;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
@@ -21,7 +21,7 @@ import org.phoenixctms.ctsms.vo.VisitInVO;
 import org.phoenixctms.ctsms.vo.VisitOutVO;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 
-@Api(value="trial")
+@Tag(name = "trial")
 @Path("/visit")
 public class VisitResource {
 
