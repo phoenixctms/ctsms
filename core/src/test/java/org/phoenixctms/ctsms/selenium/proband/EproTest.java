@@ -106,7 +106,9 @@ public class EproTest extends SeleniumTestBase {
 	public void init_00_setup_department() throws Exception {
 		signupUrl = System.getProperty("ctsms.test.signupurl");
 		if (CommonUtil.isEmptyString(signupUrl)) {
-			throw new SkipException("ePRO test skipped: no Signup web app configured (ctsms.test.signupurl)");
+			String reason = "ePRO test skipped: no Signup web app configured (ctsms.test.signupurl, CTSMS_TEST_SIGNUPURL of tools/selenium/run.sh)";
+			info(reason);
+			throw new SkipException(reason);
 		}
 		while (signupUrl.endsWith("/")) {
 			signupUrl = signupUrl.substring(0, signupUrl.length() - 1);
