@@ -1991,7 +1991,8 @@ function disableBrowserAutofill(root, reinit) {
 		$el.attr('autocomplete', 'ctsms-off');
 		var useReadonly = tag === 'textarea'
 				|| (tag === 'input' && (!type || AUTOFILL_READONLY_TYPES[type]));
-		if (!useReadonly) {
+		// widgets that ask for readonly themselves: a spinner has no buttons and keys then, a multiple autocomplete does not remove items
+		if (!useReadonly || $el.is('.p-spinner-input, .p-autocomplete-multiple input')) {
 			return;
 		}
 		if (reinit) {
