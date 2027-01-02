@@ -29,6 +29,10 @@ chmod 640 /etc/tomcat10/workers.properties
 # apache as the installer sets it up (the packages are installed already). The script ends with a reload, which
 # fails on the runner, where apache is installed but not running; the restart below is the check.
 TAG=master bash /ctsms/install/install_apache.sh || true
+# only on 127.0.0.1: runners can have a proxy of their own on port 443 of another loopback address (127.0.0.2), and
+# apache does not start on all addresses then
+sed -r -i 's/^([[:space:]]*Listen )(80|443)$/\1127.0.0.1:\2/' /etc/apache2/ports.conf
+grep -E '^[[:space:]]*Listen ' /etc/apache2/ports.conf
 if ! systemctl restart apache2; then
   apache2ctl configtest || true
   journalctl -u apache2 --no-pager -n 40 || true

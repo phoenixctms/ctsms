@@ -167,6 +167,17 @@ public class TestDataProvider { //extends ProductionDataProvider {
 		return out;
 	}
 
+	/**
+	 * An existing department, e.g. the one of a configured Signup site.
+	 */
+	public DepartmentVO getDepartment(String nameL10nKey) {
+		Department department = departmentDao.searchUniqueNameL10nKey(nameL10nKey);
+		if (department == null) {
+			throw new IllegalArgumentException("department " + nameL10nKey + " not found");
+		}
+		return departmentDao.toDepartmentVO(department);
+	}
+
 	public UserOutVO createUser(UserInVO newUser, PasswordInVO newPassword, String departmentPassword, ArrayList<PermissionProfile> profiles) throws Exception {
 		UserOutVO user = toolsService.addUser(newUser, newPassword, departmentPassword);
 		info("user ID " + user.getId() + " created: " + user.getName());

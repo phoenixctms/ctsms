@@ -8,6 +8,7 @@ cd "$(dirname "$0")/../.."
 : "${CTSMS_JAVA:=/ctsms/java}"
 : "${CTSMS_SECRETS:=/ctsms/secrets}"
 : "${CTSMS_TEST_BASEURL:=http://localhost:8080}"
+: "${CTSMS_TEST_SIGNUP_DEPARTMENT:=my_department}"
 
 run() {
   local tests=$1
@@ -16,6 +17,8 @@ run() {
     ${tests:+"-Dtest=$tests"} \
     -DCTSMS_PROPERTIES="$CTSMS_PROPERTIES" -DCTSMS_JAVA="$CTSMS_JAVA" -DCTSMS_SECRETS="$CTSMS_SECRETS" \
     -Dctsms.test.baseurl="$CTSMS_TEST_BASEURL" -Dctsms.test.windowsize=1560,900 \
+    -Dctsms.test.signupurl="$CTSMS_TEST_SIGNUPURL" -Dctsms.test.signupdepartment="$CTSMS_TEST_SIGNUP_DEPARTMENT" \
+    -Dctsms.test.signupdepartmentpassword="$CTSMS_TEST_SIGNUP_DEPARTMENT_PASSWORD" \
     -Dctsms.test.directory="$PWD/core/target/selenium" "$@"
 }
 
