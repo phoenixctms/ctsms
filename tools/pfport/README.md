@@ -54,7 +54,7 @@ pickers at the end). Run it again with a new version of PrimeFaces. kg has no na
 |---|---|
 | `AjaxUtils.send`: only the processed components are sent | `primefaces.SUBMIT` = `partial` in `web.xml` |
 | wait dialog, session timers, `includeDisabled` | `primefacesOverrides.js` |
-| a select menu opens after its own change request, loading sign of tabs, `onTabShow` only with the content | `primefacesOverrides.js` |
+| a select menu opens after its own change request, loading sign of tabs, `onTabShow` only with the content, the fields of the tab that is left are not sent | `primefacesOverrides.js` |
 | spinner: a typed value out of range stays and is reported, steps without rounding, empty field | `primefacesOverrides.js` |
 | progress bar: nothing at 0, text over the whole bar | `primefacesOverrides.js`, `default.css` |
 | titles and values (`getTitle`, `setTabTitle`, `getValue`, `setValue`, ...), password strength, highlighted blanks, row count after a filter | `primefacesOverrides.js` |
