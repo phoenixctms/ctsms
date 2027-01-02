@@ -3619,6 +3619,11 @@ body, button, input, select, textarea {
 }
 
 /* the text of a progress bar goes over the whole bar, not only over the filled part */
+.p-progressbar .p-progressbar-value {
+	position: static;
+	overflow: visible;
+}
+
 .p-progressbar .p-progressbar-label {
 	position: absolute;
 	top: 0;
